@@ -24,7 +24,7 @@ class Tr
 namespace {
 
 // Set once the seed connector parts have been added to an existing user library.
-constexpr auto kConnectorPartsSeededKey = "library/connectorPartsSeeded";
+constexpr auto kConnectorPartsSeededKey = "library/stage2aConnectorPartsSeeded";
 
 // Adds the seed connector parts to a library from before they existed.
 Library withSeedConnectorParts(const Library &library)
@@ -47,7 +47,8 @@ Library withSeedConnectorParts(const Library &library)
 
 QString userLibraryPath()
 {
-    return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/library.json");
+    return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)
+           + QStringLiteral("/library-stage-2a.json");
 }
 
 Library defaultLibrary()
@@ -61,6 +62,9 @@ Library defaultLibrary()
 Library loadUserLibrary(QString *warning)
 {
     QFile file(userLibraryPath());
+    const bool previewCopy = !file.exists();
+    if (previewCopy)
+        file.setFileName(QFileInfo(userLibraryPath()).dir().filePath(QStringLiteral("library.json")));
     if (!file.exists()) {
         QSettings().setValue(QLatin1StringView(kConnectorPartsSeededKey), true); // the seed has them
         return defaultLibrary();
@@ -70,12 +74,17 @@ Library loadUserLibrary(QString *warning)
         error = file.errorString();
     } else if (auto library = io::deserializeLibrary(file.readAll(), &error)) {
         file.close();
+        // Stage 1 already managed its own connector seed and user deletions.
+        if (previewCopy) {
+            QSettings().setValue(QLatin1StringView(kConnectorPartsSeededKey), true);
+            return *library;
+        }
         return withSeedConnectorParts(*library);
     }
     if (warning)
         *warning = Tr::tr("Your parts library (%1) could not be read: %2. Using the default library for now; "
                       "the file was not changed.")
-                       .arg(QDir::toNativeSeparators(userLibraryPath()), error);
+                       .arg(QDir::toNativeSeparators(file.fileName()), error);
     return defaultLibrary();
 }
 

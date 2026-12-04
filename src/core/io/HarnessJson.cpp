@@ -2,6 +2,7 @@
 #include "io/HarnessJson.h"
 
 #include "io/FileFormat.h"
+#include "io/CatalogCsv.h"
 #include "model/Library.h"
 
 #include <QCoreApplication>
@@ -1121,6 +1122,22 @@ Library readLibrary(ObjectReader r)
             fail(Tr::tr("Duplicate boot \"%1 %2\".").arg(part.manufacturer, part.partNumber));
         library.bootParts.push_back(std::move(part));
     }
+    QSet<QString> identities;
+    for (const QJsonValue &value : r.array("catalogParts")) {
+        const QJsonObject entry = requireObject(value, u"library.catalogParts"_s);
+        if (entry.contains(u"native"))
+            fail(Tr::tr("Native records belong in their existing library arrays."));
+        const QString error = catalog::recordError(entry);
+        if (!error.isEmpty())
+            fail(error);
+        const QString key = catalog::identity(entry);
+        if (identities.contains(key))
+            fail(Tr::tr("The catalog contains a duplicate identity."));
+        identities.insert(key);
+        library.catalogParts.push_back(entry);
+    }
+    library.catalogVersions = readStrings(r, "catalogVersions");
+    library.libraryExtra = r.extra();
     return library;
 }
 
@@ -1188,16 +1205,25 @@ QJsonObject writeLibrary(const Library &library)
         o[u"approximate"] = p.approximate;
         pinParts.append(o);
     }
-    QJsonObject result{{u"wireTypes"_s, types},
-                       {u"sleevings"_s, sleevings},
-                       {u"connectorParts"_s, connectorParts},
-                       {u"pinParts"_s, pinParts}};
+    QJsonObject result = library.libraryExtra;
+    result[u"wireTypes"] = types;
+    result[u"sleevings"] = sleevings;
+    result[u"connectorParts"] = connectorParts;
+    result[u"pinParts"] = pinParts;
     if (!library.bootParts.empty()) {
         QJsonArray boots;
         for (const BootPart &part : library.bootParts)
             boots.append(bootPartToJson(part));
         result[u"bootParts"] = boots;
     }
+    if (!library.catalogParts.empty()) {
+        QJsonArray parts;
+        for (const QJsonObject &part : library.catalogParts)
+            parts.append(part);
+        result[u"catalogParts"] = parts;
+    }
+    if (!library.catalogVersions.isEmpty())
+        result[u"catalogVersions"] = QJsonArray::fromStringList(library.catalogVersions);
     return result;
 }
 

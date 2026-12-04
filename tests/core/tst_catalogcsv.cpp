@@ -1,0 +1,156 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "io/CatalogCsv.h"
+#include "io/HarnessJson.h"
+#include "io/PartsCsv.h"
+
+#include <QFile>
+#include <QJsonDocument>
+#include <QSet>
+#include <QTest>
+
+using namespace Qt::StringLiterals;
+using namespace tbh;
+using namespace tbh::io;
+namespace cat = tbh::io::catalog;
+
+class TestCatalogCsv : public QObject
+{
+    Q_OBJECT
+
+private slots:
+    void schemasAndTypesRoundTrip()
+    {
+        QSet<QString> groups;
+        Library all;
+        for (const auto &type : cat::types()) {
+            groups.insert(QString::fromLatin1(type.category));
+            if (type.nativeArray)
+                continue;
+            all.catalogParts.push_back({
+                {u"schemaVersion"_s, cat::schemaVersion}, {u"category"_s, QString::fromLatin1(type.category)},
+                {u"type"_s, QString::fromLatin1(type.name)}, {u"manufacturer"_s, u"Fictional test fixture"_s},
+                {u"partNumber"_s, u"0001"_s}});
+        }
+        groups.insert(QString());
+        for (const QString &group : groups) {
+            const auto blank = cat::previewCsv(cat::csvTemplate(group), {});
+            QVERIFY2(blank.error.isEmpty(), qPrintable(blank.error));
+            QVERIFY(blank.rows.empty());
+            const auto schema = QJsonDocument::fromJson(cat::dataDictionary(group)).object();
+            QCOMPARE(schema.value(u"version").toInt(), cat::schemaVersion);
+            QString error;
+            const auto tok = readCsvRecords(cat::csvTemplate(group), &error);
+            QVERIFY(error.isEmpty());
+            QCOMPARE(tok.front().cells.size(), schema.value(u"fields").toArray().size());
+            const QByteArray csv = cat::exportCsv(all, group);
+            const auto imported = cat::previewCsv(csv, {});
+            QVERIFY2(imported.error.isEmpty(), qPrintable(imported.error));
+            QVERIFY(!imported.rows.empty());
+            for (const auto &row : imported.rows)
+                QVERIFY2(row.change == cat::Change::Add, qPrintable(row.message));
+            QCOMPARE(cat::exportCsv(cat::apply({}, imported), group), csv);
+        }
+    }
+
+    void independentlyAuthoredCsv()
+    {
+        // Handwritten external fixture. Values and company are fictional.
+        const QByteArray data =
+            "Part number,Manufacturer,Type,Category,Schema version,Description,Minimum service temperature (C),"
+            "Maximum service temperature (C),Source records JSON,Thermal tests JSON,Type details JSON\r\n"
+            "0008,Fictional Lab,protective-sleeve,sleeving,1,\"A \"\"test\"\", caf\xc3\xa9\r\nline 2\",-30,180,"
+            "\"[{\"\"url\"\":\"\"https://example.com/source\"\",\"\"revision\"\":\"\"B\"\"}]\","
+            "\"[{\"\"deltaC\"\":31,\"\"sourceC\"\":350,\"\"sourceIndex\"\":0}]\","
+            "\"{\"\"future\"\":true}\"\r\n";
+        const auto preview = cat::previewCsv(data, {});
+        QVERIFY2(preview.error.isEmpty(), qPrintable(preview.error));
+        QCOMPARE(preview.rows.size(), size_t(1));
+        QVERIFY2(preview.rows.front().change == cat::Change::Add, qPrintable(preview.rows.front().message));
+        const Library first = cat::apply({}, preview);
+        QCOMPARE(first.catalogParts.size(), size_t(1));
+        QCOMPARE(first.catalogParts.front().value(u"partNumber").toString(), u"0008"_s);
+        QCOMPARE(first.catalogParts.front().value(u"description").toString(), u"A \"test\", caf\u00e9\r\nline 2"_s);
+        const auto json = deserializeLibrary(serializeLibrary(first), nullptr);
+        QVERIFY(json && *json == first);
+        const QByteArray exported = cat::exportCsv(first);
+        const Library second = cat::apply({}, cat::previewCsv(exported, {}));
+        QVERIFY(first == second);
+        QCOMPARE(cat::exportCsv(second), exported);
+    }
+
+    void conflictsAndErrors()
+    {
+        const QByteArray header = "Schema version,Category,Type,Manufacturer,Part number,Description,Locked\r\n";
+        const QByteArray a = "1,tape-wrap,tape,Fixture,0001,Original,true\r\n";
+        const QByteArray b = "1,tape-wrap,tape,Fixture,0002,Original,\r\n";
+        const Library base = cat::apply({}, cat::previewCsv(header + a + b, {}));
+        QCOMPARE(base.catalogParts.size(), size_t(2));
+        const auto preview = cat::previewCsv(header
+            + "1,tape-wrap,tape,fixture,0001,New,true\r\n1,tape-wrap,tape,fixture,0002,New,\r\n", base);
+        QCOMPARE(preview.rows.size(), size_t(2));
+        QVERIFY(preview.rows[0].change == cat::Change::Locked);
+        QVERIFY(preview.rows[1].change == cat::Change::Conflict);
+        QVERIFY(cat::apply(base, preview) == base);
+        const Library replaced = cat::apply(base, preview, {2, 3});
+        QCOMPARE(replaced.catalogParts[0].value(u"description").toString(), u"Original"_s);
+        QCOMPARE(replaced.catalogParts[1].value(u"description").toString(), u"New"_s);
+        const auto duplicate = cat::previewCsv(header + a + a, base);
+        QVERIFY(duplicate.rows[0].change == cat::Change::Duplicate);
+        QVERIFY(duplicate.rows[1].change == cat::Change::Duplicate);
+        const auto ambiguous = cat::previewCsv(header + b + "1,tape-wrap,tape,Fixture,0002,Other,\r\n", {});
+        QVERIFY(ambiguous.rows[0].change == cat::Change::Invalid);
+        QVERIFY(ambiguous.rows[1].change == cat::Change::Invalid);
+        QVERIFY(cat::apply({}, ambiguous).catalogParts.empty());
+        QVERIFY(!cat::previewCsv(header + a + "1,tape-wrap,tape,Fixture,\"bad\r\n", base).error.isEmpty());
+        QVERIFY(!cat::previewCsv("Schema version,Category,Type,Unsupported\n", base).error.isEmpty());
+        const auto unsupported = cat::previewCsv(header + "2,tape-wrap,tape,Fixture,0003,,\n", base);
+        QVERIFY(unsupported.rows.front().change == cat::Change::Invalid);
+        QVERIFY(!cat::isWebUrl(u"file:///tmp/drawing.pdf"_s));
+        QVERIFY(!cat::isWebUrl(u"https://user:pass@example.com/drawing.pdf"_s));
+        QVERIFY(cat::isWebUrl(u"https://example.com/drawing.pdf"_s));
+
+        const auto claimed = cat::previewCsv(
+            "Schema version,Category,Type,Manufacturer,Part number,Verification status,Datasheet URL\n"
+            "1,heat-shrink,shrink-tubing,Fixture,0003,reviewed,https://example.com/source\n", {});
+        const auto unreviewed = cat::apply({}, claimed);
+        QCOMPARE(unreviewed.catalogParts.size(), size_t(1));
+        QCOMPARE(unreviewed.catalogParts.front().value(u"verification").toString(), u"source-backed"_s);
+    }
+
+    void legacyAndNomexPack()
+    {
+        const auto legacy = deserializeLibrary(R"({
+            "wireTypes":[{"id":"0001","name":"Wire","extraVendorKey":9}],
+            "pinParts":[{"kind":"seal","partNumber":"S1"},{"kind":"terminal","partNumber":"T001"}],
+            "futureRoot":{"keep":true}})", nullptr);
+        QVERIFY(legacy);
+        const auto restored = cat::apply({}, cat::previewCsv(cat::exportCsv(*legacy), {}));
+        QVERIFY(restored.wireTypes == legacy->wireTypes);
+        QVERIFY(restored.pinParts == legacy->pinParts);
+        auto changedDisplay = cat::records(*legacy).front();
+        changedDisplay[u"partNumber"] = u"wrong"_s;
+        QVERIFY(!cat::recordError(changedDisplay).isEmpty());
+        QCOMPARE(legacy->libraryExtra.value(u"futureRoot").toObject().value(u"keep").toBool(), true);
+        const auto legacyAgain = deserializeLibrary(serializeLibrary(*legacy), nullptr);
+        QVERIFY(legacyAgain && *legacyAgain == *legacy);
+
+        QFile pack(QFINDTESTDATA("../../resources/catalog/nomex-2026-12.json"));
+        QVERIFY(pack.open(QIODevice::ReadOnly));
+        const QByteArray data = pack.readAll();
+        const auto preview = cat::previewPack(data, *legacy);
+        QVERIFY2(preview.error.isEmpty(), qPrintable(preview.error));
+        QCOMPARE(preview.rows.size(), size_t(23));
+        const auto populated = cat::apply(*legacy, preview);
+        QCOMPARE(populated.catalogParts.size(), size_t(23));
+        QCOMPARE(populated.catalogVersions, (QStringList{u"nomex-2026-12.1"_s}));
+        QVERIFY(populated.wireTypes == legacy->wireTypes);
+        QVERIFY(populated.libraryExtra == legacy->libraryExtra);
+        const auto repeat = cat::previewPack(data, populated);
+        for (const auto &row : repeat.rows)
+            QVERIFY(row.change == cat::Change::Duplicate);
+        QVERIFY(cat::apply(populated, repeat) == populated);
+    }
+};
+
+QTEST_GUILESS_MAIN(TestCatalogCsv)
+#include "tst_catalogcsv.moc"

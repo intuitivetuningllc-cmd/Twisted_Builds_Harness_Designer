@@ -522,3 +522,50 @@ Use a decimal point for measurements. When generating CSV directly, quote cells 
 JSON arrays and double the quotes inside them. A spreadsheet's CSV export handles this
 escaping. JSON persistence preserves additional boot and opening fields. CSV transfers the
 documented catalog fields and opening records.
+
+## Professional catalog version 1
+
+The professional catalog adds optional `catalogParts` and `catalogVersions` arrays to
+the library JSON. The catalog schema has its own version, independent of the
+`.tbh` container schema. Existing wire-type, sleeving, connector, contact and boot
+records keep their native IDs and JSON arrays. The Catalog Preview writes
+`library-stage-2a.json` in the preview app-data folder. Until that file exists, it
+reads the Boot Library Preview's `library.json` as a starting point. Saves and the
+connector seeding path target the new file. Older builds can drop unknown fields when
+rewriting a catalog, so leave each preview's file in its original role.
+
+The **Catalog** tab generates blank CSV templates, field definitions and AI research
+instructions from `src/core/io/CatalogCsv.cpp`. Use the master template or a category
+template with the same contract. One record represents an exact manufacturer and
+orderable part number within a category and type. Keep these identifiers as text,
+including leading zeros. In Excel, use the text/CSV import wizard and set identifier
+columns to **Text**. Opening a CSV directly in a spreadsheet may convert identifiers.
+UTF-8, quoted multiline cells, escaped quotes and JSON cells are supported. Columns
+can be reordered. A blank template imports zero rows.
+
+Native rows in universal exports capture a complete **Native record JSON** object.
+Their existing IDs or part numbers remain authoritative. Existing native editors
+and the legacy Parts CSV reader still apply to earlier designs. Professional records
+can be edited in the Catalog tab. They are available for future part assignment work.
+
+An unbalanced or misplaced quote, invalid UTF-8, or an unknown or duplicate header
+rejects the file. Field errors produce skipped rows with diagnostics. New rows can be
+selected in the preview. Conflicts require explicit replacement, and locked records
+keep their existing values. Identical records are duplicates. External claims of
+**Reviewed** are downgraded on application to **Source-backed**. A user can review
+technical evidence in the catalog editor and then mark the record reviewed.
+Different values for the same identity within one universal CSV are skipped until
+the file is corrected.
+
+Use `Source records JSON` for multiple source documents and revisions. Fields cover
+document number, revision, dates, status, original/current/alternate links and the
+page or table used. Source links open only on an explicit click and accept HTTP or
+HTTPS. Service range, installation temperature, and measured thermal evidence are
+independent. Thermal tests store a signed delta and test conditions relative to the
+unprotected specimen. They leave the material service limit unchanged.
+
+An offline catalog pack is a JSON file with `catalogPackVersion` and
+`catalogParts`. Load it through **Import CSV / Pack**. The preview uses the same
+identity and conflict rules as CSV. Accepted records retain the pack version, and the
+library records which pack versions supplied accepted changes. The bundled
+`resources/catalog/nomex-2026-12.json` is also available through **Nomex Pack**.

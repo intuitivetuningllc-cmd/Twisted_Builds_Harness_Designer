@@ -145,7 +145,9 @@ std::optional<BootPart> editBoot(QWidget *parent, BootPart original, const std::
     openings->setAccessibleName(Tr::tr("Boot openings"));
     openings->setHorizontalHeaderLabels({Tr::tr("Drawing label"), Tr::tr("Expanded ID (mm)"), Tr::tr("Recovered ID (mm)")});
     openings->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
-    openings->setMinimumHeight(130);
+    openings->setMinimumHeight(openings->horizontalHeader()->sizeHint().height()
+                               + 5 * openings->verticalHeader()->defaultSectionSize());
+    openings->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
     form->addRow(Tr::tr("Openings"), openings);
     auto *help = new QLabel(Tr::tr("Use the drawing’s opening labels. Leave unknown measurements blank. Use a decimal point."), body);
     help->setWordWrap(true);

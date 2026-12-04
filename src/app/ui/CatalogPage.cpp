@@ -1,0 +1,646 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "ui/CatalogPage.h"
+
+#include "io/PartsCsv.h"
+#include "io/ZipArchive.h"
+
+#include <QCheckBox>
+#include <QComboBox>
+#include <QCoreApplication>
+#include <QDesktopServices>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QFile>
+#include <QFileDialog>
+#include <QFormLayout>
+#include <QHeaderView>
+#include <QHBoxLayout>
+#include <QInputDialog>
+#include <QJsonDocument>
+#include <QLabel>
+#include <QLineEdit>
+#include <QMessageBox>
+#include <QPlainTextEdit>
+#include <QPushButton>
+#include <QSaveFile>
+#include <QScrollArea>
+#include <QSet>
+#include <QSplitter>
+#include <QTableWidget>
+#include <QTextBrowser>
+#include <QUndoCommand>
+#include <QUndoStack>
+#include <QUrl>
+#include <QVBoxLayout>
+
+#include <algorithm>
+#include <cmath>
+#include <utility>
+
+namespace tbh::app {
+using namespace Qt::StringLiterals;
+namespace cat = io::catalog;
+namespace {
+class Tr
+{
+    Q_DECLARE_TR_FUNCTIONS(tbh::app::CatalogPage)
+};
+
+QString categoryLabel(const QString &key)
+{
+    if (key == u"wires-cables") return Tr::tr("Wires & Cables");
+    if (key == u"connectors") return Tr::tr("Connectors");
+    if (key == u"contacts-seals-plugs") return Tr::tr("Contacts, Seals & Plugs");
+    if (key == u"sleeving") return Tr::tr("Sleeving");
+    if (key == u"boots-backshells") return Tr::tr("Boots & Backshells");
+    if (key == u"heat-shrink") return Tr::tr("Heat Shrink");
+    if (key == u"labels-markers") return Tr::tr("Labels & Markers");
+    if (key == u"tape-wrap") return Tr::tr("Tape & Wrap");
+    if (key == u"lacing-ties") return Tr::tr("Lacing & Ties");
+    if (key == u"crimp-terminations") return Tr::tr("Crimp Terminations");
+    if (key == u"splices-shield-terminations") return Tr::tr("Splices & Shield Terminations");
+    if (key == u"adhesives") return Tr::tr("Adhesives");
+    if (key == u"mounting-hardware") return Tr::tr("Mounting Hardware");
+    return Tr::tr("All categories");
+}
+
+QString link(const QString &url, const QString &name)
+{
+    return cat::isWebUrl(url) ? u"<a href=\"%1\">%2</a>"_s.arg(url.toHtmlEscaped(), name.toHtmlEscaped()) : QString();
+}
+
+bool save(QWidget *parent, const QString &title, const QString &name, const QString &filter,
+          const QByteArray &data)
+{
+    const QString path = QFileDialog::getSaveFileName(parent, title, name, filter);
+    if (path.isEmpty())
+        return false;
+    QSaveFile file(path);
+    if (file.open(QIODevice::WriteOnly) && file.write(data) == data.size() && file.commit())
+        return true;
+    QMessageBox::warning(parent, title, file.errorString());
+    return false;
+}
+
+class ChangeLibrary : public QUndoCommand
+{
+public:
+    ChangeLibrary(Library before, Library after, CatalogPage::Write apply, const QString &label)
+        : QUndoCommand(label), m_before(std::move(before)), m_after(std::move(after)), m_apply(std::move(apply))
+    {}
+    void undo() override { m_apply(m_before); }
+    void redo() override { m_apply(m_after); }
+private:
+    Library m_before;
+    Library m_after;
+    CatalogPage::Write m_apply;
+};
+
+QString changeLabel(cat::Change change)
+{
+    switch (change) {
+    case cat::Change::Add: return Tr::tr("Add");
+    case cat::Change::Duplicate: return Tr::tr("Duplicate");
+    case cat::Change::Conflict: return Tr::tr("Conflict");
+    case cat::Change::Locked: return Tr::tr("Locked");
+    case cat::Change::Invalid: return Tr::tr("Skipped");
+    }
+    return {};
+}
+
+QString partLabel(const QJsonObject &part)
+{
+    return u"%1 %2"_s.arg(part.value(u"manufacturer").toString(), part.value(u"partNumber").toString()).trimmed();
+}
+
+QString inputText(QWidget *widget)
+{
+    if (const auto *line = qobject_cast<QLineEdit *>(widget))
+        return line->text();
+    if (const auto *multi = qobject_cast<QPlainTextEdit *>(widget))
+        return multi->toPlainText();
+    return qobject_cast<QComboBox *>(widget)->currentText();
+}
+} // namespace
+
+CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
+    : QWidget(parent), m_read(std::move(read)), m_write(std::move(write)), m_history(new QUndoStack(this)),
+      m_categories(new QComboBox(this)), m_verification(new QComboBox(this)),
+      m_search(new QLineEdit(this)), m_manufacturer(new QLineEdit(this)), m_family(new QLineEdit(this)),
+      m_temperature(new QLineEdit(this)), m_table(new QTableWidget(0, 7, this)),
+      m_details(new QTextBrowser(this))
+{
+    auto *layout = new QVBoxLayout(this);
+    auto *filters = new QHBoxLayout;
+    auto *advanced = new QHBoxLayout;
+    layout->addLayout(filters);
+    layout->addLayout(advanced);
+    m_categories->setAccessibleName(tr("Catalog category"));
+    m_categories->addItem(categoryLabel({}), QString());
+    QSet<QString> groups;
+    for (const auto &type : cat::types()) {
+        const QString token = QString::fromLatin1(type.category);
+        if (!groups.contains(token)) {
+            groups.insert(token);
+            m_categories->addItem(categoryLabel(token), token);
+        }
+    }
+    m_verification->setAccessibleName(tr("Verification filter"));
+    m_verification->addItem(tr("Any verification"), QString());
+    m_verification->addItem(tr("Unreviewed"), u"unreviewed"_s);
+    m_verification->addItem(tr("Source-backed"), u"source-backed"_s);
+    m_verification->addItem(tr("Reviewed"), u"reviewed"_s);
+    m_verification->addItem(tr("Conflicting evidence"), u"conflict"_s);
+    filters->addWidget(m_categories);
+    filters->addWidget(m_search, 1);
+    filters->addWidget(m_verification);
+    for (const auto &[edit, label] : {std::pair{m_search, tr("Search parts and sources")},
+            std::pair{m_manufacturer, tr("Manufacturer")}, std::pair{m_family, tr("Product family")},
+            std::pair{m_temperature, tr("Service temperature includes (°C)")}}) {
+        edit->setAccessibleName(label);
+        edit->setPlaceholderText(label);
+        if (edit != m_search)
+            advanced->addWidget(edit);
+        connect(edit, &QLineEdit::textChanged, this, &CatalogPage::updateTable);
+    }
+    connect(m_categories, &QComboBox::currentIndexChanged, this, &CatalogPage::updateTable);
+    connect(m_verification, &QComboBox::currentIndexChanged, this, &CatalogPage::updateTable);
+
+    m_table->setAccessibleName(tr("Catalog results"));
+    m_table->setHorizontalHeaderLabels({tr("Category"), tr("Manufacturer"), tr("Part number"), tr("Family"),
+                                        tr("Type"), tr("Verification"), tr("Service °C")});
+    m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
+    m_table->setSelectionMode(QAbstractItemView::SingleSelection);
+    m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    m_table->horizontalHeader()->setStretchLastSection(true);
+    m_table->setSortingEnabled(true);
+    m_details->setAccessibleName(tr("Catalog part details"));
+    m_details->setOpenLinks(false);
+    connect(m_details, &QTextBrowser::anchorClicked, this, [](const QUrl &url) {
+        if (cat::isWebUrl(url.toString(QUrl::FullyEncoded)))
+            QDesktopServices::openUrl(url);
+    });
+    auto *split = new QSplitter(Qt::Horizontal, this);
+    split->addWidget(m_table);
+    split->addWidget(m_details);
+    split->setStretchFactor(0, 3);
+    split->setStretchFactor(1, 2);
+    layout->addWidget(split, 1);
+    connect(m_table, &QTableWidget::itemSelectionChanged, this, &CatalogPage::showDetails);
+    connect(m_table, &QTableWidget::cellDoubleClicked, this, [this] { edit(false, false); });
+
+    auto *actions = new QHBoxLayout;
+    auto *exchange = new QHBoxLayout;
+    layout->addLayout(actions);
+    layout->addLayout(exchange);
+    auto button = [this](QHBoxLayout *row, const QString &text, const auto &activate) {
+        auto *widget = new QPushButton(text, this);
+        widget->setAutoDefault(false);
+        connect(widget, &QPushButton::clicked, this, activate);
+        row->addWidget(widget);
+        return widget;
+    };
+    button(actions, tr("Add"), [this] { edit(false, true); });
+    button(actions, tr("Edit"), [this] { edit(false, false); });
+    button(actions, tr("Duplicate"), [this] { edit(true, false); });
+    button(actions, tr("Delete"), &CatalogPage::remove);
+    auto *undo = button(actions, tr("Undo"), [this] { m_history->undo(); });
+    auto *redo = button(actions, tr("Redo"), [this] { m_history->redo(); });
+    undo->setEnabled(false);
+    redo->setEnabled(false);
+    connect(m_history, &QUndoStack::canUndoChanged, undo, &QPushButton::setEnabled);
+    connect(m_history, &QUndoStack::canRedoChanged, redo, &QPushButton::setEnabled);
+    actions->addStretch();
+    button(exchange, tr("Import CSV / Pack…"), &CatalogPage::importFile);
+    button(exchange, tr("Export CSV…"), &CatalogPage::exportCsv);
+    button(exchange, tr("Download Templates / AI Instructions…"), &CatalogPage::downloadTemplates);
+    button(exchange, tr("Nomex Pack…"), [this] {
+        QFile file(u":/catalog/nomex-2026-12.json"_s);
+        if (file.open(QIODevice::ReadOnly))
+            reviewImport(file.readAll(), true);
+        else
+            QMessageBox::warning(this, tr("Catalog pack"), file.errorString());
+    });
+    exchange->addStretch();
+}
+
+QString CatalogPage::category() const { return m_categories->currentData().toString(); }
+
+void CatalogPage::reload()
+{
+    if (auto current = m_read()) {
+        if (*current != m_library)
+            m_history->clear();
+        m_library = std::move(*current);
+        m_rows = cat::records(m_library);
+        updateTable();
+    }
+}
+
+void CatalogPage::updateTable()
+{
+    m_table->setSortingEnabled(false);
+    m_table->setRowCount(0);
+    bool validTemperature = false;
+    const double temperature = m_temperature->text().toDouble(&validTemperature);
+    if (!m_temperature->text().trimmed().isEmpty() && (!validTemperature || !std::isfinite(temperature))) {
+        m_table->setSortingEnabled(true);
+        m_details->setPlainText(tr("Enter one numeric service temperature in °C."));
+        return;
+    }
+    for (size_t i = 0; i < m_rows.size(); ++i) {
+        const QJsonObject &part = m_rows[i];
+        const QString group = part.value(u"category").toString();
+        const QString status = part.value(u"verification").toString(u"unreviewed"_s);
+        const QString make = part.value(u"manufacturer").toString();
+        const QString family = part.value(u"family").toString();
+        const auto minimum = part.value(u"serviceMinC");
+        const auto maximum = part.value(u"serviceMaxC");
+        if ((!category().isEmpty() && category() != group) ||
+            (!m_verification->currentData().toString().isEmpty() && m_verification->currentData().toString() != status) ||
+            !make.contains(m_manufacturer->text(), Qt::CaseInsensitive) ||
+            !family.contains(m_family->text(), Qt::CaseInsensitive) ||
+            (validTemperature && (!minimum.isDouble() || !maximum.isDouble()
+                                  || temperature < minimum.toDouble() || temperature > maximum.toDouble())))
+            continue;
+        const QString document = QString::fromUtf8(QJsonDocument(part).toJson(QJsonDocument::Compact));
+        if (!document.contains(m_search->text().trimmed(), Qt::CaseInsensitive))
+            continue;
+        const int row = m_table->rowCount();
+        m_table->insertRow(row);
+        const QStringList cells{categoryLabel(group), make, part.value(u"partNumber").toString(), family,
+                                part.value(u"type").toString(), part.contains(u"native") ? tr("Native record") : status,
+                                minimum.isDouble() || maximum.isDouble()
+                                    ? u"%1 … %2"_s.arg(cat::fieldText(minimum), cat::fieldText(maximum)) : QString()};
+        for (int column = 0; column < cells.size(); ++column)
+            m_table->setItem(row, column, new QTableWidgetItem(cells[column]));
+        m_table->item(row, 0)->setData(Qt::UserRole, qulonglong(i));
+    }
+    m_table->setSortingEnabled(true);
+    showDetails();
+}
+
+QJsonObject CatalogPage::selected() const
+{
+    const auto selected = m_table->selectedItems();
+    if (selected.isEmpty())
+        return {};
+    const auto *first = m_table->item(selected.front()->row(), 0);
+    if (!first)
+        return {};
+    const size_t index = size_t(first->data(Qt::UserRole).toULongLong());
+    return index < m_rows.size() ? m_rows[index] : QJsonObject{};
+}
+
+void CatalogPage::showDetails()
+{
+    const auto part = selected();
+    if (part.isEmpty()) {
+        m_details->setPlainText(m_table->rowCount() == 0
+            ? tr("No matching parts. Adjust the filters or add a record.")
+            : tr("Select a part to view its specifications and sources."));
+        return;
+    }
+    QString html = u"<h3>%1</h3>"_s.arg(partLabel(part).toHtmlEscaped());
+    for (const auto &field : cat::fields()) {
+        const auto value = part.value(QLatin1StringView(field.key));
+        const QLatin1StringView key(field.key);
+        if (!value.isUndefined() && key != u"schemaVersion" && key != u"sources" && key != u"thermalTests") {
+            const QString name = QString::fromLatin1(field.header).toHtmlEscaped();
+            const QString content = field.type == cat::ValueType::Url
+                ? link(value.toString(), value.toString()) : cat::fieldText(value).toHtmlEscaped();
+            html += u"<p><b>%1</b><br>%2</p>"_s.arg(name, content);
+        }
+    }
+    for (const auto &source : part.value(u"sources").toArray()) {
+        const QJsonObject doc = source.toObject();
+        const QString title = doc.value(u"title").toString(tr("Source"));
+        QStringList info;
+        for (const QString &key : {u"authority"_s, u"documentNumber"_s, u"revision"_s, u"publicationDate"_s,
+                                   u"locator"_s, u"status"_s, u"lastTechnicalReview"_s}) {
+            if (!doc.value(key).toString().isEmpty())
+                info << doc.value(key).toString().toHtmlEscaped();
+        }
+        html += u"<p><b>%1</b><br>%2</p>"_s.arg(title.toHtmlEscaped(), info.join(u" · "_s));
+        for (const QString &key : {u"url"_s, u"currentUrl"_s}) {
+            const QString anchor = link(doc.value(key).toString(), title);
+            if (!anchor.isEmpty())
+                html += u"<p>%1</p>"_s.arg(anchor);
+        }
+        for (const auto &url : doc.value(u"alternateUrls").toArray())
+            html += u"<p>%1</p>"_s.arg(link(url.toString(), tr("Alternate source")));
+    }
+    for (const auto &url : part.value(u"native").toObject().value(u"datasheets").toArray())
+        html += u"<p>%1</p>"_s.arg(link(url.toString(), url.toString()));
+    const auto tests = part.value(u"thermalTests").toArray();
+    if (tests.isEmpty()) {
+        html += u"<p>%1</p>"_s.arg(tr("Measured thermal protection: data unavailable.").toHtmlEscaped());
+    } else {
+        html += u"<h4>%1</h4>"_s.arg(tr("Measured thermal protection").toHtmlEscaped());
+        for (const auto &value : tests) {
+            const QJsonObject test = value.toObject();
+            const auto delta = test.value(u"deltaC");
+            const auto source = test.value(u"sourceC");
+            const QString result = delta.isDouble()
+                ? tr("Reduction %1 °C").arg(cat::fieldText(delta)) : tr("Reduction unavailable");
+            const QString conditions = source.isDouble()
+                ? tr("Radiant source %1 °C").arg(cat::fieldText(source)) : QString();
+            html += u"<p><b>%1</b> %2<br>%3</p>"_s.arg(result.toHtmlEscaped(), conditions.toHtmlEscaped(),
+                cat::fieldText(test).toHtmlEscaped());
+        }
+    }
+    m_details->setHtml(html);
+}
+
+void CatalogPage::edit(bool copy, bool add)
+{
+    QJsonObject part = add ? QJsonObject{} : selected();
+    if (!add && (part.isEmpty() || part.contains(u"native"))) {
+        QMessageBox::information(this, tr("Catalog"), tr("Select a professional part. Use the existing library tabs to edit native records."));
+        return;
+    }
+    const auto current = m_read();
+    if (!current)
+        return;
+    if (add) {
+        QStringList labels;
+        std::vector<const cat::Type *> choices;
+        for (const auto &type : cat::types()) {
+            if (type.nativeArray || (!category().isEmpty() && category() != QLatin1StringView(type.category)))
+                continue;
+            choices.push_back(&type);
+            labels << u"%1 — %2"_s.arg(categoryLabel(QString::fromLatin1(type.category)), QLatin1StringView(type.name));
+        }
+        bool ok = false;
+        const QString choice = QInputDialog::getItem(this, tr("Add catalog part"), tr("Component type"), labels, 0, false, &ok);
+        if (!ok)
+            return;
+        const auto *type = choices[size_t(labels.indexOf(choice))];
+        part = {{u"schemaVersion"_s, cat::schemaVersion}, {u"category"_s, QString::fromLatin1(type->category)},
+                {u"type"_s, QString::fromLatin1(type->name)}};
+    }
+    const QString originalKey = copy || add ? QString() : cat::identity(part);
+    if (copy) {
+        part.remove(u"partNumber");
+        part.remove(u"locked");
+        part.remove(u"verification");
+    }
+    QDialog editor(this);
+    editor.setWindowTitle(add || copy ? tr("New Catalog Part") : tr("Edit Catalog Part"));
+    editor.resize(700, 650);
+    auto *layout = new QVBoxLayout(&editor);
+    auto *scroll = new QScrollArea(&editor);
+    scroll->setWidgetResizable(true);
+    auto *body = new QWidget(scroll);
+    auto *form = new QFormLayout(body);
+    scroll->setWidget(body);
+    layout->addWidget(scroll);
+    struct Input { const cat::Field *field; QWidget *widget; QString initialText; };
+    std::vector<Input> inputs;
+    for (const auto &field : cat::fields()) {
+        const QLatin1StringView key(field.key);
+        if (field.required || key == u"native" || !cat::applies(field, part.value(u"category").toString()))
+            continue;
+        const QString name = QString::fromLatin1(field.header);
+        const QString value = cat::fieldText(part.value(QLatin1StringView(field.key)));
+        QWidget *widget;
+        if (field.type == cat::ValueType::Array || field.type == cat::ValueType::Object
+            || key == u"description" || key == u"notes") {
+            auto *multi = new QPlainTextEdit(value, body);
+            multi->setMaximumHeight(multi->fontMetrics().height() * 4);
+            widget = multi;
+        } else if (*field.tokens || field.type == cat::ValueType::Boolean) {
+            auto *options = new QComboBox(body);
+            options->addItem(QString());
+            options->addItems(QString::fromLatin1(field.type == cat::ValueType::Boolean ? "false true" : field.tokens).split(u' '));
+            options->setCurrentText(value);
+            widget = options;
+        } else {
+            widget = new QLineEdit(value, body);
+        }
+        widget->setAccessibleName(name);
+        widget->setToolTip(QString::fromLatin1(field.description));
+        form->addRow(name, widget);
+        inputs.push_back({&field, widget, inputText(widget)});
+    }
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &editor);
+    layout->addWidget(buttons);
+    connect(buttons, &QDialogButtonBox::rejected, &editor, &QDialog::reject);
+    connect(buttons, &QDialogButtonBox::accepted, &editor, [&] {
+        QJsonObject updated = part;
+        for (const auto &[field, widget, initialText] : inputs) {
+            const QString value = inputText(widget);
+            if (value == initialText)
+                continue;
+            const QLatin1StringView key(field->key);
+            if (value.isEmpty())
+                updated.remove(key);
+            else
+                updated[key] = cat::fieldValue(*field, value);
+        }
+        if (part.value(u"verification").toString() == u"reviewed"
+            && updated.value(u"verification").toString() == u"reviewed" && updated != part)
+            updated[u"verification"] = u"source-backed"_s;
+        const QString error = cat::recordError(updated);
+        if (!error.isEmpty()) {
+            QMessageBox::warning(&editor, tr("Catalog part"), error);
+            return;
+        }
+        auto after = *current;
+        const QString newKey = cat::identity(updated);
+        const auto same = std::find_if(after.catalogParts.begin(), after.catalogParts.end(), [&](const auto &entry) {
+            return cat::identity(entry) == newKey;
+        });
+        if (newKey != originalKey && same != after.catalogParts.end()) {
+            QMessageBox::warning(&editor, tr("Catalog part"), tr("This manufacturer, part number and type already exist."));
+            return;
+        }
+        const auto previous = std::find_if(after.catalogParts.begin(), after.catalogParts.end(), [&](const auto &entry) {
+            return cat::identity(entry) == originalKey;
+        });
+        if (previous == after.catalogParts.end())
+            after.catalogParts.push_back(updated);
+        else
+            *previous = updated;
+        change(*current, std::move(after), tr("Edit catalog part"));
+        editor.accept();
+    });
+    editor.exec();
+}
+
+void CatalogPage::remove()
+{
+    const auto part = selected();
+    if (part.isEmpty() || part.contains(u"native") || part.value(u"locked").toBool())
+        return;
+    if (const auto current = m_read()) {
+        auto after = *current;
+        const QString key = cat::identity(part);
+        std::erase_if(after.catalogParts, [&](const auto &entry) { return cat::identity(entry) == key; });
+        change(*current, std::move(after), tr("Delete catalog part"));
+    }
+}
+
+void CatalogPage::change(Library before, Library after, const QString &label)
+{
+    if (before != after)
+        m_history->push(new ChangeLibrary(std::move(before), std::move(after), [this](const Library &next) {
+            replace(next);
+        }, label));
+}
+
+void CatalogPage::replace(const Library &library)
+{
+    m_write(library);
+    m_library = library;
+    m_rows = cat::records(library);
+    updateTable();
+}
+
+void CatalogPage::exportCsv()
+{
+    if (const auto library = m_read())
+        save(this, tr("Export Catalog CSV"), u"parts-catalog.csv"_s, tr("CSV files (*.csv)"),
+             cat::exportCsv(*library, category()));
+}
+
+void CatalogPage::downloadTemplates()
+{
+    io::ZipEntries entries;
+    auto add = [&](const QString &id, const QString &group) {
+        entries[id + u".csv"_s] = cat::csvTemplate(group);
+        entries[id + u"-schema.json"_s] = cat::dataDictionary(group);
+        entries[id + u"-ai-instructions.txt"_s] = cat::researchInstructions(group);
+    };
+    add(u"master"_s, {});
+    for (int i = 1; i < m_categories->count(); ++i) {
+        const QString group = m_categories->itemData(i).toString();
+        add(group, group);
+    }
+    Library fixture;
+    fixture.catalogParts.push_back({{u"schemaVersion"_s, cat::schemaVersion}, {u"category"_s, u"sleeving"_s},
+        {u"type"_s, u"protective-sleeve"_s}, {u"manufacturer"_s, u"Fictional test fixture"_s},
+        {u"partNumber"_s, u"0001"_s}, {u"notes"_s, u"Test example only; do not use in a design."_s}});
+    entries[u"examples/test-only.csv"_s] = cat::exportCsv(fixture);
+    QString error;
+    if (auto zip = io::writeZip(entries, &error))
+        save(this, tr("Download Catalog Templates"), u"parts-catalog-templates-v1.zip"_s,
+             tr("ZIP archives (*.zip)"), *zip);
+    else
+        QMessageBox::warning(this, tr("Catalog templates"), error);
+}
+
+void CatalogPage::importFile()
+{
+    const QString path = QFileDialog::getOpenFileName(this, tr("Import Catalog"),
+        {}, tr("Catalog CSV and packs (*.csv *.json)"));
+    if (path.isEmpty())
+        return;
+    QFile file(path);
+    if (file.open(QIODevice::ReadOnly))
+        reviewImport(file.readAll(), path.endsWith(u".json"_s, Qt::CaseInsensitive));
+    else
+        QMessageBox::warning(this, tr("Import Catalog"), file.errorString());
+}
+
+void CatalogPage::reviewImport(const QByteArray &data, bool pack, bool legacy)
+{
+    const auto current = m_read();
+    if (!current)
+        return;
+    if (*current != m_library)
+        m_history->clear();
+    if (!pack && !legacy) {
+        QString syntaxError;
+        const auto rows = io::readCsvRecords(data, &syntaxError);
+        if (!rows.empty()) {
+            const auto &header = rows.front().cells;
+            legacy = header.contains(u"Type"_s, Qt::CaseInsensitive)
+                     && !header.contains(u"Schema version"_s, Qt::CaseInsensitive)
+                     && !header.contains(u"Category"_s, Qt::CaseInsensitive);
+        }
+    }
+    QStringList legacyProblems;
+    cat::Preview preview;
+    if (legacy) {
+        const auto parts = io::readPartsCsv(data);
+        legacyProblems = parts.problems;
+        Library incoming;
+        incoming.connectorParts = parts.connectorParts;
+        incoming.pinParts = parts.pinParts;
+        incoming.bootParts = parts.bootParts;
+        preview = cat::previewCsv(cat::exportCsv(incoming), *current);
+    } else {
+        preview = pack ? cat::previewPack(data, *current) : cat::previewCsv(data, *current);
+    }
+    if (!preview.error.isEmpty()) {
+        QMessageBox::warning(this, tr("Import Catalog"), preview.error);
+        return;
+    }
+    QDialog dialog(this);
+    dialog.setWindowTitle(tr("Review Catalog Import"));
+    dialog.resize(880, 540);
+    auto *layout = new QVBoxLayout(&dialog);
+    auto *summary = new QLabel(tr("New rows are selected. Existing values are kept unless you select a conflict."), &dialog);
+    summary->setWordWrap(true);
+    layout->addWidget(summary);
+    if (!preview.packVersion.isEmpty())
+        layout->addWidget(new QLabel(tr("Pack %1").arg(preview.packVersion), &dialog));
+    auto *table = new QTableWidget(0, 5, &dialog);
+    table->setAccessibleName(tr("Import decisions"));
+    table->setHorizontalHeaderLabels({tr("Apply"), tr("Line"), tr("Result"), tr("Part"), tr("Details")});
+    table->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    table->setSelectionBehavior(QAbstractItemView::SelectRows);
+    table->horizontalHeader()->setStretchLastSection(true);
+    layout->addWidget(table, 1);
+    auto *diff = new QPlainTextEdit(&dialog);
+    diff->setAccessibleName(tr("Existing and incoming values"));
+    diff->setReadOnly(true);
+    layout->addWidget(diff, 1);
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Apply | QDialogButtonBox::Cancel, &dialog);
+    layout->addWidget(buttons);
+    for (const auto &row : preview.rows) {
+        const int index = table->rowCount();
+        table->insertRow(index);
+        auto *choice = new QTableWidgetItem;
+        if (row.change == cat::Change::Add || row.change == cat::Change::Conflict)
+            choice->setCheckState(row.change == cat::Change::Add ? Qt::Checked : Qt::Unchecked);
+        table->setItem(index, 0, choice);
+        table->setItem(index, 1, new QTableWidgetItem(legacy ? QString() : QString::number(row.line)));
+        table->setItem(index, 2, new QTableWidgetItem(changeLabel(row.change)));
+        table->setItem(index, 3, new QTableWidgetItem(partLabel(row.incoming)));
+        table->setItem(index, 4, new QTableWidgetItem(row.message));
+    }
+    for (const auto &problem : legacyProblems) {
+        const int index = table->rowCount();
+        table->insertRow(index);
+        table->setItem(index, 2, new QTableWidgetItem(tr("Skipped")));
+        table->setItem(index, 4, new QTableWidgetItem(problem));
+    }
+    connect(table, &QTableWidget::currentCellChanged, &dialog, [&](int row) {
+        if (row < 0 || size_t(row) >= preview.rows.size()) {
+            diff->clear();
+            return;
+        }
+        const auto &entry = preview.rows[size_t(row)];
+        diff->setPlainText(tr("Existing\n%1\nIncoming\n%2")
+            .arg(QString::fromUtf8(QJsonDocument(entry.existing).toJson()),
+                 QString::fromUtf8(QJsonDocument(entry.incoming).toJson())));
+    });
+    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    connect(buttons->button(QDialogButtonBox::Apply), &QPushButton::clicked, &dialog, [&] {
+        QList<int> replaceLines;
+        for (int i = 0; i < int(preview.rows.size()); ++i) {
+            auto &row = preview.rows[size_t(i)];
+            if (table->item(i, 0)->checkState() == Qt::Checked && row.change == cat::Change::Conflict)
+                replaceLines.append(row.line);
+            if (table->item(i, 0)->checkState() != Qt::Checked && row.change == cat::Change::Add)
+                row.change = cat::Change::Invalid;
+        }
+        change(*current, cat::apply(*current, preview, replaceLines), tr("Import catalog"));
+        dialog.accept();
+    });
+    dialog.exec();
+}
+
+} // namespace tbh::app

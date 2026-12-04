@@ -24,6 +24,7 @@ add_library(tbh_app_lib STATIC
     ui/NoteItem.h ui/NoteItem.cpp
     ui/ConnectorEdits.h ui/ConnectorEdits.cpp
     ui/BootPartsPage.h ui/BootPartsPage.cpp
+    ui/CatalogPage.h ui/CatalogPage.cpp
     ui/Format.h ui/Format.cpp
     ui/HelpDialog.h ui/HelpDialog.cpp
     ui/LibraryDialog.h ui/LibraryDialog.cpp
@@ -50,6 +51,7 @@ qt_add_resources(tbh_app_lib "default_library"
     PREFIX "/"
     BASE "${PROJECT_SOURCE_DIR}/resources"
     FILES "${PROJECT_SOURCE_DIR}/resources/default-library/library.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/nomex-2026-12.json"
           "${PROJECT_SOURCE_DIR}/resources/icons/twisted-harness-designer.png")
 target_link_libraries(tbh_app_lib PUBLIC tbh_core Qt6::Widgets)
 tbh_set_warnings(tbh_app_lib)

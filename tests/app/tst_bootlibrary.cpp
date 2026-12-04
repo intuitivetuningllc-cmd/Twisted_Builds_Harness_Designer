@@ -146,6 +146,29 @@ private slots:
         QVERIFY(document->model()->userLibrary() == before);
     }
 
+    void stageTwoWritesSeparateCatalog()
+    {
+        const QString legacy = QFileInfo(libraryStore::userLibraryPath()).dir().filePath(u"library.json"_s);
+        QVERIFY(QDir().mkpath(QFileInfo(legacy).absolutePath()));
+        const QByteArray original = R"({"wireTypes":[{"id":"legacy","name":"Old wire"}]})";
+        QFile file(legacy);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        QCOMPARE(file.write(original), original.size());
+        file.close();
+        QString error;
+        Library catalog = libraryStore::loadUserLibrary(&error);
+        QVERIFY2(error.isEmpty(), qPrintable(error));
+        QCOMPARE(catalog.wireTypes.front().id, u"legacy"_s);
+        catalog.bootParts = {testBoot()};
+        QVERIFY2(libraryStore::saveUserLibrary(catalog, &error), qPrintable(error));
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        QCOMPARE(file.readAll(), original);
+        file.close();
+        QVERIFY(libraryStore::loadUserLibrary(&error) == catalog);
+        QVERIFY(QFile::remove(legacy));
+        QVERIFY(QFile::remove(libraryStore::userLibraryPath()));
+    }
+
     void importFilterRemoveAndUndo()
     {
         BootPart straight = testBoot();

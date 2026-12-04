@@ -13,6 +13,7 @@
 #include <QJsonDocument>
 #include <QLocale>
 #include <QRegularExpression>
+#include <QStringDecoder>
 
 #include <algorithm>
 #include <cmath>
@@ -26,19 +27,14 @@ class Tr
     Q_DECLARE_TR_FUNCTIONS(tbh::io::PartsCsv)
 };
 
-struct Record
-{
-    int line = 0; // where the record starts, 1-based
-    QStringList cells;
-};
-
 // Splits CSV text into records: quoted cells may hold separators, quotes ("") and newlines.
-std::vector<Record> parseRecords(const QString &text, QChar separator, int &unclosedQuoteLine)
+std::vector<CsvRecord> parseRecords(const QString &text, QChar separator, QString *error)
 {
-    std::vector<Record> records;
-    Record record{1, {}};
+    std::vector<CsvRecord> records;
+    CsvRecord record{1, {}};
     QString cell;
     bool quoted = false;
+    bool closed = false;
     int line = 1;
     auto endRecord = [&] {
         record.cells << cell;
@@ -46,7 +42,7 @@ std::vector<Record> parseRecords(const QString &text, QChar separator, int &uncl
         const bool blank = record.cells.size() == 1 && record.cells.first().trimmed().isEmpty();
         if (!blank)
             records.push_back(record);
-        record = Record{line, {}};
+        record = CsvRecord{line, {}};
     };
     for (qsizetype i = 0; i < text.size(); ++i) {
         const QChar c = text[i];
@@ -56,25 +52,34 @@ std::vector<Record> parseRecords(const QString &text, QChar separator, int &uncl
                 ++i;
             } else if (c == u'"') {
                 quoted = false;
+                closed = true;
             } else {
-                if (c == u'\n')
+                if (c == u'\n' || (c == u'\r' && (i + 1 == text.size() || text[i + 1] != u'\n')))
                     ++line;
                 cell += c;
             }
-        } else if (c == u'"') {
-            quoted = true;
         } else if (c == separator) {
             record.cells << cell;
             cell.clear();
-        } else if (c == u'\n') {
+            closed = false;
+        } else if (c == u'\n' || c == u'\r') {
+            if (c == u'\r' && i + 1 < text.size() && text[i + 1] == u'\n')
+                ++i;
             ++line;
             endRecord();
-        } else if (c != u'\r') {
+            closed = false;
+        } else if (c == u'"' && cell.isEmpty() && !closed) {
+            quoted = true;
+        } else if (c == u'"' || closed) {
+            *error = Tr::tr("Line %1: misplaced quote or text after a closing quote. The CSV file was rejected.")
+                         .arg(record.line);
+            return {};
+        } else {
             cell += c;
         }
     }
     if (quoted) {
-        unclosedQuoteLine = record.line;
+        *error = Tr::tr("Line %1: unclosed quoted field. The CSV file was rejected.").arg(record.line);
         return {};
     }
     if (!cell.isEmpty() || !record.cells.isEmpty())
@@ -90,7 +95,7 @@ QChar detectSeparator(const QString &text)
     for (const QChar c : text) {
         if (c == u'"')
             quoted = !quoted;
-        else if (!quoted && c == u'\n')
+        else if (!quoted && (c == u'\n' || c == u'\r'))
             break;
         else if (!quoted && c == u',')
             ++commas;
@@ -236,16 +241,32 @@ void putLast(std::vector<T> &list, T item, Same same)
 
 } // namespace
 
+std::vector<CsvRecord> readCsvRecords(const QByteArray &data, QString *error)
+{
+    QStringDecoder decode(QStringDecoder::Utf8);
+    QString text = decode(data);
+    error->clear();
+    if (decode.hasError()) {
+        *error = Tr::tr("The CSV file is not valid UTF-8.");
+        return {};
+    }
+    if (text.startsWith(QChar(0xFEFF)))
+        text.remove(0, 1);
+    return parseRecords(text, detectSeparator(text), error);
+}
+
+QByteArray writeCsvRow(const QStringList &cells)
+{
+    return csvRow(cells);
+}
+
 PartsCsv readPartsCsv(const QByteArray &data)
 {
     PartsCsv result;
-    QString text = QString::fromUtf8(data);
-    if (text.startsWith(QChar(0xFEFF)))
-        text.remove(0, 1);
-    int unclosedQuoteLine = 0;
-    const std::vector<Record> records = parseRecords(text, detectSeparator(text), unclosedQuoteLine);
-    if (unclosedQuoteLine) {
-        result.problems << Tr::tr("Line %1: unclosed quoted field. The CSV file was rejected.").arg(unclosedQuoteLine);
+    QString syntaxError;
+    const auto records = readCsvRecords(data, &syntaxError);
+    if (!syntaxError.isEmpty()) {
+        result.problems << syntaxError;
         return result;
     }
     if (records.empty()) {
@@ -261,7 +282,7 @@ PartsCsv readPartsCsv(const QByteArray &data)
     }
 
     for (size_t r = 1; r < records.size(); ++r) {
-        const Record &record = records[r];
+        const CsvRecord &record = records[r];
         auto cell = [&](QAnyStringView key) {
             const qsizetype column = columns.value(key.toString(), -1);
             return column >= 0 && column < record.cells.size() ? record.cells[column].trimmed() : QString();

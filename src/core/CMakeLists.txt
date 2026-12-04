@@ -15,6 +15,7 @@ add_library(tbh_core STATIC
     calc/PartFit.h calc/PartFit.cpp
     calc/WireLength.h calc/WireLength.cpp
     io/FileFormat.h
+    io/CatalogCsv.h io/CatalogCsv.cpp
     io/HarnessJson.h io/HarnessJson.cpp
     io/Migrations.h io/Migrations.cpp
     io/PartsCsv.h io/PartsCsv.cpp

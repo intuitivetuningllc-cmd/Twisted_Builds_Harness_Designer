@@ -12,6 +12,7 @@ class QTableWidget;
 namespace tbh::app {
 
 class BootPartsPage;
+class CatalogPage;
 class ConnectorPartsPage;
 class PinPartsPage;
 
@@ -44,6 +45,8 @@ private:
     bool storeType(int index, QString *error);
     void loadSleevings();
     bool storeSleevings(QString *error);
+    std::optional<Library> collectCatalog();
+    void replaceCatalog(const Library &library);
     void addOdRow(const WireOuterDiameter &od);
     void addSleevingRow(const Sleeving &sleeving);
 
@@ -57,6 +60,7 @@ private:
     ConnectorPartsPage *m_connectorParts;
     PinPartsPage *m_pinParts;
     BootPartsPage *m_bootParts;
+    CatalogPage *m_catalog;
 };
 
 } // namespace tbh::app

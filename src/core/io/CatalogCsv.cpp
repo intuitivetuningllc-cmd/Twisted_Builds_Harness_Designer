@@ -1,0 +1,708 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "io/CatalogCsv.h"
+
+#include "io/HarnessJson.h"
+#include "io/PartsCsv.h"
+
+#include <QCoreApplication>
+#include <QHash>
+#include <QJsonDocument>
+#include <QSet>
+#include <QUrl>
+
+#include <algorithm>
+#include <cmath>
+#include <utility>
+
+namespace tbh::io::catalog {
+using namespace Qt::StringLiterals;
+namespace {
+class Tr
+{
+    Q_DECLARE_TR_FUNCTIONS(tbh::io::catalog)
+};
+
+using V = ValueType;
+
+const Type *typeOf(const QJsonObject &record)
+{
+    const QString type = record.value(u"type").toString();
+    const QString category = record.value(u"category").toString();
+    for (const Type &entry : types()) {
+        if (type == QLatin1StringView(entry.name) && category == QLatin1StringView(entry.category))
+            return &entry;
+    }
+    return nullptr;
+}
+
+QString text(const QJsonObject &object, const char *key)
+{
+    return object.value(QLatin1StringView(key)).toString();
+}
+
+QString jsonType(V type)
+{
+    switch (type) {
+    case V::Number: return u"number"_s;
+    case V::Integer: return u"integer"_s;
+    case V::Array: return u"array"_s;
+    case V::Object: return u"object"_s;
+    case V::Boolean: return u"boolean"_s;
+    case V::Url: return u"http-or-https-url"_s;
+    case V::Text: return u"string"_s;
+    }
+    return {};
+}
+
+bool matches(V type, const QJsonValue &value)
+{
+    switch (type) {
+    case V::Number: return value.isDouble() && std::isfinite(value.toDouble());
+    case V::Integer: return matches(V::Number, value) && std::trunc(value.toDouble()) == value.toDouble();
+    case V::Array: return value.isArray();
+    case V::Object: return value.isObject();
+    case V::Boolean: return value.isBool();
+    case V::Url: return value.isString() && isWebUrl(value.toString());
+    case V::Text: return value.isString();
+    }
+    return false;
+}
+
+QStringList tokens(const char *values)
+{
+    return QString::fromLatin1(values).split(u' ', Qt::SkipEmptyParts);
+}
+
+const Field sourceFields[] = {
+    {"title", "Title"}, {"kind", "Kind", V::Text, "", "", "product datasheet drawing application tooling distributor test other"},
+    {"authority", "Authority"}, {"documentNumber", "Document number"}, {"revision", "Revision"},
+    {"publicationDate", "Publication date"}, {"url", "URL", V::Url}, {"currentUrl", "Current URL", V::Url},
+    {"alternateUrls", "Alternate URLs", V::Array}, {"locator", "Page/table or section"},
+    {"fields", "Fields supported", V::Array}, {"applicableVariants", "Applicable part numbers", V::Array},
+    {"brandAliases", "Brand aliases", V::Array}, {"lastLinkCheck", "Last link check"},
+    {"lastTechnicalReview", "Last technical review"},
+    {"status", "Source status", V::Text, "", "", "unchecked reachable redirected blocked broken superseded conflict"},
+    {"sha256", "SHA-256"}, {"notes", "Notes"}
+};
+
+const Field thermalFields[] = {
+    {"method", "Test method"}, {"qualifier", "Qualifier"}, {"sourceIndex", "Zero-based source record index", V::Integer},
+    {"deltaC", "Reduction (C)", V::Number}, {"bareC", "Unprotected temperature (C)", V::Number},
+    {"protectedC", "Protected temperature (C)", V::Number}, {"sourceC", "Radiant source temperature (C)", V::Number},
+    {"ambientC", "Ambient (C)", V::Number}, {"distanceMm", "Distance (mm)", V::Number},
+    {"fluxWm2", "Radiant flux (W/m2)", V::Number}, {"airflowMs", "Airflow (m/s)", V::Number},
+    {"durationS", "Duration (s)", V::Number}, {"loadA", "Powered current (A)", V::Number},
+    {"uncertaintyC", "Uncertainty (C)", V::Number}, {"sample", "Sample geometry and stack"},
+    {"measurementLocation", "Measurement location"}, {"notes", "Test conditions and limitations"}
+};
+
+const Field openingFields[] = {
+    {"label", "Opening label"}, {"expandedIdMm", "Expanded ID (mm)", V::Number},
+    {"recoveredIdMm", "Recovered ID (mm)", V::Number}
+};
+
+const Field barrelFields[] = {
+    {"label", "Barrel label"}, {"wireFrom", "Wire from"}, {"wireTo", "Wire to"},
+    {"wireCount", "Wire count", V::Integer}, {"insulationMinMm", "Insulation min (mm)", V::Number},
+    {"insulationMaxMm", "Insulation max (mm)", V::Number}
+};
+
+QJsonObject describe(const Field &field)
+{
+    return {{u"key"_s, QString::fromLatin1(field.key)}, {u"header"_s, QString::fromLatin1(field.header)},
+            {u"type"_s, jsonType(field.type)}, {u"categories"_s, QJsonArray::fromStringList(tokens(field.categories))},
+            {u"allowedValues"_s, QJsonArray::fromStringList(tokens(field.tokens))},
+            {u"required"_s, field.required}, {u"description"_s, QString::fromLatin1(field.description)}};
+}
+
+template<size_t N>
+QString validateObjects(const QJsonArray &values, const Field (&definitions)[N], const QString &label)
+{
+    for (qsizetype i = 0; i < values.size(); ++i) {
+        if (!values.at(i).isObject())
+            return Tr::tr("%1 entry %2 must be an object.").arg(label).arg(i + 1);
+        const QJsonObject object = values.at(i).toObject();
+        for (const Field &field : definitions) {
+            const auto value = object.value(QLatin1StringView(field.key));
+            const QStringList allowed = tokens(field.tokens);
+            if (!value.isUndefined() && (!matches(field.type, value)
+                || (!allowed.isEmpty() && !allowed.contains(value.toString()))))
+                return Tr::tr("%1 entry %2 has an invalid %3 value.")
+                    .arg(label).arg(i + 1).arg(QLatin1StringView(field.key));
+        }
+    }
+    return {};
+}
+
+QString nativeKey(const Type &type, const QJsonObject &object)
+{
+    const QLatin1StringView array(type.nativeArray);
+    if (array == u"wireTypes" || array == u"sleevings")
+        return text(object, "id");
+    if (array == u"bootParts") {
+        const QJsonArray key{text(object, "manufacturer").trimmed().toCaseFolded(),
+                             text(object, "partNumber").trimmed().toCaseFolded()};
+        return QString::fromUtf8(QJsonDocument(key).toJson(QJsonDocument::Compact));
+    }
+    return text(object, "partNumber").trimmed();
+}
+
+QString nativeDisplay(const QJsonObject &object, const char *name)
+{
+    const QString value = text(object, name);
+    if (!value.isEmpty())
+        return value;
+    const QLatin1StringView key(name);
+    if (key == u"partNumber")
+        return text(object, "id");
+    if (key == u"description")
+        return text(object, "name");
+    return {};
+}
+
+QString cellText(const QJsonValue &value)
+{
+    if (value.isObject())
+        return QString::fromUtf8(QJsonDocument(value.toObject()).toJson(QJsonDocument::Compact));
+    if (value.isArray())
+        return QString::fromUtf8(QJsonDocument(value.toArray()).toJson(QJsonDocument::Compact));
+    if (value.isDouble())
+        return QString::number(value.toDouble(), 'g', 17);
+    if (value.isBool())
+        return value.toBool() ? u"true"_s : u"false"_s;
+    return value.toString();
+}
+
+QJsonValue parseCell(const Field &field, const QString &value)
+{
+    switch (field.type) {
+    case V::Number:
+    case V::Integer: {
+        bool ok = false;
+        const double number = value.toDouble(&ok);
+        return ok && std::isfinite(number) ? QJsonValue(number) : QJsonValue();
+    }
+    case V::Object:
+    case V::Array: {
+        const QJsonDocument doc = QJsonDocument::fromJson(value.toUtf8());
+        if (doc.isObject())
+            return doc.object();
+        if (doc.isArray())
+            return doc.array();
+        return {};
+    }
+    case V::Boolean:
+        if (value == u"true")
+            return true;
+        if (value == u"false")
+            return false;
+        return {};
+    case V::Text:
+    case V::Url:
+        return value;
+    }
+    return {};
+}
+} // namespace
+
+const std::vector<Type> &types()
+{
+    static const std::vector<Type> result{
+        {"wires-cables", "wire"}, {"wires-cables", "cable"}, {"wires-cables", "wire-type", "wireTypes"},
+        {"connectors", "connector"}, {"connectors", "housing", "connectorParts"},
+        {"contacts-seals-plugs", "contact"}, {"contacts-seals-plugs", "connector-seal"}, {"contacts-seals-plugs", "cavity-plug"},
+        {"contacts-seals-plugs", "terminal", "pinParts", "terminal"}, {"contacts-seals-plugs", "seal", "pinParts", "seal"},
+        {"contacts-seals-plugs", "plug", "pinParts", "plug"},
+        {"sleeving", "tubular-sleeve"}, {"sleeving", "expandable-sleeve"}, {"sleeving", "self-wrap-sleeve"},
+        {"sleeving", "protective-sleeve"}, {"sleeving", "sleeving-size", "sleevings"},
+        {"boots-backshells", "connector-boot"}, {"boots-backshells", "breakout-boot"}, {"boots-backshells", "backshell"},
+        {"boots-backshells", "boot", "bootParts"},
+        {"heat-shrink", "shrink-tubing"},
+        {"labels-markers", "continuous-label"}, {"labels-markers", "fixed-label"}, {"labels-markers", "marker"},
+        {"tape-wrap", "tape"}, {"tape-wrap", "wrap"},
+        {"lacing-ties", "lacing"}, {"lacing-ties", "tie"},
+        {"crimp-terminations", "ring"}, {"crimp-terminations", "fork"}, {"crimp-terminations", "ferrule"},
+        {"crimp-terminations", "crimp-splice"},
+        {"splices-shield-terminations", "splice"}, {"splices-shield-terminations", "solder-splice"},
+        {"splices-shield-terminations", "solder-sleeve"}, {"splices-shield-terminations", "shield-termination"},
+        {"adhesives", "adhesive"}, {"mounting-hardware", "clamp"}, {"mounting-hardware", "mount"},
+        {"mounting-hardware", "hardware"}
+    };
+    return result;
+}
+
+const std::vector<Field> &fields()
+{
+    static const std::vector<Field> result{
+        {"schemaVersion", "Schema version", V::Integer, "", "Current contract version is 1.", "", true},
+        {"category", "Category", V::Text, "", "See the type registry.", "", true},
+        {"type", "Type", V::Text, "", "Exact type token from the type registry.", "", true},
+        {"manufacturer", "Manufacturer", V::Text, "", "Required for professional records."},
+        {"partNumber", "Part number", V::Text, "", "Required for professional records. Preserve as text, including leading zeros."},
+        {"family", "Family"}, {"description", "Description"}, {"material", "Material"}, {"color", "Color"},
+        {"verification", "Verification status", V::Text, "", "External imports cannot grant local verification.", "unreviewed source-backed reviewed conflict"},
+        {"lifecycle", "Lifecycle status", V::Text, "", "", "active obsolete superseded unknown"},
+        {"packVersion", "Catalog pack version"},
+        {"locked", "Locked", V::Boolean}, {"purchaseUnit", "Purchase unit"},
+        {"packageQuantity", "Package quantity", V::Number}, {"packageLengthMm", "Package length (mm)", V::Number},
+        {"serviceMinC", "Minimum service temperature (C)", V::Number}, {"serviceMaxC", "Maximum service temperature (C)", V::Number},
+        {"temperatureQualifier", "Temperature qualifier", V::Text, "", "Qualify continuous, transient or typical evidence in source terms."},
+        {"installationC", "Installation temperature (C)", V::Number},
+        {"weightG", "Weight (g per each)", V::Number}, {"linearWeightGm", "Linear weight (g per m)", V::Number},
+        {"weightQualifier", "Weight qualifier", V::Text, "", "", "nominal maximum minimum typical"},
+        {"nominalDiameterMm", "Nominal diameter (mm)", V::Number},
+        {"applicationMinMm", "Application min OD (mm)", V::Number}, {"applicationMaxMm", "Application max OD (mm)", V::Number},
+        {"expandedMm", "Expanded ID min (mm)", V::Number}, {"recoveredMm", "Recovered ID max (mm)", V::Number},
+        {"wallMm", "Wall thickness (mm)", V::Number}, {"lengthMm", "Overall length (mm)", V::Number},
+        {"widthMm", "Overall width (mm)", V::Number}, {"heightMm", "Overall height (mm)", V::Number},
+        {"wireFrom", "Wire from"}, {"wireTo", "Wire to"},
+        {"insulationMinMm", "Insulation min (mm)", V::Number}, {"insulationMaxMm", "Insulation max (mm)", V::Number},
+        {"contacts", "Contacts", V::Text, "connectors", "", "male female none"},
+        {"cavities", "Cavities", V::Array, "connectors"}, {"terminals", "Terminals", V::Array, "connectors"},
+        {"seals", "Seals", V::Array, "connectors"}, {"plugs", "Plugs", V::Array, "connectors"},
+        {"bootKind", "Boot kind", V::Text, "boots-backshells", "", "straight 45-degree 90-degree t-breakout y-breakout multi-leg inline-transition"},
+        {"compatibleConnectors", "Compatible connectors", V::Array, "boots-backshells contacts-seals-plugs"},
+        {"openings", "Openings", V::Array, "boots-backshells", "Objects with label, expandedIdMm and recoveredIdMm; diameters in mm."},
+        {"adhesive", "Adhesive type"}, {"construction", "Construction"},
+        {"optical", "Optical property", V::Text, "heat-shrink", "", "clear opaque translucent"},
+        {"walls", "Wall count", V::Integer, "heat-shrink"},
+        {"axialChange", "Axial length change (%)", V::Number, "heat-shrink sleeving"},
+        {"conductorCount", "Conductor count", V::Integer, "wires-cables"},
+        {"shieldType", "Shield type", V::Text, "wires-cables splices-shield-terminations"},
+        {"jacketMm", "Cable jacket OD (mm)", V::Number, "wires-cables splices-shield-terminations"},
+        {"shieldMm", "Exposed shield OD (mm)", V::Number, "wires-cables splices-shield-terminations"},
+        {"tapeWidthMm", "Tape width (mm)", V::Number, "tape-wrap lacing-ties"},
+        {"tapeThicknessMm", "Tape thickness (mm)", V::Number, "tape-wrap"},
+        {"overlapPercent", "Overlap (%)", V::Number, "tape-wrap"},
+        {"breakStrengthN", "Break strength (N)", V::Number, "lacing-ties"},
+        {"finish", "Finish"}, {"spacingMm", "Suggested spacing (mm)", V::Number, "lacing-ties"},
+        {"studMm", "Stud hole diameter (mm)", V::Number, "crimp-terminations mounting-hardware"},
+        {"barrel", "Barrel construction", V::Text, "crimp-terminations contacts-seals-plugs", "", "open closed"},
+        {"barrels", "Barrels JSON", V::Array, "crimp-terminations", "Per-barrel conductor size range, wire count and insulation range."},
+        {"wireCount", "Wire count", V::Integer, "crimp-terminations splices-shield-terminations"},
+        {"insulated", "Insulated", V::Boolean, "crimp-terminations"}, {"plating", "Plating"},
+        {"stripMm", "Strip length (mm)", V::Number, "crimp-terminations contacts-seals-plugs"},
+        {"tooling", "Crimp tool and die", V::Array, "crimp-terminations contacts-seals-plugs"},
+        {"applicationSpec", "Application specification"},
+        {"printableWidthMm", "Printable width (mm)", V::Number, "labels-markers"},
+        {"printableLengthMm", "Printable length (mm)", V::Number, "labels-markers"},
+        {"printers", "Printer compatibility", V::Array, "labels-markers"},
+        {"ribbons", "Ribbon compatibility", V::Array, "labels-markers"},
+        {"resistance", "Heat and chemical resistance"},
+        {"productUrl", "Manufacturer product URL", V::Url}, {"datasheetUrl", "Datasheet URL", V::Url},
+        {"drawingNumber", "Drawing number"}, {"revision", "Document revision"}, {"sourceLocator", "Source locator"},
+        {"sources", "Source records JSON", V::Array}, {"thermalTests", "Thermal tests JSON", V::Array},
+        {"details", "Type details JSON", V::Object, "", "Extensible JSON object for additional documented fields."},
+        {"notes", "Notes"},
+        {"native", "Native record JSON", V::Object, "", "Required only for native types. Preserve IDs and unknown fields."}
+    };
+    return result;
+}
+
+bool applies(const Field &field, const QString &category)
+{
+    return category.isEmpty() || !*field.categories || tokens(field.categories).contains(category);
+}
+
+bool isWebUrl(const QString &text)
+{
+    const QUrl url(text, QUrl::StrictMode);
+    return url.isValid() && !url.host().isEmpty() && url.userInfo().isEmpty()
+           && (url.scheme() == u"https" || url.scheme() == u"http");
+}
+
+QString fieldText(const QJsonValue &value) { return cellText(value); }
+QJsonValue fieldValue(const Field &field, const QString &value) { return parseCell(field, value); }
+
+QString recordError(const QJsonObject &record)
+{
+    const Type *type = typeOf(record);
+    if (!type)
+        return Tr::tr("Unknown category or type.");
+    if (record.value(u"schemaVersion").toDouble() != schemaVersion)
+        return Tr::tr("Unsupported catalog schema version.");
+    for (auto it = record.constBegin(); it != record.constEnd(); ++it) {
+        const auto &definitions = fields();
+        const auto field = std::find_if(definitions.begin(), definitions.end(), [&](const Field &definition) {
+            return it.key() == QLatin1StringView(definition.key);
+        });
+        if (field == definitions.end())
+            return Tr::tr("Unsupported field %1. Move new attributes to Type details JSON.").arg(it.key());
+        if (!applies(*field, text(record, "category")) || !matches(field->type, it.value()))
+            return Tr::tr("Invalid value for %1.").arg(QLatin1StringView(field->header));
+        if (it.value().isString() && it.value().toString().isEmpty())
+            return Tr::tr("Omit empty values for %1.").arg(QLatin1StringView(field->header));
+        const QStringList allowed = tokens(field->tokens);
+        if (!allowed.isEmpty() && !allowed.contains(it.value().toString()))
+            return Tr::tr("Invalid token for %1.").arg(QLatin1StringView(field->header));
+        if ((field->type == V::Number || field->type == V::Integer) && it.value().toDouble() < 0
+            && it.key() != u"serviceMinC" && it.key() != u"serviceMaxC" && it.key() != u"installationC"
+            && it.key() != u"axialChange")
+            return Tr::tr("%1 cannot be negative.").arg(QLatin1StringView(field->header));
+    }
+    if (!type->nativeArray) {
+        if (text(record, "manufacturer").trimmed().isEmpty() || text(record, "partNumber").trimmed().isEmpty())
+            return Tr::tr("Manufacturer and part number are required.");
+        if (record.contains(u"native"))
+            return Tr::tr("Native record JSON is only for native library types.");
+    } else {
+        const QJsonObject native = record.value(u"native").toObject();
+        if (native.isEmpty() || nativeKey(*type, native).isEmpty()
+            || (type->nativeKind && text(native, "kind") != QLatin1StringView(type->nativeKind)))
+            return Tr::tr("The native record is missing its identity or has the wrong type.");
+        for (auto it = record.constBegin(); it != record.constEnd(); ++it) {
+            static const QSet<QString> nativeColumns{u"schemaVersion"_s, u"category"_s, u"type"_s,
+                u"native"_s, u"manufacturer"_s, u"partNumber"_s, u"family"_s, u"description"_s};
+            if (!nativeColumns.contains(it.key()))
+                return Tr::tr("Store native changes in Native record JSON; the other columns are for professional records.");
+        }
+        for (const char *key : {"manufacturer", "partNumber", "family", "description"}) {
+            if (record.contains(QLatin1StringView(key)) && text(record, key) != nativeDisplay(native, key))
+                return Tr::tr("Native display columns must match Native record JSON. Clear the display cell or update both values.");
+        }
+        QString error;
+        if (!deserializeLibrary(QJsonDocument(QJsonObject{{QString::fromLatin1(type->nativeArray), QJsonArray{native}}}).toJson(), &error))
+            return error;
+    }
+    for (const auto &[low, high] : {std::pair{u"serviceMinC"_s, u"serviceMaxC"_s},
+                                   std::pair{u"applicationMinMm"_s, u"applicationMaxMm"_s},
+                                   std::pair{u"insulationMinMm"_s, u"insulationMaxMm"_s},
+                                   std::pair{u"recoveredMm"_s, u"expandedMm"_s}}) {
+        if (record.contains(low) && record.contains(high) && record.value(low).toDouble() > record.value(high).toDouble())
+            return Tr::tr("%1 must be at or below %2.").arg(low, high);
+    }
+    const QJsonArray sources = record.value(u"sources").toArray();
+    const QString sourceError = validateObjects(sources, sourceFields, Tr::tr("Source records"));
+    if (!sourceError.isEmpty())
+        return sourceError;
+    for (const QJsonValue &source : sources) {
+        for (const QJsonValue &url : source.toObject().value(u"alternateUrls").toArray()) {
+            if (!url.isString() || !isWebUrl(url.toString()))
+                return Tr::tr("Alternate source URLs must use HTTP or HTTPS.");
+        }
+    }
+    const QJsonArray tests = record.value(u"thermalTests").toArray();
+    const QString thermalError = validateObjects(tests, thermalFields, Tr::tr("Thermal tests"));
+    if (!thermalError.isEmpty())
+        return thermalError;
+    for (const QJsonValue &test : tests) {
+        const QJsonValue index = test.toObject().value(u"sourceIndex");
+        if (!index.isUndefined() && (index.toDouble() < 0 || index.toDouble() >= double(sources.size())))
+            return Tr::tr("Thermal test source index is out of range.");
+    }
+    const auto openings = record.value(u"openings").toArray();
+    if (const QString error = validateObjects(openings, openingFields, Tr::tr("Openings")); !error.isEmpty())
+        return error;
+    QSet<QString> labels;
+    for (const auto &value : openings) {
+        const QJsonObject opening = value.toObject();
+        const QString label = opening.value(u"label").toString().trimmed().toCaseFolded();
+        const auto expanded = opening.value(u"expandedIdMm");
+        const auto recovered = opening.value(u"recoveredIdMm");
+        if (label.isEmpty() || labels.contains(label)
+            || (expanded.isDouble() && expanded.toDouble() <= 0)
+            || (recovered.isDouble() && recovered.toDouble() <= 0)
+            || (recovered.isDouble() && expanded.isDouble() && recovered.toDouble() > expanded.toDouble()))
+            return Tr::tr("Opening labels must be distinct and diameters must be positive, with recovered no larger than expanded.");
+        labels.insert(label);
+    }
+    if (const QString error = validateObjects(record.value(u"barrels").toArray(), barrelFields, Tr::tr("Barrels"));
+        !error.isEmpty())
+        return error;
+    if (record.value(u"verification").toString() == u"reviewed" && sources.isEmpty()
+        && !record.contains(u"productUrl") && !record.contains(u"datasheetUrl") && !record.contains(u"drawingNumber"))
+        return Tr::tr("A reviewed record needs a technical source.");
+    return {};
+}
+
+QString identity(const QJsonObject &record)
+{
+    QJsonArray key{text(record, "category"), text(record, "type")};
+    const Type *type = typeOf(record);
+    if (type && type->nativeArray) {
+        key.append(nativeKey(*type, record.value(u"native").toObject()));
+    } else {
+        key.append(text(record, "manufacturer").trimmed().toCaseFolded());
+        key.append(text(record, "partNumber").trimmed().toCaseFolded());
+    }
+    return QString::fromUtf8(QJsonDocument(key).toJson(QJsonDocument::Compact));
+}
+
+QByteArray csvTemplate(const QString &category)
+{
+    QStringList headers;
+    for (const Field &field : fields()) {
+        if (applies(field, category))
+            headers << QString::fromLatin1(field.header);
+    }
+    return writeCsvRow(headers);
+}
+
+QByteArray dataDictionary(const QString &category)
+{
+    QJsonArray typeList, fieldList, sources, thermal, openings, barrels;
+    for (const Type &type : types()) {
+        if (!category.isEmpty() && category != QLatin1StringView(type.category))
+            continue;
+        QJsonArray required{u"schemaVersion"_s, u"category"_s, u"type"_s};
+        if (type.nativeArray) {
+            required.append(u"native"_s);
+        } else {
+            required.append(u"manufacturer"_s);
+            required.append(u"partNumber"_s);
+        }
+        typeList.append(QJsonObject{{u"category"_s, QString::fromLatin1(type.category)},
+                                   {u"type"_s, QString::fromLatin1(type.name)},
+                                   {u"nativeArray"_s, type.nativeArray ? QString::fromLatin1(type.nativeArray) : QString()},
+                                   {u"requiredKeys"_s, required}});
+    }
+    for (const Field &field : fields()) {
+        if (applies(field, category))
+            fieldList.append(describe(field));
+    }
+    for (const Field &field : sourceFields)
+        sources.append(describe(field));
+    for (const Field &field : thermalFields)
+        thermal.append(describe(field));
+    for (const Field &field : openingFields)
+        openings.append(describe(field));
+    for (const Field &field : barrelFields)
+        barrels.append(describe(field));
+    return QJsonDocument(QJsonObject{{u"version"_s, schemaVersion}, {u"types"_s, typeList}, {u"fields"_s, fieldList},
+                                     {u"sourceRecordFields"_s, sources}, {u"thermalTestFields"_s, thermal},
+                                     {u"openingFields"_s, openings}, {u"barrelFields"_s, barrels}})
+        .toJson(QJsonDocument::Indented);
+}
+
+QByteArray researchInstructions(const QString &category)
+{
+    return Tr::tr(
+        "Populate the accompanying blank UTF-8 CSV using its exact headers and order. Return a CSV file, not Markdown.\n"
+        "Any example under examples/ is fictional and is present only to demonstrate formatting.\n"
+        "Schema version is %1. The accompanying JSON dictionary defines exact category and type tokens, columns and units.\n"
+        "Create one row per exact orderable manufacturer and part number; preserve leading zeros and variant suffixes.\n"
+        "Use primary manufacturer sources. Cite the exact SKU, document number, revision, page/table and URL when known.\n"
+        "Leave unknown optional cells blank. Do not guess, infer ratings from raw materials, or extrapolate measured results.\n"
+        "Separate service and installation temperatures and keep measured thermal protection with the test conditions.\n"
+        "Use source-backed or unreviewed; only a human reviewer can mark an entry reviewed.\n"
+        "Use decimal points and the stated units. JSON cells must contain valid JSON. Double quotes within quoted CSV cells.\n"
+        "Use Text for part-number columns when opening in spreadsheet software. Preserve identifiers and multiline values.\n"
+        "Use professional types for research. Native record JSON and native types are for existing application records.\n"
+        "Template category: %2\n").arg(schemaVersion).arg(category.isEmpty() ? Tr::tr("All categories") : category).toUtf8();
+}
+
+std::vector<QJsonObject> records(const Library &library)
+{
+    std::vector<QJsonObject> result = library.catalogParts;
+    const QJsonObject root = QJsonDocument::fromJson(serializeLibrary(library)).object();
+    QSet<QString> seen;
+    for (const Type &type : types()) {
+        if (!type.nativeArray)
+            continue;
+        const QString name = QString::fromLatin1(type.nativeArray);
+        if (seen.contains(name))
+            continue;
+        seen.insert(name);
+        const auto entries = root.value(name).toArray();
+        for (const QJsonValue &value : entries) {
+            const QJsonObject native = value.toObject();
+            const auto match = std::find_if(types().begin(), types().end(), [&](const Type &entry) {
+                return entry.nativeArray && name == QLatin1StringView(entry.nativeArray)
+                       && (!entry.nativeKind || text(native, "kind") == QLatin1StringView(entry.nativeKind));
+            });
+            if (match == types().end())
+                continue;
+            QJsonObject entry{{u"schemaVersion"_s, schemaVersion}, {u"category"_s, QString::fromLatin1(match->category)},
+                              {u"type"_s, QString::fromLatin1(match->name)}, {u"native"_s, native}};
+            for (const char *key : {"manufacturer", "partNumber", "family", "description"}) {
+                const QString field = nativeDisplay(native, key);
+                if (!field.isEmpty())
+                    entry[QLatin1StringView(key)] = field;
+            }
+            result.push_back(std::move(entry));
+        }
+    }
+    return result;
+}
+
+QByteArray exportCsv(const Library &library, const QString &category)
+{
+    QByteArray data = csvTemplate(category);
+    for (const QJsonObject &record : records(library)) {
+        if (!category.isEmpty() && text(record, "category") != category)
+            continue;
+        QStringList cells;
+        for (const Field &field : fields()) {
+            if (applies(field, category))
+                cells << cellText(record.value(QLatin1StringView(field.key)));
+        }
+        data += writeCsvRow(cells);
+    }
+    return data;
+}
+
+Preview previewCsv(const QByteArray &data, const Library &library)
+{
+    Preview preview;
+    const auto table = readCsvRecords(data, &preview.error);
+    if (table.empty()) {
+        if (preview.error.isEmpty())
+            preview.error = Tr::tr("The CSV has no header.");
+        return preview;
+    }
+    std::vector<const Field *> columns;
+    QSet<QString> headers;
+    for (const QString &header : table.front().cells) {
+        const QString name = header.trimmed();
+        const auto &definitions = fields();
+        const auto field = std::find_if(definitions.begin(), definitions.end(), [&](const Field &definition) {
+            return name == QLatin1StringView(definition.header);
+        });
+        if (field == definitions.end() || headers.contains(name)) {
+            preview.error = Tr::tr("Unsupported or duplicate column “%1”. No rows were imported.").arg(name);
+            return preview;
+        }
+        columns.push_back(&*field);
+        headers.insert(name);
+    }
+    for (const Field &f : fields()) {
+        if (f.required && !headers.contains(QString::fromLatin1(f.header))) {
+            preview.error = Tr::tr("Required column “%1” is missing.").arg(QLatin1StringView(f.header));
+            return preview;
+        }
+    }
+    QHash<QString, QJsonObject> existing;
+    for (const QJsonObject &record : records(library))
+        existing.insert(identity(record), record);
+    QHash<QString, size_t> seen;
+    for (size_t i = 1; i < table.size(); ++i) {
+        const CsvRecord &source = table[i];
+        Row row{source.line, Change::Invalid, {}, {}, {}};
+        if (size_t(source.cells.size()) > columns.size()) {
+            row.message = Tr::tr("Too many cells for the header.");
+        } else {
+            for (qsizetype j = 0; j < source.cells.size(); ++j) {
+                const Field &field = *columns[size_t(j)];
+                const QString &value = source.cells[j];
+                if (!value.isEmpty())
+                    row.incoming[QLatin1StringView(field.key)] = parseCell(field, value);
+            }
+            row.message = recordError(row.incoming);
+        }
+        if (row.message.isEmpty()) {
+            const QString key = identity(row.incoming);
+            row.existing = existing.value(key);
+            const auto previous = seen.constFind(key);
+            if (previous != seen.constEnd()) {
+                Row &first = preview.rows[*previous];
+                if (first.incoming == row.incoming && first.change != Change::Invalid) {
+                    row.change = Change::Duplicate;
+                    row.message = Tr::tr("Repeated identity and values in this file.");
+                } else {
+                    first.change = Change::Invalid;
+                    first.message = Tr::tr("Different values for this identity appear in the same file. Resolve them before importing.");
+                    row.message = first.message;
+                }
+            } else if (row.existing.isEmpty()) {
+                row.change = Change::Add;
+            } else if (row.incoming == row.existing
+                       || (row.incoming.contains(u"native") && row.incoming.value(u"native") == row.existing.value(u"native"))) {
+                row.change = Change::Duplicate;
+            } else if (row.existing.value(u"locked").toBool()) {
+                row.change = Change::Locked;
+            } else {
+                row.change = Change::Conflict;
+            }
+            if (previous == seen.constEnd())
+                seen.insert(key, preview.rows.size());
+        }
+        preview.rows.push_back(std::move(row));
+    }
+    return preview;
+}
+
+Preview previewPack(const QByteArray &data, const Library &library)
+{
+    const QJsonDocument doc = QJsonDocument::fromJson(data);
+    const QJsonObject root = doc.object();
+    const QString version = root.value(u"catalogPackVersion").toString().trimmed();
+    if (version.isEmpty() || !root.value(u"catalogParts").isArray())
+        return {Tr::tr("A catalog pack needs catalogPackVersion and catalogParts."), {}, {}};
+    for (const Type &type : types()) {
+        if (type.nativeArray && root.contains(QLatin1StringView(type.nativeArray)))
+            return {Tr::tr("Catalog packs cannot contain native library arrays."), {}, {}};
+    }
+    // Validate before converting to CSV so unknown JSON fields are never lost.
+    for (const QJsonValue &value : root.value(u"catalogParts").toArray()) {
+        if (!value.isObject() || value.toObject().contains(u"native"))
+            return {Tr::tr("Catalog packs accept professional records only."), {}, {}};
+        const QString error = recordError(value.toObject());
+        if (!error.isEmpty())
+            return {error, {}, {}};
+    }
+    auto incoming = deserializeLibrary(data, nullptr);
+    if (!incoming)
+        return {Tr::tr("The pack could not be read. Check its records and duplicate identities."), {}, {}};
+    for (auto &part : incoming->catalogParts)
+        part[u"packVersion"] = version;
+    Preview preview = previewCsv(exportCsv(*incoming), library);
+    preview.packVersion = version;
+    return preview;
+}
+
+Library apply(const Library &library, const Preview &preview, const QList<int> &replaceLines)
+{
+    if (!preview.error.isEmpty())
+        return library;
+    QJsonObject root = QJsonDocument::fromJson(serializeLibrary(library)).object();
+    auto parts = library.catalogParts;
+    bool changed = false;
+    for (const Row &row : preview.rows) {
+        if (row.change != Change::Add && (row.change != Change::Conflict || !replaceLines.contains(row.line)))
+            continue;
+        QJsonObject input = row.incoming;
+        const Type *type = typeOf(input);
+        if (!type)
+            continue;
+        const QString key = identity(input);
+        if (type->nativeArray) {
+            const QString arrayName = QString::fromLatin1(type->nativeArray);
+            QJsonArray entries = root.value(arrayName).toArray();
+            const QJsonObject native = input.value(u"native").toObject();
+            const QString id = nativeKey(*type, native);
+            auto at = std::find_if(entries.begin(), entries.end(), [&](const QJsonValue &v) {
+                const QJsonObject previous = v.toObject();
+                return (!type->nativeKind || text(previous, "kind") == QLatin1StringView(type->nativeKind))
+                       && id == nativeKey(*type, previous);
+            });
+            if (at == entries.end())
+                entries.append(native);
+            else
+                *at = native;
+            root[arrayName] = entries;
+        } else {
+            if (input.value(u"verification").toString() == u"reviewed")
+                input[u"verification"] = u"source-backed"_s;
+            const auto at = std::find_if(parts.begin(), parts.end(), [&](const QJsonObject &part) {
+                return identity(part) == key;
+            });
+            if (at == parts.end())
+                parts.push_back(std::move(input));
+            else
+                *at = std::move(input);
+        }
+        changed = true;
+    }
+    if (!changed)
+        return library;
+    root.remove(u"catalogParts");
+    auto updated = deserializeLibrary(QJsonDocument(root).toJson(), nullptr);
+    if (!updated)
+        return library;
+    updated->catalogParts = std::move(parts);
+    if (!preview.packVersion.isEmpty() && !updated->catalogVersions.contains(preview.packVersion))
+        updated->catalogVersions.append(preview.packVersion);
+    return *updated;
+}
+
+} // namespace tbh::io::catalog

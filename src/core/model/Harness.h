@@ -480,6 +480,10 @@ struct Library {
     std::vector<ConnectorPart> connectorParts;
     std::vector<PinPart> pinParts;
     std::vector<BootPart> bootParts;
+    // Professional records are validated by the catalog schema at the I/O boundary.
+    std::vector<QJsonObject> catalogParts;
+    QStringList catalogVersions;
+    QJsonObject libraryExtra;
 
     const WireType *wireType(const QString &id) const;
     const Sleeving *sleeving(const QString &id) const;
@@ -492,7 +496,7 @@ struct Library {
     bool isEmpty() const
     {
         return wireTypes.empty() && sleevings.empty() && connectorParts.empty() && pinParts.empty()
-               && bootParts.empty();
+               && bootParts.empty() && catalogParts.empty();
     }
     bool operator==(const Library &) const = default;
 };

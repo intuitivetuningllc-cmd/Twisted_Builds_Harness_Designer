@@ -1,0 +1,761 @@
+{
+  "catalogPackVersion": "nomex-2026-12.1",
+  "catalogParts": [
+    {
+      "schemaVersion": 1,
+      "category": "sleeving",
+      "verification": "source-backed",
+      "color": "Green",
+      "type": "protective-sleeve",
+      "manufacturer": "HellermannTyton",
+      "partNumber": "170-03158",
+      "family": "High Temperature Nomex BSNMX",
+      "description": "BSNMX185B",
+      "material": "Nomex meta-aramid (PMPI)",
+      "nominalDiameterMm": 3.18,
+      "applicationMinMm": 1.5,
+      "applicationMaxMm": 6.4,
+      "packageLengthMm": 30480,
+      "productUrl": "https://www.hellermanntyton.com/products/open-woven-sleeves/bsnmx185b/170-03158",
+      "sources": [
+        {
+          "title": "HellermannTyton BSNMX185B (170-03158)",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.hellermanntyton.com/products/open-woven-sleeves/bsnmx185b/170-03158",
+          "locator": "Product dimensions; logistics and packaging; material"
+        }
+      ],
+      "notes": "Review the exact technical drawing for installation construction and qualification limits. Service limits and measured temperature reduction are unconfirmed for this pack."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "sleeving",
+      "verification": "source-backed",
+      "color": "Green",
+      "type": "protective-sleeve",
+      "manufacturer": "HellermannTyton",
+      "partNumber": "170-03159",
+      "family": "High Temperature Nomex BSNMX",
+      "description": "BSNMX145B",
+      "material": "Nomex meta-aramid (PMPI)",
+      "nominalDiameterMm": 6.4,
+      "applicationMinMm": 3.3,
+      "applicationMaxMm": 7.9,
+      "packageLengthMm": 30480,
+      "productUrl": "https://www.hellermanntyton.com/products/open-woven-sleeves/bsnmx145b/170-03159",
+      "sources": [
+        {
+          "title": "HellermannTyton BSNMX145B (170-03159)",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.hellermanntyton.com/products/open-woven-sleeves/bsnmx145b/170-03159",
+          "locator": "Product dimensions; logistics and packaging; material"
+        }
+      ],
+      "notes": "Review the exact technical drawing for installation construction and qualification limits. Service limits and measured temperature reduction are unconfirmed for this pack."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "sleeving",
+      "verification": "source-backed",
+      "color": "Green",
+      "type": "protective-sleeve",
+      "manufacturer": "HellermannTyton",
+      "partNumber": "170-03160",
+      "family": "High Temperature Nomex BSNMX",
+      "description": "BSNMX385B",
+      "material": "Nomex meta-aramid (PMPI)",
+      "nominalDiameterMm": 9.7,
+      "applicationMinMm": 6.4,
+      "applicationMaxMm": 12.7,
+      "packageLengthMm": 30480,
+      "productUrl": "https://www.hellermanntyton.com/products/open-woven-sleeves/bsnmx385b/170-03160",
+      "sources": [
+        {
+          "title": "HellermannTyton BSNMX385B (170-03160)",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.hellermanntyton.com/products/open-woven-sleeves/bsnmx385b/170-03160",
+          "locator": "Product dimensions; logistics and packaging; material"
+        }
+      ],
+      "notes": "Review the exact technical drawing for installation construction and qualification limits. Service limits and measured temperature reduction are unconfirmed for this pack."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "sleeving",
+      "verification": "source-backed",
+      "color": "Green",
+      "type": "protective-sleeve",
+      "manufacturer": "HellermannTyton",
+      "partNumber": "170-03161",
+      "family": "High Temperature Nomex BSNMX",
+      "description": "BSNMX125B",
+      "material": "Nomex meta-aramid (PMPI)",
+      "nominalDiameterMm": 12.7,
+      "applicationMinMm": 7.9,
+      "applicationMaxMm": 16,
+      "packageLengthMm": 30480,
+      "productUrl": "https://www.hellermanntyton.com/products/open-woven-sleeves/bsnmx125b/170-03161",
+      "sources": [
+        {
+          "title": "HellermannTyton BSNMX125B (170-03161)",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.hellermanntyton.com/products/open-woven-sleeves/bsnmx125b/170-03161",
+          "locator": "Product dimensions; logistics and packaging; material"
+        }
+      ],
+      "notes": "Review the exact technical drawing for installation construction and qualification limits. Service limits and measured temperature reduction are unconfirmed for this pack."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "sleeving",
+      "verification": "source-backed",
+      "color": "Green",
+      "type": "protective-sleeve",
+      "manufacturer": "HellermannTyton",
+      "partNumber": "170-03162",
+      "family": "High Temperature Nomex BSNMX",
+      "description": "BSNMX345B",
+      "material": "Nomex meta-aramid (PMPI)",
+      "nominalDiameterMm": 19.1,
+      "applicationMinMm": 14.2,
+      "applicationMaxMm": 25.4,
+      "packageLengthMm": 30480,
+      "productUrl": "https://www.hellermanntyton.com/products/open-woven-sleeves/bsnmx345b/170-03162",
+      "sources": [
+        {
+          "title": "HellermannTyton BSNMX345B (170-03162)",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.hellermanntyton.com/products/open-woven-sleeves/bsnmx345b/170-03162",
+          "locator": "Product dimensions; logistics and packaging; material"
+        }
+      ],
+      "notes": "Review the exact technical drawing for installation construction and qualification limits. Service limits and measured temperature reduction are unconfirmed for this pack."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "sleeving",
+      "verification": "source-backed",
+      "color": "Green",
+      "type": "protective-sleeve",
+      "manufacturer": "HellermannTyton",
+      "partNumber": "170-03163",
+      "family": "High Temperature Nomex BSNMX",
+      "description": "BSNMX105B",
+      "material": "Nomex meta-aramid (PMPI)",
+      "nominalDiameterMm": 25.4,
+      "applicationMinMm": 19.1,
+      "applicationMaxMm": 28.7,
+      "packageLengthMm": 30480,
+      "productUrl": "https://www.hellermanntyton.com/products/open-woven-sleeves/bsnmx105b/170-03163",
+      "sources": [
+        {
+          "title": "HellermannTyton BSNMX105B (170-03163)",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.hellermanntyton.com/products/open-woven-sleeves/bsnmx105b/170-03163",
+          "locator": "Product dimensions; logistics and packaging; material"
+        }
+      ],
+      "notes": "Review the exact technical drawing for installation construction and qualification limits. Service limits and measured temperature reduction are unconfirmed for this pack."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "sleeving",
+      "verification": "source-backed",
+      "color": "Green",
+      "type": "protective-sleeve",
+      "manufacturer": "HellermannTyton",
+      "partNumber": "170-03164",
+      "family": "High Temperature Nomex BSNMX",
+      "description": "BSNMX1145B",
+      "material": "Nomex meta-aramid (PMPI)",
+      "nominalDiameterMm": 31.8,
+      "applicationMinMm": 25.4,
+      "applicationMaxMm": 38.1,
+      "packageLengthMm": 30480,
+      "productUrl": "https://www.hellermanntyton.com/products/open-woven-sleeves/bsnmx1145b/170-03164",
+      "sources": [
+        {
+          "title": "HellermannTyton BSNMX1145B (170-03164)",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.hellermanntyton.com/products/open-woven-sleeves/bsnmx1145b/170-03164",
+          "locator": "Product dimensions; logistics and packaging; material"
+        }
+      ],
+      "notes": "Review the exact technical drawing for installation construction and qualification limits. Service limits and measured temperature reduction are unconfirmed for this pack."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "sleeving",
+      "verification": "source-backed",
+      "color": "Green",
+      "type": "protective-sleeve",
+      "manufacturer": "HellermannTyton",
+      "partNumber": "170-03166",
+      "family": "High Temperature Nomex BSNMX",
+      "description": "BSNMX1345B",
+      "material": "Nomex meta-aramid (PMPI)",
+      "nominalDiameterMm": 44.4,
+      "applicationMinMm": 38.1,
+      "applicationMaxMm": 50.8,
+      "packageLengthMm": 30480,
+      "productUrl": "https://www.hellermanntyton.com/products/open-woven-sleeves/bsnmx1345b/170-03166",
+      "sources": [
+        {
+          "title": "HellermannTyton BSNMX1345B (170-03166)",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.hellermanntyton.com/products/open-woven-sleeves/bsnmx1345b/170-03166",
+          "locator": "Product dimensions; logistics and packaging; material"
+        }
+      ],
+      "notes": "Review the exact technical drawing for installation construction and qualification limits. Service limits and measured temperature reduction are unconfirmed for this pack."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "sleeving",
+      "verification": "source-backed",
+      "color": "Green",
+      "type": "self-wrap-sleeve",
+      "manufacturer": "Bentley-Harris",
+      "partNumber": "ROUNDIT 2000 NX 5-5",
+      "family": "ROUNDIT 2000 NX",
+      "description": "Self-wrapping abrasion protection sleeve",
+      "material": "Nomex meta-aramid / PPS",
+      "construction": "Self-wrapping woven sleeve",
+      "serviceMinC": -60,
+      "serviceMaxC": 200,
+      "temperatureQualifier": "Manufacturer-listed operating range for this product family",
+      "applicationMinMm": 1,
+      "applicationMaxMm": 5,
+      "linearWeightGm": 13,
+      "weightQualifier": "maximum",
+      "packageLengthMm": 150000,
+      "productUrl": "https://www.systemsprotection.com/products/families/roundit/roundit-2000nx.php",
+      "sources": [
+        {
+          "title": "Systems Protection ROUNDIT 2000 NX",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.systemsprotection.com/products/families/roundit/roundit-2000nx.php",
+          "locator": "Operating temperature; Product Specifications (exact commercial part number)",
+          "brandAliases": [
+            "Systems Protection",
+            "Bentley-Harris"
+          ]
+        }
+      ],
+      "notes": "Standard manufacturer packaging. Procurement availability, wall thickness, and measured temperature reduction were not established."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "sleeving",
+      "verification": "source-backed",
+      "color": "Green",
+      "type": "self-wrap-sleeve",
+      "manufacturer": "Bentley-Harris",
+      "partNumber": "ROUNDIT 2000 NX 8-5",
+      "family": "ROUNDIT 2000 NX",
+      "description": "Self-wrapping abrasion protection sleeve",
+      "material": "Nomex meta-aramid / PPS",
+      "construction": "Self-wrapping woven sleeve",
+      "serviceMinC": -60,
+      "serviceMaxC": 200,
+      "temperatureQualifier": "Manufacturer-listed operating range for this product family",
+      "applicationMinMm": 5,
+      "applicationMaxMm": 8,
+      "linearWeightGm": 18,
+      "weightQualifier": "maximum",
+      "packageLengthMm": 100000,
+      "productUrl": "https://www.systemsprotection.com/products/families/roundit/roundit-2000nx.php",
+      "sources": [
+        {
+          "title": "Systems Protection ROUNDIT 2000 NX",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.systemsprotection.com/products/families/roundit/roundit-2000nx.php",
+          "locator": "Operating temperature; Product Specifications (exact commercial part number)",
+          "brandAliases": [
+            "Systems Protection",
+            "Bentley-Harris"
+          ]
+        }
+      ],
+      "notes": "Standard manufacturer packaging. Procurement availability, wall thickness, and measured temperature reduction were not established."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "sleeving",
+      "verification": "source-backed",
+      "color": "Green",
+      "type": "self-wrap-sleeve",
+      "manufacturer": "Bentley-Harris",
+      "partNumber": "ROUNDIT 2000 NX 13-5",
+      "family": "ROUNDIT 2000 NX",
+      "description": "Self-wrapping abrasion protection sleeve",
+      "material": "Nomex meta-aramid / PPS",
+      "construction": "Self-wrapping woven sleeve",
+      "serviceMinC": -60,
+      "serviceMaxC": 200,
+      "temperatureQualifier": "Manufacturer-listed operating range for this product family",
+      "applicationMinMm": 8,
+      "applicationMaxMm": 13,
+      "linearWeightGm": 26,
+      "weightQualifier": "maximum",
+      "packageLengthMm": 50000,
+      "productUrl": "https://www.systemsprotection.com/products/families/roundit/roundit-2000nx.php",
+      "sources": [
+        {
+          "title": "Systems Protection ROUNDIT 2000 NX",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.systemsprotection.com/products/families/roundit/roundit-2000nx.php",
+          "locator": "Operating temperature; Product Specifications (exact commercial part number)",
+          "brandAliases": [
+            "Systems Protection",
+            "Bentley-Harris"
+          ]
+        }
+      ],
+      "notes": "Standard manufacturer packaging. Procurement availability, wall thickness, and measured temperature reduction were not established."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "sleeving",
+      "verification": "source-backed",
+      "color": "Green",
+      "type": "self-wrap-sleeve",
+      "manufacturer": "Bentley-Harris",
+      "partNumber": "ROUNDIT 2000 NX 16-5",
+      "family": "ROUNDIT 2000 NX",
+      "description": "Self-wrapping abrasion protection sleeve",
+      "material": "Nomex meta-aramid / PPS",
+      "construction": "Self-wrapping woven sleeve",
+      "serviceMinC": -60,
+      "serviceMaxC": 200,
+      "temperatureQualifier": "Manufacturer-listed operating range for this product family",
+      "applicationMinMm": 13,
+      "applicationMaxMm": 16,
+      "linearWeightGm": 33,
+      "weightQualifier": "maximum",
+      "packageLengthMm": 25000,
+      "productUrl": "https://www.systemsprotection.com/products/families/roundit/roundit-2000nx.php",
+      "sources": [
+        {
+          "title": "Systems Protection ROUNDIT 2000 NX",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.systemsprotection.com/products/families/roundit/roundit-2000nx.php",
+          "locator": "Operating temperature; Product Specifications (exact commercial part number)",
+          "brandAliases": [
+            "Systems Protection",
+            "Bentley-Harris"
+          ]
+        }
+      ],
+      "notes": "Standard manufacturer packaging. Procurement availability, wall thickness, and measured temperature reduction were not established."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "sleeving",
+      "verification": "source-backed",
+      "color": "Green",
+      "type": "self-wrap-sleeve",
+      "manufacturer": "Bentley-Harris",
+      "partNumber": "ROUNDIT 2000 NX 19-5",
+      "family": "ROUNDIT 2000 NX",
+      "description": "Self-wrapping abrasion protection sleeve",
+      "material": "Nomex meta-aramid / PPS",
+      "construction": "Self-wrapping woven sleeve",
+      "serviceMinC": -60,
+      "serviceMaxC": 200,
+      "temperatureQualifier": "Manufacturer-listed operating range for this product family",
+      "applicationMinMm": 16,
+      "applicationMaxMm": 19,
+      "linearWeightGm": 38,
+      "weightQualifier": "maximum",
+      "packageLengthMm": 25000,
+      "productUrl": "https://www.systemsprotection.com/products/families/roundit/roundit-2000nx.php",
+      "sources": [
+        {
+          "title": "Systems Protection ROUNDIT 2000 NX",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.systemsprotection.com/products/families/roundit/roundit-2000nx.php",
+          "locator": "Operating temperature; Product Specifications (exact commercial part number)",
+          "brandAliases": [
+            "Systems Protection",
+            "Bentley-Harris"
+          ]
+        }
+      ],
+      "notes": "Standard manufacturer packaging. Procurement availability, wall thickness, and measured temperature reduction were not established."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "sleeving",
+      "verification": "source-backed",
+      "color": "Green",
+      "type": "self-wrap-sleeve",
+      "manufacturer": "Bentley-Harris",
+      "partNumber": "ROUNDIT 2000 NX 25-5",
+      "family": "ROUNDIT 2000 NX",
+      "description": "Self-wrapping abrasion protection sleeve",
+      "material": "Nomex meta-aramid / PPS",
+      "construction": "Self-wrapping woven sleeve",
+      "serviceMinC": -60,
+      "serviceMaxC": 200,
+      "temperatureQualifier": "Manufacturer-listed operating range for this product family",
+      "applicationMinMm": 19,
+      "applicationMaxMm": 25,
+      "linearWeightGm": 47,
+      "weightQualifier": "maximum",
+      "packageLengthMm": 25000,
+      "productUrl": "https://www.systemsprotection.com/products/families/roundit/roundit-2000nx.php",
+      "sources": [
+        {
+          "title": "Systems Protection ROUNDIT 2000 NX",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.systemsprotection.com/products/families/roundit/roundit-2000nx.php",
+          "locator": "Operating temperature; Product Specifications (exact commercial part number)",
+          "brandAliases": [
+            "Systems Protection",
+            "Bentley-Harris"
+          ]
+        }
+      ],
+      "notes": "Standard manufacturer packaging. Procurement availability, wall thickness, and measured temperature reduction were not established."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "sleeving",
+      "verification": "source-backed",
+      "color": "Green",
+      "type": "self-wrap-sleeve",
+      "manufacturer": "Bentley-Harris",
+      "partNumber": "ROUNDIT 2000 NX 32-5",
+      "family": "ROUNDIT 2000 NX",
+      "description": "Self-wrapping abrasion protection sleeve",
+      "material": "Nomex meta-aramid / PPS",
+      "construction": "Self-wrapping woven sleeve",
+      "serviceMinC": -60,
+      "serviceMaxC": 200,
+      "temperatureQualifier": "Manufacturer-listed operating range for this product family",
+      "applicationMinMm": 25,
+      "applicationMaxMm": 32,
+      "linearWeightGm": 65,
+      "weightQualifier": "maximum",
+      "packageLengthMm": 25000,
+      "productUrl": "https://www.systemsprotection.com/products/families/roundit/roundit-2000nx.php",
+      "sources": [
+        {
+          "title": "Systems Protection ROUNDIT 2000 NX",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.systemsprotection.com/products/families/roundit/roundit-2000nx.php",
+          "locator": "Operating temperature; Product Specifications (exact commercial part number)",
+          "brandAliases": [
+            "Systems Protection",
+            "Bentley-Harris"
+          ]
+        }
+      ],
+      "notes": "Standard manufacturer packaging. Procurement availability, wall thickness, and measured temperature reduction were not established."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "sleeving",
+      "verification": "source-backed",
+      "color": "Green",
+      "type": "self-wrap-sleeve",
+      "manufacturer": "Bentley-Harris",
+      "partNumber": "ROUNDIT 2000 NX 40-5",
+      "family": "ROUNDIT 2000 NX",
+      "description": "Self-wrapping abrasion protection sleeve",
+      "material": "Nomex meta-aramid / PPS",
+      "construction": "Self-wrapping woven sleeve",
+      "serviceMinC": -60,
+      "serviceMaxC": 200,
+      "temperatureQualifier": "Manufacturer-listed operating range for this product family",
+      "applicationMinMm": 32,
+      "applicationMaxMm": 40,
+      "linearWeightGm": 90,
+      "weightQualifier": "maximum",
+      "packageLengthMm": 25000,
+      "productUrl": "https://www.systemsprotection.com/products/families/roundit/roundit-2000nx.php",
+      "sources": [
+        {
+          "title": "Systems Protection ROUNDIT 2000 NX",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.systemsprotection.com/products/families/roundit/roundit-2000nx.php",
+          "locator": "Operating temperature; Product Specifications (exact commercial part number)",
+          "brandAliases": [
+            "Systems Protection",
+            "Bentley-Harris"
+          ]
+        }
+      ],
+      "notes": "Standard manufacturer packaging. Procurement availability, wall thickness, and measured temperature reduction were not established."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "sleeving",
+      "verification": "source-backed",
+      "color": "Green",
+      "type": "self-wrap-sleeve",
+      "manufacturer": "Bentley-Harris",
+      "partNumber": "ROUNDIT 2000 NX HT 5-5",
+      "family": "ROUNDIT 2000 NX HT",
+      "description": "Self-wrapping abrasion protection sleeve",
+      "material": "Nomex meta-aramid / PEEK",
+      "construction": "Self-wrapping woven sleeve",
+      "serviceMinC": -70,
+      "serviceMaxC": 260,
+      "temperatureQualifier": "Manufacturer-listed operating range for this product family",
+      "applicationMinMm": 1,
+      "applicationMaxMm": 5,
+      "linearWeightGm": 20,
+      "weightQualifier": "maximum",
+      "packageLengthMm": 150000,
+      "productUrl": "https://www.systemsprotection.com/products/families/roundit/roundit-2000nx-ht.php",
+      "sources": [
+        {
+          "title": "Systems Protection ROUNDIT 2000 NX HT",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.systemsprotection.com/products/families/roundit/roundit-2000nx-ht.php",
+          "locator": "Operating temperature; Product Specifications (exact commercial part number)",
+          "brandAliases": [
+            "Systems Protection",
+            "Bentley-Harris"
+          ]
+        }
+      ],
+      "notes": "Standard manufacturer packaging. Procurement availability, wall thickness, and measured temperature reduction were not established."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "sleeving",
+      "verification": "source-backed",
+      "color": "Green",
+      "type": "self-wrap-sleeve",
+      "manufacturer": "Bentley-Harris",
+      "partNumber": "ROUNDIT 2000 NX HT 8-5",
+      "family": "ROUNDIT 2000 NX HT",
+      "description": "Self-wrapping abrasion protection sleeve",
+      "material": "Nomex meta-aramid / PEEK",
+      "construction": "Self-wrapping woven sleeve",
+      "serviceMinC": -70,
+      "serviceMaxC": 260,
+      "temperatureQualifier": "Manufacturer-listed operating range for this product family",
+      "applicationMinMm": 5,
+      "applicationMaxMm": 8,
+      "linearWeightGm": 27,
+      "weightQualifier": "maximum",
+      "packageLengthMm": 100000,
+      "productUrl": "https://www.systemsprotection.com/products/families/roundit/roundit-2000nx-ht.php",
+      "sources": [
+        {
+          "title": "Systems Protection ROUNDIT 2000 NX HT",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.systemsprotection.com/products/families/roundit/roundit-2000nx-ht.php",
+          "locator": "Operating temperature; Product Specifications (exact commercial part number)",
+          "brandAliases": [
+            "Systems Protection",
+            "Bentley-Harris"
+          ]
+        }
+      ],
+      "notes": "Standard manufacturer packaging. Procurement availability, wall thickness, and measured temperature reduction were not established."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "sleeving",
+      "verification": "source-backed",
+      "color": "Green",
+      "type": "self-wrap-sleeve",
+      "manufacturer": "Bentley-Harris",
+      "partNumber": "ROUNDIT 2000 NX HT 13-5",
+      "family": "ROUNDIT 2000 NX HT",
+      "description": "Self-wrapping abrasion protection sleeve",
+      "material": "Nomex meta-aramid / PEEK",
+      "construction": "Self-wrapping woven sleeve",
+      "serviceMinC": -70,
+      "serviceMaxC": 260,
+      "temperatureQualifier": "Manufacturer-listed operating range for this product family",
+      "applicationMinMm": 8,
+      "applicationMaxMm": 13,
+      "linearWeightGm": 39,
+      "weightQualifier": "maximum",
+      "packageLengthMm": 50000,
+      "productUrl": "https://www.systemsprotection.com/products/families/roundit/roundit-2000nx-ht.php",
+      "sources": [
+        {
+          "title": "Systems Protection ROUNDIT 2000 NX HT",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.systemsprotection.com/products/families/roundit/roundit-2000nx-ht.php",
+          "locator": "Operating temperature; Product Specifications (exact commercial part number)",
+          "brandAliases": [
+            "Systems Protection",
+            "Bentley-Harris"
+          ]
+        }
+      ],
+      "notes": "Standard manufacturer packaging. Procurement availability, wall thickness, and measured temperature reduction were not established."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "sleeving",
+      "verification": "source-backed",
+      "color": "Green",
+      "type": "self-wrap-sleeve",
+      "manufacturer": "Bentley-Harris",
+      "partNumber": "ROUNDIT 2000 NX HT 19-5",
+      "family": "ROUNDIT 2000 NX HT",
+      "description": "Self-wrapping abrasion protection sleeve",
+      "material": "Nomex meta-aramid / PEEK",
+      "construction": "Self-wrapping woven sleeve",
+      "serviceMinC": -70,
+      "serviceMaxC": 260,
+      "temperatureQualifier": "Manufacturer-listed operating range for this product family",
+      "applicationMinMm": 13,
+      "applicationMaxMm": 19,
+      "linearWeightGm": 60,
+      "weightQualifier": "maximum",
+      "packageLengthMm": 25000,
+      "productUrl": "https://www.systemsprotection.com/products/families/roundit/roundit-2000nx-ht.php",
+      "sources": [
+        {
+          "title": "Systems Protection ROUNDIT 2000 NX HT",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.systemsprotection.com/products/families/roundit/roundit-2000nx-ht.php",
+          "locator": "Operating temperature; Product Specifications (exact commercial part number)",
+          "brandAliases": [
+            "Systems Protection",
+            "Bentley-Harris"
+          ]
+        }
+      ],
+      "notes": "Standard manufacturer packaging. Procurement availability, wall thickness, and measured temperature reduction were not established."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "sleeving",
+      "verification": "source-backed",
+      "color": "Green",
+      "type": "self-wrap-sleeve",
+      "manufacturer": "Bentley-Harris",
+      "partNumber": "ROUNDIT 2000 NX HT 25-5",
+      "family": "ROUNDIT 2000 NX HT",
+      "description": "Self-wrapping abrasion protection sleeve",
+      "material": "Nomex meta-aramid / PEEK",
+      "construction": "Self-wrapping woven sleeve",
+      "serviceMinC": -70,
+      "serviceMaxC": 260,
+      "temperatureQualifier": "Manufacturer-listed operating range for this product family",
+      "applicationMinMm": 19,
+      "applicationMaxMm": 25,
+      "linearWeightGm": 73,
+      "weightQualifier": "maximum",
+      "packageLengthMm": 25000,
+      "productUrl": "https://www.systemsprotection.com/products/families/roundit/roundit-2000nx-ht.php",
+      "sources": [
+        {
+          "title": "Systems Protection ROUNDIT 2000 NX HT",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.systemsprotection.com/products/families/roundit/roundit-2000nx-ht.php",
+          "locator": "Operating temperature; Product Specifications (exact commercial part number)",
+          "brandAliases": [
+            "Systems Protection",
+            "Bentley-Harris"
+          ]
+        }
+      ],
+      "notes": "Standard manufacturer packaging. Procurement availability, wall thickness, and measured temperature reduction were not established."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "sleeving",
+      "verification": "source-backed",
+      "color": "Green",
+      "type": "self-wrap-sleeve",
+      "manufacturer": "Bentley-Harris",
+      "partNumber": "ROUNDIT 2000 NX HT 32-5",
+      "family": "ROUNDIT 2000 NX HT",
+      "description": "Self-wrapping abrasion protection sleeve",
+      "material": "Nomex meta-aramid / PEEK",
+      "construction": "Self-wrapping woven sleeve",
+      "serviceMinC": -70,
+      "serviceMaxC": 260,
+      "temperatureQualifier": "Manufacturer-listed operating range for this product family",
+      "applicationMinMm": 25,
+      "applicationMaxMm": 32,
+      "linearWeightGm": 93,
+      "weightQualifier": "maximum",
+      "packageLengthMm": 25000,
+      "productUrl": "https://www.systemsprotection.com/products/families/roundit/roundit-2000nx-ht.php",
+      "sources": [
+        {
+          "title": "Systems Protection ROUNDIT 2000 NX HT",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.systemsprotection.com/products/families/roundit/roundit-2000nx-ht.php",
+          "locator": "Operating temperature; Product Specifications (exact commercial part number)",
+          "brandAliases": [
+            "Systems Protection",
+            "Bentley-Harris"
+          ]
+        }
+      ],
+      "notes": "Standard manufacturer packaging. Procurement availability, wall thickness, and measured temperature reduction were not established."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "sleeving",
+      "verification": "source-backed",
+      "color": "Green",
+      "type": "self-wrap-sleeve",
+      "manufacturer": "Bentley-Harris",
+      "partNumber": "ROUNDIT 2000 NX HT 40-5",
+      "family": "ROUNDIT 2000 NX HT",
+      "description": "Self-wrapping abrasion protection sleeve",
+      "material": "Nomex meta-aramid / PEEK",
+      "construction": "Self-wrapping woven sleeve",
+      "serviceMinC": -70,
+      "serviceMaxC": 260,
+      "temperatureQualifier": "Manufacturer-listed operating range for this product family",
+      "applicationMinMm": 32,
+      "applicationMaxMm": 40,
+      "linearWeightGm": 116,
+      "weightQualifier": "maximum",
+      "packageLengthMm": 25000,
+      "productUrl": "https://www.systemsprotection.com/products/families/roundit/roundit-2000nx-ht.php",
+      "sources": [
+        {
+          "title": "Systems Protection ROUNDIT 2000 NX HT",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.systemsprotection.com/products/families/roundit/roundit-2000nx-ht.php",
+          "locator": "Operating temperature; Product Specifications (exact commercial part number)",
+          "brandAliases": [
+            "Systems Protection",
+            "Bentley-Harris"
+          ]
+        }
+      ],
+      "notes": "Standard manufacturer packaging. Procurement availability, wall thickness, and measured temperature reduction were not established."
+    }
+  ]
+}

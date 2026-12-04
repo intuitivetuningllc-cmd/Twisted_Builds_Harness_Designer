@@ -59,7 +59,11 @@ bool Document::writeCopy(const QString &path, QString *error) const
 {
     // Embed the library entries this harness uses so it opens the same elsewhere.
     Harness harness = m_model.harness();
-    harness.library = usedLibraryEntries(harness, m_model.library());
+    Library embedded = usedLibraryEntries(harness, m_model.library());
+    embedded.catalogParts = std::move(harness.library.catalogParts);
+    embedded.catalogVersions = std::move(harness.library.catalogVersions);
+    embedded.libraryExtra = std::move(harness.library.libraryExtra);
+    harness.library = std::move(embedded);
     return io::writeTbhFile(path, harness, error);
 }
 

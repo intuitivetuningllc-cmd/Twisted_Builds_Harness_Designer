@@ -24,6 +24,15 @@
 
 namespace tbh::io {
 
+struct CsvRecord {
+    int line = 0;
+    QStringList cells;
+};
+
+// Shared UTF-8 tokenizer for legacy and versioned exchange. Syntax errors reject the file.
+std::vector<CsvRecord> readCsvRecords(const QByteArray &data, QString *error);
+QByteArray writeCsvRow(const QStringList &cells);
+
 struct PartsCsv
 {
     std::vector<ConnectorPart> connectorParts;

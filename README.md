@@ -139,6 +139,22 @@ CSV...** exports the full boot catalog, including rows hidden by filters. See
 Boots are stored in the local parts library. Harness placement, BOM totals, and PDF
 callouts will use the catalog in a later stage.
 
+## Professional parts catalog preview
+
+Open **Edit > Parts Library > Catalog** to browse manufacturer-specific records and
+existing library entries. Search or filter by category, manufacturer, family,
+verification, and a known service temperature. Use the existing tabs to edit native
+records used by older designs.
+
+**Download Templates / AI Instructions** saves a ZIP with a master CSV, one blank CSV
+per category, machine-readable field definitions, and plain-text research instructions.
+Review imported records before applying them. The **Nomex Pack** button opens the same
+review for the bundled manufacturer-sourced records. Catalog packs are local data files
+that can be updated independently of the application.
+
+This preview reads the previous Boot Library Preview catalog as a starting point and
+saves its changes to a separate library file. See [the catalog data contract](docs/file-format.md#professional-catalog-version-1).
+
 ## Bill of materials
 
 The **BOM** tab is generated live from the design:
