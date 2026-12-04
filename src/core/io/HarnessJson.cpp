@@ -1010,7 +1010,7 @@ BootPart readBootPart(ObjectReader r)
     part.datasheets = readStrings(r, "datasheets");
     part.compatibleConnectors = readStrings(r, "compatibleConnectors");
     part.verified = r.boolean("verified", false);
-    part.openings = readArray<BootOpening>(r.array("openings"), r.context() + u".openings", [](ObjectReader opening) {
+    part.openings = readArray<BootOpening>(r.array("openings"), r.context() + u".openings"_s, [](ObjectReader opening) {
         BootOpening value;
         value.label = opening.string("label", true).trimmed();
         value.expandedIdMm = opening.optionalNumber("expandedIdMm");
