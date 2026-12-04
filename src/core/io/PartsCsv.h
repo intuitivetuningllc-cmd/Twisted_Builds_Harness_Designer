@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
-// Connector parts from a spreadsheet: one CSV file with a row per housing, terminal, seal
-// or cavity plug. Columns are found by their header, in any order; unknown columns are
+// Parts from a spreadsheet: one row per housing, terminal, seal, cavity plug or boot.
+// Columns are found by their header, in any order; unknown columns are
 // ignored. Comma or semicolon separated (whichever the header line uses), optional quotes,
 // UTF-8 with or without a byte order mark.
 //
@@ -28,6 +28,7 @@ struct PartsCsv
 {
     std::vector<ConnectorPart> connectorParts;
     std::vector<PinPart> pinParts;
+    std::vector<BootPart> bootParts;
     // "Line 4: ..." for each row that was skipped, or why the file was not read at all.
     QStringList problems;
 };
@@ -36,11 +37,14 @@ struct PartsCsv
 // repeated in the file keeps its last row.
 PartsCsv readPartsCsv(const QByteArray &data);
 
-// A template: the header and one example row per type.
+// A template with all headers and example connector and pin-part rows.
 QByteArray partsCsvTemplate();
 
-// Adds `imported` to `library`: parts with a part number already there (same kind for pin
-// parts) replace that entry, others are appended. Counts go to `added` and `replaced`.
+// Exports the whole boot catalog in the same format accepted by readPartsCsv.
+QByteArray writeBootPartsCsv(const std::vector<BootPart> &parts);
+
+// Replaces matching parts and appends new ones. Boots match by manufacturer and part
+// number, pin parts by kind and part number, and housings by part number.
 void mergeImportedParts(Library &library, const PartsCsv &imported, int *added, int *replaced);
 
 } // namespace tbh::io

@@ -21,4 +21,8 @@ std::optional<Harness> deserializeHarness(const ZipEntries &entries, QString *er
 QByteArray serializeLibrary(const Library &library);
 std::optional<Library> deserializeLibrary(const QByteArray &json, QString *error);
 
+// Shared field representation for the boot catalog and Parts CSV.
+QJsonObject bootPartToJson(const BootPart &part);
+std::optional<BootPart> bootPartFromJson(const QJsonObject &json, QString *error);
+
 } // namespace tbh::io

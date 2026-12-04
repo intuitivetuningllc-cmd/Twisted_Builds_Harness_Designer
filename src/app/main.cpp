@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "DevelopmentProfile.h"
 #include "Translations.h"
 #include "ui/MainWindow.h"
 #include "ui/theme/Theme.h"
@@ -10,9 +11,9 @@
 int main(int argc, char *argv[])
 {
     QApplication app(argc, argv);
-    QApplication::setOrganizationName(QStringLiteral("Twisted Builds"));
-    QApplication::setApplicationName(QStringLiteral("Harness Designer"));
-    QApplication::setApplicationDisplayName(QStringLiteral("Twisted Builds Harness Designer"));
+    tbh::app::configureDevelopmentProfile();
+    QApplication::setApplicationDisplayName(
+        QApplication::translate("main", "Twisted Builds Harness Designer (Boot Library Preview)"));
     QApplication::setApplicationVersion(QStringLiteral(TBH_APP_VERSION));
 #ifndef Q_OS_MACOS
     // macOS takes the Dock icon from the bundle's .icns instead.

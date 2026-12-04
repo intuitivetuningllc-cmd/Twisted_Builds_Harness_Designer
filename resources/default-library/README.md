@@ -27,3 +27,7 @@ sometimes disagree with each other (e.g. 0460-202-20141 is listed as 20 AWG, 18-
 before ordering or crimping.** Wedgelocks (Deutsch W2P, W2S, ...) and other housing
 accessories are not cavity parts and are not included. Cavity labels are plain numbers.
 Deutsch DT seals are part of the housing grommet, so DT housings list no seals.
+
+The starter boot catalog is empty. Populate it from manufacturer datasheets or drawings
+for specific orderable part numbers. The boot editor keeps entries unverified until the
+catalog editor explicitly marks them verified against a cited source.

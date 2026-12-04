@@ -1,6 +1,6 @@
 # `.tbh` file format
 
-Current schema version: **2**. The extension and entry names are defined in
+Current schema version: **4**. The extension and entry names are defined in
 `src/core/io/FileFormat.h`.
 
 A `.tbh` file is a zip container of UTF-8 JSON documents. JSON is written indented with object
@@ -459,23 +459,66 @@ supports are refused, never silently downgraded.
   keeps older versions, which would carry `cables.json` along unread, from editing its wires
   away. Wires no longer write `conductorKind`.
 
+### Boot catalog (`bootParts`)
+
+The per-user library can contain an optional `bootParts` array. Boot identity is the
+trimmed manufacturer and orderable part number, matched case-insensitively. Each item
+has `kind`, `manufacturer`, `partNumber`, `family`, `description`, `material`, and
+`adhesive`. Optional `minTemperatureC` and `maxTemperatureC` are in °C, and
+`lengthMm`, `widthMm`, and `heightMm` describe the overall envelope in millimeters.
+`datasheets` holds URLs or drawing references. `compatibleConnectors` lists connector
+housing part numbers. `verified` defaults to false and requires a reference when true.
+It records the catalog editor's verification against that reference.
+
+`openings` is an ordered array. Each entry has a distinct drawing `label` and optional
+`expandedIdMm` and `recoveredIdMm`. Known dimensions are positive and a recovered ID
+cannot exceed the expanded ID. Straight, angled, and inline boots have two openings.
+T and Y breakouts have three, and multi-leg breakouts have four or more.
+
+Stage 1 stores boots in the user catalog. Harness documents have no boot assignments,
+so normal harness saves have no referenced boots to embed. The optional catalog key
+defaults to empty when absent and does not require a schema change.
+
 ## Parts CSV import (Parts Library > Import Parts CSV...)
 
-Not part of `.tbh` files: a spreadsheet format for adding connector parts to the user's
-library (`src/core/io/PartsCsv.h`). One row per part; the first line names the columns, in
+Parts CSV adds catalog entries to the user's library (`src/core/io/PartsCsv.h`).
+One row per part; the first line names the columns, in
 any order (case and anything in parentheses ignored; unknown columns ignored). Comma or
 semicolon separated, quotes allowed, UTF-8. *Save CSV Template...* writes an example.
 
 | Column | Used for | Value |
 |---|---|---|
-| Type | all (required) | `housing`, `terminal`, `seal` or `plug` |
-| Part number | all (required) | replaces a library entry with the same number (and kind) |
+| Type | all (required) | `housing`, `terminal`, `seal`, `plug`, or `boot` |
+| Part number | all (required) | boot rows replace a matching manufacturer and part number; other rows use the existing part number and kind rules |
 | Manufacturer, Description | all | text |
-| Family, Contacts | housings | text; `male`/`pins`, `female`/`sockets` or `none` |
+| Family | housings and boots | product family text |
+| Contacts | housings | `male`/`pins`, `female`/`sockets` or `none` |
 | Cavities | housings (required) | label pattern: `1-12`, `A1-A8, B1-B8` |
 | Terminals, Seals, Plugs | housings | part numbers separated by `;` or `,` |
 | Wire from, Wire to | terminals | `20 AWG`, `0.5 mm2`; no unit = AWG |
 | Insulation min, Insulation max | terminals, seals | outer diameter in mm |
 
-Rows with a problem are skipped and listed by line number. Imported parts are not marked
-approximate.
+Rows with a field problem are skipped and listed by line number. An unclosed quoted field
+rejects the entire CSV and reports the starting line of its record. Imported connector and cavity
+parts are treated as user data.
+
+### Boots in Parts CSV
+
+Use a row with `Type` set to `boot`. Both **Manufacturer** and **Part number** are
+required. **Export Boots CSV...** produces a file that can be imported with the same
+headers and includes all boot rows regardless of the active filters.
+
+| Column | Value |
+|---|---|
+| Boot kind | `straight`, `45-degree`, `90-degree`, `t-breakout`, `y-breakout`, `multi-leg`, or `inline-transition` |
+| Material, Adhesive type | text |
+| Minimum temperature (C), Maximum temperature (C) | signed numbers or blank |
+| Overall length (mm), Overall width (mm), Overall height (mm) | positive numbers or blank |
+| Datasheets, Compatible connectors | JSON string arrays in single spreadsheet cells, e.g. `["Drawing A"]` |
+| Openings | JSON array in one spreadsheet cell, e.g. `[{"label":"A"},{"label":"B"}]`. Add numeric `expandedIdMm` and `recoveredIdMm` when known. |
+| Verified | `true` or `false`; blank means unverified. A true value needs a datasheet or drawing reference. |
+
+Use a decimal point for measurements. When generating CSV directly, quote cells containing
+JSON arrays and double the quotes inside them. A spreadsheet's CSV export handles this
+escaping. JSON persistence preserves additional boot and opening fields. CSV transfers the
+documented catalog fields and opening records.

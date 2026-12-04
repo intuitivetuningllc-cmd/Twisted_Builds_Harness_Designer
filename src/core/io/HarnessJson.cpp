@@ -2,6 +2,7 @@
 #include "io/HarnessJson.h"
 
 #include "io/FileFormat.h"
+#include "model/Library.h"
 
 #include <QCoreApplication>
 #include <QJsonArray>
@@ -50,6 +51,10 @@ constexpr EnumName<AccessoryKind> kAccessoryKinds[] = {{AccessoryKind::Label, "l
 constexpr EnumName<PinPartKind> kPinPartKinds[] = {{PinPartKind::Terminal, "terminal"},
                                                    {PinPartKind::Seal, "seal"},
                                                    {PinPartKind::Plug, "plug"}};
+constexpr EnumName<BootKind> kBootKinds[] = {
+    {BootKind::Straight, "straight"}, {BootKind::Angle45, "45-degree"}, {BootKind::Angle90, "90-degree"},
+    {BootKind::TBreakout, "t-breakout"}, {BootKind::YBreakout, "y-breakout"},
+    {BootKind::MultiLeg, "multi-leg"}, {BootKind::InlineTransition, "inline-transition"}};
 constexpr EnumName<Gender> kGenders[] = {
     {Gender::None, "none"}, {Gender::Male, "male"}, {Gender::Female, "female"}};
 constexpr EnumName<GaugeSystem> kGaugeSystems[] = {
@@ -970,6 +975,56 @@ QJsonObject writeGauge(const Gauge &g)
     return QJsonObject{{u"value"_s, g.value}, {u"system"_s, enumToString(kGaugeSystems, g.system)}};
 }
 
+QStringList readStrings(ObjectReader &reader, const char *key)
+{
+    QStringList list;
+    const QJsonArray values = reader.array(key);
+    for (qsizetype i = 0; i < values.size(); ++i) {
+        if (!values[i].isString())
+            fail(Tr::tr("%1 must be a string.")
+                     .arg(indexed(reader.context() + u'.' + QLatin1StringView(key), i)));
+        list << values[i].toString();
+    }
+    return list;
+}
+
+BootPart readBootPart(ObjectReader r)
+{
+    BootPart part;
+    const QString kind = r.string("kind", true);
+    const auto parsedKind = enumFromString(kBootKinds, kind);
+    if (!parsedKind)
+        fail(Tr::tr("%1: unknown boot kind “%2”.").arg(r.context(), kind));
+    part.kind = *parsedKind;
+    part.manufacturer = r.string("manufacturer", true).trimmed();
+    part.partNumber = r.string("partNumber", true).trimmed();
+    part.family = r.string("family");
+    part.description = r.string("description");
+    part.material = r.string("material");
+    part.adhesive = r.string("adhesive");
+    part.minTemperatureC = r.optionalNumber("minTemperatureC");
+    part.maxTemperatureC = r.optionalNumber("maxTemperatureC");
+    part.lengthMm = r.optionalNumber("lengthMm");
+    part.widthMm = r.optionalNumber("widthMm");
+    part.heightMm = r.optionalNumber("heightMm");
+    part.datasheets = readStrings(r, "datasheets");
+    part.compatibleConnectors = readStrings(r, "compatibleConnectors");
+    part.verified = r.boolean("verified", false);
+    part.openings = readArray<BootOpening>(r.array("openings"), r.context() + u".openings", [](ObjectReader opening) {
+        BootOpening value;
+        value.label = opening.string("label", true).trimmed();
+        value.expandedIdMm = opening.optionalNumber("expandedIdMm");
+        value.recoveredIdMm = opening.optionalNumber("recoveredIdMm");
+        value.extra = opening.extra();
+        return value;
+    });
+    part.extra = r.extra();
+    const QString error = bootPartError(part);
+    if (!error.isEmpty())
+        fail(Tr::tr("%1: %2").arg(r.context(), error));
+    return part;
+}
+
 Library readLibrary(ObjectReader r)
 {
     Library library;
@@ -998,17 +1053,6 @@ Library readLibrary(ObjectReader r)
             fail(Tr::tr("Duplicate wire type id \"%1\".").arg(t.id));
         library.wireTypes.push_back(t);
     }
-    auto strings = [](ObjectReader &reader, const char *key) {
-        QStringList list;
-        const QJsonArray values = reader.array(key);
-        for (qsizetype i = 0; i < values.size(); ++i) {
-            if (!values[i].isString())
-                fail(Tr::tr("%1 must be a string.")
-                         .arg(indexed(reader.context() + u'.' + QLatin1StringView(key), i)));
-            list << values[i].toString();
-        }
-        return list;
-    };
     auto optionalGauge = [](ObjectReader &reader, const char *key) -> std::optional<Gauge> {
         const QJsonObject o = reader.object(key);
         if (o.isEmpty())
@@ -1025,10 +1069,10 @@ Library readLibrary(ObjectReader r)
         p.family = pr.string("family");
         p.description = pr.string("description");
         p.gender = pr.enumValue("gender", kGenders, Gender::None);
-        p.cavityLabels = strings(pr, "cavityLabels");
-        p.terminals = strings(pr, "terminals");
-        p.seals = strings(pr, "seals");
-        p.plugs = strings(pr, "plugs");
+        p.cavityLabels = readStrings(pr, "cavityLabels");
+        p.terminals = readStrings(pr, "terminals");
+        p.seals = readStrings(pr, "seals");
+        p.plugs = readStrings(pr, "plugs");
         p.approximate = pr.boolean("approximate", false);
         p.extra = pr.extra();
         if (library.connectorPart(p.partNumber))
@@ -1071,6 +1115,11 @@ Library readLibrary(ObjectReader r)
         if (library.sleeving(s.id))
             fail(Tr::tr("Duplicate sleeving id \"%1\".").arg(s.id));
         library.sleevings.push_back(s);
+    }
+    for (BootPart &part : readArray<BootPart>(r.array("bootParts"), u"library.bootParts"_s, readBootPart)) {
+        if (library.bootPart(part.manufacturer, part.partNumber))
+            fail(Tr::tr("Duplicate boot \"%1 %2\".").arg(part.manufacturer, part.partNumber));
+        library.bootParts.push_back(std::move(part));
     }
     return library;
 }
@@ -1139,10 +1188,17 @@ QJsonObject writeLibrary(const Library &library)
         o[u"approximate"] = p.approximate;
         pinParts.append(o);
     }
-    return QJsonObject{{u"wireTypes"_s, types},
+    QJsonObject result{{u"wireTypes"_s, types},
                        {u"sleevings"_s, sleevings},
                        {u"connectorParts"_s, connectorParts},
                        {u"pinParts"_s, pinParts}};
+    if (!library.bootParts.empty()) {
+        QJsonArray boots;
+        for (const BootPart &part : library.bootParts)
+            boots.append(bootPartToJson(part));
+        result[u"bootParts"] = boots;
+    }
+    return result;
 }
 
 // Placements whose item no longer exists carry no information; drop them.
@@ -1372,6 +1428,53 @@ std::optional<Harness> deserializeHarness(const ZipEntries &entries, QString *er
 QByteArray serializeLibrary(const Library &library)
 {
     return QJsonDocument(writeLibrary(library)).toJson(QJsonDocument::Indented);
+}
+
+QJsonObject bootPartToJson(const BootPart &part)
+{
+    const auto setNumber = [](QJsonObject &object, QStringView key, const std::optional<double> &value) {
+        if (value)
+            object[key] = *value;
+        else
+            object.remove(key);
+    };
+    QJsonObject object = part.extra;
+    object[u"kind"] = enumToString(kBootKinds, part.kind);
+    object[u"manufacturer"] = part.manufacturer;
+    object[u"partNumber"] = part.partNumber;
+    object[u"family"] = part.family;
+    object[u"description"] = part.description;
+    object[u"material"] = part.material;
+    object[u"adhesive"] = part.adhesive;
+    object[u"verified"] = part.verified;
+    object[u"datasheets"] = QJsonArray::fromStringList(part.datasheets);
+    object[u"compatibleConnectors"] = QJsonArray::fromStringList(part.compatibleConnectors);
+    setNumber(object, u"minTemperatureC", part.minTemperatureC);
+    setNumber(object, u"maxTemperatureC", part.maxTemperatureC);
+    setNumber(object, u"lengthMm", part.lengthMm);
+    setNumber(object, u"widthMm", part.widthMm);
+    setNumber(object, u"heightMm", part.heightMm);
+    QJsonArray openings;
+    for (const BootOpening &opening : part.openings) {
+        QJsonObject entry = opening.extra;
+        entry[u"label"] = opening.label;
+        setNumber(entry, u"expandedIdMm", opening.expandedIdMm);
+        setNumber(entry, u"recoveredIdMm", opening.recoveredIdMm);
+        openings.append(entry);
+    }
+    object[u"openings"] = openings;
+    return object;
+}
+
+std::optional<BootPart> bootPartFromJson(const QJsonObject &json, QString *error)
+{
+    try {
+        return readBootPart(ObjectReader(json, QStringLiteral("boot")));
+    } catch (const FormatError &e) {
+        if (error)
+            *error = e.message;
+        return std::nullopt;
+    }
 }
 
 std::optional<Library> deserializeLibrary(const QByteArray &json, QString *error)

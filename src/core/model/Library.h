@@ -7,6 +7,10 @@
 
 namespace tbh {
 
+bool sameBootPart(const BootPart &a, const BootPart &b);
+size_t minimumBootOpenings(BootKind kind);
+QString bootPartError(const BootPart &part);
+
 // The user's entries plus embedded entries whose ids (part numbers for connector parts) the
 // user library lacks. The user's
 // own (verified) data wins; files from other machines still resolve their parts.

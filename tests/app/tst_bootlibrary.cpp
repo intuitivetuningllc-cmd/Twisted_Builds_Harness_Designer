@@ -1,0 +1,249 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "Autosave.h"
+#include "DevelopmentProfile.h"
+#include "Document.h"
+#include "LibraryStore.h"
+#include "io/PartsCsv.h"
+#include "ui/BootPartsPage.h"
+#include "ui/LibraryDialog.h"
+#include "ui/MainWindow.h"
+
+#include <QAction>
+#include <QComboBox>
+#include <QDialogButtonBox>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QLineEdit>
+#include <QMessageBox>
+#include <QPushButton>
+#include <QSettings>
+#include <QStandardPaths>
+#include <QTableWidget>
+#include <QTabWidget>
+#include <QTemporaryDir>
+#include <QTest>
+#include <QTimer>
+#include <QUuid>
+
+using namespace tbh;
+using namespace tbh::app;
+using namespace Qt::StringLiterals;
+
+namespace {
+BootPart testBoot()
+{
+    BootPart part;
+    part.manufacturer = u"Test maker"_s;
+    part.partNumber = u"TEST-1"_s;
+    part.family = u"Series A"_s;
+    part.openings = {{u"A"_s, {}, {}, {}}, {u"B"_s, {}, {}, {}}};
+    return part;
+}
+
+template<typename Widget>
+Widget *named(QWidget &parent, const QString &name)
+{
+    for (Widget *widget : parent.findChildren<Widget *>()) {
+        if (widget->accessibleName() == name)
+            return widget;
+    }
+    return nullptr;
+}
+} // namespace
+
+class TestBootLibrary : public QObject
+{
+    Q_OBJECT
+
+    QTemporaryDir m_settingsDirectory;
+
+private slots:
+    void initTestCase()
+    {
+        QVERIFY(m_settingsDirectory.isValid());
+        QSettings::setDefaultFormat(QSettings::IniFormat);
+        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, m_settingsDirectory.path());
+        QStandardPaths::setTestModeEnabled(true);
+        QCoreApplication::setOrganizationName(u"tbh-tests"_s);
+        QCoreApplication::setApplicationName(QUuid::createUuid().toString(QUuid::WithoutBraces));
+    }
+
+    void developmentProfileUsesSeparatePaths()
+    {
+        const QString testOrganization = QCoreApplication::organizationName();
+        const QString testName = QCoreApplication::applicationName();
+        QCoreApplication::setOrganizationName(u"Twisted Builds"_s);
+        QCoreApplication::setApplicationName(u"Harness Designer"_s);
+        const QString stableLibrary = libraryStore::userLibraryPath();
+        const QString stableRecovery = Autosave::recoveryDirectory();
+        const QString stableCache = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
+        const QString stableSettings = QSettings().fileName();
+        configureDevelopmentProfile();
+        const QString devLibrary = libraryStore::userLibraryPath();
+        const QString devRecovery = Autosave::recoveryDirectory();
+        const QString devCache = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
+        const QString devSettings = QSettings().fileName();
+        // Write only under the disposable test identity.
+        QCoreApplication::setOrganizationName(testOrganization);
+        QCoreApplication::setApplicationName(testName);
+        QVERIFY(devLibrary != stableLibrary);
+        QVERIFY(devRecovery != stableRecovery);
+        QVERIFY(devCache != stableCache);
+        QVERIFY(devSettings != stableSettings);
+
+        Library original;
+        original.bootParts = {testBoot()};
+        WireType wire;
+        wire.id = u"legacy"_s;
+        wire.name = u"Legacy wire"_s;
+        original.wireTypes = {wire};
+        QString error;
+        QVERIFY2(libraryStore::saveUserLibrary(original, &error), qPrintable(error));
+        const Library loaded = libraryStore::loadUserLibrary(&error);
+        QVERIFY2(error.isEmpty(), qPrintable(error));
+        QVERIFY(loaded.bootParts == original.bootParts);
+        QVERIFY(loaded.wireTypes == original.wireTypes);
+        QVERIFY(QFile::remove(libraryStore::userLibraryPath()));
+    }
+
+    void failedSaveLeavesActiveCatalogAlone()
+    {
+        Theme theme;
+        MainWindow window(&theme);
+        auto *document = window.findChild<Document *>();
+        QVERIFY(document);
+        const Library before = document->model()->userLibrary();
+        const QString libraryPath = libraryStore::userLibraryPath();
+        // A directory at the destination makes the atomic replacement fail on every OS.
+        QVERIFY(QDir().mkpath(libraryPath));
+        QAction *libraryAction = nullptr;
+        for (auto *action : window.findChildren<QAction *>()) {
+            if (action->text() == u"Parts &Library..."_s)
+                libraryAction = action;
+        }
+        bool imported = false;
+        bool warned = false;
+        QTimer modalDriver;
+        connect(&modalDriver, &QTimer::timeout, &window, [&] {
+            auto *modal = QApplication::activeModalWidget();
+            if (auto *dialog = qobject_cast<LibraryDialog *>(modal)) {
+                QString summary;
+                imported = dialog->importPartsCsv(io::writeBootPartsCsv({testBoot()}), &summary);
+                dialog->accept();
+            } else if (auto *warning = qobject_cast<QMessageBox *>(modal)) {
+                warned = warning->text().contains(u"Could not save"_s);
+                warning->accept();
+            }
+        });
+        QVERIFY(libraryAction);
+        modalDriver.start(10);
+        libraryAction->trigger();
+        modalDriver.stop();
+        QVERIFY(QDir().rmdir(libraryPath));
+        QVERIFY(imported);
+        QVERIFY(warned);
+        QVERIFY(document->model()->userLibrary() == before);
+    }
+
+    void importFilterRemoveAndUndo()
+    {
+        BootPart straight = testBoot();
+        BootPart tee = straight;
+        tee.kind = BootKind::TBreakout;
+        tee.partNumber = u"TEST-2"_s;
+        tee.family = u"Series B"_s;
+        tee.datasheets = {u"Test drawing"_s};
+        tee.verified = true;
+        tee.openings.push_back({u"C"_s, {}, {}, {}});
+
+        Library initial;
+        initial.bootParts = {straight};
+        LibraryDialog dialog(initial);
+        auto *page = dialog.findChild<BootPartsPage *>();
+        auto *tabs = dialog.findChild<QTabWidget *>();
+        QVERIFY(page);
+        QVERIFY(tabs);
+        QCOMPARE(tabs->tabText(tabs->indexOf(page)), u"Boots"_s);
+        tabs->setCurrentWidget(page);
+        QString summary;
+        const QByteArray malformed = io::writeBootPartsCsv({tee}) + "boot,BROKEN,\"unclosed\r\n";
+        QVERIFY(!dialog.importPartsCsv(malformed, &summary));
+        QVERIFY(summary.contains(u"unclosed quoted field"_s));
+        QVERIFY(page->parts() == initial.bootParts);
+        QVERIFY2(dialog.importPartsCsv(io::writeBootPartsCsv({tee}), &summary), qPrintable(summary));
+
+        auto *table = named<QTableWidget>(*page, u"Boot catalog"_s);
+        auto *search = named<QLineEdit>(*page, u"Search boots"_s);
+        auto *kind = named<QComboBox>(*page, u"Filter boots by kind"_s);
+        auto *status = named<QComboBox>(*page, u"Filter boots by verification"_s);
+        auto *undo = named<QPushButton>(*page, u"Undo boot catalog edit"_s);
+        QVERIFY(table && search && kind && status && undo);
+        QCOMPARE(table->rowCount(), 2);
+        search->setText(u"series b"_s);
+        QCOMPARE(table->rowCount(), 1);
+        kind->setCurrentIndex(kind->findData(int(BootKind::Straight)));
+        QCOMPARE(table->rowCount(), 0);
+        kind->setCurrentIndex(kind->findData(-1));
+        search->clear();
+        status->setCurrentIndex(status->findData(1));
+        QCOMPARE(table->rowCount(), 1);
+        QCOMPARE(table->item(0, 1)->text(), tee.partNumber);
+        table->selectRow(0);
+        QPushButton *remove = nullptr;
+        for (QPushButton *button : page->findChildren<QPushButton *>()) {
+            if (button->text() == u"Remove Boot"_s)
+                remove = button;
+        }
+        QVERIFY(remove && remove->isEnabled());
+        remove->click();
+        QCOMPARE(table->rowCount(), 0);
+        undo->click();
+        QCOMPARE(table->rowCount(), 1);
+
+        dialog.accept();
+        QCOMPARE(dialog.result(), int(QDialog::Accepted));
+        QVERIFY(dialog.library().bootParts == (std::vector<BootPart>{straight, tee}));
+        QCOMPARE(initial.bootParts.size(), size_t(1));
+    }
+
+    void editBootClearsVerification()
+    {
+        BootPart part = testBoot();
+        part.datasheets = {u"Test drawing"_s};
+        part.verified = true;
+        BootPartsPage page({part});
+        auto *table = named<QTableWidget>(page, u"Boot catalog"_s);
+        QVERIFY(table);
+        table->selectRow(0);
+        QPushButton *edit = nullptr;
+        for (auto *button : page.findChildren<QPushButton *>()) {
+            if (button->text() == u"Edit Boot"_s)
+                edit = button;
+        }
+        QVERIFY(edit && edit->isEnabled());
+        QTimer::singleShot(0, &page, [&] {
+            auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            if (!dialog)
+                return;
+            for (auto *field : dialog->findChildren<QLineEdit *>()) {
+                if (field->text() == part.family) {
+                    field->selectAll();
+                    QTest::keyClicks(field, "Edited family");
+                    if (auto *buttons = dialog->findChild<QDialogButtonBox *>())
+                        buttons->button(QDialogButtonBox::Ok)->click();
+                    break;
+                }
+            }
+            if (dialog->isVisible())
+                dialog->reject();
+        });
+        edit->click();
+        QCOMPARE(page.parts().size(), size_t(1));
+        QCOMPARE(page.parts().front().family, u"Edited family"_s);
+        QVERIFY(!page.parts().front().verified);
+    }
+};
+
+QTEST_MAIN(TestBootLibrary)
+#include "tst_bootlibrary.moc"

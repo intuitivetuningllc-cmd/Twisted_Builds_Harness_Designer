@@ -686,8 +686,10 @@ void MainWindow::editLibrary()
     if (dialog.exec() != QDialog::Accepted)
         return;
     QString error;
-    if (!libraryStore::saveUserLibrary(dialog.library(), &error))
+    if (!libraryStore::saveUserLibrary(dialog.library(), &error)) {
         QMessageBox::warning(this, tr("Parts Library"), error);
+        return;
+    }
     m_document->model()->setUserLibrary(dialog.library());
 }
 

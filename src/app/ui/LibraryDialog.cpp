@@ -3,6 +3,7 @@
 
 #include "LibraryStore.h"
 #include "io/PartsCsv.h"
+#include "ui/BootPartsPage.h"
 #include "ui/LibraryPartsPages.h"
 
 #include <QComboBox>
@@ -85,6 +86,7 @@ LibraryDialog::LibraryDialog(const Library &library, QWidget *parent)
     , m_sleevings(new QTableWidget(0, 6, this))
     , m_connectorParts(new ConnectorPartsPage(this))
     , m_pinParts(new PinPartsPage(this))
+    , m_bootParts(new BootPartsPage(library.bootParts, this))
 {
     setWindowTitle(tr("Parts Library"));
     resize(820, 560);
@@ -161,18 +163,25 @@ LibraryDialog::LibraryDialog(const Library &library, QWidget *parent)
     tabs->addTab(sleevingPage, tr("Sleeving"));
     tabs->addTab(m_connectorParts, tr("Connectors"));
     tabs->addTab(m_pinParts, tr("Terminals, Seals && Plugs"));
+    tabs->addTab(m_bootParts, tr("Boots"));
 
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel
                                              | QDialogButtonBox::RestoreDefaults,
                                          this);
     auto *importCsv = new QPushButton(tr("Import Parts CSV..."), this);
     auto *csvTemplate = new QPushButton(tr("Save CSV Template..."), this);
-    importCsv->setToolTip(tr("Add connector housings, terminals, seals and plugs from a CSV file, e.g. "
-                             "saved from a spreadsheet. Parts with a part number already in the library "
-                             "are replaced."));
+    auto *exportBoots = new QPushButton(tr("Export Boots CSV..."), this);
+    importCsv->setToolTip(tr("Import connector housings, terminals, seals, plugs and boots from a spreadsheet. "
+                             "Matching catalog entries are replaced."));
+    exportBoots->setToolTip(tr("Export the entire boot catalog, including currently filtered entries."));
     csvTemplate->setToolTip(tr("Save an example CSV file with every column, to fill in a spreadsheet."));
     connect(importCsv, &QPushButton::clicked, this, &LibraryDialog::importPartsCsvFile);
     connect(csvTemplate, &QPushButton::clicked, this, &LibraryDialog::saveCsvTemplate);
+    connect(exportBoots, &QPushButton::clicked, this, &LibraryDialog::exportBootsCsv);
+    exportBoots->hide();
+    connect(tabs, &QTabWidget::currentChanged, this, [=, this] {
+        exportBoots->setVisible(tabs->currentWidget() == m_bootParts);
+    });
 
     auto *layout = new QVBoxLayout(this);
     layout->addWidget(notice);
@@ -180,6 +189,7 @@ LibraryDialog::LibraryDialog(const Library &library, QWidget *parent)
     auto *bottom = new QHBoxLayout;
     bottom->addWidget(importCsv);
     bottom->addWidget(csvTemplate);
+    bottom->addWidget(exportBoots);
     bottom->addWidget(buttons, 1);
     layout->addLayout(bottom);
 
@@ -198,6 +208,7 @@ LibraryDialog::LibraryDialog(const Library &library, QWidget *parent)
         loadSleevings();
         m_connectorParts->load(m_library.connectorParts);
         m_pinParts->load(m_library.pinParts);
+        m_bootParts->replace(m_library.bootParts, tr("Restore Default Boots"));
     });
     connect(m_types, &QListWidget::currentRowChanged, this, [this](int row) {
         QString error;
@@ -252,7 +263,7 @@ LibraryDialog::LibraryDialog(const Library &library, QWidget *parent)
 bool LibraryDialog::importPartsCsv(const QByteArray &data, QString *summary)
 {
     const io::PartsCsv parts = io::readPartsCsv(data);
-    if (parts.connectorParts.empty() && parts.pinParts.empty()) {
+    if (parts.connectorParts.empty() && parts.pinParts.empty() && parts.bootParts.empty()) {
         *summary = tr("No parts were imported.");
         if (!parts.problems.isEmpty())
             *summary += u'\n' + parts.problems.join(u'\n');
@@ -267,10 +278,12 @@ bool LibraryDialog::importPartsCsv(const QByteArray &data, QString *summary)
     }
     int added = 0;
     int replaced = 0;
+    m_library.bootParts = m_bootParts->parts();
     io::mergeImportedParts(m_library, parts, &added, &replaced);
     m_connectorParts->load(m_library.connectorParts);
     m_pinParts->load(m_library.pinParts);
-    QStringList lines{tr("Imported %1 new parts and replaced %2 with the same part number.").arg(added).arg(replaced)};
+    m_bootParts->replace(m_library.bootParts, tr("Import Boots"));
+    QStringList lines{tr("Imported %1 new parts and replaced %2 matching entries.").arg(added).arg(replaced)};
     if (!parts.problems.isEmpty()) {
         constexpr qsizetype kShown = 20;
         lines << tr("Skipped lines:");
@@ -315,6 +328,21 @@ void LibraryDialog::saveCsvTemplate()
     const QByteArray data = io::partsCsvTemplate();
     if (!file.open(QIODevice::WriteOnly) || file.write(data) != data.size() || !file.commit())
         QMessageBox::warning(this, tr("Save CSV Template"),
+                             tr("Could not save %1: %2").arg(QDir::toNativeSeparators(path), file.errorString()));
+}
+
+void LibraryDialog::exportBootsCsv()
+{
+    const QString path = QFileDialog::getSaveFileName(
+        this, tr("Export Boots CSV"),
+        QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).filePath(tr("boots.csv")),
+        tr("CSV files (*.csv)"));
+    if (path.isEmpty())
+        return;
+    QSaveFile file(path);
+    const QByteArray data = io::writeBootPartsCsv(m_bootParts->parts());
+    if (!file.open(QIODevice::WriteOnly) || file.write(data) != data.size() || !file.commit())
+        QMessageBox::warning(this, tr("Export Boots CSV"),
                              tr("Could not save %1: %2").arg(QDir::toNativeSeparators(path), file.errorString()));
 }
 
@@ -493,6 +521,7 @@ void LibraryDialog::accept()
         if (compare != p)
             p.approximate = false;
     }
+    m_library.bootParts = m_bootParts->parts();
     QDialog::accept();
 }
 

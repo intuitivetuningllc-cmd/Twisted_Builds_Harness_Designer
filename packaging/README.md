@@ -39,6 +39,31 @@ settings/app-data locations.
 To build the packages without releasing, run the `Release` workflow by hand (Actions tab >
 Release > Run workflow); the files appear as workflow artifacts.
 
+## Windows Boot Library Preview
+
+Use the Windows artifact from a successful **CI** run for the development branch. CI
+packages the staged app and its Qt and MSVC runtime dependencies after CTest passes.
+Download the artifact named `windows-x64-<SHA>`, open its ZIP, then extract
+`TwistedHarnessDesigner-windows-x64-<SHA>.zip` to a separate directory. The extracted
+`BUILD-COMMIT.txt` identifies the checked-out commit. On a pull request it can be GitHub's
+test merge commit. Run `bin\twisted-harness-designer.exe` and check that the window
+title says **Boot Library Preview**.
+
+The preview uses **Twisted Builds Development / Harness Designer Boot Library** for
+Qt settings, catalog data, caches, and autosave recovery, and starts with its own
+bundled defaults. It can run alongside v0.1.1. Leave the stable catalog in its original
+profile. If testing existing catalog data, copy it into the preview profile while
+the preview is closed and retain the original. Older builds can drop boot records
+when rewriting a catalog copied back into their profile.
+
+1. Open **Edit > Parts Library > Boots**. Add and edit a disposable boot, filter by
+   kind and verification, and remove and undo a removal. Reopen the app and confirm
+   that saved changes persist.
+2. Export the disposable boot to CSV, then import it. Try a CSV with a missing closing
+   quote and verify that the library reports the record's starting line and makes no changes.
+3. Open a copy of a legacy `.tbh`, save it under a new name, and reopen that copy.
+4. Launch stable v0.1.1 separately and confirm that its library and settings are intact.
+
 ## Building the AppImage locally
 
 Needs Docker. From the repository root:

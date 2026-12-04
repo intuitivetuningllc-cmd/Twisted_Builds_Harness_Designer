@@ -124,6 +124,21 @@ The Terminal, Seal and Plug P/N cells list the parts made for that housing first
 **Problems** panel warns when a terminal or seal does not fit the wire's gauge or insulation
 diameter, or a part is not listed for the housing.
 
+## Boot parts library
+
+Open **Edit > Parts Library > Boots** to add, edit, remove, or search connector boots,
+breakouts, and inline transitions. Filter by boot kind or verification status. Record the
+manufacturer and orderable part number, the drawing label and expanded/recovered inside
+diameters of each opening, and any known housing compatibility. Dimensions use mm and
+temperature limits use °C. Leave unknown measurements blank.
+
+The starter boot catalog is empty. Mark a part **Verified** after checking it against a
+cited datasheet or drawing. **Import Parts CSV...** accepts boot rows, and **Export Boots
+CSV...** exports the full boot catalog, including rows hidden by filters. See
+[the boot CSV columns and examples](docs/file-format.md#boots-in-parts-csv).
+Boots are stored in the local parts library. Harness placement, BOM totals, and PDF
+callouts will use the catalog in a later stage.
+
 ## Bill of materials
 
 The **BOM** tab is generated live from the design:

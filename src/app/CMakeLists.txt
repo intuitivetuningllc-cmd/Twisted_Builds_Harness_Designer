@@ -23,6 +23,7 @@ add_library(tbh_app_lib STATIC
     ui/CanvasView.h ui/CanvasView.cpp
     ui/NoteItem.h ui/NoteItem.cpp
     ui/ConnectorEdits.h ui/ConnectorEdits.cpp
+    ui/BootPartsPage.h ui/BootPartsPage.cpp
     ui/Format.h ui/Format.cpp
     ui/HelpDialog.h ui/HelpDialog.cpp
     ui/LibraryDialog.h ui/LibraryDialog.cpp
@@ -56,7 +57,7 @@ tbh_set_warnings(tbh_app_lib)
 set(TBH_PACKAGING_DIR "${PROJECT_SOURCE_DIR}/packaging")
 set(TBH_ICON_DIR "${PROJECT_SOURCE_DIR}/resources/icons")
 
-qt_add_executable(twisted-harness-designer main.cpp)
+qt_add_executable(twisted-harness-designer main.cpp DevelopmentProfile.h)
 target_link_libraries(twisted-harness-designer PRIVATE tbh_app_lib)
 set_target_properties(twisted-harness-designer PROPERTIES
     WIN32_EXECUTABLE ON

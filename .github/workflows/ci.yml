@@ -49,3 +49,22 @@ jobs:
         run: cmake --build --preset release
       - name: Test
         run: ctest --preset release
+      - name: Stage portable Windows app
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $stage = Join-Path $PWD stage
+          cmake --install build/release --prefix "$stage"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $sha = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Set-Content -Path (Join-Path $stage BUILD-COMMIT.txt) -Value $sha
+          Compress-Archive -Path "$stage\*" -DestinationPath "TwistedHarnessDesigner-windows-x64-$sha.zip"
+          "WINDOWS_BUILD_SHA=$sha" >> $env:GITHUB_ENV
+      - name: Upload portable Windows ZIP
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64-${{ env.WINDOWS_BUILD_SHA }}
+          path: TwistedHarnessDesigner-windows-x64-${{ env.WINDOWS_BUILD_SHA }}.zip
+          if-no-files-found: error

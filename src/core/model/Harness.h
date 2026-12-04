@@ -441,22 +441,58 @@ struct ConnectorPart {
     bool operator==(const ConnectorPart &) const = default;
 };
 
+enum class BootKind { Straight, Angle45, Angle90, TBreakout, YBreakout, MultiLeg, InlineTransition };
+
+struct BootOpening {
+    QString label; // drawing designation, unique within the part
+    std::optional<double> expandedIdMm;
+    std::optional<double> recoveredIdMm;
+    QJsonObject extra;
+
+    bool operator==(const BootOpening &) const = default;
+};
+
+struct BootPart {
+    BootKind kind = BootKind::Straight;
+    QString manufacturer;
+    QString partNumber;
+    QString family;
+    QString description;
+    QString material;
+    QString adhesive;
+    std::optional<double> minTemperatureC;
+    std::optional<double> maxTemperatureC;
+    QStringList datasheets; // URLs or drawing/document references
+    std::optional<double> lengthMm;
+    std::optional<double> widthMm;
+    std::optional<double> heightMm;
+    std::vector<BootOpening> openings;
+    QStringList compatibleConnectors; // housing part numbers as listed by the manufacturer
+    bool verified = false; // explicitly checked against the cited source by the catalog editor
+    QJsonObject extra;
+
+    bool operator==(const BootPart &) const = default;
+};
+
 struct Library {
     std::vector<WireType> wireTypes;
     std::vector<Sleeving> sleevings;
     std::vector<ConnectorPart> connectorParts;
     std::vector<PinPart> pinParts;
+    std::vector<BootPart> bootParts;
 
     const WireType *wireType(const QString &id) const;
     const Sleeving *sleeving(const QString &id) const;
     // By part number; empty part numbers match nothing.
     const ConnectorPart *connectorPart(const QString &partNumber) const;
     const PinPart *pinPart(PinPartKind kind, const QString &partNumber) const;
+    const BootPart *bootPart(const QString &manufacturer, const QString &partNumber) const;
     // Distinct sleeving families in catalog order.
     QStringList sleevingFamilies() const;
     bool isEmpty() const
     {
-        return wireTypes.empty() && sleevings.empty() && connectorParts.empty() && pinParts.empty();
+        return wireTypes.empty() && sleevings.empty() && connectorParts.empty() && pinParts.empty()
+               && bootParts.empty();
     }
     bool operator==(const Library &) const = default;
 };

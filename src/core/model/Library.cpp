@@ -1,9 +1,80 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "model/Library.h"
 
+#include <QCoreApplication>
 #include <QSet>
 
+#include <algorithm>
+#include <cmath>
+
 namespace tbh {
+
+namespace {
+class Tr
+{
+    Q_DECLARE_TR_FUNCTIONS(tbh::BootPart)
+};
+}
+
+const BootPart *Library::bootPart(const QString &manufacturer, const QString &partNumber) const
+{
+    for (const BootPart &part : bootParts) {
+        if (part.manufacturer.compare(manufacturer.trimmed(), Qt::CaseInsensitive) == 0
+            && part.partNumber.compare(partNumber.trimmed(), Qt::CaseInsensitive) == 0)
+            return &part;
+    }
+    return nullptr;
+}
+
+bool sameBootPart(const BootPart &a, const BootPart &b)
+{
+    return a.manufacturer.trimmed().compare(b.manufacturer.trimmed(), Qt::CaseInsensitive) == 0
+           && a.partNumber.trimmed().compare(b.partNumber.trimmed(), Qt::CaseInsensitive) == 0;
+}
+
+size_t minimumBootOpenings(BootKind kind)
+{
+    switch (kind) {
+    case BootKind::TBreakout:
+    case BootKind::YBreakout:
+        return 3;
+    case BootKind::MultiLeg:
+        return 4;
+    default:
+        return 2;
+    }
+}
+
+QString bootPartError(const BootPart &part)
+{
+    if (part.manufacturer.trimmed().isEmpty() || part.partNumber.trimmed().isEmpty())
+        return Tr::tr("Enter a manufacturer and part number.");
+    if (part.verified && std::none_of(part.datasheets.begin(), part.datasheets.end(),
+                                      [](const QString &ref) { return !ref.trimmed().isEmpty(); }))
+        return Tr::tr("A verified boot needs a datasheet or drawing reference.");
+    const auto finite = [](const std::optional<double> &value) { return !value || std::isfinite(*value); };
+    const auto positive = [&](const std::optional<double> &value) { return finite(value) && (!value || *value > 0); };
+    if (!finite(part.minTemperatureC) || !finite(part.maxTemperatureC)
+        || (part.minTemperatureC && part.maxTemperatureC && *part.minTemperatureC > *part.maxTemperatureC))
+        return Tr::tr("Temperature limits must be finite, with minimum at or below maximum.");
+    if (!positive(part.lengthMm) || !positive(part.widthMm) || !positive(part.heightMm))
+        return Tr::tr("Overall dimensions must be positive numbers.");
+    const size_t count = part.openings.size();
+    const size_t minimum = minimumBootOpenings(part.kind);
+    if (count < minimum || (part.kind != BootKind::MultiLeg && count > minimum))
+        return Tr::tr("Specify two openings for connector boots and transitions, three for T or Y breakouts, or at least four for multi-leg breakouts.");
+    QSet<QString> labels;
+    for (const BootOpening &opening : part.openings) {
+        const QString label = opening.label.trimmed().toCaseFolded();
+        if (label.isEmpty() || labels.contains(label))
+            return Tr::tr("Give each opening a distinct label.");
+        labels.insert(label);
+        if (!positive(opening.expandedIdMm) || !positive(opening.recoveredIdMm)
+            || (opening.expandedIdMm && opening.recoveredIdMm && *opening.recoveredIdMm > *opening.expandedIdMm))
+            return Tr::tr("Opening diameters must be positive, with recovered diameter at or below expanded diameter.");
+    }
+    return {};
+}
 
 std::optional<double> WireType::outerDiameterMm(const Gauge &gauge) const
 {
@@ -95,6 +166,10 @@ Library mergeLibraries(const Library &user, const Library &embedded)
     for (const PinPart &p : embedded.pinParts) {
         if (!user.pinPart(p.kind, p.partNumber))
             merged.pinParts.push_back(p);
+    }
+    for (const BootPart &p : embedded.bootParts) {
+        if (!merged.bootPart(p.manufacturer, p.partNumber))
+            merged.bootParts.push_back(p);
     }
     return merged;
 }
