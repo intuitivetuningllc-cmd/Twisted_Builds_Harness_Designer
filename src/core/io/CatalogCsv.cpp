@@ -491,6 +491,31 @@ QByteArray researchInstructions(const QString &category)
         "Template category: %2\n").arg(schemaVersion).arg(category.isEmpty() ? Tr::tr("All categories") : category).toUtf8();
 }
 
+std::optional<QByteArray> templateArchive(QString *error)
+{
+    ZipEntries entries;
+    auto add = [&](const QString &name, const QString &category) {
+        entries[name + u".csv"_s] = csvTemplate(category);
+        entries[name + u"-schema.json"_s] = dataDictionary(category);
+        entries[name + u"-ai-instructions.txt"_s] = researchInstructions(category);
+    };
+    add(u"master"_s, {});
+    QSet<QString> categories;
+    for (const Type &type : types()) {
+        const QString category = QString::fromLatin1(type.category);
+        if (!categories.contains(category)) {
+            categories.insert(category);
+            add(category, category);
+        }
+    }
+    Library fixture;
+    fixture.catalogParts.push_back({{u"schemaVersion"_s, schemaVersion}, {u"category"_s, u"sleeving"_s},
+        {u"type"_s, u"protective-sleeve"_s}, {u"manufacturer"_s, u"Fictional test fixture"_s},
+        {u"partNumber"_s, u"0001"_s}, {u"notes"_s, u"Test example only; do not use in a design."_s}});
+    entries[u"examples/test-only.csv"_s] = exportCsv(fixture);
+    return writeZip(entries, error);
+}
+
 std::vector<QJsonObject> records(const Library &library)
 {
     std::vector<QJsonObject> result = library.catalogParts;

@@ -20,6 +20,11 @@ class TestCatalogCsv : public QObject
 private slots:
     void schemasAndTypesRoundTrip()
     {
+        QString archiveError;
+        const auto templateZip = cat::templateArchive(&archiveError);
+        QVERIFY2(templateZip, qPrintable(archiveError));
+        const auto files = readZip(*templateZip, &archiveError);
+        QVERIFY2(files, qPrintable(archiveError));
         QSet<QString> groups;
         Library all;
         for (const auto &type : cat::types()) {
@@ -32,8 +37,13 @@ private slots:
                 {u"partNumber"_s, u"0001"_s}});
         }
         groups.insert(QString());
+        QCOMPARE(files->size(), size_t(3 * groups.size() + 1));
         for (const QString &group : groups) {
-            const auto blank = cat::previewCsv(cat::csvTemplate(group), {});
+            const QString name = group.isEmpty() ? u"master"_s : group;
+            QCOMPARE(files->at(name + u".csv"_s), cat::csvTemplate(group));
+            QCOMPARE(files->at(name + u"-schema.json"_s), cat::dataDictionary(group));
+            QCOMPARE(files->at(name + u"-ai-instructions.txt"_s), cat::researchInstructions(group));
+            const auto blank = cat::previewCsv(files->at(name + u".csv"_s), {});
             QVERIFY2(blank.error.isEmpty(), qPrintable(blank.error));
             QVERIFY(blank.rows.empty());
             const auto schema = QJsonDocument::fromJson(cat::dataDictionary(group)).object();
@@ -50,6 +60,9 @@ private slots:
                 QVERIFY2(row.change == cat::Change::Add, qPrintable(row.message));
             QCOMPARE(cat::exportCsv(cat::apply({}, imported), group), csv);
         }
+        const auto example = cat::previewCsv(files->at(u"examples/test-only.csv"_s), {});
+        QCOMPARE(example.rows.size(), size_t(1));
+        QCOMPARE(example.rows.front().change, cat::Change::Add);
     }
 
     void independentlyAuthoredCsv()
@@ -149,6 +162,24 @@ private slots:
         for (const auto &row : repeat.rows)
             QVERIFY(row.change == cat::Change::Duplicate);
         QVERIFY(cat::apply(populated, repeat) == populated);
+    }
+
+    void manufacturerTePackRoundTrip()
+    {
+        QFile pack(QFINDTESTDATA("../../resources/catalog/te-components-2026-12.json"));
+        QVERIFY(pack.open(QIODevice::ReadOnly));
+        const auto preview = cat::previewPack(pack.readAll(), {});
+        QVERIFY2(preview.error.isEmpty(), qPrintable(preview.error));
+        QCOMPARE(preview.rows.size(), size_t(4));
+        for (const auto &row : preview.rows)
+            QVERIFY2(row.change == cat::Change::Add, qPrintable(row.message));
+        const Library first = cat::apply({}, preview);
+        QCOMPARE(first.catalogVersions, (QStringList{u"te-components-2026-12.1"_s}));
+        const QByteArray csv = cat::exportCsv(first);
+        const auto restored = cat::apply({}, cat::previewCsv(csv, {}));
+        QCOMPARE(restored.catalogParts.size(), size_t(4));
+        QVERIFY(restored.catalogParts == first.catalogParts);
+        QCOMPARE(cat::exportCsv(restored), csv);
     }
 };
 

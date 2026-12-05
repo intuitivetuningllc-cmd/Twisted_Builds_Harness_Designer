@@ -539,7 +539,8 @@ instructions from `src/core/io/CatalogCsv.cpp`. Use the master template or a cat
 template with the same contract. One record represents an exact manufacturer and
 orderable part number within a category and type. Keep these identifiers as text,
 including leading zeros. In Excel, use the text/CSV import wizard and set identifier
-columns to **Text**. Opening a CSV directly in a spreadsheet may convert identifiers.
+columns to **Text**. Opening a CSV directly in a spreadsheet may convert identifiers
+or interpret imported text as formulas. Use text import for files you did not create.
 UTF-8, quoted multiline cells, escaped quotes and JSON cells are supported. Columns
 can be reordered. A blank template imports zero rows.
 
@@ -567,5 +568,7 @@ unprotected specimen. They leave the material service limit unchanged.
 An offline catalog pack is a JSON file with `catalogPackVersion` and
 `catalogParts`. Load it through **Import CSV / Pack**. The preview uses the same
 identity and conflict rules as CSV. Accepted records retain the pack version, and the
-library records which pack versions supplied accepted changes. The bundled
-`resources/catalog/nomex-2026-12.json` is also available through **Nomex Pack**.
+library records which pack versions supplied accepted changes. The bundled Nomex and
+TE Connectivity files under `resources/catalog/` are available through **Catalog Packs**.
+The TE pack distinguishes values from the exact product page and linked drawings.
+Review the drawing before using the recorded dimensions for an installation.

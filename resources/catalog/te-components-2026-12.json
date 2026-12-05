@@ -1,0 +1,220 @@
+{
+  "catalogPackVersion": "te-components-2026-12.1",
+  "catalogParts": [
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "verification": "source-backed",
+      "temperatureQualifier": "Manufacturer-listed operating limit on the exact product page",
+      "category": "heat-shrink",
+      "type": "shrink-tubing",
+      "partNumber": "NB17592001",
+      "family": "RAYCHEM RT-375",
+      "description": "Clear 2:1 heat-shrink tubing",
+      "material": "Crosslinked fluoropolymer",
+      "color": "Clear",
+      "optical": "clear",
+      "walls": 1,
+      "expandedMm": 19.05,
+      "recoveredMm": 9.5,
+      "wallMm": 0.43,
+      "lengthMm": 1220,
+      "serviceMinC": -55,
+      "serviceMaxC": 150,
+      "installationC": 125,
+      "productUrl": "https://www.te.com/en/product-NB17592001.html",
+      "datasheetUrl": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=rt-375-tubing&DocType=Data+Sheet&PartCntxt=NB17592001",
+      "drawingNumber": "RT-375_STANDARD_SIZES",
+      "revision": "A",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity NB17592001",
+          "url": "https://www.te.com/en/product-NB17592001.html",
+          "locator": "Product Features & Characteristics"
+        },
+        {
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "title": "TE customer drawing",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=RT-375_STANDARD_SIZES&DocType=Customer+Drawing&PartCntxt=NB17592001",
+          "documentNumber": "RT-375_STANDARD_SIZES",
+          "revision": "A",
+          "status": "unchecked",
+          "notes": "Drawing link and revision listed by TE; drawing content was unavailable during review."
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "RT-375 tubing datasheet",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=rt-375-tubing&DocType=Data+Sheet&PartCntxt=NB17592001",
+          "publicationDate": "2024-07",
+          "locator": "Page 1, Temperature Rating and Product Benefits"
+        }
+      ],
+      "details": {
+        "teDescription": "RT-375-3/4-X-STK",
+        "shrinkRatio": "2:1",
+        "recoveredWallToleranceMm": 0.15,
+        "wallThicknessBasis": "nominal recovered",
+        "installationTemperatureBasis": "minimum shrink temperature",
+        "recoveryTemperatureC": 150,
+        "recommendedPrimaryInsulationMaxC": 135,
+        "packagingMethod": "stick"
+      },
+      "notes": "Product length is per stick. Confirm stock and the application drawing separately."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "verification": "source-backed",
+      "temperatureQualifier": "Manufacturer-listed operating limit on the exact product page",
+      "category": "crimp-terminations",
+      "type": "ring",
+      "partNumber": "60771-2",
+      "description": "Uninsulated open-barrel ring tongue terminal",
+      "material": "Brass",
+      "plating": "Tin",
+      "barrel": "open",
+      "insulated": false,
+      "wireFrom": "18 AWG",
+      "wireTo": "14 AWG",
+      "insulationMinMm": 2.54,
+      "insulationMaxMm": 3.56,
+      "lengthMm": 18.54,
+      "serviceMinC": -40,
+      "serviceMaxC": 110,
+      "productUrl": "https://www.te.com/en/product-60771-2.html",
+      "drawingNumber": "60771",
+      "revision": "H1",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity 60771-2",
+          "url": "https://www.te.com/en/product-60771-2.html",
+          "locator": "Product Features & Characteristics"
+        },
+        {
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "title": "TE customer drawing",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=60771&DocType=Customer+Drawing&PartCntxt=60771-2",
+          "documentNumber": "60771",
+          "revision": "H1"
+        }
+      ],
+      "details": {
+        "studSize": "#8 / M4",
+        "listedStudDiametersMm": [
+          4.17,
+          4.34
+        ],
+        "tongueThicknessMm": 0.46,
+        "wireMinMm2": 0.8,
+        "wireMaxMm2": 2.08,
+        "wireMaterial": "Copper"
+      },
+      "notes": "TE lists two metric stud diameters; no single hole dimension or tooling recommendation inferred."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "verification": "source-backed",
+      "temperatureQualifier": "Manufacturer-listed operating limit on the exact product page",
+      "category": "splices-shield-terminations",
+      "type": "solder-sleeve",
+      "partNumber": "346656-000",
+      "family": "RAYCHEM SolderSleeve Shield Terminators",
+      "description": "S01-04-R immersion-resistant shield terminator",
+      "material": "Crosslinked modified PVDF sleeve",
+      "color": "Transparent blue",
+      "expandedMm": 5.97,
+      "recoveredMm": 3.3,
+      "lengthMm": 19.1,
+      "serviceMaxC": 150,
+      "productUrl": "https://www.te.com/en/product-346656-000.html",
+      "drawingNumber": "S01-0X-R",
+      "revision": "F",
+      "applicationSpec": "RCPS-100-70",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity 346656-000",
+          "url": "https://www.te.com/en/product-346656-000.html",
+          "locator": "Product Features & Characteristics"
+        },
+        {
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "title": "TE customer drawing",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=S01-0X-R&DocType=Customer+Drawing&PartCntxt=346656-000",
+          "documentNumber": "S01-0X-R",
+          "revision": "F",
+          "publicationDate": "2020-03-30",
+          "locator": "Sheet 1, Materials, Application and exact product row"
+        }
+      ],
+      "details": {
+        "teAlias": "5-1192609-4",
+        "preinstalledLead": false,
+        "solder": "Sn63",
+        "flux": "ROL1",
+        "overallLengthToleranceMm": 1.75,
+        "dimensionalBasis": "Expanded and recovered diameters from exact product page; length from customer drawing."
+      },
+      "notes": "The drawing uses different metric rounding for some inch dimensions. Check the drawing before using fit limits. Confirm cable dimensions separately."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "verification": "source-backed",
+      "temperatureQualifier": "Manufacturer-listed operating limit on the exact product page",
+      "category": "splices-shield-terminations",
+      "type": "solder-sleeve",
+      "partNumber": "775210-000",
+      "family": "RAYCHEM SolderSleeve Shield Terminators",
+      "description": "S01-03-R immersion-resistant shield terminator",
+      "material": "Crosslinked modified PVDF sleeve",
+      "color": "Transparent blue",
+      "expandedMm": 4.32,
+      "recoveredMm": 2.16,
+      "lengthMm": 16.5,
+      "serviceMaxC": 150,
+      "productUrl": "https://www.te.com/en/product-775210-000.html",
+      "drawingNumber": "S01-0X-R",
+      "revision": "F",
+      "applicationSpec": "RCPS-100-70",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity 775210-000",
+          "url": "https://www.te.com/en/product-775210-000.html",
+          "locator": "Product Features & Characteristics"
+        },
+        {
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "title": "TE customer drawing",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=S01-0X-R&DocType=Customer+Drawing&PartCntxt=775210-000",
+          "documentNumber": "S01-0X-R",
+          "revision": "F",
+          "publicationDate": "2020-03-30",
+          "locator": "Sheet 1, Materials, Application and exact product row"
+        }
+      ],
+      "details": {
+        "teAlias": "2-1196036-5",
+        "preinstalledLead": false,
+        "solder": "Sn63",
+        "flux": "ROL1",
+        "overallLengthToleranceMm": 1.75,
+        "dimensionalBasis": "Expanded and recovered diameters from exact product page; length from customer drawing."
+      },
+      "notes": "The drawing uses different metric rounding for some inch dimensions. Check the drawing before using fit limits. Confirm cable dimensions separately."
+    }
+  ]
+}

@@ -5,6 +5,7 @@
 #include "LibraryStore.h"
 #include "io/PartsCsv.h"
 #include "ui/BootPartsPage.h"
+#include "ui/CatalogPage.h"
 #include "ui/LibraryDialog.h"
 #include "ui/MainWindow.h"
 
@@ -23,6 +24,7 @@
 #include <QTabWidget>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QTextBrowser>
 #include <QTimer>
 #include <QUuid>
 
@@ -144,6 +146,38 @@ private slots:
         QVERIFY(imported);
         QVERIFY(warned);
         QVERIFY(document->model()->userLibrary() == before);
+    }
+
+    void catalogFiltersAndSourceDetails()
+    {
+        Library input;
+        input.bootParts = {testBoot()};
+        input.catalogParts.push_back({
+            {u"schemaVersion"_s, 1}, {u"category"_s, u"sleeving"_s}, {u"type"_s, u"protective-sleeve"_s},
+            {u"manufacturer"_s, u"Fixture manufacturer"_s}, {u"partNumber"_s, u"0007"_s},
+            {u"verification"_s, u"source-backed"_s}, {u"serviceMinC"_s, -50}, {u"serviceMaxC"_s, 150},
+            {u"sources"_s, QJsonArray{QJsonObject{{u"title"_s, u"Fixture drawing"_s},
+                {u"revision"_s, u"B"_s}, {u"url"_s, u"https://example.com/drawing.pdf"_s}}}}
+        });
+        LibraryDialog dialog(input);
+        auto *page = dialog.findChild<CatalogPage *>();
+        QVERIFY(page);
+        auto *table = named<QTableWidget>(*page, u"Catalog results"_s);
+        auto *search = named<QLineEdit>(*page, u"Search parts and sources"_s);
+        auto *temperature = named<QLineEdit>(*page, u"Service temperature includes (°C)"_s);
+        auto *details = named<QTextBrowser>(*page, u"Catalog part details"_s);
+        QVERIFY(table && search && temperature && details);
+        QCOMPARE(table->rowCount(), 2);
+        search->setText(u"Fixture drawing"_s);
+        QCOMPARE(table->rowCount(), 1);
+        temperature->setText(u"151"_s);
+        QCOMPARE(table->rowCount(), 0);
+        temperature->setText(u"150"_s);
+        QCOMPARE(table->rowCount(), 1);
+        table->selectRow(0);
+        QVERIFY(details->toPlainText().contains(u"Fixture drawing"_s));
+        QVERIFY(details->toHtml().contains(u"https://example.com/drawing.pdf"_s));
+        QCOMPARE(table->item(0, 2)->text(), u"0007"_s);
     }
 
     void stageTwoWritesSeparateCatalog()

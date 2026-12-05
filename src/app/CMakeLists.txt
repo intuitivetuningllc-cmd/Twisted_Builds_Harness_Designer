@@ -52,6 +52,7 @@ qt_add_resources(tbh_app_lib "default_library"
     BASE "${PROJECT_SOURCE_DIR}/resources"
     FILES "${PROJECT_SOURCE_DIR}/resources/default-library/library.json"
           "${PROJECT_SOURCE_DIR}/resources/catalog/nomex-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/te-components-2026-12.json"
           "${PROJECT_SOURCE_DIR}/resources/icons/twisted-harness-designer.png")
 target_link_libraries(tbh_app_lib PUBLIC tbh_core Qt6::Widgets)
 tbh_set_warnings(tbh_app_lib)

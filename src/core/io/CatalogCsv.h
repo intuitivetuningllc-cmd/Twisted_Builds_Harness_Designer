@@ -4,6 +4,7 @@
 #include "model/Harness.h"
 
 #include <QJsonArray>
+#include <optional>
 
 namespace tbh::io::catalog {
 
@@ -38,6 +39,7 @@ QString recordError(const QJsonObject &record);
 QByteArray csvTemplate(const QString &category = {});
 QByteArray dataDictionary(const QString &category = {});
 QByteArray researchInstructions(const QString &category = {});
+std::optional<QByteArray> templateArchive(QString *error);
 QByteArray exportCsv(const Library &library, const QString &category = {});
 
 enum class Change { Add, Duplicate, Conflict, Locked, Invalid };

@@ -39,6 +39,16 @@ settings/app-data locations.
 To build the packages without releasing, run the `Release` workflow by hand (Actions tab >
 Release > Run workflow); the files appear as workflow artifacts.
 
+## Windows Catalog Preview
+
+The Catalog Preview portable artifact contains
+`parts-catalog-templates-v1.zip`, also uploaded separately as
+`catalog-templates-v1-<SHA>`. CI generates it by running the staged executable after
+CTest. The UI's **Download Templates / AI Instructions** uses the same generator.
+For manual acceptance, confirm the **Catalog Preview** title, review the bundled packs,
+import and export an externally populated CSV, open a source link, and check that the
+Boot Library Preview's catalog is still intact.
+
 ## Windows Boot Library Preview
 
 Use the Windows artifact from a successful **CI** run for the development branch. CI

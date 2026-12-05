@@ -2,7 +2,6 @@
 #include "ui/CatalogPage.h"
 
 #include "io/PartsCsv.h"
-#include "io/ZipArchive.h"
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -19,6 +18,7 @@
 #include <QJsonDocument>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMenu>
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
@@ -214,13 +214,24 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     button(exchange, tr("Import CSV / Pack…"), &CatalogPage::importFile);
     button(exchange, tr("Export CSV…"), &CatalogPage::exportCsv);
     button(exchange, tr("Download Templates / AI Instructions…"), &CatalogPage::downloadTemplates);
-    button(exchange, tr("Nomex Pack…"), [this] {
-        QFile file(u":/catalog/nomex-2026-12.json"_s);
+    auto *bundled = new QPushButton(tr("Catalog Packs"), this);
+    bundled->setAutoDefault(false);
+    auto *packs = new QMenu(bundled);
+    auto openPack = [this](const QString &path) {
+        QFile file(path);
         if (file.open(QIODevice::ReadOnly))
             reviewImport(file.readAll(), true);
         else
             QMessageBox::warning(this, tr("Catalog pack"), file.errorString());
+    };
+    packs->addAction(tr("Nomex sleeving (23 records)"), this, [openPack] {
+        openPack(u":/catalog/nomex-2026-12.json"_s);
     });
+    packs->addAction(tr("TE Connectivity components (4 records)"), this, [openPack] {
+        openPack(u":/catalog/te-components-2026-12.json"_s);
+    });
+    bundled->setMenu(packs);
+    exchange->addWidget(bundled);
     exchange->addStretch();
 }
 
@@ -506,24 +517,8 @@ void CatalogPage::exportCsv()
 
 void CatalogPage::downloadTemplates()
 {
-    io::ZipEntries entries;
-    auto add = [&](const QString &id, const QString &group) {
-        entries[id + u".csv"_s] = cat::csvTemplate(group);
-        entries[id + u"-schema.json"_s] = cat::dataDictionary(group);
-        entries[id + u"-ai-instructions.txt"_s] = cat::researchInstructions(group);
-    };
-    add(u"master"_s, {});
-    for (int i = 1; i < m_categories->count(); ++i) {
-        const QString group = m_categories->itemData(i).toString();
-        add(group, group);
-    }
-    Library fixture;
-    fixture.catalogParts.push_back({{u"schemaVersion"_s, cat::schemaVersion}, {u"category"_s, u"sleeving"_s},
-        {u"type"_s, u"protective-sleeve"_s}, {u"manufacturer"_s, u"Fictional test fixture"_s},
-        {u"partNumber"_s, u"0001"_s}, {u"notes"_s, u"Test example only; do not use in a design."_s}});
-    entries[u"examples/test-only.csv"_s] = cat::exportCsv(fixture);
     QString error;
-    if (auto zip = io::writeZip(entries, &error))
+    if (auto zip = cat::templateArchive(&error))
         save(this, tr("Download Catalog Templates"), u"parts-catalog-templates-v1.zip"_s,
              tr("ZIP archives (*.zip)"), *zip);
     else
