@@ -575,7 +575,7 @@ private slots:
 
         // A v0.1.0 library (no connector parts) gets the seed parts once, saved to the file;
         // after the user deletes them they stay deleted.
-        QSettings().remove(u"library/connectorPartsSeeded"_s);
+        QSettings().remove(u"library"_s);
         QVERIFY(libraryStore::saveUserLibrary(testLibrary(), &error));
         warning.clear();
         Library upgraded = libraryStore::loadUserLibrary(&warning);
