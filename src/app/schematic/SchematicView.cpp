@@ -18,6 +18,7 @@
 #include "ui/Format.h"
 
 #include <QApplication>
+#include <QActionGroup>
 #include <QClipboard>
 #include <QComboBox>
 #include <QContextMenuEvent>
@@ -33,6 +34,7 @@
 #include <QMessageBox>
 #include <QMimeData>
 #include <QScrollBar>
+#include <QSettings>
 #include <QTimer>
 
 #include <algorithm>
@@ -40,6 +42,8 @@
 #include <utility>
 
 namespace tbh::app {
+
+using namespace Qt::StringLiterals;
 
 namespace {
 
@@ -54,6 +58,9 @@ SchematicView::SchematicView(Document *document, SelectionModel *selection, QWid
     , m_scene(new SchematicScene(document->model(), selection, this))
 {
     setScene(m_scene);
+    const int routeStyle = QSettings().value(u"schematic/newWireRouteStyle"_s, int(SchematicRouteStyle::Angle45)).toInt();
+    if (routeStyle >= int(SchematicRouteStyle::Angle45) && routeStyle <= int(SchematicRouteStyle::Direct))
+        m_newRouteStyle = SchematicRouteStyle(routeStyle);
     setAccessibleName(tr("Schematic editor"));
     setAccessibleDescription(tr("Connectors, splices and wires. Press ] or [ to move between items, arrow "
                                 "keys to move the selection, F2 to rename, Delete to delete."));
@@ -249,19 +256,20 @@ void SchematicView::mousePressEvent(QMouseEvent *event)
         // (what a drag moves) is under the mouse, not just the topmost. Raised above the
         // others for the press so the view selects it too.
         WireItem *grabbed = wireToDragAt(event->pos());
-        grabbed->setZValue(WireItem::kSelectedZ + 0.1);
+        grabbed->updateRouteZ(true);
         item = grabbed;
     }
     CanvasView::mousePressEvent(event);
     if (item && item->type() == WireItemType)
-        item->setZValue(item->isSelected() ? WireItem::kSelectedZ : 0);
+        static_cast<WireItem *>(item)->updateRouteZ();
     if (item && item->type() == WireItemType && m_tool == Tool::Select
         && !static_cast<WireItem *>(item)->isOffSheet()) {
         auto *wire = static_cast<WireItem *>(item);
         m_routeWire = wire->id();
         m_routeDragging = false;
-        m_routePressX = scenePos.x();
-        m_routeStartX = wire->runX();
+        m_routePressScene = scenePos;
+        m_routeLegacyDrag = wire->wire().schematicRouteStyle == SchematicRouteStyle::Legacy && !wire->bend();
+        m_routeStart = m_routeLegacyDrag ? QPointF(wire->runX(), 0) : wire->bend().value_or(scenePos);
         m_pressPos = event->pos();
         return;
     }
@@ -305,26 +313,26 @@ void SchematicView::mouseMoveEvent(QMouseEvent *event)
         Anchor end{scenePos, 0};
         const QPointF from = wire ? m_scene->endAnchor(*wire, !m_reattachEndB).point : scenePos;
         if (target.connector)
-            end = target.connector->pinAnchor(target.row, from);
+            end = target.connector->pinAnchor(target.row);
         else if (target.splice)
             end = target.splice->anchor(target.lead);
         else if (target.freeEnd)
             end = target.freeEnd->anchor(from, target.lead);
         if (wire)
-            m_preview->setPath(WireItem::routePath(m_scene->endAnchor(*wire, !m_reattachEndB), end));
+            showWirePreview(m_scene->previewRoute(m_scene->endAnchor(*wire, !m_reattachEndB), end,
+                                                  wire->schematicRouteStyle));
         return;
     }
     if (!m_routeWire.isEmpty() && (event->buttons() & Qt::LeftButton)) {
         if (!m_routeDragging
             && (event->pos() - m_pressPos).manhattanLength() >= QApplication::startDragDistance())
             m_routeDragging = true;
-        if (m_routeDragging) {
-            if (WireItem *wire = m_scene->wireItem(m_routeWire)) {
-                qreal x = m_routeStartX + mapToScene(event->pos()).x() - m_routePressX;
-                if (m_scene->snapToGrid())
-                    x = SchematicScene::snapped(QPointF(x, 0)).x();
-                wire->setRunX(x);
-            }
+        if (m_routeDragging && m_scene->wireItem(m_routeWire)) {
+            QPointF bend = m_routeStart + mapToScene(event->pos()) - m_routePressScene;
+            if (m_scene->snapToGrid())
+                bend = SchematicScene::snapped(bend);
+            m_scene->previewWireBend(m_routeWire, m_routeLegacyDrag ? std::optional(bend.x()) : std::nullopt,
+                                     m_routeLegacyDrag ? std::nullopt : std::optional(bend));
         }
         return;
     }
@@ -489,7 +497,7 @@ Anchor SchematicView::startAnchor(const QPointF &towards) const
 {
     if (const auto *pin = std::get_if<PinRef>(&m_wireStart)) {
         if (auto *item = m_scene->connectorItem(pin->connectorId))
-            return item->pinAnchor(item->rowOfPin(pin->pinId), towards);
+            return item->pinAnchor(item->rowOfPin(pin->pinId));
     } else if (const auto *splice = std::get_if<SpliceRef>(&m_wireStart)) {
         if (auto *item = m_scene->spliceItem(splice->spliceId))
             return item->anchor(m_wireStartLead);
@@ -505,12 +513,20 @@ void SchematicView::updateWirePreview(const QPointF &scenePos)
     setHover(target);
     Anchor end{scenePos, 0};
     if (target.connector)
-        end = target.connector->pinAnchor(target.row, startAnchor(scenePos).point);
+        end = target.connector->pinAnchor(target.row);
     else if (target.splice)
         end = target.splice->anchor(target.lead);
     else if (target.freeEnd)
         end = target.freeEnd->anchor(startAnchor(scenePos).point, target.lead);
-    m_preview->setPath(WireItem::routePath(startAnchor(end.point), end));
+    showWirePreview(m_scene->previewRoute(startAnchor(end.point), end, m_newRouteStyle));
+}
+
+void SchematicView::showWirePreview(const SchematicRoute &route)
+{
+    QPen pen = m_preview->pen();
+    pen.setColor(route.blocked ? QColor(213, 70, 42) : palette().color(QPalette::Highlight));
+    m_preview->setPen(pen);
+    m_preview->setPath(route.path);
 }
 
 void SchematicView::finishWire(const QPointF &scenePos)
@@ -551,6 +567,7 @@ Wire SchematicView::newWire(const WireEnd &start) const
     wire.stripeColor = style.stripeColor;
     wire.gauge = style.gauge;
     wire.wireTypeId = style.wireTypeId;
+    wire.schematicRouteStyle = m_newRouteStyle;
     return wire;
 }
 
@@ -631,11 +648,29 @@ void SchematicView::finishRouteDrag()
     const QString wireId = std::exchange(m_routeWire, {});
     const bool dragged = std::exchange(m_routeDragging, false);
     WireItem *wire = m_scene->wireItem(wireId);
-    if (!dragged || !wire || wire->runX() == m_routeStartX)
+    if (!dragged || !wire)
         return;
-    // Kept per sheet: the wire may be shown on several.
+    const QPointF moved = m_routeLegacyDrag ? QPointF(wire->runX(), 0) : wire->bend().value_or(m_routeStart);
+    if (moved != m_routeStart)
+        saveWireBend(wireId, moved, m_routeLegacyDrag ? QString() : u"point"_s);
+    else
+        m_scene->updateWire(wireId);
+}
+
+void SchematicView::saveWireBend(const QString &wireId, QPointF position, const QString &mode)
+{
+    SchematicPlacement placement = placementAt(wireId, position);
+    QJsonObject modes = placement.extra.value(u"bendModes").toObject();
+    if (mode.isEmpty())
+        modes.remove(m_scene->currentSheet());
+    else
+        modes.insert(m_scene->currentSheet(), mode);
+    if (modes.isEmpty())
+        placement.extra.remove(u"bendModes");
+    else
+        placement.extra[u"bendModes"] = modes;
     m_document->undoStack()->push(new SetPlacementsCommand(
-        m_document->model(), {{wireId, placementAt(wireId, QPointF(wire->runX(), 0))}}, tr("Move wire")));
+        m_document->model(), {{wireId, placement}}, tr("Adjust schematic wire bend")));
 }
 
 void SchematicView::cancelRouteDrag()
@@ -1451,8 +1486,59 @@ void SchematicView::contextMenuEvent(QContextMenuEvent *event)
         menu.addSeparator();
     }
     const QPointF scenePos = mapToScene(event->pos());
+    if (item && item->type() == ConnectorItemType) {
+        const QString id = static_cast<ConnectorItem *>(item)->id();
+        auto changeOrientation = [this, id](bool flipSide) {
+            HarnessModel *model = m_document->model();
+            if (const auto *existing = model->find<Connector>(id)) {
+                Connector edited = *existing;
+                if (flipSide)
+                    edited.schematicPinsLeft = !edited.schematicPinsLeft;
+                else
+                    edited.schematicReverseRows = !edited.schematicReverseRows;
+                m_document->undoStack()->push(new UpdateEntityCommand<Connector>(model, edited,
+                    flipSide ? tr("Flip connector pin side") : tr("Reverse connector pin display order")));
+            }
+        };
+        menu.addAction(tr("Flip Pin Side"), this, [changeOrientation] { changeOrientation(true); });
+        menu.addAction(tr("Reverse Pin Display Order"), this, [changeOrientation] { changeOrientation(false); });
+        menu.addSeparator();
+    }
+    const auto routingMenu = [this](QMenu *submenu, const QString &wireId, SchematicRouteStyle current) {
+        auto *group = new QActionGroup(submenu);
+        for (const auto &[style, label] : {std::pair{SchematicRouteStyle::Angle45, tr("45 degrees")},
+                                          std::pair{SchematicRouteStyle::Angle90, tr("90 degrees")},
+                                          std::pair{SchematicRouteStyle::Direct, tr("Direct")}}) {
+            auto *action = submenu->addAction(label, this, [this, wireId, style] {
+                if (wireId.isEmpty()) {
+                    m_newRouteStyle = style;
+                    QSettings().setValue(u"schematic/newWireRouteStyle"_s, int(style));
+                } else {
+                    HarnessModel *model = m_document->model();
+                    if (const Wire *existing = model->find<Wire>(wireId); existing && existing->schematicRouteStyle != style) {
+                        Wire edited = *existing;
+                        edited.schematicRouteStyle = style;
+                        m_document->undoStack()->push(new UpdateEntityCommand<Wire>(model, edited, tr("Change wire routing")));
+                    }
+                }
+            });
+            action->setCheckable(true);
+            action->setChecked(style == current || (style == SchematicRouteStyle::Angle90
+                                                    && current == SchematicRouteStyle::Legacy));
+            group->addAction(action);
+        }
+    };
+    routingMenu(menu.addMenu(tr("New Wire Routing")), {}, m_newRouteStyle);
     if (item && item->type() == WireItemType) {
-        const QString wireId = static_cast<WireItem *>(item)->id();
+        const auto *wire = static_cast<WireItem *>(item);
+        const QString wireId = wire->id();
+        routingMenu(menu.addMenu(tr("Wire Routing")), wireId, wire->wire().schematicRouteStyle);
+        if (!wire->isOffSheet()) {
+            menu.addAction(tr("Set Bend Here"), this, [this, wireId, scenePos] {
+                saveWireBend(wireId, m_scene->snapToGrid() ? SchematicScene::snapped(scenePos) : scenePos, u"point"_s);
+            });
+            menu.addAction(tr("Reset Bend"), this, [this, wireId] { saveWireBend(wireId, {}, u"auto"_s); });
+        }
         menu.addAction(tr("Cut Wire Here"), this, [this, wireId, scenePos] { askAndCutWire(wireId, scenePos); });
         menu.addSeparator();
     }

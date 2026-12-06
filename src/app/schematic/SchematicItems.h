@@ -15,6 +15,8 @@
 
 namespace tbh::app {
 
+struct SchematicRoute;
+
 enum ItemType {
     ConnectorItemType = QGraphicsItem::UserType + 1,
     SpliceItemType,
@@ -55,7 +57,7 @@ public:
     static constexpr qreal kHeaderHeight = 46;
     static constexpr qreal kRowHeight = 20;
     static constexpr qreal kLabelColumn = 64;
-    // Length of the lead drawn on both sides of each pin row. Dragging it draws a wire;
+    // Length of the lead drawn on the connector's active side. Dragging it draws a wire;
     // wires attach at its outer tip.
     static constexpr qreal kStubLength = 14;
 
@@ -96,8 +98,8 @@ public:
     QRectF countRect() const;
     Hit hitTest(const QPointF &itemPos) const;
 
-    // Where a wire on `row` attaches, on the side facing `towards` (scene coords).
-    Anchor pinAnchor(int row, const QPointF &towards) const;
+    // Where a wire on the model row attaches (scene coords).
+    Anchor pinAnchor(int row) const;
 
     void setHoverRow(int row);
     // Highlight mode: rows of these pin ids are emphasized, other rows faded.
@@ -111,6 +113,7 @@ public:
     void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) override;
 
 private:
+    int visualRow(int row) const;
     QRectF minusRect() const;
     QRectF plusRect() const;
     QRectF collapseRect() const;
@@ -207,9 +210,11 @@ public:
     QString id() const { return m_wire.id; }
     void setWire(const Wire &wire);
     // `runX`: scene x of the vertical run; empty = halfway between the ends.
-    void setRoute(const Anchor &a, const Anchor &b, std::optional<qreal> runX = {});
-    // Moves the vertical run, keeping the anchors (live preview while dragging).
-    void setRunX(qreal x);
+    void setRoute(const Anchor &a, const Anchor &b, const SchematicRoute &route,
+                  std::optional<qreal> runX = {}, std::optional<QPointF> bend = {});
+    std::optional<QPointF> bend() const { return m_bend; }
+    bool routingWarning() const { return m_blocked || m_bendUnavailable; }
+    void updateRouteZ(bool raised = false);
     // Scene x of the vertical run as drawn.
     qreal runX() const;
     // Horizontal distance from `scenePos` to the vertical run, if `scenePos` is level with it
@@ -223,7 +228,7 @@ public:
 
     // Off-sheet: the other end is on another sheet. The wire is drawn as a lead out of `a`
     // to a tag reading `tag` (e.g. "J3 : 2 (Dash)"); setRoute() turns it back to normal.
-    void setOffSheet(const Anchor &a, const QString &tag);
+    void setOffSheet(const Anchor &a, const QString &tag, const std::vector<QRectF> &obstacles);
     bool isOffSheet() const { return !m_tag.isEmpty(); }
     // Scene rect of the off-sheet tag (null when not off-sheet).
     QRectF tagRect() const { return m_tagRect; }
@@ -238,9 +243,6 @@ public:
     void setLeadsOnly(qreal length);
     qreal leadsOnly() const { return m_leadsOnly; }
 
-    // Orthogonal route between anchors with rounded bends; also used for the rubber-band
-    // wire while drawing.
-    static QPainterPath routePath(const Anchor &a, const Anchor &b, std::optional<qreal> runX = {});
     // Polyline through `points` with each bend rounded off by up to `radius` (less where a
     // leg is shorter than twice the radius).
     static QPainterPath roundedPath(const std::vector<QPointF> &points, qreal radius);
@@ -257,6 +259,10 @@ private:
     Anchor m_a;
     Anchor m_b;
     std::optional<qreal> m_runX;
+    std::optional<QPointF> m_bend;
+    bool m_blocked = false;
+    bool m_bendUnavailable = false;
+    void applyRoutingStatus(const SchematicRoute &route);
     QPainterPath m_path;
     QPainterPath m_shape;
     QString m_tag;
@@ -311,7 +317,8 @@ public:
     // Lays the cable out over the conductors' wire items as drawn. Hidden and off-sheet
     // wires are left out; with none left the item has nothing to draw. The bundle keeps off
     // the lines of `others` (wires drawn whole, not in this cable) where it can.
-    void follow(const std::vector<const WireItem *> &conductors, const std::vector<const WireItem *> &others = {});
+    void follow(const std::vector<const WireItem *> &conductors, const std::vector<const WireItem *> &others = {},
+                const std::vector<QRectF> &obstacles = {});
     const std::optional<Bundle> &bundle() const { return m_bundle; }
     const std::vector<QPointF> &tags() const { return m_tags; }
 

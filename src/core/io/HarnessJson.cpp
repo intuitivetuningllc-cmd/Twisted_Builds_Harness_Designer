@@ -78,6 +78,9 @@ constexpr EnumName<SchematicSymbol> kSchematicSymbols[] = {{SchematicSymbol::Non
 constexpr EnumName<CableSource> kCableSources[] = {{CableSource::Built, "built"}, {CableSource::Bought, "bought"}};
 constexpr EnumName<WireLead> kWireLeads[] = {
     {WireLead::Auto, "auto"}, {WireLead::Left, "left"}, {WireLead::Right, "right"}};
+constexpr EnumName<SchematicRouteStyle> kSchematicRouteStyles[] = {
+    {SchematicRouteStyle::Legacy, "legacy"}, {SchematicRouteStyle::Angle45, "45"},
+    {SchematicRouteStyle::Angle90, "90"}, {SchematicRouteStyle::Direct, "direct"}};
 constexpr EnumName<LayoutNodeType> kLayoutNodeTypes[] = {{LayoutNodeType::Connector, "connector"},
                                                          {LayoutNodeType::Branch, "branch"},
                                                          {LayoutNodeType::Splice, "splice"},
@@ -304,6 +307,8 @@ Connector readConnector(ObjectReader r)
     c.backshellPartNumber = r.string("backshellPartNumber");
     c.strainReliefPartNumber = r.string("strainReliefPartNumber");
     c.factory = r.boolean("factory", false);
+    c.schematicPinsLeft = r.boolean("schematicPinsLeft", false);
+    c.schematicReverseRows = r.boolean("schematicReverseRows", false);
     const QJsonArray pins = r.array("pins");
     const QString pinsContext = r.context() + QStringLiteral(".pins");
     for (qsizetype i = 0; i < pins.size(); ++i) {
@@ -346,6 +351,7 @@ Wire readWire(ObjectReader r)
     w.factory = r.boolean("factory", false);
     w.leadA = r.enumValue("leadA", kWireLeads, WireLead::Auto);
     w.leadB = r.enumValue("leadB", kWireLeads, WireLead::Auto);
+    w.schematicRouteStyle = r.enumValue("schematicRouteStyle", kSchematicRouteStyles, SchematicRouteStyle::Legacy);
     const QJsonArray route = r.array("routeSegmentIds");
     for (qsizetype i = 0; i < route.size(); ++i) {
         if (!route[i].isString())
@@ -697,6 +703,10 @@ QJsonObject writeConnector(const Connector &c)
     else
         o.remove(u"factory");
     QJsonArray pins;
+    if (c.schematicPinsLeft)
+        o[u"schematicPinsLeft"] = true;
+    if (c.schematicReverseRows)
+        o[u"schematicReverseRows"] = true;
     for (const Pin &p : c.pins)
         pins.append(writePin(p));
     o[u"pins"] = pins;
@@ -748,6 +758,8 @@ QJsonObject writeWire(const Wire &w)
         else
             o[key] = enumToString(kWireLeads, lead);
     }
+    if (w.schematicRouteStyle != SchematicRouteStyle::Legacy)
+        o[u"schematicRouteStyle"] = enumToString(kSchematicRouteStyles, w.schematicRouteStyle);
     QJsonArray route;
     for (const QString &id : w.routeSegmentIds)
         route.append(id);

@@ -17,6 +17,7 @@ add_library(tbh_app_lib STATIC
     layout/LayoutView.h layout/LayoutView.cpp
     print/PdfExport.h print/PdfExport.cpp
     schematic/SchematicItems.h schematic/SchematicItems.cpp
+    schematic/WireRouting.h schematic/WireRouting.cpp
     schematic/SchematicScene.h schematic/SchematicScene.cpp
     schematic/SchematicView.h schematic/SchematicView.cpp
     schematic/SheetTabBar.h schematic/SheetTabBar.cpp

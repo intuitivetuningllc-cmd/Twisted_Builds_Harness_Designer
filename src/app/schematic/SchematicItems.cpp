@@ -3,6 +3,7 @@
 
 #include "model/Queries.h"
 #include "schematic/SchematicScene.h"
+#include "schematic/WireRouting.h"
 #include "ui/CanvasView.h"
 #include "ui/Twist.h"
 #include "ui/WireColors.h"
@@ -176,6 +177,7 @@ void ConnectorItem::ensureRowVisible(int row)
 {
     if (!isScrollMode())
         return;
+    row = visualRow(row);
     if (row < m_firstRow)
         scrollRows(row - m_firstRow);
     else if (row >= m_firstRow + visibleRowCount())
@@ -191,8 +193,16 @@ int ConnectorItem::rowOfPin(const QString &pinId) const
     return -1;
 }
 
+int ConnectorItem::visualRow(int row) const
+{
+    return m_connector.schematicReverseRows ? rowCount() - 1 - row : row;
+}
+
 QRectF ConnectorItem::rowRect(int row) const
 {
+    if (row < 0 || row >= rowCount())
+        return {};
+    row = visualRow(row);
     const int first = isScrollMode() ? m_firstRow : 0;
     if (row < first || row >= first + visibleRowCount())
         return {};
@@ -231,29 +241,27 @@ ConnectorItem::Hit ConnectorItem::hitTest(const QPointF &p) const
         return {Part::Title};
     }
     const int first = isScrollMode() ? m_firstRow : 0;
-    const int row = first + int((p.y() - kHeaderHeight) / kRowHeight);
+    const int row = visualRow(first + int((p.y() - kHeaderHeight) / kRowHeight));
     if (rowRect(row).isNull() || p.x() < -kStubLength || p.x() > kWidth + kStubLength)
         return {};
     if (p.x() < 0 || p.x() > kWidth)
-        return {Part::PinStub, row};
+        return (p.x() < 0) == m_connector.schematicPinsLeft ? Hit{Part::PinStub, row} : Hit{};
     return {p.x() < kLabelColumn ? Part::PinLabel : Part::PinCircuit, row};
 }
 
-Anchor ConnectorItem::pinAnchor(int row, const QPointF &towards) const
+Anchor ConnectorItem::pinAnchor(int row) const
 {
-    const QPointF towardsLocal = mapFromScene(towards);
-    const bool right = towardsLocal.x() > kWidth / 2;
+    const bool right = !m_connector.schematicPinsLeft;
     qreal y;
-    qreal x = right ? kWidth : 0;
+    const qreal x = right ? kWidth + kStubLength : -kStubLength;
     const QRectF r = rowRect(row);
     if (!r.isNull()) {
         y = r.center().y();
-        x += right ? kStubLength : -kStubLength; // tip of the pin lead
     } else if (m_collapsed || visibleRowCount() == 0) {
         y = kHeaderHeight / 2;
     } else {
         // Scrolled out of view: attach at the top or bottom edge of the row area.
-        y = row < m_firstRow ? kHeaderHeight + 2 : boundingRect().bottom() - 2;
+        y = visualRow(row) < m_firstRow ? kHeaderHeight + 2 : bodyRect().bottom() - 2;
     }
     return {mapToScene(QPointF(x, y)), right ? 1 : -1};
 }
@@ -314,14 +322,12 @@ QRectF ConnectorItem::boundingRect() const
 
 QPainterPath ConnectorItem::shape() const
 {
-    // The body plus the strips of pin leads on both sides (not the header corners).
+    // The body plus the active strip of pin leads.
     QPainterPath path;
     path.addRect(bodyRect().adjusted(-3, -3, 3, 3));
     const qreal rows = visibleRowCount() * kRowHeight;
-    if (rows > 0) {
-        path.addRect(QRectF(-kStubLength, kHeaderHeight, kStubLength, rows));
-        path.addRect(QRectF(kWidth, kHeaderHeight, kStubLength, rows));
-    }
+    if (rows > 0)
+        path.addRect(QRectF(m_connector.schematicPinsLeft ? -kStubLength : kWidth, kHeaderHeight, kStubLength, rows));
     return path;
 }
 
@@ -418,7 +424,7 @@ void ConnectorItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *opt
             const QFontMetrics metrics = painter->fontMetrics();
             const bool drawText = lod >= 0.35;
             for (int v = from; v <= to; ++v) {
-                const int row = first + v;
+                const int row = visualRow(first + v);
                 const QRectF r(0, kHeaderHeight + v * kRowHeight, kWidth, kRowHeight);
                 QColor fill = (row % 2) ? alternate : base;
                 if (rowMatches(row))
@@ -430,8 +436,10 @@ void ConnectorItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *opt
                 const qreal cy = r.center().y();
                 painter->setPen(QPen(row == m_hoverRow ? pal.color(QPalette::Highlight) : border, 2,
                                      Qt::SolidLine, Qt::FlatCap));
-                painter->drawLine(QPointF(-kStubLength, cy), QPointF(-1, cy));
-                painter->drawLine(QPointF(kWidth + 1, cy), QPointF(kWidth + kStubLength, cy));
+                if (m_connector.schematicPinsLeft)
+                    painter->drawLine(QPointF(-kStubLength, cy), QPointF(-1, cy));
+                else
+                    painter->drawLine(QPointF(kWidth + 1, cy), QPointF(kWidth + kStubLength, cy));
                 if (!drawText)
                     continue;
                 const Pin &pin = m_connector.pins[size_t(row)];
@@ -760,24 +768,33 @@ QPainterPath WireItem::roundedPath(const std::vector<QPointF> &points, qreal rad
     return path;
 }
 
-QPainterPath WireItem::routePath(const Anchor &a, const Anchor &b, std::optional<qreal> runX)
-{
-    const QPointF pa = stubEnd(a);
-    const QPointF pb = stubEnd(b);
-    const qreal midX = runX.value_or((pa.x() + pb.x()) / 2);
-    return roundedPath({a.point, pa, QPointF(midX, pa.y()), QPointF(midX, pb.y()), pb, b.point}, kCornerRadius);
-}
-
-void WireItem::setRoute(const Anchor &a, const Anchor &b, std::optional<qreal> runX)
+void WireItem::setRoute(const Anchor &a, const Anchor &b, const SchematicRoute &route,
+                        std::optional<qreal> runX, std::optional<QPointF> bend)
 {
     m_a = a;
     m_b = b;
     m_runX = runX;
+    m_bend = bend;
     m_tag.clear();
     m_tagRect = {};
     prepareGeometryChange();
-    m_path = routePath(a, b, runX);
+    m_path = route.path;
+    applyRoutingStatus(route);
     updateShape();
+}
+
+void WireItem::applyRoutingStatus(const SchematicRoute &route)
+{
+    m_blocked = route.blocked;
+    m_bendUnavailable = route.bendUnavailable;
+    setToolTip(m_blocked ? Tr::tr("No clear wire route. Move the overlapping connector or flip its pins.")
+                         : m_bendUnavailable ? Tr::tr("The saved bend is obstructed. Drag it to a clear position.") : QString());
+    updateRouteZ();
+}
+
+void WireItem::updateRouteZ(bool raised)
+{
+    setZValue((m_blocked ? 3 : isSelected() || raised ? kSelectedZ : 0) + (raised ? 0.1 : 0));
 }
 
 namespace {
@@ -796,20 +813,28 @@ QFont tagFont()
 
 } // namespace
 
-void WireItem::setOffSheet(const Anchor &a, const QString &tag)
+void WireItem::setOffSheet(const Anchor &a, const QString &tag, const std::vector<QRectF> &obstacles)
 {
+    prepareGeometryChange();
     m_a = a;
     m_b = {};
     m_runX.reset();
+    m_bend.reset();
     m_tag = tag;
     const int direction = a.direction == 0 ? 1 : a.direction;
-    const QPointF leadEnd = a.point + QPointF(direction * kOffSheetLead, 0);
     const qreal width = QFontMetricsF(tagFont()).horizontalAdvance(tag) + 12 + kTagPoint;
-    m_tagRect = direction > 0 ? QRectF(leadEnd.x(), leadEnd.y() - kTagHeight / 2, width, kTagHeight)
-                              : QRectF(leadEnd.x() - width, leadEnd.y() - kTagHeight / 2, width, kTagHeight);
-    prepareGeometryChange();
-    m_path = QPainterPath(a.point);
-    m_path.lineTo(leadEnd);
+    for (const qreal delta : {qreal(0), qreal(-32), qreal(32), qreal(-64), qreal(64)}) {
+        const QPointF leadEnd = a.point + QPointF(direction * kOffSheetLead, delta);
+        m_tagRect = QRectF(leadEnd.x() - (direction < 0 ? width : 0), leadEnd.y() - kTagHeight / 2,
+                           width, kTagHeight);
+        SchematicRoute route = routeSchematicWire(a, {leadEnd, -direction}, m_wire.schematicRouteStyle, obstacles);
+        route.blocked |= std::any_of(obstacles.begin(), obstacles.end(),
+                                     [this](const QRectF &r) { return r.intersects(m_tagRect); });
+        m_path = route.path;
+        applyRoutingStatus(route);
+        if (!route.blocked)
+            break;
+    }
     updateShape();
 }
 
@@ -854,12 +879,8 @@ void WireItem::updateShape()
         m_shape = m_shape.intersected(leadsClip());
     if (!m_tagRect.isNull())
         m_shape.addRect(m_tagRect);
-}
-
-void WireItem::setRunX(qreal x)
-{
-    if (!isOffSheet())
-        setRoute(m_a, m_b, x);
+    if (m_bend)
+        m_shape.addRect(QRectF(*m_bend - QPointF(5, 5), QSizeF(10, 10)));
 }
 
 qreal WireItem::runX() const
@@ -871,7 +892,11 @@ std::optional<qreal> WireItem::runDistance(const QPointF &scenePos) const
 {
     const qreal top = std::min(m_a.point.y(), m_b.point.y());
     const qreal bottom = std::max(m_a.point.y(), m_b.point.y());
-    if (isOffSheet() || m_leadsOnly > 0 || bottom - top < 1e-6 || scenePos.y() < top || scenePos.y() > bottom)
+    if (isOffSheet() || m_leadsOnly > 0)
+        return std::nullopt;
+    if (m_bend)
+        return QLineF(scenePos, *m_bend).length();
+    if (bottom - top < 1e-6 || scenePos.y() < top || scenePos.y() > bottom)
         return std::nullopt;
     return std::abs(scenePos.x() - runX());
 }
@@ -879,13 +904,16 @@ std::optional<qreal> WireItem::runDistance(const QPointF &scenePos) const
 QVariant WireItem::itemChange(GraphicsItemChange change, const QVariant &value)
 {
     if (change == ItemSelectedHasChanged)
-        setZValue(value.toBool() ? kSelectedZ : 0);
+        setZValue(m_blocked ? 3 : value.toBool() ? kSelectedZ : 0);
     return QGraphicsItem::itemChange(change, value);
 }
 
 QRectF WireItem::boundingRect() const
 {
-    return m_path.boundingRect().united(m_tagRect).adjusted(-6, -6, 6, 6);
+    QRectF bounds = m_path.boundingRect().united(m_tagRect);
+    if (m_bend)
+        bounds = bounds.united(QRectF(*m_bend - QPointF(1, 1), QSizeF(2, 2)));
+    return bounds.adjusted(-6, -6, 6, 6);
 }
 
 QPainterPath WireItem::shape() const
@@ -933,6 +961,10 @@ void WireItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidge
         painter->drawPath(m_path);
     }
     painter->restore();
+    if (routingWarning()) {
+        painter->setPen(QPen(QColor(213, 70, 42), kPenWidth + 1, Qt::DashLine));
+        painter->drawPath(m_path);
+    }
     if (isSelected()) {
         // Grab handles on the ends: dragging one moves that end to another pin or lead.
         painter->setRenderHint(QPainter::Antialiasing);
@@ -941,6 +973,8 @@ void WireItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidge
         painter->drawEllipse(m_a.point, kEndHandleRadius, kEndHandleRadius);
         if (!isOffSheet())
             painter->drawEllipse(m_b.point, kEndHandleRadius, kEndHandleRadius);
+        if (m_bend)
+            painter->drawRect(QRectF(*m_bend - QPointF(4, 4), QSizeF(8, 8)));
     }
     if (isOffSheet()) {
         // A flag pointing away from the wire: the wire continues on another sheet.
@@ -1032,7 +1066,8 @@ QString CableItem::text() const
     return QCoreApplication::translate("tbh::app::CableItem", "CBL");
 }
 
-void CableItem::follow(const std::vector<const WireItem *> &conductors, const std::vector<const WireItem *> &others)
+void CableItem::follow(const std::vector<const WireItem *> &conductors, const std::vector<const WireItem *> &others,
+                       const std::vector<QRectF> &obstacles)
 {
     std::vector<const WireItem *> shown;
     for (const WireItem *w : conductors) {
@@ -1064,7 +1099,7 @@ void CableItem::follow(const std::vector<const WireItem *> &conductors, const st
             ends.emplace_back(near, far);
         }
     }
-    if (!together) {
+    const auto drawTags = [&] {
         for (const WireItem *w : shown) {
             for (const Anchor &end : {w->anchorA(), w->anchorB()}) {
                 const int direction = end.direction == 0 ? 1 : end.direction;
@@ -1073,6 +1108,9 @@ void CableItem::follow(const std::vector<const WireItem *> &conductors, const st
         }
         prepareGeometryChange();
         updateShape();
+    };
+    if (!together) {
+        drawTags();
         return;
     }
 
@@ -1169,6 +1207,15 @@ void CableItem::follow(const std::vector<const WireItem *> &conductors, const st
     bundle.path = WireItem::roundedPath(
         {startA, gatheredA, QPointF(run, startA.y()), QPointF(run, startB.y()), gatheredB, startB},
         WireItem::kCornerRadius);
+    std::vector<QRectF> clearanceRects;
+    const qreal margin = bundle.radius + WireItem::kPenWidth;
+    for (const QRectF &rect : obstacles)
+        clearanceRects.push_back(rect.adjusted(-margin, -margin, margin, margin));
+    if (crossesSchematicObstacle(bundle.path, clearanceRects)
+        || std::any_of(shown.begin(), shown.end(), [](const WireItem *wire) { return wire->routingWarning(); })) {
+        drawTags();
+        return;
+    }
 
     // Strands: each leaves its lead, gathers into the bundle and twists (or, untwisted, runs
     // side by side) along it, a whole number of turns, then spreads out to its lead at end B.

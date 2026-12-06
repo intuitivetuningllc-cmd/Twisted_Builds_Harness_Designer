@@ -4,6 +4,7 @@
 #include "calc/Highlight.h"
 #include "model/HarnessModel.h"
 #include "schematic/SchematicItems.h"
+#include "schematic/WireRouting.h"
 #include "ui/NoteItem.h"
 
 #include <QGraphicsScene>
@@ -72,6 +73,8 @@ public:
     void itemMoved(PlacedItem *item);
     // Re-routes a wire from the model (anchors and stored route).
     void updateWire(const QString &wireId);
+    SchematicRoute previewRoute(const Anchor &a, const Anchor &b, SchematicRouteStyle style) const;
+    void previewWireBend(const QString &wireId, std::optional<qreal> run, std::optional<QPointF> bend);
 
 signals:
     void currentSheetChanged(const QString &sheetId);
@@ -112,6 +115,8 @@ private:
     void indexWire(const Wire &wire);
     void unindexWire(const QString &wireId);
     void updateWiresOf(const QString &key);
+    void updateAllRoutes();
+    std::vector<QRectF> routeObstacles() const;
     void routeWire(const QString &wireId); // updateWire() without its cables
     static QStringList endKeys(const Wire &wire);
 

@@ -155,6 +155,8 @@ private:
 
     void finishRouteDrag();
     void cancelRouteDrag();
+    void saveWireBend(const QString &wireId, QPointF position, const QString &mode);
+    void showWirePreview(const SchematicRoute &route);
 
     void rememberPressPositions();
     void commitMoves();
@@ -206,11 +208,13 @@ private:
     QString m_resizeNote;
     QPointF m_resizePressScene;
     QSizeF m_resizeStartSize;
-    // Dragging a wire's vertical run.
+    // Dragging a wire's legacy vertical run or its two-dimensional bend.
     QString m_routeWire;
     bool m_routeDragging = false;
-    qreal m_routePressX = 0;   // scene x where the drag started
-    qreal m_routeStartX = 0;   // run x before the drag
+    QPointF m_routePressScene;
+    QPointF m_routeStart;
+    bool m_routeLegacyDrag = false;
+    SchematicRouteStyle m_newRouteStyle = SchematicRouteStyle::Angle45;
 
     int m_pasteCount = 0;
     QString m_searchText;

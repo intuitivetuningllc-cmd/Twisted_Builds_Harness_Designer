@@ -54,6 +54,7 @@ Harness ecuHarness(int ecuPins, int smallConnectors, int pinsEach)
     int ecuPin = 0;
     for (int i = 0; i < smallConnectors; ++i) {
         Connector c = makeConnector(u"J%1"_s.arg(i + 1), pinsEach);
+        c.schematicPinsLeft = true; // bench fixture connectors face the ECU
         h.schematic.placements[c.id] =
             SchematicPlacement{QPointF(600, i * (ConnectorItem::kHeaderHeight + pinsEach * 20 + 40)), false, 0, {}};
         for (const Pin &p : c.pins) {
@@ -102,6 +103,8 @@ struct Fixture
 Harness placedSample()
 {
     Harness h = testing::sample();
+    h.connectors[1].schematicPinsLeft = true;
+    h.connectors[2].schematicPinsLeft = true;
     h.schematic.placements[u"ecu"_s] = SchematicPlacement{QPointF(0, 0), false, 0, {}, {}};
     h.schematic.placements[u"sensor"_s] = SchematicPlacement{QPointF(600, 0), false, 0, {}, {}};
     h.schematic.placements[u"lamp"_s] = SchematicPlacement{QPointF(600, 300), false, 0, {}, {}};
@@ -442,6 +445,7 @@ private slots:
         Fixture f;
         Harness h;
         h.connectors = {makeConnector(u"A"_s, 3), makeConnector(u"B"_s, 3)};
+        h.connectors[1].schematicPinsLeft = true;
         for (Pin &p : h.connectors[1].pins)
             p.circuitText.clear();
         Splice splice{newId(), u"S1"_s, {}, {}};
@@ -1490,6 +1494,7 @@ private slots:
         Fixture f;
         Harness h;
         h.connectors = {makeConnector(u"A"_s, 3), makeConnector(u"B"_s, 3)};
+        h.connectors[1].schematicPinsLeft = true;
         h.schematic.placements[h.connectors[0].id] = SchematicPlacement{QPointF(0, 0), false, 0, {}};
         h.schematic.placements[h.connectors[1].id] = SchematicPlacement{QPointF(600, 0), false, 0, {}};
         auto add = [&](const QString &id, int pinA, int pinB) {
@@ -1543,6 +1548,7 @@ private slots:
         Fixture f;
         Harness h;
         h.connectors = {makeConnector(u"A"_s, 3), makeConnector(u"B"_s, 3)};
+        h.connectors[1].schematicPinsLeft = true;
         h.schematic.placements[h.connectors[0].id] = SchematicPlacement{QPointF(0, 0), false, 0, {}};
         h.schematic.placements[h.connectors[1].id] = SchematicPlacement{QPointF(600, 0), false, 0, {}};
         Wire w;
@@ -1648,9 +1654,62 @@ private slots:
         QVERIFY(!item.rowRect(50).isNull());
         QCOMPARE(item.firstVisibleRow(), 41);
         // Hidden rows anchor on the box edge, inside its height.
-        const Anchor anchor = item.pinAnchor(0, QPointF(1000, 0));
+        const Anchor anchor = item.pinAnchor(0);
         QCOMPARE(anchor.direction, 1);
         QVERIFY(anchor.point.y() <= item.boundingRect().bottom());
+    }
+
+    void pinOrientationKeepsPinIdentity()
+    {
+        Connector connector = makeConnector(u"J1"_s, 3);
+        ConnectorItem item(connector);
+        const QString pin = connector.pins[0].id;
+        const qreal y = item.rowRect(0).center().y();
+        QCOMPARE(item.pinAnchor(0).direction, 1);
+        QCOMPARE(item.hitTest({-7, y}).part, ConnectorItem::Part::None);
+        QCOMPARE(item.hitTest({ConnectorItem::kWidth + 7, y}).row, 0);
+        connector.schematicPinsLeft = true;
+        connector.schematicReverseRows = true;
+        item.setConnector(connector);
+        QCOMPARE(item.rowOfPin(pin), 0);
+        QCOMPARE(item.pinAnchor(0).direction, -1);
+        QVERIFY(item.rowRect(0).center().y() > item.rowRect(2).center().y());
+        QCOMPARE(item.hitTest({-7, item.rowRect(0).center().y()}).row, 0);
+        QCOMPARE(item.hitTest({ConnectorItem::kWidth + 7, y}).part, ConnectorItem::Part::None);
+    }
+
+    void routeAnglesAndObstacles()
+    {
+        const Anchor a{{0, 0}, 1};
+        const Anchor b{{300, 120}, -1};
+        const QRectF body(100, -10, 80, 140);
+        for (const auto style : {SchematicRouteStyle::Angle45, SchematicRouteStyle::Angle90,
+                                 SchematicRouteStyle::Direct}) {
+            const auto route = routeSchematicWire(a, b, style, {body});
+            QVERIFY(!route.blocked);
+            QVERIFY(!crossesSchematicObstacle(route.path, {body}));
+            QCOMPARE(route.path.currentPosition(), b.point);
+            const auto clean = routeSchematicWire(a, b, style, {});
+            bool hasDiagonal = false;
+            for (int i = 1; i < clean.path.elementCount(); ++i) {
+                const auto end = clean.path.elementAt(i);
+                const auto start = clean.path.elementAt(i - 1);
+                const qreal dx = std::abs(end.x - start.x);
+                const qreal dy = std::abs(end.y - start.y);
+                hasDiagonal |= dx > 0 && dy > 0;
+                if (style == SchematicRouteStyle::Angle90)
+                    QVERIFY(dx == 0 || dy == 0);
+                if (style == SchematicRouteStyle::Angle45)
+                    QVERIFY(dx == 0 || dy == 0 || dx == dy);
+            }
+            QCOMPARE(hasDiagonal, style != SchematicRouteStyle::Angle90);
+        }
+        const auto trapped = routeSchematicWire(a, b, SchematicRouteStyle::Angle45, {{-10, -10, 40, 40}});
+        QVERIFY(trapped.blocked);
+        QVERIFY(!trapped.path.isEmpty());
+        const auto bend = routeSchematicWire(a, b, SchematicRouteStyle::Angle90, {body}, {}, body.center());
+        QVERIFY(bend.bendUnavailable);
+        QVERIFY(!bend.blocked);
     }
 
     // Section 10 performance sanity budget (documented in docs/PROJECT_PLAN.md and
