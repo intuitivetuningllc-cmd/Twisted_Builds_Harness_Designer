@@ -15,6 +15,7 @@
 #include "model/Queries.h"
 #include "schematic/SchematicScene.h"
 #include "ui/ConnectorEdits.h"
+#include "ui/ConnectorPreview.h"
 #include "ui/Format.h"
 
 #include <QApplication>
@@ -27,6 +28,8 @@
 #include <QFormLayout>
 #include <QGraphicsPathItem>
 #include <QInputDialog>
+#include <QHelpEvent>
+#include <QToolTip>
 #include <QKeyEvent>
 #include <QLabel>
 #include <QLineEdit>
@@ -1514,6 +1517,18 @@ void SchematicView::addExistingItemActions(QMenu *menu)
     }
 }
 
+bool SchematicView::viewportEvent(QEvent *event)
+{
+    if (event->type() == QEvent::ToolTip && m_tool == Tool::Select) {
+        auto *help = static_cast<QHelpEvent *>(event);
+        if (auto *item = itemAt(help->pos()); item && item->type() == ConnectorItemType) {
+            QToolTip::showText(help->globalPos(), connectorPreviewTooltip(m_document, static_cast<ConnectorItem *>(item)->id()), viewport());
+            return true;
+        }
+    }
+    return CanvasView::viewportEvent(event);
+}
+
 void SchematicView::contextMenuEvent(QContextMenuEvent *event)
 {
     QGraphicsItem *item = itemAt(event->pos());
@@ -1534,6 +1549,7 @@ void SchematicView::contextMenuEvent(QContextMenuEvent *event)
     const QPointF scenePos = mapToScene(event->pos());
     if (item && item->type() == ConnectorItemType) {
         const QString id = static_cast<ConnectorItem *>(item)->id();
+        menu.addAction(tr("Physical Face / Compatible Parts…"), this, [this, id] { showConnectorPreview(m_document, id, this); });
         auto changeOrientation = [this, id](bool flipSide) {
             HarnessModel *model = m_document->model();
             if (const auto *existing = model->find<Connector>(id)) {

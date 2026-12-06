@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "model/Library.h"
+#include "model/ConnectorCatalog.h"
 #include "io/CatalogCsv.h"
 #include "model/Queries.h"
 
@@ -397,6 +398,15 @@ Library usedLibraryEntries(const Harness &harness, const Library &library)
         terminals.insert(f.terminalPartNumber.trimmed());
     Library used;
     QSet<QString> refs;
+    for (const Connector &c : harness.connectors) {
+        if (const auto *record = documentedConnector(library, c.manufacturer, c.partNumber)) {
+            refs.insert(catalogReference(*record));
+            for (const auto type : {QStringView(u"connector-boot"), QStringView(u"backshell")}) {
+                for (const auto *accessory : compatibleConnectorAccessories(library, *record, type))
+                    refs.insert(catalogReference(*accessory));
+            }
+        }
+    }
     for (const Cable &c : harness.cables) {
         if (c.source == CableSource::Bought)
             refs.insert(c.extra.value(u"catalogRef").toString());

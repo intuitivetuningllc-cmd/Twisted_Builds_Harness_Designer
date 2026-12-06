@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "io/CatalogCsv.h"
+#include "model/ConnectorCatalog.h"
 
 #include "io/HarnessJson.h"
 #include "io/PartsCsv.h"
@@ -209,7 +210,7 @@ const std::vector<Type> &types()
 {
     static const std::vector<Type> result{
         {"wires-cables", "wire"}, {"wires-cables", "cable"}, {"wires-cables", "wire-type", "wireTypes"},
-        {"connectors", "connector"}, {"connectors", "housing", "connectorParts"},
+        {"connectors", "connector"}, {"connectors", "header"}, {"connectors", "housing", "connectorParts"},
         {"contacts-seals-plugs", "contact"}, {"contacts-seals-plugs", "connector-seal"}, {"contacts-seals-plugs", "cavity-plug"},
         {"contacts-seals-plugs", "terminal", "pinParts", "terminal"}, {"contacts-seals-plugs", "seal", "pinParts", "seal"},
         {"contacts-seals-plugs", "plug", "pinParts", "plug"},
@@ -240,6 +241,8 @@ const std::vector<Field> &fields()
         {"manufacturer", "Manufacturer", V::Text, "", "Required for professional records."},
         {"partNumber", "Part number", V::Text, "", "Required for professional records. Preserve as text, including leading zeros."},
         {"family", "Family"}, {"description", "Description"}, {"material", "Material"}, {"color", "Color"},
+        {"userLabel", "User label"}, {"applicationAliases", "Application aliases JSON", V::Array},
+        {"manufacturerAliases", "Manufacturer aliases JSON", V::Array},
         {"verification", "Verification status", V::Text, "", "External imports cannot grant local verification.", "unreviewed source-backed reviewed conflict"},
         {"lifecycle", "Lifecycle status", V::Text, "", "", "active obsolete superseded unknown"},
         {"packVersion", "Catalog pack version"},
@@ -260,6 +263,10 @@ const std::vector<Field> &fields()
         {"contacts", "Contacts", V::Text, "connectors", "", "male female none"},
         {"cavities", "Cavities", V::Array, "connectors"}, {"terminals", "Terminals", V::Array, "connectors"},
         {"seals", "Seals", V::Array, "connectors"}, {"plugs", "Plugs", V::Array, "connectors"},
+        {"compatibleMates", "Compatible mating parts JSON", V::Array, "connectors",
+            "Exact manufacturer, partNumber, kind (connector or header), sourceIndex and optional notes."},
+        {"physicalFaces", "Documented physical faces JSON", V::Array, "connectors",
+            "Drawing-derived normalized outline, insert, keying and labeled cavity coordinates; view and sourceIndex required."},
         {"bootKind", "Boot kind", V::Text, "boots-backshells", "", "straight 45-degree 90-degree t-breakout y-breakout multi-leg inline-transition"},
         {"compatibleConnectors", "Compatible connectors", V::Array, "boots-backshells contacts-seals-plugs"},
         {"openings", "Openings", V::Array, "boots-backshells", "Objects with label, expandedIdMm and recoveredIdMm; diameters in mm."},
@@ -408,6 +415,8 @@ QString recordError(const QJsonObject &record)
     }
     if (const QString error = validateObjects(record.value(u"barrels").toArray(), barrelFields, Tr::tr("Barrels"));
         !error.isEmpty())
+        return error;
+    if (const QString error = connectorCatalogError(record); !error.isEmpty())
         return error;
     if (record.value(u"verification").toString() == u"reviewed" && sources.isEmpty()
         && !record.contains(u"productUrl") && !record.contains(u"datasheetUrl") && !record.contains(u"drawingNumber"))
@@ -612,6 +621,19 @@ std::optional<int> searchRelevance(const QJsonObject &record, const QString &que
     };
     const QString identityText = make + u' ' + family + u' ' + part;
     if (matchesTerms(identityText))
+        return 7;
+    QStringList strong{make, family, part, record.value(u"userLabel").toString()};
+    for (const auto key : {QStringView(u"applicationAliases"), QStringView(u"manufacturerAliases")}) {
+        for (const auto &alias : record.value(key).toArray())
+            strong << alias.toString();
+    }
+    const auto terms = needle.split(u' ', Qt::SkipEmptyParts);
+    if (std::all_of(terms.begin(), terms.end(), [&](const QString &term) {
+            const QString normalized = compact(term);
+            return !normalized.isEmpty() && std::any_of(strong.begin(), strong.end(), [&](const QString &field) {
+                return compact(field).contains(normalized);
+            });
+        }))
         return 7;
     QString metadata = identityText;
     for (auto it = record.begin(); it != record.end(); ++it) {

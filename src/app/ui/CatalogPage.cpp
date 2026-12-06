@@ -284,6 +284,9 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     packs->addAction(tr("Review missing TE Connectivity records"), this, [openPack, bundledPaths] {
         openPack(bundledPaths[1]);
     });
+    packs->addAction(tr("Review missing connectors and accessories"), this, [openPack, bundledPaths] {
+        openPack(bundledPaths[2]);
+    });
     packs->addAction(tr("Import an offline pack or CSV…"), this, &CatalogPage::importFile);
     bundled->setMenu(packs);
     exchange->addWidget(bundled);

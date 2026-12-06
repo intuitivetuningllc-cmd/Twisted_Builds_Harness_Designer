@@ -1,0 +1,583 @@
+{
+  "catalogPackVersion": "te-connectors-2026-12.1",
+  "catalogParts": [
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTM04-4P",
+      "family": "DEUTSCH DTM",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-DTM04-4P.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "Four-position receptacle, male contacts, size 20",
+      "contacts": "male",
+      "cavities": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "widthMm": 19.2,
+      "heightMm": 19.61,
+      "lengthMm": 43.69,
+      "serviceMinC": -55,
+      "serviceMaxC": 125,
+      "temperatureQualifier": "Listed operating range",
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTM06-4S",
+          "kind": "connector",
+          "sourceIndex": 1
+        }
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity DTM04-4P",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-DTM04-4P.html",
+          "locator": "Product features"
+        },
+        {
+          "title": "DTM04-4P drawing",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "documentNumber": "DTM04-4P",
+          "revision": "A",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=DTM04-4P&DocType=Customer+Drawing&PartCntxt=DTM04-4P",
+          "alternateUrls": [
+            "https://conectoresdeutsch.com.br/wp-content/uploads/2023/04/44.pdf"
+          ],
+          "locator": "Wire-entry view (left of side view), note 5",
+          "notes": "Manufacturer drawing rev A viewed via its document mirror; dimensions from callouts. Face geometry normalized for identification."
+        },
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/custom/documents/ts-ict-t-c-cat-2018/docs/TS-ICT-T-C-CAT-2018.pdf#page=118",
+          "locator": "DTM series ordering table"
+        }
+      ],
+      "physicalFaces": [
+        {
+          "view": "wire-entry",
+          "sourceIndex": 1,
+          "keying": "Latch / retainer at top in drawing",
+          "outline": [
+            {
+              "x": 0.17,
+              "y": 0.05
+            },
+            {
+              "x": 0.83,
+              "y": 0.05
+            },
+            {
+              "x": 0.865,
+              "y": 0.16
+            },
+            {
+              "x": 0.94,
+              "y": 0.25
+            },
+            {
+              "x": 0.99,
+              "y": 0.4
+            },
+            {
+              "x": 0.99,
+              "y": 0.73
+            },
+            {
+              "x": 0.95,
+              "y": 0.84
+            },
+            {
+              "x": 0.85,
+              "y": 0.94
+            },
+            {
+              "x": 0.71,
+              "y": 0.97
+            },
+            {
+              "x": 0.29,
+              "y": 0.97
+            },
+            {
+              "x": 0.15,
+              "y": 0.94
+            },
+            {
+              "x": 0.05,
+              "y": 0.84
+            },
+            {
+              "x": 0.01,
+              "y": 0.73
+            },
+            {
+              "x": 0.01,
+              "y": 0.4
+            },
+            {
+              "x": 0.06,
+              "y": 0.25
+            },
+            {
+              "x": 0.135,
+              "y": 0.16
+            }
+          ],
+          "insertOutline": [
+            {
+              "x": 0.27,
+              "y": 0.28
+            },
+            {
+              "x": 0.73,
+              "y": 0.28
+            },
+            {
+              "x": 0.83,
+              "y": 0.34
+            },
+            {
+              "x": 0.89,
+              "y": 0.44
+            },
+            {
+              "x": 0.89,
+              "y": 0.68
+            },
+            {
+              "x": 0.83,
+              "y": 0.78
+            },
+            {
+              "x": 0.73,
+              "y": 0.84
+            },
+            {
+              "x": 0.27,
+              "y": 0.84
+            },
+            {
+              "x": 0.17,
+              "y": 0.78
+            },
+            {
+              "x": 0.11,
+              "y": 0.68
+            },
+            {
+              "x": 0.11,
+              "y": 0.44
+            },
+            {
+              "x": 0.17,
+              "y": 0.34
+            }
+          ],
+          "keyOutline": [
+            {
+              "x": 0.19,
+              "y": 0.07
+            },
+            {
+              "x": 0.81,
+              "y": 0.07
+            },
+            {
+              "x": 0.81,
+              "y": 0.16
+            },
+            {
+              "x": 0.19,
+              "y": 0.16
+            }
+          ],
+          "cavities": [
+            {
+              "label": "1",
+              "x": 0.315,
+              "y": 0.45
+            },
+            {
+              "label": "4",
+              "x": 0.685,
+              "y": 0.45
+            },
+            {
+              "label": "2",
+              "x": 0.315,
+              "y": 0.66
+            },
+            {
+              "label": "3",
+              "x": 0.685,
+              "y": 0.66
+            }
+          ]
+        }
+      ],
+      "notes": "Wire-entry geometry represents the relative cavity arrangement in the revision A drawing. Do not use the illustration for dimensional measurement."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTM06-4S",
+      "family": "DEUTSCH DTM",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-DTM06-4S.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "Four-position socket plug, size 20",
+      "contacts": "female",
+      "serviceMinC": -55,
+      "serviceMaxC": 125,
+      "temperatureQualifier": "Listed operating range",
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTM04-4P",
+          "kind": "connector",
+          "sourceIndex": 1
+        }
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity DTM06-4S",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-DTM06-4S.html",
+          "locator": "Product features"
+        },
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/custom/documents/ts-ict-t-c-cat-2018/docs/TS-ICT-T-C-CAT-2018.pdf#page=118",
+          "locator": "DTM series ordering table"
+        },
+        {
+          "title": "DTM06-4S drawing",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "documentNumber": "DTM06-4S",
+          "revision": "A",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=DTM06-4S&DocType=Customer+Drawing&PartCntxt=DTM06-4S",
+          "status": "blocked",
+          "notes": "Product drawing content unavailable; no physical face geometry included."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTM4S-BT",
+      "family": "DEUTSCH DTM",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-DTM4S-BT.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "Straight gray molded plug boot",
+      "bootKind": "straight",
+      "material": "PVC",
+      "color": "Gray",
+      "serviceMinC": -29,
+      "serviceMaxC": 100,
+      "temperatureQualifier": "Listed operating range",
+      "compatibleConnectors": [
+        "DTM06-4S"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity DTM4S-BT",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-DTM4S-BT.html",
+          "locator": "Product features"
+        },
+        {
+          "title": "TE Connector Selector",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-connector-selector-en.pdf#page=115",
+          "locator": "Boots: four-way DTM plug"
+        },
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/custom/documents/ts-ict-t-c-cat-2018/docs/TS-ICT-T-C-CAT-2018.pdf#page=118",
+          "locator": "DTM series ordering table"
+        }
+      ],
+      "notes": "Molded boot; heat-shrink opening diameters are not specified. Confirm variant and installation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "backshell",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "1028-027-0405",
+      "family": "DEUTSCH DTM",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-1028-027-0405.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "Straight four-way receptacle backshell",
+      "material": "Plastic",
+      "color": "Black",
+      "serviceMinC": -55,
+      "serviceMaxC": 125,
+      "temperatureQualifier": "Listed operating range",
+      "compatibleConnectors": [
+        "DTM04-4P"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity 1028-027-0405",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-1028-027-0405.html",
+          "locator": "Product features"
+        },
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=128",
+          "locator": "DTM backshells table"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "4-1437290-1",
+      "family": "AMP SUPERSEAL 1.0",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-4-1437290-1.html",
+      "manufacturerAliases": [
+        "AMP"
+      ],
+      "description": "34-position female-terminal housing, code 2",
+      "contacts": "female",
+      "serviceMinC": -40,
+      "serviceMaxC": 125,
+      "temperatureQualifier": "Listed operating range",
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "6437288-2",
+          "kind": "header",
+          "sourceIndex": 1,
+          "notes": "Upper-lock right-angle header"
+        },
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "2-6437285-6",
+          "kind": "header",
+          "sourceIndex": 1,
+          "notes": "Lower-lock right-angle header"
+        },
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "2-6447232-4",
+          "kind": "header",
+          "sourceIndex": 1,
+          "notes": "Upper-lock vertical header"
+        }
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity 4-1437290-1",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-4-1437290-1.html",
+          "locator": "Product features"
+        },
+        {
+          "title": "TE SUPERSEAL 1.0 connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=9",
+          "locator": "Pin header and receptacle matching table"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "header",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "6437288-2",
+      "family": "AMP SUPERSEAL 1.0",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-6437288-2.html",
+      "manufacturerAliases": [
+        "AMP"
+      ],
+      "description": "34-position code 2, upper locking, right-angle board header",
+      "contacts": "male",
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "4-1437290-1",
+          "kind": "connector",
+          "sourceIndex": 1
+        }
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity 6437288-2",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-6437288-2.html",
+          "locator": "Product features"
+        },
+        {
+          "title": "TE SUPERSEAL 1.0 connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=9",
+          "locator": "Pin header and receptacle matching table"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "header",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2-6437285-6",
+      "family": "AMP SUPERSEAL 1.0",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-2-6437285-6.html",
+      "manufacturerAliases": [
+        "AMP"
+      ],
+      "description": "34-position code 2, lower locking, right-angle board header",
+      "contacts": "male",
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "4-1437290-1",
+          "kind": "connector",
+          "sourceIndex": 1
+        }
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity 2-6437285-6",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-2-6437285-6.html",
+          "locator": "Product features"
+        },
+        {
+          "title": "TE SUPERSEAL 1.0 connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=9",
+          "locator": "Pin header and receptacle matching table"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "header",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2-6447232-4",
+      "family": "AMP SUPERSEAL 1.0",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-2-6447232-4.html",
+      "manufacturerAliases": [
+        "AMP"
+      ],
+      "description": "34-position code 2, upper locking, vertical board header",
+      "contacts": "male",
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "4-1437290-1",
+          "kind": "connector",
+          "sourceIndex": 1
+        }
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity 2-6447232-4",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-2-6447232-4.html",
+          "locator": "Product features"
+        },
+        {
+          "title": "TE SUPERSEAL 1.0 connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=9",
+          "locator": "Pin header and receptacle matching table"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "AS612-04SN",
+      "family": "DEUTSCH AS Standard",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-AS612-04SN.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "Four socket contacts, size 16, shell 12, insert 12-04, code N",
+      "contacts": "female",
+      "material": "Aluminum alloy",
+      "lengthMm": 33.5,
+      "serviceMinC": -55,
+      "serviceMaxC": 175,
+      "temperatureQualifier": "Manufacturer-listed operating range",
+      "sources": [
+        {
+          "title": "TE Connectivity AS612-04SN",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-AS612-04SN.html",
+          "locator": "Product features"
+        },
+        {
+          "title": "D603595E drawing",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "documentNumber": "D603595E",
+          "revision": "C",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=D603595E&DocType=Customer+Drawing&PartCntxt=AS612-04SN",
+          "status": "blocked",
+          "notes": "Exact customer drawing could not be independently rendered; physical face withheld."
+        }
+      ]
+    }
+  ]
+}

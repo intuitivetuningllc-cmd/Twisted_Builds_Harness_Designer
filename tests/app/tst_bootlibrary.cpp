@@ -5,7 +5,9 @@
 #include "LibraryStore.h"
 #include "io/PartsCsv.h"
 #include "model/Library.h"
+#include "model/ConnectorCatalog.h"
 #include "ui/BootPartsPage.h"
+#include "ui/ConnectorPreview.h"
 #include "ui/CatalogPage.h"
 #include "ui/LibraryDialog.h"
 #include "ui/MainWindow.h"
@@ -209,8 +211,9 @@ private slots:
     void bundledCatalogAndExistingProfile()
     {
         const auto original = libraryStore::loadUserLibrary(nullptr);
-        QCOMPARE(original.catalogParts.size(), size_t(27));
-        QCOMPARE(original.catalogVersions, (QStringList{u"nomex-2026-12.1"_s, u"te-components-2026-12.1"_s}));
+        QCOMPARE(original.catalogParts.size(), size_t(36));
+        QCOMPARE(original.catalogVersions, (QStringList{u"nomex-2026-12.1"_s, u"te-components-2026-12.1"_s,
+                                                        u"te-connectors-2026-12.1"_s}));
         const auto rt = std::find_if(original.catalogParts.begin(), original.catalogParts.end(), [](const auto &part) {
             return part.value(u"partNumber").toString() == u"NB17592001";
         });
@@ -259,13 +262,57 @@ private slots:
         QCOMPARE(file.write(bytes), bytes.size());
         file.close();
         QString warning;
-        QCOMPARE(libraryStore::loadUserLibrary(&warning).catalogParts.size(), size_t(27));
+        QCOMPARE(libraryStore::loadUserLibrary(&warning).catalogParts.size(), size_t(36));
         QVERIFY(!warning.isEmpty());
         QVERIFY(!libraryStore::saveUserLibrary({}, &warning));
         QVERIFY(file.open(QIODevice::ReadOnly));
         QCOMPARE(file.readAll(), bytes);
         file.close();
         QVERIFY(QFile::remove(path));
+    }
+
+    void documentedConnectorsAndAliases()
+    {
+        const Library library = libraryStore::defaultLibrary();
+        const auto *record = documentedConnector(library, u"Deutsch"_s, u"DTM04-4P"_s);
+        QVERIFY(record);
+        QVERIFY(connectorCatalogError(*record).isEmpty());
+        QVERIFY(!documentedConnector(library, u"Deutsch"_s, u"DTM06-4P"_s));
+        const auto *plug = documentedConnector(library, u"TE Connectivity"_s, u"DTM06-4S"_s);
+        QVERIFY(plug);
+        const auto boots = compatibleConnectorAccessories(library, *plug, u"connector-boot");
+        QCOMPARE(boots.size(), size_t(1));
+        QCOMPARE(boots.front()->value(u"partNumber").toString(), u"DTM4S-BT"_s);
+        QCOMPARE(compatibleConnectorAccessories(library, *record, u"backshell").size(), size_t(1));
+        const auto *superseal = documentedConnector(library, u"AMP"_s, u"4-1437290-1"_s);
+        QVERIFY(superseal);
+        QCOMPARE(superseal->value(u"compatibleMates").toArray().size(), qsizetype(3));
+        QJsonObject custom = *superseal;
+        custom[u"userLabel"] = u"ECU main plug"_s;
+        custom[u"applicationAliases"] = QJsonArray{u"Engine control"_s};
+        QVERIFY(io::catalog::searchRelevance(custom, u"amp engine 414372901 main"_s));
+        const auto imported = io::catalog::apply({}, io::catalog::previewCsv(io::catalog::exportCsv(library), {}));
+        QCOMPARE(imported.catalogParts.size(), library.catalogParts.size());
+        const auto *copy = documentedConnector(imported, u"Deutsch"_s, u"DTM04-4P"_s);
+        QVERIFY(copy);
+        QVERIFY(copy->value(u"physicalFaces") == record->value(u"physicalFaces"));
+        Document doc;
+        doc.model()->setUserLibrary(library);
+        Harness harness;
+        Connector connector;
+        connector.id = u"J1"_s;
+        connector.label = u"J1"_s;
+        connector.manufacturer = u"Deutsch"_s;
+        connector.partNumber = u"DTM04-4P"_s;
+        harness.connectors.push_back(connector);
+        doc.model()->reset(harness);
+        const auto tooltip = connectorPreviewTooltip(&doc, connector.id);
+        QVERIFY(tooltip.contains(u"data:image/png;base64,"));
+        QVERIFY(tooltip.contains(u"Wire-entry face"));
+        connector.partNumber = u"DTM06-4P"_s;
+        harness.connectors.front() = connector;
+        doc.model()->reset(harness);
+        QVERIFY(connectorPreviewTooltip(&doc, connector.id).contains(u"physical pinout unavailable"));
     }
 
     void stageTwoWritesSeparateCatalog()

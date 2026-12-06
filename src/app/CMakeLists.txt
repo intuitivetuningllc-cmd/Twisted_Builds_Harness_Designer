@@ -39,6 +39,7 @@ add_library(tbh_app_lib STATIC
     ui/properties/HarnessPanel.h ui/properties/HarnessPanel.cpp
     ui/properties/LayoutPanels.h ui/properties/LayoutPanels.cpp
     ui/ProtectionDialog.h ui/ProtectionDialog.cpp
+    ui/ConnectorPreview.h ui/ConnectorPreview.cpp
     ui/properties/PanelWidgets.h ui/properties/PanelWidgets.cpp
     ui/properties/PropertiesPanel.h ui/properties/PropertiesPanel.cpp
     ui/properties/WirePanel.h ui/properties/WirePanel.cpp
@@ -55,6 +56,7 @@ qt_add_resources(tbh_app_lib "default_library"
     FILES "${PROJECT_SOURCE_DIR}/resources/default-library/library.json"
           "${PROJECT_SOURCE_DIR}/resources/catalog/nomex-2026-12.json"
           "${PROJECT_SOURCE_DIR}/resources/catalog/te-components-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/te-connectors-2026-12.json"
           "${PROJECT_SOURCE_DIR}/resources/icons/twisted-harness-designer.png")
 target_link_libraries(tbh_app_lib PUBLIC tbh_core Qt6::Widgets)
 tbh_set_warnings(tbh_app_lib)

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "layout/LayoutView.h"
 #include "ui/ProtectionDialog.h"
+#include "ui/ConnectorPreview.h"
 
 #include "Document.h"
 #include "SelectionModel.h"
@@ -19,6 +20,8 @@
 #include <QListWidget>
 #include <QMenu>
 #include <QContextMenuEvent>
+#include <QHelpEvent>
+#include <QToolTip>
 #include <QPushButton>
 #include <QSplitter>
 #include <QTimer>
@@ -931,6 +934,21 @@ void LayoutView::keyPressEvent(QKeyEvent *event)
     CanvasView::keyPressEvent(event);
 }
 
+bool LayoutView::viewportEvent(QEvent *event)
+{
+    if (event->type() == QEvent::ToolTip && m_tool == Tool::Select) {
+        auto *help = static_cast<QHelpEvent *>(event);
+        if (auto *item = itemAt(help->pos()); item && item->type() == LayoutNodeItemType) {
+            const auto &node = static_cast<LayoutNodeItem *>(item)->node();
+            if (node.type == LayoutNodeType::Connector && !node.refId.isEmpty()) {
+                QToolTip::showText(help->globalPos(), connectorPreviewTooltip(m_document, node.refId), viewport());
+                return true;
+            }
+        }
+    }
+    return CanvasView::viewportEvent(event);
+}
+
 void LayoutView::contextMenuEvent(QContextMenuEvent *event)
 {
     for (QGraphicsItem *item : items(event->pos())) {
@@ -964,6 +982,9 @@ void LayoutView::contextMenuEvent(QContextMenuEvent *event)
         } else if (item->type() == LayoutNodeItemType) {
             const auto *node = static_cast<LayoutNodeItem *>(item);
             const QString id = node->id();
+            if (node->node().type == LayoutNodeType::Connector && !node->node().refId.isEmpty())
+                menu.addAction(tr("Physical Face / Compatible Parts…"), this,
+                    [this, connector = node->node().refId] { showConnectorPreview(m_document, connector, this); });
             const bool alongRun = isLoomPoint(m_document->model()->harness(), node->node()) && node->legCount() == 2;
             if (alongRun)
                 menu.addAction(tr("Position Along Bundle..."), this, [this, id] { editPositionAlongRun(id); });

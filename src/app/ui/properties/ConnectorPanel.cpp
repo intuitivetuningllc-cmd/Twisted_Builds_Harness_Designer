@@ -8,6 +8,7 @@
 #include "commands/UndoBatch.h"
 #include "model/Queries.h"
 #include "ui/ConnectorEdits.h"
+#include "ui/ConnectorPreview.h"
 #include "ui/PinPatternDialog.h"
 #include "ui/properties/PanelWidgets.h"
 
@@ -672,6 +673,9 @@ ConnectorPanel::ConnectorPanel(Document *document, QWidget *parent)
     form->addRow(tr("&Manufacturer:"), m_manufacturer);
     form->addRow(tr("&Description:"), m_description);
     form->addRow(tr("&Gender:"), m_gender);
+    auto *physical = new QPushButton(tr("Physical Face / Compatible Parts…"), this);
+    connect(physical, &QPushButton::clicked, this, [this] { showConnectorPreview(m_document, m_id, this); });
+    form->addRow(physical);
     m_backshell->setAccessibleName(tr("Backshell part number"));
     m_backshell->setPlaceholderText(tr("none"));
     m_strainRelief->setAccessibleName(tr("Strain relief part number"));
