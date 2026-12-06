@@ -6,6 +6,7 @@ add_library(tbh_core STATIC
     model/HarnessModel.h model/HarnessModel.cpp
     model/Library.h model/Library.cpp
     model/ConnectorCatalog.h model/ConnectorCatalog.cpp
+    model/DrawingZones.h model/DrawingZones.cpp
     model/PinLabels.h model/PinLabels.cpp
     model/Queries.h model/Queries.cpp
     bom/Bom.h bom/Bom.cpp

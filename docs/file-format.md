@@ -608,3 +608,16 @@ number keep legacy entries on a collision. Competing manufacturer part numbers
 stay catalog-only until the harness format can distinguish those identities.
 Select **Duplicate** to change the manufacturer or part number on a professional
 record. Used records are embedded with the existing harness library entries.
+
+### Drawing coordinate frames (CatalogReview1.4)
+
+Optional `settings.drawingZones` entries store an independent `layout` frame or
+`schematic:<sheetId>` frame: `x`, `y`, `width`, `height` (scene drawing units),
+`rows`, `columns` and `internalLines`. View > Drawing Coordinates edits the
+current canvas only. Frames print on the corresponding drawing pages; row letters
+and column numbers remain fixed when zooming or panning. Legacy drawings without
+a frame open unchanged. Layout problem references list the zones crossed by the
+branch drawing, including curved branches; schematic connector references use
+the connector placement on each framed sheet. These are drawing references, not
+physical harness length measurements. The Problems list retains its existing
+click-to-select and protection-layer review behavior.

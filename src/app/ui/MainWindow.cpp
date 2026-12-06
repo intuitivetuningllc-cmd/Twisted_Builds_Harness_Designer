@@ -19,6 +19,7 @@
 #include "schematic/SchematicView.h"
 #include "schematic/SheetTabBar.h"
 #include "ui/Format.h"
+#include "ui/DrawingFrame.h"
 #include "ui/ProblemsPanel.h"
 #include "ui/ProtectionDialog.h"
 #include "ui/PreferencesDialog.h"
@@ -344,9 +345,15 @@ void MainWindow::createDocks()
                     showEditor(m_layout);
                 }
                 m_selection->setSelection(selection);
-                if (kind == calc::Problem::Kind::ProtectionLayerReview) {
+                if (!selection.layoutSegments.isEmpty()) {
                     if (auto *segment = m_layout->view()->layoutScene()->segmentItem(id))
                         m_layout->view()->centerOn(segment);
+                } else if (!selection.connectors.isEmpty()) {
+                    if (auto *item = m_schematic->schematicScene()->connectorItem(id); item && item->isVisible())
+                        m_schematic->centerOn(item);
+                } else if (!selection.wires.isEmpty()) {
+                    if (auto *item = m_schematic->schematicScene()->wireItem(id); item && item->isVisible())
+                        m_schematic->centerOn(item);
                 }
             });
     connect(problems, &ProblemsPanel::protectionReviewRequested, this, [this](const QString &branch, const QString &layer) {
@@ -549,6 +556,17 @@ void MainWindow::createMenus()
     connect(m_document->model(), &HarnessModel::infoChanged, this, refreshGrid);
     connect(m_document->model(), &HarnessModel::harnessReset, this, refreshGrid);
     refreshGrid();
+    m_viewMenu->addAction(tr("Drawing Coordinates…"), this, [this] {
+        CanvasView *canvas = currentCanvas();
+        const bool physical = canvas == m_layout->view();
+        const QString key = physical ? QStringLiteral("layout") : schematicZoneKey(m_schematic->schematicScene()->currentSheet());
+        QRectF items;
+        for (const auto *item : canvas->scene()->items()) {
+            if (item->isVisible())
+                items |= item->sceneBoundingRect();
+        }
+        editDrawingFrame(m_document, key, items, this);
+    });
     QAction *highlight = m_viewMenu->addAction(tr("&Highlight Related Items"));
     highlight->setCheckable(true);
     highlight->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_H));

@@ -6,6 +6,7 @@
 #include "calc/WireLength.h"
 #include "model/Queries.h"
 #include "ui/CanvasView.h"
+#include "ui/DrawingFrame.h"
 #include "ui/Format.h"
 #include "ui/WireColors.h"
 
@@ -29,6 +30,7 @@ LayoutScene::LayoutScene(HarnessModel *model, SelectionModel *selection, QObject
     connect(model, &HarnessModel::entityRemoved, this, &LayoutScene::onRemoved);
     connect(model, &HarnessModel::infoChanged, this, &LayoutScene::scheduleRefresh); // units
     connect(model, &HarnessModel::settingsChanged, this, &LayoutScene::scheduleRefresh); // packing factor
+    connect(model, &HarnessModel::settingsChanged, this, [this] { update(); });
     connect(model, &HarnessModel::libraryChanged, this, &LayoutScene::scheduleRefresh);
     connect(this, &QGraphicsScene::selectionChanged, this, &LayoutScene::syncSelectionToModel);
     connect(selection, &SelectionModel::selectionChanged, this, &LayoutScene::syncSelectionFromModel);
@@ -446,6 +448,12 @@ void LayoutScene::syncSelectionFromModel()
     for (auto it = m_accessories.cbegin(); it != m_accessories.cend(); ++it)
         it.value()->setSelected(s.accessories.contains(it.key()));
     m_syncingSelection = false;
+}
+
+void LayoutScene::drawForeground(QPainter *painter, const QRectF &)
+{
+    if (const auto frame = drawingFrame(m_model->harness().settings, QStringLiteral("layout")))
+        paintDrawingFrame(painter, *frame);
 }
 
 void LayoutScene::drawBackground(QPainter *painter, const QRectF &rect)

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "SampleHarness.h"
 #include "calc/WireLength.h"
+#include "model/DrawingZones.h"
 
 #include <QTest>
 
@@ -16,6 +17,32 @@ class TestWireLength : public QObject
     Q_OBJECT
 
 private slots:
+    void drawingZones()
+    {
+        Harness h = sample();
+        const DrawingFrame frame{QRectF(0, 0, 300, 200), 2, 3, true};
+        setDrawingFrame(h.settings, u"layout"_s, frame);
+        setDrawingFrame(h.settings, schematicZoneKey(u"sheet"_s), DrawingFrame{QRectF(-50, -50, 100, 100), 4, 4, false});
+        const auto loaded = drawingFrame(h.settings, u"layout"_s);
+        QVERIFY(loaded);
+        QCOMPARE(loaded->rect, frame.rect);
+        QCOMPARE(zoneAt(*loaded, QPointF(299, 199)), u"B3"_s);
+        QCOMPARE(zoneAt(*loaded, QPointF(301, 199)), QString());
+        QCOMPARE(zoneRowName(26), u"AA"_s);
+        QVERIFY(!drawingFrame(h.settings, schematicZoneKey(u"sheet"_s))->internalLines);
+        h.layoutNodes[0].position = QPointF(10, 10);
+        h.layoutNodes[1].position = QPointF(290, 10);
+        const auto &s = h.layoutSegments[0];
+        QCOMPARE(layoutBranchZones(h, s, frame), (QStringList{u"A1"_s, u"A2"_s, u"A3"_s}));
+        h.layoutSegments[0].bend = QPointF(0.5, 1);
+        const auto curved = layoutBranchZones(h, s, frame);
+        QVERIFY(curved.contains(u"B2"_s));
+        QCOMPARE(s.lengthMm, 300.0);
+        setDrawingFrame(h.settings, u"layout"_s, std::nullopt);
+        QVERIFY(!drawingFrame(h.settings, u"layout"_s));
+        QVERIFY(drawingFrame(h.settings, schematicZoneKey(u"sheet"_s)));
+    }
+
     void rounding()
     {
         QCOMPARE(roundUpToIncrement(808.5, 5), 810.0);

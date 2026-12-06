@@ -4,6 +4,7 @@
 #include "SelectionModel.h"
 #include "model/Queries.h"
 #include "ui/CanvasView.h"
+#include "ui/DrawingFrame.h"
 
 #include <QPainter>
 #include <QPalette>
@@ -28,6 +29,7 @@ SchematicScene::SchematicScene(HarnessModel *model, SelectionModel *selection, Q
     connect(model, &HarnessModel::entityRemoved, this, &SchematicScene::onRemoved);
     connect(model, &HarnessModel::placementChanged, this, &SchematicScene::onPlacementChanged);
     connect(model, &HarnessModel::sheetsChanged, this, &SchematicScene::onSheetsChanged);
+    connect(model, &HarnessModel::settingsChanged, this, [this] { update(); });
     connect(this, &QGraphicsScene::selectionChanged, this, &SchematicScene::syncSelectionToModel);
     connect(selection, &SelectionModel::selectionChanged, this, &SchematicScene::syncSelectionFromModel);
     rebuild();
@@ -778,6 +780,12 @@ std::vector<std::pair<QString, int>> SchematicScene::searchMatches() const
         }
     }
     return matches;
+}
+
+void SchematicScene::drawForeground(QPainter *painter, const QRectF &)
+{
+    if (const auto frame = drawingFrame(m_model->harness().settings, schematicZoneKey(m_sheet)))
+        paintDrawingFrame(painter, *frame);
 }
 
 void SchematicScene::drawBackground(QPainter *painter, const QRectF &rect)

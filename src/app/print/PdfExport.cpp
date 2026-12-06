@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "print/PdfExport.h"
+#include "model/DrawingZones.h"
 
 #include "SelectionModel.h"
 #include "bom/BomCsv.h"
@@ -410,6 +411,13 @@ QRectF visibleItemsRect(const QGraphicsScene &scene)
         if (item->isVisible())
             rect |= item->sceneBoundingRect();
     }
+    std::optional<DrawingFrame> frame;
+    if (const auto *layout = dynamic_cast<const LayoutScene *>(&scene))
+        frame = drawingFrame(layout->model()->harness().settings, QStringLiteral("layout"));
+    else if (const auto *schematic = dynamic_cast<const SchematicScene *>(&scene))
+        frame = drawingFrame(schematic->model()->harness().settings, schematicZoneKey(schematic->currentSheet()));
+    if (frame)
+        rect |= frame->rect.adjusted(-36, -22, 0, 0);
     return rect;
 }
 
