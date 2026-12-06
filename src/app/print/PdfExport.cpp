@@ -6,6 +6,8 @@
 #include "bom/BomCsv.h"
 #include "bom/BuildSheets.h"
 #include "calc/WireLength.h"
+#include "calc/Protection.h"
+#include "model/Library.h"
 #include "layout/LayoutScene.h"
 #include "model/Queries.h"
 #include "schematic/SchematicScene.h"
@@ -17,6 +19,7 @@
 #include <QCoreApplication>
 #include <QDate>
 #include <QFontMetricsF>
+#include <QJsonArray>
 #include <QLocale>
 #include <QPainter>
 #include <QPdfWriter>
@@ -396,6 +399,116 @@ QString unitsName(Units units)
     return {};
 }
 
+std::vector<TableBlock> protectionBlocks(const Harness &harness, const Library &library,
+                                        const QFontMetricsF &metrics, qreal width)
+{
+    const bool hasLayers = std::any_of(harness.layoutSegments.begin(), harness.layoutSegments.end(),
+        [](const auto &s) { return !s.protectionLayers.empty(); });
+    const bool hasSizedLabels = std::any_of(harness.accessories.begin(), harness.accessories.end(),
+        [](const auto &a) { return a.kind == AccessoryKind::Label && a.extra.value(u"labelSizing").isObject(); });
+    if (!hasLayers && !hasSizedLabels) return {}; // preserve layout of legacy print packages
+    std::vector<TableBlock> blocks;
+    const auto usage = calc::wiresBySegment(harness, calc::LayoutGraph(harness));
+    const auto number = [](const QJsonValue &value) {
+        return value.isDouble() ? QString::number(value.toDouble(), 'g', 10) : value.toString();
+    };
+    const auto unknown = Tr::tr("Unknown / not documented");
+    const auto add = [&](TableBlock &block, const QString &label, QString text) {
+        if (text.isEmpty()) text = unknown;
+        // Split long source URLs, qualifiers and conditions into rows before pagination;
+        // never elide a technical qualification or silently truncate a source reference.
+        QString caption = label;
+        while (!text.isEmpty()) {
+            int n = int(text.size());
+            const qreal usable = width * 0.79 - pt(8);
+            while (n > 1 && metrics.horizontalAdvance(text.left(n)) > usable) n = std::max(1, n * 3 / 4);
+            if (n < text.size()) {
+                const int space = text.lastIndexOf(u' ', n);
+                if (space > n / 2) n = space;
+            }
+            block.rows.push_back({textCell(caption), textCell(text.left(n))});
+            caption.clear();
+            text.remove(0, n);
+            text = text.trimmed();
+        }
+    };
+    const auto evidence = [&](TableBlock &block, const QString &id) {
+        const auto record = std::find_if(library.catalogParts.begin(), library.catalogParts.end(),
+            [&](const auto &p) { return catalogReference(p) == id; });
+        if (record == library.catalogParts.end()) { add(block, Tr::tr("Thermal evidence"), unknown); return; }
+        add(block, Tr::tr("Manufacturer / P/N"), record->value(u"manufacturer").toString() + u' ' + record->value(u"partNumber").toString());
+        for (const auto &[key, caption] : {std::pair{QStringView(u"material"), Tr::tr("Material")},
+                std::pair{QStringView(u"verification"), Tr::tr("Verification")},
+                std::pair{QStringView(u"temperatureQualifier"), Tr::tr("Rating qualifier")}})
+            add(block, caption, record->value(key).toString());
+        add(block, Tr::tr("Service min / max (°C)"),
+            (number(record->value(u"serviceMinC")).isEmpty() ? unknown : number(record->value(u"serviceMinC")))
+                + QStringLiteral(" / ") + (number(record->value(u"serviceMaxC")).isEmpty() ? unknown : number(record->value(u"serviceMaxC"))));
+        const auto tests = record->value(u"thermalTests").toArray();
+        if (tests.isEmpty()) add(block, Tr::tr("Measured reduction"), unknown);
+        for (const auto &v : tests) {
+            const auto test = v.toObject();
+            add(block, Tr::tr("Measured test"), Tr::tr("Signed reduction (°C): %1; source record index: %2")
+                .arg(test.value(u"deltaC").isDouble() ? number(test.value(u"deltaC")) : unknown, number(test.value(u"sourceIndex"))));
+            for (auto i = test.constBegin(); i != test.constEnd(); ++i)
+                if (i.key() != u"deltaC" && i.key() != u"sourceIndex") add(block, i.key(), number(i.value()));
+        }
+        const auto sources = record->value(u"sources").toArray();
+        for (int i = 0; i < sources.size(); ++i) {
+            const auto s = sources.at(i).toObject();
+            add(block, Tr::tr("Source index %1").arg(i), s.value(u"title").toString());
+            for (const auto key : {QStringView(u"documentNumber"), QStringView(u"revision"), QStringView(u"publicationDate"),
+                    QStringView(u"locator"), QStringView(u"url"), QStringView(u"currentUrl"), QStringView(u"status"), QStringView(u"notes")})
+                if (s.value(key).isString()) add(block, key.toString(), s.value(key).toString());
+            for (const auto &url : s.value(u"alternateUrls").toArray()) add(block, Tr::tr("Alternate source"), url.toString());
+        }
+    };
+    const auto make = [&](const QString &heading) {
+        TableBlock block; block.heading = heading; block.columns = {{Tr::tr("Field"), 1}, {Tr::tr("Design and source evidence"), 4}};
+        return block;
+    };
+    for (const auto &segment : harness.layoutSegments) {
+        const auto branch = layoutBranchLabel(harness, segment);
+        const auto stack = calc::evaluateProtection(segment, library, calc::bundleDiameter(harness, library, usage.value(segment.id)),
+                                                   harness.settings.sleevingDiameterMarginPercent);
+        if (!segment.sleevingId.isEmpty()) {
+            auto block = make(branch + Tr::tr(" — primary protection"));
+            if (const auto *part = library.sleeving(segment.sleevingId)) add(block, Tr::tr("Assigned part"), part->family + u' ' + part->sizeLabel);
+            add(block, Tr::tr("Installed coverage"), formatLength(segment.lengthMm, harness.info.units));
+            evidence(block, segment.sleevingId);
+            blocks.push_back(std::move(block));
+        }
+        for (size_t i = 0; i < segment.protectionLayers.size(); ++i) {
+            const auto &layer = segment.protectionLayers[i];
+            const auto &fit = stack.layers[i];
+            auto block = make(branch + Tr::tr(" — protection layer %1").arg(i + 1));
+            add(block, Tr::tr("Coverage from A"), formatLength(fit.interval.startMm, harness.info.units) + QStringLiteral(" – ") + formatLength(fit.interval.endMm, harness.info.units));
+            add(block, Tr::tr("Cut before waste"), fit.tapeQuantityUnknown && !layer.cutLengthOverrideMm ? unknown : formatLength(fit.cutLengthMm, harness.info.units));
+            if (layer.cutLengthOverrideMm) add(block, Tr::tr("Manual cut reason"), layer.cutLengthReason);
+            if (layer.tapeOverlapPercent) add(block, Tr::tr("Tape installation"), Tr::tr("%1% overlap; %2 / %3 anchor turns; %4 from measured end; %5 waste; ideal cylindrical estimate")
+                .arg(*layer.tapeOverlapPercent).arg(layer.tapeStartTurns).arg(layer.tapeEndTurns)
+                .arg(layer.tapeClockwise ? Tr::tr("clockwise") : Tr::tr("counterclockwise"),
+                    layer.tapeWastePercent ? QString::number(*layer.tapeWastePercent) + u'%' : Tr::tr("project")));
+            add(block, Tr::tr("Sizing guidance"), fit.sizingGuidance);
+            if (const auto *part = library.sleeving(layer.sleevingId)) add(block, Tr::tr("Assigned part"), part->family + u' ' + part->sizeLabel);
+            evidence(block, layer.sleevingId);
+            blocks.push_back(std::move(block));
+        }
+    }
+    for (const auto &a : harness.accessories) {
+        if (a.kind != AccessoryKind::Label || !a.extra.value(u"labelSizing").isObject()) continue;
+        auto block = make(Tr::tr("Label — %1").arg(a.text));
+        add(block, Tr::tr("Finished label"), formatLength(a.extra.value(u"labelSizing").toObject().value(u"labelMm").toDouble(), harness.info.units));
+        if (!a.coverSleevingId.isEmpty()) {
+            add(block, Tr::tr("Finished cover"), formatLength(a.coverLengthMm, harness.info.units));
+            add(block, Tr::tr("Cover cut before waste"), formatLength(calc::labelCoverCutLength(a, library), harness.info.units));
+            evidence(block, a.coverSleevingId);
+        }
+        blocks.push_back(std::move(block));
+    }
+    return blocks;
+}
+
 struct Sheet
 {
     QString title;
@@ -610,6 +723,7 @@ int exportBuildPackage(const HarnessModel &source, const QString &path, const Pd
     for (TableBlock &block : cableBlocks(harness))
         cutList.push_back(std::move(block));
     const std::vector<TableBlock> pinouts = pinoutBlocks(harness);
+    const auto protection = protectionBlocks(harness, model.library(), QFontMetricsF(font(8), &writer), content.width());
     auto addTableSheets = [&](const QString &title, const QString &subtitle, const std::vector<TableBlock> &blocks) {
         for (const std::vector<BlockSlice> &slices : paginate(blocks, content.height())) {
             sheets.push_back({title, subtitle, [slices](QPainter &p, const QRectF &area) {
@@ -627,6 +741,9 @@ int exportBuildPackage(const HarnessModel &source, const QString &path, const Pd
                    cutList);
     if (!pinouts.empty())
         addTableSheets(Tr::tr("Connector Pinouts"), QString(), pinouts);
+    if (!protection.empty())
+        addTableSheets(Tr::tr("Protection & Thermal Evidence"),
+            Tr::tr("Source-specific tests only; no additive rating or predicted conductor temperature."), protection);
 
     const int count = int(sheets.size());
     for (int i = 0; i < count; ++i) {

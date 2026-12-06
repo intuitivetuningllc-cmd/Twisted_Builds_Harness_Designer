@@ -831,6 +831,10 @@ private slots:
         sharedLayer.fromNodeB = true;
         sharedLayer.cutLengthOverrideMm = 125;
         sharedLayer.cutLengthReason = u"Specified cut stock"_s;
+        sharedLayer.tapeOverlapPercent = 50;
+        sharedLayer.tapeStartTurns = 2;
+        sharedLayer.tapeEndTurns = 1;
+        sharedLayer.tapeWastePercent = 10;
         for (auto &segment : h.layoutSegments) {
             if (segment.id == u"s2")
                 segment.protectionLayers.push_back(sharedLayer);
@@ -858,6 +862,11 @@ private slots:
         QCOMPARE(calc::protectionCoverage(second->protectionLayers.front(), second->lengthMm).lengthMm(), 60.0);
         QCOMPARE(first->protectionLayers.front().cutLengthOverrideMm, std::optional(50.0));
         QCOMPARE(second->protectionLayers.front().cutLengthOverrideMm, std::optional(75.0));
+        QCOMPARE(first->protectionLayers.front().tapeStartTurns, 0.0);
+        QCOMPARE(first->protectionLayers.front().tapeEndTurns, 1.0);
+        QCOMPARE(second->protectionLayers.front().tapeStartTurns, 2.0);
+        QCOMPARE(second->protectionLayers.front().tapeEndTurns, 0.0);
+        QCOMPARE(first->protectionLayers.front().tapeWastePercent, std::optional(10.0));
         QVERIFY(model.find<Wire>(u"w1"_s)->routeSegmentIds.empty());
         // Labels keep their place along the run: up to 90 mm on s2, a3 now 200 - 90 = 110 mm
         // along the new segment.

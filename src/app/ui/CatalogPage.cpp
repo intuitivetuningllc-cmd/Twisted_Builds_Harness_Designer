@@ -13,6 +13,8 @@
 #include <QDialogButtonBox>
 #include <QFile>
 #include <QFileDialog>
+#include <QFileInfo>
+#include <QDir>
 #include <QFormLayout>
 #include <QHeaderView>
 #include <QHBoxLayout>
@@ -287,7 +289,20 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     packs->addAction(tr("Review missing connectors and accessories"), this, [openPack, bundledPaths] {
         openPack(bundledPaths[2]);
     });
+    packs->addAction(tr("Review missing tesa tape records"), this, [openPack, bundledPaths] {
+        openPack(bundledPaths[3]);
+    });
+    packs->addAction(tr("Review missing contacts, plugs and mounting hardware"), this, [openPack, bundledPaths] {
+        openPack(bundledPaths[4]);
+    });
     packs->addAction(tr("Import an offline pack or CSV…"), this, &CatalogPage::importFile);
+    packs->addSeparator();
+    packs->addAction(tr("Library storage and backup location…"), this, [this] {
+        QMessageBox::information(this, tr("Offline library storage"),
+            tr("Active library:\n%1\n\nPrevious saved snapshot:\n%2\n\nClose the application and back up both files before restoring a snapshot. "
+               "Store .tbh projects separately from extracted application folders. Export CSV for portable catalog exchange.")
+                .arg(QDir::toNativeSeparators(libraryStore::userLibraryPath()), QDir::toNativeSeparators(libraryStore::userLibraryBackupPath())));
+    });
     bundled->setMenu(packs);
     exchange->addWidget(bundled);
     exchange->addStretch();

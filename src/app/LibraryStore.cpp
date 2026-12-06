@@ -55,6 +55,11 @@ QString userLibraryPath()
            + QStringLiteral("/library-stage-2a.json");
 }
 
+QString userLibraryBackupPath()
+{
+    return QFileInfo(userLibraryPath()).dir().filePath(QStringLiteral("library-stage-2a.previous.json"));
+}
+
 Library defaultLibrary()
 {
     QFile file(QStringLiteral(":/default-library/library.json"));
@@ -72,7 +77,8 @@ Library defaultLibrary()
 QStringList bundledCatalogPaths()
 {
     return {QStringLiteral(":/catalog/nomex-2026-12.json"), QStringLiteral(":/catalog/te-components-2026-12.json"),
-            QStringLiteral(":/catalog/te-connectors-2026-12.json"), QStringLiteral(":/catalog/tesa-tape-2026-12.json")};
+            QStringLiteral(":/catalog/te-connectors-2026-12.json"), QStringLiteral(":/catalog/tesa-tape-2026-12.json"),
+            QStringLiteral(":/catalog/hardware-2026-12.json")};
 }
 
 Library loadUserLibrary(QString *warning)
@@ -108,8 +114,10 @@ bool saveUserLibrary(const Library &library, QString *error)
 {
     const QString path = userLibraryPath();
     QFile existing(path);
-    if (existing.exists() && (!existing.open(QIODevice::ReadOnly)
-                              || !io::deserializeLibrary(existing.readAll(), nullptr))) {
+    const bool hadExisting = existing.exists();
+    QByteArray previous;
+    if (hadExisting && (!existing.open(QIODevice::ReadOnly)
+                              || !io::deserializeLibrary(previous = existing.readAll(), nullptr))) {
         if (error)
             *error = Tr::tr("Could not save the parts library because the existing file at %1 could not be read. "
                             "Keep a backup of that file before recovering or replacing it.")
@@ -118,8 +126,17 @@ bool saveUserLibrary(const Library &library, QString *error)
     }
     existing.close();
     QDir().mkpath(QFileInfo(path).absolutePath());
-    QSaveFile file(path);
     const QByteArray data = io::serializeLibrary(library);
+    if (hadExisting && data == previous) return true;
+    if (hadExisting) {
+        QSaveFile backup(userLibraryBackupPath());
+        if (!backup.open(QIODevice::WriteOnly) || backup.write(previous) != previous.size() || !backup.commit()) {
+            if (error) *error = Tr::tr("Could not write the previous library snapshot to %1: %2. The active library was not replaced.")
+                .arg(QDir::toNativeSeparators(userLibraryBackupPath()), backup.errorString());
+            return false;
+        }
+    }
+    QSaveFile file(path);
     if (!file.open(QIODevice::WriteOnly) || file.write(data) != data.size() || !file.commit()) {
         if (error)
             *error = Tr::tr("Could not save the parts library to %1: %2")

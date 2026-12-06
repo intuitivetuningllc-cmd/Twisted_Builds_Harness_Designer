@@ -3,6 +3,7 @@
 #include "model/Library.h"
 
 #include <QCoreApplication>
+#include <QJsonArray>
 
 #include <algorithm>
 #include <cmath>
@@ -299,6 +300,14 @@ LocalDiameter labelUnderlay(const LayoutAccessory &accessory, const ProtectionSt
         return {};
     auto result = localProtectionDiameter(stack, from, to);
     if (const double measured = info.value(u"measuredCoveredOdMm").toDouble(); measured > 0) {
+        const double minimum = info.value(u"measuredMinimumOdMm").toDouble();
+        if (minimum > 0 && minimum <= measured) {
+            // A newly calculated wider range after design edits is not masked by
+            // the older measurement. Discrepancies require review.
+            const double possibleLow = std::min(minimum, result.minimumMm.value_or(minimum));
+            const double possibleHigh = std::max(measured, result.maximumMm.value_or(measured));
+            return {possibleLow, possibleHigh, possibleLow < minimum || possibleHigh > measured};
+        }
         result.maximumMm = std::max(result.maximumMm.value_or(measured), measured);
         // A measured maximum over the label does not establish the minimum OD
         // at the ends of the longer tube. Retain the base interval minimum.
@@ -322,6 +331,9 @@ QString clearCoverFit(const QJsonObject &record, const LocalDiameter &underlay, 
         || (clearanceMm && expanded.toDouble() < *clearanceMm))) return Tr::tr("Expanded ID too small");
     if (recovered.toDouble() > 0 && underlay.minimumMm && recovered.toDouble() >= *underlay.minimumMm)
         return Tr::tr("Recovered ID too large for reliable grip");
+    if ((record.value(u"applicationMinMm").isDouble() && underlay.minimumMm && *underlay.minimumMm < record.value(u"applicationMinMm").toDouble())
+        || (record.value(u"applicationMaxMm").isDouble() && underlay.maximumMm && *underlay.maximumMm > record.value(u"applicationMaxMm").toDouble()))
+        return Tr::tr("Outside documented application diameter range");
     if (temperatureC && ((record.value(u"serviceMinC").isDouble() && *temperatureC < record.value(u"serviceMinC").toDouble())
         || (record.value(u"serviceMaxC").isDouble() && *temperatureC > record.value(u"serviceMaxC").toDouble())))
         return Tr::tr("Outside documented temperature range");
@@ -330,6 +342,35 @@ QString clearCoverFit(const QJsonObject &record, const LocalDiameter &underlay, 
         || !record.value(u"serviceMinC").isDouble() || !record.value(u"serviceMaxC").isDouble())
         return Tr::tr("Unknown: verify diameters, clearance, service temperature and sources");
     return {}; // documented inputs pass these checks, not installation approval
+}
+
+SleevingFit applicationDiameterFit(const QJsonObject &record, const LocalDiameter &underlay)
+{
+    const auto status = record.value(u"verification").toString();
+    const double low = record.value(u"applicationMinMm").toDouble();
+    const double high = record.value(u"applicationMaxMm").toDouble();
+    if (status != u"source-backed" && status != u"reviewed") return SleevingFit::Unknown;
+    if (underlay.maximumMm && high > 0 && *underlay.maximumMm > high) return SleevingFit::TooSmall;
+    if (underlay.minimumMm && low > 0 && *underlay.minimumMm < low) return SleevingFit::BelowApplicationRange;
+    if (!underlay.minimumMm || !underlay.maximumMm || underlay.estimated || low <= 0 || high < low) return SleevingFit::Unknown;
+    return SleevingFit::Fits;
+}
+
+SleevingFit bootBundleOpeningFit(const QJsonObject &record, const LocalDiameter &underlay, double marginPercent)
+{
+    const auto status = record.value(u"verification").toString();
+    const auto label = record.value(u"details").toObject().value(u"bundleOpeningLabel").toString();
+    if (label.isEmpty() || (status != u"source-backed" && status != u"reviewed")) return SleevingFit::Unknown;
+    for (const auto &v : record.value(u"openings").toArray()) {
+        const auto opening = v.toObject();
+        if (opening.value(u"label").toString() != label) continue;
+        const double expanded = opening.value(u"expandedIdMm").toDouble();
+        const double recovered = opening.value(u"recoveredIdMm").toDouble();
+        if (underlay.maximumMm && expanded > 0 && expanded < *underlay.maximumMm * (1 + marginPercent / 100)) return SleevingFit::TooSmall;
+        if (underlay.minimumMm && recovered > 0 && recovered >= *underlay.minimumMm) return SleevingFit::ShrinkTooLoose;
+        if (expanded > 0 && recovered > 0 && underlay.minimumMm && underlay.maximumMm && !underlay.estimated) return SleevingFit::Fits;
+    }
+    return SleevingFit::Unknown;
 }
 
 } // namespace tbh::calc

@@ -202,7 +202,8 @@ Bom buildBom(const Harness &harness, const Library &library)
 
     // Sleeving: covered segments and label covers.
     std::map<QString, size_t> sleevingIndex;
-    auto addSleeving = [&](const QString &sleevingId, double lengthMm, bool quantityUnknown = false) {
+    auto addSleeving = [&](const QString &sleevingId, double lengthMm, bool quantityUnknown = false,
+                           std::optional<double> wasteOverride = std::nullopt) {
         if (sleevingId.isEmpty())
             return;
         auto it = sleevingIndex.find(sleevingId);
@@ -226,6 +227,7 @@ Bom buildBom(const Harness &harness, const Library &library)
         ++line.pieces;
         line.lengthMm += lengthMm;
         line.piecesWithoutLength += quantityUnknown ? 1 : 0;
+        if (wasteOverride) line.lengthWithWasteMm += lengthMm * (*wasteOverride - settings.wasteFactorSleevingPercent) / 100;
     };
     // Sleeving on the factory harness (segments with only factory wires) is already there,
     // unless the user marked it as added by this build. Labels and ties are always placed by
@@ -241,7 +243,8 @@ Bom buildBom(const Harness &harness, const Library &library)
             const double finished = calc::protectionCoverage(layer, s.lengthMm).lengthMm();
             if (finished > 0)
                 addSleeving(layer.sleevingId, stack.layers[i].cutLengthMm,
-                            stack.layers[i].tapeQuantityUnknown && !layer.cutLengthOverrideMm);
+                            stack.layers[i].tapeQuantityUnknown && !layer.cutLengthOverrideMm,
+                            layer.tapeOverlapPercent ? layer.tapeWastePercent : std::nullopt);
         }
     }
     for (const LayoutAccessory &a : harness.accessories) {
@@ -249,7 +252,7 @@ Bom buildBom(const Harness &harness, const Library &library)
             addSleeving(a.coverSleevingId, calc::labelCoverCutLength(a, library));
     }
     for (SleevingLine &line : bom.sleeving) {
-        line.lengthWithWasteMm = line.lengthMm * (1.0 + settings.wasteFactorSleevingPercent / 100.0);
+        line.lengthWithWasteMm += line.lengthMm * (1.0 + settings.wasteFactorSleevingPercent / 100.0);
         if (const auto *tape = calc::tapeRecord(library, line.sleevingId); tape && !line.piecesWithoutLength) {
             const double roll = tape->value(u"packageLengthMm").toDouble();
             const auto verification = tape->value(u"verification").toString();

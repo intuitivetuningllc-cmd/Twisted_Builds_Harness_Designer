@@ -514,6 +514,21 @@ std::vector<Problem> findProblems(const Harness &harness, const Library &library
         }
     }
     for (const auto &a : harness.accessories) {
+        if (a.kind == AccessoryKind::Tie && a.extra.value(u"catalogRef").isString()) {
+            const auto s = std::find_if(harness.layoutSegments.begin(), harness.layoutSegments.end(), [&](const auto &s) { return s.id == a.segmentId; });
+            const auto p = std::find_if(library.catalogParts.begin(), library.catalogParts.end(), [&](const auto &p) {
+                return catalogReference(p) == a.extra.value(u"catalogRef").toString();
+            });
+            if (s != harness.layoutSegments.end()) {
+                const auto stack = evaluateProtection(*s, library, bundleDiameter(harness, library, usage.value(s->id)), harness.settings.sleevingDiameterMarginPercent);
+                const auto fit = p == library.catalogParts.end() || p->value(u"type").toString() != u"clamp" ? SleevingFit::Unknown
+                    : applicationDiameterFit(*p, localProtectionDiameter(stack, a.offsetMm, a.offsetMm));
+                if (fit != SleevingFit::Fits) problems.push_back({Problem::Kind::AccessoryReview, a.id,
+                    Tr::tr("Clamp %1 on %2: %3. Review Clamp Size; assigned part retained.").arg(a.partNumber, layoutBranchLabel(harness, *s),
+                        fit == SleevingFit::Unknown ? Tr::tr("diameter fit unknown") : Tr::tr("outside documented diameter range"))});
+            }
+            continue;
+        }
         if (a.kind != AccessoryKind::Label || !a.extra.value(u"labelSizing").isObject() || a.coverSleevingId.isEmpty()) continue;
         const auto segment = std::find_if(harness.layoutSegments.begin(), harness.layoutSegments.end(), [&](const auto &s) { return s.id == a.segmentId; });
         if (segment == harness.layoutSegments.end()) continue;

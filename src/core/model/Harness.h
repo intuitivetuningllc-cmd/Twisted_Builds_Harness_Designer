@@ -250,6 +250,8 @@ struct ProtectionLayer {
     std::optional<double> tapeOverlapPercent; // present for helical tape; user-defined overlap
     double tapeStartTurns = 0; // additional full turns at the measured-from end
     double tapeEndTurns = 0;
+    bool tapeClockwise = true; // as viewed from the measured-from end
+    std::optional<double> tapeWastePercent; // overrides project sleeving waste for this layer
 
     bool operator==(const ProtectionLayer &) const = default;
 };

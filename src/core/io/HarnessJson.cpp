@@ -453,6 +453,8 @@ ProtectionLayer readProtectionLayer(ObjectReader r)
     layer.tapeOverlapPercent = r.optionalNumber("tapeOverlapPercent");
     layer.tapeStartTurns = r.number("tapeStartTurns", 0);
     layer.tapeEndTurns = r.number("tapeEndTurns", 0);
+    layer.tapeClockwise = r.boolean("tapeClockwise", true);
+    layer.tapeWastePercent = r.optionalNumber("tapeWastePercent");
     layer.visible = r.boolean("visible", true);
     layer.notes = r.string("notes");
     layer.lockedUnderlayMm = r.optionalNumber("lockedUnderlayMm");
@@ -469,6 +471,7 @@ ProtectionLayer readProtectionLayer(ObjectReader r)
         || (layer.cutLengthOverrideMm && (*layer.cutLengthOverrideMm <= 0 || layer.cutLengthReason.trimmed().isEmpty()))
         || (layer.tapeOverlapPercent && (*layer.tapeOverlapPercent < 0 || *layer.tapeOverlapPercent >= 100))
         || layer.tapeStartTurns < 0 || layer.tapeEndTurns < 0
+        || (layer.tapeWastePercent && *layer.tapeWastePercent < 0)
         || (layer.lockedMinimumUnderlayMm && *layer.lockedMinimumUnderlayMm <= 0)
         || (layer.lockedUnderlayMm && *layer.lockedUnderlayMm <= 0))
         fail(Tr::tr("%1 contains an invalid protection layer dimension.").arg(r.context()));
@@ -940,6 +943,8 @@ QJsonObject writeLayoutSegment(const LayoutSegment &s)
             item[u"tapeOverlapPercent"] = *layer.tapeOverlapPercent;
             item[u"tapeStartTurns"] = layer.tapeStartTurns;
             item[u"tapeEndTurns"] = layer.tapeEndTurns;
+            item[u"tapeClockwise"] = layer.tapeClockwise;
+            if (layer.tapeWastePercent) item[u"tapeWastePercent"] = *layer.tapeWastePercent;
         }
         item[u"hasLockBaseline"] = layer.hasLockBaseline;
         if (layer.hasLockBaseline)

@@ -1,0 +1,236 @@
+{
+  "catalogPackVersion": "hardware-2026-12.1",
+  "catalogParts": [
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "contact",
+      "manufacturer": "TE Connectivity",
+      "family": "DEUTSCH Common Contacts",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "verification": "source-backed",
+      "wireFrom": "20 AWG",
+      "wireTo": "20 AWG",
+      "serviceMinC": -55,
+      "serviceMaxC": 150,
+      "temperatureQualifier": "Contact operating range; housing, insulation and installation may impose lower limits.",
+      "material": "Gold-plated solid contact",
+      "details": {
+        "contactSize": "20",
+        "wireAreaMm2": 0.5
+      },
+      "partNumber": "0460-202-2031",
+      "description": "Size 20 solid pin, 20 AWG, gold plating",
+      "productUrl": "https://www.te.com/en/product-0460-202-2031.html",
+      "compatibleConnectors": [
+        "DTM04-4P"
+      ],
+      "sources": [
+        {
+          "title": "TE 0460-202-2031",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-0460-202-2031.html",
+          "locator": "Contact and wire size, termination and temperature"
+        },
+        {
+          "title": "DEUTSCH DTM housing family",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-CAT-D485-CH8172.html",
+          "locator": "Size 20 contact system and male/female housing types"
+        },
+        {
+          "title": "TE DEUTSCH common solid contacts",
+          "kind": "other",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/DEUTSCH%20Product%20Catalog.pdf#page=122",
+          "locator": "Size 20 solid pin and socket table"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "contact",
+      "manufacturer": "TE Connectivity",
+      "family": "DEUTSCH Common Contacts",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "verification": "source-backed",
+      "wireFrom": "20 AWG",
+      "wireTo": "20 AWG",
+      "serviceMinC": -55,
+      "serviceMaxC": 150,
+      "temperatureQualifier": "Contact operating range; housing, insulation and installation may impose lower limits.",
+      "material": "Gold-plated solid contact",
+      "details": {
+        "contactSize": "20",
+        "wireAreaMm2": 0.5
+      },
+      "partNumber": "0462-201-2031",
+      "description": "Size 20 solid socket, 20 AWG, gold plating",
+      "productUrl": "https://www.te.com/en/product-0462-201-2031.html",
+      "compatibleConnectors": [
+        "DTM06-4S"
+      ],
+      "sources": [
+        {
+          "title": "TE 0462-201-2031",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-0462-201-2031.html",
+          "locator": "Contact and wire size, termination and temperature"
+        },
+        {
+          "title": "DEUTSCH DTM housing family",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-CAT-D485-CH8172.html",
+          "locator": "Size 20 contact system and male/female housing types"
+        },
+        {
+          "title": "TE DEUTSCH common solid contacts",
+          "kind": "other",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/DEUTSCH%20Product%20Catalog.pdf#page=122",
+          "locator": "Size 20 solid pin and socket table"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "cavity-plug",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "family": "DEUTSCH common contact sealing plugs",
+      "partNumber": "0413-204-2005",
+      "description": "Size 20 red cavity sealing plug",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-0413-204-2005.html",
+      "material": "PBT GF30",
+      "color": "Red",
+      "serviceMinC": -55,
+      "serviceMaxC": 125,
+      "compatibleConnectors": [
+        "DTM04-4P",
+        "DTM06-4S"
+      ],
+      "sources": [
+        {
+          "title": "TE 0413-204-2005",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-0413-204-2005.html",
+          "locator": "Size 20, color, material, operating range; current availability requires enquiry"
+        },
+        {
+          "title": "DEUTSCH DTM housing family",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-CAT-D485-CH8172.html",
+          "locator": "Size 20 contact system and male/female housing types"
+        },
+        {
+          "title": "TE DEUTSCH common contact sealing plug table",
+          "kind": "other",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=180",
+          "locator": "Size 20 sealing plug 0413-204-2005"
+        }
+      ],
+      "details": {
+        "contactSize": "20",
+        "compatibilityBasis": "DTM housing family specifies DEUTSCH size 20 contact system; common-contact catalog lists size 20 plug. Confirm exact application and seal requirements."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "mounting-hardware",
+      "type": "clamp",
+      "manufacturer": "HellermannTyton",
+      "partNumber": "151-01439",
+      "family": "Ratchet P-Clamp",
+      "description": "Long A series 90 degree M12 clamp",
+      "verification": "source-backed",
+      "productUrl": "https://www.hellermanntyton.com/products/clips-clamps-and-plugs/rca90lm12/151-01439",
+      "material": "PA66HIRHSUV, steel, zinc plated",
+      "color": "Black",
+      "weightG": 40.305,
+      "applicationMinMm": 6.2,
+      "applicationMaxMm": 13.7,
+      "lengthMm": 129.9,
+      "widthMm": 34.9,
+      "serviceMinC": -40,
+      "serviceMaxC": 105,
+      "temperatureQualifier": "Published operating range; higher time-limited ratings are not continuous.",
+      "packageQuantity": 200,
+      "purchaseUnit": "pack",
+      "applicationAliases": [
+        "RCA90LM12",
+        "P clamp",
+        "loom clamp"
+      ],
+      "sources": [
+        {
+          "title": "HellermannTyton RCA90LM12 (151-01439)",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.hellermanntyton.com/products/clips-clamps-and-plugs/rca90lm12/151-01439",
+          "locator": "Base Data, Product Dimensions and Specifications"
+        }
+      ],
+      "details": {
+        "variant": "RCA90LM12"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "mounting-hardware",
+      "type": "clamp",
+      "manufacturer": "HellermannTyton",
+      "partNumber": "151-01457",
+      "family": "Ratchet P-Clamp",
+      "description": "Short B series 90 degree M8 clamp; minimum diameter conflict",
+      "verification": "conflict",
+      "productUrl": "https://www.hellermanntyton.com/products/clips-clamps-and-plugs/rcb90sm8/151-01457",
+      "material": "PA66HIRHSUV, steel, zinc plated",
+      "color": "Black",
+      "weightG": 29.731,
+      "applicationMinMm": 12.7,
+      "applicationMaxMm": 19.5,
+      "lengthMm": 101.9,
+      "widthMm": 34.9,
+      "serviceMinC": -40,
+      "serviceMaxC": 105,
+      "temperatureQualifier": "Published operating range; higher time-limited ratings are not continuous.",
+      "packageQuantity": 280,
+      "purchaseUnit": "pack",
+      "applicationAliases": [
+        "RCB90SM8",
+        "P clamp",
+        "loom clamp"
+      ],
+      "sources": [
+        {
+          "title": "HellermannTyton RCB90SM8 (151-01457)",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.hellermanntyton.com/products/clips-clamps-and-plugs/rcb90sm8/151-01457",
+          "locator": "Base Data, Product Dimensions and Specifications",
+          "status": "conflict",
+          "notes": "Page headline says 13.2 mm lower range; Product Dimensions identifies 12.7 mm. Review with manufacturer before relying on this part."
+        }
+      ],
+      "details": {
+        "variant": "RCB90SM8"
+      }
+    }
+  ]
+}

@@ -401,7 +401,8 @@ Library usedLibraryEntries(const Harness &harness, const Library &library)
     for (const Connector &c : harness.connectors) {
         if (const auto *record = documentedConnector(library, c.manufacturer, c.partNumber)) {
             refs.insert(catalogReference(*record));
-            for (const auto type : {QStringView(u"connector-boot"), QStringView(u"backshell")}) {
+            for (const auto type : {QStringView(u"connector-boot"), QStringView(u"backshell"), QStringView(u"contact"),
+                                    QStringView(u"connector-seal"), QStringView(u"cavity-plug")}) {
                 for (const auto *accessory : compatibleConnectorAccessories(library, *record, type))
                     refs.insert(catalogReference(*accessory));
             }
@@ -411,6 +412,8 @@ Library usedLibraryEntries(const Harness &harness, const Library &library)
         if (c.source == CableSource::Bought)
             refs.insert(c.extra.value(u"catalogRef").toString());
     }
+    for (const LayoutAccessory &a : harness.accessories)
+        refs.insert(a.extra.value(u"catalogRef").toString());
     for (const FreeEnd &f : harness.freeEnds)
         refs.insert(f.extra.value(u"catalogRef").toString());
     for (const ConnectorPart &p : library.connectorParts) {

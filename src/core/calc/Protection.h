@@ -65,5 +65,7 @@ LocalDiameter labelUnderlay(const LayoutAccessory &accessory, const ProtectionSt
 // Clear tubing selection requires explicit exact-part dimensions, service range and clearance.
 QString clearCoverFit(const QJsonObject &record, const LocalDiameter &underlay, std::optional<double> clearanceMm,
                       std::optional<double> temperatureC, double marginPercent);
+SleevingFit applicationDiameterFit(const QJsonObject &record, const LocalDiameter &underlay);
+SleevingFit bootBundleOpeningFit(const QJsonObject &record, const LocalDiameter &underlay, double marginPercent);
 
 } // namespace tbh::calc

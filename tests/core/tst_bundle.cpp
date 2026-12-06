@@ -7,6 +7,7 @@
 #include "model/Library.h"
 
 #include <QTest>
+#include <QJsonArray>
 
 using namespace tbh;
 using namespace tbh::calc;
@@ -73,6 +74,17 @@ private slots:
         QVERIFY(!clearCoverFit(record, od, 13, std::nullopt, 10).isEmpty());
         record[u"recoveredMm"] = 8;
         QVERIFY(!clearCoverFit(record, od, 13, 85, 10).isEmpty());
+        QJsonObject clamp{{u"verification"_s, u"source-backed"_s}, {u"applicationMinMm"_s, 7}, {u"applicationMaxMm"_s, 12}};
+        QCOMPARE(applicationDiameterFit(clamp, od), SleevingFit::Fits);
+        clamp[u"applicationMaxMm"] = 10;
+        QCOMPARE(applicationDiameterFit(clamp, od), SleevingFit::TooSmall);
+        clamp[u"verification"] = u"conflict"_s;
+        QCOMPARE(applicationDiameterFit(clamp, od), SleevingFit::Unknown);
+        QJsonObject boot{{u"verification"_s, u"source-backed"_s}, {u"details"_s, QJsonObject{{u"bundleOpeningLabel"_s, u"loom"_s}}},
+            {u"openings"_s, QJsonArray{QJsonObject{{u"label"_s, u"loom"_s}, {u"expandedIdMm"_s, 15}, {u"recoveredIdMm"_s, 6}}}}};
+        QCOMPARE(bootBundleOpeningFit(boot, od, 10), SleevingFit::Fits);
+        boot.remove(u"details");
+        QCOMPARE(bootBundleOpeningFit(boot, od, 10), SleevingFit::Unknown);
         label.offsetMm = 5;
         QVERIFY(!labelUnderlay(label, stack).maximumMm);
         Library lib = library();

@@ -236,6 +236,16 @@ bool editLayer(ProtectionLayer &layer, const LayoutSegment &segment, const Libra
     endTurns->setValue(layer.tapeEndTurns);
     form->addRow(Tr::tr("Extra turns at measured-from end"), startTurns);
     form->addRow(Tr::tr("Extra turns at opposite end"), endTurns);
+    auto *direction = new QComboBox(&dialog);
+    direction->addItems({Tr::tr("Clockwise"), Tr::tr("Counterclockwise")});
+    direction->setCurrentIndex(layer.tapeClockwise ? 0 : 1);
+    form->addRow(Tr::tr("Wrap viewed from measured-from end"), direction);
+    auto *waste = new QDoubleSpinBox(&dialog);
+    waste->setRange(-1, 1000);
+    waste->setSpecialValueText(Tr::tr("Project waste"));
+    waste->setSuffix(QStringLiteral(" %"));
+    waste->setValue(layer.tapeWastePercent.value_or(-1));
+    form->addRow(Tr::tr("Tape waste override"), waste);
     auto *install = lengthField(Tr::tr("Minimum ID needed on installation path"), layer.installationClearanceMm);
     auto *mode = new QComboBox(&dialog);
     mode->addItems({Tr::tr("Automatic — ask before applying a recommendation"), Tr::tr("Manual — keep this part")});
@@ -257,6 +267,8 @@ bool editLayer(ProtectionLayer &layer, const LayoutSegment &segment, const Libra
     const auto refreshDetails = [&] {
         details->setHtml(evidence(library, parts->currentData().toString()));
         for (auto *field : {overlap, startTurns, endTurns}) form->setRowVisible(field, !coverageOnly && isTape());
+        form->setRowVisible(direction, !coverageOnly && isTape());
+        form->setRowVisible(waste, !coverageOnly && isTape());
     };
     QObject::connect(parts, &QComboBox::currentIndexChanged, &dialog, refreshDetails);
     if (coverageOnly) {
@@ -331,6 +343,8 @@ bool editLayer(ProtectionLayer &layer, const LayoutSegment &segment, const Libra
             layer.tapeOverlapPercent = tape ? std::optional(overlap->value()) : std::nullopt;
             layer.tapeStartTurns = tape ? startTurns->value() : 0;
             layer.tapeEndTurns = tape ? endTurns->value() : 0;
+            layer.tapeClockwise = !tape || direction->currentIndex() == 0;
+            layer.tapeWastePercent = tape && waste->value() >= 0 ? std::optional(waste->value()) : std::nullopt;
             layer.measuredUnderlayMm = od;
             layer.installationClearanceMm = installOd;
             layer.sizing = mode->currentIndex() == 0 ? ProtectionSizing::Automatic : ProtectionSizing::Manual;

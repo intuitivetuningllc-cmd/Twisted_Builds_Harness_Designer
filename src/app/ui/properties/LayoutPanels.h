@@ -87,6 +87,7 @@ public:
 private:
     void commit();
     void sizeLabel();
+    void sizeClamp();
 
     Document *m_document;
     QString m_id;
@@ -101,6 +102,7 @@ private:
     QLabel *m_distanceNote;
     CommitTextEdit *m_notes;
     QWidget *m_labelFields; // text and cover rows, labels only
+    QPushButton *m_sizeClamp;
 };
 
 } // namespace tbh::app

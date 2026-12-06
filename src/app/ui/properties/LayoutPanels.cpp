@@ -17,6 +17,7 @@
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QMessageBox>
+#include <QInputDialog>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -421,6 +422,7 @@ AccessoryPanel::AccessoryPanel(Document *document, QWidget *parent)
     , m_distanceNote(new QLabel(this))
     , m_notes(new CommitTextEdit(this))
     , m_labelFields(new QWidget(this))
+    , m_sizeClamp(new QPushButton(tr("Review Clamp Size…"), this))
 {
     m_kind->addItem(tr("Label"), int(AccessoryKind::Label));
     m_kind->addItem(tr("Zip tie / strain relief"), int(AccessoryKind::Tie));
@@ -456,6 +458,8 @@ AccessoryPanel::AccessoryPanel(Document *document, QWidget *parent)
     form->addRow(tr("&Kind:"), m_kind);
     form->addRow(tr("&Part number:"), m_partNumber);
     form->addRow(m_labelFields);
+    form->addRow(m_sizeClamp);
+    connect(m_sizeClamp, &QPushButton::clicked, this, &AccessoryPanel::sizeClamp);
     auto *distanceLabel = new QLabel(tr("&Distance:"), this);
     distanceLabel->setBuddy(m_distance);
     form->addRow(distanceLabel, distanceRow);
@@ -496,6 +500,7 @@ void AccessoryPanel::refresh()
     const QSignalBlocker b1(m_kind), b2(m_text), b3(m_partNumber), b4(m_cover), b5(m_coverLength), b6(m_distance);
     m_kind->setCurrentIndex(m_kind->findData(int(a->kind)));
     m_labelFields->setVisible(a->kind == AccessoryKind::Label);
+    m_sizeClamp->setVisible(a->kind == AccessoryKind::Tie);
     m_text->setText(a->text);
     m_partNumber->setText(a->partNumber);
     // Heat shrink first: the usual label cover.
@@ -539,6 +544,8 @@ void AccessoryPanel::commit()
     updated.kind = AccessoryKind(m_kind->currentData().toInt());
     updated.text = m_text->text().trimmed();
     updated.partNumber = m_partNumber->text().trimmed();
+    if (updated.partNumber != current->partNumber || updated.kind != current->kind)
+        updated.extra.remove(u"catalogRef");
     updated.coverSleevingId = updated.kind == AccessoryKind::Label ? m_cover->currentData().toString() : QString();
     if (updated.coverSleevingId.isEmpty()) {
         updated.coverLengthMm = 0;
@@ -593,6 +600,7 @@ void AccessoryPanel::sizeLabel()
     form->addRow(tr("Finished cover length (blank = suggested) (%1)").arg(unitsSymbol(units)), cover);
     auto *build = lengthInput(tr("Maximum radial label build including overlap"), u"radialBuildMm");
     auto *measured = lengthInput(tr("Measured maximum OD over label (optional)"), u"measuredCoveredOdMm");
+    auto *minimum = lengthInput(tr("Measured minimum OD at cover ends (optional)"), u"measuredMinimumOdMm");
     auto *clearance = lengthInput(tr("Maximum OD tube must pass"), u"clearanceMm");
     auto *temperature = new QLineEdit(existing.value(u"temperatureC").isDouble() ? QLocale().toString(existing.value(u"temperatureC").toDouble()) : QString(), &dialog);
     form->addRow(tr("Expected service temperature (°C)"), temperature);
@@ -618,12 +626,15 @@ void AccessoryPanel::sizeLabel()
                          {QStringLiteral("legendText"), current->text}};
         for (const auto &[edit, key] : {std::pair{build, QStringView(u"radialBuildMm")},
                                         std::pair{measured, QStringView(u"measuredCoveredOdMm")},
+                                        std::pair{minimum, QStringView(u"measuredMinimumOdMm")},
                                         std::pair{clearance, QStringView(u"clearanceMm")}}) {
             if (edit->text().trimmed().isEmpty()) continue;
             const auto v = getLength(edit, key);
             if (!v || *v < 0 || (*v == 0 && key != u"radialBuildMm")) return {};
             info[key.toString()] = *v;
         }
+        if (info.contains(u"measuredMinimumOdMm") && (!info.contains(u"measuredCoveredOdMm")
+            || info.value(u"measuredMinimumOdMm").toDouble() > info.value(u"measuredCoveredOdMm").toDouble())) return {};
         if (!temperature->text().trimmed().isEmpty()) {
             bool ok = false;
             const double v = QLocale().toDouble(temperature->text(), &ok);
@@ -677,7 +688,11 @@ void AccessoryPanel::sizeLabel()
             .arg(formatLength(info.value(u"labelMm").toDouble(), units), formatLength(a->coverLengthMm, units),
                  local.minimumMm ? formatLength(*local.minimumMm, units) : tr("unknown"),
                  local.maximumMm ? formatLength(*local.maximumMm, units) : tr("unknown"));
-        if (!a->coverSleevingId.isEmpty()) result += tr(" Cut %1 before waste.").arg(formatLength(calc::labelCoverCutLength(*a, library), units));
+        if (!a->coverSleevingId.isEmpty()) {
+            result += tr(" Cut %1 before waste.").arg(formatLength(calc::labelCoverCutLength(*a, library), units));
+            const auto *s = library.sleeving(a->coverSleevingId);
+            if (!s || !s->extra.value(u"axialChange").isDouble()) result += tr(" Axial change is not documented; cut currently equals installed length.");
+        }
         for (const auto &p : library.catalogParts) if (catalogReference(p) == a->coverSleevingId) {
             result += tr(" Expanded/recovered %1/%2 mm; %3; adhesive: %4; %5. %6")
                 .arg(p.value(u"expandedMm").toDouble()).arg(p.value(u"recoveredMm").toDouble())
@@ -691,7 +706,7 @@ void AccessoryPanel::sizeLabel()
         }
         summary->setText(result);
     };
-    for (auto *edit : {legend, length, cover, build, measured, clearance, temperature})
+    for (auto *edit : {legend, length, cover, build, measured, minimum, clearance, temperature})
         connect(edit, &QLineEdit::textEdited, &dialog, [&] { refresh(); updateSummary(); });
     connect(parts, &QComboBox::currentIndexChanged, &dialog, updateSummary);
     refresh(); updateSummary();
@@ -710,6 +725,54 @@ void AccessoryPanel::sizeLabel()
     });
     dialog.resize(660, 480);
     dialog.exec();
+}
+
+void AccessoryPanel::sizeClamp()
+{
+    auto *model = m_document->model();
+    const auto *a = model->find<LayoutAccessory>(m_id);
+    const auto *segment = a ? model->find<LayoutSegment>(a->segmentId) : nullptr;
+    if (!a || !segment || a->kind != AccessoryKind::Tie) return;
+    const auto &h = model->harness();
+    const auto &library = model->library();
+    const auto usage = calc::wiresBySegment(h, calc::LayoutGraph(h));
+    const auto stack = calc::evaluateProtection(*segment, library, calc::bundleDiameter(h, library, usage.value(segment->id)),
+                                                h.settings.sleevingDiameterMarginPercent);
+    const auto local = calc::localProtectionDiameter(stack, a->offsetMm, a->offsetMm);
+    std::vector<const QJsonObject *> candidates;
+    for (const auto &p : library.catalogParts) if (p.value(u"type").toString() == u"clamp") candidates.push_back(&p);
+    if (candidates.empty()) {
+        QMessageBox::information(this, tr("Clamp sizing"), tr("No clamp records. Add documented parts to the Mounting Hardware library."));
+        return;
+    }
+    std::stable_sort(candidates.begin(), candidates.end(), [&](const auto *lhs, const auto *rhs) {
+        return calc::applicationDiameterFit(*lhs, local) == calc::SleevingFit::Fits && calc::applicationDiameterFit(*rhs, local) != calc::SleevingFit::Fits;
+    });
+    QStringList labels;
+    int existingIndex = 0;
+    for (const auto *p : candidates) {
+        const auto f = calc::applicationDiameterFit(*p, local);
+        const QString status = f == calc::SleevingFit::Fits ? tr("OD range passes") : f == calc::SleevingFit::TooSmall ? tr("Too small")
+            : f == calc::SleevingFit::BelowApplicationRange ? tr("Too loose") : tr("Fit unknown");
+        if (catalogReference(*p) == a->extra.value(u"catalogRef").toString()) existingIndex = labels.size();
+        labels << tr("%1 %2 %3 — %4").arg(p->value(u"manufacturer").toString(), p->value(u"family").toString(), p->value(u"partNumber").toString(), status);
+    }
+    const QString od = local.minimumMm && local.maximumMm ? tr("%1–%2 mm%3").arg(*local.minimumMm, 0, 'g', 6).arg(*local.maximumMm, 0, 'g', 6)
+        .arg(local.estimated ? tr(" (estimated)") : QString()) : tr("unknown");
+    bool ok = false;
+    const QString selection = QInputDialog::getItem(this, tr("Clamp diameter review"),
+        tr("Local protected OD: %1. Check mounting, temperature, clamp footprint and loads separately.\nSelect an exact part; no automatic substitution:").arg(od),
+        labels, existingIndex, false, &ok);
+    if (!ok) return;
+    const int index = labels.indexOf(selection);
+    if (index < 0) return;
+    const auto *chosen = candidates[size_t(index)];
+    if (QMessageBox::question(this, tr("Assign clamp"), tr("Assign %1? This replaces the accessory part number, not its physical location. Review source: %2")
+        .arg(selection, chosen->value(u"productUrl").toString())) != QMessageBox::Yes) return;
+    LayoutAccessory updated = *a;
+    updated.partNumber = chosen->value(u"partNumber").toString();
+    updated.extra[u"catalogRef"] = catalogReference(*chosen);
+    m_document->undoStack()->push(new UpdateEntityCommand<LayoutAccessory>(model, updated, tr("Assign clamp")));
 }
 
 } // namespace tbh::app

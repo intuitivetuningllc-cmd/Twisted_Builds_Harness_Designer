@@ -65,6 +65,10 @@ private slots:
         QCOMPARE(row(bom).piecesWithoutLength, 0);
         QVERIFY(std::abs(row(bom).lengthWithWasteMm - expected * 1.05) < 1e-8);
         QCOMPARE(*row(bom).rolls, 2);
+        branch.protectionLayers[0].tapeWastePercent = 12.0;
+        branch.protectionLayers[0].tapeClockwise = false;
+        bom = buildBom(h, library);
+        QVERIFY(std::abs(row(bom).lengthWithWasteMm - expected * 1.12) < 1e-8);
         h.library = usedLibraryEntries(h, library);
         QCOMPARE(h.library.catalogParts.size(), size_t(1));
         QString error;

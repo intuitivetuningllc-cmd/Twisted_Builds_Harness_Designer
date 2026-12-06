@@ -4,6 +4,8 @@
 #include "Document.h"
 #include "LibraryStore.h"
 #include "io/PartsCsv.h"
+#include "io/HarnessJson.h"
+#include "io/CatalogCsv.h"
 #include "model/Library.h"
 #include "model/ConnectorCatalog.h"
 #include "ui/BootPartsPage.h"
@@ -211,9 +213,34 @@ private slots:
     void bundledCatalogAndExistingProfile()
     {
         const auto original = libraryStore::loadUserLibrary(nullptr);
-        QCOMPARE(original.catalogParts.size(), size_t(38));
+        QCOMPARE(original.catalogParts.size(), size_t(43));
         QCOMPARE(original.catalogVersions, (QStringList{u"nomex-2026-12.1"_s, u"te-components-2026-12.1"_s,
-                                                        u"te-connectors-2026-12.1"_s, u"tesa-tape-2026-12.1"_s}));
+                                                        u"te-connectors-2026-12.1"_s, u"tesa-tape-2026-12.1"_s, u"hardware-2026-12.1"_s}));
+        const auto *dtm = documentedConnector(original, u"DEUTSCH"_s, u"DTM04-4P"_s);
+        QVERIFY(dtm);
+        const auto terminals = compatibleConnectorAccessories(original, *dtm, u"contact");
+        QCOMPARE(terminals.size(), size_t(1));
+        QCOMPARE(terminals.front()->value(u"partNumber").toString(), u"0460-202-2031"_s);
+        const auto plugs = compatibleConnectorAccessories(original, *dtm, u"cavity-plug");
+        QCOMPARE(plugs.size(), size_t(1));
+        QCOMPARE(plugs.front()->value(u"partNumber").toString(), u"0413-204-2005"_s);
+        const auto conflict = std::find_if(original.catalogParts.begin(), original.catalogParts.end(), [](const auto &p) {
+            return p.value(u"partNumber").toString() == u"151-01457";
+        });
+        QVERIFY(conflict != original.catalogParts.end());
+        QCOMPARE(conflict->value(u"verification").toString(), u"conflict"_s);
+        const auto csv = io::catalog::exportCsv(original);
+        const auto preview = io::catalog::previewCsv(csv, Library{});
+        QVERIFY2(preview.error.isEmpty(), qPrintable(preview.error));
+        const auto reimported = io::catalog::apply(Library{}, preview);
+        QCOMPARE(reimported.catalogParts.size(), original.catalogParts.size());
+        for (const auto &p : original.catalogParts) {
+            const auto same = std::find_if(reimported.catalogParts.begin(), reimported.catalogParts.end(), [&](const auto &other) {
+                return catalogReference(other) == catalogReference(p);
+            });
+            QVERIFY(same != reimported.catalogParts.end());
+            QVERIFY(*same == p);
+        }
         const auto rt = std::find_if(original.catalogParts.begin(), original.catalogParts.end(), [](const auto &part) {
             return part.value(u"partNumber").toString() == u"NB17592001";
         });
@@ -248,7 +275,19 @@ private slots:
         QString error;
         QVERIFY2(libraryStore::saveUserLibrary(customized, &error), qPrintable(error));
         QVERIFY(libraryStore::loadUserLibrary(&error) == customized);
-        QVERIFY(libraryStore::loadUserLibrary(&error) == customized);
+        Library changed = customized;
+        changed.catalogParts[0][u"notes"] = u"Changed user note"_s;
+        QVERIFY2(libraryStore::saveUserLibrary(changed, &error), qPrintable(error));
+        QFile backup(libraryStore::userLibraryBackupPath());
+        QVERIFY(backup.open(QIODevice::ReadOnly));
+        const auto previous = io::deserializeLibrary(backup.readAll(), &error);
+        QVERIFY(previous && *previous == customized);
+        backup.close();
+        QVERIFY(libraryStore::loadUserLibrary(&error) == changed);
+        QVERIFY2(libraryStore::saveUserLibrary(changed, &error), qPrintable(error));
+        QVERIFY(backup.open(QIODevice::ReadOnly));
+        QCOMPARE(io::deserializeLibrary(backup.readAll(), &error)->catalogParts[0].value(u"notes").toString(), u"User note"_s);
+        backup.close();
         QVERIFY(QFile::remove(libraryStore::userLibraryPath()));
     }
 
@@ -262,7 +301,7 @@ private slots:
         QCOMPARE(file.write(bytes), bytes.size());
         file.close();
         QString warning;
-        QCOMPARE(libraryStore::loadUserLibrary(&warning).catalogParts.size(), size_t(38));
+        QCOMPARE(libraryStore::loadUserLibrary(&warning).catalogParts.size(), size_t(43));
         QVERIFY(!warning.isEmpty());
         QVERIFY(!libraryStore::saveUserLibrary({}, &warning));
         QVERIFY(file.open(QIODevice::ReadOnly));

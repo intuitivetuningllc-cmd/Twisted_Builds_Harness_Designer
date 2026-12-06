@@ -634,7 +634,9 @@ is embedded in the harness library. The ideal, unstretched cylindrical helical
 length before waste is `coverage / pitch * hypot(pi * OD, pitch)`, where
 `pitch = width * (1 - overlap / 100)`, plus the extra end turns. Different
 local protection intervals are evaluated separately. Roll count is rounded up
-after the project waste factor, only if a source-backed roll length is known.
+after the project waste factor or explicit `tapeWastePercent` override, only if
+a source-backed roll length is known. `tapeClockwise` records the wrap direction
+as viewed from the measured-from endpoint (direction does not alter quantity).
 The outer diameter is a conservative estimate based on whole overlap plies and
 typical tape thickness, not a measured installation dimension. Invalid or
 unavailable width/OD evidence yields an unresolved BOM quantity (not an
@@ -647,7 +649,8 @@ sleeving. Existing schema 1–6 projects open with their quantities unchanged.
 
 Existing label/accessory records remain compatible. The opt-in **Size Label / Clear
 Cover** dialog stores a `labelSizing` object on the accessory with measured legend
-length/text, finished label length, optional measured maximum OD on the label,
+length/text, finished label length, optional measured maximum OD on the label and
+minimum OD at cover ends,
 maximum radial build including overlap, insertion clearance and design temperature.
 Default lengths are 1.25 times measured legend length and 1.25 times finished
 label length respectively. Explicit lengths are editable. The cover is centered at
@@ -657,3 +660,41 @@ insertion clearance and service range; selection remains explicit. A maximum
 measurement does not establish the minimum OD at the ends. The BOM uses documented
 axial change only for opt-in sized covers; legacy cover lengths remain unchanged.
 Problems reports changed text, unsuitable or unknown cover fit and coverage.
+
+### Local clamp and boot diameter review; evidence sheets
+
+For a placed tie or strain relief, **Review Clamp Size** compares the local
+outer protection OD at the accessory offset to documented clamp application
+ranges. Only explicit selection changes the assigned part; the exact catalog
+reference is embedded. Mounting fastener, footprint, temperature and load
+requirements are not inferred from OD. Problems flags mismatches and unknowns
+after later edits. Physical Face / Compatible Parts on a connector compares the
+endpoint OD when there is exactly one connected layout branch. A boot can only
+be checked when its source documents the bundle-side opening and dimensions:
+`details.bundleOpeningLabel` maps to an exact `openings[].label`. A range check
+does not confirm housing, insertion path, or breakout installation. No boot
+assignment or substitution takes place in this dialog.
+
+Build Package PDF (when additional protection or opt-in sized labels exist)
+prints protection quantities, source-qualified material service ranges, signed
+measured reductions, test conditions and source references in separate evidence
+sheets. Unknowns remain explicit; tests cannot be combined additively and the
+report does not predict conductor temperature or validate an installation.
+
+### Offline library recovery and future updates
+
+The preview app retains the same Stage 2A profile outside the executable folder.
+`library-stage-2a.json` is the active library; before replacing a valid changed
+file, the app atomically stores its exact previous contents in
+`library-stage-2a.previous.json`. Invalid input is never automatically overwritten.
+The Update Library menu lists both locations and supports review of missing
+bundled catalog records and offline CSV/JSON packs. Review conflicts explicitly;
+new previews do not rewrite deliberate deletions, locks or custom records.
+Close all app instances before backing up or restoring these files, keep a
+separate dated copy first, and never replace the active file with an unreadable
+snapshot. Keep project files outside the extracted application folder. Existing
+projects and libraries need not be moved by the application. The portable
+preview has build commit and preview-name markers; this is an offline foundation,
+not an installer or automatic downloader. A future updater should verify a
+signed release manifest, stage a separate directory, validate binaries and data
+schema compatibility, and offer rollback only after explicit user approval.

@@ -2,6 +2,8 @@
 #include "ui/ConnectorPreview.h"
 
 #include "Document.h"
+#include "calc/Protection.h"
+#include "calc/WireLength.h"
 #include "io/CatalogCsv.h"
 #include "model/ConnectorCatalog.h"
 #include "model/Queries.h"
@@ -136,11 +138,41 @@ QString faceCaption(const QJsonObject &record, const QJsonObject &face)
         .arg(direction, face.value(u"keying").toString(), source.value(u"documentNumber").toString(), source.value(u"revision").toString());
 }
 
-QString availableParts(const Library &library, const Connector &c, const QJsonObject *record)
+QString availableParts(const Harness &harness, const Library &library, const Connector &c, const QJsonObject *record)
 {
     QString html;
     const auto heading = [&](const QString &name) { html += QStringLiteral("<h3>%1</h3>").arg(name.toHtmlEscaped()); };
     const auto none = Tr::tr("No exact documented options in this library.");
+    calc::LocalDiameter local;
+    const auto node = std::find_if(harness.layoutNodes.begin(), harness.layoutNodes.end(), [&](const auto &n) {
+        return n.type == LayoutNodeType::Connector && n.refId == c.id;
+    });
+    if (node != harness.layoutNodes.end()) {
+        std::vector<const LayoutSegment *> branches;
+        for (const auto &s : harness.layoutSegments) if (s.nodeA == node->id || s.nodeB == node->id) branches.push_back(&s);
+        if (branches.size() == 1) {
+            const auto &s = *branches.front();
+            const auto usage = calc::wiresBySegment(harness, calc::LayoutGraph(harness));
+            const auto stack = calc::evaluateProtection(s, library, calc::bundleDiameter(harness, library, usage.value(s.id)),
+                                                        harness.settings.sleevingDiameterMarginPercent);
+            const double end = s.nodeA == node->id ? 0 : s.lengthMm;
+            local = calc::localProtectionDiameter(stack, end, end);
+        }
+    }
+    heading(Tr::tr("Protection-driven endpoint diameter"));
+    html += local.minimumMm && local.maximumMm ? Tr::tr("Local outer OD %1–%2 mm%3. Housing clearance, mounting and installation path must be checked separately.")
+        .arg(*local.minimumMm, 0, 'g', 5).arg(*local.maximumMm, 0, 'g', 5).arg(local.estimated ? Tr::tr(" (estimated)") : QString()).toHtmlEscaped()
+        : Tr::tr("Unknown: a single attached layout branch with documented layer diameters or measured underlay is required.").toHtmlEscaped();
+    const auto fitText = [](calc::SleevingFit fit) {
+        switch (fit) {
+        case calc::SleevingFit::Fits: return Tr::tr("Documented diameter check passes; not installation approval");
+        case calc::SleevingFit::TooSmall: return Tr::tr("Too small for the local protection OD");
+        case calc::SleevingFit::ShrinkTooLoose: return Tr::tr("Recovered opening too large");
+        case calc::SleevingFit::BelowApplicationRange: return Tr::tr("Below documented application range");
+        case calc::SleevingFit::Unknown: return Tr::tr("Fit unknown — exact opening/range or OD evidence is missing");
+        }
+        return QString();
+    };
     heading(Tr::tr("Compatible mating connectors and headers"));
     if (record && connectorCatalogError(*record).isEmpty()) {
         const auto mates = record->value(u"compatibleMates").toArray();
@@ -162,12 +194,25 @@ QString availableParts(const Library &library, const Connector &c, const QJsonOb
                                      std::pair{QStringView(u"backshell"), Tr::tr("Compatible backshells")}}) {
         heading(title);
         const auto parts = record ? compatibleConnectorAccessories(library, *record, type) : std::vector<const QJsonObject *>{};
-        for (const auto *part : parts)
+        for (const auto *part : parts) {
             html += QStringLiteral("<p>%1 — %2</p>").arg(htmlLink(part->value(u"productUrl").toString(),
                 part->value(u"partNumber").toString()), part->value(u"description").toString().toHtmlEscaped());
+            if (type == u"connector-boot") html += QStringLiteral("<p>%1</p>").arg(fitText(calc::bootBundleOpeningFit(*part, local,
+                harness.settings.sleevingDiameterMarginPercent)).toHtmlEscaped());
+        }
         if (parts.empty())
             html += none.toHtmlEscaped();
     }
+    heading(Tr::tr("Clamp diameter candidates (not connector-specific compatibility)"));
+    bool anyClamp = false;
+    for (const auto &part : library.catalogParts) {
+        if (part.value(u"type").toString() != u"clamp") continue;
+        anyClamp = true;
+        html += QStringLiteral("<p>%1 — %2</p>").arg(htmlLink(part.value(u"productUrl").toString(),
+            part.value(u"manufacturer").toString() + u' ' + part.value(u"partNumber").toString()),
+            fitText(calc::applicationDiameterFit(part, local)).toHtmlEscaped());
+    }
+    if (!anyClamp) html += none.toHtmlEscaped();
     const auto *native = library.connectorPart(c.partNumber);
     for (const auto &[key, title, kind] : {std::tuple{QStringView(u"terminals"), Tr::tr("Terminals"), PinPartKind::Terminal},
                                           std::tuple{QStringView(u"seals"), Tr::tr("Seals"), PinPartKind::Seal},
@@ -178,9 +223,15 @@ QString availableParts(const Library &library, const Connector &c, const QJsonOb
             for (const auto &number : record->value(key).toArray())
                 numbers << number.toString();
         }
-        if (!numbers.isEmpty())
-            html += numbers.join(QStringLiteral(", ")).toHtmlEscaped();
-        else {
+        const QStringView type = kind == PinPartKind::Terminal ? QStringView(u"contact") : kind == PinPartKind::Seal ? QStringView(u"connector-seal") : QStringView(u"cavity-plug");
+        const auto exact = record ? compatibleConnectorAccessories(library, *record, type) : std::vector<const QJsonObject *>{};
+        for (const auto *part : exact) {
+            const auto pn = part->value(u"partNumber").toString();
+            numbers.removeAll(pn);
+            html += QStringLiteral("<p>%1 — %2</p>").arg(htmlLink(part->value(u"productUrl").toString(), pn), part->value(u"description").toString().toHtmlEscaped());
+        }
+        if (!numbers.isEmpty()) html += numbers.join(QStringLiteral(", ")).toHtmlEscaped();
+        else if (exact.empty()) {
             html += none.toHtmlEscaped();
             if (native && !native->parts(kind).isEmpty())
                 html += QStringLiteral("<p>%1: %2</p>").arg(Tr::tr("Existing library references (check manufacturer data)").toHtmlEscaped(),
@@ -254,7 +305,7 @@ void showConnectorPreview(Document *document, const QString &connectorId, QWidge
     }
     auto *details = new QTextBrowser(&dialog);
     details->setOpenExternalLinks(true);
-    details->setHtml(availableParts(model->library(), *c, record));
+    details->setHtml(availableParts(model->harness(), model->library(), *c, record));
     layout->addWidget(details, 1);
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close, &dialog);
     QObject::connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);

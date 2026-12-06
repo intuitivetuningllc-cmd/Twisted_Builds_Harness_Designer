@@ -7,6 +7,7 @@
 namespace tbh::app::libraryStore {
 
 QString userLibraryPath();
+QString userLibraryBackupPath();
 // Fresh profile defaults, including the reviewed-for-distribution manufacturer packs.
 Library defaultLibrary();
 QStringList bundledCatalogPaths();
