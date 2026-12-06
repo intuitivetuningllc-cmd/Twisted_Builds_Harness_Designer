@@ -572,6 +572,12 @@ private slots:
         file.close();
         QVERIFY(libraryStore::loadUserLibrary(&warning) == seed);
         QVERIFY(!warning.isEmpty());
+        QVERIFY(!libraryStore::saveUserLibrary(testLibrary(), &error));
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        QCOMPARE(file.readAll(), QByteArray("{ not json"));
+        file.close();
+        // Start a separate fixture for the legacy migration from a valid library.
+        QVERIFY(QFile::remove(libraryStore::userLibraryPath()));
 
         // A v0.1.0 library (no connector parts) gets the seed parts once, saved to the file;
         // after the user deletes them they stay deleted.
