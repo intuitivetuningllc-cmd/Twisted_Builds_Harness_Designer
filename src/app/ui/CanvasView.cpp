@@ -2,12 +2,14 @@
 #include "ui/CanvasView.h"
 
 #include "Preferences.h"
+#include "ui/DrawingFrame.h"
 
 #include <QApplication>
 #include <QCompleter>
 #include <QContextMenuEvent>
 #include <QGraphicsItem>
 #include <QKeyEvent>
+#include <QLabel>
 #include <QPainter>
 #include <QVarLengthArray>
 #include <QLineEdit>
@@ -64,36 +66,58 @@ void drawCanvasBackground(QPainter *painter, const QRectF &rect, const QPalette 
         drawGrid(major, 0.09);
 }
 
-qreal workspaceGridStep(Units units)
-{
-    return units == Units::Inches ? 304.8 : 250.0;
-}
-
 void CanvasView::setWorkspaceGrid(Units units, bool visible)
 {
-    if (m_gridUnits == units && m_workspaceGrid == visible)
-        return;
     m_gridUnits = units;
     m_workspaceGrid = visible;
+    refreshGridExtent();
     viewport()->update();
 }
 
 void CanvasView::drawBackground(QPainter *painter, const QRectF &rect)
 {
     painter->fillRect(rect, canvasBackgroundColor(palette()));
-    if (!m_workspaceGrid)
-        return;
-    const qreal step = workspaceGridStep(m_gridUnits);
+    if (!m_workspaceGrid || !m_grid) return;
     QColor line = palette().color(QPalette::Text);
-    line.setAlphaF(0.15f);
-    painter->save();
-    painter->setPen(QPen(line, 0));
-    for (qreal x = std::ceil(rect.left() / step) * step; x < rect.right(); x += step)
-        painter->drawLine(QLineF(x, rect.top(), x, rect.bottom()));
-    for (qreal y = std::ceil(rect.top() / step) * step; y < rect.bottom(); y += step)
-        painter->drawLine(QLineF(rect.left(), y, rect.right(), y));
-    painter->restore();
+    line.setAlphaF(0.24f);
+    paintWorkspaceGridLines(painter, *m_grid, rect, line);
 }
+
+// Fixed-size rulers live in reserved view margins, not on top of harness graphics.
+// They follow the visible cells under pan/zoom but never change their addresses.
+class GridAxisHeader : public QWidget
+{
+public:
+    GridAxisHeader(CanvasView *view, bool horizontal) : QWidget(view), m_view(view), m_horizontal(horizontal) {}
+protected:
+    void paintEvent(QPaintEvent *) override {
+        QPainter painter(this);
+        painter.fillRect(rect(), palette().color(QPalette::Window));
+        painter.setPen(palette().color(QPalette::WindowText));
+        const auto &grid = m_view->activeWorkspaceGrid();
+        if (!grid) return;
+        const auto transform = m_view->viewportTransform();
+        const auto viewport = m_view->viewport()->rect();
+        const auto a = grid->cellAt(m_view->mapToScene(viewport.topLeft()));
+        const auto b = grid->cellAt(m_view->mapToScene(viewport.bottomRight()));
+        const qint64 first = m_horizontal ? std::max(grid->firstColumn, a.column) : std::max(grid->firstRow, a.row);
+        const qint64 last = m_horizontal ? std::min(grid->lastColumn, b.column) : std::min(grid->lastRow, b.row);
+        const qreal pixels = grid->pitch * transform.m11();
+        const int labelSpace = m_horizontal ? std::max(16, std::max(fontMetrics().horizontalAdvance(gridColumnName(first)),
+            fontMetrics().horizontalAdvance(gridColumnName(last))) + 6) : fontMetrics().height() + 4;
+        const qint64 stride = std::max<qint64>(1, qint64(std::ceil(labelSpace / std::max(0.001, pixels))));
+        for (auto i = first; i <= last; i += stride) {
+            const QPointF at = transform.map(grid->origin + QPointF(m_horizontal ? (i + 0.5) * grid->pitch : 0,
+                                                                    m_horizontal ? 0 : (i + 0.5) * grid->pitch));
+            const QString label = m_horizontal ? gridColumnName(i) : QString::number(i);
+            if (m_horizontal) painter.drawText(QRectF(at.x() - labelSpace / 2.0, 0, labelSpace, height()), Qt::AlignCenter, label);
+            else painter.drawText(QRectF(0, at.y() - labelSpace / 2.0, width(), labelSpace), Qt::AlignCenter, label);
+        }
+    }
+private:
+    CanvasView *m_view;
+    bool m_horizontal;
+};
 
 // One-line editor laid over the canvas. Enter/Tab commit and move on, Esc cancels,
 // losing focus commits.
@@ -179,6 +203,61 @@ CanvasView::CanvasView(QWidget *parent)
     viewport()->setAttribute(Qt::WA_AcceptTouchEvents);
     for (QScrollBar *bar : {horizontalScrollBar(), verticalScrollBar()})
         connect(bar, &QScrollBar::sliderPressed, this, [this] { m_fitPending = false; });
+    m_columnHeader = new GridAxisHeader(this, true);
+    m_rowHeader = new GridAxisHeader(this, false);
+    m_gridKey = new QLabel(this);
+    m_gridKey->setAccessibleName(tr("Workspace grid size"));
+    m_gridKey->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    m_columnHeader->hide(); m_rowHeader->hide(); m_gridKey->hide();
+}
+
+void CanvasView::setScene(QGraphicsScene *drawing)
+{
+    disconnect(m_gridSceneConnection);
+    QGraphicsView::setScene(drawing);
+    if (drawing) m_gridSceneConnection = connect(drawing, &QGraphicsScene::changed, this, [this] { refreshGridExtent(); });
+    refreshGridExtent();
+}
+
+void CanvasView::refreshGridExtent()
+{
+    const auto next = scene() ? sceneWorkspaceGrid(*scene()) : std::nullopt;
+    const bool changed = bool(m_grid) != bool(next) || (m_grid && next && (m_grid->rect() != next->rect() || m_grid->pitch != next->pitch));
+    m_grid = next;
+    if (m_grid && changed) {
+        const QPointF center = mapToScene(viewport()->rect().center());
+        const double room = m_grid->pitch * 2;
+        // Room to pan/place beyond the current extent; the fit calculation ignores it.
+        setSceneRect(m_grid->rect().adjusted(-room, -room, room, room));
+        centerOn(center);
+        viewport()->update();
+    }
+    const bool show = m_grid && m_workspaceGrid;
+    const QMargins margins = show ? QMargins(44, 24, 0, 23) : QMargins();
+    if (viewportMargins() != margins) setViewportMargins(margins);
+    if (m_gridKey) {
+        m_columnHeader->setVisible(show); m_rowHeader->setVisible(show); m_gridKey->setVisible(show);
+        if (show) m_gridKey->setText(workspaceGridKey(m_grid->pitch == 152.4 ? Units::Inches : Units::Millimeters));
+        refreshGridHeaders();
+    }
+}
+
+void CanvasView::refreshGridHeaders()
+{
+    if (!m_gridKey || !m_grid || !m_workspaceGrid) return;
+    const QRect v = viewport()->geometry();
+    m_columnHeader->setGeometry(v.x(), v.y() - 24, v.width(), 24);
+    m_rowHeader->setGeometry(v.x() - 44, v.y(), 44, v.height());
+    m_gridKey->setGeometry(v.x(), v.bottom() + 1, v.width() - 5, 23);
+    m_columnHeader->raise(); m_rowHeader->raise(); m_gridKey->raise();
+    m_columnHeader->update(); m_rowHeader->update();
+}
+
+qreal CanvasView::overviewScale() const
+{
+    if (!m_grid) return kMinScale;
+    const QRectF b = m_grid->rect();
+    return std::min<qreal>(1.5, std::max<qreal>(0.000001, std::min((viewport()->width() - 16.0) / b.width(), (viewport()->height() - 16.0) / b.height())));
 }
 
 void CanvasView::zoomIn()
@@ -194,13 +273,23 @@ void CanvasView::zoomOut()
 void CanvasView::zoomBy(qreal factor)
 {
     m_fitPending = false;
-    const qreal scale = transform().m11() * factor;
-    if (scale >= kMinScale && scale <= kMaxScale)
-        this->scale(factor, factor);
+    const qreal current = transform().m11();
+    const qreal minimum = m_grid ? std::min(current, overviewScale()) : kMinScale;
+    const qreal next = std::clamp(current * factor, minimum, kMaxScale);
+    if (next != current) this->scale(next / current, next / current);
+    refreshGridHeaders();
 }
 
 void CanvasView::zoomToFit()
 {
+    refreshGridExtent();
+    if (m_grid) {
+        const qreal s = overviewScale();
+        setTransform(QTransform::fromScale(s, s));
+        centerOn(m_grid->rect().center());
+        refreshGridHeaders();
+        return;
+    }
     // Visible items only: e.g. other schematic sheets' items are hidden.
     QRectF bounds;
     if (scene()) {
@@ -218,6 +307,16 @@ void CanvasView::zoomToFit()
     const qreal scale = std::clamp(transform().m11(), kMinScale, 1.5);
     setTransform(QTransform::fromScale(scale, scale));
     centerOn(bounds.center());
+}
+
+void CanvasView::focusDrawingPoint(QPointF point)
+{
+    m_fitPending = false; // a queued sheet overview must not undo problem navigation
+    refreshGridExtent();
+    if (transform().m11() < 0.5)
+        setTransform(QTransform::fromScale(0.5, 0.5));
+    centerOn(point);
+    refreshGridHeaders();
 }
 
 void CanvasView::fitWhenShown()
@@ -466,7 +565,7 @@ void CanvasView::sendTouchMouse(QEvent::Type type, QPointF pos)
 void CanvasView::pinchTo(QPointF from, QPointF to, qreal factor)
 {
     const QPointF scenePoint = viewportTransform().inverted().map(from);
-    const qreal scale = std::clamp(transform().m11() * factor, kMinScale, kMaxScale);
+    const qreal scale = std::clamp(transform().m11() * factor, m_grid ? std::min(transform().m11(), overviewScale()) : kMinScale, kMaxScale);
     const ViewportAnchor anchor = transformationAnchor();
     setTransformationAnchor(QGraphicsView::NoAnchor);
     setTransform(QTransform::fromScale(scale, scale));
@@ -475,6 +574,7 @@ void CanvasView::pinchTo(QPointF from, QPointF to, qreal factor)
     const QPointF offset = viewportTransform().map(scenePoint) - to;
     horizontalScrollBar()->setValue(horizontalScrollBar()->value() + qRound(offset.x()));
     verticalScrollBar()->setValue(verticalScrollBar()->value() + qRound(offset.y()));
+    refreshGridHeaders();
 }
 
 void CanvasView::setPanCursor(Qt::CursorShape shape)
@@ -497,6 +597,7 @@ void CanvasView::restoreCursor()
 void CanvasView::showEvent(QShowEvent *event)
 {
     QGraphicsView::showEvent(event);
+    refreshGridExtent();
     if (m_fitPending)
         fitLater();
 }
@@ -504,6 +605,7 @@ void CanvasView::showEvent(QShowEvent *event)
 void CanvasView::resizeEvent(QResizeEvent *event)
 {
     QGraphicsView::resizeEvent(event);
+    refreshGridHeaders();
     if (m_fitPending)
         fitLater();
 }
@@ -683,6 +785,7 @@ void CanvasView::scrollContentsBy(int dx, int dy)
 {
     closeEditor();
     QGraphicsView::scrollContentsBy(dx, dy);
+    refreshGridHeaders();
 }
 
 } // namespace tbh::app

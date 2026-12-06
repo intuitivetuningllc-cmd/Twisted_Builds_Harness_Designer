@@ -81,7 +81,6 @@ signals:
     void currentSheetChanged(const QString &sheetId);
 
 protected:
-    void drawForeground(QPainter *painter, const QRectF &rect) override;
     void drawBackground(QPainter *painter, const QRectF &rect) override;
 
 private:

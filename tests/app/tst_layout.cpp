@@ -17,6 +17,7 @@
 #include "ui/properties/LayoutPanels.h"
 #include "ui/MainWindow.h"
 #include "ui/ProblemsPanel.h"
+#include "ui/DrawingFrame.h"
 #include "ui/ProtectionDialog.h"
 #include "ui/theme/Theme.h"
 
@@ -1749,6 +1750,69 @@ private slots:
         QVERIFY(count.wait(1000));
         QCOMPARE(panel.count(), 1); // lamp is not in the layout
         QVERIFY(panel.item(0)->text().contains(u"LAMP"_s));
+    }
+
+    void workspaceGridGrowthAndProblemNavigation()
+    {
+        QTemporaryDir dir;
+        Harness h = sample();
+        h.info.units = Units::Millimeters;
+        h.schematic.sheets.push_back(SchematicSheet{u"second"_s, u"Secondary"_s, {}});
+        h.connectors.push_back(connector(u"j5"_s, 2));
+        h.schematic.placements[u"j5"_s] = SchematicPlacement{QPointF(4500, 3000), false, 0, u"second"_s};
+        const QString path = dir.filePath(u"new-grid.tbh"_s);
+        QVERIFY(io::writeTbhFile(path, h, nullptr));
+        Theme theme;
+        MainWindow window(&theme);
+        window.resize(1500, 900);
+        window.show();
+        QVERIFY(window.openFile(path));
+        auto *view = window.findChild<SchematicView *>();
+        auto *panel = window.findChild<ProblemsPanel *>();
+        QVERIFY(view && panel);
+        QTRY_VERIFY(view->activeWorkspaceGrid());
+        QListWidgetItem *issue = nullptr;
+        for (int i=0; i<panel->count(); ++i)
+            if (panel->item(i)->text().contains(u"J5"_s)) issue = panel->item(i);
+        QVERIFY(issue);
+        const auto grid = schematicWorkspaceGrid(h, u"second"_s);
+        QVERIFY(issue->text().contains(u"Secondary"_s));
+        QVERIFY(issue->text().contains(grid.location(QPointF(4500,3000))));
+        emit panel->itemClicked(issue);
+        QTRY_COMPARE(view->schematicScene()->currentSheet(), u"second"_s);
+        QTRY_VERIFY(view->schematicScene()->connectorItem(u"j5"_s)->isSelected());
+        view->zoomToFit();
+        QTRY_VERIFY(view->mapToScene(view->viewport()->rect()).boundingRect().contains(view->activeWorkspaceGrid()->rect()));
+        const auto scale = view->transform().m11();
+        for (int i=0; i<20; ++i) view->zoomOut();
+        QCOMPARE(view->transform().m11(), scale);
+        const auto *key = [&]() -> QLabel * {
+            for (auto *label : view->findChildren<QLabel *>())
+                if (label->accessibleName() == u"Workspace grid size"_s) return label;
+            return nullptr;
+        }();
+        QVERIFY(key && key->isVisible());
+        QCOMPARE(key->text(), u"Grid: 25 cm × 25 cm"_s);
+        auto *model = view->schematicScene()->model();
+        const auto fixed = view->activeWorkspaceGrid()->location(QPointF(0,0));
+        for (const auto point : {QPointF(-800,300), QPointF(6000,300), QPointF(300,-1000), QPointF(300,4500)}) {
+            auto placement = *model->placement(u"j5"_s);
+            placement.position = point;
+            model->setPlacement(u"j5"_s, placement);
+            QTRY_VERIFY(view->activeWorkspaceGrid()->rect().contains(view->schematicScene()->connectorItem(u"j5"_s)->sceneBoundingRect()));
+            QCOMPARE(view->activeWorkspaceGrid()->location(QPointF(0,0)), fixed);
+            QCOMPARE(view->transform().m11(), scale); // growth doesn't zoom unexpectedly
+            const auto printGrid = sceneWorkspaceGrid(*view->scene());
+            QVERIFY(printGrid);
+            QCOMPARE(printGrid->location(point), view->activeWorkspaceGrid()->location(point));
+        }
+        const auto before = model->harness();
+        HarnessInfo info = before.info;
+        info.units = Units::Inches;
+        model->setInfo(info);
+        QTRY_COMPARE(view->activeWorkspaceGrid()->pitch, 152.4);
+        QCOMPARE(key->text(), u"Grid: 6 in × 6 in"_s);
+        QVERIFY(model->harness().layoutSegments == before.layoutSegments && model->harness().wires == before.wires);
     }
 
     // M3 acceptance: clicking a wire in the schematic shows its explained length.

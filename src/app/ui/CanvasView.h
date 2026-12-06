@@ -2,6 +2,7 @@
 #pragma once
 
 #include "model/Harness.h"
+#include "model/DrawingZones.h"
 #include <QElapsedTimer>
 #include <QEvent>
 #include <QGraphicsView>
@@ -9,6 +10,7 @@
 #include <functional>
 
 class QTouchEvent;
+class QLabel;
 
 namespace tbh::app {
 
@@ -21,7 +23,6 @@ QPointF snapToCanvasGrid(const QPointF &point);
 QColor canvasBackgroundColor(const QPalette &palette);
 // Background and grid lines shared by the editors' scenes.
 void drawCanvasBackground(QPainter *painter, const QRectF &rect, const QPalette &palette);
-qreal workspaceGridStep(Units units);
 
 // Shared canvas behaviour for the schematic and layout editors: wheel and pinch zoom around
 // the cursor, panning (middle drag, plus right drag or Space + left drag and wheel panning as
@@ -35,11 +36,14 @@ class CanvasView : public QGraphicsView
 
 public:
     explicit CanvasView(QWidget *parent = nullptr);
+    void setScene(QGraphicsScene *scene);
+    const std::optional<WorkspaceGrid> &activeWorkspaceGrid() const { return m_grid; }
 
     void zoomIn();
     void zoomOut();
     // Fits the visible drawing in the view.
     void zoomToFit();
+    void focusDrawingPoint(QPointF point);
     // Fits the drawing once the view is shown at its real size (now, if it is showing),
     // and again whenever the view is resized, until the user zooms, pans or clicks in it.
     // For a newly opened harness or sheet.
@@ -79,6 +83,9 @@ protected:
 private:
     void fitLater();
     void zoomBy(qreal factor);
+    qreal overviewScale() const;
+    void refreshGridExtent();
+    void refreshGridHeaders();
     // Pan handling for viewportEvent(). Return true if the event was used for panning.
     bool panMouseEvent(QMouseEvent *event);
     // Touchscreen handling for viewportEvent(). Returns whether the event was used.
@@ -93,6 +100,11 @@ private:
     bool m_fitPending = false;
     Units m_gridUnits = Units::Inches;
     bool m_workspaceGrid = true;
+    std::optional<WorkspaceGrid> m_grid;
+    QWidget *m_columnHeader = nullptr;
+    QWidget *m_rowHeader = nullptr;
+    QLabel *m_gridKey = nullptr;
+    QMetaObject::Connection m_gridSceneConnection;
     // Button that started the current pan; Qt::NoButton when not panning.
     Qt::MouseButton m_panButton = Qt::NoButton;
     bool m_panMoved = false;

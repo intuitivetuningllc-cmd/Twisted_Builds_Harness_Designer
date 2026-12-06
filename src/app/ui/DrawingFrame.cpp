@@ -1,91 +1,82 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ui/DrawingFrame.h"
+#include "layout/LayoutScene.h"
+#include "schematic/SchematicScene.h"
 
-#include "Document.h"
-#include "commands/HarnessCommands.h"
-
-#include <QCheckBox>
-#include <QCoreApplication>
-#include <QDialog>
-#include <QDialogButtonBox>
-#include <QFormLayout>
+#include <QGraphicsScene>
 #include <QPainter>
-#include <QSpinBox>
+#include <algorithm>
+#include <cmath>
 
 namespace tbh::app {
-namespace {
-class Tr {
-    Q_DECLARE_TR_FUNCTIONS(tbh::app::DrawingFrame)
-};
+
+std::optional<WorkspaceGrid> sceneWorkspaceGrid(const QGraphicsScene &scene)
+{
+    const auto *layout = dynamic_cast<const LayoutScene *>(&scene);
+    const auto *schematic = dynamic_cast<const SchematicScene *>(&scene);
+    if (!layout && !schematic) return {};
+    QRectF contents;
+    for (const auto *item : scene.items())
+        if (item->isVisible()) contents |= item->sceneBoundingRect();
+    if (layout) return layoutWorkspaceGrid(layout->model()->harness(), contents);
+    return schematicWorkspaceGrid(schematic->model()->harness(), schematic->currentSheet(), contents);
 }
 
-void paintDrawingFrame(QPainter *painter, const DrawingFrame &frame)
+QRectF gridPrintBounds(const WorkspaceGrid &grid)
 {
+    const auto p = grid.pitch;
+    return grid.rect().adjusted(-0.55 * p, -0.32 * p, 0, 0.36 * p);
+}
+
+void paintWorkspaceGridLines(QPainter *painter, const WorkspaceGrid &grid, const QRectF &visible, const QColor &color)
+{
+    const QRectF rect = visible.intersected(grid.rect());
+    if (rect.isEmpty()) return;
     painter->save();
-    const QRectF rect = frame.rect;
-    QPen pen(QColor(116, 132, 150), 1);
-    pen.setCosmetic(true);
-    painter->setPen(pen);
+    painter->setPen(QPen(color, 0));
+    const auto a = grid.cellAt(rect.topLeft()), b = grid.cellAt(rect.bottomRight());
+    // No dense sub-pixel moiré when a very large drawing is fitted. Its full extent
+    // and addresses remain unchanged; render individual cells again on zoom-in.
+    const double screenPitch = std::abs(painter->worldTransform().m11()) * grid.pitch;
+    const qint64 stride = std::max<qint64>(1, qint64(std::ceil(4 / std::max(0.001, screenPitch))));
+    const auto firstColumn = std::max(grid.firstColumn, a.column);
+    const auto firstRow = std::max(grid.firstRow, a.row);
+    for (qint64 col = firstColumn; col <= std::min(grid.lastColumn + 1, b.column + 1); col += stride) {
+        const double x = grid.origin.x() + col * grid.pitch;
+        painter->drawLine(QLineF(x, rect.top(), x, rect.bottom()));
+    }
+    for (qint64 row = firstRow; row <= std::min(grid.lastRow + 1, b.row + 1); row += stride) {
+        const double y = grid.origin.y() + row * grid.pitch;
+        painter->drawLine(QLineF(rect.left(), y, rect.right(), y));
+    }
     painter->setBrush(Qt::NoBrush);
-    painter->drawRect(rect);
-    QFont font = painter->font();
-    font.setPixelSize(16);
-    painter->setFont(font);
-    for (int i = 0; i < frame.columns; ++i) {
-        const double w = rect.width() / frame.columns;
-        const double x = rect.x() + i * w;
-        painter->drawText(QRectF(x, rect.top() - 22, w, 20), Qt::AlignCenter, QString::number(i + 1));
-        if (frame.internalLines && i)
-            painter->drawLine(QPointF(x, rect.top()), QPointF(x, rect.bottom()));
-    }
-    for (int i = 0; i < frame.rows; ++i) {
-        const double h = rect.height() / frame.rows;
-        const double y = rect.y() + i * h;
-        painter->drawText(QRectF(rect.left() - 36, y, 34, h), Qt::AlignCenter, zoneRowName(i));
-        if (frame.internalLines && i)
-            painter->drawLine(QPointF(rect.left(), y), QPointF(rect.right(), y));
-    }
+    painter->drawRect(grid.rect());
     painter->restore();
 }
 
-void editDrawingFrame(Document *document, const QString &key, const QRectF &items, QWidget *parent)
+void paintWorkspaceGridPrintLabels(QPainter *painter, const WorkspaceGrid &grid, Units units)
 {
-    auto *model = document->model();
-    auto current = drawingFrame(model->harness().settings, key);
-    QRectF initial = items.isEmpty() ? QRectF(-100, -100, 1200, 900) : items.adjusted(-60, -60, 60, 60);
-    auto frame = current.value_or(DrawingFrame{initial});
-    QDialog dialog(parent);
-    dialog.setWindowTitle(Tr::tr("Drawing coordinate frame"));
-    auto *form = new QFormLayout(&dialog);
-    auto *enabled = new QCheckBox(Tr::tr("Show and print drawing coordinates"), &dialog);
-    enabled->setChecked(current.has_value());
-    form->addRow(enabled);
-    const auto field = [&](const QString &label, int min, int max, int value) {
-        auto *input = new QSpinBox(&dialog);
-        input->setRange(min, max);
-        input->setValue(value);
-        form->addRow(label, input);
-        return input;
-    };
-    auto *x = field(Tr::tr("Origin X (drawing units)"), -100000, 100000, qRound(frame.rect.x()));
-    auto *y = field(Tr::tr("Origin Y (drawing units)"), -100000, 100000, qRound(frame.rect.y()));
-    auto *w = field(Tr::tr("Frame width (drawing units)"), 100, 100000, qRound(frame.rect.width()));
-    auto *h = field(Tr::tr("Frame height (drawing units)"), 100, 100000, qRound(frame.rect.height()));
-    auto *rows = field(Tr::tr("Lettered rows"), 1, 100, frame.rows);
-    auto *columns = field(Tr::tr("Numbered columns"), 1, 100, frame.columns);
-    auto *lines = new QCheckBox(Tr::tr("Internal coordinate lines"), &dialog);
-    lines->setChecked(frame.internalLines);
-    form->addRow(lines);
-    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
-    form->addRow(buttons);
-    QObject::connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
-    QObject::connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
-    if (dialog.exec() != QDialog::Accepted)
-        return;
-    Settings updated = model->harness().settings;
-    const DrawingFrame edited{QRectF(x->value(), y->value(), w->value(), h->value()), rows->value(), columns->value(), lines->isChecked()};
-    setDrawingFrame(updated, key, enabled->isChecked() ? std::optional(edited) : std::nullopt);
-    if (updated != model->harness().settings)
-        document->undoStack()->push(new SetHarnessSettingsCommand(model, updated));
+    painter->save();
+    const auto rect = grid.rect();
+    const auto p = grid.pitch;
+    QFont f = painter->font();
+    f.setPixelSize(std::max(1, qRound(p * 0.18)));
+    painter->setFont(f);
+    painter->setPen(QColor(70, 80, 90));
+    // Keep very large overview pages legible. Omitted labels repeat on zoomed
+    // screen views; the coordinate pitch and location calculation are the same.
+    const auto columns = grid.lastColumn - grid.firstColumn + 1;
+    const auto rows = grid.lastRow - grid.firstRow + 1;
+    const auto columnStride = std::max<qint64>(1, (columns + 63) / 64);
+    const auto rowStride = std::max<qint64>(1, (rows + 63) / 64);
+    for (auto col = grid.firstColumn; col <= grid.lastColumn; col += columnStride)
+        painter->drawText(QRectF(grid.origin.x() + col * p, rect.top() - 0.32*p, p, 0.32*p),
+                          Qt::AlignCenter, gridColumnName(col));
+    for (auto row = grid.firstRow; row <= grid.lastRow; row += rowStride)
+        painter->drawText(QRectF(rect.left() - 0.55*p, grid.origin.y() + row*p, 0.55*p, p),
+                          Qt::AlignCenter, QString::number(row));
+    painter->drawText(QRectF(rect.left(), rect.bottom(), rect.width(), 0.36*p),
+                      Qt::AlignRight | Qt::AlignVCenter, workspaceGridKey(units));
+    painter->restore();
 }
-} // namespace tbh::app
+}

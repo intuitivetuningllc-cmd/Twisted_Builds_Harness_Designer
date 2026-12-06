@@ -546,6 +546,18 @@ Note readNote(ObjectReader r, NoteCanvas canvas)
     return n;
 }
 
+QPointF readGridOrigin(ObjectReader &reader, const QJsonObject &legacy)
+{
+    const QJsonObject origin = reader.object("workspaceGridOrigin");
+    if (!origin.isEmpty()) {
+        ObjectReader o(origin, QStringLiteral("workspaceGridOrigin"));
+        return {o.number("x", -250), o.number("y", -250)};
+    }
+    if (legacy.value(u"x").isDouble() && legacy.value(u"y").isDouble())
+        return {legacy.value(u"x").toDouble(), legacy.value(u"y").toDouble()};
+    return {-250, -250};
+}
+
 Settings readSettings(ObjectReader r)
 {
     Settings s;
@@ -566,6 +578,7 @@ Settings readSettings(ObjectReader r)
     s.sleevingDiameterMarginPercent =
         r.number("sleevingDiameterMarginPercent", s.sleevingDiameterMarginPercent);
     s.twistTakeUpPercent = r.number("twistTakeUpPercent", s.twistTakeUpPercent);
+    s.layoutGridOrigin = readGridOrigin(r, r.extra().value(u"drawingZones").toObject().value(u"layout").toObject());
     s.extra = r.extra();
     return s;
 }
@@ -996,6 +1009,7 @@ QJsonObject writeSettings(const Settings &s)
     o[u"lengthRoundingIncrementMm"] = s.lengthRoundingIncrementMm;
     o[u"sleevingDiameterMarginPercent"] = s.sleevingDiameterMarginPercent;
     o[u"twistTakeUpPercent"] = s.twistTakeUpPercent;
+    o[u"workspaceGridOrigin"] = QJsonObject{{u"x"_s, s.layoutGridOrigin.x()}, {u"y"_s, s.layoutGridOrigin.y()}};
     return o;
 }
 
@@ -1025,6 +1039,7 @@ QJsonObject writeSchematic(const Schematic &schematic, const QJsonArray &notes)
         QJsonObject so = sheet.extra;
         so[u"id"] = sheet.id;
         so[u"name"] = sheet.name;
+        so[u"workspaceGridOrigin"] = QJsonObject{{u"x"_s, sheet.gridOrigin.x()}, {u"y"_s, sheet.gridOrigin.y()}};
         sheets.append(so);
     }
     o[u"sheets"] = sheets;
@@ -1032,7 +1047,7 @@ QJsonObject writeSchematic(const Schematic &schematic, const QJsonArray &notes)
     return o;
 }
 
-Schematic readSchematic(ObjectReader r)
+Schematic readSchematic(ObjectReader r, const Settings &settings)
 {
     Schematic schematic;
     const QJsonObject placements = r.object("placements");
@@ -1056,10 +1071,12 @@ Schematic readSchematic(ObjectReader r)
         schematic.placements[it.key()] = p;
     }
     std::vector<SchematicSheet> sheets =
-        readArray<SchematicSheet>(r.array("sheets"), QStringLiteral("schematic.sheets"), [](ObjectReader sr) {
+        readArray<SchematicSheet>(r.array("sheets"), QStringLiteral("schematic.sheets"), [&](ObjectReader sr) {
             SchematicSheet sheet;
             sheet.id = sr.id();
             sheet.name = sr.string("name");
+            sheet.gridOrigin = readGridOrigin(sr, settings.extra.value(u"drawingZones").toObject()
+                .value(QStringLiteral("schematic:") + sheet.id).toObject());
             sheet.extra = sr.extra();
             return sheet;
         });
@@ -1515,7 +1532,7 @@ std::optional<Harness> deserializeHarness(const ZipEntries &entries, QString *er
                 readArray<Note>(schematic.array("notes"), QStringLiteral("schematic.notes"),
                                 [](ObjectReader r) { return readNote(std::move(r), NoteCanvas::Schematic); });
             h.notes.insert(h.notes.end(), notes.begin(), notes.end());
-            h.schematic = readSchematic(std::move(schematic));
+            h.schematic = readSchematic(std::move(schematic), h.settings);
         }
 
         const QJsonDocument libraryDoc = parseEntry(entries, kLibraryEntry, false);

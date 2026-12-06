@@ -782,12 +782,6 @@ std::vector<std::pair<QString, int>> SchematicScene::searchMatches() const
     return matches;
 }
 
-void SchematicScene::drawForeground(QPainter *painter, const QRectF &)
-{
-    if (const auto frame = drawingFrame(m_model->harness().settings, schematicZoneKey(m_sheet)))
-        paintDrawingFrame(painter, *frame);
-}
-
 void SchematicScene::drawBackground(QPainter *painter, const QRectF &rect)
 {
     drawCanvasBackground(painter, rect, palette());

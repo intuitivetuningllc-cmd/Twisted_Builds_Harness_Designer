@@ -313,7 +313,7 @@ void MainWindow::createDocks()
     propertiesDock->setMinimumWidth(360);
     addDockWidget(Qt::RightDockWidgetArea, propertiesDock);
 
-    auto *problems = new ProblemsPanel(m_document, this);
+    auto *problems = new ProblemsPanel(m_document, this, m_schematic->schematicScene());
     problems->setAccessibleName(tr("Problems"));
     auto *problemsDock = new QDockWidget(tr("Problems"), this);
     problemsDock->setObjectName(QStringLiteral("problemsDock"));
@@ -324,41 +324,23 @@ void MainWindow::createDocks()
         problemsDock->setWindowTitle(count ? tr("Problems (%1)").arg(count) : tr("Problems"));
     });
     connect(problems, &ProblemsPanel::problemActivated, this,
-            [this](calc::Problem::Kind kind, const QString &id) {
+            [this](calc::Problem::Kind kind, const QString &id, const QString &layer) {
+                auto *schematic = m_schematic->schematicScene();
+                const auto target = locateProblem(*m_document->model(), {kind, id, {}, layer}, schematic);
                 Selection selection;
-                if (kind == calc::Problem::Kind::PartMismatch) {
-                    if (m_document->model()->find<Connector>(id))
-                        selection.connectors.insert(id);
-                    else
-                        selection.freeEnds.insert(id);
-                    showEditor(m_schematic);
-                } else if (kind == calc::Problem::Kind::UnroutedWire
-                    || kind == calc::Problem::Kind::DuplicateCircuitId) {
-                    selection.wires.insert(id);
-                    showEditor(m_schematic);
-                } else if (kind == calc::Problem::Kind::CableSplit
-                           || kind == calc::Problem::Kind::CableWithoutDiameter) {
-                    selection.cables.insert(id);
-                    showEditor(m_schematic);
-                } else if (kind == calc::Problem::Kind::AccessoryReview) {
-                    selection.accessories.insert(id);
+                selection.ids(target.kind).insert(target.id);
+                if (target.layout) {
                     showEditor(m_layout);
+                    m_selection->setSelection(selection);
+                    if (target.position) m_layout->view()->focusDrawingPoint(*target.position);
                 } else {
-                    selection.layoutSegments.insert(id);
-                    showEditor(m_layout);
-                }
-                m_selection->setSelection(selection);
-                if (!selection.accessories.isEmpty()) {
-                    if (auto *item = m_layout->view()->layoutScene()->accessoryItem(id)) m_layout->view()->centerOn(item);
-                } else if (!selection.layoutSegments.isEmpty()) {
-                    if (auto *segment = m_layout->view()->layoutScene()->segmentItem(id))
-                        m_layout->view()->centerOn(segment);
-                } else if (!selection.connectors.isEmpty()) {
-                    if (auto *item = m_schematic->schematicScene()->connectorItem(id); item && item->isVisible())
-                        m_schematic->centerOn(item);
-                } else if (!selection.wires.isEmpty()) {
-                    if (auto *item = m_schematic->schematicScene()->wireItem(id); item && item->isVisible())
-                        m_schematic->centerOn(item);
+                    showEditor(m_schematic);
+                    if (!target.sheetId.isEmpty()) schematic->setCurrentSheet(target.sheetId);
+                    m_selection->setSelection(selection);
+                    QGraphicsItem *item = target.kind == EntityKind::Wire ? static_cast<QGraphicsItem *>(schematic->wireItem(target.id))
+                        : static_cast<QGraphicsItem *>(schematic->placedItem(target.id));
+                    if (item && item->isVisible()) m_schematic->focusDrawingPoint(item->sceneBoundingRect().center());
+                    else if (target.position) m_schematic->focusDrawingPoint(*target.position);
                 }
             });
     connect(problems, &ProblemsPanel::protectionReviewRequested, this, [this](const QString &branch, const QString &layer) {
@@ -561,17 +543,6 @@ void MainWindow::createMenus()
     connect(m_document->model(), &HarnessModel::infoChanged, this, refreshGrid);
     connect(m_document->model(), &HarnessModel::harnessReset, this, refreshGrid);
     refreshGrid();
-    m_viewMenu->addAction(tr("Drawing Coordinates…"), this, [this] {
-        CanvasView *canvas = currentCanvas();
-        const bool physical = canvas == m_layout->view();
-        const QString key = physical ? QStringLiteral("layout") : schematicZoneKey(m_schematic->schematicScene()->currentSheet());
-        QRectF items;
-        for (const auto *item : canvas->scene()->items()) {
-            if (item->isVisible())
-                items |= item->sceneBoundingRect();
-        }
-        editDrawingFrame(m_document, key, items, this);
-    });
     QAction *highlight = m_viewMenu->addAction(tr("&Highlight Related Items"));
     highlight->setCheckable(true);
     highlight->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_H));

@@ -144,7 +144,7 @@ private slots:
     {
         QCOMPARE(workspaceGridStep(tbh::Units::Millimeters), 250.0);
         QCOMPARE(workspaceGridStep(tbh::Units::Centimeters), 250.0);
-        QCOMPARE(workspaceGridStep(tbh::Units::Inches), 304.8);
+        QCOMPARE(workspaceGridStep(tbh::Units::Inches), 152.4);
         QCOMPARE(snapToCanvasGrid({17, 24}), QPointF(20, 20));
     }
 

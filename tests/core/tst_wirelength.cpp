@@ -2,6 +2,9 @@
 #include "SampleHarness.h"
 #include "calc/WireLength.h"
 #include "model/DrawingZones.h"
+#include "io/HarnessJson.h"
+#include "io/FileFormat.h"
+#include <QJsonDocument>
 
 #include <QTest>
 
@@ -20,27 +23,50 @@ private slots:
     void drawingZones()
     {
         Harness h = sample();
-        const DrawingFrame frame{QRectF(0, 0, 300, 200), 2, 3, true};
-        setDrawingFrame(h.settings, u"layout"_s, frame);
-        setDrawingFrame(h.settings, schematicZoneKey(u"sheet"_s), DrawingFrame{QRectF(-50, -50, 100, 100), 4, 4, false});
-        const auto loaded = drawingFrame(h.settings, u"layout"_s);
-        QVERIFY(loaded);
-        QCOMPARE(loaded->rect, frame.rect);
-        QCOMPARE(zoneAt(*loaded, QPointF(299, 199)), u"B3"_s);
-        QCOMPARE(zoneAt(*loaded, QPointF(301, 199)), QString());
-        QCOMPARE(zoneRowName(26), u"AA"_s);
-        QVERIFY(!drawingFrame(h.settings, schematicZoneKey(u"sheet"_s))->internalLines);
+        h.info.units = Units::Millimeters;
+        h.settings.layoutGridOrigin = {0,0};
+        h.schematic.sheets.front().gridOrigin = {-500, -250};
+        const auto grid = layoutWorkspaceGrid(h);
+        QCOMPARE(grid.rect(), QRectF(0, 0, 4000, 2500));
+        QCOMPARE(grid.location({1,1}), u"A0"_s);
+        QCOMPARE(grid.location({3999,2499}), u"P9"_s);
+        QCOMPARE(grid.location({4001,2501}), u"Q10"_s);
+        QCOMPARE(grid.location({6501,10}), u"AA0"_s);
+        QCOMPARE(grid.location({-1,-1}), u"Column -A, row -1"_s);
+        QCOMPARE(grid.location({250,250}), u"B1"_s);
+        const auto grown = layoutWorkspaceGrid(h, QRectF(-501,-251,7100,3100));
+        QVERIFY(grown.firstColumn < 0 && grown.firstRow < 0 && grown.lastColumn > 15 && grown.lastRow > 9);
+        QCOMPARE(grown.location({250,250}), grid.location({250,250}));
+        QCOMPARE(schematicWorkspaceGrid(h, h.schematic.sheets.front().id).location({0,0}), u"C1"_s);
         h.layoutNodes[0].position = QPointF(10, 10);
-        h.layoutNodes[1].position = QPointF(290, 10);
+        h.layoutNodes[1].position = QPointF(740, 10);
         const auto &s = h.layoutSegments[0];
-        QCOMPARE(layoutBranchZones(h, s, frame), (QStringList{u"A1"_s, u"A2"_s, u"A3"_s}));
+        QCOMPARE(layoutBranchZones(h, s, grid), (QStringList{u"A0"_s, u"B0"_s, u"C0"_s}));
         h.layoutSegments[0].bend = QPointF(0.5, 1);
-        const auto curved = layoutBranchZones(h, s, frame);
-        QVERIFY(curved.contains(u"B2"_s));
+        QVERIFY(layoutBranchZones(h, s, grid).contains(u"B1"_s));
         QCOMPARE(s.lengthMm, 300.0);
-        setDrawingFrame(h.settings, u"layout"_s, std::nullopt);
-        QVERIFY(!drawingFrame(h.settings, u"layout"_s));
-        QVERIFY(drawingFrame(h.settings, schematicZoneKey(u"sheet"_s)));
+        const auto before = wireLength(h, LayoutGraph(h), h.wires.front());
+        h.info.units = Units::Inches;
+        QCOMPARE(layoutWorkspaceGrid(h).pitch, 152.4);
+        QCOMPARE(layoutWorkspaceGrid(h).location({250,250}), u"B1"_s);
+        QVERIFY(layoutWorkspaceGrid(h).location({390,390}) != grid.location({390,390}));
+        QCOMPARE(wireLength(h, LayoutGraph(h), h.wires.front()).cutMm, before.cutMm);
+        QString error;
+        const auto reopened = io::deserializeHarness(io::serializeHarness(h), &error);
+        QVERIFY2(reopened, qPrintable(error));
+        QVERIFY(*reopened == h);
+        // A 1.4 fixed frame contributes its top-left origin only. Contents stay unchanged.
+        auto entries = io::serializeHarness(h);
+        auto root = QJsonDocument::fromJson(entries[QString(io::kHarnessEntry)]).object();
+        auto settings = root.value(u"settings").toObject();
+        settings.remove(u"workspaceGridOrigin");
+        settings[u"drawingZones"] = QJsonObject{{u"layout"_s, QJsonObject{{u"x"_s, 123}, {u"y"_s, 456}}}};
+        root[u"settings"] = settings;
+        entries[QString(io::kHarnessEntry)] = QJsonDocument(root).toJson();
+        const auto migrated = io::deserializeHarness(entries, &error);
+        QVERIFY2(migrated, qPrintable(error));
+        QCOMPARE(migrated->settings.layoutGridOrigin, QPointF(123,456));
+        QVERIFY(migrated->layoutSegments == h.layoutSegments && migrated->wires == h.wires && migrated->layoutNodes == h.layoutNodes);
     }
 
     void rounding()

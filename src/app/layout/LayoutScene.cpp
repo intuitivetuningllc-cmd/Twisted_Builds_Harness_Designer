@@ -450,12 +450,6 @@ void LayoutScene::syncSelectionFromModel()
     m_syncingSelection = false;
 }
 
-void LayoutScene::drawForeground(QPainter *painter, const QRectF &)
-{
-    if (const auto frame = drawingFrame(m_model->harness().settings, QStringLiteral("layout")))
-        paintDrawingFrame(painter, *frame);
-}
-
 void LayoutScene::drawBackground(QPainter *painter, const QRectF &rect)
 {
     drawCanvasBackground(painter, rect, palette());

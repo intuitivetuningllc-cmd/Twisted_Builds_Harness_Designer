@@ -420,6 +420,18 @@ std::vector<Problem> findProblems(const Harness &harness, const Library &library
         problems.push_back({Problem::Kind::UnroutedWire, w.id,
                             Tr::tr("Wire %1 is not routed: %2.").arg(describeWire(harness, w), reason)});
     }
+    // Isolated schematic connectors have no wire warning to point out missing layout placement.
+    for (const auto &c : harness.connectors) {
+        const bool inLayout = std::any_of(harness.layoutNodes.begin(), harness.layoutNodes.end(), [&](const auto &n) {
+            return n.type == LayoutNodeType::Connector && n.refId == c.id;
+        });
+        const bool wired = std::any_of(harness.wires.begin(), harness.wires.end(), [&](const auto &w) {
+            return wireEndItemId(w.endA) == c.id || wireEndItemId(w.endB) == c.id;
+        });
+        if (!inLayout && !wired && harness.schematic.placements.contains(c.id))
+            problems.push_back({Problem::Kind::ConnectorNotInLayout, c.id,
+                                Tr::tr("%1 — connector is not placed in Layout.").arg(c.label)});
+    }
     addPartProblems(harness, library, problems);
     QHash<QString, int> circuitUses;
     for (const Wire &w : harness.wires) {

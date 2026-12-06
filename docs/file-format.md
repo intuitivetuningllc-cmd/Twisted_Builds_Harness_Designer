@@ -609,18 +609,25 @@ stay catalog-only until the harness format can distinguish those identities.
 Select **Duplicate** to change the manufacturer or part number on a professional
 record. Used records are embedded with the existing harness library entries.
 
-### Drawing coordinate frames (CatalogReview1.4)
+### Integrated workspace drawing locations (CatalogReview1.5)
 
-Optional `settings.drawingZones` entries store an independent `layout` frame or
-`schematic:<sheetId>` frame: `x`, `y`, `width`, `height` (scene drawing units),
-`rows`, `columns` and `internalLines`. View > Drawing Coordinates edits the
-current canvas only. Frames print on the corresponding drawing pages; row letters
-and column numbers remain fixed when zooming or panning. Legacy drawings without
-a frame open unchanged. Layout problem references list the zones crossed by the
-branch drawing, including curved branches; schematic connector references use
-the connector placement on each framed sheet. These are drawing references, not
-physical harness length measurements. The Problems list retains its existing
-click-to-select and protection-layer review behavior.
+`settings.workspaceGridOrigin` stores the Layout origin (`x`, `y` scene drawing
+units); each `schematic.sheets[]` entry has its own `workspaceGridOrigin`. Both
+default to (-250, -250). A legacy 1.4 `drawingZones` frame contributes its old
+top-left origin when an explicit origin is absent; old overlay metadata is
+preserved but no longer rendered as a separately sized frame. No object moves.
+Initial workspace is 16 columns A–P and 10 rows 0–9; square pitch is 250 mm
+in metric and 152.4 mm in imperial. The visible grid automatically grows in
+whole cells to include all drawing contents. Extent is derived, not an address
+constraint; adding objects never moves the origin. Left-of-origin columns use
+-A, -B, etc.; rows above the origin use -1, -2, etc. Negative locations use
+explicit column/row wording. Changing display units intentionally changes the
+pitch and recomputes addresses, not entered physical lengths, routes or BOM.
+Screen rulers and reserved corner key follow the workspace; PDF uses the same
+origin, pitch, extent and axis labels. A Problems entry references its actual
+sheet or layout branch/location, and clicks navigate to the affected endpoint,
+route or layer, not an unavailable layout item. Schema 7 is retained because
+this is optional presentation metadata; older builds do not render the new grid.
 
 ### Tape and wrap layers (schema 7)
 

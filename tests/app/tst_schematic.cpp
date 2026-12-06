@@ -157,15 +157,16 @@ private slots:
         const auto shown = [&] { return view.mapToScene(view.viewport()->rect()).boundingRect(); };
         QVERIFY(shown().contains(QPointF(0, 0)));
         QVERIFY(shown().contains(QPointF(600, 0)));
-        // Fitted to the first sheet (about 700 wide in 800 px), not out to the lamp at 3000:
-        // that would take a scale near 800 / 3100 = 0.26.
-        QVERIFY(view.transform().m11() > 0.5);
+        // The first sheet now fits the whole required grid, not just its objects.
+        QVERIFY(shown().contains(view.activeWorkspaceGrid()->rect()));
+        const auto firstGrid = view.activeWorkspaceGrid()->rect();
         QVERIFY(!shown().contains(QPointF(3000, 3000)));
 
         view.schematicScene()->setCurrentSheet(u"far"_s);
         QTest::qWait(20);
         QVERIFY(shown().contains(QPointF(3000, 3000)));
-        QVERIFY(!shown().contains(QPointF(0, 0)));
+        QVERIFY(shown().contains(view.activeWorkspaceGrid()->rect()));
+        QVERIFY(view.activeWorkspaceGrid()->rect().width() > firstGrid.width());
 
         // A resize refits until the user zooms; after that it is left alone.
         view.resize(900, 700);

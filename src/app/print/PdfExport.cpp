@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "print/PdfExport.h"
 #include "model/DrawingZones.h"
+#include "ui/DrawingFrame.h"
 
 #include "SelectionModel.h"
 #include "bom/BomCsv.h"
@@ -61,7 +62,15 @@ public:
     using SchematicScene::SchematicScene;
 
 protected:
-    void drawBackground(QPainter *painter, const QRectF &rect) override { painter->fillRect(rect, Qt::white); }
+    void drawBackground(QPainter *painter, const QRectF &rect) override {
+        painter->fillRect(rect, Qt::white);
+        if (const auto grid = sceneWorkspaceGrid(*this))
+            paintWorkspaceGridLines(painter, *grid, rect, QColor(210, 216, 222));
+    }
+    void drawForeground(QPainter *painter, const QRectF &) override {
+        if (const auto grid = sceneWorkspaceGrid(*this))
+            paintWorkspaceGridPrintLabels(painter, *grid, model()->harness().info.units);
+    }
 };
 
 class PrintLayoutScene : public LayoutScene
@@ -70,7 +79,15 @@ public:
     using LayoutScene::LayoutScene;
 
 protected:
-    void drawBackground(QPainter *painter, const QRectF &rect) override { painter->fillRect(rect, Qt::white); }
+    void drawBackground(QPainter *painter, const QRectF &rect) override {
+        painter->fillRect(rect, Qt::white);
+        if (const auto grid = sceneWorkspaceGrid(*this))
+            paintWorkspaceGridLines(painter, *grid, rect, QColor(210, 216, 222));
+    }
+    void drawForeground(QPainter *painter, const QRectF &) override {
+        if (const auto grid = sceneWorkspaceGrid(*this))
+            paintWorkspaceGridPrintLabels(painter, *grid, model()->harness().info.units);
+    }
 };
 
 // ---- Tables -------------------------------------------------------------------------
@@ -524,13 +541,7 @@ QRectF visibleItemsRect(const QGraphicsScene &scene)
         if (item->isVisible())
             rect |= item->sceneBoundingRect();
     }
-    std::optional<DrawingFrame> frame;
-    if (const auto *layout = dynamic_cast<const LayoutScene *>(&scene))
-        frame = drawingFrame(layout->model()->harness().settings, QStringLiteral("layout"));
-    else if (const auto *schematic = dynamic_cast<const SchematicScene *>(&scene))
-        frame = drawingFrame(schematic->model()->harness().settings, schematicZoneKey(schematic->currentSheet()));
-    if (frame)
-        rect |= frame->rect.adjusted(-36, -22, 0, 0);
+    if (const auto grid = sceneWorkspaceGrid(scene)) rect |= gridPrintBounds(*grid);
     return rect;
 }
 

@@ -68,6 +68,9 @@ struct Settings {
     double twistTakeUpPercent = 5.0;
     QJsonObject extra;
 
+    // Presentation-only origin, independent of physical dimensions and display units.
+    QPointF layoutGridOrigin{-250, -250};
+
     bool operator==(const Settings &) const = default;
 };
 
@@ -355,6 +358,7 @@ struct SchematicSheet {
     QString id;
     QString name; // empty = "Sheet N" by position
     QJsonObject extra;
+    QPointF gridOrigin{-250, -250};
 
     bool operator==(const SchematicSheet &) const = default;
 };
