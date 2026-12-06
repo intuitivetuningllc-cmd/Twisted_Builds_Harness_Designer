@@ -7,8 +7,9 @@
 namespace tbh::app::libraryStore {
 
 QString userLibraryPath();
-// The approximate seed library shipped with the app.
+// Fresh profile defaults, including the reviewed-for-distribution manufacturer packs.
 Library defaultLibrary();
+QStringList bundledCatalogPaths();
 // The user's library; the seed library if there is none yet. If the file exists but cannot
 // be read, returns the seed library and explains why in `warning` (the file is left alone).
 // A library saved before connector parts existed (v0.1.0) gets the seed connector parts it

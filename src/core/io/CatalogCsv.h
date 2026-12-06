@@ -65,5 +65,8 @@ Preview previewPack(const QByteArray &data, const Library &library);
 Library apply(const Library &library, const Preview &preview, const QList<int> &replaceLines = {});
 std::vector<QJsonObject> records(const Library &library);
 QString identity(const QJsonObject &record);
+// Lower scores rank first. A missing result means no match. Search normalization
+// is independent of the persistent identity used for imports and project references.
+std::optional<int> searchRelevance(const QJsonObject &record, const QString &query);
 
 } // namespace tbh::io::catalog

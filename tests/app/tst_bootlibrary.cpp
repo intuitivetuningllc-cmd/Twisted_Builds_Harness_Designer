@@ -4,6 +4,7 @@
 #include "Document.h"
 #include "LibraryStore.h"
 #include "io/PartsCsv.h"
+#include "model/Library.h"
 #include "ui/BootPartsPage.h"
 #include "ui/CatalogPage.h"
 #include "ui/LibraryDialog.h"
@@ -27,6 +28,8 @@
 #include <QTextBrowser>
 #include <QTimer>
 #include <QUuid>
+
+#include <algorithm>
 
 using namespace tbh;
 using namespace tbh::app;
@@ -201,6 +204,68 @@ private slots:
         QCOMPARE(table->item(0, 2)->text(), u"0007"_s);
         tabs->setCurrentIndex(0);
         QCOMPARE(table->rowCount(), 2);
+    }
+
+    void bundledCatalogAndExistingProfile()
+    {
+        const auto original = libraryStore::loadUserLibrary(nullptr);
+        QCOMPARE(original.catalogParts.size(), size_t(27));
+        QCOMPARE(original.catalogVersions, (QStringList{u"nomex-2026-12.1"_s, u"te-components-2026-12.1"_s}));
+        const auto rt = std::find_if(original.catalogParts.begin(), original.catalogParts.end(), [](const auto &part) {
+            return part.value(u"partNumber").toString() == u"NB17592001";
+        });
+        QVERIFY(rt != original.catalogParts.end());
+        const QJsonObject unrelated{{u"manufacturer"_s, u"Another maker"_s}, {u"partNumber"_s, u"OTHER-1"_s},
+                                    {u"description"_s, u"Related documentation RT 375"_s}};
+        for (const QString &query : {u"rt"_s, u"375"_s, u"RT-375"_s, u"RT375"_s, u"rt 375"_s,
+                                     u"te connectivity rt 375"_s, u"nb17592001"_s}) {
+            QVERIFY2(io::catalog::searchRelevance(*rt, query).has_value(), qPrintable(query));
+        }
+        QVERIFY(io::catalog::searchRelevance(*rt, u"rt"_s) < io::catalog::searchRelevance(unrelated, u"rt"_s));
+        LibraryDialog dialog(original);
+        auto *page = dialog.findChild<CatalogPage *>();
+        QVERIFY(page);
+        auto *search = named<QLineEdit>(*page, u"Search parts and sources"_s);
+        auto *table = named<QTableWidget>(*page, u"Catalog results"_s);
+        QVERIFY(search && table);
+        search->setText(u"rt"_s);
+        QVERIFY(table->rowCount() > 0);
+        QCOMPARE(table->item(0, 2)->text(), u"NB17592001"_s);
+        page->restrictToCategory(u"heat-shrink"_s);
+        search->setText(u"RT375"_s);
+        QCOMPARE(table->rowCount(), 1);
+        QCOMPARE(table->item(0, 2)->text(), u"NB17592001"_s);
+
+        // Simulate an existing 1.3 library with an override and deliberate deletions.
+        Library customized = original;
+        customized.catalogParts = {*rt};
+        customized.catalogParts[0][u"notes"] = u"User note"_s;
+        customized.catalogParts[0][u"locked"] = true;
+        customized.bootParts.push_back(testBoot());
+        QString error;
+        QVERIFY2(libraryStore::saveUserLibrary(customized, &error), qPrintable(error));
+        QVERIFY(libraryStore::loadUserLibrary(&error) == customized);
+        QVERIFY(libraryStore::loadUserLibrary(&error) == customized);
+        QVERIFY(QFile::remove(libraryStore::userLibraryPath()));
+    }
+
+    void unreadableLibraryCannotBeOverwritten()
+    {
+        const auto path = libraryStore::userLibraryPath();
+        QVERIFY(QDir().mkpath(QFileInfo(path).absolutePath()));
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        const QByteArray bytes("{broken file");
+        QCOMPARE(file.write(bytes), bytes.size());
+        file.close();
+        QString warning;
+        QCOMPARE(libraryStore::loadUserLibrary(&warning).catalogParts.size(), size_t(27));
+        QVERIFY(!warning.isEmpty());
+        QVERIFY(!libraryStore::saveUserLibrary({}, &warning));
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        QCOMPARE(file.readAll(), bytes);
+        file.close();
+        QVERIFY(QFile::remove(path));
     }
 
     void stageTwoWritesSeparateCatalog()

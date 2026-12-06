@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ui/CatalogPage.h"
 
+#include "LibraryStore.h"
 #include "io/PartsCsv.h"
 #include "model/Library.h"
 
@@ -146,7 +147,8 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     : QWidget(parent), m_read(std::move(read)), m_write(std::move(write)), m_history(new QUndoStack(this)),
       m_categories(new QComboBox(this)), m_verification(new QComboBox(this)),
       m_search(new QLineEdit(this)), m_manufacturer(new QLineEdit(this)), m_family(new QLineEdit(this)),
-      m_temperature(new QLineEdit(this)), m_table(new QTableWidget(0, 7, this)),
+      m_temperature(new QLineEdit(this)), m_matchCount(new QLabel(this)),
+      m_relevance(new QPushButton(tr("Restore relevance order"), this)), m_table(new QTableWidget(0, 7, this)),
       m_details(new QTextBrowser(this))
 {
     auto *layout = new QVBoxLayout(this);
@@ -173,6 +175,15 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     filters->addWidget(m_categories);
     filters->addWidget(m_search, 1);
     filters->addWidget(m_verification);
+    filters->addWidget(m_matchCount);
+    m_matchCount->setAccessibleName(tr("Matching catalog records"));
+    advanced->addWidget(m_relevance);
+    m_relevance->setAutoDefault(false);
+    m_relevance->hide();
+    connect(m_relevance, &QPushButton::clicked, this, [this] {
+        m_sortColumn = -1;
+        updateTable();
+    });
     for (const auto &[edit, label] : {std::pair{m_search, tr("Search parts and sources")},
             std::pair{m_manufacturer, tr("Manufacturer")}, std::pair{m_family, tr("Product family")},
             std::pair{m_temperature, tr("Service temperature includes (°C)")}}) {
@@ -202,7 +213,14 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     connect(m_table->horizontalHeader(), &QHeaderView::sectionResized, this, [this] {
         QSettings().setValue(u"catalog/resultsHeader"_s, m_table->horizontalHeader()->saveState());
     });
-    m_table->setSortingEnabled(true);
+    m_table->horizontalHeader()->setSectionsClickable(true);
+    m_table->horizontalHeader()->setSortIndicatorShown(false);
+    connect(m_table->horizontalHeader(), &QHeaderView::sectionClicked, this, [this](int column) {
+        m_sortOrder = column == m_sortColumn && m_sortOrder == Qt::AscendingOrder
+            ? Qt::DescendingOrder : Qt::AscendingOrder;
+        m_sortColumn = column;
+        updateTable();
+    });
     m_details->setAccessibleName(tr("Catalog part details"));
     m_details->setOpenLinks(false);
     m_details->setTextInteractionFlags(Qt::TextBrowserInteraction);
@@ -248,22 +266,25 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     button(exchange, tr("Import CSV / Pack…"), &CatalogPage::importFile);
     button(exchange, tr("Export CSV…"), &CatalogPage::exportCsv);
     button(exchange, tr("Download Templates / AI Instructions…"), &CatalogPage::downloadTemplates);
-    auto *bundled = new QPushButton(tr("Catalog Packs"), this);
+    auto *bundled = new QPushButton(tr("Update Library"), this);
     bundled->setAutoDefault(false);
+    bundled->setToolTip(tr("Review bundled records missing from your library or import an offline catalog pack."));
     auto *packs = new QMenu(bundled);
     auto openPack = [this](const QString &path) {
         QFile file(path);
         if (file.open(QIODevice::ReadOnly))
-            reviewImport(file.readAll(), true);
+            reviewImport(file.readAll(), true, false, true);
         else
             QMessageBox::warning(this, tr("Catalog pack"), file.errorString());
     };
-    packs->addAction(tr("Nomex sleeving (23 records)"), this, [openPack] {
-        openPack(u":/catalog/nomex-2026-12.json"_s);
+    const auto bundledPaths = libraryStore::bundledCatalogPaths();
+    packs->addAction(tr("Review missing Nomex sleeving records"), this, [openPack, bundledPaths] {
+        openPack(bundledPaths[0]);
     });
-    packs->addAction(tr("TE Connectivity components (4 records)"), this, [openPack] {
-        openPack(u":/catalog/te-components-2026-12.json"_s);
+    packs->addAction(tr("Review missing TE Connectivity records"), this, [openPack, bundledPaths] {
+        openPack(bundledPaths[1]);
     });
+    packs->addAction(tr("Import an offline pack or CSV…"), this, &CatalogPage::importFile);
     bundled->setMenu(packs);
     exchange->addWidget(bundled);
     exchange->addStretch();
@@ -294,13 +315,16 @@ void CatalogPage::updateTable()
 {
     m_table->setSortingEnabled(false);
     m_table->setRowCount(0);
+    m_relevance->setVisible(m_sortColumn >= 0);
+    m_table->horizontalHeader()->setSortIndicatorShown(m_sortColumn >= 0);
+    m_matchCount->setText(tr("%n match(es)", nullptr, 0));
     bool validTemperature = false;
     const double temperature = m_temperature->text().toDouble(&validTemperature);
     if (!m_temperature->text().trimmed().isEmpty() && (!validTemperature || !std::isfinite(temperature))) {
-        m_table->setSortingEnabled(true);
         m_details->setPlainText(tr("Enter one numeric service temperature in °C."));
         return;
     }
+    std::vector<std::pair<int, size_t>> matches;
     for (size_t i = 0; i < m_rows.size(); ++i) {
         const QJsonObject &part = m_rows[i];
         const QString group = part.value(u"category").toString();
@@ -316,13 +340,21 @@ void CatalogPage::updateTable()
             (validTemperature && (!minimum.isDouble() || !maximum.isDouble()
                                   || temperature < minimum.toDouble() || temperature > maximum.toDouble())))
             continue;
-        const QString document = QString::fromUtf8(QJsonDocument(part).toJson(QJsonDocument::Compact));
-        if (!document.contains(m_search->text().trimmed(), Qt::CaseInsensitive))
-            continue;
+        if (const auto score = cat::searchRelevance(part, m_search->text()))
+            matches.emplace_back(*score, i);
+    }
+    std::sort(matches.begin(), matches.end());
+    for (const auto &[score, i] : matches) {
+        Q_UNUSED(score);
+        const QJsonObject &part = m_rows[i];
+        const auto minimum = part.value(u"serviceMinC");
+        const auto maximum = part.value(u"serviceMaxC");
         const int row = m_table->rowCount();
         m_table->insertRow(row);
-        const QStringList cells{catalogCategoryLabel(group), make, part.value(u"partNumber").toString(), family,
-                                part.value(u"type").toString(), part.contains(u"native") ? tr("Native record") : status,
+        const QStringList cells{catalogCategoryLabel(part.value(u"category").toString()),
+                                part.value(u"manufacturer").toString(), part.value(u"partNumber").toString(),
+                                part.value(u"family").toString(), part.value(u"type").toString(),
+                                part.contains(u"native") ? tr("Native record") : part.value(u"verification").toString(u"unreviewed"_s),
                                 minimum.isDouble() || maximum.isDouble()
                                     ? u"%1 … %2"_s.arg(displayValue(minimum), displayValue(maximum)) : QString()};
         for (int column = 0; column < cells.size(); ++column) {
@@ -332,7 +364,9 @@ void CatalogPage::updateTable()
         }
         m_table->item(row, 0)->setData(Qt::UserRole, qulonglong(i));
     }
-    m_table->setSortingEnabled(true);
+    if (m_sortColumn >= 0)
+        m_table->sortItems(m_sortColumn, m_sortOrder);
+    m_matchCount->setText(tr("%n match(es)", nullptr, m_table->rowCount()));
     showDetails();
 }
 
@@ -622,7 +656,7 @@ void CatalogPage::importFile()
         QMessageBox::warning(this, tr("Import Catalog"), file.errorString());
 }
 
-void CatalogPage::reviewImport(const QByteArray &data, bool pack, bool legacy)
+void CatalogPage::reviewImport(const QByteArray &data, bool pack, bool legacy, bool missingOnly)
 {
     const auto current = m_read();
     if (!current)
@@ -656,11 +690,21 @@ void CatalogPage::reviewImport(const QByteArray &data, bool pack, bool legacy)
         QMessageBox::warning(this, tr("Import Catalog"), preview.error);
         return;
     }
+    if (missingOnly) {
+        std::erase_if(preview.rows, [](const cat::Row &row) { return row.change != cat::Change::Add; });
+        if (preview.rows.empty()) {
+            QMessageBox::information(this, tr("Bundled Catalog"), tr("There are no missing records in pack %1.")
+                                     .arg(preview.packVersion));
+            return;
+        }
+    }
     QDialog dialog(this);
-    dialog.setWindowTitle(tr("Review Catalog Import"));
+    dialog.setWindowTitle(missingOnly ? tr("Review Missing Bundled Records") : tr("Review Catalog Import"));
     dialog.resize(880, 540);
     auto *layout = new QVBoxLayout(&dialog);
-    auto *summary = new QLabel(tr("New rows are selected. Existing values are kept unless you select a conflict."), &dialog);
+    auto *summary = new QLabel(missingOnly
+        ? tr("Select only the missing records you want to restore. This list may include parts you previously deleted.")
+        : tr("New rows are selected. Existing values are kept unless you select a conflict."), &dialog);
     summary->setWordWrap(true);
     layout->addWidget(summary);
     if (!preview.packVersion.isEmpty())
@@ -683,7 +727,7 @@ void CatalogPage::reviewImport(const QByteArray &data, bool pack, bool legacy)
         table->insertRow(index);
         auto *choice = new QTableWidgetItem;
         if (row.change == cat::Change::Add || row.change == cat::Change::Conflict)
-            choice->setCheckState(row.change == cat::Change::Add ? Qt::Checked : Qt::Unchecked);
+            choice->setCheckState(row.change == cat::Change::Add && !missingOnly ? Qt::Checked : Qt::Unchecked);
         table->setItem(index, 0, choice);
         table->setItem(index, 1, new QTableWidgetItem(legacy ? QString() : QString::number(row.line)));
         table->setItem(index, 2, new QTableWidgetItem(changeLabel(row.change)));

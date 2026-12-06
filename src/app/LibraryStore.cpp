@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "LibraryStore.h"
 
+#include "io/CatalogCsv.h"
 #include "io/HarnessJson.h"
 #include "model/Library.h"
 
@@ -31,7 +32,10 @@ Library withSeedConnectorParts(const Library &library)
 {
     if (QSettings().value(QLatin1StringView(kConnectorPartsSeededKey)).toBool())
         return library;
-    const Library seed = defaultLibrary();
+    QFile file(QStringLiteral(":/default-library/library.json"));
+    if (!file.open(QIODevice::ReadOnly))
+        return library;
+    const Library seed = io::deserializeLibrary(file.readAll(), nullptr).value_or(Library{});
     Library parts;
     parts.connectorParts = seed.connectorParts;
     parts.pinParts = seed.pinParts;
@@ -54,9 +58,20 @@ QString userLibraryPath()
 Library defaultLibrary()
 {
     QFile file(QStringLiteral(":/default-library/library.json"));
-    if (!file.open(QIODevice::ReadOnly))
-        return {};
-    return io::deserializeLibrary(file.readAll(), nullptr).value_or(Library{});
+    Library library;
+    if (file.open(QIODevice::ReadOnly))
+        library = io::deserializeLibrary(file.readAll(), nullptr).value_or(Library{});
+    for (const QString &path : bundledCatalogPaths()) {
+        QFile pack(path);
+        if (pack.open(QIODevice::ReadOnly))
+            library = io::catalog::apply(library, io::catalog::previewPack(pack.readAll(), library));
+    }
+    return library;
+}
+
+QStringList bundledCatalogPaths()
+{
+    return {QStringLiteral(":/catalog/nomex-2026-12.json"), QStringLiteral(":/catalog/te-components-2026-12.json")};
 }
 
 Library loadUserLibrary(QString *warning)
@@ -91,6 +106,16 @@ Library loadUserLibrary(QString *warning)
 bool saveUserLibrary(const Library &library, QString *error)
 {
     const QString path = userLibraryPath();
+    QFile existing(path);
+    if (existing.exists() && (!existing.open(QIODevice::ReadOnly)
+                              || !io::deserializeLibrary(existing.readAll(), nullptr))) {
+        if (error)
+            *error = Tr::tr("Could not save the parts library because the existing file at %1 could not be read. "
+                            "Keep a backup of that file before recovering or replacing it.")
+                         .arg(QDir::toNativeSeparators(path));
+        return false;
+    }
+    existing.close();
     QDir().mkpath(QFileInfo(path).absolutePath());
     QSaveFile file(path);
     const QByteArray data = io::serializeLibrary(library);

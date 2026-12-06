@@ -566,6 +566,63 @@ QByteArray exportCsv(const Library &library, const QString &category)
     return data;
 }
 
+std::optional<int> searchRelevance(const QJsonObject &record, const QString &query)
+{
+    const auto compact = [](QStringView value) {
+        QString result;
+        for (QChar c : value) {
+            if (c.isLetterOrNumber())
+                result += c;
+        }
+        return result.toCaseFolded();
+    };
+    const QString needle = query.simplified().toCaseFolded();
+    if (needle.isEmpty())
+        return 0;
+    const QString key = compact(needle);
+    const QString part = record.value(u"partNumber").toString().toCaseFolded();
+    const QString family = record.value(u"family").toString().toCaseFolded();
+    const QString number = compact(part);
+    const QString make = record.value(u"manufacturer").toString().toCaseFolded();
+    if (part == needle)
+        return 0;
+    if (!key.isEmpty()) {
+        if (number == key)
+            return 1;
+        if (number.startsWith(key))
+            return 2;
+        if (compact(family) == key)
+            return 3;
+        for (const QString &word : family.simplified().split(u' ')) {
+            if (compact(word).startsWith(key))
+                return 4;
+        }
+        if (compact(family).contains(key))
+            return 5;
+        if (number.contains(key))
+            return 6;
+    }
+    const auto matchesTerms = [&](const QString &value) {
+        const QString folded = value.toCaseFolded();
+        if (folded.contains(needle))
+            return true;
+        const auto terms = needle.split(u' ', Qt::SkipEmptyParts);
+        return terms.size() > 1 && std::all_of(terms.begin(), terms.end(),
+            [&](const QString &term) { return folded.contains(term); });
+    };
+    const QString identityText = make + u' ' + family + u' ' + part;
+    if (matchesTerms(identityText))
+        return 7;
+    QString metadata = identityText;
+    for (auto it = record.begin(); it != record.end(); ++it) {
+        if (it.value().isString())
+            metadata += u' ' + it.value().toString();
+        else if (it.value().isArray() || it.value().isObject())
+            metadata += u' ' + fieldText(it.value());
+    }
+    return matchesTerms(metadata) ? std::optional(8) : std::nullopt;
+}
+
 Preview previewCsv(const QByteArray &data, const Library &library)
 {
     Preview preview;

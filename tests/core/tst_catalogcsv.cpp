@@ -258,6 +258,12 @@ void TestCatalogCsv::selectorRecordsUseSourceIdentityAndKeepEvidence()
     QVERIFY(withoutUserCatalog.library().sleeving(id));
     QVERIFY(withoutUserCatalog.library().catalogParts == harness.library.catalogParts);
 
+    Library successor = *raw;
+    successor.catalogParts[0][u"applicationMaxMm"] = 25.0;
+    withoutUserCatalog.setUserLibrary(successor);
+    QCOMPARE(calc::checkSleeving(*withoutUserCatalog.library().sleeving(id), 9, 10), calc::SleevingFit::TooSmall);
+    QCOMPARE(withoutUserCatalog.userLibrary().catalogParts.front().value(u"applicationMaxMm").toDouble(), 25.0);
+
     harness.library = {};
     model.reset(std::move(harness));
     model.setUserLibrary({});

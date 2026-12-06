@@ -9,7 +9,9 @@
 #include <optional>
 
 class QComboBox;
+class QLabel;
 class QLineEdit;
+class QPushButton;
 class QTableWidget;
 class QTextBrowser;
 class QUndoStack;
@@ -27,7 +29,7 @@ public:
     CatalogPage(Read read, Write write, QWidget *parent);
     void reload();
     void restrictToCategory(const QString &category);
-    void reviewImport(const QByteArray &data, bool pack = false, bool legacy = false);
+    void reviewImport(const QByteArray &data, bool pack = false, bool legacy = false, bool missingOnly = false);
 
 private:
     void updateTable();
@@ -53,8 +55,12 @@ private:
     QLineEdit *m_manufacturer;
     QLineEdit *m_family;
     QLineEdit *m_temperature;
+    QLabel *m_matchCount;
+    QPushButton *m_relevance;
     QTableWidget *m_table;
     QTextBrowser *m_details;
+    int m_sortColumn = -1;
+    Qt::SortOrder m_sortOrder = Qt::AscendingOrder;
 };
 
 } // namespace tbh::app

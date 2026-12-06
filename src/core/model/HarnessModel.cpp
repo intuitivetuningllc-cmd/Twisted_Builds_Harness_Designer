@@ -3,10 +3,30 @@
 
 #include "model/Library.h"
 
+#include <QHash>
+#include <QSet>
+
 #include <algorithm>
 
 namespace tbh {
 
+namespace {
+
+Library effectiveLibrary(const Library &user, const Library &project)
+{
+    Library resolved = mergeLibraries(user, project);
+    QHash<QString, const QJsonObject *> pinned;
+    for (const auto &part : project.catalogParts)
+        pinned.insert(catalogReference(part), &part);
+    for (auto &part : resolved.catalogParts) {
+        if (const auto *snapshot = pinned.value(catalogReference(part)))
+            part = *snapshot;
+    }
+    addCatalogSelectorParts(resolved);
+    return resolved;
+}
+
+} // namespace
 
 template<>
 std::vector<Connector> &HarnessModel::items<Connector>() { return m_harness.connectors; }
@@ -57,8 +77,7 @@ HarnessModel::HarnessModel(QObject *parent)
 void HarnessModel::reset(Harness harness)
 {
     m_harness = std::move(harness);
-    m_library = mergeLibraries(m_userLibrary, m_harness.library);
-    addCatalogSelectorParts(m_library);
+    m_library = effectiveLibrary(m_userLibrary, m_harness.library);
     emit harnessReset();
 }
 
@@ -66,15 +85,21 @@ void HarnessModel::setUserLibrary(Library library)
 {
     // Keep source data for selected parts if a subsequent catalog edit removes them.
     Library snapshot = usedLibraryEntries(m_harness, m_library);
-    const auto native = [](const auto &part) { return !part.extra.contains(u"catalogRef"); };
-    std::erase_if(snapshot.wireTypes, native);
-    std::erase_if(snapshot.sleevings, native);
-    std::erase_if(snapshot.connectorParts, native);
-    std::erase_if(snapshot.pinParts, native);
+    QSet<QString> incoming;
+    for (const auto &record : library.catalogParts)
+        incoming.insert(catalogReference(record));
+    std::erase_if(snapshot.catalogParts, [&](const auto &record) { return incoming.contains(catalogReference(record)); });
+    const auto stillAvailable = [&](const auto &part) {
+        const QString ref = part.extra.value(u"catalogRef").toString();
+        return ref.isEmpty() || incoming.contains(ref);
+    };
+    std::erase_if(snapshot.wireTypes, stillAvailable);
+    std::erase_if(snapshot.sleevings, stillAvailable);
+    std::erase_if(snapshot.connectorParts, stillAvailable);
+    std::erase_if(snapshot.pinParts, stillAvailable);
     m_harness.library = mergeLibraries(m_harness.library, snapshot);
     m_userLibrary = std::move(library);
-    m_library = mergeLibraries(m_userLibrary, m_harness.library);
-    addCatalogSelectorParts(m_library);
+    m_library = effectiveLibrary(m_userLibrary, m_harness.library);
     emit libraryChanged();
 }
 
