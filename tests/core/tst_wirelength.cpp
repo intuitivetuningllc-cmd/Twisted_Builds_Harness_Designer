@@ -4,7 +4,9 @@
 #include "model/DrawingZones.h"
 #include "io/HarnessJson.h"
 #include "io/FileFormat.h"
+#include "bom/Bom.h"
 #include <QJsonDocument>
+#include <QJsonArray>
 
 #include <QTest>
 
@@ -46,11 +48,18 @@ private slots:
         QVERIFY(layoutBranchZones(h, s, grid).contains(u"B1"_s));
         QCOMPARE(s.lengthMm, 300.0);
         const auto before = wireLength(h, LayoutGraph(h), h.wires.front());
+        const auto beforeBom = bom::buildBom(h, h.library);
         h.info.units = Units::Inches;
         QCOMPARE(layoutWorkspaceGrid(h).pitch, 152.4);
         QCOMPARE(layoutWorkspaceGrid(h).location({250,250}), u"B1"_s);
         QVERIFY(layoutWorkspaceGrid(h).location({390,390}) != grid.location({390,390}));
         QCOMPARE(wireLength(h, LayoutGraph(h), h.wires.front()).cutMm, before.cutMm);
+        const auto afterBom = bom::buildBom(h, h.library);
+        QCOMPARE(afterBom.wires.size(), beforeBom.wires.size());
+        for (size_t i=0;i<afterBom.wires.size();++i) {
+            QCOMPARE(afterBom.wires[i].lengthMm, beforeBom.wires[i].lengthMm);
+            QCOMPARE(afterBom.wires[i].lengthWithWasteMm, beforeBom.wires[i].lengthWithWasteMm);
+        }
         QString error;
         const auto reopened = io::deserializeHarness(io::serializeHarness(h), &error);
         QVERIFY2(reopened, qPrintable(error));
@@ -60,12 +69,21 @@ private slots:
         auto root = QJsonDocument::fromJson(entries[QString(io::kHarnessEntry)]).object();
         auto settings = root.value(u"settings").toObject();
         settings.remove(u"workspaceGridOrigin");
-        settings[u"drawingZones"] = QJsonObject{{u"layout"_s, QJsonObject{{u"x"_s, 123}, {u"y"_s, 456}}}};
+        settings[u"drawingZones"] = QJsonObject{{u"layout"_s, QJsonObject{{u"x"_s, 123}, {u"y"_s, 456}}},
+            {QStringLiteral("schematic:") + h.schematic.sheets.front().id, QJsonObject{{u"x"_s, 700}, {u"y"_s,-300}}}};
         root[u"settings"] = settings;
         entries[QString(io::kHarnessEntry)] = QJsonDocument(root).toJson();
+        auto schematic = QJsonDocument::fromJson(entries[QString(io::kSchematicEntry)]).object();
+        auto sheets = schematic.value(u"sheets").toArray();
+        auto firstSheet = sheets[0].toObject();
+        firstSheet.remove(u"workspaceGridOrigin");
+        sheets[0] = firstSheet;
+        schematic[u"sheets"] = sheets;
+        entries[QString(io::kSchematicEntry)] = QJsonDocument(schematic).toJson();
         const auto migrated = io::deserializeHarness(entries, &error);
         QVERIFY2(migrated, qPrintable(error));
         QCOMPARE(migrated->settings.layoutGridOrigin, QPointF(123,456));
+        QCOMPARE(migrated->schematic.sheets.front().gridOrigin, QPointF(700,-300));
         QVERIFY(migrated->layoutSegments == h.layoutSegments && migrated->wires == h.wires && migrated->layoutNodes == h.layoutNodes);
     }
 

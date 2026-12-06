@@ -28,6 +28,7 @@
 #include <QListWidget>
 #include <QPushButton>
 #include <QSignalSpy>
+#include <QStatusBar>
 #include <QTabWidget>
 #include <QTableWidget>
 #include <QTimer>
@@ -1809,6 +1810,7 @@ private slots:
             const auto printGrid = sceneWorkspaceGrid(*view->scene());
             QVERIFY(printGrid);
             QCOMPARE(printGrid->location(point), view->activeWorkspaceGrid()->location(point));
+            QTRY_VERIFY(window.statusBar()->currentMessage().contains(printGrid->location(point)));
         }
         const auto before = model->harness();
         HarnessInfo info = before.info;
@@ -1817,6 +1819,39 @@ private slots:
         QTRY_COMPARE(view->activeWorkspaceGrid()->pitch, 152.4);
         QCOMPARE(key->text(), u"Grid: 6 in × 6 in"_s);
         QVERIFY(model->harness().layoutSegments == before.layoutSegments && model->harness().wires == before.wires);
+
+        auto branch = model->harness().layoutSegments.front();
+        const double oldLength = branch.lengthMm;
+        branch.lengthMm = 0;
+        model->update(branch);
+        const auto layoutIssue = [&]() -> QListWidgetItem * {
+            for (int i=0;i<panel->count();++i)
+                if (panel->item(i)->data(Qt::UserRole+1).toString() == branch.id && panel->item(i)->text().contains(u"no length"_s))
+                    return panel->item(i);
+            return nullptr;
+        };
+        QTRY_VERIFY(layoutIssue());
+        emit panel->itemClicked(layoutIssue());
+        auto *layoutView = window.findChild<LayoutView *>();
+        QVERIFY(layoutView);
+        QTRY_VERIFY(layoutView->layoutScene()->segmentItem(branch.id)->isSelected());
+        QTRY_VERIFY(layoutView->isVisible());
+        auto node = model->harness().layoutNodes.front();
+        const auto original = node.position;
+        const auto address = layoutView->activeWorkspaceGrid()->location(original);
+        layoutView->zoomToFit();
+        const auto layoutScale = layoutView->transform().m11();
+        for (const auto point : {QPointF(-1000,100), QPointF(3500,100), QPointF(100,-1000), QPointF(100,3800)}) {
+            node.position = point;
+            model->update(node);
+            QTRY_VERIFY(layoutView->activeWorkspaceGrid()->rect().contains(layoutView->layoutScene()->nodeItem(node.id)->sceneBoundingRect()));
+            QCOMPARE(layoutView->activeWorkspaceGrid()->location(original), address);
+            QCOMPARE(layoutView->transform().m11(), layoutScale);
+        }
+        layoutView->zoomToFit();
+        QVERIFY(layoutView->mapToScene(layoutView->viewport()->rect()).boundingRect().contains(layoutView->activeWorkspaceGrid()->rect()));
+        branch.lengthMm = oldLength;
+        model->update(branch);
     }
 
     // M3 acceptance: clicking a wire in the schematic shows its explained length.

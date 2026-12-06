@@ -146,6 +146,11 @@ MainWindow::MainWindow(Theme *theme, QWidget *parent)
     connect(m_schematic, &SchematicView::statusMessage, this, showMessage);
     connect(m_layout->view(), &LayoutView::statusMessage, this, showMessage);
     connect(m_selection, &SelectionModel::selectionChanged, this, &MainWindow::showSelectionStatus);
+    auto refreshSelectedLocation = [this] { if (!m_selection->selection().isEmpty()) showSelectionStatus(); };
+    connect(model, &HarnessModel::placementChanged, this, refreshSelectedLocation);
+    connect(model, &HarnessModel::entityChanged, this, refreshSelectedLocation);
+    connect(model, &HarnessModel::infoChanged, this, refreshSelectedLocation);
+    connect(m_schematic->schematicScene(), &SchematicScene::currentSheetChanged, this, refreshSelectedLocation);
 
     m_autosave = new Autosave(m_document, this);
     m_autosave->setIntervalMinutes(preferences::autosaveMinutes());
@@ -734,19 +739,36 @@ void MainWindow::editLibrary()
 void MainWindow::showSelectionStatus()
 {
     const Selection &s = m_selection->selection();
-    const Harness &h = m_document->model()->harness();
+    const auto *model = m_document->model();
+    const Harness &h = model->harness();
+    const auto ref = [&](const QString &id) {
+        return locateProblem(*model, {calc::Problem::Kind::DuplicateCircuitId, id, {}}, m_schematic->schematicScene()).location;
+    };
     if (s.wires.size() == 1 && s.connectors.isEmpty() && s.splices.isEmpty() && s.freeEnds.isEmpty()) {
         if (const Wire *w = m_document->model()->find<Wire>(*s.wires.begin())) {
             const WireLengthText length =
                 describeWireLength(h, *w, calc::wireLength(h, calc::LayoutGraph(h), *w));
-            statusBar()->showMessage(tr("Wire %1 — cut length %2. %3")
-                                         .arg(describeWire(h, *w), length.headline, length.detail));
+            statusBar()->showMessage(tr("Wire %1 — cut length %2. %3 · %4")
+                                         .arg(describeWire(h, *w), length.headline, length.detail, ref(w->id)));
         }
     } else if (!s.isEmpty()) {
-        statusBar()->showMessage(tr("%n item(s) selected", nullptr,
-                                    int(s.wires.size() + s.connectors.size() + s.splices.size() + s.freeEnds.size()
-                                        + s.layoutNodes.size() + s.layoutSegments.size()
-                                        + s.notes.size())));
+        const int count = int(s.wires.size() + s.connectors.size() + s.splices.size() + s.freeEnds.size()
+            + s.layoutNodes.size() + s.layoutSegments.size() + s.notes.size() + s.accessories.size() + s.cables.size() + s.bomExtras.size());
+        QString location;
+        if (count == 1) {
+            for (const auto *ids : {&s.connectors, &s.splices, &s.freeEnds, &s.layoutSegments, &s.accessories, &s.cables})
+                if (!ids->isEmpty()) location = ref(*ids->begin());
+            if (!s.layoutNodes.isEmpty()) {
+                if (const auto *n = model->find<LayoutNode>(*s.layoutNodes.begin()))
+                    location = tr("Layout · %1 · %2").arg(layoutWorkspaceGrid(h).location(n->position), layoutRefLabel(h,n->refId));
+            }
+            if (!s.notes.isEmpty()) if (const auto *n = model->find<Note>(*s.notes.begin())) {
+                location = n->canvas == NoteCanvas::Layout ? tr("Layout · %1").arg(layoutWorkspaceGrid(h).location(n->position))
+                    : tr("%1 · %2").arg(sheetDisplayName(h.schematic,h.schematic.sheetIndex(n->sheetId)),
+                        schematicWorkspaceGrid(h,n->sheetId).location(n->position));
+            }
+        }
+        statusBar()->showMessage(location.isEmpty() ? tr("%n item(s) selected", nullptr, count) : location);
     } else {
         statusBar()->clearMessage();
     }

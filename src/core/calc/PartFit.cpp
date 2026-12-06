@@ -3,11 +3,13 @@
 
 #include "calc/WireLength.h"
 #include "model/Queries.h"
+#include "model/ConnectorCatalog.h"
 
 #include <QCoreApplication>
 #include <QHash>
 
 #include <cmath>
+#include <algorithm>
 #include <numbers>
 
 namespace tbh::calc {
@@ -165,6 +167,7 @@ void addPartProblems(const Harness &harness, const Library &library, std::vector
 
     for (const Connector &c : harness.connectors) {
         const ConnectorPart *housing = library.connectorPart(c.partNumber);
+        const auto *documented = documentedConnector(library, c.manufacturer, c.partNumber);
         for (const Pin &pin : c.pins) {
             const QString where = describeWireEnd(harness, PinRef{c.id, pin.id});
             const std::vector<const Wire *> wires = wiresAt.value(c.id + u'/' + pin.id);
@@ -175,7 +178,16 @@ void addPartProblems(const Harness &harness, const Library &library, std::vector
                 // A plug part number left on an open cavity (older files) is not fitted.
                 if (partNumber.isEmpty() || (kind == PinPartKind::Plug && !pin.isCavityPlug))
                     continue;
-                if (housing && !housing->parts(kind).contains(partNumber))
+                bool exactDocumented = false;
+                if (documented) {
+                    const QStringView type = kind == PinPartKind::Terminal ? QStringView(u"contact")
+                        : kind == PinPartKind::Seal ? QStringView(u"connector-seal") : QStringView(u"cavity-plug");
+                    const auto choices = compatibleConnectorAccessories(library, *documented, type);
+                    exactDocumented = std::any_of(choices.begin(), choices.end(), [&](const auto *record) {
+                        return record->value(u"partNumber").toString().compare(partNumber, Qt::CaseInsensitive) == 0;
+                    });
+                }
+                if (housing && !housing->parts(kind).contains(partNumber) && !exactDocumented)
                     report(c.id, Tr::tr("%1: %2 %3 is not listed for housing %4.")
                                      .arg(where, kindName(kind), partNumber, housing->partNumber));
                 const PinPart *part = library.pinPart(kind, partNumber);

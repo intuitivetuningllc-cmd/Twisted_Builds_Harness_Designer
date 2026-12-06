@@ -5,6 +5,7 @@
 #include "model/Library.h"
 
 #include <QTest>
+#include <QJsonArray>
 
 using namespace tbh;
 using namespace tbh::calc;
@@ -67,6 +68,26 @@ class TestPartFit : public QObject
     Q_OBJECT
 
 private slots:
+    void exactDocumentedCavityOptionAvoidsLegacyListFalseWarning()
+    {
+        Library lib = sampleLibrary();
+        Harness h;
+        Connector c;
+        c.id = u"c"_s; c.label = u"J1"_s; c.partNumber = u"DT04-2P"_s; c.manufacturer = u"Deutsch"_s;
+        c.pins = {Pin{u"p"_s, u"1"_s, {}, u"FIXTURE-ONLY"_s}};
+        h.connectors = {c};
+        // Synthetic compatibility relationship for this test only (never shipped as a catalog entry).
+        lib.catalogParts = {{ {u"category"_s,u"connectors"_s}, {u"manufacturer"_s,u"Deutsch"_s}, {u"partNumber"_s,c.partNumber}, {u"verification"_s,u"source-backed"_s} },
+                            { {u"type"_s,u"contact"_s}, {u"manufacturer"_s,u"Deutsch"_s}, {u"partNumber"_s,u"FIXTURE-ONLY"_s},
+                              {u"verification"_s,u"source-backed"_s}, {u"compatibleConnectors"_s,QJsonArray{c.partNumber}} }};
+        std::vector<Problem> problems;
+        addPartProblems(h,lib,problems);
+        QVERIFY(problems.empty());
+        lib.catalogParts.back()[u"verification"] = u"conflict"_s;
+        addPartProblems(h,lib,problems);
+        QCOMPARE(problems.size(), size_t(1));
+    }
+
     void gaugeAreas()
     {
         // d = 0.127 * 92^((36 - n) / 39) mm; area = pi d^2 / 4.
