@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "bom/Bom.h"
+#include "calc/Protection.h"
 
 #include "calc/WireLength.h"
 #include "model/Queries.h"
@@ -227,6 +228,11 @@ Bom buildBom(const Harness &harness, const Library &library)
     for (const LayoutSegment &s : harness.layoutSegments) {
         if (!factory.segmentIds.contains(s.id) || s.addOnSleeving)
             addSleeving(s.sleevingId, s.lengthMm);
+        for (const ProtectionLayer &layer : s.protectionLayers) {
+            const double finished = calc::protectionCoverage(layer, s.lengthMm).lengthMm();
+            if (finished > 0)
+                addSleeving(layer.sleevingId, calc::protectionCutLength(library.sleeving(layer.sleevingId), finished));
+        }
     }
     for (const LayoutAccessory &a : harness.accessories) {
         if (a.kind == AccessoryKind::Label)

@@ -11,6 +11,7 @@ add_library(tbh_core STATIC
     bom/BomCsv.h bom/BomCsv.cpp
     bom/BuildSheets.h bom/BuildSheets.cpp
     calc/Bundle.h calc/Bundle.cpp
+    calc/Protection.h calc/Protection.cpp
     calc/Highlight.h calc/Highlight.cpp
     calc/PartFit.h calc/PartFit.cpp
     calc/WireLength.h calc/WireLength.cpp

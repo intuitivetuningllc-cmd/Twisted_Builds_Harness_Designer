@@ -38,6 +38,7 @@ add_library(tbh_app_lib STATIC
     ui/properties/ConnectorPanel.h ui/properties/ConnectorPanel.cpp
     ui/properties/HarnessPanel.h ui/properties/HarnessPanel.cpp
     ui/properties/LayoutPanels.h ui/properties/LayoutPanels.cpp
+    ui/ProtectionDialog.h ui/ProtectionDialog.cpp
     ui/properties/PanelWidgets.h ui/properties/PanelWidgets.cpp
     ui/properties/PropertiesPanel.h ui/properties/PropertiesPanel.cpp
     ui/properties/WirePanel.h ui/properties/WirePanel.cpp

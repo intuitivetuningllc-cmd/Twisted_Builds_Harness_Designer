@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "layout/LayoutItems.h"
+#include "calc/Protection.h"
 
 #include "layout/LayoutScene.h"
 #include "ui/CanvasView.h"
@@ -833,6 +834,40 @@ void LayoutSegmentItem::paint(QPainter *painter, const QStyleOptionGraphicsItem 
                 });
             }
             i += count;
+        }
+    }
+    if (!noLength) {
+        size_t index = 0;
+        for (const auto &layer : m_segment.protectionLayers) {
+            const QColor color = QColor::fromHsv(int((185 + 67 * index++) % 360), 175, 208);
+            const auto interval = calc::protectionCoverage(layer, m_segment.lengthMm);
+            if (!layer.visible || interval.lengthMm() <= 0)
+                continue;
+            const qreal drawLength = centerLine.length();
+            if (drawLength <= 0)
+                break;
+            // Physical coverage offsets are fractions of drawn arc length, also on a curve.
+            const auto parameter = [&](double mm) {
+                return centerLine.percentAtLength(drawLength * mm / m_segment.lengthMm);
+            };
+            const double pitch = width / 2 + 3 + double(index % 3) * 2;
+            QPolygonF overlay;
+            constexpr int steps = 24;
+            for (int k = 0; k <= steps; ++k) {
+                QPointF tangent;
+                const double offset = interval.startMm + interval.lengthMm() * k / steps;
+                const QPointF point = pointAt(parameter(offset), &tangent);
+                overlay.append(point + QPointF(-tangent.y(), tangent.x()) * pitch);
+            }
+            painter->setPen(QPen(color, 1.8, Qt::DashLine, Qt::FlatCap));
+            painter->drawPolyline(overlay);
+            painter->setPen(QPen(color, 2));
+            for (double offset : {interval.startMm, interval.endMm}) {
+                QPointF tangent;
+                const QPointF point = pointAt(parameter(offset), &tangent);
+                const QPointF normal(-tangent.y(), tangent.x());
+                painter->drawLine(point + normal * (pitch - 3), point + normal * (pitch + 3));
+            }
         }
     }
     if (isSelected()) {

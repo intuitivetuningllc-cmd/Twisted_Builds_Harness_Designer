@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "SampleHarness.h"
 #include "calc/Bundle.h"
+#include "calc/Protection.h"
 #include "calc/Highlight.h"
 #include "io/HarnessJson.h"
 #include "model/Library.h"
@@ -53,6 +54,77 @@ class TestBundle : public QObject
     Q_OBJECT
 
 private slots:
+    void protectionSizingUsesLocalIntervals()
+    {
+        Library lib = library();
+        lib.sleevings[0].extra[u"wallMm"] = 1.0;
+        LayoutSegment branch;
+        branch.lengthMm = 100;
+        ProtectionLayer inner;
+        inner.id = u"inner"_s;
+        inner.sleevingId = u"pet-6"_s;
+        inner.lengthMm = 50;
+        ProtectionLayer outer;
+        outer.id = u"outer"_s;
+        outer.sleevingId = u"pet-3"_s;
+        outer.fromNodeB = true;
+        outer.lengthMm = 75;
+        branch.protectionLayers = {inner, outer};
+        const BundleDiameter bare{3.0, 2, {}};
+        const auto result = evaluateProtection(branch, lib, bare, 0.0);
+        QCOMPARE(result.sections.size(), size_t(3));
+        QCOMPARE(result.sections[1].interval.startMm, 25.0);
+        QCOMPARE(result.sections[1].layerIds, (std::vector<QString>{inner.id, outer.id}));
+        QCOMPARE(result.layers[1].minimumUnderlayMm, std::optional(3.0));
+        QCOMPARE(result.layers[1].maximumUnderlayMm, std::optional(5.0));
+        QCOMPARE(result.layers[1].fit, SleevingFit::TooSmall);
+        QCOMPARE(result.layers[1].suggestedSleevingId, u"pet-6"_s);
+        QCOMPARE(branch.protectionLayers[1].sleevingId, u"pet-3"_s);
+
+        lib.sleevings[0].extra.remove(u"wallMm");
+        QVERIFY(!evaluateProtection(branch, lib, bare, 0.0).layers[1].maximumUnderlayMm);
+        branch.protectionLayers[1].measuredUnderlayMm = 3.0;
+        branch.protectionLayers[1].visible = false;
+        branch.protectionLayers[1].sizing = ProtectionSizing::Locked;
+        branch.protectionLayers[1].hasLockBaseline = true;
+        branch.protectionLayers[1].lockedUnderlayMm = 2.9;
+        const auto measured = evaluateProtection(branch, lib, bare, 0.0);
+        QCOMPARE(measured.layers[1].fit, SleevingFit::Fits);
+        QVERIFY(measured.layers[1].lockChanged);
+        QVERIFY(!measured.layers[1].maximumInstalledMm);
+        QCOMPARE(measured.layers[1].cutLengthMm, 75.0);
+    }
+
+    void protectionRoundTripAndEmbedding()
+    {
+        Harness h = sample();
+        Library lib = library();
+        h.connectors.front().schematicPinsLeft = true;
+        h.connectors.front().schematicReverseRows = true;
+        h.wires.front().schematicRouteStyle = SchematicRouteStyle::Angle45;
+        ProtectionLayer layer;
+        layer.id = u"layer"_s;
+        layer.sleevingId = u"hs-5"_s;
+        layer.lengthMm = 12.345678;
+        layer.offsetMm = 2.3;
+        layer.fromNodeB = true;
+        layer.visible = false;
+        layer.measuredUnderlayMm = 3.7;
+        layer.installationClearanceMm = 4.9;
+        layer.notes = u"Measured on sample"_s;
+        layer.extra[u"futureProperty"] = 7;
+        h.layoutSegments.front().protectionLayers = {layer};
+        h.layoutSegments.front().protectionLocked = true;
+        h.library = usedLibraryEntries(h, lib);
+        QVERIFY(h.library.sleeving(layer.sleevingId));
+        QString error;
+        const auto opened = io::deserializeHarness(io::serializeHarness(h), &error);
+        QVERIFY2(opened, qPrintable(error));
+        QVERIFY(*opened == h);
+        const auto state = evaluateProtection(h.layoutSegments.front(), lib, {3.0, 1, {}}, 0.0);
+        QVERIFY(state.layers[0].installationConflict);
+    }
+
     void estimatedOuterDiameter()
     {
         // 36 AWG: solid 0.127 mm; 0.127 * 1.15 + 1.0 = 1.14605 mm.

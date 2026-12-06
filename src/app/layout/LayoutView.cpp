@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "layout/LayoutView.h"
+#include "ui/ProtectionDialog.h"
 
 #include "Document.h"
 #include "SelectionModel.h"
@@ -936,6 +937,10 @@ void LayoutView::contextMenuEvent(QContextMenuEvent *event)
             const QString id = segment->id();
             const QPointF scenePos = mapToScene(event->pos());
             menu.addAction(tr("Edit Length"), this, [this, id] { editSegmentLength(id); });
+            menu.addAction(tr("Manage Layers…"), this, [this, id] { manageProtectionLayers(m_document, id, this); });
+            auto *addLayer = menu.addAction(tr("Add Additional Protection Layer…"), this,
+                                           [this, id] { manageProtectionLayers(m_document, id, this, true); });
+            addLayer->setEnabled(!segment->segment().protectionLocked);
             menu.addAction(tr("Add Label Here"), this,
                            [this, id, scenePos] { addAccessoryAt(id, scenePos, AccessoryKind::Label); });
             menu.addAction(tr("Add Zip Tie Here"), this,

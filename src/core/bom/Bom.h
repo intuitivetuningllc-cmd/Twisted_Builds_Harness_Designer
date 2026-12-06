@@ -100,7 +100,8 @@ struct Bom
 //   cable's conductors are wires as usual (twisted ones are longer by the twist take-up);
 //   its shield wire is in the cut list but counted as a ShieldBraid piece, not as wire.
 //   Cables whose conductors are all factory wires are not counted.
-// - Sleeving: each segment with sleeving adds its full length (v1 coverage is full).
+// - Sleeving: the primary sleeve uses branch length, and protection layers use cut length
+//   derived from their individual coverage and documented axial change.
 // - Connectors: one per connector, grouped by part number.
 // - Terminals: one per pin that has at least one (non-factory) wire (pin terminal P/N), plus one per
 //   eyelet or ring-terminal free end, however many wires it takes (its terminal P/N; flying

@@ -59,7 +59,7 @@ Loading fails with a message if:
   "appVersion": "0.1.0",
   "createdAt": "2026-01-02T03:04:05.678Z",
   "modifiedAt": "2026-01-02T04:00:00.000Z",
-  "schemaVersion": 4
+  "schemaVersion": 5
 }
 ```
 
@@ -279,6 +279,14 @@ more wires end on it.
 - `position` is for drawing only. `lengthMm` is the entered branch length and is
   authoritative.
 - `sleevingCoverage`: only `full` in schema 1.
+- `protectionLayers` (schema 5): ordered inside to outside over the existing primary
+  `sleevingId`. Each entry owns a stable `id`, `sleevingId`, `offsetMm`, and optional
+  `lengthMm`. Omit length for whole-branch coverage. `fromNodeB` changes the measuring
+  endpoint. `sizing` is `automatic`, `manual`, or `locked`. Optional measurements
+  `measuredUnderlayMm` and `installationClearanceMm` are diameters. `visible` controls
+  the drawing. `notes` are free text. Locks can retain the last evaluated OD and fit.
+  `protectionLocked` on the segment locks sizing across its layers. Schema 4 and older
+  keep their existing primary sleeves and dimensions when opened in this preview.
 - `addOnSleeving` (optional, default `false`, written only when `true`): on a segment that
   carries only factory wires, the sleeving is added by this build (e.g. over a cut and splice
   into the factory harness) and counts in the BOM. Without it such a segment's sleeving is
@@ -339,7 +347,11 @@ Presentation only: where items sit on the schematic canvas.
   on the first sheet (in order) showing both; else as a lead to an off-sheet tag at each
   end. Dropped on load when the wire or its `sheet` is gone.
 - A dragged wire route (key = wire id) is kept per sheet the same way: `x` on its `sheet`,
-  `alsoOn` for the others.
+  `alsoOn` for the others. Schema 5 adds a `bendModes` object keyed by sheet ID. A
+  value of `point` uses both coordinates as a waypoint, `auto` resets the route to
+  automatic, and a missing entry preserves the legacy vertical-run coordinate.
+- Connector `schematicPinsLeft` and `schematicReverseRows`, and wire `schematicRouteStyle`
+  (`45`, `90`, `direct`, or the legacy default), change drawing presentation only.
 - `sheets`, `sheet`, `alsoOn` and `#sheet` keys were added without a `schemaVersion` change: older files load as one
   sheet, and older versions keep the keys but draw every sheet on one canvas.
 - `notes` (optional): free text on the schematic canvas, same shape as the layout notes:

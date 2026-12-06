@@ -2,6 +2,7 @@
 #include "Autosave.h"
 #include "Document.h"
 #include "SelectionModel.h"
+#include "calc/Protection.h"
 #include "calc/WireLength.h"
 #include "commands/EditOps.h"
 #include "commands/EntityCommands.h"
@@ -816,6 +817,16 @@ private slots:
         // Labels on s2 at 50, 90 (the split point) and 200 mm from n2.
         h.accessories = {accessory(u"a1"_s, u"s2"_s, 50), accessory(u"a2"_s, u"s2"_s, 90),
                          accessory(u"a3"_s, u"s2"_s, 200)};
+        ProtectionLayer sharedLayer;
+        sharedLayer.id = u"protected-from-b"_s;
+        sharedLayer.sleevingId = u"test-sleeve"_s;
+        sharedLayer.offsetMm = 300;
+        sharedLayer.lengthMm = 100; // spans physical offsets 50 to 150 from n2
+        sharedLayer.fromNodeB = true;
+        for (auto &segment : h.layoutSegments) {
+            if (segment.id == u"s2")
+                segment.protectionLayers.push_back(sharedLayer);
+        }
         model.reset(h);
         QUndoStack stack;
         QVERIFY(!splitSegmentAt(&model, u"s2"_s, u"n4"_s, 0.5, {}, {})); // n4 already has segments
@@ -831,6 +842,12 @@ private slots:
         QCOMPARE(second->nodeA, u"n6"_s);
         QCOMPARE(second->nodeB, u"n3"_s);
         QCOMPARE(second->lengthMm, 360.0);
+        QCOMPARE(first->protectionLayers.size(), size_t(1));
+        QCOMPARE(second->protectionLayers.size(), size_t(1));
+        QVERIFY(first->protectionLayers.front().id != sharedLayer.id);
+        QCOMPARE(second->protectionLayers.front().id, sharedLayer.id);
+        QCOMPARE(calc::protectionCoverage(first->protectionLayers.front(), first->lengthMm).lengthMm(), 40.0);
+        QCOMPARE(calc::protectionCoverage(second->protectionLayers.front(), second->lengthMm).lengthMm(), 60.0);
         QVERIFY(model.find<Wire>(u"w1"_s)->routeSegmentIds.empty());
         // Labels keep their place along the run: up to 90 mm on s2, a3 now 200 - 90 = 110 mm
         // along the new segment.
@@ -852,6 +869,15 @@ private slots:
         stack.push(setDistanceAlongRun(&model, u"n6"_s, u"s2"_s, 150).release());
         QCOMPARE(model.find<LayoutSegment>(u"s2"_s)->lengthMm, 150.0);
         QCOMPARE(model.find<LayoutSegment>(newId)->lengthMm, 300.0);
+        const auto *shiftedFirst = model.find<LayoutSegment>(u"s2"_s);
+        const auto *shiftedSecond = model.find<LayoutSegment>(newId);
+        QCOMPARE(shiftedFirst->protectionLayers.size(), size_t(2));
+        QVERIFY(shiftedSecond->protectionLayers.empty());
+        const auto lower = calc::protectionCoverage(shiftedFirst->protectionLayers[0], shiftedFirst->lengthMm);
+        const auto upper = calc::protectionCoverage(shiftedFirst->protectionLayers[1], shiftedFirst->lengthMm);
+        QCOMPARE(lower.startMm, 50.0);
+        QCOMPARE(upper.endMm, 150.0);
+        QCOMPARE(lower.endMm, upper.startMm);
         // Labels keep their place along the run (from n2): a1 50 and a2 90 stay on s2; a3 at
         // 90 + 110 = 200 is now 200 - 150 = 50 mm along the new segment from n6.
         QCOMPARE(model.find<LayoutAccessory>(u"a1"_s)->offsetMm, 50.0);

@@ -45,6 +45,8 @@ private:
     QLabel *m_recommendation;
     QPushButton *m_useRecommended;
     QCheckBox *m_addOnSleeving; // shown on factory-only segments
+    QLabel *m_layerSummary;
+    QPushButton *m_manageLayers;
     // Family the user picked (may differ from the assigned sleeving until a size is chosen).
     // nullopt: not picked, use the assigned sleeving's family or the first one; "": none.
     std::optional<QString> m_familyChoice;

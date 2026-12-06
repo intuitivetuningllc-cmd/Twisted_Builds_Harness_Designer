@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "commands/EditOps.h"
 
+#include "calc/Protection.h"
 #include "calc/WireLength.h"
 #include "commands/EntityCommands.h"
 #include "commands/HarnessCommands.h"
@@ -481,6 +482,53 @@ std::unique_ptr<QUndoCommand> removeLayoutItems(HarnessModel *model, const QSet<
     return macro;
 }
 
+namespace {
+
+// Preserve physical offsets as a junction subdivides a run. A crossing sleeve becomes
+// two cut pieces. Keep the original ID on the piece nearest its measurement origin.
+void partitionProtection(const LayoutSegment &source, double sourceStart, bool sourceForward,
+                         LayoutSegment &first, bool firstForward, LayoutSegment &second, bool secondForward,
+                         LayoutSegment &invalidTarget)
+{
+    for (const ProtectionLayer &layer : source.protectionLayers) {
+        if (!calc::protectionCoverageFits(layer, source.lengthMm)) {
+            invalidTarget.protectionLayers.push_back(layer); // retain unresolved data for review
+            continue;
+        }
+        const auto coverage = calc::protectionCoverage(layer, source.lengthMm);
+        const double start = sourceStart + (sourceForward ? coverage.startMm : source.lengthMm - coverage.endMm);
+        const double end = sourceStart + (sourceForward ? coverage.endMm : source.lengthMm - coverage.startMm);
+        const bool originAtRunEnd = sourceForward == layer.fromNodeB;
+        bool retained = false;
+        const auto piece = [&](LayoutSegment &target, double targetStart, bool targetForward) {
+            const double left = std::max(start, targetStart) - targetStart;
+            const double right = std::min(end, targetStart + target.lengthMm) - targetStart;
+            if (right - left <= 1e-8)
+                return;
+            ProtectionLayer part = layer;
+            if (retained)
+                part.id = newId();
+            retained = true;
+            part.fromNodeB = targetForward == originAtRunEnd;
+            part.offsetMm = originAtRunEnd ? std::max(0.0, target.lengthMm - right) : left;
+            if (!layer.lengthMm && part.offsetMm <= 1e-8 && right - left >= target.lengthMm - 1e-8)
+                part.lengthMm.reset();
+            else
+                part.lengthMm = right - left;
+            target.protectionLayers.push_back(std::move(part));
+        };
+        if (originAtRunEnd) {
+            piece(second, first.lengthMm, secondForward);
+            piece(first, 0, firstForward);
+        } else {
+            piece(first, 0, firstForward);
+            piece(second, first.lengthMm, secondForward);
+        }
+    }
+}
+
+} // namespace
+
 std::unique_ptr<QUndoCommand> splitSegmentAt(HarnessModel *model, const QString &segmentId,
                                              const QString &nodeId, double fraction,
                                              std::optional<QPointF> bendA,
@@ -512,6 +560,9 @@ std::unique_ptr<QUndoCommand> splitSegmentAt(HarnessModel *model, const QString 
     second.lengthMm = segment->lengthMm - first.lengthMm;
     second.bend = bendB;
     second.extra = {};
+    first.protectionLayers.clear();
+    second.protectionLayers.clear();
+    partitionProtection(*segment, 0, true, first, true, second, true, first);
     if (newSegmentId)
         *newSegmentId = second.id;
     const double splitMm = first.lengthMm;
@@ -691,6 +742,21 @@ std::unique_ptr<QUndoCommand> setDistanceAlongRun(HarnessModel *model, const QSt
         const bool otherStartsAtNode = other.nodeA == nodeId;
         const double oldFrom = std::max(0.0, run[0]->lengthMm);
         const double oldOther = std::max(0.0, run[1]->lengthMm);
+        from.protectionLayers.clear();
+        other.protectionLayers.clear();
+        partitionProtection(*run[0], 0, fromStartsAtFar, from, fromStartsAtFar, other, otherStartsAtNode, from);
+        partitionProtection(*run[1], oldFrom, otherStartsAtNode, from, fromStartsAtFar, other, otherStartsAtNode, other);
+        // A layer effectively locked by its source branch stays locked if moved to an unlocked one.
+        const auto inheritLock = [&](LayoutSegment &target) {
+            if (!target.protectionLocked && (run[0]->protectionLocked || run[1]->protectionLocked)) {
+                for (auto &layer : target.protectionLayers) {
+                    if (layer.hasLockBaseline)
+                        layer.sizing = ProtectionSizing::Locked;
+                }
+            }
+        };
+        inheritLock(from);
+        inheritLock(other);
         for (const LayoutAccessory &a : model->harness().accessories) {
             double along; // from the far end of `from`
             if (a.segmentId == from.id)
@@ -734,6 +800,8 @@ std::unique_ptr<QUndoCommand> mergeBranchInto(HarnessModel *model, const QString
         if (!onBranch)
             continue;
         if (s.nodeA == intoId || s.nodeB == intoId) {
+            if (!s.protectionLayers.empty())
+                return nullptr; // this join would delete coverage along the intervening segment
             between.insert(s.id);
             continue;
         }

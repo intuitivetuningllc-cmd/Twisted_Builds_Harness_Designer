@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "io/HarnessJson.h"
 
+#include <cmath>
+
 #include "io/FileFormat.h"
 #include "io/CatalogCsv.h"
 #include "model/Library.h"
@@ -87,6 +89,8 @@ constexpr EnumName<LayoutNodeType> kLayoutNodeTypes[] = {{LayoutNodeType::Connec
                                                          {LayoutNodeType::FlyingLead, "flyingLead"},
                                                          {LayoutNodeType::Eyelet, "eyelet"}};
 constexpr EnumName<SleevingCoverage> kSleevingCoverages[] = {{SleevingCoverage::Full, "full"}};
+constexpr EnumName<ProtectionSizing> kProtectionSizing[] = {
+    {ProtectionSizing::Automatic, "automatic"}, {ProtectionSizing::Manual, "manual"}, {ProtectionSizing::Locked, "locked"}};
 constexpr EnumName<SleevingKind> kSleevingKinds[] = {{SleevingKind::Braided, "braided"},
                                                      {SleevingKind::SplitLoom, "splitLoom"},
                                                      {SleevingKind::HeatShrink, "heatShrink"},
@@ -432,6 +436,34 @@ LayoutNode readLayoutNode(ObjectReader r)
     return n;
 }
 
+ProtectionLayer readProtectionLayer(ObjectReader r)
+{
+    ProtectionLayer layer;
+    layer.id = r.id();
+    layer.sleevingId = r.string("sleevingId");
+    layer.offsetMm = r.number("offsetMm", 0.0);
+    layer.lengthMm = r.optionalNumber("lengthMm");
+    layer.fromNodeB = r.boolean("fromNodeB", false);
+    layer.sizing = r.enumValue("sizing", kProtectionSizing, ProtectionSizing::Automatic);
+    layer.measuredUnderlayMm = r.optionalNumber("measuredUnderlayMm");
+    layer.installationClearanceMm = r.optionalNumber("installationClearanceMm");
+    layer.visible = r.boolean("visible", true);
+    layer.notes = r.string("notes");
+    layer.lockedUnderlayMm = r.optionalNumber("lockedUnderlayMm");
+    layer.hasLockBaseline = r.boolean("hasLockBaseline", false);
+    const double lockedFit = r.number("lockedFit", -1);
+    if (lockedFit < -1 || lockedFit > 4 || std::floor(lockedFit) != lockedFit)
+        fail(Tr::tr("%1 contains an invalid locked fit value.").arg(r.context()));
+    layer.lockedFit = int(lockedFit);
+    layer.extra = r.extra();
+    if (layer.offsetMm < 0 || (layer.lengthMm && *layer.lengthMm <= 0)
+        || (layer.measuredUnderlayMm && *layer.measuredUnderlayMm <= 0)
+        || (layer.installationClearanceMm && *layer.installationClearanceMm <= 0)
+        || (layer.lockedUnderlayMm && *layer.lockedUnderlayMm <= 0))
+        fail(Tr::tr("%1 contains an invalid protection layer dimension.").arg(r.context()));
+    return layer;
+}
+
 LayoutSegment readLayoutSegment(ObjectReader r)
 {
     LayoutSegment s;
@@ -443,6 +475,17 @@ LayoutSegment readLayoutSegment(ObjectReader r)
     s.sleevingId = r.string("sleevingId");
     s.sleevingCoverage = r.enumValue("sleevingCoverage", kSleevingCoverages, SleevingCoverage::Full);
     s.addOnSleeving = r.boolean("addOnSleeving", false);
+    s.protectionLocked = r.boolean("protectionLocked", false);
+    const auto layers = r.array("protectionLayers");
+    QSet<QString> layerIds;
+    for (qsizetype i = 0; i < layers.size(); ++i) {
+        const QString context = indexed(r.context() + QStringLiteral(".protectionLayers"), i);
+        ProtectionLayer layer = readProtectionLayer(ObjectReader(requireObject(layers[i], context), context));
+        if (layerIds.contains(layer.id))
+            fail(Tr::tr("Duplicate protection layer ID %1.").arg(layer.id));
+        layerIds.insert(layer.id);
+        s.protectionLayers.push_back(std::move(layer));
+    }
     if (const QJsonObject bend = r.object("bend"); !bend.isEmpty()) {
         ObjectReader b(bend, r.context() + QStringLiteral(".bend"));
         s.bend = QPointF(b.number("x", 0.0, true), b.number("y", 0.0, true));
@@ -866,6 +909,32 @@ QJsonObject writeLayoutSegment(const LayoutSegment &s)
     o[u"sleevingCoverage"] = enumToString(kSleevingCoverages, s.sleevingCoverage);
     if (s.addOnSleeving)
         o[u"addOnSleeving"] = true;
+    if (s.protectionLocked)
+        o[u"protectionLocked"] = true;
+    QJsonArray layers;
+    for (const ProtectionLayer &layer : s.protectionLayers) {
+        QJsonObject item = layer.extra;
+        item[u"id"] = layer.id;
+        item[u"sleevingId"] = layer.sleevingId;
+        item[u"sizing"] = enumToString(kProtectionSizing, layer.sizing);
+        item[u"offsetMm"] = layer.offsetMm;
+        item[u"fromNodeB"] = layer.fromNodeB;
+        item[u"visible"] = layer.visible;
+        item[u"notes"] = layer.notes;
+        item[u"hasLockBaseline"] = layer.hasLockBaseline;
+        if (layer.hasLockBaseline)
+            item[u"lockedFit"] = layer.lockedFit;
+        for (const auto &[key, number] : {std::pair{u"lengthMm"_s, layer.lengthMm},
+                                         std::pair{u"measuredUnderlayMm"_s, layer.measuredUnderlayMm},
+                                         std::pair{u"installationClearanceMm"_s, layer.installationClearanceMm},
+                                         std::pair{u"lockedUnderlayMm"_s, layer.lockedUnderlayMm}}) {
+            if (number)
+                item[key] = *number;
+        }
+        layers.append(item);
+    }
+    if (!layers.isEmpty())
+        o[u"protectionLayers"] = layers;
     if (s.bend)
         o[u"bend"] = QJsonObject{{u"x"_s, s.bend->x()}, {u"y"_s, s.bend->y()}};
     return o;

@@ -225,6 +225,27 @@ struct LayoutNode {
     bool operator==(const LayoutNode &) const = default;
 };
 
+enum class ProtectionSizing { Automatic, Manual, Locked };
+
+struct ProtectionLayer {
+    QString id;
+    QString sleevingId;
+    double offsetMm = 0.0;
+    std::optional<double> lengthMm; // empty = whole branch
+    bool fromNodeB = false;
+    ProtectionSizing sizing = ProtectionSizing::Automatic;
+    std::optional<double> measuredUnderlayMm;
+    std::optional<double> installationClearanceMm; // minimum ID needed to pass the insertion path
+    bool visible = true;
+    QString notes;
+    std::optional<double> lockedUnderlayMm;
+    bool hasLockBaseline = false;
+    int lockedFit = -1; // last fit assessment when locked; -1 for an absent baseline
+    QJsonObject extra;
+
+    bool operator==(const ProtectionLayer &) const = default;
+};
+
 struct LayoutSegment {
     QString id;
     QString nodeA;
@@ -242,6 +263,8 @@ struct LayoutSegment {
     // a cut and splice into the factory harness), so the BOM counts it. Without this, such a
     // segment's sleeving is taken to be the factory harness's own and is left out.
     bool addOnSleeving = false;
+    std::vector<ProtectionLayer> protectionLayers; // inside to outside, over the legacy primary sleeve
+    bool protectionLocked = false;
 
     bool operator==(const LayoutSegment &) const = default;
 };

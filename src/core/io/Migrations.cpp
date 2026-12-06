@@ -138,9 +138,17 @@ bool migrateV3ToV4(ZipEntries &, QString *)
     return true;
 }
 
+// v5 adds ordered branch protection and schematic presentation options.
+// The primary sleeve remains exactly where schema 4 stored it.
+bool migrateV4ToV5(ZipEntries &, QString *)
+{
+    return true;
+}
+
 // kMigrations[i] upgrades schema version i+1 to i+2. Append one step (and bump
 // kSchemaVersion) for every backward-incompatible schema change.
-constexpr std::array<MigrationStep, kSchemaVersion - 1> kMigrations{migrateV1ToV2, migrateV2ToV3, migrateV3ToV4};
+constexpr std::array<MigrationStep, kSchemaVersion - 1> kMigrations{
+    migrateV1ToV2, migrateV2ToV3, migrateV3ToV4, migrateV4ToV5};
 
 } // namespace
 

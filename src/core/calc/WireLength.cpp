@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "calc/WireLength.h"
+#include "calc/Protection.h"
 
 #include "calc/Bundle.h"
 #include "calc/PartFit.h"
@@ -461,15 +462,32 @@ std::vector<Problem> findProblems(const Harness &harness, const Library &library
     const auto usage = wiresBySegment(harness, graph);
     for (const LayoutSegment &s : harness.layoutSegments) {
         const Sleeving *sleeving = library.sleeving(s.sleevingId);
-        if (!sleeving)
+        if (!sleeving && s.protectionLayers.empty())
             continue;
         const BundleDiameter bundle = bundleDiameter(harness, library, usage.value(s.id));
-        if (checkSleeving(*sleeving, bundle.diameterMm, harness.settings.sleevingDiameterMarginPercent)
+        if (sleeving && checkSleeving(*sleeving, bundle.diameterMm, harness.settings.sleevingDiameterMarginPercent)
             == SleevingFit::TooSmall) {
             const QString name = s.label.isEmpty() ? Tr::tr("(unlabeled)") : s.label;
             problems.push_back({Problem::Kind::SleevingTooSmall, s.id,
                                 Tr::tr("Sleeving %1 %2 on segment %3 is too small for its bundle.")
                                     .arg(sleeving->family, sleeving->sizeLabel, name)});
+        }
+        const auto stack = evaluateProtection(s, library, bundle, harness.settings.sleevingDiameterMarginPercent);
+        for (size_t i = 0; i < stack.layers.size(); ++i) {
+            const auto &f = stack.layers[i];
+            if (f.fit == SleevingFit::Fits && f.coverageFits && !f.lockChanged && !f.installationConflict)
+                continue;
+            const auto &layer = s.protectionLayers[i];
+            const auto *part = library.sleeving(layer.sleevingId);
+            const QString partLabel = part ? part->family + u' ' + part->sizeLabel : layer.sleevingId;
+            const QString reason = !f.coverageFits ? Tr::tr("coverage extends beyond the defined branch")
+                : f.installationConflict ? Tr::tr("installation clearance is insufficient")
+                : f.fit == SleevingFit::Unknown ? Tr::tr("fit is unknown")
+                : f.fit != SleevingFit::Fits ? Tr::tr("part is outside the fit limits")
+                : Tr::tr("locked sizing baseline changed");
+            problems.push_back({Problem::Kind::ProtectionLayerReview, s.id,
+                                Tr::tr("Protection layer %1 (%2) on branch %3: %4.")
+                                    .arg(i + 1).arg(partLabel, s.label.isEmpty() ? s.id : s.label, reason)});
         }
     }
     return problems;

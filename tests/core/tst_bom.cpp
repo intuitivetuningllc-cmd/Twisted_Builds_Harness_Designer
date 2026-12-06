@@ -5,6 +5,8 @@
 
 #include <QTest>
 
+#include <algorithm>
+
 using namespace tbh;
 using namespace tbh::bom;
 using namespace tbh::testing;
@@ -27,6 +29,37 @@ class TestBom : public QObject
     Q_OBJECT
 
 private slots:
+    void protectionCoverageAddsCutLengthsAndWasteOnce()
+    {
+        Harness h = bomSample();
+        Library library = bomLibrary();
+        library.sleevings.push_back(Sleeving{u"protection"_s, u"Test shrink"_s, SleevingKind::HeatShrink,
+                                            u"TEST-001"_s, 15.0, 6.0, false, {{u"axialChange"_s, -10.0}}});
+        ProtectionLayer layer;
+        layer.id = u"partial"_s;
+        layer.sleevingId = u"protection"_s;
+        layer.lengthMm = 90.0;
+        layer.fromNodeB = true;
+        layer.offsetMm = 5;
+        layer.visible = false;
+        h.layoutSegments.front().protectionLayers.push_back(layer);
+        ProtectionLayer full = layer;
+        full.id = u"whole"_s;
+        full.lengthMm.reset();
+        h.layoutSegments.front().protectionLayers.push_back(full);
+        const Bom bom = buildBom(h, library);
+        const auto it = std::find_if(bom.sleeving.begin(), bom.sleeving.end(), [&](const SleevingLine &line) {
+            return line.sleevingId == layer.sleevingId;
+        });
+        QVERIFY(it != bom.sleeving.end());
+        QCOMPARE(it->pieces, 2);
+        QCOMPARE(it->lengthMm, (h.layoutSegments.front().lengthMm + 90) / 0.9);
+        QCOMPARE(it->lengthWithWasteMm, it->lengthMm * (1 + h.settings.wasteFactorSleevingPercent / 100));
+        QVERIFY(std::any_of(bom.sleeving.begin(), bom.sleeving.end(), [&](const SleevingLine &line) {
+            return line.sleevingId == h.layoutSegments.front().sleevingId;
+        }));
+    }
+
     void wireTotals()
     {
         const Bom bom = buildBom(bomSample(), bomLibrary());

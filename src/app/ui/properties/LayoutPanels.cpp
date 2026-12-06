@@ -3,10 +3,12 @@
 
 #include "Document.h"
 #include "calc/Bundle.h"
+#include "calc/Protection.h"
 #include "calc/WireLength.h"
 #include "commands/EntityCommands.h"
 #include "model/Queries.h"
 #include "ui/Format.h"
+#include "ui/ProtectionDialog.h"
 #include "ui/properties/PanelWidgets.h"
 
 #include <QCheckBox>
@@ -44,6 +46,8 @@ SegmentPanel::SegmentPanel(Document *document, QWidget *parent)
     , m_recommendation(new QLabel(this))
     , m_useRecommended(new QPushButton(tr("Use"), this))
     , m_addOnSleeving(new QCheckBox(tr("&Added in this build (count in BOM)"), this))
+    , m_layerSummary(new QLabel(this))
+    , m_manageLayers(new QPushButton(tr("Manage Layers…"), this))
 {
     m_length->setPlaceholderText(tr("enter the branch length"));
     m_length->setToolTip(tr("Measured branch length. The drawing is not to scale; this value is used "
@@ -83,10 +87,20 @@ SegmentPanel::SegmentPanel(Document *document, QWidget *parent)
                                    "factory harness's own and is left out of the BOM. Check this when the "
                                    "build adds it, e.g. over a cut and splice into the factory harness."));
     sleevingForm->addRow(m_addOnSleeving);
+    auto *layers = new QGroupBox(tr("Branch Layer Manager"), this);
+    auto *layerLayout = new QVBoxLayout(layers);
+    m_layerSummary->setWordWrap(true);
+    layerLayout->addWidget(m_layerSummary);
+    layerLayout->addWidget(m_manageLayers);
+    auto *addLayer = new QPushButton(tr("Add Additional Protection Layer…"), layers);
+    layerLayout->addWidget(addLayer);
+    connect(m_manageLayers, &QPushButton::clicked, this, [this] { manageProtectionLayers(m_document, m_id, this); });
+    connect(addLayer, &QPushButton::clicked, this, [this] { manageProtectionLayers(m_document, m_id, this, true); });
 
     auto *layout = new QVBoxLayout(this);
     layout->addLayout(form);
     layout->addWidget(sleeving);
+    layout->addWidget(layers);
     layout->addWidget(m_wireCount);
     layout->addWidget(m_wires, 1);
 
@@ -130,7 +144,7 @@ void SegmentPanel::assignSleeving(const QString &sleevingId)
 {
     HarnessModel *model = m_document->model();
     const LayoutSegment *current = model->find<LayoutSegment>(m_id);
-    if (!current || current->sleevingId == sleevingId)
+    if (!current || current->protectionLocked || current->sleevingId == sleevingId)
         return;
     LayoutSegment updated = *current;
     updated.sleevingId = sleevingId;
@@ -174,6 +188,21 @@ void SegmentPanel::refresh()
     const Library &library = m_document->model()->library();
     const Units units = h.info.units;
     const calc::BundleDiameter bundle = calc::bundleDiameter(h, library, usage);
+    const auto stack = calc::evaluateProtection(*s, library, bundle, h.settings.sleevingDiameterMarginPercent);
+    QStringList layerLines;
+    for (size_t i = 0; i < stack.layers.size(); ++i) {
+        const auto &fit = stack.layers[i];
+        const auto &layer = s->protectionLayers[i];
+        const auto *part = library.sleeving(layer.sleevingId);
+        QString summary = tr("%1. %2 · %3 covered").arg(i + 1)
+            .arg(part ? part->family + u' ' + part->sizeLabel : layer.sleevingId, formatLength(fit.interval.lengthMm(), units));
+        if (fit.lockChanged || !fit.coverageFits || fit.installationConflict || fit.fit != calc::SleevingFit::Fits)
+            summary += tr(" · Review fit");
+        layerLines << summary;
+    }
+    if (s->protectionLocked)
+        layerLines.prepend(tr("Branch sizing locked"));
+    m_layerSummary->setText(layerLines.isEmpty() ? tr("No additional layers") : layerLines.join(u'\n'));
     m_bundle->setText(tr("\u00d8 %1").arg(formatLength(bundle.diameterMm, units)));
     m_bundleNote->setVisible(!bundle.estimatedWireIds.empty());
     m_bundleNote->setText(tr("~ %n wire(s) have no outer diameter in the parts library for their type and "
@@ -219,7 +248,8 @@ void SegmentPanel::refresh()
         m_size->addItem(text, entry->id);
     }
     m_size->setCurrentIndex(std::max(0, m_size->findData(s->sleevingId)));
-    m_size->setEnabled(!family.isEmpty());
+    m_family->setEnabled(!s->protectionLocked);
+    m_size->setEnabled(!s->protectionLocked && !family.isEmpty());
 
     const double margin = h.settings.sleevingDiameterMarginPercent;
     m_fit->setVisible(assigned != nullptr);
@@ -270,7 +300,7 @@ void SegmentPanel::refresh()
             m_recommendation->setText(text);
         }
     }
-    m_useRecommended->setEnabled(!m_recommendedId.isEmpty() && m_recommendedId != s->sleevingId);
+    m_useRecommended->setEnabled(!s->protectionLocked && !m_recommendedId.isEmpty() && m_recommendedId != s->sleevingId);
 }
 
 void SegmentPanel::commit()

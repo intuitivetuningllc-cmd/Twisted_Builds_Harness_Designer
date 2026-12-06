@@ -249,6 +249,10 @@ void addCatalogSelectorParts(Library &library)
                 if (low) info[u"applicationMinMm"] = *low;
                 if (high) info[u"applicationMaxMm"] = *high;
                 info[u"catalogConstruction"] = type;
+                for (const auto key : {QStringView(u"wallMm"), QStringView(u"axialChange"), QStringView(u"construction")}) {
+                    if (part.contains(key))
+                        info[key.toString()] = part.value(key);
+                }
                 const Sleeving projected{id, name, shrink ? SleevingKind::HeatShrink : SleevingKind::Other,
                     pn, diameter.value_or(0), shrink ? positiveCatalogNumber(part, u"recoveredMm") : std::nullopt,
                     approximate, info};
@@ -368,8 +372,11 @@ Library usedLibraryEntries(const Harness &harness, const Library &library)
     for (const Wire &w : harness.wires)
         wireTypes.insert(w.wireTypeId);
     QSet<QString> sleevings;
-    for (const LayoutSegment &s : harness.layoutSegments)
+    for (const LayoutSegment &s : harness.layoutSegments) {
         sleevings.insert(s.sleevingId);
+        for (const ProtectionLayer &layer : s.protectionLayers)
+            sleevings.insert(layer.sleevingId);
+    }
     for (const LayoutAccessory &a : harness.accessories)
         sleevings.insert(a.coverSleevingId);
     QSet<QString> connectors;
