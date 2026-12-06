@@ -268,10 +268,13 @@ void BomView::refresh()
         if (!s.known)
             flag(family, tr("This sleeving is not in the parts library."));
         m_sleeving->setItem(r, 0, family);
-        m_sleeving->setItem(r, 1, cell(s.known ? s.sizeLabel : tr("(not in library)")));
+        QString size = s.known ? s.sizeLabel : tr("(not in library)");
+        if (s.rolls) size += tr(" — %1 roll(s)").arg(*s.rolls);
+        if (s.piecesWithoutLength) size += tr(" — %1 unresolved quantity(s)").arg(s.piecesWithoutLength);
+        m_sleeving->setItem(r, 1, cell(size));
         m_sleeving->setItem(r, 2, cell(QString::number(s.pieces), true));
-        m_sleeving->setItem(r, 3, cell(formatLength(s.lengthMm, units), true));
-        m_sleeving->setItem(r, 4, cell(formatLength(s.lengthWithWasteMm, units), true));
+        m_sleeving->setItem(r, 3, cell(s.piecesWithoutLength ? tr("Partial: %1").arg(formatLength(s.lengthMm, units)) : formatLength(s.lengthMm, units), true));
+        m_sleeving->setItem(r, 4, cell(s.piecesWithoutLength ? tr("Partial: %1").arg(formatLength(s.lengthWithWasteMm, units)) : formatLength(s.lengthWithWasteMm, units), true));
     }
 
     m_parts->setRowCount(int(m_bom.parts.size()));

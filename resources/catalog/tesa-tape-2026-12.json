@@ -1,0 +1,99 @@
+{
+  "catalogPackVersion": "tesa-tape-2026-12.1",
+  "catalogParts": [
+    {
+      "schemaVersion": 1,
+      "category": "tape-wrap",
+      "type": "tape",
+      "manufacturer": "tesa",
+      "family": "51036 PV2",
+      "verification": "source-backed",
+      "lifecycle": "unknown",
+      "productUrl": "https://www.tesa.com/en/industry/tesa-51036-4.html",
+      "material": "PET cloth",
+      "adhesive": "Advanced acrylic",
+      "color": "Black",
+      "tapeThicknessMm": 0.26,
+      "serviceMinC": -40,
+      "serviceMaxC": 150,
+      "temperatureQualifier": "Manufacturer family typical thermal resistance; confirm application requirements and current variant availability.",
+      "purchaseUnit": "roll",
+      "applicationAliases": [
+        "harness wrap",
+        "abrasion protection",
+        "engine compartment"
+      ],
+      "sources": [
+        {
+          "title": "tesa 51036 PV2 product information",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.tesa.com/en/industry/tesa-51036-4.html",
+          "locator": "Family construction and typical performance"
+        },
+        {
+          "title": "tesa Industrie price list (2020)",
+          "kind": "other",
+          "authority": "manufacturer",
+          "url": "https://www.tesa.com/de-de/files/download/971978%2C2%2Ctesa-industrie-preisliste-gueltig-ab-1-2-2020-v201911.pdf#page=34",
+          "locator": "51036 PV2 article ordering rows",
+          "notes": "Historical manufacturer order codes and nominal roll dimensions; current supply not verified."
+        }
+      ],
+      "details": {
+        "thicknessBasis": "Typical family total tape thickness; not a guaranteed installation thickness."
+      },
+      "partNumber": "51036-00060-02",
+      "description": "Black 19 mm PET cloth harness tape, 25 m roll",
+      "tapeWidthMm": 19,
+      "packageLengthMm": 25000
+    },
+    {
+      "schemaVersion": 1,
+      "category": "tape-wrap",
+      "type": "tape",
+      "manufacturer": "tesa",
+      "family": "51036 PV2",
+      "verification": "source-backed",
+      "lifecycle": "unknown",
+      "productUrl": "https://www.tesa.com/en/industry/tesa-51036-4.html",
+      "material": "PET cloth",
+      "adhesive": "Advanced acrylic",
+      "color": "Black",
+      "tapeThicknessMm": 0.26,
+      "serviceMinC": -40,
+      "serviceMaxC": 150,
+      "temperatureQualifier": "Manufacturer family typical thermal resistance; confirm application requirements and current variant availability.",
+      "purchaseUnit": "roll",
+      "applicationAliases": [
+        "harness wrap",
+        "abrasion protection",
+        "engine compartment"
+      ],
+      "sources": [
+        {
+          "title": "tesa 51036 PV2 product information",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.tesa.com/en/industry/tesa-51036-4.html",
+          "locator": "Family construction and typical performance"
+        },
+        {
+          "title": "tesa Industrie price list (2020)",
+          "kind": "other",
+          "authority": "manufacturer",
+          "url": "https://www.tesa.com/de-de/files/download/971978%2C2%2Ctesa-industrie-preisliste-gueltig-ab-1-2-2020-v201911.pdf#page=34",
+          "locator": "51036 PV2 article ordering rows",
+          "notes": "Historical manufacturer order codes and nominal roll dimensions; current supply not verified."
+        }
+      ],
+      "details": {
+        "thicknessBasis": "Typical family total tape thickness; not a guaranteed installation thickness."
+      },
+      "partNumber": "51036-01266-02",
+      "description": "Black 9 mm PET cloth harness tape, 50 m roll",
+      "tapeWidthMm": 9,
+      "packageLengthMm": 50000
+    }
+  ]
+}

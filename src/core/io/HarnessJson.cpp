@@ -450,6 +450,9 @@ ProtectionLayer readProtectionLayer(ObjectReader r)
     layer.installationClearanceMm = r.optionalNumber("installationClearanceMm");
     layer.cutLengthOverrideMm = r.optionalNumber("cutLengthOverrideMm");
     layer.cutLengthReason = r.string("cutLengthReason");
+    layer.tapeOverlapPercent = r.optionalNumber("tapeOverlapPercent");
+    layer.tapeStartTurns = r.number("tapeStartTurns", 0);
+    layer.tapeEndTurns = r.number("tapeEndTurns", 0);
     layer.visible = r.boolean("visible", true);
     layer.notes = r.string("notes");
     layer.lockedUnderlayMm = r.optionalNumber("lockedUnderlayMm");
@@ -464,6 +467,8 @@ ProtectionLayer readProtectionLayer(ObjectReader r)
         || (layer.measuredUnderlayMm && *layer.measuredUnderlayMm <= 0)
         || (layer.installationClearanceMm && *layer.installationClearanceMm <= 0)
         || (layer.cutLengthOverrideMm && (*layer.cutLengthOverrideMm <= 0 || layer.cutLengthReason.trimmed().isEmpty()))
+        || (layer.tapeOverlapPercent && (*layer.tapeOverlapPercent < 0 || *layer.tapeOverlapPercent >= 100))
+        || layer.tapeStartTurns < 0 || layer.tapeEndTurns < 0
         || (layer.lockedMinimumUnderlayMm && *layer.lockedMinimumUnderlayMm <= 0)
         || (layer.lockedUnderlayMm && *layer.lockedUnderlayMm <= 0))
         fail(Tr::tr("%1 contains an invalid protection layer dimension.").arg(r.context()));
@@ -931,6 +936,11 @@ QJsonObject writeLayoutSegment(const LayoutSegment &s)
         item[u"notes"] = layer.notes;
         if (layer.cutLengthOverrideMm)
             item[u"cutLengthReason"] = layer.cutLengthReason;
+        if (layer.tapeOverlapPercent) {
+            item[u"tapeOverlapPercent"] = *layer.tapeOverlapPercent;
+            item[u"tapeStartTurns"] = layer.tapeStartTurns;
+            item[u"tapeEndTurns"] = layer.tapeEndTurns;
+        }
         item[u"hasLockBaseline"] = layer.hasLockBaseline;
         if (layer.hasLockBaseline)
             item[u"lockedFit"] = layer.lockedFit;

@@ -2,10 +2,15 @@
 #include "SampleHarness.h"
 #include "bom/Bom.h"
 #include "bom/BomCsv.h"
+#include "calc/Protection.h"
+#include "model/Library.h"
+#include "io/HarnessJson.h"
 
 #include <QTest>
 
 #include <algorithm>
+#include <cmath>
+#include <numbers>
 
 using namespace tbh;
 using namespace tbh::bom;
@@ -29,6 +34,55 @@ class TestBom : public QObject
     Q_OBJECT
 
 private slots:
+    void helicalTapeQuantityAndRoundTrip()
+    {
+        Harness h = bomSample();
+        Library library = bomLibrary();
+        // Synthetic test-only part, never distributed as a manufacturer record.
+        const QJsonObject tape{{u"schemaVersion"_s, 1}, {u"category"_s, u"tape-wrap"_s}, {u"type"_s, u"tape"_s},
+            {u"manufacturer"_s, u"Test only"_s}, {u"partNumber"_s, u"T-001"_s}, {u"family"_s, u"Test wrap"_s},
+            {u"verification"_s, u"source-backed"_s}, {u"tapeWidthMm"_s, 19}, {u"tapeThicknessMm"_s, 0.25},
+            {u"packageLengthMm"_s, 1000}};
+        library.catalogParts.push_back(tape);
+        ProtectionLayer layer;
+        layer.id = u"wrap"_s;
+        layer.sleevingId = catalogReference(tape);
+        layer.measuredUnderlayMm = 12;
+        layer.tapeOverlapPercent = 50;
+        layer.tapeStartTurns = 1;
+        layer.tapeEndTurns = 2;
+        auto &branch = h.layoutSegments.front();
+        branch.protectionLayers = {layer};
+        const double expected = 300.0 / 9.5 * std::hypot(std::numbers::pi * 12, 9.5) + 3 * std::numbers::pi * 12;
+        auto stack = calc::evaluateProtection(branch, library, {}, 0);
+        QVERIFY(!stack.layers[0].tapeQuantityUnknown);
+        QVERIFY(std::abs(stack.layers[0].cutLengthMm - expected) < 1e-8);
+        QCOMPARE(*stack.sections[0].outerDiameterMm, 13.0);
+        auto bom = buildBom(h, library);
+        const auto row = [&](const Bom &b) -> const SleevingLine & {
+            return *std::find_if(b.sleeving.begin(), b.sleeving.end(), [&](const auto &line) { return line.sleevingId == layer.sleevingId; });
+        };
+        QCOMPARE(row(bom).piecesWithoutLength, 0);
+        QVERIFY(std::abs(row(bom).lengthWithWasteMm - expected * 1.05) < 1e-8);
+        QCOMPARE(*row(bom).rolls, 2);
+        h.library = usedLibraryEntries(h, library);
+        QCOMPARE(h.library.catalogParts.size(), size_t(1));
+        QString error;
+        const auto reopened = io::deserializeHarness(io::serializeHarness(h), &error);
+        QVERIFY2(reopened, qPrintable(error));
+        QVERIFY(*reopened == h);
+        library.catalogParts[0].remove(u"tapeWidthMm");
+        bom = buildBom(h, library);
+        QCOMPARE(row(bom).piecesWithoutLength, 1);
+        QVERIFY(!row(bom).rolls);
+        branch.protectionLayers[0].cutLengthOverrideMm = 1500;
+        branch.protectionLayers[0].cutLengthReason = u"Measured sample"_s;
+        bom = buildBom(h, library);
+        QCOMPARE(row(bom).lengthMm, 1500.0);
+        QCOMPARE(row(bom).piecesWithoutLength, 0);
+        QVERIFY(!calc::helicalWrapLength(12, 19, 100, 300));
+    }
+
     void protectionCoverageAddsCutLengthsAndWasteOnce()
     {
         Harness h = bomSample();

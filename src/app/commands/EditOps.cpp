@@ -531,6 +531,12 @@ void partitionProtection(const LayoutSegment &source, double sourceStart, bool s
                 part.lengthMm = right - left;
             if (part.cutLengthOverrideMm)
                 *part.cutLengthOverrideMm *= (right - left) / coverage.lengthMm();
+            if (part.tapeOverlapPercent) {
+                const bool reachesStart = left + targetStart <= start + 1e-8;
+                const bool reachesEnd = right + targetStart >= end - 1e-8;
+                if (!(originAtRunEnd ? reachesEnd : reachesStart)) part.tapeStartTurns = 0;
+                if (!(originAtRunEnd ? reachesStart : reachesEnd)) part.tapeEndTurns = 0;
+            }
             target.protectionLayers.push_back(std::move(part));
         };
         if (originAtRunEnd) {

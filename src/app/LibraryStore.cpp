@@ -72,7 +72,7 @@ Library defaultLibrary()
 QStringList bundledCatalogPaths()
 {
     return {QStringLiteral(":/catalog/nomex-2026-12.json"), QStringLiteral(":/catalog/te-components-2026-12.json"),
-            QStringLiteral(":/catalog/te-connectors-2026-12.json")};
+            QStringLiteral(":/catalog/te-connectors-2026-12.json"), QStringLiteral(":/catalog/tesa-tape-2026-12.json")};
 }
 
 Library loadUserLibrary(QString *warning)

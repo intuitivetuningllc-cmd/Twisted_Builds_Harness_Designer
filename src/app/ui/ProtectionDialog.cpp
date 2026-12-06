@@ -14,6 +14,7 @@
 #include <QCoreApplication>
 #include <QDialog>
 #include <QDialogButtonBox>
+#include <QDoubleSpinBox>
 #include <QFormLayout>
 #include <QHeaderView>
 #include <QHBoxLayout>
@@ -44,6 +45,9 @@ QString partLabel(const Library &library, const QString &id)
 {
     if (const auto *part = library.sleeving(id))
         return Tr::tr("%1 — %2").arg(part->family, part->sizeLabel);
+    if (const auto *tape = calc::tapeRecord(library, id))
+        return Tr::tr("Tape/wrap: %1 %2 — %3").arg(tape->value(u"manufacturer").toString(),
+            tape->value(u"family").toString(), tape->value(u"partNumber").toString());
     return id.isEmpty() ? Tr::tr("Unassigned") : Tr::tr("Missing %1").arg(id);
 }
 
@@ -100,7 +104,7 @@ void forgetLock(ProtectionLayer &layer)
 QString evidence(const Library &library, const QString &id)
 {
     const auto *part = library.sleeving(id);
-    const QString ref = part ? part->extra.value(u"catalogRef").toString() : QString();
+    const QString ref = part ? part->extra.value(u"catalogRef").toString() : id;
     const auto record = std::find_if(library.catalogParts.begin(), library.catalogParts.end(),
                                      [&](const QJsonObject &p) { return catalogReference(p) == ref; });
     if (record == library.catalogParts.end())
@@ -187,6 +191,11 @@ bool editLayer(ProtectionLayer &layer, const LayoutSegment &segment, const Libra
     });
     for (const Sleeving &part : sorted)
         parts->addItem(partLabel(library, part.id), part.id);
+    for (const auto &record : library.catalogParts) {
+        if (record.value(u"category").toString() != u"tape-wrap") continue;
+        const auto ref = catalogReference(record);
+        parts->addItem(partLabel(library, ref), ref);
+    }
     if (!layer.sleevingId.isEmpty() && parts->findData(layer.sleevingId) < 0)
         parts->addItem(partLabel(library, layer.sleevingId), layer.sleevingId);
     parts->setCurrentIndex(std::max(0, parts->findData(layer.sleevingId)));
@@ -214,6 +223,18 @@ bool editLayer(ProtectionLayer &layer, const LayoutSegment &segment, const Libra
     cutReason->setAccessibleName(Tr::tr("Reason for manual cut length"));
     form->addRow(Tr::tr("Reason for manual cut length"), cutReason);
     auto *measure = lengthField(Tr::tr("Measured maximum underlying OD"), layer.measuredUnderlayMm);
+    auto *overlap = new QDoubleSpinBox(&dialog);
+    overlap->setRange(0, 99.99);
+    overlap->setSuffix(QStringLiteral(" %"));
+    overlap->setValue(layer.tapeOverlapPercent.value_or(50));
+    form->addRow(Tr::tr("Tape overlap (confirm installation method)"), overlap);
+    auto *startTurns = new QDoubleSpinBox(&dialog);
+    auto *endTurns = new QDoubleSpinBox(&dialog);
+    for (auto *turns : {startTurns, endTurns}) turns->setRange(0, 100);
+    startTurns->setValue(layer.tapeStartTurns);
+    endTurns->setValue(layer.tapeEndTurns);
+    form->addRow(Tr::tr("Extra turns at measured-from end"), startTurns);
+    form->addRow(Tr::tr("Extra turns at opposite end"), endTurns);
     auto *install = lengthField(Tr::tr("Minimum ID needed on installation path"), layer.installationClearanceMm);
     auto *mode = new QComboBox(&dialog);
     mode->addItems({Tr::tr("Automatic — ask before applying a recommendation"), Tr::tr("Manual — keep this part")});
@@ -228,7 +249,14 @@ bool editLayer(ProtectionLayer &layer, const LayoutSegment &segment, const Libra
     details->setOpenExternalLinks(true);
     details->setMinimumHeight(105);
     form->addRow(details);
-    const auto refreshDetails = [&] { details->setHtml(evidence(library, parts->currentData().toString())); };
+    const auto isTape = [&] {
+        return calc::tapeRecord(library, parts->currentData().toString()) ||
+            (layer.tapeOverlapPercent && parts->currentData().toString() == layer.sleevingId);
+    };
+    const auto refreshDetails = [&] {
+        details->setHtml(evidence(library, parts->currentData().toString()));
+        for (auto *field : {overlap, startTurns, endTurns}) form->setRowVisible(field, !coverageOnly && isTape());
+    };
     QObject::connect(parts, &QComboBox::currentIndexChanged, &dialog, refreshDetails);
     if (coverageOnly) {
         for (QWidget *field : std::initializer_list<QWidget *>{parts, measure, install, mode, visible, notes, details})
@@ -246,6 +274,10 @@ bool editLayer(ProtectionLayer &layer, const LayoutSegment &segment, const Libra
             return;
         }
         const auto *part = library.sleeving(parts->currentData().toString());
+        if (isTape()) {
+            calculated->setText(Tr::tr("Calculated from local branch diameters in Layer Manager after saving this edit."));
+            return;
+        }
         const double automatic = calc::protectionCutLength(part, *installed);
         QString preview = formatLength(automatic, units);
         if (part && part->extra.value(u"axialChange").isDouble())
@@ -293,7 +325,11 @@ bool editLayer(ProtectionLayer &layer, const LayoutSegment &segment, const Libra
         layer.lengthMm = full->isChecked() ? std::nullopt : span;
         layer.fromNodeB = origin->currentIndex() == 1;
         if (!coverageOnly) {
+            const bool tape = isTape();
             layer.sleevingId = parts->itemData(partIndex).toString();
+            layer.tapeOverlapPercent = tape ? std::optional(overlap->value()) : std::nullopt;
+            layer.tapeStartTurns = tape ? startTurns->value() : 0;
+            layer.tapeEndTurns = tape ? endTurns->value() : 0;
             layer.measuredUnderlayMm = od;
             layer.installationClearanceMm = installOd;
             layer.sizing = mode->currentIndex() == 0 ? ProtectionSizing::Automatic : ProtectionSizing::Manual;
@@ -440,7 +476,7 @@ void manageProtectionLayers(Document *document, const QString &segmentId, QWidge
             text += Tr::tr(" | Unverified part dimensions");
         if (!fit.suggestedSleevingId.isEmpty())
             text += Tr::tr(" | Suggested %1").arg(partLabel(library, fit.suggestedSleevingId));
-        const QString cut = layer.cutLengthOverrideMm
+        const QString cut = fit.tapeQuantityUnknown && !layer.cutLengthOverrideMm ? Tr::tr("Tape cut quantity unavailable") : layer.cutLengthOverrideMm
             ? Tr::tr("Calculated cut %1 · manual %2 before waste · reason %3")
                 .arg(formatLength(fit.calculatedCutLengthMm, units), formatLength(fit.cutLengthMm, units), layer.cutLengthReason)
             : Tr::tr("Calculated cut %1 before waste").arg(formatLength(fit.cutLengthMm, units));
@@ -467,11 +503,13 @@ void manageProtectionLayers(Document *document, const QString &segmentId, QWidge
             const auto &fit = stack.layers[i];
             QString status = !fit.coverageFits ? Tr::tr("Check coverage")
                 : fit.installationConflict ? Tr::tr("Check clearance") : fitLabel(fit.fit);
+            if (layer.tapeOverlapPercent && fit.coverageFits)
+                status = fit.tapeQuantityUnknown ? Tr::tr("Quantity unknown") : Tr::tr("Ideal wrap estimate");
             if (fit.lockChanged)
                 status += Tr::tr(" · Lock changed");
             setRow(int(i) + 2, {partLabel(library, layer.sleevingId) + (layer.visible ? QString() : Tr::tr(" (hidden)")),
                                coverage(fit.interval, units), sizingLabel(layer.sizing, draft.protectionLocked), status,
-                               layer.cutLengthOverrideMm ? Tr::tr("%1 (manual)").arg(formatLength(fit.cutLengthMm, units))
+                               fit.tapeQuantityUnknown && !layer.cutLengthOverrideMm ? Tr::tr("Unknown") : layer.cutLengthOverrideMm ? Tr::tr("%1 (manual)").arg(formatLength(fit.cutLengthMm, units))
                                                          : formatLength(fit.cutLengthMm, units)});
         }
         table->selectRow(std::clamp(row + 2, 0, table->rowCount() - 1));

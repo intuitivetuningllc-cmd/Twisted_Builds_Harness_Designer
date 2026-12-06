@@ -9,6 +9,8 @@
 #include <QSet>
 
 #include <algorithm>
+#include <cmath>
+#include <limits>
 #include <map>
 #include <tuple>
 
@@ -22,7 +24,7 @@ int Bom::flaggedCount() const
     for (const PartLine &p : parts)
         count += p.partNumber.isEmpty() ? 1 : 0;
     for (const SleevingLine &s : sleeving)
-        count += s.known ? 0 : 1;
+        count += !s.known || s.piecesWithoutLength > 0 ? 1 : 0;
     for (const CableLine &c : cables)
         count += c.partNumber.isEmpty() || c.piecesWithoutLength > 0 ? 1 : 0;
     return count;
@@ -200,7 +202,7 @@ Bom buildBom(const Harness &harness, const Library &library)
 
     // Sleeving: covered segments and label covers.
     std::map<QString, size_t> sleevingIndex;
-    auto addSleeving = [&](const QString &sleevingId, double lengthMm) {
+    auto addSleeving = [&](const QString &sleevingId, double lengthMm, bool quantityUnknown = false) {
         if (sleevingId.isEmpty())
             return;
         auto it = sleevingIndex.find(sleevingId);
@@ -211,6 +213,9 @@ Bom buildBom(const Harness &harness, const Library &library)
             if (const Sleeving *entry = library.sleeving(sleevingId)) {
                 line.family = entry->family;
                 line.sizeLabel = entry->sizeLabel;
+            } else if (const auto *tape = calc::tapeRecord(library, sleevingId)) {
+                line.family = tape->value(u"manufacturer").toString() + u' ' + tape->value(u"family").toString();
+                line.sizeLabel = tape->value(u"partNumber").toString();
             } else {
                 line.known = false;
                 line.family = sleevingId;
@@ -220,26 +225,40 @@ Bom buildBom(const Harness &harness, const Library &library)
         SleevingLine &line = bom.sleeving[it->second];
         ++line.pieces;
         line.lengthMm += lengthMm;
+        line.piecesWithoutLength += quantityUnknown ? 1 : 0;
     };
     // Sleeving on the factory harness (segments with only factory wires) is already there,
     // unless the user marked it as added by this build. Labels and ties are always placed by
     // the user, so they always count.
-    const calc::FactoryParts factory = calc::factoryOnlyParts(harness, calc::wiresBySegment(harness, graph));
+    const auto usage = calc::wiresBySegment(harness, graph);
+    const calc::FactoryParts factory = calc::factoryOnlyParts(harness, usage);
     for (const LayoutSegment &s : harness.layoutSegments) {
         if (!factory.segmentIds.contains(s.id) || s.addOnSleeving)
             addSleeving(s.sleevingId, s.lengthMm);
-        for (const ProtectionLayer &layer : s.protectionLayers) {
+        const auto stack = calc::evaluateProtection(s, library, calc::bundleDiameter(harness, library, usage.value(s.id)), settings.sleevingDiameterMarginPercent);
+        for (size_t i = 0; i < s.protectionLayers.size(); ++i) {
+            const auto &layer = s.protectionLayers[i];
             const double finished = calc::protectionCoverage(layer, s.lengthMm).lengthMm();
             if (finished > 0)
-                addSleeving(layer.sleevingId, calc::assignedProtectionCutLength(layer, library.sleeving(layer.sleevingId), finished));
+                addSleeving(layer.sleevingId, stack.layers[i].cutLengthMm,
+                            stack.layers[i].tapeQuantityUnknown && !layer.cutLengthOverrideMm);
         }
     }
     for (const LayoutAccessory &a : harness.accessories) {
         if (a.kind == AccessoryKind::Label)
             addSleeving(a.coverSleevingId, a.coverLengthMm);
     }
-    for (SleevingLine &line : bom.sleeving)
+    for (SleevingLine &line : bom.sleeving) {
         line.lengthWithWasteMm = line.lengthMm * (1.0 + settings.wasteFactorSleevingPercent / 100.0);
+        if (const auto *tape = calc::tapeRecord(library, line.sleevingId); tape && !line.piecesWithoutLength) {
+            const double roll = tape->value(u"packageLengthMm").toDouble();
+            const auto verification = tape->value(u"verification").toString();
+            if (roll > 0 && (verification == u"reviewed" || verification == u"source-backed")) {
+                const double count = std::ceil(line.lengthWithWasteMm / roll);
+                if (count <= std::numeric_limits<int>::max()) line.rolls = int(count);
+            }
+        }
+    }
 
     // Parts. Only wires to be built (not factory wires) need terminals, seals and splices.
     QSet<QString> wiredPins;

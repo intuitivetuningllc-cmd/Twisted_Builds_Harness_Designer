@@ -477,7 +477,9 @@ std::vector<Problem> findProblems(const Harness &harness, const Library &library
             const auto &f = stack.layers[i];
             const auto &layer = s.protectionLayers[i];
             const auto *part = library.sleeving(layer.sleevingId);
-            const QString partLabel = part ? part->family + u' ' + part->sizeLabel : layer.sleevingId;
+            const auto *tape = tapeRecord(library, layer.sleevingId);
+            const QString partLabel = part ? part->family + u' ' + part->sizeLabel
+                : tape ? tape->value(u"manufacturer").toString() + u' ' + tape->value(u"partNumber").toString() : layer.sleevingId;
             const auto mm = [](std::optional<double> value) {
                 return value ? Tr::tr("%1 mm").arg(*value, 0, 'g', 5) : Tr::tr("unknown");
             };
@@ -486,7 +488,9 @@ std::vector<Problem> findProblems(const Harness &harness, const Library &library
                 reasons << Tr::tr("Installed coverage exceeds the defined branch length.");
             if (f.installationConflict)
                 reasons << Tr::tr("The part cannot pass the entered installation clearance.");
-            if (f.fit == SleevingFit::Unknown)
+            if (layer.tapeOverlapPercent) {
+                if (f.tapeQuantityUnknown) reasons << Tr::tr("Tape cut estimate is unavailable.");
+            } else if (f.fit == SleevingFit::Unknown)
                 reasons << Tr::tr("Fit is unknown.");
             else if (f.fit != SleevingFit::Fits)
                 reasons << Tr::tr("The part is outside the local fit limits.");

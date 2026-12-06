@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "calc/Protection.h"
+#include "model/Library.h"
 
 #include <QCoreApplication>
 
 #include <algorithm>
 #include <cmath>
 #include <numeric>
+#include <numbers>
 
 namespace tbh::calc {
 namespace {
@@ -77,6 +79,27 @@ double assignedProtectionCutLength(const ProtectionLayer &layer, const Sleeving 
     return finishedLengthMm > 0 ? layer.cutLengthOverrideMm.value_or(protectionCutLength(sleeving, finishedLengthMm)) : 0.0;
 }
 
+const QJsonObject *tapeRecord(const Library &library, const QString &id)
+{
+    if (!id.startsWith(u"catalog:")) return nullptr;
+    for (const auto &record : library.catalogParts) {
+        if (record.value(u"category").toString() == u"tape-wrap" && catalogReference(record) == id)
+            return &record;
+    }
+    return nullptr;
+}
+
+std::optional<double> helicalWrapLength(double diameterMm, double widthMm, double overlapPercent, double coverageMm)
+{
+    if (!std::isfinite(diameterMm) || !std::isfinite(widthMm) || !std::isfinite(overlapPercent)
+        || !std::isfinite(coverageMm) || diameterMm <= 0 || widthMm <= 0 || overlapPercent < 0
+        || overlapPercent >= 100 || coverageMm < 0)
+        return {};
+    const double pitch = widthMm * (1 - overlapPercent / 100);
+    const double length = coverageMm / pitch * std::hypot(std::numbers::pi * diameterMm, pitch);
+    return std::isfinite(length) ? std::optional(length) : std::nullopt;
+}
+
 ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &library,
                                    const BundleDiameter &bundle, double marginPercent)
 {
@@ -84,14 +107,26 @@ ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &
     const double length = std::max(0.0, segment.lengthMm);
     std::vector<double> bounds{0, length};
     std::vector<const Sleeving *> parts;
+    std::vector<const QJsonObject *> tapes;
     for (const auto &layer : segment.protectionLayers) {
         auto &fit = result.layers.emplace_back();
         fit.interval = protectionCoverage(layer, length);
         fit.coverageFits = protectionCoverageFits(layer, length);
         const Sleeving *part = library.sleeving(layer.sleevingId);
         parts.push_back(part);
+        const auto *tape = layer.tapeOverlapPercent ? tapeRecord(library, layer.sleevingId) : nullptr;
+        tapes.push_back(tape);
         fit.calculatedCutLengthMm = protectionCutLength(part, fit.interval.lengthMm());
         fit.cutLengthMm = assignedProtectionCutLength(layer, part, fit.interval.lengthMm());
+        if (layer.tapeOverlapPercent) {
+            fit.calculatedCutLengthMm = 0;
+            fit.cutLengthMm = 0;
+            fit.tapeQuantityUnknown = !tape;
+            if (tape) {
+                const auto verification = tape->value(u"verification").toString();
+                fit.unverifiedPart = verification != u"reviewed" && verification != u"source-backed";
+            }
+        }
         if (part) {
             fit.installationConflict = hasInstallationConflict(*part, layer);
             fit.installationUnconfirmed = closedTube(*part) && !layer.installationClearanceMm;
@@ -127,7 +162,30 @@ ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &
             } else {
                 unknownUnderlay[i] = true;
             }
-            if (!layer.sleevingId.isEmpty())
+            if (layer.tapeOverlapPercent) {
+                const auto *tape = tapes[i];
+                const double width = tape ? tape->value(u"tapeWidthMm").toDouble() : 0;
+                const double thickness = tape ? tape->value(u"tapeThicknessMm").toDouble() : 0;
+                const auto d = section.outerDiameterMm;
+                const auto wrapped = d ? helicalWrapLength(*d, width, *layer.tapeOverlapPercent, section.interval.lengthMm()) : std::nullopt;
+                if (!wrapped || fit.unverifiedPart)
+                    fit.tapeQuantityUnknown = true;
+                else {
+                    fit.calculatedCutLengthMm += *wrapped;
+                    if (section.interval.startMm == fit.interval.startMm)
+                        fit.calculatedCutLengthMm += std::numbers::pi * *d * (layer.fromNodeB ? layer.tapeEndTurns : layer.tapeStartTurns);
+                    if (section.interval.endMm == fit.interval.endMm)
+                        fit.calculatedCutLengthMm += std::numbers::pi * *d * (layer.fromNodeB ? layer.tapeStartTurns : layer.tapeEndTurns);
+                }
+                // Conservative overlap build-up; actual compression/stretch is not modeled.
+                if (d && wrapped && thickness > 0 && !fit.unverifiedPart) {
+                    const double plies = std::ceil(1 / (1 - *layer.tapeOverlapPercent / 100));
+                    section.outerDiameterMm = *d + 2 * thickness * plies;
+                    estimated = true;
+                } else {
+                    section.outerDiameterMm.reset();
+                }
+            } else if (!layer.sleevingId.isEmpty())
                 section.outerDiameterMm = addWall(section.outerDiameterMm, parts[i]);
             if (section.outerDiameterMm)
                 fit.maximumInstalledMm = std::max(fit.maximumInstalledMm.value_or(0), *section.outerDiameterMm);
@@ -146,6 +204,14 @@ ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &
         }
         if (unknownOuter[i])
             fit.maximumInstalledMm.reset();
+        if (layer.tapeOverlapPercent) {
+            if (fit.tapeQuantityUnknown)
+                fit.calculatedCutLengthMm = 0;
+            fit.cutLengthMm = layer.cutLengthOverrideMm.value_or(fit.calculatedCutLengthMm);
+            fit.sizingGuidance = !fit.coverageFits ? Tr::tr("Check the installed coverage.")
+                : fit.tapeQuantityUnknown ? Tr::tr("Tape quantity unavailable: verify the exact tape width and enter a measured underlay OD or document inner layers.")
+                : Tr::tr("Ideal helical wrap estimate before waste. Check actual stretch, overlap and anchor turns before purchasing.");
+        }
         if (part && fit.maximumUnderlayMm)
             fit.fit = intervalFit(*part, *fit.minimumUnderlayMm, *fit.maximumUnderlayMm, marginPercent);
         if ((segment.protectionLocked || layer.sizing == ProtectionSizing::Locked) && layer.hasLockBaseline) {
@@ -156,6 +222,8 @@ ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &
                 || (layer.lockedMinimumUnderlayMm && fit.minimumUnderlayMm
                     && std::abs(*layer.lockedMinimumUnderlayMm - *fit.minimumUnderlayMm) > 1e-7);
         }
+        if (layer.tapeOverlapPercent)
+            continue;
         if (!fit.coverageFits)
             fit.sizingGuidance = Tr::tr("Set the branch length or edit the installed coverage.");
         else if (!part)

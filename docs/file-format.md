@@ -1,6 +1,6 @@
 # `.tbh` file format
 
-Current schema version: **4**. The extension and entry names are defined in
+Current schema version: **7**. The extension and entry names are defined in
 `src/core/io/FileFormat.h`.
 
 A `.tbh` file is a zip container of UTF-8 JSON documents. JSON is written indented with object
@@ -59,7 +59,7 @@ Loading fails with a message if:
   "appVersion": "0.1.0",
   "createdAt": "2026-01-02T03:04:05.678Z",
   "modifiedAt": "2026-01-02T04:00:00.000Z",
-  "schemaVersion": 6
+  "schemaVersion": 7
 }
 ```
 
@@ -621,3 +621,24 @@ branch drawing, including curved branches; schematic connector references use
 the connector placement on each framed sheet. These are drawing references, not
 physical harness length measurements. The Problems list retains its existing
 click-to-select and protection-layer review behavior.
+
+### Tape and wrap layers (schema 7)
+
+In the Branch Layer Manager, choose a professional Tape / Wrap record in the
+additional protection-layer part selector. The layer stores the same stable
+catalog reference and installed coverage as other layers plus
+`tapeOverlapPercent` (0 to less than 100), `tapeStartTurns` and `tapeEndTurns`
+(additional anchor turns at the measured-from and opposite ends). These are
+installation choices, not assumed manufacturer requirements. The actual record
+is embedded in the harness library. The ideal, unstretched cylindrical helical
+length before waste is `coverage / pitch * hypot(pi * OD, pitch)`, where
+`pitch = width * (1 - overlap / 100)`, plus the extra end turns. Different
+local protection intervals are evaluated separately. Roll count is rounded up
+after the project waste factor, only if a source-backed roll length is known.
+The outer diameter is a conservative estimate based on whole overlap plies and
+typical tape thickness, not a measured installation dimension. Invalid or
+unavailable width/OD evidence yields an unresolved BOM quantity (not an
+invented value); a measured manual cut quantity with reason can be recorded.
+Review stretch, cable shape, temperature and application-specific wrap practice.
+Older readers reject schema 7 rather than undercounting the tape as straight
+sleeving. Existing schema 1–6 projects open with their quantities unchanged.

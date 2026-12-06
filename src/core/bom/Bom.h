@@ -64,6 +64,8 @@ struct SleevingLine
     int pieces = 0; // segments covered, plus label covers
     double lengthMm = 0;
     double lengthWithWasteMm = 0; // lengthMm * (1 + wasteFactorSleevingPercent / 100)
+    int piecesWithoutLength = 0; // unresolved tape estimates; totals exclude these pieces
+    std::optional<int> rolls; // only when complete and a documented roll length is supplied
 };
 
 enum class PartCategory { Connector, Backshell, Terminal, Seal, CavityPlug, Splice, Label, Tie };

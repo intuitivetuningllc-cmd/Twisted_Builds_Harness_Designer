@@ -211,9 +211,9 @@ private slots:
     void bundledCatalogAndExistingProfile()
     {
         const auto original = libraryStore::loadUserLibrary(nullptr);
-        QCOMPARE(original.catalogParts.size(), size_t(36));
+        QCOMPARE(original.catalogParts.size(), size_t(38));
         QCOMPARE(original.catalogVersions, (QStringList{u"nomex-2026-12.1"_s, u"te-components-2026-12.1"_s,
-                                                        u"te-connectors-2026-12.1"_s}));
+                                                        u"te-connectors-2026-12.1"_s, u"tesa-tape-2026-12.1"_s}));
         const auto rt = std::find_if(original.catalogParts.begin(), original.catalogParts.end(), [](const auto &part) {
             return part.value(u"partNumber").toString() == u"NB17592001";
         });
@@ -262,7 +262,7 @@ private slots:
         QCOMPARE(file.write(bytes), bytes.size());
         file.close();
         QString warning;
-        QCOMPARE(libraryStore::loadUserLibrary(&warning).catalogParts.size(), size_t(36));
+        QCOMPARE(libraryStore::loadUserLibrary(&warning).catalogParts.size(), size_t(38));
         QVERIFY(!warning.isEmpty());
         QVERIFY(!libraryStore::saveUserLibrary({}, &warning));
         QVERIFY(file.open(QIODevice::ReadOnly));

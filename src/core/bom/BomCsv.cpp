@@ -169,9 +169,12 @@ QString sectionToCsv(const Bom &bom, CsvSection section, Units units)
     case CsvSection::Sleeving:
         csv += row({Tr::tr("Type"), Tr::tr("Size"), Tr::tr("Pieces"), Tr::tr("Length (%1)").arg(u),
                     Tr::tr("Length with waste (%1)").arg(u)});
-        for (const SleevingLine &s : bom.sleeving)
-            csv += row({s.family, s.known ? s.sizeLabel : Tr::tr("(not in library)"), QString::number(s.pieces),
-                        length(s.lengthMm, units), length(s.lengthWithWasteMm, units)});
+        for (const SleevingLine &s : bom.sleeving) {
+            QString size = s.known ? s.sizeLabel : Tr::tr("(not in library)");
+            if (s.rolls) size += Tr::tr(" — %1 roll(s)").arg(*s.rolls);
+            if (s.piecesWithoutLength) size += Tr::tr(" — %1 unresolved quantity(s); partial totals").arg(s.piecesWithoutLength);
+            csv += row({s.family, size, QString::number(s.pieces), length(s.lengthMm, units), length(s.lengthWithWasteMm, units)});
+        }
         break;
     case CsvSection::Parts:
         csv += row({Tr::tr("Category"), Tr::tr("Part number"), Tr::tr("Description"), Tr::tr("Quantity"), Tr::tr("Used at")});

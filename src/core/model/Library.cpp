@@ -441,7 +441,7 @@ Library usedLibraryEntries(const Harness &harness, const Library &library)
         }
     }
     for (const auto &part : library.catalogParts) {
-        if (refs.contains(catalogReference(part)))
+        if (refs.contains(catalogReference(part)) || sleevings.contains(catalogReference(part)))
             used.catalogParts.push_back(part);
     }
     return used;

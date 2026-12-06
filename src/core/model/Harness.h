@@ -247,6 +247,9 @@ struct ProtectionLayer {
     bool hasLockBaseline = false;
     int lockedFit = -1; // last fit assessment when locked; -1 for an absent baseline
     QJsonObject extra;
+    std::optional<double> tapeOverlapPercent; // present for helical tape; user-defined overlap
+    double tapeStartTurns = 0; // additional full turns at the measured-from end
+    double tapeEndTurns = 0;
 
     bool operator==(const ProtectionLayer &) const = default;
 };

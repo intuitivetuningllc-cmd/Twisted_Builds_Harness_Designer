@@ -15,6 +15,9 @@ ProtectionInterval protectionCoverage(const ProtectionLayer &layer, double branc
 bool protectionCoverageFits(const ProtectionLayer &layer, double branchLengthMm);
 double protectionCutLength(const Sleeving *sleeving, double finishedLengthMm);
 double assignedProtectionCutLength(const ProtectionLayer &layer, const Sleeving *sleeving, double finishedLengthMm);
+const QJsonObject *tapeRecord(const Library &library, const QString &id);
+// Ideal, unstretched helical wrap on a cylindrical underlay (no rounding of turns).
+std::optional<double> helicalWrapLength(double diameterMm, double widthMm, double overlapPercent, double coverageMm);
 
 struct ProtectionLayerFit {
     ProtectionInterval interval;
@@ -32,6 +35,7 @@ struct ProtectionLayerFit {
     bool installationUnconfirmed = false;
     bool estimatedUnderlay = false;
     bool unverifiedPart = false;
+    bool tapeQuantityUnknown = false;
 };
 
 struct ProtectionSection {
