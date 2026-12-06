@@ -71,19 +71,23 @@ jobs:
           Expand-Archive -LiteralPath $templateZip -DestinationPath (Join-Path $stage 'catalog-templates')
           $sha = (git rev-parse HEAD).Trim()
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $previewName = (Select-String -Path build/release/CMakeCache.txt -Pattern '^TBH_PREVIEW_NAME:INTERNAL=(.+)$').Matches[0].Groups[1].Value
+          if (-not $previewName) { throw 'Preview name missing from CMake cache.' }
           Set-Content -Path (Join-Path $stage BUILD-COMMIT.txt) -Value $sha
+          Set-Content -Path (Join-Path $stage BUILD-PREVIEW.txt) -Value $previewName
           "WINDOWS_BUILD_SHA=$sha" >> $env:GITHUB_ENV
+          "WINDOWS_PREVIEW_NAME=$previewName" >> $env:GITHUB_ENV
       - name: Upload portable Windows folder
         if: runner.os == 'Windows'
         uses: actions/upload-artifact@v4
         with:
-          name: windows-x64-${{ env.WINDOWS_BUILD_SHA }}
+          name: ${{ env.WINDOWS_PREVIEW_NAME }}-windows-x64-${{ env.WINDOWS_BUILD_SHA }}
           path: stage/
           if-no-files-found: error
       - name: Upload catalog templates
         if: runner.os == 'Windows'
         uses: actions/upload-artifact@v4
         with:
-          name: catalog-templates-v1-${{ env.WINDOWS_BUILD_SHA }}
+          name: ${{ env.WINDOWS_PREVIEW_NAME }}-catalog-templates-v1-${{ env.WINDOWS_BUILD_SHA }}
           path: stage/catalog-templates/
           if-no-files-found: error

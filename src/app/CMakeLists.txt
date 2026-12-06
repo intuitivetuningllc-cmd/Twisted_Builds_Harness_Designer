@@ -61,6 +61,7 @@ set(TBH_PACKAGING_DIR "${PROJECT_SOURCE_DIR}/packaging")
 set(TBH_ICON_DIR "${PROJECT_SOURCE_DIR}/resources/icons")
 
 qt_add_executable(twisted-harness-designer main.cpp DevelopmentProfile.h)
+target_compile_definitions(twisted-harness-designer PRIVATE TBH_PREVIEW_NAME="${TBH_PREVIEW_NAME}")
 target_link_libraries(twisted-harness-designer PRIVATE tbh_app_lib)
 set_target_properties(twisted-harness-designer PROPERTIES
     WIN32_EXECUTABLE ON

@@ -185,6 +185,9 @@ private slots:
         QCOMPARE(table->item(0, 2)->text(), u"0007"_s);
         auto *tabs = dialog.findChild<QTabWidget *>();
         QVERIFY(tabs);
+        QCOMPARE(tabs->count(), 14);
+        QVERIFY(dialog.windowFlags().testFlag(Qt::WindowMaximizeButtonHint));
+        QVERIFY(dialog.windowFlags().testFlag(Qt::WindowMinimizeButtonHint));
         int sleeveTab = -1;
         for (int i = 0; i < tabs->count(); ++i) {
             if (tabs->tabText(i) == u"Sleeving"_s)
@@ -260,7 +263,7 @@ private slots:
         QVERIFY(tabs);
         auto *group = qobject_cast<QTabWidget *>(page->parentWidget()->parentWidget());
         QVERIFY(group);
-        QCOMPARE(tabs->tabText(tabs->indexOf(group)), u"Boots"_s);
+        QCOMPARE(tabs->tabText(tabs->indexOf(group)), u"Boots & Backshells"_s);
         tabs->setCurrentWidget(group);
         group->setCurrentWidget(page);
         QString summary;

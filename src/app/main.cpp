@@ -16,7 +16,7 @@ int main(int argc, char *argv[])
     QApplication app(argc, argv);
     tbh::app::configureDevelopmentProfile();
     QApplication::setApplicationDisplayName(
-        QApplication::translate("main", "Twisted Builds Harness Designer (Catalog Preview)"));
+        QApplication::translate("main", "Twisted Builds Harness Designer (%1)").arg(QStringLiteral(TBH_PREVIEW_NAME)));
     QApplication::setApplicationVersion(QStringLiteral(TBH_APP_VERSION));
 #ifndef Q_OS_MACOS
     // macOS takes the Dock icon from the bundle's .icns instead.

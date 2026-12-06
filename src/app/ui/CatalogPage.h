@@ -16,6 +16,8 @@ class QUndoStack;
 
 namespace tbh::app {
 
+QString catalogCategoryLabel(const QString &key);
+
 class CatalogPage : public QWidget
 {
     Q_OBJECT

@@ -47,6 +47,7 @@ private:
     bool storeSleevings(QString *error);
     std::optional<Library> collectCatalog();
     void replaceCatalog(const Library &library);
+    void done(int result) override;
     void addOdRow(const WireOuterDiameter &od);
     void addSleevingRow(const Sleeving &sleeving);
 

@@ -8,6 +8,10 @@
 #include "ui/LibraryPartsPages.h"
 
 #include <QComboBox>
+#include <QButtonGroup>
+#include <QGridLayout>
+#include <QSettings>
+#include <QTabBar>
 #include <QCoreApplication>
 #include <QDialogButtonBox>
 #include <QDir>
@@ -92,7 +96,10 @@ LibraryDialog::LibraryDialog(const Library &library, QWidget *parent)
                                 [this](const Library &updated) { replaceCatalog(updated); }, this))
 {
     setWindowTitle(tr("Parts Library"));
-    resize(1120, 690);
+    setWindowFlags(windowFlags() | Qt::WindowMinMaxButtonsHint | Qt::WindowSystemMenuHint
+                   | Qt::WindowCloseButtonHint);
+    setSizeGripEnabled(true);
+    resize(1120, 730);
 
     auto *notice = new QLabel(tr("<b>Values shipped with the app are approximate</b> (marked \"approx.\"). "
                                  "Check them against your manufacturer's datasheets and correct them here; "
@@ -162,6 +169,7 @@ LibraryDialog::LibraryDialog(const Library &library, QWidget *parent)
     sleevingLayout->addLayout(sleevingButtons);
 
     auto *tabs = new QTabWidget(this);
+    tabs->setObjectName(QStringLiteral("partsCategoryTabs"));
     std::vector<QWidget *> catalogHosts;
     QStringList categories;
     auto addCategory = [&](const QString &title, const QString &category, QWidget *legacy = nullptr) {
@@ -179,13 +187,38 @@ LibraryDialog::LibraryDialog(const Library &library, QWidget *parent)
         return tabs->addTab(host, title);
     };
     addCategory(tr("Catalog"), {});
-    addCategory(tr("Wires and Cables"), QStringLiteral("wires-cables"), typesPage);
-    addCategory(tr("Sleeving"), QStringLiteral("sleeving"), sleevingPage);
-    addCategory(tr("Heat Shrink"), QStringLiteral("heat-shrink"));
-    addCategory(tr("Connectors"), QStringLiteral("connectors"), m_connectorParts);
-    addCategory(tr("Terminals, Seals && Plugs"), QStringLiteral("contacts-seals-plugs"), m_pinParts);
-    const int bootsTab = addCategory(tr("Boots"), QStringLiteral("boots-backshells"), m_bootParts);
+    const QHash<QString, QWidget *> legacyPages{
+        {QStringLiteral("wires-cables"), typesPage}, {QStringLiteral("sleeving"), sleevingPage},
+        {QStringLiteral("connectors"), m_connectorParts}, {QStringLiteral("contacts-seals-plugs"), m_pinParts},
+        {QStringLiteral("boots-backshells"), m_bootParts}};
+    for (const auto &type : io::catalog::types()) {
+        const QString category = QString::fromLatin1(type.category);
+        if (!categories.contains(category))
+            addCategory(catalogCategoryLabel(category), category, legacyPages.value(category));
+    }
+    const int bootsTab = int(categories.indexOf(QStringLiteral("boots-backshells")));
     catalogHosts.front()->layout()->addWidget(m_catalog);
+    auto *categoryStrip = new QGridLayout;
+    auto *categoryButtons = new QButtonGroup(this);
+    tabs->tabBar()->hide();
+    for (int i = 0; i < tabs->count(); ++i) {
+        const QString name = tabs->tabText(i);
+        QString caption = name;
+        caption.replace(u'&', QStringLiteral("&&"));
+        auto *button = new QPushButton(caption, this);
+        button->setAccessibleName(name);
+        button->setToolTip(name);
+        button->setCheckable(true);
+        button->setAutoDefault(false);
+        button->setChecked(i == 0);
+        categoryButtons->addButton(button, i);
+        categoryStrip->addWidget(button, i / 4, i % 4);
+    }
+    connect(categoryButtons, &QButtonGroup::idClicked, tabs, &QTabWidget::setCurrentIndex);
+    connect(tabs, &QTabWidget::currentChanged, this, [categoryButtons](int index) {
+        if (auto *button = categoryButtons->button(index))
+            button->setChecked(true);
+    });
 
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel
                                              | QDialogButtonBox::RestoreDefaults,
@@ -213,6 +246,7 @@ LibraryDialog::LibraryDialog(const Library &library, QWidget *parent)
 
     auto *layout = new QVBoxLayout(this);
     layout->addWidget(notice);
+    layout->addLayout(categoryStrip);
     layout->addWidget(tabs, 1);
     auto *bottom = new QHBoxLayout;
     bottom->addWidget(importCsv);
@@ -288,6 +322,13 @@ LibraryDialog::LibraryDialog(const Library &library, QWidget *parent)
     m_connectorParts->load(m_library.connectorParts);
     m_pinParts->load(m_library.pinParts);
     m_catalog->reload();
+    restoreGeometry(QSettings().value(QStringLiteral("catalog/dialogGeometry")).toByteArray());
+}
+
+void LibraryDialog::done(int result)
+{
+    QSettings().setValue(QStringLiteral("catalog/dialogGeometry"), saveGeometry());
+    QDialog::done(result);
 }
 
 bool LibraryDialog::importPartsCsv(const QByteArray &data, QString *summary)

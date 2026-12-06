@@ -51,7 +51,9 @@ class Tr
     Q_DECLARE_TR_FUNCTIONS(tbh::app::CatalogPage)
 };
 
-QString categoryLabel(const QString &key)
+} // namespace
+
+QString catalogCategoryLabel(const QString &key)
 {
     if (key == u"wires-cables") return Tr::tr("Wires & Cables");
     if (key == u"connectors") return Tr::tr("Connectors");
@@ -68,6 +70,7 @@ QString categoryLabel(const QString &key)
     if (key == u"mounting-hardware") return Tr::tr("Mounting Hardware");
     return Tr::tr("All categories");
 }
+namespace {
 
 QString link(const QString &url, const QString &name)
 {
@@ -152,13 +155,13 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     layout->addLayout(filters);
     layout->addLayout(advanced);
     m_categories->setAccessibleName(tr("Catalog category"));
-    m_categories->addItem(categoryLabel({}), QString());
+    m_categories->addItem(catalogCategoryLabel({}), QString());
     QSet<QString> groups;
     for (const auto &type : cat::types()) {
         const QString token = QString::fromLatin1(type.category);
         if (!groups.contains(token)) {
             groups.insert(token);
-            m_categories->addItem(categoryLabel(token), token);
+            m_categories->addItem(catalogCategoryLabel(token), token);
         }
     }
     m_verification->setAccessibleName(tr("Verification filter"));
@@ -212,6 +215,10 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     split->addWidget(m_details);
     split->setStretchFactor(0, 3);
     split->setStretchFactor(1, 2);
+    split->restoreState(QSettings().value(u"catalog/detailsSplitter"_s).toByteArray());
+    connect(split, &QSplitter::splitterMoved, this, [split] {
+        QSettings().setValue(u"catalog/detailsSplitter"_s, split->saveState());
+    });
     layout->addWidget(split, 1);
     connect(m_table, &QTableWidget::itemSelectionChanged, this, &CatalogPage::showDetails);
     connect(m_table, &QTableWidget::cellDoubleClicked, this, [this] { edit(false, false); });
@@ -314,7 +321,7 @@ void CatalogPage::updateTable()
             continue;
         const int row = m_table->rowCount();
         m_table->insertRow(row);
-        const QStringList cells{categoryLabel(group), make, part.value(u"partNumber").toString(), family,
+        const QStringList cells{catalogCategoryLabel(group), make, part.value(u"partNumber").toString(), family,
                                 part.value(u"type").toString(), part.contains(u"native") ? tr("Native record") : status,
                                 minimum.isDouble() || maximum.isDouble()
                                     ? u"%1 … %2"_s.arg(displayValue(minimum), displayValue(maximum)) : QString()};
@@ -452,7 +459,7 @@ void CatalogPage::edit(bool copy, bool add)
             if (type.nativeArray || (!category().isEmpty() && category() != QLatin1StringView(type.category)))
                 continue;
             choices.push_back(&type);
-            labels << u"%1 — %2"_s.arg(categoryLabel(QString::fromLatin1(type.category)), QLatin1StringView(type.name));
+            labels << u"%1 — %2"_s.arg(catalogCategoryLabel(QString::fromLatin1(type.category)), QLatin1StringView(type.name));
         }
         bool ok = false;
         const QString choice = QInputDialog::getItem(this, tr("Add catalog part"), tr("Component type"), labels, 0, false, &ok);
