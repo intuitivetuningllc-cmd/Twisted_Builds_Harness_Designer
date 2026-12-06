@@ -84,11 +84,13 @@ public:
 
 private:
     void commit();
+    void chooseRingTerminal();
 
     Document *m_document;
     QString m_id;
     QComboBox *m_kind;
     QLineEdit *m_terminal;
+    QPushButton *m_catalogTerminal;
     QLineEdit *m_label;
     QComboBox *m_symbol;
 };

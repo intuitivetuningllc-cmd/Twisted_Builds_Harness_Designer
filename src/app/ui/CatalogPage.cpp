@@ -394,9 +394,12 @@ void CatalogPage::showDetails()
             });
         };
         const auto cables = catalogCables(model, size_t(part.value(u"conductorCount").toInt()));
+        const auto rings = catalogRingTerminals(model);
+        const auto matching = [&](const auto *p) { return catalogReference(*p) == ref; };
         const bool assignable = contains(model.sleevings) || contains(model.wireTypes)
             || contains(model.connectorParts) || contains(model.pinParts)
-            || std::any_of(cables.begin(), cables.end(), [&](const auto *p) { return catalogReference(*p) == ref; });
+            || std::any_of(cables.begin(), cables.end(), matching)
+            || std::any_of(rings.begin(), rings.end(), matching);
         const QString availability = assignable ? tr("Available in a harness selector.")
             : tr("Catalog only. No unambiguous selector entry is available for this record.");
         html += u"<p><b>%1</b></p>"_s.arg(availability.toHtmlEscaped());

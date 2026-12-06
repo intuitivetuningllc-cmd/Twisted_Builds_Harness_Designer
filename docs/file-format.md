@@ -583,7 +583,8 @@ dimensions stay at full precision in CSV, JSON, and calculations.
 Wire records with `details.gauge` and `details.insulatedOdMm` appear in the
 wire type selector. Professional housings require an explicit `cavities` array.
 Contacts, seals, and plugs also appear in their existing cavity selectors if the
-part number is unambiguous. Bought cable choices use the catalog jacket OD and
+part number is unambiguous. Ring terminals are available on ring and eyelet
+ends. Bought cable choices use the catalog jacket OD and
 respect the known conductor count. Existing selectors that store a bare part
 number keep legacy entries on a collision. Competing manufacturer part numbers
 stay catalog-only until the harness format can distinguish those identities.

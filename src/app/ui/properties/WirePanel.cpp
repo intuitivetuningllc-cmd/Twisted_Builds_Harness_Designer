@@ -5,6 +5,7 @@
 #include "commands/EditOps.h"
 #include "commands/EntityCommands.h"
 #include "model/Queries.h"
+#include "model/Library.h"
 #include "calc/Bundle.h"
 #include "ui/Format.h"
 #include "ui/properties/PanelWidgets.h"
@@ -17,6 +18,7 @@
 #include <QFormLayout>
 #include <QGroupBox>
 #include <QHBoxLayout>
+#include <QInputDialog>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
@@ -387,6 +389,7 @@ FreeEndEditor::FreeEndEditor(Document *document, QWidget *parent)
     , m_document(document)
     , m_kind(new QComboBox(this))
     , m_terminal(new QLineEdit(this))
+    , m_catalogTerminal(new QPushButton(tr("Choose Ring Terminal from Catalog…"), this))
     , m_label(new QLineEdit(this))
     , m_symbol(symbolCombo(this))
 {
@@ -399,11 +402,14 @@ FreeEndEditor::FreeEndEditor(Document *document, QWidget *parent)
     form->setContentsMargins(0, 0, 0, 0);
     form->addRow(tr("End type:"), m_kind);
     form->addRow(tr("Terminal P/N:"), m_terminal);
+    form->addRow(QString(), m_catalogTerminal);
     form->addRow(tr("Label:"), m_label);
     form->addRow(tr("Symbol:"), m_symbol);
     connect(m_kind, &QComboBox::activated, this, &FreeEndEditor::commit);
     connect(m_symbol, &QComboBox::activated, this, &FreeEndEditor::commit);
     connect(m_terminal, &QLineEdit::editingFinished, this, &FreeEndEditor::commit);
+    connect(m_catalogTerminal, &QPushButton::clicked, this, &FreeEndEditor::chooseRingTerminal);
+    connect(document->model(), &HarnessModel::libraryChanged, this, &FreeEndEditor::refresh);
     connect(m_label, &QLineEdit::editingFinished, this, &FreeEndEditor::commit);
     connect(document->model(), &HarnessModel::entityChanged, this, [this](EntityKind kind, const QString &id) {
         if (kind == EntityKind::FreeEnd && id == m_id)
@@ -425,6 +431,8 @@ void FreeEndEditor::refresh()
     const QSignalBlocker b1(m_kind), b2(m_terminal), b3(m_label), b4(m_symbol);
     m_kind->setCurrentIndex(m_kind->findData(int(f->kind)));
     m_terminal->setText(f->terminalPartNumber);
+    m_catalogTerminal->setVisible(f->kind == FreeEndKind::RingTerminal || f->kind == FreeEndKind::Eyelet);
+    m_catalogTerminal->setEnabled(!catalogRingTerminals(m_document->model()->library()).empty());
     m_label->setText(f->label);
     m_symbol->setCurrentIndex(m_symbol->findData(int(f->symbol)));
 }
@@ -437,9 +445,35 @@ void FreeEndEditor::commit()
     FreeEnd updated = *current;
     updated.kind = FreeEndKind(m_kind->currentData().toInt());
     updated.terminalPartNumber = m_terminal->text();
+    if (updated.terminalPartNumber != current->terminalPartNumber
+        || (updated.kind != FreeEndKind::RingTerminal && updated.kind != FreeEndKind::Eyelet))
+        updated.extra.remove(u"catalogRef");
     updated.label = m_label->text();
     updated.symbol = SchematicSymbol(m_symbol->currentData().toInt());
     if (auto command = updateFreeEnd(m_document->model(), updated, tr("Edit free end")))
+        m_document->undoStack()->push(command.release());
+}
+
+void FreeEndEditor::chooseRingTerminal()
+{
+    auto *model = m_document->model();
+    const FreeEnd *current = model->find<FreeEnd>(m_id);
+    const auto choices = catalogRingTerminals(model->library());
+    if (!current || choices.empty())
+        return;
+    QStringList labels;
+    for (const auto *part : choices)
+        labels << tr("%1 · %2").arg(part->value(u"manufacturer").toString(), part->value(u"partNumber").toString());
+    bool ok = false;
+    const QString label = QInputDialog::getItem(this, tr("Select Ring Terminal"), tr("Catalog part"),
+                                               labels, 0, false, &ok);
+    if (!ok)
+        return;
+    const auto &part = *choices[size_t(labels.indexOf(label))];
+    FreeEnd updated = *current;
+    updated.terminalPartNumber = part.value(u"partNumber").toString().trimmed();
+    updated.extra[u"catalogRef"] = catalogReference(part);
+    if (auto command = updateFreeEnd(model, updated, tr("Select catalog ring terminal")))
         m_document->undoStack()->push(command.release());
 }
 

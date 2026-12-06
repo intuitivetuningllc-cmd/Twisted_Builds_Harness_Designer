@@ -20,6 +20,7 @@ Library mergeLibraries(const Library &user, const Library &embedded);
 void addCatalogSelectorParts(Library &library);
 QString catalogReference(const QJsonObject &part);
 std::vector<const QJsonObject *> catalogCables(const Library &library, size_t conductors);
+std::vector<const QJsonObject *> catalogRingTerminals(const Library &library);
 
 // Entries of `library` referenced by the harness (wire types of its wires, sleeving of its
 // segments, connector parts by the part numbers on its connectors, pins and free ends), for

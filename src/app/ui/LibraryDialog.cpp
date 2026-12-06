@@ -38,7 +38,7 @@ enum SleevingColumn { SlFamily, SlKind, SlSize, SlInside, SlRecovered, SlApprox 
 
 QString number(double value)
 {
-    return QLocale().toString(value, 'g', 6);
+    return QLocale().toString(value, 'g', QLocale::FloatingPointShortest);
 }
 
 std::optional<double> parseNumber(const QString &text)

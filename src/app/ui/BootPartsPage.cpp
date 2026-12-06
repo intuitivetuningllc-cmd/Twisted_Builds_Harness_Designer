@@ -13,6 +13,7 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
+#include <QLocale>
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
@@ -47,7 +48,9 @@ void addKinds(QComboBox *combo)
 
 QString number(const std::optional<double> &value)
 {
-    return value ? QString::number(*value, 'g', 17) : QString();
+    QLocale locale = QLocale::c();
+    locale.setNumberOptions(QLocale::OmitGroupSeparator);
+    return value ? locale.toString(*value, 'g', QLocale::FloatingPointShortest) : QString();
 }
 
 QStringList lines(const QString &text)

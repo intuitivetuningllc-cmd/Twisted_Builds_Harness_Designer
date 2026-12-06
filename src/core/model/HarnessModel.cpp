@@ -65,7 +65,13 @@ void HarnessModel::reset(Harness harness)
 void HarnessModel::setUserLibrary(Library library)
 {
     // Keep source data for selected parts if a subsequent catalog edit removes them.
-    m_harness.library = mergeLibraries(m_harness.library, usedLibraryEntries(m_harness, m_library));
+    Library snapshot = usedLibraryEntries(m_harness, m_library);
+    const auto native = [](const auto &part) { return !part.extra.contains(u"catalogRef"); };
+    std::erase_if(snapshot.wireTypes, native);
+    std::erase_if(snapshot.sleevings, native);
+    std::erase_if(snapshot.connectorParts, native);
+    std::erase_if(snapshot.pinParts, native);
+    m_harness.library = mergeLibraries(m_harness.library, snapshot);
     m_userLibrary = std::move(library);
     m_library = mergeLibraries(m_userLibrary, m_harness.library);
     addCatalogSelectorParts(m_library);

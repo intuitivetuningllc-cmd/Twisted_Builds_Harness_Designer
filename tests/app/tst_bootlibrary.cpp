@@ -223,6 +223,23 @@ private slots:
         QVERIFY(QFile::remove(libraryStore::userLibraryPath()));
     }
 
+    void unchangedLegacyMeasurementsKeepFullPrecision()
+    {
+        Library input;
+        input.wireTypes = {{u"wire"_s, u"Wire"_s, {{Gauge{0.123456789, GaugeSystem::Mm2}, 1.123456789}}, false, {}}};
+        input.sleevings = {{u"sleeve"_s, u"Sleeve"_s, SleevingKind::HeatShrink, u"fine"_s,
+            6.123456789, 3.123456789, false, {}}};
+        PinPart terminal;
+        terminal.partNumber = u"0007"_s;
+        terminal.wireMin = Gauge{0.123456789, GaugeSystem::Mm2};
+        terminal.insulationMinMm = 2.123456789;
+        input.pinParts = {terminal};
+        LibraryDialog dialog(input);
+        dialog.accept();
+        QCOMPARE(dialog.result(), int(QDialog::Accepted));
+        QVERIFY(dialog.library() == input);
+    }
+
     void importFilterRemoveAndUndo()
     {
         BootPart straight = testBoot();

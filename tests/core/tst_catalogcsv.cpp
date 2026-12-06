@@ -179,6 +179,9 @@ private slots:
             QVERIFY2(row.change == cat::Change::Add, qPrintable(row.message));
         const Library first = cat::apply({}, preview);
         QCOMPARE(first.catalogVersions, (QStringList{u"te-components-2026-12.1"_s}));
+        const auto rings = catalogRingTerminals(first);
+        QCOMPARE(rings.size(), size_t(1));
+        QCOMPARE(rings.front()->value(u"partNumber").toString(), u"60771-2"_s);
         const QByteArray csv = cat::exportCsv(first);
         const auto restored = cat::apply({}, cat::previewCsv(csv, {}));
         QCOMPARE(restored.catalogParts.size(), size_t(4));
@@ -186,76 +189,82 @@ private slots:
         QCOMPARE(cat::exportCsv(restored), csv);
     }
 
-    void selectorRecordsUseSourceIdentityAndKeepEvidence()
-    {
-        const auto raw = deserializeLibrary(R"({
-            "catalogParts":[
-                {"schemaVersion":1,"category":"sleeving","type":"self-wrap-sleeve",
-                 "manufacturer":"Fixture","partNumber":"0001","family":"Sleeve",
-                 "applicationMinMm":4,"applicationMaxMm":8,"productUrl":"https://example.com/sleeve"},
-                {"schemaVersion":1,"category":"heat-shrink","type":"shrink-tubing",
-                 "manufacturer":"Fixture","partNumber":"0002","expandedMm":10},
-                {"schemaVersion":1,"category":"connectors","type":"connector",
-                 "manufacturer":"Fixture","partNumber":"0003","cavities":["A","B"],"terminals":["0004"]},
-                {"schemaVersion":1,"category":"contacts-seals-plugs","type":"contact",
-                 "manufacturer":"Fixture","partNumber":"0004","wireFrom":"22 AWG"},
-                {"schemaVersion":1,"category":"wires-cables","type":"wire",
-                 "manufacturer":"Fixture","partNumber":"0005","details":{"gauge":"22 AWG","insulatedOdMm":1.7}},
-                {"schemaVersion":1,"category":"wires-cables","type":"cable",
-                 "manufacturer":"Fixture","partNumber":"0006","jacketMm":5.5,"conductorCount":2}
-            ]})", nullptr);
-        QVERIFY(raw);
-        HarnessModel model;
-        model.setUserLibrary(*raw);
-        QVERIFY(model.userLibrary().sleevings.empty());
-        const QString id = catalogReference(raw->catalogParts.front());
-        const Library &resolved = model.library();
-        QCOMPARE(resolved.sleevings.size(), size_t(2));
-        const Sleeving *wrap = resolved.sleeving(id);
-        QVERIFY(wrap);
-        QVERIFY(!wrap->recoveredDiameterMm);
-        QCOMPARE(wrap->innerDiameterMm, 0.0);
-        QCOMPARE(calc::checkSleeving(*wrap, 3, 10), calc::SleevingFit::BelowApplicationRange);
-        QCOMPARE(calc::checkSleeving(*wrap, 8, 10), calc::SleevingFit::Fits);
-        QCOMPARE(calc::checkSleeving(*wrap, 9, 10), calc::SleevingFit::TooSmall);
-        QVERIFY(!calc::recommendSleeving(resolved, wrap->family, 3, 10).sleeving);
-        const Sleeving *shrink = resolved.sleeving(catalogReference(raw->catalogParts[1]));
-        QVERIFY(shrink);
-        QCOMPARE(calc::checkSleeving(*shrink, 5, 10), calc::SleevingFit::Unknown);
-        QCOMPARE(resolved.connectorPart(u"0003"_s)->cavityLabels, QStringList({u"A"_s, u"B"_s}));
-        QVERIFY(resolved.pinPart(PinPartKind::Terminal, u"0004"_s));
-        QCOMPARE(resolved.wireTypes.front().outerDiameters.front().odMm, 1.7);
-        QCOMPARE(catalogCables(resolved, 2).size(), size_t(1));
-        QVERIFY(catalogCables(resolved, 3).empty());
-
-        Harness harness;
-        harness.layoutNodes = {{u"a"_s, LayoutNodeType::Branch, {}, {0, 0}, {}, {}},
-                               {u"b"_s, LayoutNodeType::Branch, {}, {10, 0}, {}, {}}};
-        LayoutSegment segment;
-        segment.id = u"seg"_s;
-        segment.nodeA = u"a"_s;
-        segment.nodeB = u"b"_s;
-        segment.lengthMm = 400;
-        segment.sleevingId = id;
-        harness.layoutSegments = {segment};
-        const auto result = bom::buildBom(harness, model.library());
-        QCOMPARE(result.sleeving.size(), size_t(1));
-        QCOMPARE(result.sleeving.front().sizeLabel, u"0001"_s);
-        QCOMPARE(result.sleeving.front().lengthMm, 400.0);
-        harness.library = usedLibraryEntries(harness, model.library());
-        QCOMPARE(harness.library.catalogParts.size(), size_t(1));
-        const auto stored = deserializeHarness(serializeHarness(harness), nullptr);
-        QVERIFY(stored);
-        HarnessModel withoutUserCatalog;
-        withoutUserCatalog.reset(*stored);
-        QVERIFY(withoutUserCatalog.library().sleeving(id));
-        QVERIFY(withoutUserCatalog.library().catalogParts == harness.library.catalogParts);
-
-        model.reset(std::move(harness));
-        model.setUserLibrary({});
-        QVERIFY(model.library().sleeving(id));
-    }
+    void selectorRecordsUseSourceIdentityAndKeepEvidence();
 };
+
+#ifndef Q_MOC_RUN
+void TestCatalogCsv::selectorRecordsUseSourceIdentityAndKeepEvidence()
+{
+    const auto raw = deserializeLibrary(R"({
+        "catalogParts":[
+            {"schemaVersion":1,"category":"sleeving","type":"self-wrap-sleeve",
+             "manufacturer":"Fixture","partNumber":"0001","family":"Sleeve",
+             "applicationMinMm":4,"applicationMaxMm":8,"productUrl":"https://example.com/sleeve"},
+            {"schemaVersion":1,"category":"heat-shrink","type":"shrink-tubing",
+             "manufacturer":"Fixture","partNumber":"0002","expandedMm":10},
+            {"schemaVersion":1,"category":"connectors","type":"connector",
+             "manufacturer":"Fixture","partNumber":"0003","cavities":["A","B"],"terminals":["0004"]},
+            {"schemaVersion":1,"category":"contacts-seals-plugs","type":"contact",
+             "manufacturer":"Fixture","partNumber":"0004","wireFrom":"22 AWG"},
+            {"schemaVersion":1,"category":"wires-cables","type":"wire",
+             "manufacturer":"Fixture","partNumber":"0005","details":{"gauge":"22 AWG","insulatedOdMm":1.7}},
+            {"schemaVersion":1,"category":"wires-cables","type":"cable",
+             "manufacturer":"Fixture","partNumber":"0006","jacketMm":5.5,"conductorCount":2}
+        ]})", nullptr);
+    QVERIFY(raw);
+    HarnessModel model;
+    model.setUserLibrary(*raw);
+    QVERIFY(model.userLibrary().sleevings.empty());
+    const QString id = catalogReference(raw->catalogParts.front());
+    const Library &resolved = model.library();
+    QCOMPARE(resolved.sleevings.size(), size_t(2));
+    const Sleeving *wrap = resolved.sleeving(id);
+    QVERIFY(wrap);
+    QVERIFY(!wrap->recoveredDiameterMm);
+    QCOMPARE(wrap->innerDiameterMm, 0.0);
+    QCOMPARE(calc::checkSleeving(*wrap, 3, 10), calc::SleevingFit::BelowApplicationRange);
+    QCOMPARE(calc::checkSleeving(*wrap, 8, 10), calc::SleevingFit::Fits);
+    QCOMPARE(calc::checkSleeving(*wrap, 9, 10), calc::SleevingFit::TooSmall);
+    QVERIFY(!calc::recommendSleeving(resolved, wrap->family, 3, 10).sleeving);
+    const Sleeving *shrink = resolved.sleeving(catalogReference(raw->catalogParts[1]));
+    QVERIFY(shrink);
+    QCOMPARE(calc::checkSleeving(*shrink, 5, 10), calc::SleevingFit::Unknown);
+    QCOMPARE(resolved.connectorPart(u"0003"_s)->cavityLabels, QStringList({u"A"_s, u"B"_s}));
+    QVERIFY(resolved.pinPart(PinPartKind::Terminal, u"0004"_s));
+    QCOMPARE(resolved.wireTypes.front().outerDiameters.front().odMm, 1.7);
+    QCOMPARE(catalogCables(resolved, 2).size(), size_t(1));
+    QVERIFY(catalogCables(resolved, 3).empty());
+
+    Harness harness;
+    harness.layoutNodes = {{u"a"_s, LayoutNodeType::Branch, {}, {0, 0}, {}, {}},
+                           {u"b"_s, LayoutNodeType::Branch, {}, {10, 0}, {}, {}}};
+    LayoutSegment segment;
+    segment.id = u"seg"_s;
+    segment.nodeA = u"a"_s;
+    segment.nodeB = u"b"_s;
+    segment.lengthMm = 400;
+    segment.sleevingId = id;
+    harness.layoutSegments = {segment};
+    const auto result = bom::buildBom(harness, model.library());
+    QCOMPARE(result.sleeving.size(), size_t(1));
+    QCOMPARE(result.sleeving.front().sizeLabel, u"0001"_s);
+    QCOMPARE(result.sleeving.front().lengthMm, 400.0);
+    harness.library = usedLibraryEntries(harness, model.library());
+    QCOMPARE(harness.library.catalogParts.size(), size_t(1));
+    const auto stored = deserializeHarness(serializeHarness(harness), nullptr);
+    QVERIFY(stored);
+    HarnessModel withoutUserCatalog;
+    withoutUserCatalog.reset(*stored);
+    QVERIFY(withoutUserCatalog.library().sleeving(id));
+    QVERIFY(withoutUserCatalog.library().catalogParts == harness.library.catalogParts);
+
+    harness.library = {};
+    model.reset(std::move(harness));
+    model.setUserLibrary({});
+    QVERIFY(model.library().sleeving(id));
+    QCOMPARE(model.harness().library.catalogParts.size(), size_t(1));
+}
+#endif
 
 QTEST_GUILESS_MAIN(TestCatalogCsv)
 #include "tst_catalogcsv.moc"

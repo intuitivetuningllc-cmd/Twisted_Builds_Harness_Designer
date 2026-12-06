@@ -323,6 +323,25 @@ std::vector<const QJsonObject *> catalogCables(const Library &library, size_t co
     return choices;
 }
 
+std::vector<const QJsonObject *> catalogRingTerminals(const Library &library)
+{
+    QHash<QString, int> counts;
+    for (const auto &part : library.catalogParts) {
+        if (partType(part) == u"ring")
+            ++counts[partNumber(part).toCaseFolded()];
+    }
+    for (const PinPart &p : library.pinParts) {
+        if (p.kind == PinPartKind::Terminal)
+            ++counts[p.partNumber.toCaseFolded()];
+    }
+    std::vector<const QJsonObject *> choices;
+    for (const auto &part : library.catalogParts) {
+        if (partType(part) == u"ring" && counts.value(partNumber(part).toCaseFolded()) == 1)
+            choices.push_back(&part);
+    }
+    return choices;
+}
+
 std::vector<PartChoice> pinPartChoices(const Library &library, const QString &housingPartNumber,
                                        PinPartKind kind)
 {
@@ -371,6 +390,8 @@ Library usedLibraryEntries(const Harness &harness, const Library &library)
         if (c.source == CableSource::Bought)
             refs.insert(c.extra.value(u"catalogRef").toString());
     }
+    for (const FreeEnd &f : harness.freeEnds)
+        refs.insert(f.extra.value(u"catalogRef").toString());
     for (const ConnectorPart &p : library.connectorParts) {
         if (connectors.contains(p.partNumber)) {
             used.connectorParts.push_back(p);
