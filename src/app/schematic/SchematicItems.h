@@ -242,6 +242,7 @@ public:
     // it. A cable draws the rest of its conductors as a bundle.
     void setLeadsOnly(qreal length);
     qreal leadsOnly() const { return m_leadsOnly; }
+    bool hasStraightLeads(qreal length) const;
 
     // Polyline through `points` with each bend rounded off by up to `radius` (less where a
     // leg is shorter than twice the radius).

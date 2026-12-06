@@ -155,7 +155,7 @@ private:
 
     void finishRouteDrag();
     void cancelRouteDrag();
-    void saveWireBend(const QString &wireId, QPointF position, const QString &mode);
+    void saveWireBend(const QString &wireId, QPointF position, SchematicBendMode mode);
     void showWirePreview(const SchematicRoute &route);
 
     void rememberPressPositions();

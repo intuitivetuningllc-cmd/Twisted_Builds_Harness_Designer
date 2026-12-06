@@ -870,6 +870,17 @@ void WireItem::setLeadsOnly(qreal length)
     updateShape();
 }
 
+bool WireItem::hasStraightLeads(qreal length) const
+{
+    const qreal total = m_path.length();
+    if (isOffSheet() || m_a.direction == 0 || m_b.direction == 0 || total <= 2 * length)
+        return false;
+    const QPointF intendedA = m_a.point + QPointF(m_a.direction * length, 0);
+    const QPointF intendedB = m_b.point + QPointF(m_b.direction * length, 0);
+    return QLineF(m_path.pointAtPercent(m_path.percentAtLength(length)), intendedA).length() < 0.5
+        && QLineF(m_path.pointAtPercent(m_path.percentAtLength(total - length)), intendedB).length() < 0.5;
+}
+
 void WireItem::updateShape()
 {
     QPainterPathStroker stroker;
@@ -1092,7 +1103,7 @@ void CableItem::follow(const std::vector<const WireItem *> &conductors, const st
             const bool aFirst = QLineF(a.point, refA.point).length() <= QLineF(b.point, refA.point).length();
             const Anchor &near = aFirst ? a : b;
             const Anchor &far = aFirst ? b : a;
-            if (!sameSide(near, refA) || !sameSide(far, refB)) {
+            if (!sameSide(near, refA) || !sameSide(far, refB) || !w->hasStraightLeads(kLeadLength)) {
                 together = false;
                 break;
             }

@@ -361,6 +361,10 @@ bool LayoutView::placeSpliceAlongLoom(const QString &stubId, double distanceMm)
     const LayoutSegment *stub = model->find<LayoutSegment>(stubId);
     if (!position || !stub)
         return false;
+    if (!stub->protectionLayers.empty()) {
+        emit statusMessage(tr("This move would remove a segment with protection layers."));
+        return false;
+    }
     const QString spliceNodeId = spliceOfStub(model->harness(), stubId);
     if (!position->atNodeId.isEmpty())
         return placeSpliceOnPoint(spliceNodeId, position->atNodeId);
@@ -408,6 +412,10 @@ bool LayoutView::placeSpliceOnPoint(const QString &spliceNodeId, const QString &
     const QString stubId = stubOfSplice(h, spliceNodeId);
     if (legs > 1 || (legs == 1 && stubId.isEmpty()))
         return false;
+    if (const auto *stub = model->find<LayoutSegment>(stubId); stub && !stub->protectionLayers.empty()) {
+        emit statusMessage(tr("This move would remove a segment with protection layers."));
+        return false;
+    }
 
     QUndoStack *stack = m_document->undoStack();
     stack->beginMacro(tr("Place splice in loom"));
@@ -747,6 +755,8 @@ void LayoutView::commitMoves()
     for (const auto &[branch, into] : joins) {
         if (auto join = mergeBranchInto(model, branch, into))
             stack->push(join.release());
+        else
+            emit statusMessage(tr("The points could not be joined. Check protection layers on the connecting segment."));
     }
     stack->endMacro();
 }
@@ -786,6 +796,10 @@ bool LayoutView::placeSpliceInSegment(const QString &spliceNodeId, const QString
     // The stub's length is a distance along the bundle only when the bundle starts where the
     // stub did; otherwise the distance is asked for.
     const LayoutSegment *stub = model->find<LayoutSegment>(stubId);
+    if (stub && !stub->protectionLayers.empty()) {
+        emit statusMessage(tr("This move would remove a segment with protection layers."));
+        return false;
+    }
     const QString far = !stub ? QString() : stub->nodeA == spliceNodeId ? stub->nodeB : stub->nodeA;
     const bool fromNodeA = far == target->nodeA;
     const double stubLengthMm = stub && (fromNodeA || far == target->nodeB) ? stub->lengthMm : 0;

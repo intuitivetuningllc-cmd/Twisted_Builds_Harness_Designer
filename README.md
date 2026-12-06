@@ -156,6 +156,22 @@ files that can be updated independently of the application.
 This preview reads the previous Boot Library Preview catalog as a starting point and
 saves its changes to a separate library file. See [the catalog data contract](docs/file-format.md#professional-catalog-version-1).
 
+### CatalogReview1.3
+
+In the schematic, right-click a connector to flip the active pin side or reverse the
+display order. Right-click the canvas to choose the routing style for new wires, or
+right-click a wire to change its style and set or reset a bend. Drag a bend to adjust it.
+Dashed warning lines show routes that need review. These settings govern the schematic drawing.
+
+In Layout, select a branch or right-click its line to open **Manage Layers**. Add protective
+sleeving or heat shrink over the primary sleeve and enter whole or partial coverage from
+either endpoint. The manager shows local diameters, fit, installation clearance, cut length
+and available manufacturer evidence. Automatic sizing proposes a replacement for review.
+**Lock All Layers** holds part choices while fit and quantities continue to update.
+
+The preview opens older harnesses and saves schema 5 files. Keep original project copies
+if you also need to open them with v0.1.1 or an earlier preview.
+
 ## Bill of materials
 
 The **BOM** tab is generated live from the design:
@@ -165,7 +181,8 @@ The **BOM** tab is generated live from the design:
   and cut length (double-click to find the wire).
 - **Cables**: bought cables by part number and length, and shield braid for built shielded
   cables.
-- **Sleeving**: total length per type and size, with waste (label cover sleeves included).
+- **Sleeving**: total length per type and size, with waste. Additional protection and label
+  cover sleeves are included alongside the primary sleeves.
 - **Parts**: connectors, backshells, terminals (one per wired pin, plus eyelets and ring
   terminals), seals, cavity plugs (the pin table's Plug P/N column), splices, labels and
   zip ties / strain relief, counted from the part numbers you enter.

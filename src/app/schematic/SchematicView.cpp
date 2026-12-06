@@ -318,9 +318,16 @@ void SchematicView::mouseMoveEvent(QMouseEvent *event)
             end = target.splice->anchor(target.lead);
         else if (target.freeEnd)
             end = target.freeEnd->anchor(from, target.lead);
-        if (wire)
-            showWirePreview(m_scene->previewRoute(m_scene->endAnchor(*wire, !m_reattachEndB), end,
-                                                  wire->schematicRouteStyle));
+        if (wire) {
+            const auto *placement = m_document->model()->placement(wire->id);
+            const auto mode = placement ? placement->bendModeOn(m_scene->currentSheet()) : SchematicBendMode::LegacyRun;
+            const auto point = m_document->model()->harness().schematic.positionOn(wire->id, m_scene->currentSheet());
+            const auto run = point && mode == SchematicBendMode::LegacyRun ? std::optional(point->x()) : std::nullopt;
+            const auto bend = mode == SchematicBendMode::Point ? point : std::nullopt;
+            const Anchor anchor = m_scene->endAnchor(*wire, !m_reattachEndB);
+            showWirePreview(m_scene->previewRoute(m_reattachEndB ? anchor : end, m_reattachEndB ? end : anchor,
+                                                  wire->schematicRouteStyle, run, bend));
+        }
         return;
     }
     if (!m_routeWire.isEmpty() && (event->buttons() & Qt::LeftButton)) {
@@ -524,7 +531,7 @@ void SchematicView::updateWirePreview(const QPointF &scenePos)
 void SchematicView::showWirePreview(const SchematicRoute &route)
 {
     QPen pen = m_preview->pen();
-    pen.setColor(route.blocked ? QColor(213, 70, 42) : palette().color(QPalette::Highlight));
+    pen.setColor(route.blocked || route.bendUnavailable ? QColor(213, 70, 42) : palette().color(QPalette::Highlight));
     m_preview->setPen(pen);
     m_preview->setPath(route.path);
 }
@@ -652,23 +659,15 @@ void SchematicView::finishRouteDrag()
         return;
     const QPointF moved = m_routeLegacyDrag ? QPointF(wire->runX(), 0) : wire->bend().value_or(m_routeStart);
     if (moved != m_routeStart)
-        saveWireBend(wireId, moved, m_routeLegacyDrag ? QString() : u"point"_s);
+        saveWireBend(wireId, moved, m_routeLegacyDrag ? SchematicBendMode::LegacyRun : SchematicBendMode::Point);
     else
         m_scene->updateWire(wireId);
 }
 
-void SchematicView::saveWireBend(const QString &wireId, QPointF position, const QString &mode)
+void SchematicView::saveWireBend(const QString &wireId, QPointF position, SchematicBendMode mode)
 {
     SchematicPlacement placement = placementAt(wireId, position);
-    QJsonObject modes = placement.extra.value(u"bendModes").toObject();
-    if (mode.isEmpty())
-        modes.remove(m_scene->currentSheet());
-    else
-        modes.insert(m_scene->currentSheet(), mode);
-    if (modes.isEmpty())
-        placement.extra.remove(u"bendModes");
-    else
-        placement.extra[u"bendModes"] = modes;
+    placement.setBendModeOn(m_scene->currentSheet(), mode);
     m_document->undoStack()->push(new SetPlacementsCommand(
         m_document->model(), {{wireId, placement}}, tr("Adjust schematic wire bend")));
 }
@@ -1215,6 +1214,11 @@ QByteArray SchematicView::selectionFragment() const
     // Mark the selected wires: pasted onto another sheet with the same items, those wires
     // are shown there too (see pasteFragment()).
     for (const Wire &w : fragment.wires) {
+        if (auto route = fragment.schematic.placements.find(w.id); route != fragment.schematic.placements.end()) {
+            const auto mode = route->second.bendModeOn(m_scene->currentSheet());
+            route->second.extra.remove(u"bendModes");
+            route->second.setBendModeOn(fragment.schematic.sheets.front().id, mode);
+        }
         if (s.wires.contains(w.id)) {
             SchematicPlacement marker;
             marker.sheetId = fragment.schematic.sheets.front().id;
@@ -1535,9 +1539,10 @@ void SchematicView::contextMenuEvent(QContextMenuEvent *event)
         routingMenu(menu.addMenu(tr("Wire Routing")), wireId, wire->wire().schematicRouteStyle);
         if (!wire->isOffSheet()) {
             menu.addAction(tr("Set Bend Here"), this, [this, wireId, scenePos] {
-                saveWireBend(wireId, m_scene->snapToGrid() ? SchematicScene::snapped(scenePos) : scenePos, u"point"_s);
+                saveWireBend(wireId, m_scene->snapToGrid() ? SchematicScene::snapped(scenePos) : scenePos,
+                             SchematicBendMode::Point);
             });
-            menu.addAction(tr("Reset Bend"), this, [this, wireId] { saveWireBend(wireId, {}, u"auto"_s); });
+            menu.addAction(tr("Reset Bend"), this, [this, wireId] { saveWireBend(wireId, {}, SchematicBendMode::Automatic); });
         }
         menu.addAction(tr("Cut Wire Here"), this, [this, wireId, scenePos] { askAndCutWire(wireId, scenePos); });
         menu.addSeparator();

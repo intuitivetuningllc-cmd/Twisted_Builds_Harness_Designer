@@ -316,7 +316,13 @@ std::unique_ptr<QUndoCommand> pasteFragment(HarnessModel *model, Harness fragmen
         placement.position += offset;
         const bool wireRoute = std::any_of(fragment.wires.begin(), fragment.wires.end(),
                                            [&](const Wire &w) { return w.id == key; });
-        placement.sheetId = wireRoute ? QString() : targetSheet;
+        if (wireRoute) {
+            const QString home = fragment.schematic.resolvedSheetId(placement.sheetId);
+            const auto bendMode = placement.bendModeOn(home);
+            placement.setBendModeOn(home, SchematicBendMode::LegacyRun);
+            placement.setBendModeOn(targetSheet, bendMode);
+        }
+        placement.sheetId = targetSheet;
         placement.alsoOn.clear();
     }
     for (const Wire &w : fragment.wires) {

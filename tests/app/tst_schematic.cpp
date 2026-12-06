@@ -1712,6 +1712,37 @@ private slots:
         QVERIFY(!bend.blocked);
     }
 
+    void manualBendDragPersistsWithoutChangingElectricalPath()
+    {
+        Fixture f;
+        Harness h = ecuHarness(3, 1, 3);
+        Wire &w = h.wires.front();
+        w.schematicRouteStyle = SchematicRouteStyle::Angle45;
+        const QString id = w.id;
+        const QPointF startingBend(440, 120);
+        auto &placement = h.schematic.placements[id];
+        placement.position = startingBend;
+        placement.setBendModeOn(kDefaultSheetId, SchematicBendMode::Point);
+        f.reset(h);
+        QCOMPARE(f.scene()->wireItem(id)->bend(), std::optional(startingBend));
+        const QPoint start = f.toView(startingBend);
+        const QPointF endingBend(480, 170);
+        const QPoint end = f.toView(endingBend);
+        QTest::mousePress(f.view.viewport(), Qt::LeftButton, {}, start);
+        QTest::mouseMove(f.view.viewport(), end);
+        QTest::mouseRelease(f.view.viewport(), Qt::LeftButton, {}, end);
+        QCOMPARE(f.scene()->wireItem(id)->bend(), std::optional(endingBend));
+        QVERIFY(*f.model()->find<Wire>(id) == w);
+        f.document.undoStack()->undo();
+        QCOMPARE(f.scene()->wireItem(id)->bend(), std::optional(startingBend));
+        f.document.undoStack()->redo();
+        QString error;
+        const auto saved = io::deserializeHarness(io::serializeHarness(f.model()->harness()), &error);
+        QVERIFY2(saved, qPrintable(error));
+        f.reset(*saved);
+        QCOMPARE(f.scene()->wireItem(id)->bend(), std::optional(endingBend));
+    }
+
     // Section 10 performance sanity budget (documented in docs/PROJECT_PLAN.md and
     // README): with a 999-pin connector and 500 striped wires, building the scene must
     // take < 1500 ms and one full-view render < 1000 ms, even in a debug build.

@@ -17,13 +17,19 @@
 #include "ui/properties/LayoutPanels.h"
 #include "ui/MainWindow.h"
 #include "ui/ProblemsPanel.h"
+#include "ui/ProtectionDialog.h"
 #include "ui/theme/Theme.h"
 
+#include <QApplication>
 #include <QLabel>
+#include <QDialog>
+#include <QDialogButtonBox>
 #include <QListWidget>
 #include <QPushButton>
 #include <QSignalSpy>
 #include <QTabWidget>
+#include <QTableWidget>
+#include <QTimer>
 #include <QLineEdit>
 #include <QSettings>
 #include <QStandardPaths>
@@ -898,6 +904,66 @@ private slots:
         stack.undo();
         stack.undo();
         QVERIFY(model.harness() == h);
+    }
+
+    void protectionManagerVisibilityAndLockAreUndoable()
+    {
+        Document document;
+        Harness h = sample();
+        const QString id = h.layoutSegments.front().id;
+        ProtectionLayer layer;
+        layer.id = u"review-layer"_s;
+        layer.sleevingId = u"test-protection"_s;
+        layer.lengthMm = 75.0;
+        layer.measuredUnderlayMm = 5.0;
+        h.layoutSegments.front().protectionLayers.push_back(layer);
+        document.model()->reset(h);
+        Library library;
+        library.sleevings.push_back(Sleeving{layer.sleevingId, u"Test sleeve"_s, SleevingKind::Other,
+                                            u"TEST-010"_s, 10.0, std::nullopt, false, {}});
+        document.model()->setUserLibrary(library);
+        bool exercised = false;
+        QTimer::singleShot(0, this, [&] {
+            auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            if (!dialog)
+                return;
+            auto *table = dialog->findChild<QTableWidget *>();
+            auto *box = dialog->findChild<QDialogButtonBox *>();
+            if (!table || !box || table->rowCount() != 3) {
+                dialog->reject();
+                return;
+            }
+            table->setCurrentCell(2, 0);
+            const auto click = [&](const QString &label) {
+                for (auto *button : dialog->findChildren<QPushButton *>()) {
+                    if (button->text() == label && button->isEnabled()) {
+                        button->click();
+                        return true;
+                    }
+                }
+                return false;
+            };
+            exercised = click(u"Hide"_s) && click(u"Lock Layer"_s);
+            box->button(QDialogButtonBox::Save)->click();
+        });
+        QTimer timeout;
+        timeout.setSingleShot(true);
+        QObject::connect(&timeout, &QTimer::timeout, this, [] {
+            if (auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget()))
+                dialog->reject();
+        });
+        timeout.start(3000);
+        manageProtectionLayers(&document, id, nullptr);
+        QVERIFY(exercised);
+        const auto saved = document.model()->find<LayoutSegment>(id)->protectionLayers.front();
+        QVERIFY(!saved.visible);
+        QCOMPARE(saved.sizing, ProtectionSizing::Locked);
+        QCOMPARE(saved.lockedUnderlayMm, std::optional(5.0));
+        QCOMPARE(saved.lengthMm, layer.lengthMm);
+        document.undoStack()->undo();
+        QVERIFY(document.model()->find<LayoutSegment>(id)->protectionLayers.front() == layer);
+        document.undoStack()->redo();
+        QVERIFY(document.model()->find<LayoutSegment>(id)->protectionLayers.front() == saved);
     }
 
     void splitNearCurveKeepsShape()

@@ -46,6 +46,7 @@ enum class CableSource { Built, Bought };
 // left/right). Auto: a splice wire meets the dot, a free end wire the lead facing it.
 enum class WireLead { Auto, Left, Right };
 enum class SchematicRouteStyle { Legacy, Angle45, Angle90, Direct };
+enum class SchematicBendMode { LegacyRun, Point, Automatic };
 // Drawn on a splice or free end on the schematic only, so a ground or supply point stands out
 // at a glance. The part itself (layout, BOM) does not change.
 enum class SchematicSymbol { None, Ground, ChassisGround, Power };
@@ -331,6 +332,8 @@ struct SchematicPlacement {
     std::optional<QPointF> positionOn(const QString &resolvedHome, const QString &sheet) const;
     // Sets the position on `sheet`, adding the sheet if the item is not shown there yet.
     void setPositionOn(const QString &resolvedHome, const QString &sheet, const QPointF &position);
+    SchematicBendMode bendModeOn(const QString &sheet) const;
+    void setBendModeOn(const QString &sheet, SchematicBendMode mode);
 
     bool operator==(const SchematicPlacement &) const = default;
 };

@@ -73,7 +73,8 @@ public:
     void itemMoved(PlacedItem *item);
     // Re-routes a wire from the model (anchors and stored route).
     void updateWire(const QString &wireId);
-    SchematicRoute previewRoute(const Anchor &a, const Anchor &b, SchematicRouteStyle style) const;
+    SchematicRoute previewRoute(const Anchor &a, const Anchor &b, SchematicRouteStyle style,
+                                std::optional<qreal> run = {}, std::optional<QPointF> bend = {}) const;
     void previewWireBend(const QString &wireId, std::optional<qreal> run, std::optional<QPointF> bend);
 
 signals:

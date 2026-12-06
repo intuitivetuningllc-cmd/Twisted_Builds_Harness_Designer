@@ -6,6 +6,7 @@
 #include "calc/WireLength.h"
 #include "commands/EntityCommands.h"
 #include "model/Library.h"
+#include "model/Queries.h"
 #include "ui/Format.h"
 
 #include <QCheckBox>
@@ -106,16 +107,32 @@ QString evidence(const Library &library, const QString &id)
         const auto value = record->value(key);
         return value.isDouble() ? QLocale().toString(value.toDouble(), 'g', 7) : value.toString();
     };
+    const auto validLink = [](const QUrl &url) {
+        return url.isValid() && !url.host().isEmpty() && (url.scheme() == u"https" || url.scheme() == u"http");
+    };
+    const auto link = [&](const QUrl &url, const QString &label) {
+        return validLink(url) ? QStringLiteral("<a href=\"%1\">%2</a>")
+            .arg(url.toString(QUrl::FullyEncoded).toHtmlEscaped(), label.toHtmlEscaped()) : QString();
+    };
+    const auto sources = record->value(u"sources").toArray();
+    const auto sourceUrl = [&](const QJsonObject &item) {
+        const QUrl current(item.value(u"currentUrl").toString());
+        return validLink(current) ? current : QUrl(item.value(u"url").toString());
+    };
     QString html;
-    for (const auto &source : record->value(u"sources").toArray()) {
+    for (const auto &source : sources) {
         const QJsonObject item = source.toObject();
-        QUrl url(item.value(u"currentUrl").toString());
-        if (url.isEmpty())
-            url = QUrl(item.value(u"url").toString());
-        if (url.isValid() && (url.scheme() == u"https" || url.scheme() == u"http"))
-            html += QStringLiteral("<p><a href=\"%1\">%2</a> %3</p>")
-                .arg(url.toString(QUrl::FullyEncoded).toHtmlEscaped(), Tr::tr("Manufacturer documentation").toHtmlEscaped(),
-                     item.value(u"revision").toString().toHtmlEscaped());
+        const QString title = item.value(u"title").toString();
+        const QString anchor = link(sourceUrl(item), title.isEmpty() ? Tr::tr("Manufacturer documentation") : title);
+        if (!anchor.isEmpty())
+            html += QStringLiteral("<p>%1 %2</p>").arg(anchor, item.value(u"revision").toString().toHtmlEscaped());
+    }
+    if (html.isEmpty()) {
+        for (const auto &key : {QStringView(u"datasheetUrl"), QStringView(u"productUrl")}) {
+            const QString anchor = link(QUrl(field(key)), Tr::tr("Manufacturer documentation"));
+            if (!anchor.isEmpty())
+                html += QStringLiteral("<p>%1</p>").arg(anchor);
+        }
     }
     const QString unknown = Tr::tr("Unknown");
     const QString low = field(u"serviceMinC");
@@ -132,9 +149,16 @@ QString evidence(const Library &library, const QString &id)
         const QString result = Tr::tr("%1 °C reduction").arg(QLocale().toString(test.value(u"deltaC").toDouble()));
         const QString source = test.value(u"sourceC").isDouble()
             ? Tr::tr("source %1 °C").arg(QLocale().toString(test.value(u"sourceC").toDouble())) : QString();
-        const auto condition = test.value(u"condition").toString();
-        reduction += QStringLiteral("<li>%1</li>")
-            .arg(QStringList{result, source, test.value(u"method").toString(), condition}.join(QStringLiteral(" ")).toHtmlEscaped());
+        QStringList conditions{result};
+        for (const auto &condition : {source, test.value(u"method").toString(), test.value(u"qualifier").toString(),
+                                      test.value(u"sample").toString(), test.value(u"notes").toString()}) {
+            if (!condition.isEmpty())
+                conditions << condition;
+        }
+        const int sourceIndex = test.value(u"sourceIndex").toInt(-1);
+        const QString reference = sourceIndex >= 0 && sourceIndex < sources.size()
+            ? link(sourceUrl(sources[sourceIndex].toObject()), Tr::tr("Test source")) : QString();
+        reduction += QStringLiteral("<li>%1 %2</li>").arg(conditions.join(QStringLiteral(" · ")).toHtmlEscaped(), reference);
     }
     const QString material = field(u"material");
     html += QStringLiteral("<p>%1</p><table cellspacing=\"8\"><tr><th>%2</th><th>%3</th></tr><tr><td>%4</td><td>%5</td></tr></table>")
@@ -146,7 +170,7 @@ QString evidence(const Library &library, const QString &id)
 }
 
 bool editLayer(ProtectionLayer &layer, const LayoutSegment &segment, const Library &library,
-               Units units, QWidget *parent)
+               Units units, const QStringList &endpoints, QWidget *parent)
 {
     QDialog dialog(parent);
     dialog.setWindowTitle(Tr::tr("Protection Layer"));
@@ -169,7 +193,7 @@ bool editLayer(ProtectionLayer &layer, const LayoutSegment &segment, const Libra
     full->setChecked(!layer.lengthMm);
     form->addRow(full);
     auto *origin = new QComboBox(&dialog);
-    origin->addItems({Tr::tr("A — %1").arg(segment.nodeA), Tr::tr("B — %1").arg(segment.nodeB)});
+    origin->addItems({Tr::tr("A — %1").arg(endpoints[0]), Tr::tr("B — %1").arg(endpoints[1])});
     origin->setCurrentIndex(layer.fromNodeB ? 1 : 0);
     form->addRow(Tr::tr("&Measure from"), origin);
     const auto lengthField = [&](const QString &label, std::optional<double> initial) {
@@ -256,10 +280,21 @@ void manageProtectionLayers(Document *document, const QString &segmentId, QWidge
     const auto wires = calc::wiresBySegment(harness, calc::LayoutGraph(harness)).value(segmentId);
     const auto bundle = calc::bundleDiameter(harness, library, wires);
     const double margin = harness.settings.sleevingDiameterMarginPercent;
+    const auto refs = layoutRefs(harness);
+    const auto endpointName = [&](const QString &id) {
+        const auto *node = model->find<LayoutNode>(id);
+        if (node) {
+            const auto ref = std::find_if(refs.begin(), refs.end(), [&](const LayoutRef &r) { return r.refId == node->refId; });
+            if (ref != refs.end() && !ref->label.isEmpty())
+                return ref->label;
+        }
+        return id;
+    };
+    const QStringList endpoints{endpointName(draft.nodeA), endpointName(draft.nodeB)};
     if (addImmediately && !draft.protectionLocked) {
         ProtectionLayer layer;
         layer.id = newId();
-        if (!editLayer(layer, draft, library, units, parent))
+        if (!editLayer(layer, draft, library, units, endpoints, parent))
             return;
         draft.protectionLayers.push_back(std::move(layer));
     }
@@ -268,7 +303,7 @@ void manageProtectionLayers(Document *document, const QString &segmentId, QWidge
     dialog.setWindowTitle(Tr::tr("Branch Layer Manager — %1").arg(draft.label.isEmpty() ? draft.id : draft.label));
     dialog.resize(900, 590);
     auto *layout = new QVBoxLayout(&dialog);
-    auto *summary = new QLabel(Tr::tr("Inside to outside | A: %1 | B: %2%3").arg(draft.nodeA, draft.nodeB,
+    auto *summary = new QLabel(Tr::tr("Inside to outside | A: %1 | B: %2%3").arg(endpoints[0], endpoints[1],
         bundle.estimatedWireIds.empty() ? QString() : Tr::tr(" | Wire OD includes estimates")), &dialog);
     summary->setWordWrap(true);
     layout->addWidget(summary);
@@ -328,7 +363,13 @@ void manageProtectionLayers(Document *document, const QString &segmentId, QWidge
             for (const auto &section : stack.sections)
                 sections << Tr::tr("%1 · %n added layer(s) · installed OD %2", nullptr, int(section.layerIds.size()))
                     .arg(coverage(section.interval, units), diameter(section.outerDiameterMm, units));
-            details->setPlainText(Tr::tr("Local protection intervals") + u'\n' + sections.join(u'\n'));
+            const QString intervals = Tr::tr("Local protection intervals") + u'\n' + sections.join(u'\n');
+            if (table->currentRow() == 1 && !draft.sleevingId.isEmpty()) {
+                details->setHtml(evidence(library, draft.sleevingId)
+                    + QStringLiteral("<pre>%1</pre>").arg(intervals.toHtmlEscaped()));
+            } else {
+                details->setPlainText(intervals);
+            }
             return;
         }
         const auto &layer = draft.protectionLayers[size_t(row)];
@@ -364,8 +405,12 @@ void manageProtectionLayers(Document *document, const QString &segmentId, QWidge
         };
         setRow(0, {Tr::tr("Routed wires and cables"), Tr::tr("Whole branch"), {},
                    diameter(bundle.diameterMm > 0 ? std::optional(bundle.diameterMm) : std::nullopt, units), {}});
+        const auto *primary = library.sleeving(draft.sleevingId);
         setRow(1, {Tr::tr("Primary: %1").arg(partLabel(library, draft.sleevingId)),
-                   draft.sleevingId.isEmpty() ? QString() : Tr::tr("Whole branch"), Tr::tr("Existing assignment"), {}, {}});
+                   draft.sleevingId.isEmpty() ? QString() : Tr::tr("Whole branch"),
+                   draft.protectionLocked ? Tr::tr("Branch locked") : Tr::tr("Existing assignment"),
+                   primary && bundle.diameterMm > 0 ? fitLabel(calc::checkSleeving(*primary, bundle.diameterMm, margin)) : QString(),
+                   draft.sleevingId.isEmpty() ? QString() : formatLength(draft.lengthMm, units)});
         for (size_t i = 0; i < draft.protectionLayers.size(); ++i) {
             const auto &layer = draft.protectionLayers[i];
             const auto &fit = stack.layers[i];
@@ -384,14 +429,14 @@ void manageProtectionLayers(Document *document, const QString &segmentId, QWidge
     QObject::connect(add, &QPushButton::clicked, &dialog, [&] {
         ProtectionLayer layer;
         layer.id = newId();
-        if (editLayer(layer, draft, library, units, &dialog)) {
+        if (editLayer(layer, draft, library, units, endpoints, &dialog)) {
             draft.protectionLayers.push_back(std::move(layer));
             refresh(int(draft.protectionLayers.size()) - 1);
         }
     });
     QObject::connect(edit, &QPushButton::clicked, &dialog, [&] {
         const int row = selected();
-        if (editLayer(draft.protectionLayers[size_t(row)], draft, library, units, &dialog))
+        if (editLayer(draft.protectionLayers[size_t(row)], draft, library, units, endpoints, &dialog))
             refresh(row);
     });
     QObject::connect(remove, &QPushButton::clicked, &dialog, [&] {

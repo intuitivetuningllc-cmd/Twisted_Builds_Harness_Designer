@@ -100,6 +100,9 @@ run the `screenshots`/`screenshot` test functions in `tests/app`.
   are future work. Stage 1 still needs build and test verification with Qt 6.8+.
   The preview uses separate writable paths from v0.1.1. Windows CI stages and uploads a
   portable ZIP after tests, with the checkout SHA in its name and inside the archive.
+- CatalogReview1.3 on `feature/catalog-stage-2a` adds the thirteen category views,
+  schematic pin orientation and styling, and ordered branch protection. Schema 5 preserves
+  the legacy primary sleeve and adds local protection coverage and schematic presentation.
 - Still open (not in any finished milestone): UI for manual wire route overrides (`routeSegmentIds`), keyboard-only wire/segment drawing,
   translations for languages other than English.
 - User preferences: inches by default (mm/cm optional, set in Edit > Preferences); work on a

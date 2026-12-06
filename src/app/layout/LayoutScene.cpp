@@ -312,6 +312,8 @@ void LayoutScene::refreshCaptions()
         if (!s.label.isEmpty())
             details << s.label;
         QStringList tip{lengthText, tr("%n wire(s)", nullptr, int(wires.size()))};
+        if (!s.protectionLayers.empty())
+            tip << tr("%n additional protection layer(s)", nullptr, int(s.protectionLayers.size()));
         if (!wires.empty()) {
             const calc::BundleDiameter bundle = calc::bundleDiameter(h, library, wires);
             // "~" marks a diameter that uses estimated wire ODs.

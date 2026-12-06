@@ -105,6 +105,29 @@ void SchematicPlacement::setPositionOn(const QString &resolvedHome, const QStrin
         alsoOn[sheet] = pos;
 }
 
+SchematicBendMode SchematicPlacement::bendModeOn(const QString &sheet) const
+{
+    const QString mode = extra.value(u"bendModes").toObject().value(sheet).toString();
+    if (mode == u"point")
+        return SchematicBendMode::Point;
+    if (mode == u"auto")
+        return SchematicBendMode::Automatic;
+    return SchematicBendMode::LegacyRun;
+}
+
+void SchematicPlacement::setBendModeOn(const QString &sheet, SchematicBendMode mode)
+{
+    QJsonObject modes = extra.value(u"bendModes").toObject();
+    if (mode == SchematicBendMode::LegacyRun)
+        modes.remove(sheet);
+    else
+        modes.insert(sheet, mode == SchematicBendMode::Point ? QStringLiteral("point") : QStringLiteral("auto"));
+    if (modes.isEmpty())
+        extra.remove(u"bendModes");
+    else
+        extra[u"bendModes"] = modes;
+}
+
 int Schematic::sheetIndex(const QString &sheetId) const
 {
     for (size_t i = 0; i < sheets.size(); ++i) {
