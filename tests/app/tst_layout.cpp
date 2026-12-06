@@ -829,6 +829,8 @@ private slots:
         sharedLayer.offsetMm = 300;
         sharedLayer.lengthMm = 100; // spans physical offsets 50 to 150 from n2
         sharedLayer.fromNodeB = true;
+        sharedLayer.cutLengthOverrideMm = 125;
+        sharedLayer.cutLengthReason = u"Specified cut stock"_s;
         for (auto &segment : h.layoutSegments) {
             if (segment.id == u"s2")
                 segment.protectionLayers.push_back(sharedLayer);
@@ -854,6 +856,8 @@ private slots:
         QCOMPARE(second->protectionLayers.front().id, sharedLayer.id);
         QCOMPARE(calc::protectionCoverage(first->protectionLayers.front(), first->lengthMm).lengthMm(), 40.0);
         QCOMPARE(calc::protectionCoverage(second->protectionLayers.front(), second->lengthMm).lengthMm(), 60.0);
+        QCOMPARE(first->protectionLayers.front().cutLengthOverrideMm, std::optional(50.0));
+        QCOMPARE(second->protectionLayers.front().cutLengthOverrideMm, std::optional(75.0));
         QVERIFY(model.find<Wire>(u"w1"_s)->routeSegmentIds.empty());
         // Labels keep their place along the run: up to 90 mm on s2, a3 now 200 - 90 = 110 mm
         // along the new segment.
@@ -910,6 +914,7 @@ private slots:
     {
         Document document;
         Harness h = sample();
+        h.info.units = Units::Millimeters;
         const QString id = h.layoutSegments.front().id;
         ProtectionLayer layer;
         layer.id = u"review-layer"_s;
@@ -923,6 +928,7 @@ private slots:
                                             u"TEST-010"_s, 10.0, std::nullopt, false, {}});
         document.model()->setUserLibrary(library);
         bool exercised = false;
+        bool editedCoverage = false;
         QTimer::singleShot(0, this, [&] {
             auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
             if (!dialog)
@@ -944,6 +950,29 @@ private slots:
                 return false;
             };
             exercised = click(u"Hide"_s) && click(u"Lock Layer"_s);
+            QTimer::singleShot(0, dialog, [&, dialog] {
+                auto *coverageDialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+                if (!coverageDialog || coverageDialog == dialog)
+                    return;
+                QLineEdit *cut = nullptr;
+                QLineEdit *reason = nullptr;
+                for (auto *field : coverageDialog->findChildren<QLineEdit *>()) {
+                    if (field->accessibleName() == u"Manual cut length before waste")
+                        cut = field;
+                    if (field->accessibleName() == u"Reason for manual cut length")
+                        reason = field;
+                }
+                auto *buttons = coverageDialog->findChild<QDialogButtonBox *>();
+                if (!cut || !reason || !buttons) {
+                    coverageDialog->reject();
+                    return;
+                }
+                QTest::keyClicks(cut, u"100"_s);
+                QTest::keyClicks(reason, u"Workshop measured allowance"_s);
+                editedCoverage = true;
+                buttons->button(QDialogButtonBox::Ok)->click();
+            });
+            exercised = click(u"Edit Coverage…"_s) && exercised;
             box->button(QDialogButtonBox::Save)->click();
         });
         QTimer timeout;
@@ -955,11 +984,14 @@ private slots:
         timeout.start(3000);
         manageProtectionLayers(&document, id, nullptr);
         QVERIFY(exercised);
+        QVERIFY(editedCoverage);
         const auto saved = document.model()->find<LayoutSegment>(id)->protectionLayers.front();
         QVERIFY(!saved.visible);
         QCOMPARE(saved.sizing, ProtectionSizing::Locked);
         QCOMPARE(saved.lockedUnderlayMm, std::optional(5.0));
         QCOMPARE(saved.lengthMm, layer.lengthMm);
+        QCOMPARE(saved.cutLengthOverrideMm, std::optional(100.0));
+        QCOMPARE(saved.cutLengthReason, u"Workshop measured allowance"_s);
         document.undoStack()->undo();
         QVERIFY(document.model()->find<LayoutSegment>(id)->protectionLayers.front() == layer);
         document.undoStack()->redo();

@@ -20,6 +20,7 @@
 #include "schematic/SheetTabBar.h"
 #include "ui/Format.h"
 #include "ui/ProblemsPanel.h"
+#include "ui/ProtectionDialog.h"
 #include "ui/PreferencesDialog.h"
 #include "print/PdfExport.h"
 #include "ui/properties/ConnectorPanel.h"
@@ -343,7 +344,14 @@ void MainWindow::createDocks()
                     showEditor(m_layout);
                 }
                 m_selection->setSelection(selection);
+                if (kind == calc::Problem::Kind::ProtectionLayerReview) {
+                    if (auto *segment = m_layout->view()->layoutScene()->segmentItem(id))
+                        m_layout->view()->centerOn(segment);
+                }
             });
+    connect(problems, &ProblemsPanel::protectionReviewRequested, this, [this](const QString &branch, const QString &layer) {
+        manageProtectionLayers(m_document, branch, this, false, layer);
+    });
 }
 
 void MainWindow::createMenus()

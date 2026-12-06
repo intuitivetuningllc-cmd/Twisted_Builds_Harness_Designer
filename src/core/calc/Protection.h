@@ -14,6 +14,7 @@ struct ProtectionInterval {
 ProtectionInterval protectionCoverage(const ProtectionLayer &layer, double branchLengthMm);
 bool protectionCoverageFits(const ProtectionLayer &layer, double branchLengthMm);
 double protectionCutLength(const Sleeving *sleeving, double finishedLengthMm);
+double assignedProtectionCutLength(const ProtectionLayer &layer, const Sleeving *sleeving, double finishedLengthMm);
 
 struct ProtectionLayerFit {
     ProtectionInterval interval;
@@ -22,10 +23,15 @@ struct ProtectionLayerFit {
     std::optional<double> maximumInstalledMm;
     SleevingFit fit = SleevingFit::Unknown;
     QString suggestedSleevingId;
+    QString sizingGuidance;
+    double calculatedCutLengthMm = 0.0;
     double cutLengthMm = 0.0;
     bool coverageFits = true;
     bool lockChanged = false;
     bool installationConflict = false;
+    bool installationUnconfirmed = false;
+    bool estimatedUnderlay = false;
+    bool unverifiedPart = false;
 };
 
 struct ProtectionSection {

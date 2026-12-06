@@ -59,7 +59,7 @@ Loading fails with a message if:
   "appVersion": "0.1.0",
   "createdAt": "2026-01-02T03:04:05.678Z",
   "modifiedAt": "2026-01-02T04:00:00.000Z",
-  "schemaVersion": 5
+  "schemaVersion": 6
 }
 ```
 
@@ -287,6 +287,10 @@ more wires end on it.
   the drawing. `notes` are free text. Locks can retain the last evaluated OD and fit.
   `protectionLocked` on the segment locks sizing across its layers. Schema 4 and older
   keep their existing primary sleeves and dimensions when opened in this preview.
+- Schema 6 adds an optional `cutLengthOverrideMm` plus its required `cutLengthReason`
+  to protection layers. The override changes their BOM material quantity before waste.
+  The installed coverage, branch length and fit geometry remain the values above.
+  `lockedMinimumUnderlayMm` retains the low end of the sizing baseline where available.
 - `addOnSleeving` (optional, default `false`, written only when `true`): on a segment that
   carries only factory wires, the sleeving is added by this build (e.g. over a cut and splice
   into the factory harness) and counts in the BOM. Without it such a segment's sleeving is

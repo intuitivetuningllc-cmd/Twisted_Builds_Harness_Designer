@@ -85,6 +85,7 @@ void captureLock(ProtectionLayer &layer, const calc::ProtectionLayerFit &fit)
 {
     layer.hasLockBaseline = true;
     layer.lockedUnderlayMm = fit.maximumUnderlayMm;
+    layer.lockedMinimumUnderlayMm = fit.minimumUnderlayMm;
     layer.lockedFit = int(fit.fit);
 }
 
@@ -92,6 +93,7 @@ void forgetLock(ProtectionLayer &layer)
 {
     layer.hasLockBaseline = false;
     layer.lockedUnderlayMm.reset();
+    layer.lockedMinimumUnderlayMm.reset();
     layer.lockedFit = -1;
 }
 
@@ -170,10 +172,10 @@ QString evidence(const Library &library, const QString &id)
 }
 
 bool editLayer(ProtectionLayer &layer, const LayoutSegment &segment, const Library &library,
-               Units units, const QStringList &endpoints, QWidget *parent)
+               Units units, const QStringList &endpoints, QWidget *parent, bool coverageOnly = false)
 {
     QDialog dialog(parent);
-    dialog.setWindowTitle(Tr::tr("Protection Layer"));
+    dialog.setWindowTitle(coverageOnly ? Tr::tr("Edit Installed Coverage and Cut Length") : Tr::tr("Protection Layer"));
     auto *form = new QFormLayout(&dialog);
     auto *parts = new QComboBox(&dialog);
     parts->setEditable(true);
@@ -198,11 +200,19 @@ bool editLayer(ProtectionLayer &layer, const LayoutSegment &segment, const Libra
     form->addRow(Tr::tr("&Measure from"), origin);
     const auto lengthField = [&](const QString &label, std::optional<double> initial) {
         auto *edit = new QLineEdit(initial ? formatLength(*initial, units, false) : QString(), &dialog);
+        edit->setAccessibleName(label);
         form->addRow(Tr::tr("%1 (%2)").arg(label, unitsSymbol(units)), edit);
         return edit;
     };
     auto *offset = lengthField(Tr::tr("Start offset"), layer.offsetMm);
-    auto *length = lengthField(Tr::tr("Finished coverage length"), layer.lengthMm);
+    auto *length = lengthField(Tr::tr("Installed coverage length"), layer.lengthMm);
+    auto *calculated = new QLabel(&dialog);
+    form->addRow(Tr::tr("Calculated cut length"), calculated);
+    auto *overrideLength = lengthField(Tr::tr("Manual cut length before waste"), layer.cutLengthOverrideMm);
+    overrideLength->setPlaceholderText(Tr::tr("Use calculated length"));
+    auto *cutReason = new QLineEdit(layer.cutLengthReason, &dialog);
+    cutReason->setAccessibleName(Tr::tr("Reason for manual cut length"));
+    form->addRow(Tr::tr("Reason for manual cut length"), cutReason);
     auto *measure = lengthField(Tr::tr("Measured maximum underlying OD"), layer.measuredUnderlayMm);
     auto *install = lengthField(Tr::tr("Minimum ID needed on installation path"), layer.installationClearanceMm);
     auto *mode = new QComboBox(&dialog);
@@ -220,46 +230,76 @@ bool editLayer(ProtectionLayer &layer, const LayoutSegment &segment, const Libra
     form->addRow(details);
     const auto refreshDetails = [&] { details->setHtml(evidence(library, parts->currentData().toString())); };
     QObject::connect(parts, &QComboBox::currentIndexChanged, &dialog, refreshDetails);
+    if (coverageOnly) {
+        for (QWidget *field : std::initializer_list<QWidget *>{parts, measure, install, mode, visible, notes, details})
+            form->setRowVisible(field, false);
+    }
+    const auto number = [units](QLineEdit *field, std::optional<double> original) {
+        if (!field->isModified())
+            return original;
+        return field->text().trimmed().isEmpty() ? std::nullopt : parseLength(field->text(), units);
+    };
+    const auto showCut = [&] {
+        const auto installed = full->isChecked() ? std::optional(segment.lengthMm) : number(length, layer.lengthMm);
+        if (!installed || *installed <= 0) {
+            calculated->setText(Tr::tr("Enter the installed length."));
+            return;
+        }
+        const auto *part = library.sleeving(parts->currentData().toString());
+        const double automatic = calc::protectionCutLength(part, *installed);
+        QString preview = formatLength(automatic, units);
+        if (part && part->extra.value(u"axialChange").isDouble())
+            preview += Tr::tr(" · Includes documented axial change");
+        if (const auto manual = number(overrideLength, layer.cutLengthOverrideMm); manual && *manual + 1e-7 < automatic)
+            preview += Tr::tr(" · Manual length is shorter");
+        calculated->setText(preview);
+    };
     const auto enableCoverage = [=] {
         for (QWidget *field : std::initializer_list<QWidget *>{origin, offset, length})
             field->setEnabled(!full->isChecked());
     };
     QObject::connect(full, &QCheckBox::toggled, &dialog, enableCoverage);
+    QObject::connect(full, &QCheckBox::toggled, &dialog, showCut);
+    QObject::connect(length, &QLineEdit::textEdited, &dialog, showCut);
+    QObject::connect(overrideLength, &QLineEdit::textEdited, &dialog, showCut);
+    QObject::connect(parts, &QComboBox::currentIndexChanged, &dialog, showCut);
     enableCoverage();
+    showCut();
     refreshDetails();
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
     form->addRow(buttons);
     QObject::connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
     QObject::connect(buttons, &QDialogButtonBox::accepted, &dialog, [&] {
         const int partIndex = parts->findText(parts->currentText());
-        const auto number = [&](QLineEdit *field, std::optional<double> original) {
-            if (!field->isModified())
-                return original;
-            return field->text().trimmed().isEmpty() ? std::nullopt : parseLength(field->text(), units);
-        };
         const auto start = number(offset, layer.offsetMm);
         const auto span = number(length, layer.lengthMm);
         const auto od = number(measure, layer.measuredUnderlayMm);
         const auto installOd = number(install, layer.installationClearanceMm);
+        const auto manualCut = number(overrideLength, layer.cutLengthOverrideMm);
         const auto validOptional = [](QLineEdit *field, std::optional<double> v) {
             return field->text().trimmed().isEmpty() || (v && std::isfinite(*v) && *v > 0);
         };
-        if (partIndex <= 0 || (!full->isChecked() && (!start || !std::isfinite(*start) || *start < 0
+        if ((!coverageOnly && partIndex <= 0) || (!full->isChecked() && (!start || !std::isfinite(*start) || *start < 0
                                 || !span || !std::isfinite(*span) || *span <= 0 || *start + *span > segment.lengthMm + 1e-8))
-            || !validOptional(measure, od) || !validOptional(install, installOd)) {
+            || !validOptional(measure, od) || !validOptional(install, installOd) || !validOptional(overrideLength, manualCut)
+            || (manualCut && cutReason->text().trimmed().isEmpty())) {
             QMessageBox::warning(&dialog, Tr::tr("Check the layer"),
-                                 Tr::tr("Choose a library part and enter positive dimensions within the branch coverage."));
+                                 Tr::tr("Choose a part, keep coverage within the branch and enter a reason for any manual cut length."));
             return;
         }
-        layer.sleevingId = parts->itemData(partIndex).toString();
+        layer.cutLengthOverrideMm = manualCut;
+        layer.cutLengthReason = manualCut ? cutReason->text().trimmed() : QString();
         layer.offsetMm = full->isChecked() ? 0 : *start;
         layer.lengthMm = full->isChecked() ? std::nullopt : span;
         layer.fromNodeB = origin->currentIndex() == 1;
-        layer.measuredUnderlayMm = od;
-        layer.installationClearanceMm = installOd;
-        layer.sizing = mode->currentIndex() == 0 ? ProtectionSizing::Automatic : ProtectionSizing::Manual;
-        layer.visible = visible->isChecked();
-        layer.notes = notes->text();
+        if (!coverageOnly) {
+            layer.sleevingId = parts->itemData(partIndex).toString();
+            layer.measuredUnderlayMm = od;
+            layer.installationClearanceMm = installOd;
+            layer.sizing = mode->currentIndex() == 0 ? ProtectionSizing::Automatic : ProtectionSizing::Manual;
+            layer.visible = visible->isChecked();
+            layer.notes = notes->text();
+        }
         dialog.accept();
     });
     return dialog.exec() == QDialog::Accepted;
@@ -267,7 +307,8 @@ bool editLayer(ProtectionLayer &layer, const LayoutSegment &segment, const Libra
 
 } // namespace
 
-void manageProtectionLayers(Document *document, const QString &segmentId, QWidget *parent, bool addImmediately)
+void manageProtectionLayers(Document *document, const QString &segmentId, QWidget *parent, bool addImmediately,
+                            const QString &selectedLayerId)
 {
     HarnessModel *model = document->model();
     const auto *source = model->find<LayoutSegment>(segmentId);
@@ -280,17 +321,7 @@ void manageProtectionLayers(Document *document, const QString &segmentId, QWidge
     const auto wires = calc::wiresBySegment(harness, calc::LayoutGraph(harness)).value(segmentId);
     const auto bundle = calc::bundleDiameter(harness, library, wires);
     const double margin = harness.settings.sleevingDiameterMarginPercent;
-    const auto refs = layoutRefs(harness);
-    const auto endpointName = [&](const QString &id) {
-        const auto *node = model->find<LayoutNode>(id);
-        if (node) {
-            const auto ref = std::find_if(refs.begin(), refs.end(), [&](const LayoutRef &r) { return r.refId == node->refId; });
-            if (ref != refs.end() && !ref->label.isEmpty())
-                return ref->label;
-        }
-        return id;
-    };
-    const QStringList endpoints{endpointName(draft.nodeA), endpointName(draft.nodeB)};
+    const QStringList endpoints{layoutEndpointLabel(harness, draft.nodeA), layoutEndpointLabel(harness, draft.nodeB)};
     if (addImmediately && !draft.protectionLocked) {
         ProtectionLayer layer;
         layer.id = newId();
@@ -300,7 +331,7 @@ void manageProtectionLayers(Document *document, const QString &segmentId, QWidge
     }
 
     QDialog dialog(parent);
-    dialog.setWindowTitle(Tr::tr("Branch Layer Manager — %1").arg(draft.label.isEmpty() ? draft.id : draft.label));
+    dialog.setWindowTitle(Tr::tr("Branch Layer Manager — %1").arg(layoutBranchLabel(harness, draft)));
     dialog.resize(900, 590);
     auto *layout = new QVBoxLayout(&dialog);
     auto *summary = new QLabel(Tr::tr("Inside to outside | A: %1 | B: %2%3").arg(endpoints[0], endpoints[1],
@@ -309,7 +340,8 @@ void manageProtectionLayers(Document *document, const QString &segmentId, QWidge
     layout->addWidget(summary);
     auto *table = new QTableWidget(&dialog);
     table->setColumnCount(5);
-    table->setHorizontalHeaderLabels({Tr::tr("Part"), Tr::tr("Coverage"), Tr::tr("Sizing"), Tr::tr("Fit"), Tr::tr("Cut length")});
+    table->setHorizontalHeaderLabels({Tr::tr("Part"), Tr::tr("Installed coverage"), Tr::tr("Sizing"), Tr::tr("Fit"),
+                                      Tr::tr("Cut before waste")});
     table->setSelectionBehavior(QAbstractItemView::SelectRows);
     table->setSelectionMode(QAbstractItemView::SingleSelection);
     table->setEditTriggers(QAbstractItemView::NoEditTriggers);
@@ -325,6 +357,7 @@ void manageProtectionLayers(Document *document, const QString &segmentId, QWidge
     };
     auto *add = button(Tr::tr("Add Additional Protection Layer"));
     auto *edit = button(Tr::tr("Edit"));
+    auto *editCoverage = button(Tr::tr("Edit Coverage…"));
     auto *remove = button(Tr::tr("Remove"));
     auto *inward = button(Tr::tr("Move Inward"));
     auto *outward = button(Tr::tr("Move Outward"));
@@ -338,6 +371,9 @@ void manageProtectionLayers(Document *document, const QString &segmentId, QWidge
     layout->addWidget(details, 1);
     auto *recommendation = new QPushButton(Tr::tr("Review Sizing Change"), &dialog);
     layout->addWidget(recommendation);
+    auto *guidance = new QLabel(&dialog);
+    guidance->setWordWrap(true);
+    layout->addWidget(guidance);
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Save | QDialogButtonBox::Cancel, &dialog);
     layout->addWidget(buttons);
     QObject::connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
@@ -355,10 +391,12 @@ void manageProtectionLayers(Document *document, const QString &segmentId, QWidge
         outward->setEnabled(editable && size_t(row + 1) < draft.protectionLayers.size()
                             && draft.protectionLayers[size_t(row + 1)].sizing != ProtectionSizing::Locked);
         add->setEnabled(!draft.protectionLocked);
+        editCoverage->setEnabled(hasLayer);
         toggleDrawing->setEnabled(hasLayer);
         lock->setEnabled(hasLayer && !draft.protectionLocked);
         recommendation->setEnabled(false);
         if (!hasLayer) {
+            guidance->setText(Tr::tr("Select a protection layer to review fit, coverage and cut length."));
             QStringList sections;
             for (const auto &section : stack.sections)
                 sections << Tr::tr("%1 · %n added layer(s) · installed OD %2", nullptr, int(section.layerIds.size()))
@@ -377,6 +415,13 @@ void manageProtectionLayers(Document *document, const QString &segmentId, QWidge
         lock->setText(layer.sizing == ProtectionSizing::Locked ? Tr::tr("Unlock Layer") : Tr::tr("Lock Layer"));
         toggleDrawing->setText(layer.visible ? Tr::tr("Hide") : Tr::tr("Show"));
         recommendation->setEnabled(editable && layer.sizing == ProtectionSizing::Automatic && !fit.suggestedSleevingId.isEmpty());
+        QString guidanceText = fit.sizingGuidance;
+        if (draft.protectionLocked || layer.sizing == ProtectionSizing::Locked)
+            guidanceText.prepend(Tr::tr("Sizing is locked. Unlock it before replacing the part. "));
+        else if (layer.sizing == ProtectionSizing::Manual)
+            guidanceText.prepend(Tr::tr("Manual sizing keeps the assigned part. "));
+        guidance->setText(guidanceText);
+        recommendation->setToolTip(guidanceText);
         QString text = Tr::tr("Layer ID %1 | underlying OD %2 to %3 | maximum installed OD %4")
             .arg(layer.id, diameter(fit.minimumUnderlayMm, units), diameter(fit.maximumUnderlayMm, units),
                  diameter(fit.maximumInstalledMm, units));
@@ -386,15 +431,21 @@ void manageProtectionLayers(Document *document, const QString &segmentId, QWidge
             text += Tr::tr(" | Coverage exceeds branch length");
         if (fit.installationConflict)
             text += Tr::tr(" | Installation clearance is insufficient");
-        else if (!layer.installationClearanceMm)
+        else if (fit.installationUnconfirmed)
             text += Tr::tr(" | Installation path clearance unconfirmed");
         if (fit.lockChanged)
             text += Tr::tr(" | Locked baseline changed from %1 to %2").arg(diameter(layer.lockedUnderlayMm, units),
                                                                           diameter(fit.maximumUnderlayMm, units));
+        if (fit.unverifiedPart)
+            text += Tr::tr(" | Unverified part dimensions");
         if (!fit.suggestedSleevingId.isEmpty())
             text += Tr::tr(" | Suggested %1").arg(partLabel(library, fit.suggestedSleevingId));
-        details->setHtml(QStringLiteral("<p>%1</p>%2<p>%3</p>").arg(text.toHtmlEscaped(), evidence(library, layer.sleevingId),
-                                                                 layer.notes.toHtmlEscaped()));
+        const QString cut = layer.cutLengthOverrideMm
+            ? Tr::tr("Calculated cut %1 · manual %2 before waste · reason %3")
+                .arg(formatLength(fit.calculatedCutLengthMm, units), formatLength(fit.cutLengthMm, units), layer.cutLengthReason)
+            : Tr::tr("Calculated cut %1 before waste").arg(formatLength(fit.cutLengthMm, units));
+        details->setHtml(QStringLiteral("<p>%1</p><p>%2</p>%3<p>%4</p>")
+            .arg(text.toHtmlEscaped(), cut.toHtmlEscaped(), evidence(library, layer.sleevingId), layer.notes.toHtmlEscaped()));
     };
     const auto refresh = [&](int row) {
         stack = calc::evaluateProtection(draft, library, bundle, margin);
@@ -420,7 +471,8 @@ void manageProtectionLayers(Document *document, const QString &segmentId, QWidge
                 status += Tr::tr(" · Lock changed");
             setRow(int(i) + 2, {partLabel(library, layer.sleevingId) + (layer.visible ? QString() : Tr::tr(" (hidden)")),
                                coverage(fit.interval, units), sizingLabel(layer.sizing, draft.protectionLocked), status,
-                               formatLength(fit.cutLengthMm, units)});
+                               layer.cutLengthOverrideMm ? Tr::tr("%1 (manual)").arg(formatLength(fit.cutLengthMm, units))
+                                                         : formatLength(fit.cutLengthMm, units)});
         }
         table->selectRow(std::clamp(row + 2, 0, table->rowCount() - 1));
         refreshSelection();
@@ -438,6 +490,15 @@ void manageProtectionLayers(Document *document, const QString &segmentId, QWidge
         const int row = selected();
         if (editLayer(draft.protectionLayers[size_t(row)], draft, library, units, endpoints, &dialog))
             refresh(row);
+    });
+    QObject::connect(editCoverage, &QPushButton::clicked, &dialog, [&] {
+        const int row = selected();
+        if (row >= 0 && editLayer(draft.protectionLayers[size_t(row)], draft, library, units, endpoints, &dialog, true))
+            refresh(row);
+    });
+    QObject::connect(table, &QTableWidget::cellDoubleClicked, &dialog, [&](int row, int column) {
+        if (row >= 2 && (column == 1 || column == 4))
+            editCoverage->click();
     });
     QObject::connect(remove, &QPushButton::clicked, &dialog, [&] {
         const int row = selected();
@@ -461,10 +522,12 @@ void manageProtectionLayers(Document *document, const QString &segmentId, QWidge
         const int row = selected();
         auto &layer = draft.protectionLayers[size_t(row)];
         if (layer.sizing == ProtectionSizing::Locked) {
-            layer.sizing = ProtectionSizing::Manual;
+            layer.sizing = layer.automaticBeforeLock ? ProtectionSizing::Automatic : ProtectionSizing::Manual;
+            layer.automaticBeforeLock = false;
             forgetLock(layer);
         } else {
             captureLock(layer, stack.layers[size_t(row)]);
+            layer.automaticBeforeLock = layer.sizing == ProtectionSizing::Automatic;
             layer.sizing = ProtectionSizing::Locked;
         }
         refresh(row);
@@ -485,7 +548,8 @@ void manageProtectionLayers(Document *document, const QString &segmentId, QWidge
         const int row = selected();
         const auto &fit = stack.layers[size_t(row)];
         auto &layer = draft.protectionLayers[size_t(row)];
-        const double newLength = calc::protectionCutLength(library.sleeving(fit.suggestedSleevingId), fit.interval.lengthMm());
+        const double newLength = calc::assignedProtectionCutLength(layer, library.sleeving(fit.suggestedSleevingId),
+                                                                  fit.interval.lengthMm());
         const QString message = Tr::tr("Replace %1 (%2 cut length) with %3 (%4 cut length) for %5?")
             .arg(partLabel(library, layer.sleevingId), formatLength(fit.cutLengthMm, units),
                  partLabel(library, fit.suggestedSleevingId), formatLength(newLength, units), coverage(fit.interval, units));
@@ -494,7 +558,10 @@ void manageProtectionLayers(Document *document, const QString &segmentId, QWidge
             refresh(row);
         }
     });
-    refresh(addImmediately ? int(draft.protectionLayers.size()) - 1 : -2);
+    const auto initial = std::find_if(draft.protectionLayers.begin(), draft.protectionLayers.end(),
+                                      [&](const auto &layer) { return layer.id == selectedLayerId; });
+    refresh(initial != draft.protectionLayers.end() ? int(initial - draft.protectionLayers.begin())
+            : addImmediately ? int(draft.protectionLayers.size()) - 1 : -2);
     if (dialog.exec() == QDialog::Accepted && draft != *source)
         document->undoStack()->push(new UpdateEntityCommand<LayoutSegment>(model, draft, Tr::tr("Edit branch protection layers")));
 }

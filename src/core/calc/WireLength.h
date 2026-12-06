@@ -175,6 +175,7 @@ struct Problem
     Kind kind;
     QString itemId; // wire, segment, connector, free end or cable id
     QString message;
+    QString layerId = {}; // for protection checks that can open the exact layer
 };
 
 // Issues the user should fix: unrouted wires, segments without a length, assigned

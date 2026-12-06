@@ -170,7 +170,9 @@ either endpoint. The manager shows local diameters, fit, installation clearance,
 and available manufacturer evidence. Automatic sizing proposes a replacement for review.
 **Lock All Layers** holds part choices while fit and quantities continue to update.
 
-The preview opens older harnesses and saves schema 5 files. Keep original project copies
+CatalogReview1.4 adds an **Edit Coverage** action, live calculated versus manual cut length,
+and Problems entries that open the affected protection layer. The preview opens older
+harnesses and saves schema 6 files. Keep original project copies
 if you also need to open them with v0.1.1 or an earlier preview.
 
 ## Bill of materials

@@ -17,6 +17,26 @@ class Tr
 };
 } // namespace
 
+QString layoutEndpointLabel(const Harness &harness, const QString &nodeId)
+{
+    const auto node = std::find_if(harness.layoutNodes.begin(), harness.layoutNodes.end(),
+                                   [&](const LayoutNode &n) { return n.id == nodeId; });
+    if (node != harness.layoutNodes.end() && !node->refId.isEmpty()) {
+        const auto refs = layoutRefs(harness);
+        const auto ref = std::find_if(refs.begin(), refs.end(), [&](const LayoutRef &r) { return r.refId == node->refId; });
+        if (ref != refs.end() && !ref->label.isEmpty())
+            return ref->label;
+    }
+    return Tr::tr("Junction %1").arg(nodeId.left(6));
+}
+
+QString layoutBranchLabel(const Harness &harness, const LayoutSegment &segment)
+{
+    if (!segment.label.trimmed().isEmpty())
+        return segment.label;
+    return Tr::tr("%1 to %2").arg(layoutEndpointLabel(harness, segment.nodeA), layoutEndpointLabel(harness, segment.nodeB));
+}
+
 namespace {
 
 template<typename Pred>

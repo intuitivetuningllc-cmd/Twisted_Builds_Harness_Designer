@@ -25,7 +25,12 @@ ProblemsPanel::ProblemsPanel(Document *document, QWidget *parent)
                               item->data(Qt::UserRole + 1).toString());
     };
     connect(this, &QListWidget::itemClicked, this, activate);
-    connect(this, &QListWidget::itemActivated, this, activate);
+    connect(this, &QListWidget::itemActivated, this, [this, activate](QListWidgetItem *item) {
+        activate(item);
+        const QString layer = item->data(Qt::UserRole + 2).toString();
+        if (!layer.isEmpty())
+            emit protectionReviewRequested(item->data(Qt::UserRole + 1).toString(), layer);
+    });
     refresh();
 }
 
@@ -49,6 +54,10 @@ void ProblemsPanel::refresh()
         auto *item = new QListWidgetItem(icon, p.message, this);
         item->setData(Qt::UserRole, int(p.kind));
         item->setData(Qt::UserRole + 1, p.itemId);
+        if (!p.layerId.isEmpty()) {
+            item->setData(Qt::UserRole + 2, p.layerId);
+            item->setToolTip(tr("Click to focus the branch. Activate to review this protection layer."));
+        }
     }
     emit countChanged(int(problems.size()));
 }

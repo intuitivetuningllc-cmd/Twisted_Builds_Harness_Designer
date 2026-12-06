@@ -445,11 +445,15 @@ ProtectionLayer readProtectionLayer(ObjectReader r)
     layer.lengthMm = r.optionalNumber("lengthMm");
     layer.fromNodeB = r.boolean("fromNodeB", false);
     layer.sizing = r.enumValue("sizing", kProtectionSizing, ProtectionSizing::Automatic);
+    layer.automaticBeforeLock = r.boolean("automaticBeforeLock", false);
     layer.measuredUnderlayMm = r.optionalNumber("measuredUnderlayMm");
     layer.installationClearanceMm = r.optionalNumber("installationClearanceMm");
+    layer.cutLengthOverrideMm = r.optionalNumber("cutLengthOverrideMm");
+    layer.cutLengthReason = r.string("cutLengthReason");
     layer.visible = r.boolean("visible", true);
     layer.notes = r.string("notes");
     layer.lockedUnderlayMm = r.optionalNumber("lockedUnderlayMm");
+    layer.lockedMinimumUnderlayMm = r.optionalNumber("lockedMinimumUnderlayMm");
     layer.hasLockBaseline = r.boolean("hasLockBaseline", false);
     const double lockedFit = r.number("lockedFit", -1);
     if (lockedFit < -1 || lockedFit > 4 || std::floor(lockedFit) != lockedFit)
@@ -459,6 +463,8 @@ ProtectionLayer readProtectionLayer(ObjectReader r)
     if (layer.offsetMm < 0 || (layer.lengthMm && *layer.lengthMm <= 0)
         || (layer.measuredUnderlayMm && *layer.measuredUnderlayMm <= 0)
         || (layer.installationClearanceMm && *layer.installationClearanceMm <= 0)
+        || (layer.cutLengthOverrideMm && (*layer.cutLengthOverrideMm <= 0 || layer.cutLengthReason.trimmed().isEmpty()))
+        || (layer.lockedMinimumUnderlayMm && *layer.lockedMinimumUnderlayMm <= 0)
         || (layer.lockedUnderlayMm && *layer.lockedUnderlayMm <= 0))
         fail(Tr::tr("%1 contains an invalid protection layer dimension.").arg(r.context()));
     return layer;
@@ -917,16 +923,22 @@ QJsonObject writeLayoutSegment(const LayoutSegment &s)
         item[u"id"] = layer.id;
         item[u"sleevingId"] = layer.sleevingId;
         item[u"sizing"] = enumToString(kProtectionSizing, layer.sizing);
+        if (layer.automaticBeforeLock)
+            item[u"automaticBeforeLock"] = true;
         item[u"offsetMm"] = layer.offsetMm;
         item[u"fromNodeB"] = layer.fromNodeB;
         item[u"visible"] = layer.visible;
         item[u"notes"] = layer.notes;
+        if (layer.cutLengthOverrideMm)
+            item[u"cutLengthReason"] = layer.cutLengthReason;
         item[u"hasLockBaseline"] = layer.hasLockBaseline;
         if (layer.hasLockBaseline)
             item[u"lockedFit"] = layer.lockedFit;
         for (const auto &[key, number] : {std::pair{u"lengthMm"_s, layer.lengthMm},
                                          std::pair{u"measuredUnderlayMm"_s, layer.measuredUnderlayMm},
                                          std::pair{u"installationClearanceMm"_s, layer.installationClearanceMm},
+                                         std::pair{u"cutLengthOverrideMm"_s, layer.cutLengthOverrideMm},
+                                         std::pair{u"lockedMinimumUnderlayMm"_s, layer.lockedMinimumUnderlayMm},
                                          std::pair{u"lockedUnderlayMm"_s, layer.lockedUnderlayMm}}) {
             if (number)
                 item[key] = *number;

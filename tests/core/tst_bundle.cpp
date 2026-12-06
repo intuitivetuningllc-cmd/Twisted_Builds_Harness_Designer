@@ -111,6 +111,8 @@ private slots:
         layer.visible = false;
         layer.measuredUnderlayMm = 3.7;
         layer.installationClearanceMm = 4.9;
+        layer.cutLengthOverrideMm = 16.456789;
+        layer.cutLengthReason = u"Measured installation allowance"_s;
         layer.notes = u"Measured on sample"_s;
         layer.extra[u"futureProperty"] = 7;
         h.layoutSegments.front().protectionLayers = {layer};
@@ -123,6 +125,46 @@ private slots:
         QVERIFY(*opened == h);
         const auto state = evaluateProtection(h.layoutSegments.front(), lib, {3.0, 1, {}}, 0.0);
         QVERIFY(state.layers[0].installationConflict);
+        QCOMPARE(state.layers[0].cutLengthMm, *layer.cutLengthOverrideMm);
+    }
+
+    void coverageFromEitherEndAndSizingGuidance()
+    {
+        Library lib = library();
+        lib.sleevings[3].extra[u"axialChange"] = -10.0;
+        lib.sleevings[3].extra[u"wallMm"] = 0.5;
+        lib.sleevings[3].extra[u"wallThicknessBasis"] = u"nominal recovered"_s;
+        LayoutSegment branch;
+        branch.lengthMm = 26 * 25.4;
+        ProtectionLayer layer;
+        layer.id = u"test-layer"_s;
+        layer.sleevingId = u"hs-5"_s;
+        layer.lengthMm = 10 * 25.4;
+        layer.offsetMm = 2 * 25.4;
+        layer.measuredUnderlayMm = 5.0;
+        branch.protectionLayers = {layer};
+        const auto fromA = evaluateProtection(branch, lib, {}, 0.0).layers.front();
+        QCOMPARE(fromA.interval.startMm, 2 * 25.4);
+        QCOMPARE(fromA.interval.endMm, 12 * 25.4);
+        QCOMPARE(fromA.calculatedCutLengthMm, 254 / 0.9);
+        QVERIFY(!fromA.maximumInstalledMm); // manufacturer wall thickness is for full recovery
+        QVERIFY(fromA.installationUnconfirmed);
+        QVERIFY(fromA.sizingGuidance.contains(u"installation clearance"));
+        QVERIFY(fromA.suggestedSleevingId.isEmpty());
+
+        auto &modified = branch.protectionLayers.front();
+        modified.fromNodeB = true;
+        modified.installationClearanceMm = 5.2;
+        modified.cutLengthOverrideMm = 290.0;
+        modified.cutLengthReason = u"Documented installation allowance"_s;
+        modified.sizing = ProtectionSizing::Manual;
+        const auto fromB = evaluateProtection(branch, lib, {}, 0.0).layers.front();
+        QCOMPARE(fromB.interval.startMm, 14 * 25.4);
+        QCOMPARE(fromB.interval.endMm, 24 * 25.4);
+        QCOMPARE(fromB.cutLengthMm, 290.0);
+        QCOMPARE(fromB.suggestedSleevingId, u"hs-6"_s);
+        QCOMPARE(branch.protectionLayers.front().sleevingId, u"hs-5"_s);
+        QCOMPARE(branch.lengthMm, 26 * 25.4);
     }
 
     void estimatedOuterDiameter()

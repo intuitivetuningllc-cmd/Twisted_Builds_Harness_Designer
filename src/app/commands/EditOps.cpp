@@ -521,6 +521,8 @@ void partitionProtection(const LayoutSegment &source, double sourceStart, bool s
                 part.lengthMm.reset();
             else
                 part.lengthMm = right - left;
+            if (part.cutLengthOverrideMm)
+                *part.cutLengthOverrideMm *= (right - left) / coverage.lengthMm();
             target.protectionLayers.push_back(std::move(part));
         };
         if (originAtRunEnd) {
@@ -756,8 +758,10 @@ std::unique_ptr<QUndoCommand> setDistanceAlongRun(HarnessModel *model, const QSt
         const auto inheritLock = [&](LayoutSegment &target) {
             if (!target.protectionLocked && (run[0]->protectionLocked || run[1]->protectionLocked)) {
                 for (auto &layer : target.protectionLayers) {
-                    if (layer.hasLockBaseline)
+                    if (layer.hasLockBaseline && layer.sizing != ProtectionSizing::Locked) {
+                        layer.automaticBeforeLock = layer.sizing == ProtectionSizing::Automatic;
                         layer.sizing = ProtectionSizing::Locked;
+                    }
                 }
             }
         };

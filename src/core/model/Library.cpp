@@ -249,10 +249,14 @@ void addCatalogSelectorParts(Library &library)
                 if (low) info[u"applicationMinMm"] = *low;
                 if (high) info[u"applicationMaxMm"] = *high;
                 info[u"catalogConstruction"] = type;
-                for (const auto key : {QStringView(u"wallMm"), QStringView(u"axialChange"), QStringView(u"construction")}) {
+                for (const auto key : {QStringView(u"wallMm"), QStringView(u"axialChange"), QStringView(u"construction"),
+                                       QStringView(u"material"), QStringView(u"adhesive"), QStringView(u"verification")}) {
                     if (part.contains(key))
                         info[key.toString()] = part.value(key);
                 }
+                const auto wallBasis = part.value(u"details").toObject().value(u"wallThicknessBasis");
+                if (wallBasis.isString())
+                    info[u"wallThicknessBasis"] = wallBasis;
                 const Sleeving projected{id, name, shrink ? SleevingKind::HeatShrink : SleevingKind::Other,
                     pn, diameter.value_or(0), shrink ? positiveCatalogNumber(part, u"recoveredMm") : std::nullopt,
                     approximate, info};

@@ -20,6 +20,7 @@ public:
 signals:
     void countChanged(int count);
     void problemActivated(tbh::calc::Problem::Kind kind, const QString &itemId);
+    void protectionReviewRequested(const QString &segmentId, const QString &layerId);
 
 private:
     void scheduleRefresh();

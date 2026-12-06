@@ -1,12 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "calc/Protection.h"
 
+#include <QCoreApplication>
+
 #include <algorithm>
 #include <cmath>
 #include <numeric>
 
 namespace tbh::calc {
 namespace {
+
+class Tr {
+    Q_DECLARE_TR_FUNCTIONS(tbh::calc::Protection)
+};
 
 bool closedTube(const Sleeving &sleeving)
 {
@@ -37,6 +43,10 @@ std::optional<double> addWall(std::optional<double> underlay, const Sleeving *sl
     const double wall = sleeving->extra.value(u"wallMm").toDouble();
     if (wall <= 0)
         return std::nullopt;
+    if (sleeving->kind == SleevingKind::HeatShrink
+        && sleeving->extra.value(u"wallThicknessBasis").toString().contains(u"recovered", Qt::CaseInsensitive)
+        && (!sleeving->recoveredDiameterMm || *underlay > *sleeving->recoveredDiameterMm + 1e-7))
+        return std::nullopt;
     return *underlay + 2 * wall;
 }
 
@@ -62,6 +72,11 @@ double protectionCutLength(const Sleeving *sleeving, double finishedLengthMm)
     return std::isfinite(change) && change > -100 ? finishedLengthMm / (1 + change / 100) : finishedLengthMm;
 }
 
+double assignedProtectionCutLength(const ProtectionLayer &layer, const Sleeving *sleeving, double finishedLengthMm)
+{
+    return finishedLengthMm > 0 ? layer.cutLengthOverrideMm.value_or(protectionCutLength(sleeving, finishedLengthMm)) : 0.0;
+}
+
 ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &library,
                                    const BundleDiameter &bundle, double marginPercent)
 {
@@ -75,9 +90,13 @@ ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &
         fit.coverageFits = protectionCoverageFits(layer, length);
         const Sleeving *part = library.sleeving(layer.sleevingId);
         parts.push_back(part);
-        fit.cutLengthMm = protectionCutLength(part, fit.interval.lengthMm());
-        if (part)
+        fit.calculatedCutLengthMm = protectionCutLength(part, fit.interval.lengthMm());
+        fit.cutLengthMm = assignedProtectionCutLength(layer, part, fit.interval.lengthMm());
+        if (part) {
             fit.installationConflict = hasInstallationConflict(*part, layer);
+            fit.installationUnconfirmed = closedTube(*part) && !layer.installationClearanceMm;
+            fit.unverifiedPart = part->approximate && part->extra.value(u"verification").toString() != u"source-backed";
+        }
         bounds.insert(bounds.end(), {fit.interval.startMm, fit.interval.endMm});
     }
     std::sort(bounds.begin(), bounds.end());
@@ -89,6 +108,7 @@ ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &
         bare = addWall(bare, library.sleeving(segment.sleevingId));
     for (size_t j = 1; j < bounds.size(); ++j) {
         ProtectionSection section{{bounds[j - 1], bounds[j]}, bare, {}};
+        bool estimated = !bundle.estimatedWireIds.empty();
         const double middle = std::midpoint(bounds[j - 1], bounds[j]);
         for (size_t i = 0; i < result.layers.size(); ++i) {
             auto &fit = result.layers[i];
@@ -96,8 +116,11 @@ ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &
             if (middle < fit.interval.startMm || middle >= fit.interval.endMm)
                 continue;
             section.layerIds.push_back(layer.id);
-            if (layer.measuredUnderlayMm)
+            if (layer.measuredUnderlayMm) {
                 section.outerDiameterMm = layer.measuredUnderlayMm;
+                estimated = false;
+            }
+            fit.estimatedUnderlay |= estimated;
             if (const auto underlay = section.outerDiameterMm) {
                 fit.minimumUnderlayMm = std::min(fit.minimumUnderlayMm.value_or(*underlay), *underlay);
                 fit.maximumUnderlayMm = std::max(fit.maximumUnderlayMm.value_or(*underlay), *underlay);
@@ -129,25 +152,47 @@ ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &
             fit.lockChanged = (layer.lockedFit >= 0 && layer.lockedFit != int(fit.fit))
                 || layer.lockedUnderlayMm.has_value() != fit.maximumUnderlayMm.has_value()
                 || (layer.lockedUnderlayMm && fit.maximumUnderlayMm
-                    && std::abs(*layer.lockedUnderlayMm - *fit.maximumUnderlayMm) > 1e-7);
+                    && std::abs(*layer.lockedUnderlayMm - *fit.maximumUnderlayMm) > 1e-7)
+                || (layer.lockedMinimumUnderlayMm && fit.minimumUnderlayMm
+                    && std::abs(*layer.lockedMinimumUnderlayMm - *fit.minimumUnderlayMm) > 1e-7);
         }
-        if (!part || !fit.maximumUnderlayMm || !fit.coverageFits
-            || (fit.fit == SleevingFit::Fits && !fit.installationConflict)
-            || (!layer.measuredUnderlayMm && !bundle.estimatedWireIds.empty()))
+        if (!fit.coverageFits)
+            fit.sizingGuidance = Tr::tr("Set the branch length or edit the installed coverage.");
+        else if (!part)
+            fit.sizingGuidance = Tr::tr("Choose an available library part for this layer.");
+        else if (!fit.maximumUnderlayMm)
+            fit.sizingGuidance = Tr::tr("Enter a measured underlying OD or document the wall thickness of the inner layers.");
+        else if (fit.estimatedUnderlay)
+            fit.sizingGuidance = Tr::tr("Enter a measured underlying OD or add documented wire and cable diameters.");
+        else if (fit.installationUnconfirmed)
+            fit.sizingGuidance = Tr::tr("Measure the largest OD the sleeve must pass and enter it as installation clearance.");
+        else if (fit.fit == SleevingFit::Fits && !fit.installationConflict)
+            fit.sizingGuidance = fit.unverifiedPart ? Tr::tr("Verify the assigned part dimensions against its documentation.")
+                : Tr::tr("The assigned part fits the evaluated diameter range.");
+        if (!fit.sizingGuidance.isEmpty())
             continue;
         const Sleeving *candidate = nullptr;
+        const auto size = [](const Sleeving &p) { return p.extra.value(u"applicationMaxMm").toDouble(p.innerDiameterMm); };
         for (const Sleeving &entry : library.sleevings) {
             if (entry.id == part->id || entry.kind != part->kind || entry.family != part->family
                 || entry.extra.value(u"catalogConstruction") != part->extra.value(u"catalogConstruction")
-                || entry.approximate || hasInstallationConflict(entry, layer)
+                || entry.extra.value(u"material") != part->extra.value(u"material")
+                || entry.extra.value(u"adhesive") != part->extra.value(u"adhesive")
+                || (entry.approximate && entry.extra.value(u"verification").toString() != u"source-backed")
+                || (closedTube(entry) && !layer.installationClearanceMm) || hasInstallationConflict(entry, layer)
                 || intervalFit(entry, *fit.minimumUnderlayMm, *fit.maximumUnderlayMm, marginPercent) != SleevingFit::Fits)
                 continue;
-            const auto size = [](const Sleeving &p) { return p.extra.value(u"applicationMaxMm").toDouble(p.innerDiameterMm); };
-            if (!candidate || size(entry) < size(*candidate))
+            if (!candidate || size(entry) < size(*candidate)
+                || (size(entry) == size(*candidate) && candidate->approximate && !entry.approximate))
                 candidate = &entry;
         }
-        if (candidate)
+        if (candidate) {
             fit.suggestedSleevingId = candidate->id;
+            fit.sizingGuidance = Tr::tr("Review the same-family size and confirm installation and material requirements.");
+        } else {
+            fit.sizingGuidance = Tr::tr("No documented same-family size fits the local range and clearance. "
+                                       "Review the part data or select a compatible product manually.");
+        }
     }
     return result;
 }

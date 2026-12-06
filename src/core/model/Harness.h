@@ -235,11 +235,15 @@ struct ProtectionLayer {
     std::optional<double> lengthMm; // empty = whole branch
     bool fromNodeB = false;
     ProtectionSizing sizing = ProtectionSizing::Automatic;
+    bool automaticBeforeLock = false;
     std::optional<double> measuredUnderlayMm;
     std::optional<double> installationClearanceMm; // minimum ID needed to pass the insertion path
+    std::optional<double> cutLengthOverrideMm; // purchased/cut quantity before waste
+    QString cutLengthReason;
     bool visible = true;
     QString notes;
     std::optional<double> lockedUnderlayMm;
+    std::optional<double> lockedMinimumUnderlayMm;
     bool hasLockBaseline = false;
     int lockedFit = -1; // last fit assessment when locked; -1 for an absent baseline
     QJsonObject extra;

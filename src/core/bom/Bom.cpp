@@ -231,7 +231,7 @@ Bom buildBom(const Harness &harness, const Library &library)
         for (const ProtectionLayer &layer : s.protectionLayers) {
             const double finished = calc::protectionCoverage(layer, s.lengthMm).lengthMm();
             if (finished > 0)
-                addSleeving(layer.sleevingId, calc::protectionCutLength(library.sleeving(layer.sleevingId), finished));
+                addSleeving(layer.sleevingId, calc::assignedProtectionCutLength(layer, library.sleeving(layer.sleevingId), finished));
         }
     }
     for (const LayoutAccessory &a : harness.accessories) {

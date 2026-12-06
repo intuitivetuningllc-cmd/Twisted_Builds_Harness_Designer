@@ -475,19 +475,37 @@ std::vector<Problem> findProblems(const Harness &harness, const Library &library
         const auto stack = evaluateProtection(s, library, bundle, harness.settings.sleevingDiameterMarginPercent);
         for (size_t i = 0; i < stack.layers.size(); ++i) {
             const auto &f = stack.layers[i];
-            if (f.fit == SleevingFit::Fits && f.coverageFits && !f.lockChanged && !f.installationConflict)
-                continue;
             const auto &layer = s.protectionLayers[i];
             const auto *part = library.sleeving(layer.sleevingId);
             const QString partLabel = part ? part->family + u' ' + part->sizeLabel : layer.sleevingId;
-            const QString reason = !f.coverageFits ? Tr::tr("coverage extends beyond the defined branch")
-                : f.installationConflict ? Tr::tr("installation clearance is insufficient")
-                : f.fit == SleevingFit::Unknown ? Tr::tr("fit is unknown")
-                : f.fit != SleevingFit::Fits ? Tr::tr("part is outside the fit limits")
-                : Tr::tr("locked sizing baseline changed");
+            const auto mm = [](std::optional<double> value) {
+                return value ? Tr::tr("%1 mm").arg(*value, 0, 'g', 5) : Tr::tr("unknown");
+            };
+            QStringList reasons;
+            if (!f.coverageFits)
+                reasons << Tr::tr("Installed coverage exceeds the defined branch length.");
+            if (f.installationConflict)
+                reasons << Tr::tr("The part cannot pass the entered installation clearance.");
+            if (f.fit == SleevingFit::Unknown)
+                reasons << Tr::tr("Fit is unknown.");
+            else if (f.fit != SleevingFit::Fits)
+                reasons << Tr::tr("The part is outside the local fit limits.");
+            if (f.lockChanged)
+                reasons << Tr::tr("Locked baseline changed. Prior maximum OD %1, current %2.")
+                               .arg(mm(layer.lockedUnderlayMm), mm(f.maximumUnderlayMm));
+            if (f.unverifiedPart)
+                reasons << Tr::tr("The assigned part dimensions are unverified.");
+            if (layer.cutLengthOverrideMm && f.cutLengthMm + 1e-7 < f.calculatedCutLengthMm)
+                reasons << Tr::tr("Manual cut length %1 is below the calculated %2.")
+                               .arg(mm(f.cutLengthMm), mm(f.calculatedCutLengthMm));
+            if (f.estimatedUnderlay || f.installationUnconfirmed || !reasons.isEmpty())
+                reasons << f.sizingGuidance;
+            if (reasons.isEmpty())
+                continue;
             problems.push_back({Problem::Kind::ProtectionLayerReview, s.id,
-                                Tr::tr("Protection layer %1 (%2) on branch %3: %4.")
-                                    .arg(i + 1).arg(partLabel, s.label.isEmpty() ? s.id : s.label, reason)});
+                                Tr::tr("%1 · layer %2 · %3 · %4 to %5 from A. %6")
+                                    .arg(layoutBranchLabel(harness, s)).arg(i + 1)
+                                    .arg(partLabel, mm(f.interval.startMm), mm(f.interval.endMm), reasons.join(u' ')), layer.id});
         }
     }
     return problems;

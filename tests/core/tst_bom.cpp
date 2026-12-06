@@ -42,10 +42,14 @@ private slots:
         layer.fromNodeB = true;
         layer.offsetMm = 5;
         layer.visible = false;
+        layer.cutLengthOverrideMm = 102.0;
+        layer.cutLengthReason = u"Axial and trim allowance"_s;
         h.layoutSegments.front().protectionLayers.push_back(layer);
         ProtectionLayer full = layer;
         full.id = u"whole"_s;
         full.lengthMm.reset();
+        full.cutLengthOverrideMm.reset();
+        full.cutLengthReason.clear();
         h.layoutSegments.front().protectionLayers.push_back(full);
         const Bom bom = buildBom(h, library);
         const auto it = std::find_if(bom.sleeving.begin(), bom.sleeving.end(), [&](const SleevingLine &line) {
@@ -53,7 +57,7 @@ private slots:
         });
         QVERIFY(it != bom.sleeving.end());
         QCOMPARE(it->pieces, 2);
-        QCOMPARE(it->lengthMm, (h.layoutSegments.front().lengthMm + 90) / 0.9);
+        QCOMPARE(it->lengthMm, h.layoutSegments.front().lengthMm / 0.9 + 102.0);
         QCOMPARE(it->lengthWithWasteMm, it->lengthMm * (1 + h.settings.wasteFactorSleevingPercent / 100));
         QVERIFY(std::any_of(bom.sleeving.begin(), bom.sleeving.end(), [&](const SleevingLine &line) {
             return line.sleevingId == h.layoutSegments.front().sleevingId;
