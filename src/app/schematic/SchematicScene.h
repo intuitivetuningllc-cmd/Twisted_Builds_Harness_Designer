@@ -74,7 +74,7 @@ public:
     // Re-routes a wire from the model (anchors and stored route).
     void updateWire(const QString &wireId);
     SchematicRoute previewRoute(const Anchor &a, const Anchor &b, SchematicRouteStyle style,
-                                std::optional<qreal> run = {}, const std::vector<QPointF> &bends = {}) const;
+                                std::optional<qreal> run = {}, const std::vector<QPointF> &bends = {}, const QString &wireId = {}) const;
     void previewWireBend(const QString &wireId, std::optional<qreal> run, const std::vector<QPointF> &bends);
 
 signals:
@@ -117,7 +117,7 @@ private:
     void unindexWire(const QString &wireId);
     void updateWiresOf(const QString &key);
     void updateAllRoutes();
-    std::vector<QRectF> routeObstacles() const;
+    std::vector<QRectF> routeObstacles(qreal additionalClearance = 0) const;
     void routeWire(const QString &wireId); // updateWire() without its cables
     static QStringList endKeys(const Wire &wire);
 

@@ -182,6 +182,7 @@ bool editLayer(ProtectionLayer &layer, const LayoutSegment &segment, const Libra
     dialog.setWindowTitle(coverageOnly ? Tr::tr("Edit Installed Coverage and Cut Length") : Tr::tr("Protection Layer"));
     auto *form = new QFormLayout(&dialog);
     auto *parts = new QComboBox(&dialog);
+    parts->setAccessibleName(Tr::tr("Protection library part"));
     parts->setEditable(true);
     parts->setInsertPolicy(QComboBox::NoInsert);
     parts->addItem(Tr::tr("Choose a part"), QString());
@@ -368,6 +369,14 @@ void manageProtectionLayers(Document *document, const QString &segmentId, QWidge
     LayoutSegment draft = *source;
     const auto &harness = model->harness();
     const auto &library = model->library();
+    if (tapeOnly && std::none_of(library.catalogParts.begin(), library.catalogParts.end(), [](const auto &p) {
+        return p.value(u"category").toString() == u"tape-wrap";
+    })) {
+        QMessageBox::information(parent, Tr::tr("No tape library records"),
+            Tr::tr("Open Parts Library > Update Library > Review missing tesa tape records (or Review All Missing Library Updates). "
+                   "Select the records, click Apply, then OK in Parts Library to save. No layer was added."));
+        return;
+    }
     const auto units = harness.info.units;
     const auto wires = calc::wiresBySegment(harness, calc::LayoutGraph(harness)).value(segmentId);
     const auto bundle = calc::bundleDiameter(harness, library, wires);

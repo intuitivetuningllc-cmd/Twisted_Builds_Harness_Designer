@@ -13,6 +13,9 @@
 #include "ui/CatalogPage.h"
 #include "ui/LibraryDialog.h"
 #include "ui/MainWindow.h"
+#include "ui/ProtectionDialog.h"
+#include "ui/properties/ConnectorPanel.h"
+#include "bom/Bom.h"
 
 #include <QAction>
 #include <QComboBox>
@@ -22,6 +25,9 @@
 #include <QFileInfo>
 #include <QLineEdit>
 #include <QMessageBox>
+#include <QMenu>
+#include <QLabel>
+#include <QGraphicsView>
 #include <QPushButton>
 #include <QSettings>
 #include <QStandardPaths>
@@ -34,6 +40,8 @@
 #include <QUuid>
 
 #include <algorithm>
+#include <cmath>
+#include <numbers>
 
 using namespace tbh;
 using namespace tbh::app;
@@ -352,6 +360,175 @@ private slots:
         harness.connectors.front() = connector;
         doc.model()->reset(harness);
         QVERIFY(connectorPreviewTooltip(&doc, connector.id).contains(u"physical pinout unavailable"));
+    }
+
+    void existingProfileUpdateActualUiTapeAndNativeConnector()
+    {
+        // Synthetic isolated 1.3-era profile: retain native housing, imported RT-375 and
+        // a locked user note; the two reviewed new packs have never been installed.
+        Library existing = libraryStore::defaultLibrary();
+        std::erase_if(existing.catalogParts, [](const auto &p) {
+            return p.value(u"packVersion").toString() == u"tesa-tape-2026-12.1" ||
+                   p.value(u"packVersion").toString() == u"te-connectors-2026-12.1";
+        });
+        existing.catalogVersions.removeAll(u"tesa-tape-2026-12.1"_s);
+        existing.catalogVersions.removeAll(u"te-connectors-2026-12.1"_s);
+        auto custom = std::find_if(existing.catalogParts.begin(), existing.catalogParts.end(), [](const auto &p) {
+            return p.value(u"partNumber").toString() == u"NB17592001";
+        });
+        QVERIFY(custom != existing.catalogParts.end());
+        (*custom)[u"notes"] = u"Keep the existing user record"_s;
+        (*custom)[u"locked"] = true;
+        const auto retained = *custom;
+        QString error;
+        QVERIFY2(libraryStore::saveUserLibrary(existing, &error), qPrintable(error));
+        LibraryDialog dialog(libraryStore::loadUserLibrary(&error));
+        auto *page = dialog.findChild<CatalogPage *>();
+        QVERIFY(page);
+        auto *table = named<QTableWidget>(*page, u"Catalog results"_s);
+        page->restrictToCategory(u"tape-wrap"_s);
+        QCOMPARE(table->rowCount(), 0);
+        QAction *review = nullptr;
+        for (auto *button : page->findChildren<QPushButton *>())
+            if (button->menu()) for (auto *action : button->menu()->actions())
+                if (action->text() == u"Review All Missing Library Updates"_s) review = action;
+        QVERIFY(review);
+        bool reviewed = false, emptyReported = false, applied = false;
+        int phase = 0;
+        QTimer driver;
+        QTimer reviewDeadline;
+        reviewDeadline.setSingleShot(false);
+        connect(&reviewDeadline, &QTimer::timeout, &dialog, [] {
+            if (auto *modal = qobject_cast<QDialog *>(QApplication::activeModalWidget())) modal->reject();
+        });
+        connect(&driver, &QTimer::timeout, &dialog, [&] {
+            auto *modal = QApplication::activeModalWidget();
+            if (auto *message = qobject_cast<QMessageBox *>(modal)) {
+                if (message->text().contains(u"0 records added"_s)) emptyReported = true;
+                if (message->text().contains(u"11 record(s) added"_s)) applied = true;
+                message->accept();
+            } else if (auto *window = qobject_cast<QDialog *>(modal)) {
+                auto *decisions = named<QTableWidget>(*window, u"Import decisions"_s);
+                if (!decisions) return;
+                auto *buttons = window->findChild<QDialogButtonBox *>();
+                if (!buttons) return;
+                if (phase == 0) {
+                    reviewed = decisions->rowCount() == 11;
+                    for (int r=0; r<decisions->rowCount(); ++r) decisions->item(r,0)->setCheckState(Qt::Unchecked);
+                    phase = 1;
+                    QTimer::singleShot(0, buttons->button(QDialogButtonBox::Apply), &QPushButton::click);
+                } else if (phase == 1 && emptyReported) {
+                    for (int r=0; r<decisions->rowCount(); ++r) decisions->item(r,0)->setCheckState(Qt::Checked);
+                    phase = 2;
+                    QTimer::singleShot(0, buttons->button(QDialogButtonBox::Apply), &QPushButton::click);
+                }
+            }
+        });
+        driver.start(10);
+        reviewDeadline.start(5000);
+        review->trigger();
+        reviewDeadline.stop();
+        driver.stop();
+        QVERIFY(reviewed && emptyReported && applied);
+        QCOMPARE(table->rowCount(), 2);
+        dialog.accept();
+        QVERIFY2(libraryStore::saveUserLibrary(dialog.library(), &error), qPrintable(error));
+        const auto reopened = libraryStore::loadUserLibrary(&error);
+        QVERIFY(std::find(reopened.catalogParts.begin(), reopened.catalogParts.end(), retained) != reopened.catalogParts.end());
+        QVERIFY(reopened.catalogVersions.contains(u"tesa-tape-2026-12.1"_s));
+        QVERIFY(reopened.catalogVersions.contains(u"te-connectors-2026-12.1"_s));
+
+        Document doc;
+        doc.model()->setUserLibrary(reopened);
+        Harness h;
+        h.info.units = Units::Millimeters;
+        Connector c; c.id = u"j1"_s; c.label = u"J1"_s; c.pins.push_back(Pin{u"p1"_s, u"1"_s});
+        h.connectors.push_back(c);
+        h.layoutNodes = {{u"a"_s, LayoutNodeType::Branch, {}, QPointF(0,0)}, {u"b"_s, LayoutNodeType::Branch, {}, QPointF(300,0)}};
+        h.layoutSegments = {{u"branch"_s, u"a"_s, u"b"_s, 300}};
+        doc.model()->reset(h);
+        ConnectorPanel properties(&doc);
+        properties.setConnector(c.id);
+        auto *pn = named<QLineEdit>(properties, u"Connector part number"_s);
+        QVERIFY(pn);
+        pn->setText(u"DTM04-4P"_s);
+        emit pn->editingFinished();
+        const auto *selected = doc.model()->find<Connector>(c.id);
+        QCOMPARE(selected->manufacturer, u"TE Deutsch"_s);
+        QCOMPARE(selected->pins.size(), size_t(4));
+        QVERIFY(documentedConnector(doc.model()->library(), selected->manufacturer, selected->partNumber));
+        QVERIFY(connectorPreviewTooltip(&doc,c.id).contains(u"data:image/png;base64"_s));
+        auto *mates = named<QComboBox>(properties, u"Documented mating options"_s);
+        QVERIFY(mates && mates->findData(u"DTM06-4S"_s) >= 0);
+        QPushButton *physical = nullptr;
+        for (auto *button : properties.findChildren<QPushButton *>())
+            if (button->text().startsWith(u"Physical Face / Compatible Parts"_s)) physical = button;
+        QVERIFY(physical);
+        bool matchingDialog = false;
+        QTimer::singleShot(50, &properties, [&] {
+            if (auto *modal = qobject_cast<QDialog *>(QApplication::activeModalWidget())) {
+                auto *details = modal->findChild<QTextBrowser *>();
+                matchingDialog = modal->findChild<QGraphicsView *>() && details && details->toPlainText().contains(u"DTM06-4S"_s)
+                    && details->toPlainText().contains(u"0460-202-2031"_s);
+                modal->accept();
+            }
+        });
+        physical->click();
+        QVERIFY(matchingDialog);
+        QTemporaryDir project;
+        QVERIFY2(doc.saveAs(project.filePath(u"exact-preview.tbh"_s), &error), qPrintable(error));
+        Document isolated;
+        isolated.model()->setUserLibrary({});
+        QVERIFY2(isolated.open(project.filePath(u"exact-preview.tbh"_s), &error), qPrintable(error));
+        QVERIFY(connectorPreviewTooltip(&isolated,c.id).contains(u"data:image/png;base64"_s));
+        for (const auto &query : {u"dtm4"_s, u"dtm 4"_s, u"dtm4p"_s}) {
+            const auto *record = documentedConnector(doc.model()->library(), u"TE Deutsch"_s, u"DTM04-4P"_s);
+            QVERIFY(io::catalog::searchRelevance(*record, query));
+        }
+        bool tapeChoices = false, savedLayer = false;
+        bool tapeFailed = false;
+        QTimer tapeDriver;
+        QTimer tapeDeadline;
+        connect(&tapeDeadline, &QTimer::timeout, &dialog, [&] {
+            tapeFailed = true;
+            if (auto *modal = qobject_cast<QDialog *>(QApplication::activeModalWidget())) modal->reject();
+        });
+        connect(&tapeDriver, &QTimer::timeout, &dialog, [&] {
+            auto *modal = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            if (!modal) return;
+            if (qobject_cast<QMessageBox *>(modal)) { tapeFailed = true; modal->reject(); return; }
+            if (tapeFailed) { modal->reject(); return; }
+            if (auto *parts = named<QComboBox>(*modal, u"Protection library part"_s)) {
+                int first = -1, second = -1;
+                for (int i=0;i<parts->count();++i) {
+                    if (parts->itemText(i).contains(u"51036-00060-02"_s)) first=i;
+                    if (parts->itemText(i).contains(u"51036-01266-02"_s)) second=i;
+                }
+                tapeChoices = first >= 0 && second >= 0;
+                if (!tapeChoices) { modal->reject(); return; }
+                parts->setCurrentIndex(first);
+                if (auto *measure = named<QLineEdit>(*modal, u"Measured maximum underlying OD"_s)) {
+                    measure->setText(u"12"_s); measure->setModified(true);
+                }
+                auto *buttons = modal->findChild<QDialogButtonBox *>();
+                QTimer::singleShot(0, buttons->button(QDialogButtonBox::Ok), &QPushButton::click);
+            } else if (modal->windowTitle().contains(u"Branch Layer Manager"_s)) {
+                auto *buttons = modal->findChild<QDialogButtonBox *>();
+                savedLayer = true;
+                QTimer::singleShot(0, buttons->button(QDialogButtonBox::Save), &QPushButton::click);
+            }
+        });
+        tapeDriver.start(10);
+        tapeDeadline.start(5000);
+        manageProtectionLayers(&doc, u"branch"_s, &properties, true, {}, true);
+        tapeDeadline.stop();
+        tapeDriver.stop();
+        QVERIFY(tapeChoices && savedLayer && !tapeFailed);
+        const auto bom = bom::buildBom(doc.model()->harness(), doc.model()->library());
+        QCOMPARE(bom.sleeving.size(), size_t(1));
+        const double expected = 300.0 / 9.5 * std::hypot(std::numbers::pi * 12, 9.5);
+        QVERIFY(std::abs(bom.sleeving.front().lengthMm - expected) < 1e-8);
+        QVERIFY(QFile::remove(libraryStore::userLibraryPath()));
     }
 
     void stageTwoWritesSeparateCatalog()

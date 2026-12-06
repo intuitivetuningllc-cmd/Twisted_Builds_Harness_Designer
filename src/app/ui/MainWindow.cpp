@@ -10,11 +10,13 @@
 #include "bom/BomView.h"
 #include "LibraryStore.h"
 #include "SelectionModel.h"
+#include "commands/HarnessCommands.h"
 #include "layout/LayoutScene.h"
 #include "schematic/SchematicScene.h"
 #include "ui/HelpDialog.h"
 #include "ui/LibraryDialog.h"
 #include "model/Queries.h"
+#include "model/Library.h"
 #include "layout/LayoutView.h"
 #include "schematic/SchematicView.h"
 #include "schematic/SheetTabBar.h"
@@ -29,6 +31,7 @@
 #include "ui/properties/PropertiesPanel.h"
 
 #include <QActionGroup>
+#include <algorithm>
 #include <QApplication>
 #include <QCloseEvent>
 #include <QDir>
@@ -543,6 +546,16 @@ void MainWindow::createMenus()
     connect(m_document->model(), &HarnessModel::infoChanged, this, refreshGrid);
     connect(m_document->model(), &HarnessModel::harnessReset, this, refreshGrid);
     refreshGrid();
+    m_viewMenu->addAction(tr("Schematic Wire Clearance…"), this, [this] {
+        Settings settings = m_document->model()->harness().settings;
+        bool ok = false;
+        const double clearance = QInputDialog::getDouble(this, tr("Schematic wire clearance"),
+            tr("Visual distance from connector body (drawing units, not physical mm):"), settings.schematicWireClearance, 4, 60, 1, &ok);
+        if (ok && clearance != settings.schematicWireClearance) {
+            settings.schematicWireClearance = clearance;
+            m_document->undoStack()->push(new SetHarnessSettingsCommand(m_document->model(), settings));
+        }
+    });
     QAction *highlight = m_viewMenu->addAction(tr("&Highlight Related Items"));
     highlight->setCheckable(true);
     highlight->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_H));
@@ -699,7 +712,8 @@ void MainWindow::showHelp(HelpDialog::Page page)
 
 void MainWindow::editLibrary()
 {
-    LibraryDialog dialog(m_document->model()->userLibrary(), this);
+    const auto before = m_document->model()->userLibrary();
+    LibraryDialog dialog(before, this);
     if (dialog.exec() != QDialog::Accepted)
         return;
     QString error;
@@ -708,6 +722,13 @@ void MainWindow::editLibrary()
         return;
     }
     m_document->model()->setUserLibrary(dialog.library());
+    int added = 0;
+    for (const auto &record : dialog.library().catalogParts) {
+        if (std::none_of(before.catalogParts.begin(), before.catalogParts.end(), [&](const auto &old) {
+            return catalogReference(old) == catalogReference(record);
+        })) ++added;
+    }
+    statusBar()->showMessage(tr("Parts library saved. %1 professional record(s) added.").arg(added), 10000);
 }
 
 void MainWindow::showSelectionStatus()

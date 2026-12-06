@@ -7,6 +7,7 @@
 #include "commands/EntityCommands.h"
 #include "commands/UndoBatch.h"
 #include "model/Queries.h"
+#include "model/ConnectorCatalog.h"
 #include "ui/ConnectorEdits.h"
 #include "ui/ConnectorPreview.h"
 #include "ui/PinPatternDialog.h"
@@ -19,6 +20,8 @@
 #include <QRegularExpression>
 #include <QScreen>
 #include <QStandardItemModel>
+#include <QStringListModel>
+#include <QJsonArray>
 #include <QTimer>
 #include <QToolButton>
 #include <QGuiApplication>
@@ -254,7 +257,21 @@ std::vector<PartChoice> PinTableModel::partChoices(int column) const
     default:
         return {};
     }
-    return pinPartChoices(m_document->model()->library(), housingPartNumber(), kind);
+    const auto *model = m_document->model();
+    const auto &library = model->library();
+    auto choices = pinPartChoices(library, housingPartNumber(), kind);
+    const auto *c = model->find<Connector>(m_connectorId);
+    const auto *record = c ? documentedConnector(library, c->manufacturer, c->partNumber) : nullptr;
+    if (record) {
+        const QStringView type = kind == PinPartKind::Terminal ? QStringView(u"contact") : kind == PinPartKind::Seal ? QStringView(u"connector-seal") : QStringView(u"cavity-plug");
+        const auto exact = compatibleConnectorAccessories(library, *record, type);
+        for (auto i = exact.rbegin(); i != exact.rend(); ++i) {
+            const auto pn = (*i)->value(u"partNumber").toString();
+            std::erase_if(choices, [&](const PartChoice &choice) { return choice.partNumber == pn; });
+            choices.insert(choices.begin(), {pn, library.pinPart(kind, pn), true});
+        }
+    }
+    return choices;
 }
 
 QStringList PinTableModel::wiredChoices(int row) const
@@ -623,6 +640,8 @@ ConnectorPanel::ConnectorPanel(Document *document, QWidget *parent)
     , m_pins(new PinTableModel(document, this))
     , m_table(new PinTableView(this))
     , m_wiredMessage(new QLabel(this))
+    , m_physicalPreview(new QLabel(this))
+    , m_mates(new QComboBox(this))
 {
     m_gender->addItem(tr("None"), int(Gender::None));
     m_gender->addItem(tr("Male"), int(Gender::Male));
@@ -675,9 +694,21 @@ ConnectorPanel::ConnectorPanel(Document *document, QWidget *parent)
     form->addRow(tr("&Gender:"), m_gender);
     auto *physical = new QPushButton(tr("Physical Face / Compatible Parts…"), this);
     connect(physical, &QPushButton::clicked, this, [this] { showConnectorPreview(m_document, m_id, this); });
+    m_physicalPreview->setAccessibleName(tr("Physical connector preview"));
+    m_physicalPreview->setWordWrap(true);
+    m_physicalPreview->setAlignment(Qt::AlignHCenter);
+    m_physicalPreview->setTextFormat(Qt::RichText);
+    form->addRow(m_physicalPreview);
     form->addRow(physical);
+    m_mates->setAccessibleName(tr("Documented mating options"));
+    m_mates->setToolTip(tr("Informational documented mating options. Choosing one here does not add a connector or purchase hardware."));
+    form->addRow(tr("Mating options:"), m_mates);
     m_backshell->setAccessibleName(tr("Backshell part number"));
     m_backshell->setPlaceholderText(tr("none"));
+    auto *backCompleter = new QCompleter(new QStringListModel(m_backshell), m_backshell);
+    backCompleter->setCaseSensitivity(Qt::CaseInsensitive);
+    m_backshell->setCompleter(backCompleter);
+    m_backshell->setToolTip(tr("Documented compatible backshell part numbers are offered; selection is explicit."));
     m_strainRelief->setAccessibleName(tr("Strain relief part number"));
     m_strainRelief->setPlaceholderText(tr("none"));
     m_strainRelief->setToolTip(tr("Strain relief at the connector, e.g. the zip tie or clamp on its backshell. "
@@ -740,7 +771,11 @@ ConnectorPanel::ConnectorPanel(Document *document, QWidget *parent)
     connect(model, &HarnessModel::entityChanged, this, [this](EntityKind kind, const QString &id) {
         if (kind == EntityKind::Connector && id == m_id)
             refresh();
+        else if (kind == EntityKind::Wire) refreshPreview();
     });
+    connect(model, &HarnessModel::entityAdded, this, [this](EntityKind kind, const QString &) { if (kind == EntityKind::Wire) refreshPreview(); });
+    connect(model, &HarnessModel::entityRemoved, this, [this](EntityKind kind, const QString &) { if (kind == EntityKind::Wire) refreshPreview(); });
+    connect(model, &HarnessModel::libraryChanged, this, &ConnectorPanel::refreshPreview);
     connect(model, &HarnessModel::placementChanged, this, [this](const QString &key) {
         if (key == m_id)
             refresh();
@@ -774,6 +809,32 @@ void ConnectorPanel::refresh()
     const SchematicPlacement *p = m_document->model()->placement(m_id);
     m_collapsed->setChecked(p && p->collapsed);
     m_visibleRows->setValue(p ? p->maxVisibleRows : 0);
+    refreshPreview();
+}
+
+void ConnectorPanel::refreshPreview()
+{
+    const auto *model = m_document->model();
+    const auto *c = model->find<Connector>(m_id);
+    if (!c) { m_physicalPreview->clear(); m_mates->clear(); return; }
+    m_physicalPreview->setText(connectorPreviewTooltip(m_document, m_id, 144));
+    const auto *record = documentedConnector(model->library(), c->manufacturer, c->partNumber);
+    const QString previous = m_mates->currentData().toString();
+    m_mates->clear();
+    m_mates->addItem(tr("Choose to review (not assigned)"), QString());
+    QStringList backshells;
+    if (record) {
+        for (const auto &value : record->value(u"compatibleMates").toArray()) {
+            const auto mate = value.toObject();
+            const auto pn = mate.value(u"partNumber").toString();
+            m_mates->addItem(mate.value(u"manufacturer").toString() + u' ' + pn, pn);
+        }
+        for (const auto *part : compatibleConnectorAccessories(model->library(), *record, u"backshell"))
+            backshells << part->value(u"partNumber").toString();
+    }
+    if (m_mates->count() == 1) m_mates->setItemText(0, tr("No documented mating options"));
+    m_mates->setCurrentIndex(std::max(0, m_mates->findData(previous)));
+    static_cast<QStringListModel *>(m_backshell->completer()->model())->setStringList(backshells);
 }
 
 void ConnectorPanel::commitInfo()

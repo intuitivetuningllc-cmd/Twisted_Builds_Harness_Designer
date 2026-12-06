@@ -32,6 +32,13 @@ bool manufacturerMatches(const QJsonObject &part, const QString &name)
     for (const auto &alias : part.value(u"manufacturerAliases").toArray()) {
         if (same(alias.toString(), name))
             return true;
+        // The shipped native DTM housing records used the legacy name "TE Deutsch".
+        // Match that brand spelling only to source-backed TE records explicitly
+        // carrying DEUTSCH as an alias, and still require the exact SKU.
+        if (same(part.value(u"manufacturer").toString(), QStringLiteral("TE Connectivity")) &&
+            same(alias.toString(), QStringLiteral("DEUTSCH")) &&
+            (same(name.simplified(), QStringLiteral("TE Deutsch")) ||
+             same(name.simplified(), QStringLiteral("TE Connectivity Deutsch")))) return true;
     }
     return false;
 }

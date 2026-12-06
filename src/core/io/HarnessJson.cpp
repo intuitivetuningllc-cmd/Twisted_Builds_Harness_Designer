@@ -579,6 +579,7 @@ Settings readSettings(ObjectReader r)
         r.number("sleevingDiameterMarginPercent", s.sleevingDiameterMarginPercent);
     s.twistTakeUpPercent = r.number("twistTakeUpPercent", s.twistTakeUpPercent);
     s.layoutGridOrigin = readGridOrigin(r, r.extra().value(u"drawingZones").toObject().value(u"layout").toObject());
+    s.schematicWireClearance = std::clamp(r.number("schematicWireClearance", 18.0), 4.0, 60.0);
     s.extra = r.extra();
     return s;
 }
@@ -1010,6 +1011,7 @@ QJsonObject writeSettings(const Settings &s)
     o[u"sleevingDiameterMarginPercent"] = s.sleevingDiameterMarginPercent;
     o[u"twistTakeUpPercent"] = s.twistTakeUpPercent;
     o[u"workspaceGridOrigin"] = QJsonObject{{u"x"_s, s.layoutGridOrigin.x()}, {u"y"_s, s.layoutGridOrigin.y()}};
+    o[u"schematicWireClearance"] = s.schematicWireClearance;
     return o;
 }
 

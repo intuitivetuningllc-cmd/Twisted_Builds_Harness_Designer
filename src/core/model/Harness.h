@@ -70,6 +70,7 @@ struct Settings {
 
     // Presentation-only origin, independent of physical dimensions and display units.
     QPointF layoutGridOrigin{-250, -250};
+    double schematicWireClearance = 18.0; // visual keep-out, not physical harness length
 
     bool operator==(const Settings &) const = default;
 };

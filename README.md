@@ -149,10 +149,11 @@ selectors. Open linked technical documentation at the top of the selected record
 
 **Download Templates / AI Instructions** saves a ZIP with a master CSV, one blank CSV
 per category, machine-readable field definitions, and plain-text research instructions.
-Review imported records before applying them. Fresh CatalogReview1.4 profiles already include
-23 Nomex and four TE Connectivity records. **Update Library** lets existing users review and
-select missing bundled records, or import a separately versioned offline pack. The application
-keeps existing library files, custom entries and intentional deletions when upgrading.
+Review imported records before applying them. Fresh CatalogReview1.5 profiles include the 43
+professional records distributed with 1.4. **Update Library > Review All Missing Library Updates**
+reviews all five bundled packs in one step. New packs start selected; records missing from
+previously installed packs start unchecked to protect deliberate deletions. Review the count,
+click Apply, then OK in Parts Library to save. Existing custom and locked entries are retained.
 
 This preview reads the previous Boot Library Preview catalog as a starting point and
 saves its changes to a separate library file. See [the catalog data contract](docs/file-format.md#professional-catalog-version-1).
@@ -172,8 +173,17 @@ and available manufacturer evidence. Automatic sizing proposes a replacement for
 
 CatalogReview1.4 adds an **Edit Coverage** action, live calculated versus manual cut length,
 and Problems entries that open the affected protection layer. The preview opens older
-harnesses and saves schema 6 files. Keep original project copies
+harnesses and saves schema 7 files. Keep original project copies
 if you also need to open them with v0.1.1 or an earlier preview.
+
+### CatalogReview1.5
+
+The workspace grid replaces the separately sized coordinate frame. It starts with A–P
+columns and 0–9 rows, square 25 cm metric or 6 in imperial cells, automatically expands
+around drawing contents and keeps each sheet's origin fixed. Visible rulers and the size
+key occupy dedicated margins; Zoom to Fit shows the grid and active objects. Problems and
+PDF drawings use the same addresses. View > Schematic Wire Clearance adjusts visual
+connector keep-out; physical harness dimensions and snap spacing are unchanged.
 
 ## Bill of materials
 

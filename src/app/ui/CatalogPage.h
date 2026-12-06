@@ -41,6 +41,9 @@ private:
     void exportCsv();
     void downloadTemplates();
     void importFile();
+    void reviewMissingPacks(const QStringList &paths);
+    void reviewPreview(const Library &current, io::catalog::Preview preview, const QStringList &legacyProblems,
+                       bool missingOnly, bool legacy);
     QString category() const;
     QJsonObject selected() const;
 

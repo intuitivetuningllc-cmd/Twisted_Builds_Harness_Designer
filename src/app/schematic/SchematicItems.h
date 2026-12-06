@@ -31,6 +31,7 @@ struct Anchor
 {
     QPointF point;
     int direction = 0;
+    std::optional<QRectF> connectorBody; // own body permits a perpendicular escape through its clearance envelope
 };
 
 // Base for items with a schematic placement (movable, snap to grid, notify the scene).

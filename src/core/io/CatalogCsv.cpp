@@ -600,6 +600,21 @@ std::optional<int> searchRelevance(const QJsonObject &record, const QString &que
             return 1;
         if (number.startsWith(key))
             return 2;
+        // Structured family + cavity-count shorthand, not a rewrite of the SKU.
+        // DEUTSCH DTM uses P/S for the documented pin/socket housing variants.
+        if (key.startsWith(u"dtm") && key.size() > 3
+            && (record.value(u"category").toString() == u"connectors")) {
+            const auto native = record.value(u"native").toObject();
+            auto cavities = record.value(u"cavities").toArray();
+            if (cavities.isEmpty()) cavities = native.value(u"cavityLabels").toArray();
+            const auto words = family.split(u' ', Qt::SkipEmptyParts);
+            if (words.contains(QStringLiteral("dtm")) && !cavities.isEmpty()) {
+                QString shorthand = QStringLiteral("dtm") + QString::number(cavities.size());
+                const QString contacts = record.value(u"contacts").toString(native.value(u"gender").toString());
+                if (key == shorthand || (contacts == u"male" && key == shorthand + u'p')
+                    || (contacts == u"female" && key == shorthand + u's')) return 3;
+            }
+        }
         if (compact(family) == key)
             return 3;
         for (const QString &word : family.simplified().split(u' ')) {
@@ -760,6 +775,7 @@ Library apply(const Library &library, const Preview &preview, const QList<int> &
         return library;
     QJsonObject root = QJsonDocument::fromJson(serializeLibrary(library)).object();
     auto parts = library.catalogParts;
+    auto versions = library.catalogVersions;
     bool changed = false;
     for (const Row &row : preview.rows) {
         if (row.change != Change::Add && (row.change != Change::Conflict || !replaceLines.contains(row.line)))
@@ -785,6 +801,8 @@ Library apply(const Library &library, const Preview &preview, const QList<int> &
                 *at = native;
             root[arrayName] = entries;
         } else {
+            const QString version = input.value(u"packVersion").toString();
+            if (!version.isEmpty() && !versions.contains(version)) versions.append(version);
             if (input.value(u"verification").toString() == u"reviewed")
                 input[u"verification"] = u"source-backed"_s;
             const auto at = std::find_if(parts.begin(), parts.end(), [&](const QJsonObject &part) {
@@ -804,6 +822,7 @@ Library apply(const Library &library, const Preview &preview, const QList<int> &
     if (!updated)
         return library;
     updated->catalogParts = std::move(parts);
+    updated->catalogVersions = std::move(versions);
     if (!preview.packVersion.isEmpty() && !updated->catalogVersions.contains(preview.packVersion))
         updated->catalogVersions.append(preview.packVersion);
     return *updated;

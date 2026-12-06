@@ -272,14 +272,10 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     bundled->setAutoDefault(false);
     bundled->setToolTip(tr("Review bundled records missing from your library or import an offline catalog pack."));
     auto *packs = new QMenu(bundled);
-    auto openPack = [this](const QString &path) {
-        QFile file(path);
-        if (file.open(QIODevice::ReadOnly))
-            reviewImport(file.readAll(), true, false, true);
-        else
-            QMessageBox::warning(this, tr("Catalog pack"), file.errorString());
-    };
+    auto openPack = [this](const QString &path) { reviewMissingPacks({path}); };
     const auto bundledPaths = libraryStore::bundledCatalogPaths();
+    packs->addAction(tr("Review All Missing Library Updates"), this, [this, bundledPaths] { reviewMissingPacks(bundledPaths); });
+    packs->addSeparator();
     packs->addAction(tr("Review missing Nomex sleeving records"), this, [openPack, bundledPaths] {
         openPack(bundledPaths[0]);
     });
@@ -674,6 +670,38 @@ void CatalogPage::importFile()
         QMessageBox::warning(this, tr("Import Catalog"), file.errorString());
 }
 
+void CatalogPage::reviewMissingPacks(const QStringList &paths)
+{
+    const auto current = m_read();
+    if (!current) return;
+    cat::Preview combined;
+    QSet<QString> identities;
+    for (const auto &path : paths) {
+        QFile file(path);
+        if (!file.open(QIODevice::ReadOnly)) {
+            QMessageBox::warning(this, tr("Library update failed"), tr("%1: %2").arg(path, file.errorString()));
+            return;
+        }
+        const auto pack = cat::previewPack(file.readAll(), *current);
+        if (!pack.error.isEmpty()) {
+            QMessageBox::warning(this, tr("Library update failed"), tr("%1: %2").arg(path, pack.error));
+            return;
+        }
+        for (auto row : pack.rows) {
+            if (row.change != cat::Change::Add) continue;
+            const auto id = cat::identity(row.incoming);
+            if (identities.contains(id)) {
+                QMessageBox::warning(this, tr("Library update failed"), tr("Bundled packs contain duplicate missing identities. No changes were applied."));
+                return;
+            }
+            identities.insert(id);
+            row.line = int(combined.rows.size()) + 1;
+            combined.rows.push_back(std::move(row));
+        }
+    }
+    reviewPreview(*current, std::move(combined), {}, true, false);
+}
+
 void CatalogPage::reviewImport(const QByteArray &data, bool pack, bool legacy, bool missingOnly)
 {
     const auto current = m_read();
@@ -704,6 +732,12 @@ void CatalogPage::reviewImport(const QByteArray &data, bool pack, bool legacy, b
     } else {
         preview = pack ? cat::previewPack(data, *current) : cat::previewCsv(data, *current);
     }
+    reviewPreview(*current, std::move(preview), legacyProblems, missingOnly, legacy);
+}
+
+void CatalogPage::reviewPreview(const Library &current, cat::Preview preview, const QStringList &legacyProblems, bool missingOnly, bool legacy)
+{
+    if (current != m_library) m_history->clear();
     if (!preview.error.isEmpty()) {
         QMessageBox::warning(this, tr("Import Catalog"), preview.error);
         return;
@@ -711,8 +745,7 @@ void CatalogPage::reviewImport(const QByteArray &data, bool pack, bool legacy, b
     if (missingOnly) {
         std::erase_if(preview.rows, [](const cat::Row &row) { return row.change != cat::Change::Add; });
         if (preview.rows.empty()) {
-            QMessageBox::information(this, tr("Bundled Catalog"), tr("There are no missing records in pack %1.")
-                                     .arg(preview.packVersion));
+            QMessageBox::information(this, tr("Bundled Catalog"), tr("No missing records. 0 records added; existing entries were left unchanged."));
             return;
         }
     }
@@ -721,15 +754,18 @@ void CatalogPage::reviewImport(const QByteArray &data, bool pack, bool legacy, b
     dialog.resize(880, 540);
     auto *layout = new QVBoxLayout(&dialog);
     auto *summary = new QLabel(missingOnly
-        ? tr("Select only the missing records you want to restore. This list may include parts you previously deleted.")
+        ? tr("New packs are selected. Previously installed packs are unchecked to protect deliberate deletions. Review the selection before applying.")
         : tr("New rows are selected. Existing values are kept unless you select a conflict."), &dialog);
     summary->setWordWrap(true);
     layout->addWidget(summary);
+    auto *selectedCount = new QLabel(&dialog);
+    selectedCount->setAccessibleName(tr("Selected import count"));
+    layout->addWidget(selectedCount);
     if (!preview.packVersion.isEmpty())
         layout->addWidget(new QLabel(tr("Pack %1").arg(preview.packVersion), &dialog));
     auto *table = new QTableWidget(0, 5, &dialog);
     table->setAccessibleName(tr("Import decisions"));
-    table->setHorizontalHeaderLabels({tr("Apply"), tr("Line"), tr("Result"), tr("Part"), tr("Details")});
+    table->setHorizontalHeaderLabels({tr("Apply"), missingOnly ? tr("Pack") : tr("Line"), tr("Result"), tr("Part"), tr("Details")});
     table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     table->setSelectionBehavior(QAbstractItemView::SelectRows);
     table->horizontalHeader()->setStretchLastSection(true);
@@ -744,10 +780,14 @@ void CatalogPage::reviewImport(const QByteArray &data, bool pack, bool legacy, b
         const int index = table->rowCount();
         table->insertRow(index);
         auto *choice = new QTableWidgetItem;
+        const QString version = row.incoming.value(u"packVersion").toString();
+        const bool previouslyInstalled = current.catalogVersions.contains(version) || std::any_of(current.catalogParts.begin(), current.catalogParts.end(), [&](const auto &p) {
+            return !version.isEmpty() && p.value(u"packVersion").toString() == version;
+        });
         if (row.change == cat::Change::Add || row.change == cat::Change::Conflict)
-            choice->setCheckState(row.change == cat::Change::Add && !missingOnly ? Qt::Checked : Qt::Unchecked);
+            choice->setCheckState(row.change == cat::Change::Add && (!missingOnly || !previouslyInstalled) ? Qt::Checked : Qt::Unchecked);
         table->setItem(index, 0, choice);
-        table->setItem(index, 1, new QTableWidgetItem(legacy ? QString() : QString::number(row.line)));
+        table->setItem(index, 1, new QTableWidgetItem(missingOnly ? version : legacy ? QString() : QString::number(row.line)));
         table->setItem(index, 2, new QTableWidgetItem(changeLabel(row.change)));
         table->setItem(index, 3, new QTableWidgetItem(partLabel(row.incoming)));
         table->setItem(index, 4, new QTableWidgetItem(row.message));
@@ -758,6 +798,28 @@ void CatalogPage::reviewImport(const QByteArray &data, bool pack, bool legacy, b
         table->setItem(index, 2, new QTableWidgetItem(tr("Skipped")));
         table->setItem(index, 4, new QTableWidgetItem(problem));
     }
+    const auto countSelection = [&] {
+        int count = 0;
+        for (int i = 0; i < int(preview.rows.size()); ++i)
+            if (table->item(i, 0)->checkState() == Qt::Checked && (preview.rows[size_t(i)].change == cat::Change::Add || preview.rows[size_t(i)].change == cat::Change::Conflict)) ++count;
+        selectedCount->setText(tr("%1 record(s) selected of %2 reviewed").arg(count).arg(preview.rows.size()));
+        return count;
+    };
+    connect(table, &QTableWidget::itemChanged, &dialog, [countSelection] { countSelection(); });
+    if (missingOnly) {
+        auto *actions = new QHBoxLayout;
+        auto *selectAll = new QPushButton(tr("Select All Missing"), &dialog);
+        auto *deselect = new QPushButton(tr("Deselect All"), &dialog);
+        actions->addWidget(selectAll); actions->addWidget(deselect); actions->addStretch();
+        layout->insertLayout(layout->count()-1, actions);
+        connect(selectAll, &QPushButton::clicked, &dialog, [&] {
+            for (int i=0; i<int(preview.rows.size()); ++i) if (preview.rows[size_t(i)].change == cat::Change::Add) table->item(i,0)->setCheckState(Qt::Checked);
+        });
+        connect(deselect, &QPushButton::clicked, &dialog, [&] {
+            for (int i=0; i<int(preview.rows.size()); ++i) table->item(i,0)->setCheckState(Qt::Unchecked);
+        });
+    }
+    countSelection();
     connect(table, &QTableWidget::currentCellChanged, &dialog, [&](int row) {
         if (row < 0 || size_t(row) >= preview.rows.size()) {
             diff->clear();
@@ -770,15 +832,29 @@ void CatalogPage::reviewImport(const QByteArray &data, bool pack, bool legacy, b
     });
     connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
     connect(buttons->button(QDialogButtonBox::Apply), &QPushButton::clicked, &dialog, [&] {
+        if (countSelection() == 0) {
+            QMessageBox::information(&dialog, tr("Nothing selected"), tr("0 records added. Select the missing records you want, then click Apply."));
+            return;
+        }
+        auto decisions = preview;
         QList<int> replaceLines;
-        for (int i = 0; i < int(preview.rows.size()); ++i) {
-            auto &row = preview.rows[size_t(i)];
+        int added = 0, replaced = 0;
+        for (int i = 0; i < int(decisions.rows.size()); ++i) {
+            auto &row = decisions.rows[size_t(i)];
             if (table->item(i, 0)->checkState() == Qt::Checked && row.change == cat::Change::Conflict)
-                replaceLines.append(row.line);
+                { replaceLines.append(row.line); ++replaced; }
+            if (table->item(i, 0)->checkState() == Qt::Checked && row.change == cat::Change::Add) ++added;
             if (table->item(i, 0)->checkState() != Qt::Checked && row.change == cat::Change::Add)
                 row.change = cat::Change::Invalid;
         }
-        change(*current, cat::apply(*current, preview, replaceLines), tr("Import catalog"));
+        const auto next = cat::apply(current, decisions, replaceLines);
+        if (next == current) {
+            QMessageBox::warning(&dialog, tr("Import did not apply"), tr("The selected changes could not be applied. 0 records added; the library was not changed."));
+            return;
+        }
+        change(current, next, tr("Import catalog"));
+        QMessageBox::information(&dialog, tr("Library update reviewed"),
+            tr("%1 record(s) added, %2 replaced in this pending library. Click OK in Parts Library to save; Cancel discards pending changes.").arg(added).arg(replaced));
         dialog.accept();
     });
     dialog.exec();

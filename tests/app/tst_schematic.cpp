@@ -1717,6 +1717,30 @@ private slots:
         QVERIFY(points.contains(clearBend));
     }
 
+    void connectorClearanceAllowsOnlyOwnPerpendicularLead()
+    {
+        const QRectF bodyA(0,0,160,100), bodyB(300,0,160,100);
+        const auto expanded = [](const QRectF &r) { return r.adjusted(-18,-18,18,18); };
+        const Anchor a{{174,30},1,bodyA};
+        const Anchor b{{474,70},1,bodyB}; // same-facing pins: must route around housing B
+        const auto route = routeSchematicWire(a,b,SchematicRouteStyle::Angle90,{expanded(bodyA),expanded(bodyB)});
+        QVERIFY(!route.blocked);
+        QVERIFY(!crossesSchematicObstacle(route.path,{bodyA,bodyB}));
+        const int count = route.path.elementCount();
+        const auto at = [&](int i) { const auto e = route.path.elementAt(i); return QPointF(e.x,e.y); };
+        QVERIFY(count >= 4);
+        QCOMPARE(at(0), a.point);
+        QCOMPARE(at(count-1), b.point);
+        QCOMPARE(at(1).y(), a.point.y());
+        QCOMPARE(at(count-2).y(), b.point.y());
+        QPainterPath middle(at(1));
+        for (int i=2;i<count-1;++i) middle.lineTo(at(i));
+        QVERIFY(!crossesSchematicObstacle(middle,{expanded(bodyA),expanded(bodyB)}));
+        const auto impossible = routeSchematicWire(a,b,SchematicRouteStyle::Angle90,{expanded(bodyA),expanded(bodyB),QRectF(165,20,50,20)});
+        QVERIFY(impossible.blocked);
+        QVERIFY(!impossible.path.isEmpty());
+    }
+
     void manualBendDragPersistsWithoutChangingElectricalPath()
     {
         Fixture f;

@@ -242,7 +242,16 @@ QString availableParts(const Harness &harness, const Library &library, const Con
 }
 } // namespace
 
-QString connectorPreviewTooltip(Document *document, const QString &connectorId)
+QString connectorUnavailable(const Library &library, const Connector &c, const QJsonObject *record)
+{
+    if (record) return Tr::tr("%1 — exact catalog record found, but a documented physical face is unavailable.").arg(c.partNumber);
+    if (const auto *candidate = documentedConnector(library, {}, c.partNumber))
+        return Tr::tr("%1 — catalog manufacturer is %2, different from the selected %3. Verify the exact variant and correct the manufacturer explicitly.")
+            .arg(c.partNumber, candidate->value(u"manufacturer").toString(), c.manufacturer);
+    return Tr::tr("%1 — no unambiguous source-backed catalog record. Use Parts Library > Update Library > Review All Missing Library Updates; apply and save, then check the exact manufacturer and SKU.").arg(c.partNumber);
+}
+
+QString connectorPreviewTooltip(Document *document, const QString &connectorId, int imageSize)
 {
     const auto *model = document->model();
     const auto *c = model->find<Connector>(connectorId);
@@ -251,11 +260,11 @@ QString connectorPreviewTooltip(Document *document, const QString &connectorId)
     const auto *record = documentedConnector(model->library(), c->manufacturer, c->partNumber);
     auto faces = record && connectorCatalogError(*record).isEmpty() ? record->value(u"physicalFaces").toArray() : QJsonArray{};
     if (faces.isEmpty())
-        return Tr::tr("%1 — physical pinout unavailable. Right-click for documented compatible parts.").arg(c->partNumber);
+        return Tr::tr("%1 — physical pinout unavailable. %2").arg(c->partNumber, connectorUnavailable(model->library(), *c, record));
     const auto face = faces.first().toObject();
     QGraphicsScene scene;
     drawFace(scene, model->harness(), *c, face);
-    QImage image(260, 260, QImage::Format_ARGB32_Premultiplied);
+    QImage image(imageSize, imageSize, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::white);
     QPainter painter(&image);
     scene.render(&painter);
@@ -301,7 +310,7 @@ void showConnectorPreview(Document *document, const QString &connectorId, QWidge
         QObject::connect(selector, &QComboBox::currentIndexChanged, &dialog, refresh);
         refresh();
     } else {
-        caption->setText(Tr::tr("%1 — physical pinout unavailable. An exact variant drawing is required.").arg(c->partNumber));
+        caption->setText(Tr::tr("Physical pinout unavailable. %1").arg(connectorUnavailable(model->library(), *c, record)));
     }
     auto *details = new QTextBrowser(&dialog);
     details->setOpenExternalLinks(true);

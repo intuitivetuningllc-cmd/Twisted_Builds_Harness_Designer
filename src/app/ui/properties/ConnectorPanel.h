@@ -100,6 +100,7 @@ private:
     // `edited` carries the other fields as typed.
     void applyHousing(Connector edited, const ConnectorPart &housing);
     void refreshHousings();
+    void refreshPreview();
     void openPatternDialog();
 
     Document *m_document;
@@ -120,6 +121,8 @@ private:
     PinTableModel *m_pins;
     QTableView *m_table;
     QLabel *m_wiredMessage; // names typed in the Wired column that matched nothing
+    QLabel *m_physicalPreview;
+    QComboBox *m_mates;
 };
 
 } // namespace tbh::app

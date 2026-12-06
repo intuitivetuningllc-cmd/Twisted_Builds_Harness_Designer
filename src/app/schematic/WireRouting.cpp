@@ -194,16 +194,35 @@ SchematicRoute routeSchematicWire(const Anchor &a, const Anchor &b, SchematicRou
                                   const std::vector<QRectF> &obstacles, std::optional<qreal> legacyRun,
                                   const std::vector<QPointF> &bends)
 {
-    const auto leadEnd = [&](const Anchor &anchor) {
-        for (const qreal length : {kStub, qreal(12), qreal(8), qreal(4)}) {
-            const QPointF tip = anchor.point + QPointF(anchor.direction * length, 0);
-            if (clear(anchor.point, tip, obstacles))
-                return tip;
+    struct Lead { QPointF tip; bool allowed; };
+    const auto leadEnd = [&](const Anchor &anchor) -> Lead {
+        auto other = obstacles;
+        qreal minimum = 4;
+        if (anchor.connectorBody && anchor.direction != 0) {
+            const auto &body = *anchor.connectorBody;
+            const bool outward = anchor.direction > 0 ? anchor.point.x() >= body.right() : anchor.point.x() <= body.left();
+            if (outward) {
+                const auto own = std::find_if(other.begin(), other.end(), [&](const auto &r) {
+                    return (r.center() - body.center()).manhattanLength() < 0.001 && r.contains(body);
+                });
+                if (own != other.end()) {
+                    const qreal exit = anchor.direction > 0 ? own->right() - anchor.point.x() : anchor.point.x() - own->left();
+                    minimum = std::max(minimum, exit + 0.01);
+                    other.erase(own); // only the endpoint's own envelope; every other body remains forbidden
+                }
+            }
         }
-        return anchor.point + QPointF(anchor.direction * kStub, 0);
+        for (const qreal requested : {kStub, qreal(12), qreal(8), qreal(4)}) {
+            const qreal length = std::max(minimum, requested);
+            const QPointF tip = anchor.point + QPointF(anchor.direction * length, 0);
+            if (clear(anchor.point, tip, other) && clear(tip, tip, obstacles))
+                return {tip, true};
+        }
+        return {anchor.point + QPointF(anchor.direction * std::max(minimum, kStub), 0), false};
     };
-    const QPointF start = leadEnd(a);
-    const QPointF end = leadEnd(b);
+    const auto leadA = leadEnd(a), leadB = leadEnd(b);
+    const QPointF start = leadA.tip;
+    const QPointF end = leadB.tip;
     const qreal mid = legacyRun.value_or((start.x() + end.x()) / 2);
     const Points normal{a.point, start, {mid, start.y()}, {mid, end.y()}, end, b.point};
     if (style == SchematicRouteStyle::Legacy && bends.empty() && clear(normal, obstacles)) {
@@ -228,9 +247,19 @@ SchematicRoute routeSchematicWire(const Anchor &a, const Anchor &b, SchematicRou
     } else {
         between.insert(between.end(), std::next(tail.begin()), tail.end());
     }
-    const bool blocked = between.empty() || !clear(a.point, start, obstacles) || !clear(end, b.point, obstacles);
+    const bool blocked = between.empty() || !leadA.allowed || !leadB.allowed;
     if (between.empty())
         return {polyline(normal), true, bendUnavailable};
+    if (style == SchematicRouteStyle::Legacy && !blocked && between.size() >= 2) {
+        const auto rounded = WireItem::roundedPath(between, WireItem::kCornerRadius);
+        if (!crossesSchematicObstacle(rounded, obstacles)) {
+            QPainterPath path(a.point);
+            path.lineTo(start);
+            path.connectPath(rounded);
+            path.lineTo(b.point);
+            return {path, false, bendUnavailable};
+        }
+    }
     between.insert(between.begin(), a.point);
     between.push_back(b.point);
     return {polyline(between), blocked, bendUnavailable};

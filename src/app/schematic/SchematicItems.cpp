@@ -264,7 +264,7 @@ Anchor ConnectorItem::pinAnchor(int row) const
         // Scrolled out of view: attach at the top or bottom edge of the row area.
         y = visualRow(row) < m_firstRow ? kHeaderHeight + 2 : bodyRect().bottom() - 2;
     }
-    return {mapToScene(QPointF(x, y)), right ? 1 : -1};
+    return {mapToScene(QPointF(x, y)), right ? 1 : -1, mapRectToScene(bodyRect())};
 }
 
 void ConnectorItem::setHoverRow(int row)

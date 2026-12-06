@@ -628,6 +628,11 @@ origin, pitch, extent and axis labels. A Problems entry references its actual
 sheet or layout branch/location, and clicks navigate to the affected endpoint,
 route or layer, not an unavailable layout item. Schema 7 is retained because
 this is optional presentation metadata; older builds do not render the new grid.
+`settings.schematicWireClearance` is a visual-only obstacle margin (default 18
+drawing units, adjustable 4–60). Endpoint leads may cross their own clearance
+envelope only perpendicularly; other obstacles remain excluded. Parallel
+automatic routes use additional bounded clearance where feasible. Manual bend
+points and the actual electrical connections/physical lengths are unchanged.
 
 ### Tape and wrap layers (schema 7)
 

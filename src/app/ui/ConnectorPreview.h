@@ -9,5 +9,5 @@ namespace tbh::app {
 class Document;
 
 void showConnectorPreview(Document *document, const QString &connectorId, QWidget *parent);
-QString connectorPreviewTooltip(Document *document, const QString &connectorId);
+QString connectorPreviewTooltip(Document *document, const QString &connectorId, int imageSize = 260);
 }
