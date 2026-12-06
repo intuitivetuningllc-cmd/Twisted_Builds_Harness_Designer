@@ -10,6 +10,6 @@ namespace tbh::app {
 class Document;
 
 void manageProtectionLayers(Document *document, const QString &segmentId, QWidget *parent,
-                            bool addImmediately = false, const QString &selectedLayerId = {});
+                            bool addImmediately = false, const QString &selectedLayerId = {}, bool tapeOnly = false);
 
 } // namespace tbh::app

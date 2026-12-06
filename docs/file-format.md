@@ -642,3 +642,18 @@ invented value); a measured manual cut quantity with reason can be recorded.
 Review stretch, cable shape, temperature and application-specific wrap practice.
 Older readers reject schema 7 rather than undercounting the tape as straight
 sleeving. Existing schema 1–6 projects open with their quantities unchanged.
+
+### Label sizing
+
+Existing label/accessory records remain compatible. The opt-in **Size Label / Clear
+Cover** dialog stores a `labelSizing` object on the accessory with measured legend
+length/text, finished label length, optional measured maximum OD on the label,
+maximum radial build including overlap, insertion clearance and design temperature.
+Default lengths are 1.25 times measured legend length and 1.25 times finished
+label length respectively. Explicit lengths are editable. The cover is centered at
+the accessory distance and must stay within the branch. The selector ranks exact
+clear shrink records by checks on local OD, documented expanded/recovered ID,
+insertion clearance and service range; selection remains explicit. A maximum
+measurement does not establish the minimum OD at the ends. The BOM uses documented
+axial change only for opt-in sized covers; legacy cover lengths remain unchanged.
+Problems reports changed text, unsuitable or unknown cover fit and coverage.

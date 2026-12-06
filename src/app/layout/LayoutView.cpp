@@ -973,6 +973,9 @@ void LayoutView::contextMenuEvent(QContextMenuEvent *event)
             auto *addLayer = menu.addAction(tr("Add Additional Protection Layer…"), this,
                                            [this, id] { manageProtectionLayers(m_document, id, this, true); });
             addLayer->setEnabled(!segment->segment().protectionLocked);
+            auto *addTape = menu.addAction(tr("Add Tape / Wrap…"), this,
+                [this, id] { manageProtectionLayers(m_document, id, this, true, {}, true); });
+            addTape->setEnabled(!segment->segment().protectionLocked);
             menu.addAction(tr("Add Label Here"), this,
                            [this, id, scenePos] { addAccessoryAt(id, scenePos, AccessoryKind::Label); });
             menu.addAction(tr("Add Zip Tie Here"), this,

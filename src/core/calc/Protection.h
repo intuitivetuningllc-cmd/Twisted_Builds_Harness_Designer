@@ -42,6 +42,7 @@ struct ProtectionSection {
     ProtectionInterval interval;
     std::optional<double> outerDiameterMm;
     std::vector<QString> layerIds;
+    bool estimated = false;
 };
 
 struct ProtectionStack {
@@ -51,5 +52,18 @@ struct ProtectionStack {
 
 ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &library,
                                    const BundleDiameter &bundle, double marginPercent);
+
+// Inclusive endpoints, conservative min/max across every intersecting interval.
+struct LocalDiameter {
+    std::optional<double> minimumMm;
+    std::optional<double> maximumMm;
+    bool estimated = false;
+};
+LocalDiameter localProtectionDiameter(const ProtectionStack &stack, double fromMm, double toMm);
+double labelCoverCutLength(const LayoutAccessory &accessory, const Library &library);
+LocalDiameter labelUnderlay(const LayoutAccessory &accessory, const ProtectionStack &stack);
+// Clear tubing selection requires explicit exact-part dimensions, service range and clearance.
+QString clearCoverFit(const QJsonObject &record, const LocalDiameter &underlay, std::optional<double> clearanceMm,
+                      std::optional<double> temperatureC, double marginPercent);
 
 } // namespace tbh::calc

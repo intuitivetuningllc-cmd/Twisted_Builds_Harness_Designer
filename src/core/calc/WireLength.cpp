@@ -5,6 +5,7 @@
 #include "calc/Bundle.h"
 #include "calc/PartFit.h"
 #include "model/Queries.h"
+#include "model/Library.h"
 
 #include <QCoreApplication>
 #include <QSet>
@@ -511,6 +512,27 @@ std::vector<Problem> findProblems(const Harness &harness, const Library &library
                                     .arg(layoutBranchLabel(harness, s)).arg(i + 1)
                                     .arg(partLabel, mm(f.interval.startMm), mm(f.interval.endMm), reasons.join(u' ')), layer.id});
         }
+    }
+    for (const auto &a : harness.accessories) {
+        if (a.kind != AccessoryKind::Label || !a.extra.value(u"labelSizing").isObject() || a.coverSleevingId.isEmpty()) continue;
+        const auto segment = std::find_if(harness.layoutSegments.begin(), harness.layoutSegments.end(), [&](const auto &s) { return s.id == a.segmentId; });
+        if (segment == harness.layoutSegments.end()) continue;
+        const auto info = a.extra.value(u"labelSizing").toObject();
+        const auto number = [&](QStringView key) -> std::optional<double> {
+            return info.value(key).isDouble() ? std::optional(info.value(key).toDouble()) : std::nullopt;
+        };
+        const auto stack = evaluateProtection(*segment, library, bundleDiameter(harness, library, usage.value(segment->id)), harness.settings.sleevingDiameterMarginPercent);
+        const auto *part = library.sleeving(a.coverSleevingId);
+        const auto record = std::find_if(library.catalogParts.begin(), library.catalogParts.end(), [&](const auto &p) { return catalogReference(p) == a.coverSleevingId; });
+        QString reason = !part || record == library.catalogParts.end() ? Tr::tr("Selected cover has no exact professional record.")
+            : clearCoverFit(*record, labelUnderlay(a, stack), number(u"clearanceMm"), number(u"temperatureC"), harness.settings.sleevingDiameterMarginPercent);
+        if (a.offsetMm - a.coverLengthMm / 2 < 0 || a.offsetMm + a.coverLengthMm / 2 > segment->lengthMm)
+            reason += Tr::tr(" Cover extends beyond the branch.");
+        if (a.coverLengthMm < info.value(u"labelMm").toDouble()) reason += Tr::tr(" Cover is shorter than the finished label.");
+        if (info.value(u"legendText").isString() && a.text != info.value(u"legendText").toString())
+            reason += Tr::tr(" Printed legend changed; remeasure it.");
+        if (!reason.isEmpty()) problems.push_back({Problem::Kind::AccessoryReview, a.id,
+            Tr::tr("Label %1 on %2: %3 Review Size Label / Clear Cover.").arg(a.text, layoutBranchLabel(harness, *segment), reason)});
     }
     return problems;
 }

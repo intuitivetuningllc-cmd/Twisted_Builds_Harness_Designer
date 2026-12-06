@@ -192,6 +192,7 @@ ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &
             else
                 unknownOuter[i] = true;
         }
+        section.estimated = estimated;
         result.sections.push_back(std::move(section));
     }
     for (size_t i = 0; i < result.layers.size(); ++i) {
@@ -263,6 +264,72 @@ ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &
         }
     }
     return result;
+}
+
+LocalDiameter localProtectionDiameter(const ProtectionStack &stack, double fromMm, double toMm)
+{
+    LocalDiameter result;
+    if (fromMm > toMm || stack.sections.empty() || fromMm < stack.sections.front().interval.startMm
+        || toMm > stack.sections.back().interval.endMm)
+        return result;
+    for (const auto &section : stack.sections) {
+        if (section.interval.endMm < fromMm || section.interval.startMm > toMm) continue;
+        if (!section.outerDiameterMm) return {};
+        result.minimumMm = std::min(result.minimumMm.value_or(*section.outerDiameterMm), *section.outerDiameterMm);
+        result.maximumMm = std::max(result.maximumMm.value_or(*section.outerDiameterMm), *section.outerDiameterMm);
+        result.estimated |= section.estimated;
+    }
+    return result;
+}
+
+double labelCoverCutLength(const LayoutAccessory &accessory, const Library &library)
+{
+    // Older projects used assigned cover length directly in BOM; opt-in only.
+    return accessory.extra.value(u"labelSizing").isObject()
+        ? protectionCutLength(library.sleeving(accessory.coverSleevingId), accessory.coverLengthMm)
+        : accessory.coverLengthMm;
+}
+
+LocalDiameter labelUnderlay(const LayoutAccessory &accessory, const ProtectionStack &stack)
+{
+    const auto info = accessory.extra.value(u"labelSizing").toObject();
+    const double from = accessory.offsetMm - accessory.coverLengthMm / 2;
+    const double to = accessory.offsetMm + accessory.coverLengthMm / 2;
+    if (stack.sections.empty() || from < stack.sections.front().interval.startMm || to > stack.sections.back().interval.endMm)
+        return {};
+    auto result = localProtectionDiameter(stack, from, to);
+    if (const double measured = info.value(u"measuredCoveredOdMm").toDouble(); measured > 0) {
+        result.maximumMm = std::max(result.maximumMm.value_or(measured), measured);
+        // A measured maximum over the label does not establish the minimum OD
+        // at the ends of the longer tube. Retain the base interval minimum.
+        return result;
+    }
+    // User supplies maximum radial label build-up, including any overlap.
+    const auto thickness = info.value(u"radialBuildMm");
+    if (!thickness.isDouble() || thickness.toDouble() < 0) return {};
+    if (result.maximumMm) *result.maximumMm += 2 * thickness.toDouble();
+    return result;
+}
+
+QString clearCoverFit(const QJsonObject &record, const LocalDiameter &underlay, std::optional<double> clearanceMm,
+                      std::optional<double> temperatureC, double marginPercent)
+{
+    if (record.value(u"optical").toString() != u"clear") return Tr::tr("Not documented as clear tubing");
+    const auto verification = record.value(u"verification").toString();
+    const auto expanded = record.value(u"expandedMm");
+    const auto recovered = record.value(u"recoveredMm");
+    if (expanded.toDouble() > 0 && ((underlay.maximumMm && expanded.toDouble() < *underlay.maximumMm * (1 + marginPercent / 100))
+        || (clearanceMm && expanded.toDouble() < *clearanceMm))) return Tr::tr("Expanded ID too small");
+    if (recovered.toDouble() > 0 && underlay.minimumMm && recovered.toDouble() >= *underlay.minimumMm)
+        return Tr::tr("Recovered ID too large for reliable grip");
+    if (temperatureC && ((record.value(u"serviceMinC").isDouble() && *temperatureC < record.value(u"serviceMinC").toDouble())
+        || (record.value(u"serviceMaxC").isDouble() && *temperatureC > record.value(u"serviceMaxC").toDouble())))
+        return Tr::tr("Outside documented temperature range");
+    if ((verification != u"source-backed" && verification != u"reviewed") || expanded.toDouble() <= 0 || recovered.toDouble() <= 0
+        || !underlay.minimumMm || !underlay.maximumMm || underlay.estimated || !clearanceMm || !temperatureC
+        || !record.value(u"serviceMinC").isDouble() || !record.value(u"serviceMaxC").isDouble())
+        return Tr::tr("Unknown: verify diameters, clearance, service temperature and sources");
+    return {}; // documented inputs pass these checks, not installation approval
 }
 
 } // namespace tbh::calc

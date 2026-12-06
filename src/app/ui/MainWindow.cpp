@@ -340,12 +340,17 @@ void MainWindow::createDocks()
                            || kind == calc::Problem::Kind::CableWithoutDiameter) {
                     selection.cables.insert(id);
                     showEditor(m_schematic);
+                } else if (kind == calc::Problem::Kind::AccessoryReview) {
+                    selection.accessories.insert(id);
+                    showEditor(m_layout);
                 } else {
                     selection.layoutSegments.insert(id);
                     showEditor(m_layout);
                 }
                 m_selection->setSelection(selection);
-                if (!selection.layoutSegments.isEmpty()) {
+                if (!selection.accessories.isEmpty()) {
+                    if (auto *item = m_layout->view()->layoutScene()->accessoryItem(id)) m_layout->view()->centerOn(item);
+                } else if (!selection.layoutSegments.isEmpty()) {
                     if (auto *segment = m_layout->view()->layoutScene()->segmentItem(id))
                         m_layout->view()->centerOn(segment);
                 } else if (!selection.connectors.isEmpty()) {

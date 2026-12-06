@@ -176,7 +176,7 @@ QString evidence(const Library &library, const QString &id)
 }
 
 bool editLayer(ProtectionLayer &layer, const LayoutSegment &segment, const Library &library,
-               Units units, const QStringList &endpoints, QWidget *parent, bool coverageOnly = false)
+               Units units, const QStringList &endpoints, QWidget *parent, bool coverageOnly = false, bool tapeOnly = false)
 {
     QDialog dialog(parent);
     dialog.setWindowTitle(coverageOnly ? Tr::tr("Edit Installed Coverage and Cut Length") : Tr::tr("Protection Layer"));
@@ -189,8 +189,9 @@ bool editLayer(ProtectionLayer &layer, const LayoutSegment &segment, const Libra
     std::sort(sorted.begin(), sorted.end(), [&](const Sleeving &a, const Sleeving &b) {
         return partLabel(library, a.id).localeAwareCompare(partLabel(library, b.id)) < 0;
     });
-    for (const Sleeving &part : sorted)
-        parts->addItem(partLabel(library, part.id), part.id);
+    if (!tapeOnly)
+        for (const Sleeving &part : sorted)
+            parts->addItem(partLabel(library, part.id), part.id);
     for (const auto &record : library.catalogParts) {
         if (record.value(u"category").toString() != u"tape-wrap") continue;
         const auto ref = catalogReference(record);
@@ -344,7 +345,7 @@ bool editLayer(ProtectionLayer &layer, const LayoutSegment &segment, const Libra
 } // namespace
 
 void manageProtectionLayers(Document *document, const QString &segmentId, QWidget *parent, bool addImmediately,
-                            const QString &selectedLayerId)
+                            const QString &selectedLayerId, bool tapeOnly)
 {
     HarnessModel *model = document->model();
     const auto *source = model->find<LayoutSegment>(segmentId);
@@ -361,7 +362,7 @@ void manageProtectionLayers(Document *document, const QString &segmentId, QWidge
     if (addImmediately && !draft.protectionLocked) {
         ProtectionLayer layer;
         layer.id = newId();
-        if (!editLayer(layer, draft, library, units, endpoints, parent))
+        if (!editLayer(layer, draft, library, units, endpoints, parent, false, tapeOnly))
             return;
         draft.protectionLayers.push_back(std::move(layer));
     }

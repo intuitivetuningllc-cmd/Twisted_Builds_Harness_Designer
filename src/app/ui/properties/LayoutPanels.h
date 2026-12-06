@@ -86,6 +86,7 @@ public:
 
 private:
     void commit();
+    void sizeLabel();
 
     Document *m_document;
     QString m_id;

@@ -54,6 +54,35 @@ class TestBundle : public QObject
     Q_OBJECT
 
 private slots:
+    void localLabelAndCoverFit()
+    {
+        ProtectionStack stack;
+        stack.sections = {{{0, 50}, 8.0, {}, false}, {{50, 100}, 10.0, {}, false}};
+        LayoutAccessory label;
+        label.offsetMm = 50;
+        label.coverLengthMm = 31.25; // 20 mm legend -> 25 mm label -> 31.25 mm cover
+        label.extra[u"labelSizing"] = QJsonObject{{u"legendMm"_s, 20}, {u"labelMm"_s, 25}, {u"radialBuildMm"_s, 0.5}};
+        const auto od = labelUnderlay(label, stack);
+        QCOMPARE(*od.minimumMm, 8.0);
+        QCOMPARE(*od.maximumMm, 11.0);
+        QJsonObject record{{u"optical"_s, u"clear"_s}, {u"verification"_s, u"source-backed"_s},
+            {u"expandedMm"_s, 14}, {u"recoveredMm"_s, 5}, {u"serviceMinC"_s, -40}, {u"serviceMaxC"_s, 100}};
+        QVERIFY(clearCoverFit(record, od, 13, 85, 10).isEmpty());
+        QVERIFY(!clearCoverFit(record, od, 15, 85, 10).isEmpty());
+        QVERIFY(!clearCoverFit(record, od, 13, 110, 10).isEmpty());
+        QVERIFY(!clearCoverFit(record, od, 13, std::nullopt, 10).isEmpty());
+        record[u"recoveredMm"] = 8;
+        QVERIFY(!clearCoverFit(record, od, 13, 85, 10).isEmpty());
+        label.offsetMm = 5;
+        QVERIFY(!labelUnderlay(label, stack).maximumMm);
+        Library lib = library();
+        lib.sleevings[0].extra[u"axialChange"] = -10;
+        label.coverSleevingId = lib.sleevings[0].id;
+        QCOMPARE(labelCoverCutLength(label, lib), 31.25 / 0.9);
+        label.extra.remove(u"labelSizing");
+        QCOMPARE(labelCoverCutLength(label, lib), 31.25);
+    }
+
     void protectionSizingUsesLocalIntervals()
     {
         Library lib = library();

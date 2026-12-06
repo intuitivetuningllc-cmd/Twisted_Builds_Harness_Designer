@@ -246,7 +246,7 @@ Bom buildBom(const Harness &harness, const Library &library)
     }
     for (const LayoutAccessory &a : harness.accessories) {
         if (a.kind == AccessoryKind::Label)
-            addSleeving(a.coverSleevingId, a.coverLengthMm);
+            addSleeving(a.coverSleevingId, calc::labelCoverCutLength(a, library));
     }
     for (SleevingLine &line : bom.sleeving) {
         line.lengthWithWasteMm = line.lengthMm * (1.0 + settings.wasteFactorSleevingPercent / 100.0);
