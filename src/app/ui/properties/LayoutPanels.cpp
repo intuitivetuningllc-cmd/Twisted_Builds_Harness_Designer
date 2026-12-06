@@ -542,7 +542,7 @@ void AccessoryPanel::commit()
     updated.coverSleevingId = updated.kind == AccessoryKind::Label ? m_cover->currentData().toString() : QString();
     if (updated.coverSleevingId.isEmpty()) {
         updated.coverLengthMm = 0;
-    } else if (!m_coverLength->isModified()) {
+    } else if (m_coverLength->text() == (current->coverLengthMm > 0 ? formatLength(current->coverLengthMm, units, false) : QString())) {
         // Preserve full stored precision on unrelated property changes.
     } else if (m_coverLength->text().trimmed().isEmpty()) {
         updated.coverLengthMm = 0;
@@ -551,7 +551,7 @@ void AccessoryPanel::commit()
     }
     const LayoutSegment *segment = model->find<LayoutSegment>(updated.segmentId);
     if (const auto distance = parseLength(m_distance->text(), units);
-        m_distance->isModified() && distance && segment && segment->lengthMm > 0)
+        m_distance->text() != formatLength(current->offsetMm, units, false) && distance && segment && segment->lengthMm > 0)
         updated.offsetMm = std::clamp(*distance, 0.0, segment->lengthMm);
     updated.notes = m_notes->toPlainText();
     if (updated != *current)
