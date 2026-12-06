@@ -41,6 +41,8 @@ enum class SleevingFit {
     Fits,
     TooSmall,       // inner diameter < D * (1 + margin)
     ShrinkTooLoose, // heat shrink fits over, but its recovered diameter is larger than D
+    BelowApplicationRange,
+    Unknown,
 };
 
 SleevingFit checkSleeving(const Sleeving &sleeving, double bundleMm, double marginPercent);

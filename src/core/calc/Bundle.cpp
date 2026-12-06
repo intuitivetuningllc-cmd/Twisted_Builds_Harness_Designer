@@ -76,12 +76,26 @@ BundleDiameter bundleDiameter(const Harness &harness, const Library &library, co
 
 SleevingFit checkSleeving(const Sleeving &sleeving, double bundleMm, double marginPercent)
 {
+    const bool catalog = sleeving.extra.contains(u"catalogRef");
+    if (catalog && bundleMm <= 0)
+        return SleevingFit::Unknown;
+    if (catalog && sleeving.kind != SleevingKind::HeatShrink) {
+        const auto low = sleeving.extra.value(u"applicationMinMm");
+        const auto high = sleeving.extra.value(u"applicationMaxMm");
+        if (high.isDouble() && bundleMm > high.toDouble())
+            return SleevingFit::TooSmall;
+        if (low.isDouble() && bundleMm < low.toDouble())
+            return SleevingFit::BelowApplicationRange;
+        return low.isDouble() && high.isDouble() ? SleevingFit::Fits : SleevingFit::Unknown;
+    }
     const double required = bundleMm * (1.0 + marginPercent / 100.0);
     if (sleeving.innerDiameterMm < required)
         return SleevingFit::TooSmall;
     if (sleeving.kind == SleevingKind::HeatShrink && sleeving.recoveredDiameterMm
         && *sleeving.recoveredDiameterMm > bundleMm)
         return SleevingFit::ShrinkTooLoose;
+    if (catalog && sleeving.kind == SleevingKind::HeatShrink && !sleeving.recoveredDiameterMm)
+        return SleevingFit::Unknown;
     return SleevingFit::Fits;
 }
 
@@ -90,10 +104,16 @@ SleevingRecommendation recommendSleeving(const Library &library, const QString &
 {
     SleevingRecommendation result;
     result.requiredInnerDiameterMm = bundleMm * (1.0 + marginPercent / 100.0);
+    auto size = [](const Sleeving &s) {
+        return s.extra.value(u"applicationMaxMm").toDouble(s.innerDiameterMm);
+    };
     for (const Sleeving &s : library.sleevings) {
-        if (s.family != family || s.innerDiameterMm < result.requiredInnerDiameterMm)
+        if (s.family != family)
             continue;
-        if (!result.sleeving || s.innerDiameterMm < result.sleeving->innerDiameterMm)
+        if (s.extra.contains(u"catalogRef") ? checkSleeving(s, bundleMm, marginPercent) != SleevingFit::Fits
+                                           : s.innerDiameterMm < result.requiredInnerDiameterMm)
+            continue;
+        if (!result.sleeving || size(s) < size(*result.sleeving))
             result.sleeving = &s;
     }
     if (result.sleeving)

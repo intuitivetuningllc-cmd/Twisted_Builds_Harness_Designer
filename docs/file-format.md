@@ -572,3 +572,20 @@ library records which pack versions supplied accepted changes. The bundled Nomex
 TE Connectivity files under `resources/catalog/` are available through **Catalog Packs**.
 The TE pack distinguishes values from the exact product page and linked drawings.
 Review the drawing before using the recorded dimensions for an installation.
+
+### Catalog parts in existing selectors
+
+Sleeving uses documented application minimum and maximum bundle diameter where
+available. Heat shrink uses the supplied expanded ID and recovered ID separately.
+An incomplete fit range can be assigned manually and shows unknown fit. Source
+dimensions stay at full precision in CSV, JSON, and calculations.
+
+Wire records with `details.gauge` and `details.insulatedOdMm` appear in the
+wire type selector. Professional housings require an explicit `cavities` array.
+Contacts, seals, and plugs also appear in their existing cavity selectors if the
+part number is unambiguous. Bought cable choices use the catalog jacket OD and
+respect the known conductor count. Existing selectors that store a bare part
+number keep legacy entries on a collision. Competing manufacturer part numbers
+stay catalog-only until the harness format can distinguish those identities.
+Select **Duplicate** to change the manufacturer or part number on a professional
+record. Used records are embedded with the existing harness library entries.

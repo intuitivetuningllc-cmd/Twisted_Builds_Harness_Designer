@@ -156,6 +156,7 @@ private slots:
             {u"schemaVersion"_s, 1}, {u"category"_s, u"sleeving"_s}, {u"type"_s, u"protective-sleeve"_s},
             {u"manufacturer"_s, u"Fixture manufacturer"_s}, {u"partNumber"_s, u"0007"_s},
             {u"verification"_s, u"source-backed"_s}, {u"serviceMinC"_s, -50}, {u"serviceMaxC"_s, 150},
+            {u"applicationMinMm"_s, 3.3}, {u"applicationMaxMm"_s, 6.4},
             {u"sources"_s, QJsonArray{QJsonObject{{u"title"_s, u"Fixture drawing"_s},
                 {u"revision"_s, u"B"_s}, {u"url"_s, u"https://example.com/drawing.pdf"_s}}}}
         });
@@ -177,7 +178,26 @@ private slots:
         table->selectRow(0);
         QVERIFY(details->toPlainText().contains(u"Fixture drawing"_s));
         QVERIFY(details->toHtml().contains(u"https://example.com/drawing.pdf"_s));
+        QVERIFY(details->toPlainText().indexOf(u"Technical documentation"_s)
+                < details->toPlainText().indexOf(u"Specifications"_s));
+        QVERIFY(details->toPlainText().contains(u"6.4"_s));
+        QVERIFY(!details->toPlainText().contains(u"6.4000000000000004"_s));
         QCOMPARE(table->item(0, 2)->text(), u"0007"_s);
+        auto *tabs = dialog.findChild<QTabWidget *>();
+        QVERIFY(tabs);
+        int sleeveTab = -1;
+        for (int i = 0; i < tabs->count(); ++i) {
+            if (tabs->tabText(i) == u"Sleeving"_s)
+                sleeveTab = i;
+        }
+        QVERIFY(sleeveTab >= 0);
+        search->clear();
+        temperature->clear();
+        tabs->setCurrentIndex(sleeveTab);
+        QCOMPARE(table->rowCount(), 1);
+        QCOMPARE(table->item(0, 2)->text(), u"0007"_s);
+        tabs->setCurrentIndex(0);
+        QCOMPARE(table->rowCount(), 2);
     }
 
     void stageTwoWritesSeparateCatalog()
@@ -221,8 +241,11 @@ private slots:
         auto *tabs = dialog.findChild<QTabWidget *>();
         QVERIFY(page);
         QVERIFY(tabs);
-        QCOMPARE(tabs->tabText(tabs->indexOf(page)), u"Boots"_s);
-        tabs->setCurrentWidget(page);
+        auto *group = qobject_cast<QTabWidget *>(page->parentWidget()->parentWidget());
+        QVERIFY(group);
+        QCOMPARE(tabs->tabText(tabs->indexOf(group)), u"Boots"_s);
+        tabs->setCurrentWidget(group);
+        group->setCurrentWidget(page);
         QString summary;
         const QByteArray malformed = io::writeBootPartsCsv({tee}) + "boot,BROKEN,\"unclosed\r\n";
         QVERIFY(!dialog.importPartsCsv(malformed, &summary));

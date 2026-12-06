@@ -31,6 +31,7 @@ signals:
 
 private:
     void commit();
+    void chooseCatalogCable();
 
     Document *m_document;
     QString m_id;
@@ -40,6 +41,7 @@ private:
     QLabel *m_layUnits;
     QComboBox *m_source;
     QLineEdit *m_partNumber;
+    QPushButton *m_catalog;
     QLineEdit *m_jacket;
     QLabel *m_jacketUnits;
     QLabel *m_wires;

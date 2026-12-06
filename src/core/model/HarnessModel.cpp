@@ -58,13 +58,17 @@ void HarnessModel::reset(Harness harness)
 {
     m_harness = std::move(harness);
     m_library = mergeLibraries(m_userLibrary, m_harness.library);
+    addCatalogSelectorParts(m_library);
     emit harnessReset();
 }
 
 void HarnessModel::setUserLibrary(Library library)
 {
+    // Keep source data for selected parts if a subsequent catalog edit removes them.
+    m_harness.library = mergeLibraries(m_harness.library, usedLibraryEntries(m_harness, m_library));
     m_userLibrary = std::move(library);
     m_library = mergeLibraries(m_userLibrary, m_harness.library);
+    addCatalogSelectorParts(m_library);
     emit libraryChanged();
 }
 

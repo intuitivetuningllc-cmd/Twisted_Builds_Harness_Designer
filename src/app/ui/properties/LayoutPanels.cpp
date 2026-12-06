@@ -207,7 +207,13 @@ void SegmentPanel::refresh()
               [](const Sleeving *a, const Sleeving *b) { return a->innerDiameterMm < b->innerDiameterMm; });
     m_size->addItem(family.isEmpty() ? QString() : tr("Choose a size"), QString());
     for (const Sleeving *entry : sizes) {
-        QString text = tr("%1 (%2 inside)").arg(entry->sizeLabel, formatLength(entry->innerDiameterMm, units));
+        QString text = entry->sizeLabel;
+        const double minimum = entry->extra.value(u"applicationMinMm").toDouble();
+        const double maximum = entry->extra.value(u"applicationMaxMm").toDouble();
+        if (minimum > 0 && maximum > 0)
+            text = tr("%1 (bundle %2 to %3)").arg(text, formatLength(minimum, units), formatLength(maximum, units));
+        else if (entry->innerDiameterMm > 0)
+            text = tr("%1 (%2 inside)").arg(text, formatLength(entry->innerDiameterMm, units));
         if (entry->approximate)
             text += tr(" - approx.");
         m_size->addItem(text, entry->id);
@@ -229,6 +235,12 @@ void SegmentPanel::refresh()
             m_fit->setText(tr("Assigned %1 %2 fits over the bundle but will not shrink tight on it.")
                                .arg(assigned->family, assigned->sizeLabel));
             break;
+        case calc::SleevingFit::BelowApplicationRange:
+            m_fit->setText(tr("The bundle is below the application diameter range for %1.").arg(assigned->sizeLabel));
+            break;
+        case calc::SleevingFit::Unknown:
+            m_fit->setText(tr("Fit is unknown for %1. Check the bundle dimensions and manufacturer data.").arg(assigned->sizeLabel));
+            break;
         }
     }
 
@@ -240,7 +252,10 @@ void SegmentPanel::refresh()
         const calc::SleevingRecommendation rec = calc::recommendSleeving(library, family, bundle.diameterMm, margin);
         const QString needed = formatLength(rec.requiredInnerDiameterMm, units);
         if (!rec.sleeving) {
-            m_recommendation->setText(tr("Nothing in %1 is big enough (needs %2 inside).").arg(family, needed));
+            const bool catalog = std::any_of(sizes.begin(), sizes.end(),
+                [](const Sleeving *sleeving) { return sleeving->extra.contains(u"catalogRef"); });
+            m_recommendation->setText(catalog ? tr("No compatible size with sufficient fit data in %1.").arg(family)
+                : tr("Nothing in %1 is big enough (needs %2 inside).").arg(family, needed));
         } else {
             m_recommendedId = rec.sleeving->id;
             QString text = tr("Recommended: %1 (needs %2 inside, %3 % margin).")
@@ -248,7 +263,9 @@ void SegmentPanel::refresh()
                                .arg(QLocale().toString(margin));
             if (rec.fit == calc::SleevingFit::ShrinkTooLoose)
                 text += QLatin1Char(' ') + tr("It will not shrink tight on this bundle.");
-            if (rec.sleeving->approximate)
+            if (rec.sleeving->extra.contains(u"applicationMinMm") && rec.sleeving->extra.contains(u"applicationMaxMm"))
+                text = tr("Recommended: %1 (within the manufacturer application range).").arg(rec.sleeving->sizeLabel);
+            if (rec.sleeving->approximate && !rec.sleeving->extra.contains(u"catalogRef"))
                 text += QLatin1Char(' ') + tr("Catalog size is approximate.");
             m_recommendation->setText(text);
         }

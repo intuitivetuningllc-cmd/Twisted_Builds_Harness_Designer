@@ -92,7 +92,7 @@ LibraryDialog::LibraryDialog(const Library &library, QWidget *parent)
                                 [this](const Library &updated) { replaceCatalog(updated); }, this))
 {
     setWindowTitle(tr("Parts Library"));
-    resize(820, 560);
+    resize(1120, 690);
 
     auto *notice = new QLabel(tr("<b>Values shipped with the app are approximate</b> (marked \"approx.\"). "
                                  "Check them against your manufacturer's datasheets and correct them here; "
@@ -162,12 +162,30 @@ LibraryDialog::LibraryDialog(const Library &library, QWidget *parent)
     sleevingLayout->addLayout(sleevingButtons);
 
     auto *tabs = new QTabWidget(this);
-    tabs->addTab(m_catalog, tr("Catalog"));
-    tabs->addTab(typesPage, tr("Wire Types"));
-    tabs->addTab(sleevingPage, tr("Sleeving"));
-    tabs->addTab(m_connectorParts, tr("Connectors"));
-    tabs->addTab(m_pinParts, tr("Terminals, Seals && Plugs"));
-    tabs->addTab(m_bootParts, tr("Boots"));
+    std::vector<QWidget *> catalogHosts;
+    QStringList categories;
+    auto addCategory = [&](const QString &title, const QString &category, QWidget *legacy = nullptr) {
+        auto *host = new QWidget(tabs);
+        auto *column = new QVBoxLayout(host);
+        column->setContentsMargins(0, 0, 0, 0);
+        catalogHosts.push_back(host);
+        categories.append(category);
+        if (legacy) {
+            auto *group = new QTabWidget(tabs);
+            group->addTab(host, tr("Catalog records"));
+            group->addTab(legacy, tr("Legacy editor"));
+            return tabs->addTab(group, title);
+        }
+        return tabs->addTab(host, title);
+    };
+    addCategory(tr("Catalog"), {});
+    addCategory(tr("Wires and Cables"), QStringLiteral("wires-cables"), typesPage);
+    addCategory(tr("Sleeving"), QStringLiteral("sleeving"), sleevingPage);
+    addCategory(tr("Heat Shrink"), QStringLiteral("heat-shrink"));
+    addCategory(tr("Connectors"), QStringLiteral("connectors"), m_connectorParts);
+    addCategory(tr("Terminals, Seals && Plugs"), QStringLiteral("contacts-seals-plugs"), m_pinParts);
+    const int bootsTab = addCategory(tr("Boots"), QStringLiteral("boots-backshells"), m_bootParts);
+    catalogHosts.front()->layout()->addWidget(m_catalog);
 
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel
                                              | QDialogButtonBox::RestoreDefaults,
@@ -183,10 +201,14 @@ LibraryDialog::LibraryDialog(const Library &library, QWidget *parent)
     connect(csvTemplate, &QPushButton::clicked, this, &LibraryDialog::saveCsvTemplate);
     connect(exportBoots, &QPushButton::clicked, this, &LibraryDialog::exportBootsCsv);
     exportBoots->hide();
-    connect(tabs, &QTabWidget::currentChanged, this, [=, this] {
-        exportBoots->setVisible(tabs->currentWidget() == m_bootParts);
-        if (tabs->currentWidget() == m_catalog)
-            m_catalog->reload();
+    connect(tabs, &QTabWidget::currentChanged, this, [=, this](int index) {
+        if (index < 0)
+            return;
+        exportBoots->setVisible(index == bootsTab);
+        catalogHosts.at(size_t(index))->layout()->addWidget(m_catalog);
+        m_catalog->restrictToCategory(categories.at(index));
+        m_catalog->reload();
+        m_catalog->show();
     });
 
     auto *layout = new QVBoxLayout(this);

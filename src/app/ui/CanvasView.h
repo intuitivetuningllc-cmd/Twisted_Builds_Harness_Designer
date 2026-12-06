@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
+#include "model/Harness.h"
 #include <QElapsedTimer>
 #include <QEvent>
 #include <QGraphicsView>
@@ -20,6 +21,7 @@ QPointF snapToCanvasGrid(const QPointF &point);
 QColor canvasBackgroundColor(const QPalette &palette);
 // Background and grid lines shared by the editors' scenes.
 void drawCanvasBackground(QPainter *painter, const QRectF &rect, const QPalette &palette);
+qreal workspaceGridStep(Units units);
 
 // Shared canvas behaviour for the schematic and layout editors: wheel and pinch zoom around
 // the cursor, panning (middle drag, plus right drag or Space + left drag and wheel panning as
@@ -42,6 +44,7 @@ public:
     // and again whenever the view is resized, until the user zooms, pans or clicks in it.
     // For a newly opened harness or sheet.
     void fitWhenShown();
+    void setWorkspaceGrid(Units units, bool visible);
 
 protected:
     // How the inline editor was closed: Enter = Down, Shift+Enter = Up, Tab = Next,
@@ -65,6 +68,7 @@ protected:
     void focusOutEvent(QFocusEvent *event) override;
 
     void wheelEvent(QWheelEvent *event) override;
+    void drawBackground(QPainter *painter, const QRectF &rect) override;
     void changeEvent(QEvent *event) override;
     void scrollContentsBy(int dx, int dy) override;
     bool event(QEvent *event) override;
@@ -87,6 +91,8 @@ private:
     void restoreCursor();
 
     bool m_fitPending = false;
+    Units m_gridUnits = Units::Inches;
+    bool m_workspaceGrid = true;
     // Button that started the current pan; Qt::NoButton when not panning.
     Qt::MouseButton m_panButton = Qt::NoButton;
     bool m_panMoved = false;

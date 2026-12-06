@@ -57,32 +57,33 @@ jobs:
           cmake --install build/release --prefix "$stage"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $env:QT_QPA_PLATFORM = 'windows'
+          $templateZip = Join-Path $env:RUNNER_TEMP 'parts-catalog-templates-v1.zip'
           $preview = Start-Process -FilePath (Join-Path $stage 'bin/twisted-harness-designer.exe') `
-            -ArgumentList '--write-catalog-templates', 'parts-catalog-templates-v1.zip' `
+            -ArgumentList '--write-catalog-templates', ('"' + $templateZip + '"') `
             -WorkingDirectory $stage -WindowStyle Hidden -PassThru
           if (-not $preview.WaitForExit(30000)) {
             Stop-Process -Id $preview.Id
             throw 'The staged Catalog Preview did not finish writing the template archive.'
           }
-          if ($preview.ExitCode -ne 0 -or -not (Test-Path "$stage/parts-catalog-templates-v1.zip")) {
+          if ($preview.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $templateZip)) {
             throw 'The staged Catalog Preview failed to write the template archive.'
           }
+          Expand-Archive -LiteralPath $templateZip -DestinationPath (Join-Path $stage 'catalog-templates')
           $sha = (git rev-parse HEAD).Trim()
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Set-Content -Path (Join-Path $stage BUILD-COMMIT.txt) -Value $sha
-          Compress-Archive -Path "$stage\*" -DestinationPath "TwistedHarnessDesigner-windows-x64-$sha.zip"
           "WINDOWS_BUILD_SHA=$sha" >> $env:GITHUB_ENV
-      - name: Upload portable Windows ZIP
+      - name: Upload portable Windows folder
         if: runner.os == 'Windows'
         uses: actions/upload-artifact@v4
         with:
           name: windows-x64-${{ env.WINDOWS_BUILD_SHA }}
-          path: TwistedHarnessDesigner-windows-x64-${{ env.WINDOWS_BUILD_SHA }}.zip
+          path: stage/
           if-no-files-found: error
       - name: Upload catalog templates
         if: runner.os == 'Windows'
         uses: actions/upload-artifact@v4
         with:
           name: catalog-templates-v1-${{ env.WINDOWS_BUILD_SHA }}
-          path: stage/parts-catalog-templates-v1.zip
+          path: stage/catalog-templates/
           if-no-files-found: error

@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "model/Library.h"
+#include "io/CatalogCsv.h"
+#include "model/Queries.h"
 
 #include <QCoreApplication>
+#include <QCryptographicHash>
+#include <QHash>
 #include <QSet>
 
 #include <algorithm>
@@ -171,7 +175,152 @@ Library mergeLibraries(const Library &user, const Library &embedded)
         if (!merged.bootPart(p.manufacturer, p.partNumber))
             merged.bootParts.push_back(p);
     }
+    QSet<QString> ids;
+    for (const auto &part : merged.catalogParts)
+        ids.insert(catalogReference(part));
+    for (const auto &part : embedded.catalogParts) {
+        if (!ids.contains(catalogReference(part)))
+            merged.catalogParts.push_back(part);
+    }
     return merged;
+}
+
+QString catalogReference(const QJsonObject &part)
+{
+    return QStringLiteral("catalog:") + QString::fromLatin1(QCryptographicHash::hash(
+        io::catalog::identity(part).toUtf8(), QCryptographicHash::Sha256).toHex());
+}
+
+namespace {
+QStringList partStrings(const QJsonObject &part, QStringView key)
+{
+    QStringList strings;
+    for (const auto &value : part.value(key).toArray()) {
+        const QString label = value.toString().trimmed();
+        if (label.isEmpty() || strings.contains(label))
+            return {};
+        strings.append(label);
+    }
+    return strings;
+}
+
+std::optional<double> positiveCatalogNumber(const QJsonObject &part, QStringView key)
+{
+    const double value = part.value(key).toDouble();
+    return value > 0 ? std::optional(value) : std::nullopt;
+}
+
+std::optional<PinPartKind> cavityKind(const QString &type)
+{
+    if (type == u"contact") return PinPartKind::Terminal;
+    if (type == u"connector-seal") return PinPartKind::Seal;
+    if (type == u"cavity-plug") return PinPartKind::Plug;
+    return std::nullopt;
+}
+
+QString partNumber(const QJsonObject &part) { return part.value(u"partNumber").toString().trimmed(); }
+QString partType(const QJsonObject &part) { return part.value(u"type").toString(); }
+}
+
+void addCatalogSelectorParts(Library &library)
+{
+    QHash<QString, int> numbers;
+    const auto countKey = [](const QJsonObject &p) { return partType(p) + u':' + partNumber(p).toCaseFolded(); };
+    for (const auto &p : library.catalogParts)
+        ++numbers[countKey(p)];
+    for (const auto &part : library.catalogParts) {
+        const QString category = part.value(u"category").toString();
+        const QString type = partType(part);
+        const QString pn = partNumber(part);
+        const QString brand = part.value(u"manufacturer").toString().trimmed();
+        const QString family = part.value(u"family").toString().trimmed();
+        const QString name = family.isEmpty() ? brand : brand + u' ' + family;
+        const QString id = catalogReference(part);
+        const bool approximate = part.value(u"verification").toString() != u"reviewed";
+        QJsonObject info{{QStringLiteral("catalogRef"), id}};
+        if (category == u"sleeving" || type == u"shrink-tubing") {
+            const bool shrink = type == u"shrink-tubing";
+            const auto diameter = positiveCatalogNumber(part, shrink ? QStringView(u"expandedMm") : QStringView(u"nominalDiameterMm"));
+            const auto low = positiveCatalogNumber(part, u"applicationMinMm");
+            const auto high = positiveCatalogNumber(part, u"applicationMaxMm");
+            if (shrink && !diameter)
+                continue;
+            if (low || high || diameter) {
+                if (low) info[u"applicationMinMm"] = *low;
+                if (high) info[u"applicationMaxMm"] = *high;
+                info[u"catalogConstruction"] = type;
+                const Sleeving projected{id, name, shrink ? SleevingKind::HeatShrink : SleevingKind::Other,
+                    pn, diameter.value_or(0), shrink ? positiveCatalogNumber(part, u"recoveredMm") : std::nullopt,
+                    approximate, info};
+                const auto found = std::find_if(library.sleevings.begin(), library.sleevings.end(),
+                    [&](const Sleeving &s) { return s.id == id; });
+                if (found == library.sleevings.end())
+                    library.sleevings.push_back(projected);
+                else if (found->extra.value(u"catalogRef").toString() == id)
+                    *found = projected;
+            }
+        } else if (type == u"wire") {
+            const auto details = part.value(u"details").toObject();
+            const auto gauge = parseGauge(details.value(u"gauge").toString());
+            const auto diameter = positiveCatalogNumber(details, u"insulatedOdMm");
+            if (!gauge || !diameter)
+                continue;
+            const WireType projected{id, name + u' ' + pn, {{*gauge, *diameter}}, approximate, info};
+            const auto found = std::find_if(library.wireTypes.begin(), library.wireTypes.end(),
+                [&](const WireType &w) { return w.id == id; });
+            if (found == library.wireTypes.end())
+                library.wireTypes.push_back(projected);
+            else if (found->extra.value(u"catalogRef").toString() == id)
+                *found = projected;
+        } else if (numbers.value(countKey(part)) == 1) {
+            const QString description = part.value(u"description").toString();
+            if (type == u"connector") {
+                const auto cavities = partStrings(part, u"cavities");
+                if (cavities.isEmpty() || cavities.size() > 999)
+                    continue;
+                const QString contacts = part.value(u"contacts").toString();
+                const Gender gender = contacts == u"male" ? Gender::Male
+                    : contacts == u"female" ? Gender::Female : Gender::None;
+                const auto found = std::find_if(library.connectorParts.begin(), library.connectorParts.end(),
+                    [&](const ConnectorPart &c) { return c.partNumber.compare(pn, Qt::CaseInsensitive) == 0; });
+                const ConnectorPart projected{pn, brand, family, description, gender, cavities,
+                    partStrings(part, u"terminals"), partStrings(part, u"seals"), partStrings(part, u"plugs"),
+                    approximate, info};
+                if (found == library.connectorParts.end())
+                    library.connectorParts.push_back(projected);
+                else if (found->extra.value(u"catalogRef").toString() == id)
+                    *found = projected;
+            } else if (const auto kind = cavityKind(type)) {
+                const auto found = std::find_if(library.pinParts.begin(), library.pinParts.end(), [&](const PinPart &p) {
+                    return p.kind == *kind && p.partNumber.compare(pn, Qt::CaseInsensitive) == 0;
+                });
+                const PinPart projected{*kind, pn, brand, description, parseGauge(part.value(u"wireFrom").toString()),
+                    parseGauge(part.value(u"wireTo").toString()), positiveCatalogNumber(part, u"insulationMinMm"),
+                    positiveCatalogNumber(part, u"insulationMaxMm"), approximate, info};
+                if (found == library.pinParts.end())
+                    library.pinParts.push_back(projected);
+                else if (found->extra.value(u"catalogRef").toString() == id)
+                    *found = projected;
+            }
+        }
+    }
+}
+
+std::vector<const QJsonObject *> catalogCables(const Library &library, size_t conductors)
+{
+    QHash<QString, int> counts;
+    for (const auto &part : library.catalogParts) {
+        if (partType(part) == u"cable")
+            ++counts[partNumber(part).toCaseFolded()];
+    }
+    std::vector<const QJsonObject *> choices;
+    for (const auto &part : library.catalogParts) {
+        if (partType(part) == u"cable" && counts.value(partNumber(part).toCaseFolded()) == 1
+            && positiveCatalogNumber(part, u"jacketMm")
+            && (!part.contains(u"conductorCount") || part.value(u"conductorCount").toDouble() == double(conductors)))
+            choices.push_back(&part);
+    }
+    return choices;
 }
 
 std::vector<PartChoice> pinPartChoices(const Library &library, const QString &housingPartNumber,
@@ -217,24 +366,41 @@ Library usedLibraryEntries(const Harness &harness, const Library &library)
     for (const FreeEnd &f : harness.freeEnds)
         terminals.insert(f.terminalPartNumber.trimmed());
     Library used;
+    QSet<QString> refs;
+    for (const Cable &c : harness.cables) {
+        if (c.source == CableSource::Bought)
+            refs.insert(c.extra.value(u"catalogRef").toString());
+    }
     for (const ConnectorPart &p : library.connectorParts) {
-        if (connectors.contains(p.partNumber))
+        if (connectors.contains(p.partNumber)) {
             used.connectorParts.push_back(p);
+            refs.insert(p.extra.value(u"catalogRef").toString());
+        }
     }
     for (const PinPart &p : library.pinParts) {
         const QSet<QString> &numbers = p.kind == PinPartKind::Terminal ? terminals
                                        : p.kind == PinPartKind::Seal   ? seals
                                                                        : plugs;
-        if (numbers.contains(p.partNumber))
+        if (numbers.contains(p.partNumber)) {
             used.pinParts.push_back(p);
+            refs.insert(p.extra.value(u"catalogRef").toString());
+        }
     }
     for (const WireType &t : library.wireTypes) {
-        if (wireTypes.contains(t.id))
+        if (wireTypes.contains(t.id)) {
             used.wireTypes.push_back(t);
+            refs.insert(t.extra.value(u"catalogRef").toString());
+        }
     }
     for (const Sleeving &s : library.sleevings) {
-        if (sleevings.contains(s.id))
+        if (sleevings.contains(s.id)) {
             used.sleevings.push_back(s);
+            refs.insert(s.extra.value(u"catalogRef").toString());
+        }
+    }
+    for (const auto &part : library.catalogParts) {
+        if (refs.contains(catalogReference(part)))
+            used.catalogParts.push_back(part);
     }
     return used;
 }

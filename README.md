@@ -83,7 +83,8 @@ them. That is expected; the steps below get past it.
 | Large connectors | Collapse with the header arrow, or set **Visible rows** to make the box scroll |
 | Rename | **F2** or double-click a title |
 | Find a pin or circuit | **Ctrl+F**, type, **Enter** for the next match |
-| Pan / zoom | Middle-drag (or right-drag / **Space**+drag, set in Preferences) / mouse wheel or pinch (**Ctrl+wheel** over a scrolling connector; Preferences can make the wheel pan and **Ctrl+wheel** zoom), **Ctrl+0** fits |
+| Pan / zoom | Middle-drag to pan, middle double-click or **Ctrl+0** to fit, wheel or pinch to zoom. **Alt+wheel** scrolls a connector's pin rows. Preferences can make the wheel pan and **Ctrl+wheel** zoom. |
+| Workspace grid | **View > Show Workspace Grid** draws 25 cm intervals for metric harnesses or 1 ft intervals for imperial harnesses. Fine snapping and entered segment lengths are independent of the visible grid. |
 | Copy, paste, duplicate, delete | **Ctrl+C**, **Ctrl+V**, **Ctrl+D**, **Delete** |
 | Align / distribute | **Arrange** menu |
 
@@ -141,10 +142,10 @@ callouts will use the catalog in a later stage.
 
 ## Professional parts catalog preview
 
-Open **Edit > Parts Library > Catalog** to browse manufacturer-specific records and
-existing library entries. Search or filter by category, manufacturer, family,
-verification, and a known service temperature. Use the existing tabs to edit native
-records used by older designs.
+Open **Edit > Parts Library > Catalog** to browse all records. The individual library
+tabs show the same catalog filtered to that category, with native editors under
+**Legacy editor**. Supported catalog records appear in the existing harness
+selectors. Open linked technical documentation at the top of the selected record.
 
 **Download Templates / AI Instructions** saves a ZIP with a master CSV, one blank CSV
 per category, machine-readable field definitions, and plain-text research instructions.

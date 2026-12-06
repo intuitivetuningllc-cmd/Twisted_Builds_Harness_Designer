@@ -24,6 +24,7 @@ public:
     using Write = std::function<void(const Library &)>;
     CatalogPage(Read read, Write write, QWidget *parent);
     void reload();
+    void restrictToCategory(const QString &category);
     void reviewImport(const QByteArray &data, bool pack = false, bool legacy = false);
 
 private:

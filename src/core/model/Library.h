@@ -16,6 +16,11 @@ QString bootPartError(const BootPart &part);
 // own (verified) data wins; files from other machines still resolve their parts.
 Library mergeLibraries(const Library &user, const Library &embedded);
 
+// In-memory selector adapters. The user catalog remains the authoritative data.
+void addCatalogSelectorParts(Library &library);
+QString catalogReference(const QJsonObject &part);
+std::vector<const QJsonObject *> catalogCables(const Library &library, size_t conductors);
+
 // Entries of `library` referenced by the harness (wire types of its wires, sleeving of its
 // segments, connector parts by the part numbers on its connectors, pins and free ends), for
 // embedding on save.

@@ -124,6 +124,30 @@ private slots:
         QCOMPARE(m_view->menus, 1);
     }
 
+    void middleDoubleClickFitsDrawing()
+    {
+        m_scene->addRect(1450, 1600, 600, 200);
+        m_view->zoomToFit();
+        const qreal fitted = m_view->transform().m11();
+        m_view->zoomIn();
+        QVERIFY(m_view->transform().m11() > fitted);
+        mouse(QEvent::MouseButtonDblClick, Qt::MiddleButton, {100, 100});
+        mouse(QEvent::MouseButtonRelease, Qt::MiddleButton, {100, 100});
+        QCOMPARE(m_view->transform().m11(), fitted);
+        QCOMPARE(m_view->doubleClicks, 0);
+        QCOMPARE(m_view->menus, 0);
+        const QPoint center = m_view->mapFromScene(QPointF(1750, 1700));
+        QVERIFY((center - viewport()->rect().center()).manhattanLength() < 5);
+    }
+
+    void workspaceGridUsesExactUnitIntervals()
+    {
+        QCOMPARE(workspaceGridStep(tbh::Units::Millimeters), 250.0);
+        QCOMPARE(workspaceGridStep(tbh::Units::Centimeters), 250.0);
+        QCOMPARE(workspaceGridStep(tbh::Units::Inches), 304.8);
+        QCOMPARE(snapToCanvasGrid({17, 24}), QPointF(20, 20));
+    }
+
     void rightDragPansAndRightClickOpensMenu()
     {
         prefs::setPanInput(prefs::PanInput::RightDrag);

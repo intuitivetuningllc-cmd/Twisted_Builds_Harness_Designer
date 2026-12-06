@@ -64,6 +64,37 @@ void drawCanvasBackground(QPainter *painter, const QRectF &rect, const QPalette 
         drawGrid(major, 0.09);
 }
 
+qreal workspaceGridStep(Units units)
+{
+    return units == Units::Inches ? 304.8 : 250.0;
+}
+
+void CanvasView::setWorkspaceGrid(Units units, bool visible)
+{
+    if (m_gridUnits == units && m_workspaceGrid == visible)
+        return;
+    m_gridUnits = units;
+    m_workspaceGrid = visible;
+    viewport()->update();
+}
+
+void CanvasView::drawBackground(QPainter *painter, const QRectF &rect)
+{
+    painter->fillRect(rect, canvasBackgroundColor(palette()));
+    if (!m_workspaceGrid)
+        return;
+    const qreal step = workspaceGridStep(m_gridUnits);
+    QColor line = palette().color(QPalette::Text);
+    line.setAlphaF(0.15f);
+    painter->save();
+    painter->setPen(QPen(line, 0));
+    for (qreal x = std::ceil(rect.left() / step) * step; x < rect.right(); x += step)
+        painter->drawLine(QLineF(x, rect.top(), x, rect.bottom()));
+    for (qreal y = std::ceil(rect.top() / step) * step; y < rect.bottom(); y += step)
+        painter->drawLine(QLineF(rect.left(), y, rect.right(), y));
+    painter->restore();
+}
+
 // One-line editor laid over the canvas. Enter/Tab commit and move on, Esc cancels,
 // losing focus commits.
 class InlineEdit : public QLineEdit
@@ -271,6 +302,10 @@ bool CanvasView::panMouseEvent(QMouseEvent *event)
         if (!pans)
             return false;
         closeEditor();
+        if (button == Qt::MiddleButton && event->type() == QEvent::MouseButtonDblClick) {
+            m_fitPending = false;
+            zoomToFit();
+        }
         m_panButton = button;
         m_panPress = m_panLast = event->pos();
         // A right-click without movement still opens the context menu, so the right button
@@ -519,7 +554,8 @@ void CanvasView::closeEditor()
 void CanvasView::wheelEvent(QWheelEvent *event)
 {
     closeEditor();
-    if (wheelOverItem(event)) {
+    if ((event->modifiers() & Qt::AltModifier) && !(event->modifiers() & Qt::ControlModifier)
+        && wheelOverItem(event)) {
         event->accept();
         return;
     }
@@ -531,7 +567,10 @@ void CanvasView::wheelEvent(QWheelEvent *event)
         horizontalScrollBar()->setValue(horizontalScrollBar()->value() - delta.x());
         verticalScrollBar()->setValue(verticalScrollBar()->value() - delta.y());
     } else {
-        zoomBy(std::pow(1.15, event->angleDelta().y() / 120.0));
+        const qreal steps = event->angleDelta().y() != 0 ? event->angleDelta().y() / 120.0
+                                                        : event->pixelDelta().y() / 60.0;
+        if (steps != 0)
+            zoomBy(std::pow(1.15, steps));
     }
     event->accept();
 }

@@ -185,8 +185,8 @@ HelpDialog::HelpDialog(const std::vector<ShortcutEntry> &shortcuts, Page start, 
     const QString mouse = tr(
         "<h2>Mouse</h2>"
         "<table cellpadding='4'>"
-        "<tr><td><b>Wheel</b></td><td>Zoom around the pointer (over a scrolling connector: scroll its "
-        "rows; Ctrl+wheel always zooms). With <i>Scroll wheel pans</i> in Preferences, the wheel or "
+        "<tr><td><b>Wheel</b></td><td>Zoom around the pointer. Alt+wheel scrolls the pin rows of a scrolling "
+        "connector. With <i>Scroll wheel pans</i> in Preferences, the wheel or "
         "two-finger scroll pans and Ctrl+wheel zooms</td></tr>"
         "<tr><td><b>Pinch</b></td><td>Zoom (touchpads that report pinch gestures, and touchscreens)</td></tr>"
         "<tr><td><b>Touchscreen</b></td><td>One finger works like the left button: tap to click, "
@@ -194,6 +194,7 @@ HelpDialog::HelpDialog(const std::vector<ShortcutEntry> &shortcuts, Page start, 
         "pan</td></tr>"
         "<tr><td><b>Middle drag</b></td><td>Pan. Preferences can add right drag (a right-click "
         "without moving still opens the menu) or Space + left drag</td></tr>"
+        "<tr><td><b>Middle double-click</b></td><td>Fit the drawing in the current view</td></tr>"
         "<tr><td><b>Drag on empty space</b></td><td>Select with a rectangle</td></tr>"
         "<tr><td><b>Drag a connector header</b></td><td>Move it</td></tr>"
         "<tr><td><b>Drag from a pin row or its lead</b></td><td>Draw a wire (a splice's lead works "

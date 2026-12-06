@@ -5,6 +5,8 @@
 #include "io/TbhFile.h"
 #include "model/Library.h"
 
+#include <algorithm>
+
 namespace tbh::app {
 
 Document::Document(QObject *parent)
@@ -60,7 +62,12 @@ bool Document::writeCopy(const QString &path, QString *error) const
     // Embed the library entries this harness uses so it opens the same elsewhere.
     Harness harness = m_model.harness();
     Library embedded = usedLibraryEntries(harness, m_model.library());
-    embedded.catalogParts = std::move(harness.library.catalogParts);
+    for (const auto &part : harness.library.catalogParts) {
+        const QString ref = catalogReference(part);
+        if (std::none_of(embedded.catalogParts.begin(), embedded.catalogParts.end(),
+                         [&](const auto &entry) { return catalogReference(entry) == ref; }))
+            embedded.catalogParts.push_back(part);
+    }
     embedded.catalogVersions = std::move(harness.library.catalogVersions);
     embedded.libraryExtra = std::move(harness.library.libraryExtra);
     harness.library = std::move(embedded);

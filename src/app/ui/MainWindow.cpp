@@ -526,6 +526,21 @@ void MainWindow::createMenus()
         view->setSnapToGrid(on);
         layout->setSnapToGrid(on);
     });
+    auto *grid = m_viewMenu->addAction(tr("Show Workspace Grid"));
+    grid->setCheckable(true);
+    grid->setChecked(QSettings().value(QStringLiteral("view/workspaceGrid"), true).toBool());
+    const auto refreshGrid = [this, view, layout, grid] {
+        const Units units = m_document->model()->harness().info.units;
+        view->setWorkspaceGrid(units, grid->isChecked());
+        layout->setWorkspaceGrid(units, grid->isChecked());
+    };
+    connect(grid, &QAction::toggled, this, [refreshGrid](bool visible) {
+        QSettings().setValue(QStringLiteral("view/workspaceGrid"), visible);
+        refreshGrid();
+    });
+    connect(m_document->model(), &HarnessModel::infoChanged, this, refreshGrid);
+    connect(m_document->model(), &HarnessModel::harnessReset, this, refreshGrid);
+    refreshGrid();
     QAction *highlight = m_viewMenu->addAction(tr("&Highlight Related Items"));
     highlight->setCheckable(true);
     highlight->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_H));

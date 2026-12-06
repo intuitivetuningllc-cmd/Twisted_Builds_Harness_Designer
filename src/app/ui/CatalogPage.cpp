@@ -2,6 +2,7 @@
 #include "ui/CatalogPage.h"
 
 #include "io/PartsCsv.h"
+#include "model/Library.h"
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -25,15 +26,19 @@
 #include <QSaveFile>
 #include <QScrollArea>
 #include <QSet>
+#include <QSettings>
+#include <QSignalBlocker>
 #include <QSplitter>
 #include <QTableWidget>
 #include <QTextBrowser>
+#include <QTextCursor>
 #include <QUndoCommand>
 #include <QUndoStack>
 #include <QUrl>
 #include <QVBoxLayout>
 
 #include <algorithm>
+#include <charconv>
 #include <cmath>
 #include <utility>
 
@@ -67,6 +72,17 @@ QString categoryLabel(const QString &key)
 QString link(const QString &url, const QString &name)
 {
     return cat::isWebUrl(url) ? u"<a href=\"%1\">%2</a>"_s.arg(url.toHtmlEscaped(), name.toHtmlEscaped()) : QString();
+}
+
+QString displayValue(const QJsonValue &value)
+{
+    if (value.isDouble()) {
+        char result[64];
+        const auto [end, error] = std::to_chars(result, result + sizeof result, value.toDouble());
+        if (error == std::errc{})
+            return QString::fromLatin1(result, end - result);
+    }
+    return cat::fieldText(value);
 }
 
 bool save(QWidget *parent, const QString &title, const QString &name, const QString &filter,
@@ -173,9 +189,20 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     m_table->setSelectionMode(QAbstractItemView::SingleSelection);
     m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_table->horizontalHeader()->setStretchLastSection(true);
+    m_table->horizontalHeader()->setSectionResizeMode(QHeaderView::Interactive);
+    const int widths[] = {120, 140, 125, 160, 115, 100, 105};
+    for (int col = 0; col < m_table->columnCount(); ++col)
+        m_table->setColumnWidth(col, widths[col]);
+    const auto header = QSettings().value(u"catalog/resultsHeader"_s).toByteArray();
+    if (!header.isEmpty())
+        m_table->horizontalHeader()->restoreState(header);
+    connect(m_table->horizontalHeader(), &QHeaderView::sectionResized, this, [this] {
+        QSettings().setValue(u"catalog/resultsHeader"_s, m_table->horizontalHeader()->saveState());
+    });
     m_table->setSortingEnabled(true);
     m_details->setAccessibleName(tr("Catalog part details"));
     m_details->setOpenLinks(false);
+    m_details->setTextInteractionFlags(Qt::TextBrowserInteraction);
     connect(m_details, &QTextBrowser::anchorClicked, this, [](const QUrl &url) {
         if (cat::isWebUrl(url.toString(QUrl::FullyEncoded)))
             QDesktopServices::openUrl(url);
@@ -237,6 +264,14 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
 
 QString CatalogPage::category() const { return m_categories->currentData().toString(); }
 
+void CatalogPage::restrictToCategory(const QString &category)
+{
+    const QSignalBlocker blocked(m_categories);
+    m_categories->setCurrentIndex(std::max(0, m_categories->findData(category)));
+    m_categories->setEnabled(category.isEmpty());
+    updateTable();
+}
+
 void CatalogPage::reload()
 {
     if (auto current = m_read()) {
@@ -282,9 +317,12 @@ void CatalogPage::updateTable()
         const QStringList cells{categoryLabel(group), make, part.value(u"partNumber").toString(), family,
                                 part.value(u"type").toString(), part.contains(u"native") ? tr("Native record") : status,
                                 minimum.isDouble() || maximum.isDouble()
-                                    ? u"%1 … %2"_s.arg(cat::fieldText(minimum), cat::fieldText(maximum)) : QString()};
-        for (int column = 0; column < cells.size(); ++column)
-            m_table->setItem(row, column, new QTableWidgetItem(cells[column]));
+                                    ? u"%1 … %2"_s.arg(displayValue(minimum), displayValue(maximum)) : QString()};
+        for (int column = 0; column < cells.size(); ++column) {
+            auto *item = new QTableWidgetItem(cells[column]);
+            item->setToolTip(cells[column]);
+            m_table->setItem(row, column, item);
+        }
         m_table->item(row, 0)->setData(Qt::UserRole, qulonglong(i));
     }
     m_table->setSortingEnabled(true);
@@ -313,16 +351,17 @@ void CatalogPage::showDetails()
         return;
     }
     QString html = u"<h3>%1</h3>"_s.arg(partLabel(part).toHtmlEscaped());
-    for (const auto &field : cat::fields()) {
-        const auto value = part.value(QLatin1StringView(field.key));
-        const QLatin1StringView key(field.key);
-        if (!value.isUndefined() && key != u"schemaVersion" && key != u"sources" && key != u"thermalTests") {
-            const QString name = QString::fromLatin1(field.header).toHtmlEscaped();
-            const QString content = field.type == cat::ValueType::Url
-                ? link(value.toString(), value.toString()) : cat::fieldText(value).toHtmlEscaped();
-            html += u"<p><b>%1</b><br>%2</p>"_s.arg(name, content);
-        }
-    }
+    html += u"<h4>%1</h4>"_s.arg(tr("Technical documentation").toHtmlEscaped());
+    QSet<QString> urls;
+    auto appendLink = [&](const QString &url, const QString &label) {
+        const QString anchor = link(url, label);
+        if (anchor.isEmpty() || urls.contains(url))
+            return;
+        urls.insert(url);
+        html += u"<p><b>%1</b><br>%2</p>"_s.arg(anchor, url.toHtmlEscaped());
+    };
+    appendLink(part.value(u"productUrl").toString(), tr("Open manufacturer product page"));
+    appendLink(part.value(u"datasheetUrl").toString(), tr("Open datasheet"));
     for (const auto &source : part.value(u"sources").toArray()) {
         const QJsonObject doc = source.toObject();
         const QString title = doc.value(u"title").toString(tr("Source"));
@@ -333,16 +372,45 @@ void CatalogPage::showDetails()
                 info << doc.value(key).toString().toHtmlEscaped();
         }
         html += u"<p><b>%1</b><br>%2</p>"_s.arg(title.toHtmlEscaped(), info.join(u" · "_s));
-        for (const QString &key : {u"url"_s, u"currentUrl"_s}) {
-            const QString anchor = link(doc.value(key).toString(), title);
-            if (!anchor.isEmpty())
-                html += u"<p>%1</p>"_s.arg(anchor);
-        }
+        const QString kind = doc.value(u"kind").toString();
+        const QString label = kind == u"drawing" ? tr("Open drawing") : kind == u"datasheet" ? tr("Open datasheet")
+            : kind == u"product" ? tr("Open manufacturer product page") : tr("Open source");
+        for (const QString &key : {u"currentUrl"_s, u"url"_s})
+            appendLink(doc.value(key).toString(), label);
         for (const auto &url : doc.value(u"alternateUrls").toArray())
-            html += u"<p>%1</p>"_s.arg(link(url.toString(), tr("Alternate source")));
+            appendLink(url.toString(), tr("Open alternate source"));
     }
     for (const auto &url : part.value(u"native").toObject().value(u"datasheets").toArray())
-        html += u"<p>%1</p>"_s.arg(link(url.toString(), url.toString()));
+        appendLink(url.toString(), tr("Open reference"));
+    if (urls.isEmpty())
+        html += u"<p>%1</p>"_s.arg(tr("No documentation links recorded.").toHtmlEscaped());
+    if (!part.contains(u"native")) {
+        Library model = m_library;
+        addCatalogSelectorParts(model);
+        const QString ref = catalogReference(part);
+        const auto contains = [&ref](const auto &items) {
+            return std::any_of(items.begin(), items.end(), [&](const auto &item) {
+                return item.extra.value(u"catalogRef").toString() == ref;
+            });
+        };
+        const auto cables = catalogCables(model, size_t(part.value(u"conductorCount").toInt()));
+        const bool assignable = contains(model.sleevings) || contains(model.wireTypes)
+            || contains(model.connectorParts) || contains(model.pinParts)
+            || std::any_of(cables.begin(), cables.end(), [&](const auto *p) { return catalogReference(*p) == ref; });
+        const QString availability = assignable ? tr("Available in a harness selector.")
+            : tr("Catalog only. No unambiguous selector entry is available for this record.");
+        html += u"<p><b>%1</b></p>"_s.arg(availability.toHtmlEscaped());
+    }
+    html += u"<h4>%1</h4><table cellspacing=\"6\">"_s.arg(tr("Specifications").toHtmlEscaped());
+    for (const auto &field : cat::fields()) {
+        const QLatin1StringView key(field.key);
+        const auto value = part.value(key);
+        if (!value.isUndefined() && key != u"schemaVersion" && key != u"sources" && key != u"thermalTests"
+            && field.type != cat::ValueType::Url)
+            html += u"<tr><td><b>%1</b></td><td>%2</td></tr>"_s.arg(
+                QString::fromLatin1(field.header).toHtmlEscaped(), displayValue(value).toHtmlEscaped());
+    }
+    html += u"</table>"_s;
     const auto tests = part.value(u"thermalTests").toArray();
     if (tests.isEmpty()) {
         html += u"<p>%1</p>"_s.arg(tr("Measured thermal protection: data unavailable.").toHtmlEscaped());
@@ -353,14 +421,15 @@ void CatalogPage::showDetails()
             const auto delta = test.value(u"deltaC");
             const auto source = test.value(u"sourceC");
             const QString result = delta.isDouble()
-                ? tr("Reduction %1 °C").arg(cat::fieldText(delta)) : tr("Reduction unavailable");
+                ? tr("Reduction %1 °C").arg(displayValue(delta)) : tr("Reduction unavailable");
             const QString conditions = source.isDouble()
-                ? tr("Radiant source %1 °C").arg(cat::fieldText(source)) : QString();
+                ? tr("Radiant source %1 °C").arg(displayValue(source)) : QString();
             html += u"<p><b>%1</b> %2<br>%3</p>"_s.arg(result.toHtmlEscaped(), conditions.toHtmlEscaped(),
                 cat::fieldText(test).toHtmlEscaped());
         }
     }
     m_details->setHtml(html);
+    m_details->moveCursor(QTextCursor::Start);
 }
 
 void CatalogPage::edit(bool copy, bool add)
@@ -413,7 +482,7 @@ void CatalogPage::edit(bool copy, bool add)
         if (field.required || key == u"native" || !cat::applies(field, part.value(u"category").toString()))
             continue;
         const QString name = QString::fromLatin1(field.header);
-        const QString value = cat::fieldText(part.value(QLatin1StringView(field.key)));
+        const QString value = displayValue(part.value(QLatin1StringView(field.key)));
         QWidget *widget;
         if (field.type == cat::ValueType::Array || field.type == cat::ValueType::Object
             || key == u"description" || key == u"notes") {
@@ -431,6 +500,11 @@ void CatalogPage::edit(bool copy, bool add)
         }
         widget->setAccessibleName(name);
         widget->setToolTip(QString::fromLatin1(field.description));
+        if (!add && !copy && (key == u"manufacturer" || key == u"partNumber")) {
+            auto *identity = qobject_cast<QLineEdit *>(widget);
+            identity->setReadOnly(true);
+            identity->setToolTip(tr("Duplicate the record to enter a different manufacturer or part number."));
+        }
         form->addRow(name, widget);
         inputs.push_back({&field, widget, inputText(widget)});
     }

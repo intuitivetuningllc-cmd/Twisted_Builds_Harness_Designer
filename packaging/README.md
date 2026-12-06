@@ -41,10 +41,12 @@ Release > Run workflow); the files appear as workflow artifacts.
 
 ## Windows Catalog Preview
 
-The Catalog Preview portable artifact contains
-`parts-catalog-templates-v1.zip`, also uploaded separately as
-`catalog-templates-v1-<SHA>`. CI generates it by running the staged executable after
-CTest. The UI's **Download Templates / AI Instructions** uses the same generator.
+Extract the GitHub Actions `windows-x64-<SHA>` artifact once and run
+`bin\twisted-harness-designer.exe`. The portable folder contains `BUILD-COMMIT.txt`
+and a `catalog-templates/` directory with CSVs, dictionaries, and AI instructions.
+The standalone `catalog-templates-v1-<SHA>` artifact contains the same files, also
+with one extraction. CI generates the templates by running the staged executable
+after CTest. The UI's optional ZIP export uses the same generator.
 For manual acceptance, confirm the **Catalog Preview** title, review the bundled packs,
 import and export an externally populated CSV, open a source link, and check that the
 Boot Library Preview's catalog is still intact.
