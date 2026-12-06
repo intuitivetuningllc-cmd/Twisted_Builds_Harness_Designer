@@ -12,7 +12,7 @@ class Tr { Q_DECLARE_TR_FUNCTIONS(tbh::WorkspaceGrid) };
 qint64 indexAt(double distance, double pitch)
 {
     if (!std::isfinite(distance)) return 0;
-    return qint64(std::clamp(std::floor(distance / pitch), -1e9, 1e9));
+    return qint64(std::clamp(std::floor(distance / pitch + 1e-10), -1e9, 1e9));
 }
 }
 

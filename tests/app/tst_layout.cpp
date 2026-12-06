@@ -1771,9 +1771,13 @@ private slots:
         auto *panel = window.findChild<ProblemsPanel *>();
         QVERIFY(view && panel);
         QTRY_VERIFY(view->activeWorkspaceGrid());
-        QListWidgetItem *issue = nullptr;
-        for (int i=0; i<panel->count(); ++i)
-            if (panel->item(i)->text().contains(u"J5"_s)) issue = panel->item(i);
+        const auto findIssue = [&]() -> QListWidgetItem * {
+            for (int i=0; i<panel->count(); ++i)
+                if (panel->item(i)->text().contains(u"J5"_s)) return panel->item(i);
+            return nullptr;
+        };
+        QTRY_VERIFY(findIssue()); // Problems refresh is deliberately deferred after harnessReset
+        QListWidgetItem *issue = findIssue();
         QVERIFY(issue);
         const auto grid = schematicWorkspaceGrid(h, u"second"_s);
         QVERIFY(issue->text().contains(u"Secondary"_s));
