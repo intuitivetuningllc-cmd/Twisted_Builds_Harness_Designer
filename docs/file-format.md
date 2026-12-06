@@ -354,6 +354,8 @@ Presentation only: where items sit on the schematic canvas.
   `alsoOn` for the others. Schema 5 adds a `bendModes` object keyed by sheet ID. A
   value of `point` uses both coordinates as a waypoint, `auto` resets the route to
   automatic, and a missing entry preserves the legacy vertical-run coordinate.
+  Schema 6 adds an optional `additionalBends` object keyed by sheet ID, with arrays
+  of further ordered `{"x": ..., "y": ...}` waypoints after the first position.
 - Connector `schematicPinsLeft` and `schematicReverseRows`, and wire `schematicRouteStyle`
   (`45`, `90`, `direct`, or the legacy default), change drawing presentation only.
 - `sheets`, `sheet`, `alsoOn` and `#sheet` keys were added without a `schemaVersion` change: older files load as one

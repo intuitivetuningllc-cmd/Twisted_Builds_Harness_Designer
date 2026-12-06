@@ -338,6 +338,8 @@ struct SchematicPlacement {
     void setPositionOn(const QString &resolvedHome, const QString &sheet, const QPointF &position);
     SchematicBendMode bendModeOn(const QString &sheet) const;
     void setBendModeOn(const QString &sheet, SchematicBendMode mode);
+    std::vector<QPointF> bendPointsOn(const QString &resolvedHome, const QString &sheet) const;
+    void setBendPointsOn(const QString &resolvedHome, const QString &sheet, const std::vector<QPointF> &points);
 
     bool operator==(const SchematicPlacement &) const = default;
 };

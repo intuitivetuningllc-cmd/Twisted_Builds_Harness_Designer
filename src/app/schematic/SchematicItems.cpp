@@ -17,6 +17,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 
 namespace tbh::app {
 
@@ -769,15 +770,15 @@ QPainterPath WireItem::roundedPath(const std::vector<QPointF> &points, qreal rad
 }
 
 void WireItem::setRoute(const Anchor &a, const Anchor &b, const SchematicRoute &route,
-                        std::optional<qreal> runX, std::optional<QPointF> bend)
+                        std::optional<qreal> runX, const std::vector<QPointF> &bends)
 {
+    prepareGeometryChange();
     m_a = a;
     m_b = b;
     m_runX = runX;
-    m_bend = bend;
+    m_bends = bends;
     m_tag.clear();
     m_tagRect = {};
-    prepareGeometryChange();
     m_path = route.path;
     applyRoutingStatus(route);
     updateShape();
@@ -788,7 +789,7 @@ void WireItem::applyRoutingStatus(const SchematicRoute &route)
     m_blocked = route.blocked;
     m_bendUnavailable = route.bendUnavailable;
     setToolTip(m_blocked ? Tr::tr("No clear wire route. Move the overlapping connector or flip its pins.")
-                         : m_bendUnavailable ? Tr::tr("The saved bend is obstructed. Drag it to a clear position.") : QString());
+                         : m_bendUnavailable ? Tr::tr("A saved bend is obstructed. Move or remove the bend.") : QString());
     updateRouteZ();
 }
 
@@ -819,7 +820,7 @@ void WireItem::setOffSheet(const Anchor &a, const QString &tag, const std::vecto
     m_a = a;
     m_b = {};
     m_runX.reset();
-    m_bend.reset();
+    m_bends.clear();
     m_tag = tag;
     const int direction = a.direction == 0 ? 1 : a.direction;
     const qreal width = QFontMetricsF(tagFont()).horizontalAdvance(tag) + 12 + kTagPoint;
@@ -890,8 +891,48 @@ void WireItem::updateShape()
         m_shape = m_shape.intersected(leadsClip());
     if (!m_tagRect.isNull())
         m_shape.addRect(m_tagRect);
-    if (m_bend)
-        m_shape.addRect(QRectF(*m_bend - QPointF(5, 5), QSizeF(10, 10)));
+    for (const QPointF &bend : m_bends)
+        m_shape.addRect(QRectF(bend - QPointF(5, 5), QSizeF(10, 10)));
+}
+
+std::optional<size_t> WireItem::nearestBend(QPointF point, qreal radius) const
+{
+    std::optional<size_t> nearest;
+    for (size_t i = 0; i < m_bends.size(); ++i) {
+        const qreal distance = QLineF(point, m_bends[i]).length();
+        if (distance < radius) {
+            radius = distance;
+            nearest = i;
+        }
+    }
+    return nearest;
+}
+
+size_t WireItem::bendInsertionIndex(QPointF point) const
+{
+    if (m_bends.empty())
+        return 0;
+    size_t index = m_bends.size();
+    size_t passed = 0;
+    qreal best = std::numeric_limits<qreal>::infinity();
+    for (const auto &line : m_path.toSubpathPolygons()) {
+        for (qsizetype i = 1; i < line.size(); ++i) {
+            const auto reached = std::find(m_bends.begin() + qsizetype(passed), m_bends.end(), line[i - 1]);
+            if (reached != m_bends.end())
+                passed = size_t(reached - m_bends.begin()) + 1;
+            const QPointF delta = line[i] - line[i - 1];
+            const qreal lengthSquared = QPointF::dotProduct(delta, delta);
+            if (lengthSquared == 0)
+                continue;
+            const qreal u = std::clamp(QPointF::dotProduct(point - line[i - 1], delta) / lengthSquared, 0.0, 1.0);
+            const qreal distance = QLineF(point, line[i - 1] + delta * u).length();
+            if (distance < best) {
+                best = distance;
+                index = passed;
+            }
+        }
+    }
+    return index;
 }
 
 qreal WireItem::runX() const
@@ -905,8 +946,8 @@ std::optional<qreal> WireItem::runDistance(const QPointF &scenePos) const
     const qreal bottom = std::max(m_a.point.y(), m_b.point.y());
     if (isOffSheet() || m_leadsOnly > 0)
         return std::nullopt;
-    if (m_bend)
-        return QLineF(scenePos, *m_bend).length();
+    if (const auto i = nearestBend(scenePos, 10))
+        return QLineF(scenePos, m_bends[*i]).length();
     if (bottom - top < 1e-6 || scenePos.y() < top || scenePos.y() > bottom)
         return std::nullopt;
     return std::abs(scenePos.x() - runX());
@@ -922,8 +963,8 @@ QVariant WireItem::itemChange(GraphicsItemChange change, const QVariant &value)
 QRectF WireItem::boundingRect() const
 {
     QRectF bounds = m_path.boundingRect().united(m_tagRect);
-    if (m_bend)
-        bounds = bounds.united(QRectF(*m_bend - QPointF(1, 1), QSizeF(2, 2)));
+    for (const QPointF &bend : m_bends)
+        bounds = bounds.united(QRectF(bend - QPointF(1, 1), QSizeF(2, 2)));
     return bounds.adjusted(-6, -6, 6, 6);
 }
 
@@ -984,8 +1025,8 @@ void WireItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidge
         painter->drawEllipse(m_a.point, kEndHandleRadius, kEndHandleRadius);
         if (!isOffSheet())
             painter->drawEllipse(m_b.point, kEndHandleRadius, kEndHandleRadius);
-        if (m_bend)
-            painter->drawRect(QRectF(*m_bend - QPointF(4, 4), QSizeF(8, 8)));
+        for (const QPointF &bend : m_bends)
+            painter->drawRect(QRectF(bend - QPointF(4, 4), QSizeF(8, 8)));
     }
     if (isOffSheet()) {
         // A flag pointing away from the wire: the wire continues on another sheet.
@@ -1103,7 +1144,7 @@ void CableItem::follow(const std::vector<const WireItem *> &conductors, const st
             const bool aFirst = QLineF(a.point, refA.point).length() <= QLineF(b.point, refA.point).length();
             const Anchor &near = aFirst ? a : b;
             const Anchor &far = aFirst ? b : a;
-            if (!sameSide(near, refA) || !sameSide(far, refB) || !w->hasStraightLeads(kLeadLength)) {
+            if (!sameSide(near, refA) || !sameSide(far, refB) || !w->hasStraightLeads(kLeadLength) || !w->bends().empty()) {
                 together = false;
                 break;
             }

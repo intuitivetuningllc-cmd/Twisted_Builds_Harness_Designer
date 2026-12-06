@@ -313,17 +313,25 @@ std::unique_ptr<QUndoCommand> pasteFragment(HarnessModel *model, Harness fragmen
 
     assignNewIds(fragment);
     for (auto &[key, placement] : fragment.schematic.placements) {
-        placement.position += offset;
         const bool wireRoute = std::any_of(fragment.wires.begin(), fragment.wires.end(),
                                            [&](const Wire &w) { return w.id == key; });
-        if (wireRoute) {
-            const QString home = fragment.schematic.resolvedSheetId(placement.sheetId);
-            const auto bendMode = placement.bendModeOn(home);
-            placement.setBendModeOn(home, SchematicBendMode::LegacyRun);
-            placement.setBendModeOn(targetSheet, bendMode);
-        }
+        const QString home = fragment.schematic.resolvedSheetId(placement.sheetId);
         placement.sheetId = targetSheet;
+        placement.position += offset;
         placement.alsoOn.clear();
+        if (wireRoute) {
+            const auto bendMode = placement.bendModeOn(home);
+            // The primary point already received the offset above.
+            auto bends = placement.bendPointsOn(home, home);
+            for (size_t i = 1; i < bends.size(); ++i)
+                bends[i] += offset;
+            placement.extra.remove(u"bendModes");
+            placement.extra.remove(u"additionalBends");
+            if (bends.empty())
+                placement.setBendModeOn(targetSheet, bendMode);
+            else
+                placement.setBendPointsOn(targetSheet, targetSheet, bends);
+        }
     }
     for (const Wire &w : fragment.wires) {
         SchematicPlacement sheet;
@@ -1134,14 +1142,31 @@ void addSheetChange(HarnessModel *model, std::vector<SchematicSheet> newSheets, 
     for (const auto &[key, placement] : old.placements) {
         SchematicPlacement moved = placement;
         // Items, wire routes (kept per sheet) and the sheets a wire is drawn on.
-        if (isSheetItem(model, key) || isWireSheetEntry(model, key) || model->find<Wire>(key)) {
+        const bool wireRoute = model->find<Wire>(key) != nullptr;
+        if (isSheetItem(model, key) || isWireSheetEntry(model, key) || wireRoute) {
             std::vector<std::pair<QString, QPointF>> positions;
-            for (const auto &[sheet, pos] : placement.sheetPositions(old.resolvedSheetId(placement.sheetId))) {
+            const auto home = old.resolvedSheetId(placement.sheetId);
+            std::vector<std::pair<QString, QString>> routeSheets;
+            for (const auto &[sheet, pos] : placement.sheetPositions(home)) {
                 const QString target = sheetFor(sheet);
-                if (std::none_of(positions.begin(), positions.end(), [&](const auto &p) { return p.first == target; }))
+                if (std::none_of(positions.begin(), positions.end(), [&](const auto &p) { return p.first == target; })) {
                     positions.emplace_back(target, pos);
+                    if (wireRoute)
+                        routeSheets.emplace_back(sheet, target);
+                }
             }
             moved.setSheetPositions(positions);
+            if (wireRoute) {
+                moved.extra.remove(u"bendModes");
+                moved.extra.remove(u"additionalBends");
+                for (const auto &[sheet, target] : routeSheets) {
+                    const auto bends = placement.bendPointsOn(home, sheet);
+                    if (bends.empty())
+                        moved.setBendModeOn(target, placement.bendModeOn(sheet));
+                    else
+                        moved.setBendPointsOn(moved.sheetId, target, bends);
+                }
+            }
             moved.sheetId = stored(placement.sheetId, moved.sheetId);
         } else {
             continue;

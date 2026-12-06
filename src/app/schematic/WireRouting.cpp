@@ -192,29 +192,42 @@ bool crossesSchematicObstacle(const QPainterPath &path, const std::vector<QRectF
 
 SchematicRoute routeSchematicWire(const Anchor &a, const Anchor &b, SchematicRouteStyle style,
                                   const std::vector<QRectF> &obstacles, std::optional<qreal> legacyRun,
-                                  std::optional<QPointF> bend)
+                                  const std::vector<QPointF> &bends)
 {
-    const QPointF start = a.point + QPointF(a.direction * kStub, 0);
-    const QPointF end = b.point + QPointF(b.direction * kStub, 0);
+    const auto leadEnd = [&](const Anchor &anchor) {
+        for (const qreal length : {kStub, qreal(12), qreal(8), qreal(4)}) {
+            const QPointF tip = anchor.point + QPointF(anchor.direction * length, 0);
+            if (clear(anchor.point, tip, obstacles))
+                return tip;
+        }
+        return anchor.point + QPointF(anchor.direction * kStub, 0);
+    };
+    const QPointF start = leadEnd(a);
+    const QPointF end = leadEnd(b);
     const qreal mid = legacyRun.value_or((start.x() + end.x()) / 2);
     const Points normal{a.point, start, {mid, start.y()}, {mid, end.y()}, end, b.point};
-    if (style == SchematicRouteStyle::Legacy && !bend && clear(normal, obstacles)) {
+    if (style == SchematicRouteStyle::Legacy && bends.empty() && clear(normal, obstacles)) {
         const auto rounded = WireItem::roundedPath(normal, WireItem::kCornerRadius);
         if (!crossesSchematicObstacle(rounded, obstacles))
             return {rounded};
     }
-    Points between;
-    if (bend) {
-        between = leg(start, *bend, style, obstacles, {});
-        const Points tail = leg(*bend, end, style, obstacles, {});
-        if (!between.empty() && !tail.empty())
-            between.insert(between.end(), std::next(tail.begin()), tail.end());
-        else
-            between.clear();
+    Points between{start};
+    bool bendUnavailable = false;
+    for (const QPointF &bend : bends) {
+        const Points section = leg(between.back(), bend, style, obstacles, {});
+        if (section.empty()) {
+            bendUnavailable = true;
+            continue;
+        }
+        between.insert(between.end(), std::next(section.begin()), section.end());
     }
-    const bool bendUnavailable = bend && between.empty();
-    if (between.empty())
+    const Points tail = leg(between.back(), end, style, obstacles, bends.empty() ? legacyRun : std::nullopt);
+    if (tail.empty()) {
+        bendUnavailable |= !bends.empty();
         between = leg(start, end, style, obstacles, legacyRun);
+    } else {
+        between.insert(between.end(), std::next(tail.begin()), tail.end());
+    }
     const bool blocked = between.empty() || !clear(a.point, start, obstacles) || !clear(end, b.point, obstacles);
     if (between.empty())
         return {polyline(normal), true, bendUnavailable};

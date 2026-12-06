@@ -211,8 +211,10 @@ public:
     void setWire(const Wire &wire);
     // `runX`: scene x of the vertical run; empty = halfway between the ends.
     void setRoute(const Anchor &a, const Anchor &b, const SchematicRoute &route,
-                  std::optional<qreal> runX = {}, std::optional<QPointF> bend = {});
-    std::optional<QPointF> bend() const { return m_bend; }
+                  std::optional<qreal> runX = {}, const std::vector<QPointF> &bends = {});
+    const std::vector<QPointF> &bends() const { return m_bends; }
+    std::optional<size_t> nearestBend(QPointF point, qreal radius) const;
+    size_t bendInsertionIndex(QPointF point) const;
     bool routingWarning() const { return m_blocked || m_bendUnavailable; }
     void updateRouteZ(bool raised = false);
     // Scene x of the vertical run as drawn.
@@ -260,7 +262,7 @@ private:
     Anchor m_a;
     Anchor m_b;
     std::optional<qreal> m_runX;
-    std::optional<QPointF> m_bend;
+    std::vector<QPointF> m_bends;
     bool m_blocked = false;
     bool m_bendUnavailable = false;
     void applyRoutingStatus(const SchematicRoute &route);

@@ -156,6 +156,7 @@ private:
     void finishRouteDrag();
     void cancelRouteDrag();
     void saveWireBend(const QString &wireId, QPointF position, SchematicBendMode mode);
+    void saveWireBends(const QString &wireId, const std::vector<QPointF> &bends);
     void showWirePreview(const SchematicRoute &route);
 
     void rememberPressPositions();
@@ -213,6 +214,8 @@ private:
     bool m_routeDragging = false;
     QPointF m_routePressScene;
     QPointF m_routeStart;
+    std::vector<QPointF> m_routeBends;
+    size_t m_routeBendIndex = 0;
     bool m_routeLegacyDrag = false;
     SchematicRouteStyle m_newRouteStyle = SchematicRouteStyle::Angle45;
 

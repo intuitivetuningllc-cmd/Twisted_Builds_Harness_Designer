@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "model/Harness.h"
 
+#include <QJsonArray>
 #include <QUuid>
 
 #include <algorithm>
@@ -126,6 +127,47 @@ void SchematicPlacement::setBendModeOn(const QString &sheet, SchematicBendMode m
         extra.remove(u"bendModes");
     else
         extra[u"bendModes"] = modes;
+    if (mode != SchematicBendMode::Point) {
+        auto more = extra.value(u"additionalBends").toObject();
+        more.remove(sheet);
+        if (more.isEmpty())
+            extra.remove(u"additionalBends");
+        else
+            extra[u"additionalBends"] = more;
+    }
+}
+
+std::vector<QPointF> SchematicPlacement::bendPointsOn(const QString &resolvedHome, const QString &sheet) const
+{
+    const auto first = positionOn(resolvedHome, sheet);
+    if (bendModeOn(sheet) != SchematicBendMode::Point || !first)
+        return {};
+    std::vector<QPointF> result{*first};
+    for (const auto &value : extra.value(u"additionalBends").toObject().value(sheet).toArray()) {
+        const QJsonObject point = value.toObject();
+        if (point.value(u"x").isDouble() && point.value(u"y").isDouble())
+            result.emplace_back(point.value(u"x").toDouble(), point.value(u"y").toDouble());
+    }
+    return result;
+}
+
+void SchematicPlacement::setBendPointsOn(const QString &resolvedHome, const QString &sheet,
+                                         const std::vector<QPointF> &points)
+{
+    setPositionOn(resolvedHome, sheet, points.empty() ? QPointF() : points.front());
+    setBendModeOn(sheet, points.empty() ? SchematicBendMode::Automatic : SchematicBendMode::Point);
+    auto more = extra.value(u"additionalBends").toObject();
+    QJsonArray bends;
+    for (size_t i = 1; i < points.size(); ++i)
+        bends.append(QJsonObject{{QStringLiteral("x"), points[i].x()}, {QStringLiteral("y"), points[i].y()}});
+    if (bends.isEmpty())
+        more.remove(sheet);
+    else
+        more[sheet] = bends;
+    if (more.isEmpty())
+        extra.remove(u"additionalBends");
+    else
+        extra[u"additionalBends"] = more;
 }
 
 int Schematic::sheetIndex(const QString &sheetId) const

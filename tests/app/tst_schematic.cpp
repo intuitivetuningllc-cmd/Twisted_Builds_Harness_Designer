@@ -1707,9 +1707,13 @@ private slots:
         const auto trapped = routeSchematicWire(a, b, SchematicRouteStyle::Angle45, {{-10, -10, 40, 40}});
         QVERIFY(trapped.blocked);
         QVERIFY(!trapped.path.isEmpty());
-        const auto bend = routeSchematicWire(a, b, SchematicRouteStyle::Angle90, {body}, {}, body.center());
+        const QPointF clearBend(260, 160);
+        const auto bend = routeSchematicWire(a, b, SchematicRouteStyle::Angle90, {body}, {}, {body.center(), clearBend});
         QVERIFY(bend.bendUnavailable);
         QVERIFY(!bend.blocked);
+        QVERIFY(!crossesSchematicObstacle(bend.path, {body}));
+        const QPolygonF points = bend.path.toSubpathPolygons().front();
+        QVERIFY(points.contains(clearBend));
     }
 
     void manualBendDragPersistsWithoutChangingElectricalPath()
@@ -1720,27 +1724,29 @@ private slots:
         w.schematicRouteStyle = SchematicRouteStyle::Angle45;
         const QString id = w.id;
         const QPointF startingBend(440, 120);
+        const QPointF secondBend(510, 110);
         auto &placement = h.schematic.placements[id];
-        placement.position = startingBend;
-        placement.setBendModeOn(kDefaultSheetId, SchematicBendMode::Point);
+        const std::vector<QPointF> starting{startingBend, secondBend};
+        placement.setBendPointsOn(kDefaultSheetId, kDefaultSheetId, starting);
         f.reset(h);
-        QCOMPARE(f.scene()->wireItem(id)->bend(), std::optional(startingBend));
+        QCOMPARE(f.scene()->wireItem(id)->bends(), starting);
         const QPoint start = f.toView(startingBend);
         const QPointF endingBend(480, 170);
+        const std::vector<QPointF> afterDrag{endingBend, secondBend};
         const QPoint end = f.toView(endingBend);
         QTest::mousePress(f.view.viewport(), Qt::LeftButton, {}, start);
         QTest::mouseMove(f.view.viewport(), end);
         QTest::mouseRelease(f.view.viewport(), Qt::LeftButton, {}, end);
-        QCOMPARE(f.scene()->wireItem(id)->bend(), std::optional(endingBend));
+        QCOMPARE(f.scene()->wireItem(id)->bends(), afterDrag);
         QVERIFY(*f.model()->find<Wire>(id) == w);
         f.document.undoStack()->undo();
-        QCOMPARE(f.scene()->wireItem(id)->bend(), std::optional(startingBend));
+        QCOMPARE(f.scene()->wireItem(id)->bends(), starting);
         f.document.undoStack()->redo();
         QString error;
         const auto saved = io::deserializeHarness(io::serializeHarness(f.model()->harness()), &error);
         QVERIFY2(saved, qPrintable(error));
         f.reset(*saved);
-        QCOMPARE(f.scene()->wireItem(id)->bend(), std::optional(endingBend));
+        QCOMPARE(f.scene()->wireItem(id)->bends(), afterDrag);
     }
 
     // Section 10 performance sanity budget (documented in docs/PROJECT_PLAN.md and

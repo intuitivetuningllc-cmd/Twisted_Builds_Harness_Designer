@@ -417,17 +417,17 @@ std::vector<QRectF> SchematicScene::routeObstacles() const
 }
 
 SchematicRoute SchematicScene::previewRoute(const Anchor &a, const Anchor &b, SchematicRouteStyle style,
-                                            std::optional<qreal> run, std::optional<QPointF> bend) const
+                                            std::optional<qreal> run, const std::vector<QPointF> &bends) const
 {
-    return routeSchematicWire(a, b, style, routeObstacles(), run, bend);
+    return routeSchematicWire(a, b, style, routeObstacles(), run, bends);
 }
 
-void SchematicScene::previewWireBend(const QString &wireId, std::optional<qreal> run, std::optional<QPointF> bend)
+void SchematicScene::previewWireBend(const QString &wireId, std::optional<qreal> run, const std::vector<QPointF> &bends)
 {
     WireItem *item = m_wires.value(wireId);
     const Anchor a = item->anchorA();
     const Anchor b = item->anchorB();
-    item->setRoute(a, b, previewRoute(a, b, item->wire().schematicRouteStyle, run, bend), run, bend);
+    item->setRoute(a, b, previewRoute(a, b, item->wire().schematicRouteStyle, run, bends), run, bends);
     updateCables();
 }
 
@@ -452,11 +452,12 @@ void SchematicScene::routeWire(const QString &wireId)
         const std::optional<QPointF> route = h.schematic.positionOn(wireId, m_sheet);
         const SchematicPlacement *placement = m_model->placement(wireId);
         const auto bendMode = placement ? placement->bendModeOn(m_sheet) : SchematicBendMode::LegacyRun;
-        const auto bend = bendMode == SchematicBendMode::Point ? route : std::nullopt;
+        const auto bends = placement ? placement->bendPointsOn(h.schematic.resolvedSheetId(placement->sheetId), m_sheet)
+                                     : std::vector<QPointF>();
         const auto run = route && bendMode == SchematicBendMode::LegacyRun ? std::optional(route->x()) : std::nullopt;
         const Anchor a = endAnchor(*wire, false);
         const Anchor b = endAnchor(*wire, true);
-        item->setRoute(a, b, previewRoute(a, b, wire->schematicRouteStyle, run, bend), run, bend);
+        item->setRoute(a, b, previewRoute(a, b, wire->schematicRouteStyle, run, bends), run, bends);
         return;
     }
     const bool aHere = sheets.sheets.empty() && sheets.tagSheetA == m_sheet;
