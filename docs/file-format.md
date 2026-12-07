@@ -757,3 +757,19 @@ revision in details/source metadata. Physical cavity labels and face remain
 unavailable. Images are original offline recognition illustrations generated
 in app code, or an exact drawing-derived face for an already documented
 physicalFaces record. Images do not add fields or imply compatibility.
+### CatalogReview1.9 exact selector assignments (schema unchanged)
+
+Explicit connector/header catalog selection records the existing stable
+`catalogRef` and the record's `catalogType` in the connector's preserved
+extra metadata. Count-only schematic positions retain
+`cavityLabelsUnverified`. Manual identity changes clear the stale catalog
+reference/type; older connectors without these keys continue to load.
+The referenced raw catalog record is embedded on save, including exact
+header source/type and mate metadata. Ambiguous P/N targets are withheld
+from the shared selector rather than changing existing saved assignments.
+
+Label/tie selection uses the existing accessory `partNumber` and
+`extra.catalogRef`, keeping text, placement, cover, measurements and
+notes intact. Older manual-entry assignments remain supported. A cable
+tie's package quantity does not alter its one-piece BOM count. No new
+required fields or format version.

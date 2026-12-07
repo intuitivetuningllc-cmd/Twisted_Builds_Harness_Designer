@@ -167,7 +167,10 @@ void addPartProblems(const Harness &harness, const Library &library, std::vector
 
     for (const Connector &c : harness.connectors) {
         const ConnectorPart *housing = library.connectorPart(c.partNumber);
-        const auto *documented = documentedConnector(library, c.manufacturer, c.partNumber);
+        const auto ref = c.extra.value(u"catalogRef").toString();
+        if (housing && !ref.isEmpty() && housing->extra.value(u"catalogRef").toString() != ref)
+            housing = nullptr;
+        const auto *documented = documentedConnector(library, c);
         for (const Pin &pin : c.pins) {
             const QString where = describeWireEnd(harness, PinRef{c.id, pin.id});
             const std::vector<const Wire *> wires = wiresAt.value(c.id + u'/' + pin.id);

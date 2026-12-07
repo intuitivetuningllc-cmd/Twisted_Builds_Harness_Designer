@@ -88,6 +88,7 @@ private:
     void commit();
     void sizeLabel();
     void sizeClamp();
+    void chooseCatalogStock();
 
     Document *m_document;
     QString m_id;
@@ -103,6 +104,7 @@ private:
     CommitTextEdit *m_notes;
     QWidget *m_labelFields; // text and cover rows, labels only
     QPushButton *m_sizeClamp;
+    QPushButton *m_catalogStock;
 };
 
 } // namespace tbh::app

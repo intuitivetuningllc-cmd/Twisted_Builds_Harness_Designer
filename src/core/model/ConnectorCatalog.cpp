@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "model/ConnectorCatalog.h"
+#include "model/Library.h"
 
 #include <QCoreApplication>
 #include <QJsonArray>
@@ -75,6 +76,24 @@ const QJsonObject *documentedConnector(const Library &library, const QString &ma
         result = &record;
     }
     return result;
+}
+
+const QJsonObject *catalogConnectorRecord(const Library &library, const Connector &connector)
+{
+    const auto ref = connector.extra.value(u"catalogRef").toString();
+    if (ref.isEmpty())
+        return documentedConnector(library, connector.manufacturer, connector.partNumber);
+    const auto *record = catalogPartByReference(library, ref);
+    if (!record || record->value(u"category").toString() != u"connectors"
+        || !same(record->value(u"partNumber").toString(), connector.partNumber)
+        || !manufacturerMatches(*record, connector.manufacturer)) return nullptr;
+    return record; // explicit identity, even if its evidence is not yet trusted
+}
+
+const QJsonObject *documentedConnector(const Library &library, const Connector &connector)
+{
+    const auto *record = catalogConnectorRecord(library, connector);
+    return record && trusted(*record) ? record : nullptr;
 }
 
 std::vector<const QJsonObject *> compatibleConnectorAccessories(const Library &library,

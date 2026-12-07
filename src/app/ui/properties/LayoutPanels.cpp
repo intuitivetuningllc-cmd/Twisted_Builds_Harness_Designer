@@ -8,6 +8,7 @@
 #include "commands/EntityCommands.h"
 #include "model/Queries.h"
 #include "model/Library.h"
+#include "io/CatalogCsv.h"
 #include "ui/Format.h"
 #include "ui/ProtectionDialog.h"
 #include "ui/properties/PanelWidgets.h"
@@ -21,11 +22,14 @@
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QJsonArray>
 #include <QLineEdit>
 #include <QGroupBox>
 #include <QListWidget>
 #include <QPushButton>
 #include <QSignalBlocker>
+#include <QSet>
+#include <QTextBrowser>
 #include <QLocale>
 #include <QVBoxLayout>
 
@@ -423,6 +427,7 @@ AccessoryPanel::AccessoryPanel(Document *document, QWidget *parent)
     , m_notes(new CommitTextEdit(this))
     , m_labelFields(new QWidget(this))
     , m_sizeClamp(new QPushButton(tr("Review Clamp Size…"), this))
+    , m_catalogStock(new QPushButton(tr("Catalog…"), this))
 {
     m_kind->addItem(tr("Label"), int(AccessoryKind::Label));
     m_kind->addItem(tr("Zip tie / strain relief"), int(AccessoryKind::Tie));
@@ -456,7 +461,13 @@ AccessoryPanel::AccessoryPanel(Document *document, QWidget *parent)
     distanceRow->addWidget(m_distanceUnits);
     auto *form = new QFormLayout;
     form->addRow(tr("&Kind:"), m_kind);
-    form->addRow(tr("&Part number:"), m_partNumber);
+    auto *partRow = new QHBoxLayout;
+    partRow->addWidget(m_partNumber, 1);
+    partRow->addWidget(m_catalogStock);
+    auto *partLabel = new QLabel(tr("&Part number:"), this);
+    partLabel->setBuddy(m_partNumber);
+    form->addRow(partLabel, partRow);
+    connect(m_catalogStock, &QPushButton::clicked, this, &AccessoryPanel::chooseCatalogStock);
     form->addRow(m_labelFields);
     form->addRow(m_sizeClamp);
     connect(m_sizeClamp, &QPushButton::clicked, this, &AccessoryPanel::sizeClamp);
@@ -501,6 +512,9 @@ void AccessoryPanel::refresh()
     m_kind->setCurrentIndex(m_kind->findData(int(a->kind)));
     m_labelFields->setVisible(a->kind == AccessoryKind::Label);
     m_sizeClamp->setVisible(a->kind == AccessoryKind::Tie);
+    const QString chooser = a->kind == AccessoryKind::Label ? tr("Choose Label Stock from Catalog…") : tr("Choose Cable Tie from Catalog…");
+    m_catalogStock->setAccessibleName(chooser);
+    m_catalogStock->setToolTip(chooser);
     m_text->setText(a->text);
     m_partNumber->setText(a->partNumber);
     // Heat shrink first: the usual label cover.
@@ -566,6 +580,91 @@ void AccessoryPanel::commit()
             model, updated, updated.kind == AccessoryKind::Label ? tr("Edit label") : tr("Edit tie")));
     else
         refresh(); // undo invalid input
+}
+
+void AccessoryPanel::chooseCatalogStock()
+{
+    auto *model = m_document->model();
+    const auto *current = model->find<LayoutAccessory>(m_id);
+    if (!current) return;
+    const auto kind = current->kind;
+    const auto id = current->id;
+    const bool label = kind == AccessoryKind::Label;
+    const QString title = label ? tr("Choose Label Stock from Catalog") : tr("Choose Cable Tie from Catalog");
+    const auto candidates = catalogAccessoryParts(model->library(), kind);
+    if (candidates.empty()) {
+        QMessageBox::information(this, title, tr("No unambiguous matching stock records in the Parts Library. Manual part-number entry is still available."));
+        return;
+    }
+    QDialog dialog(this);
+    dialog.setWindowTitle(title);
+    auto *form = new QVBoxLayout(&dialog);
+    auto *parts = new QComboBox(&dialog);
+    parts->setAccessibleName(tr("Accessory catalog stock"));
+    parts->addItem(tr("Choose exact stock"), QString());
+    for (const auto *part : candidates) {
+        const auto text = QStringLiteral("%1 — %2 — %3 (%4)")
+            .arg(part->value(u"manufacturer").toString(), part->value(u"partNumber").toString(),
+                 part->value(u"description").toString(), part->value(u"type").toString());
+        parts->addItem(text, catalogReference(*part));
+    }
+    form->addWidget(parts);
+    auto *details = new QTextBrowser(&dialog);
+    details->setAccessibleName(tr("Accessory catalog source and stock information"));
+    details->setOpenExternalLinks(true);
+    form->addWidget(details, 1);
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+    form->addWidget(buttons);
+    const auto update = [&] {
+        const auto *part = catalogPartByReference(model->library(), parts->currentData().toString());
+        buttons->button(QDialogButtonBox::Ok)->setEnabled(part != nullptr);
+        if (!part) {
+            details->setPlainText(tr("Choose an exact manufacturer part. Existing placement and settings will not change."));
+            return;
+        }
+        QString html = QStringLiteral("<h3>%1</h3><p>%2</p><p>%3</p>")
+            .arg(parts->currentText().toHtmlEscaped(), tr("Evidence: %1").arg(part->value(u"verification").toString()).toHtmlEscaped(),
+                 (label ? tr("Stock identity only. Label text, placement, cover and sizing remain unchanged; verify print and fit requirements.")
+                        : tr("One placed tie is one BOM piece. Check fit and installation independently.")).toHtmlEscaped());
+        if (!label && part->value(u"packageQuantity").isDouble())
+            html += QStringLiteral("<p>%1</p>").arg(tr("Package quantity: %1 (procurement information, not placement quantity).")
+                .arg(part->value(u"packageQuantity").toDouble()).toHtmlEscaped());
+        QSet<QString> seen;
+        const auto link = [&](const QString &url, const QString &caption) {
+            if (!io::catalog::isWebUrl(url) || seen.contains(url)) return;
+            seen.insert(url);
+            html += QStringLiteral("<p><a href=\"%1\">%2</a></p>").arg(url.toHtmlEscaped(), caption.toHtmlEscaped());
+        };
+        link(part->value(u"productUrl").toString(), tr("Manufacturer product page"));
+        link(part->value(u"datasheetUrl").toString(), tr("Datasheet"));
+        for (const auto &value : part->value(u"sources").toArray()) {
+            const auto source = value.toObject();
+            const auto caption = source.value(u"title").toString(tr("Technical source"));
+            link(source.value(u"currentUrl").toString(), caption);
+            link(source.value(u"url").toString(), caption);
+        }
+        if (seen.isEmpty()) html += QStringLiteral("<p>%1</p>").arg(tr("No documentation link recorded.").toHtmlEscaped());
+        details->setHtml(html);
+    };
+    connect(parts, &QComboBox::currentIndexChanged, &dialog, update);
+    connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    parts->setCurrentIndex(std::max(0, parts->findData(current->extra.value(u"catalogRef").toString())));
+    update();
+    dialog.resize(720, 360);
+    if (dialog.exec() != QDialog::Accepted) return;
+    current = model->find<LayoutAccessory>(id);
+    if (!current || current->kind != kind) return;
+    const auto ref = parts->currentData().toString();
+    const auto choices = catalogAccessoryParts(model->library(), kind);
+    const auto it = std::find_if(choices.begin(), choices.end(), [&](const auto *part) { return catalogReference(*part) == ref; });
+    if (it == choices.end()) return;
+    LayoutAccessory updated = *current;
+    updated.partNumber = (*it)->value(u"partNumber").toString();
+    updated.extra[u"catalogRef"] = ref;
+    if (updated != *current)
+        m_document->undoStack()->push(new UpdateEntityCommand<LayoutAccessory>(model, updated,
+            label ? tr("Assign label stock") : tr("Assign cable tie")));
 }
 
 void AccessoryPanel::sizeLabel()
@@ -739,8 +838,7 @@ void AccessoryPanel::sizeClamp()
     const auto stack = calc::evaluateProtection(*segment, library, calc::bundleDiameter(h, library, usage.value(segment->id)),
                                                 h.settings.sleevingDiameterMarginPercent);
     const auto local = calc::localProtectionDiameter(stack, a->offsetMm, a->offsetMm);
-    std::vector<const QJsonObject *> candidates;
-    for (const auto &p : library.catalogParts) if (p.value(u"type").toString() == u"clamp") candidates.push_back(&p);
+    auto candidates = catalogClampParts(library);
     if (candidates.empty()) {
         QMessageBox::information(this, tr("Clamp sizing"), tr("No clamp records. Add documented parts to the Mounting Hardware library."));
         return;

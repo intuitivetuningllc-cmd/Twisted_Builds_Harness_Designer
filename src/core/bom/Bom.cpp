@@ -4,6 +4,8 @@
 
 #include "calc/WireLength.h"
 #include "model/Queries.h"
+#include "model/ConnectorCatalog.h"
+#include "model/Library.h"
 
 #include <QHash>
 #include <QSet>
@@ -32,14 +34,15 @@ int Bom::flaggedCount() const
 
 namespace {
 
-// Groups part lines by (category, part number), keeping first-seen order.
+// Legacy/manual lines group by P/N. Explicit catalog identities also retain
+// their maker/type identity so distinct stock records cannot be conflated.
 class PartCounter
 {
 public:
     void add(PartCategory category, const QString &partNumber, const QString &description,
-             const QString &reference)
+             const QString &reference, const QString &catalogRef = {})
     {
-        const auto key = std::make_pair(int(category), partNumber.trimmed());
+        const auto key = std::make_tuple(int(category), partNumber.trimmed(), catalogRef);
         auto it = m_index.find(key);
         if (it == m_index.end()) {
             it = m_index.emplace(key, m_lines.size()).first;
@@ -67,7 +70,7 @@ public:
     }
 
 private:
-    std::map<std::pair<int, QString>, size_t> m_index;
+    std::map<std::tuple<int, QString, QString>, size_t> m_index;
     std::vector<PartLine> m_lines;
 };
 
@@ -283,20 +286,25 @@ Bom buildBom(const Harness &harness, const Library &library)
     };
     PartCounter parts;
     for (const Connector &c : harness.connectors) {
+        const auto *record = catalogConnectorRecord(library, c);
+        const bool header = !c.extra.value(u"catalogRef").toString().isEmpty() && record
+            && record->value(u"type").toString() == u"header";
         if (c.factory) {
             // The housing is already there; add-on wires in its cavities still need terminals.
             for (const Pin &p : c.pins) {
                 if (p.isCavityPlug || !wiredPins.contains(c.id + QLatin1Char('/') + p.id))
                     continue;
                 const QString reference = QStringLiteral("%1 : %2").arg(c.label, p.label);
-                parts.add(PartCategory::Terminal, p.terminalPartNumber, {}, reference);
+                if (!header || !p.terminalPartNumber.trimmed().isEmpty())
+                    parts.add(PartCategory::Terminal, p.terminalPartNumber, {}, reference);
                 if (!p.sealPartNumber.trimmed().isEmpty())
                     parts.add(PartCategory::Seal, p.sealPartNumber, {}, reference);
             }
             continue;
         }
-        parts.add(PartCategory::Connector, c.partNumber, c.description.isEmpty() ? c.manufacturer : c.description,
-                  c.label);
+        parts.add(PartCategory::Connector, c.partNumber,
+                  header ? c.manufacturer + QStringLiteral(" — ") + c.description : (c.description.isEmpty() ? c.manufacturer : c.description),
+                  c.label, header ? c.extra.value(u"catalogRef").toString() : QString());
         if (!c.backshellPartNumber.trimmed().isEmpty())
             parts.add(PartCategory::Backshell, c.backshellPartNumber, {}, c.label);
         if (!c.strainReliefPartNumber.trimmed().isEmpty())
@@ -311,7 +319,10 @@ Bom buildBom(const Harness &harness, const Library &library)
             }
             if (!wiredPins.contains(c.id + QLatin1Char('/') + p.id))
                 continue;
-            parts.add(PartCategory::Terminal, p.terminalPartNumber, {}, reference);
+            // Fixed board pins are part of a selected header. Preserve any
+            // explicitly entered terminal, but do not invent a loose contact.
+            if (!header || !p.terminalPartNumber.trimmed().isEmpty())
+                parts.add(PartCategory::Terminal, p.terminalPartNumber, {}, reference);
             if (!p.sealPartNumber.trimmed().isEmpty())
                 parts.add(PartCategory::Seal, p.sealPartNumber, {}, reference);
         }
@@ -329,8 +340,13 @@ Bom buildBom(const Harness &harness, const Library &library)
         parts.add(PartCategory::Splice, s.partNumber, {}, s.label);
     }
     for (const LayoutAccessory &a : harness.accessories) {
-        parts.add(a.kind == AccessoryKind::Label ? PartCategory::Label : PartCategory::Tie, a.partNumber, {},
-                  a.text);
+        const auto ref = a.extra.value(u"catalogRef").toString();
+        const auto *record = catalogPartByReference(library, ref);
+        const bool exact = record && record->value(u"partNumber").toString() == a.partNumber;
+        const auto description = exact ? record->value(u"manufacturer").toString() + QStringLiteral(" — ")
+            + record->value(u"description").toString() : QString();
+        parts.add(a.kind == AccessoryKind::Label ? PartCategory::Label : PartCategory::Tie, a.partNumber, description,
+                  a.text, exact ? ref : QString());
     }
     bom.parts = parts.take();
 

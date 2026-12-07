@@ -221,14 +221,51 @@ std::optional<PinPartKind> cavityKind(const QString &type)
 
 QString partNumber(const QJsonObject &part) { return part.value(u"partNumber").toString().trimmed(); }
 QString partType(const QJsonObject &part) { return part.value(u"type").toString(); }
+bool connectorTarget(const QJsonObject &p)
+{
+    return p.value(u"category").toString() == u"connectors" && (partType(p) == u"connector" || partType(p) == u"header");
+}
+bool explicitIdentity(const QJsonObject &p)
+{
+    return !partNumber(p).isEmpty() && !p.value(u"manufacturer").toString().trimmed().isEmpty();
+}
+
+template<class Predicate>
+std::vector<const QJsonObject *> exactChoices(const Library &library, Predicate eligible)
+{
+    QHash<QString, int> counts;
+    for (const auto &part : library.catalogParts)
+        if (eligible(part) && explicitIdentity(part)) ++counts[catalogReference(part)];
+    std::vector<const QJsonObject *> result;
+    for (const auto &part : library.catalogParts)
+        if (eligible(part) && explicitIdentity(part) && counts.value(catalogReference(part)) == 1)
+            result.push_back(&part);
+    return result;
+}
 }
 
 void addCatalogSelectorParts(Library &library)
 {
     QHash<QString, int> numbers;
-    const auto countKey = [](const QJsonObject &p) { return partType(p) + u':' + partNumber(p).toCaseFolded(); };
+    // Both housing types share a P/N-keyed legacy selector. Do not let a
+    // header shadow a connector or a different maker on that shared target.
+    const auto countKey = [](const QJsonObject &p) {
+        return (connectorTarget(p) ? QStringLiteral("connector-target") : partType(p)) + u':' + partNumber(p).toCaseFolded();
+    };
     for (const auto &p : library.catalogParts)
         ++numbers[countKey(p)];
+    // The effective library may include a previously embedded projection.
+    // Suppress ambiguous projected rows, not independently entered native
+    // rows or the project-owned raw snapshots.
+    QSet<QString> nativeHousingNumbers;
+    for (const auto &p : library.connectorParts)
+        if (p.extra.value(u"catalogRef").toString().isEmpty())
+            nativeHousingNumbers.insert(p.partNumber.trimmed().toCaseFolded());
+    std::erase_if(library.connectorParts, [&](const ConnectorPart &p) {
+        const auto target = p.partNumber.trimmed().toCaseFolded();
+        return !p.extra.value(u"catalogRef").toString().isEmpty()
+            && (numbers.value(QStringLiteral("connector-target:") + target) > 1 || nativeHousingNumbers.contains(target));
+    });
     for (const auto &part : library.catalogParts) {
         const QString category = part.value(u"category").toString();
         const QString type = partType(part);
@@ -283,7 +320,8 @@ void addCatalogSelectorParts(Library &library)
                 *found = projected;
         } else if (numbers.value(countKey(part)) == 1) {
             const QString description = part.value(u"description").toString();
-            if (type == u"connector") {
+            if (connectorTarget(part)) {
+                if (!explicitIdentity(part)) continue;
                 auto cavities = partStrings(part, u"cavities");
                 if (cavities.isEmpty()) {
                     const int count = part.value(u"cavityCount").toInt();
@@ -297,6 +335,7 @@ void addCatalogSelectorParts(Library &library)
                 const QString contacts = part.value(u"contacts").toString();
                 const Gender gender = contacts == u"male" ? Gender::Male
                     : contacts == u"female" ? Gender::Female : Gender::None;
+                info[u"catalogType"] = type;
                 const auto found = std::find_if(library.connectorParts.begin(), library.connectorParts.end(),
                     [&](const ConnectorPart &c) { return c.partNumber.compare(pn, Qt::CaseInsensitive) == 0; });
                 const ConnectorPart projected{pn, brand, family, description, gender, cavities,
@@ -358,12 +397,82 @@ std::vector<const QJsonObject *> catalogRingTerminals(const Library &library)
     return choices;
 }
 
+const QJsonObject *catalogPartByReference(const Library &library, const QString &reference)
+{
+    if (reference.isEmpty()) return nullptr;
+    const QJsonObject *result = nullptr;
+    for (const auto &part : library.catalogParts) {
+        if (catalogReference(part) != reference) continue;
+        if (result) return nullptr;
+        result = &part;
+    }
+    return result;
+}
+
+std::vector<const QJsonObject *> catalogTapeParts(const Library &library)
+{
+    return exactChoices(library, [](const auto &p) { return p.value(u"category").toString() == u"tape-wrap"; });
+}
+
+std::vector<const QJsonObject *> catalogClampParts(const Library &library)
+{
+    return exactChoices(library, [](const auto &p) {
+        return p.value(u"category").toString() == u"mounting-hardware" && partType(p) == u"clamp";
+    });
+}
+
+std::vector<const QJsonObject *> catalogAccessoryParts(const Library &library, AccessoryKind kind)
+{
+    return exactChoices(library, [kind](const auto &p) {
+        const auto category = p.value(u"category").toString();
+        const auto type = partType(p);
+        if (kind == AccessoryKind::Tie) return category == u"lacing-ties" && type == u"tie";
+        return category == u"labels-markers" && (type == u"marker" || type == u"continuous-label" || type == u"fixed-label");
+    });
+}
+
+CatalogSelection catalogSelection(const Library &library, const QJsonObject &part)
+{
+    using Path = CatalogSelectionPath;
+    const QString ref = catalogReference(part);
+    const auto projected = [&](const auto &entries) {
+        return std::any_of(entries.begin(), entries.end(), [&](const auto &entry) {
+            return entry.extra.value(u"catalogRef").toString() == ref;
+        });
+    };
+    const auto chosen = [&](const auto &entries) {
+        return std::any_of(entries.begin(), entries.end(), [&](const auto *entry) { return catalogReference(*entry) == ref; });
+    };
+    if (projected(library.sleevings)) return {Path::Sleeving, {}};
+    if (projected(library.wireTypes)) return {Path::Wire, {}};
+    if (projected(library.connectorParts)) return {Path::Connector, {}};
+    if (projected(library.pinParts)) return {Path::PinPart, {}};
+    if (partType(part) == u"cable" && chosen(catalogCables(library, size_t(part.value(u"conductorCount").toInt())))) return {Path::Cable, {}};
+    if (partType(part) == u"ring" && chosen(catalogRingTerminals(library))) return {Path::Ring, {}};
+    if (chosen(catalogTapeParts(library))) return {Path::Tape, {}};
+    if (chosen(catalogClampParts(library))) return {Path::Clamp, {}};
+    if (chosen(catalogAccessoryParts(library, AccessoryKind::Label))) return {Path::Label, {}};
+    if (chosen(catalogAccessoryParts(library, AccessoryKind::Tie))) return {Path::Tie, {}};
+    if (partType(part) == u"backshell") {
+        QStringList contexts;
+        for (const auto &housing : library.catalogParts) {
+            if (!connectorTarget(housing) || documentedConnector(library, housing.value(u"manufacturer").toString(), partNumber(housing)) != &housing)
+                continue;
+            if (chosen(compatibleConnectorAccessories(library, housing, u"backshell")))
+                contexts << housing.value(u"manufacturer").toString() + u' ' + partNumber(housing);
+        }
+        if (!contexts.isEmpty()) return {Path::Backshell, contexts};
+    }
+    return {};
+}
+
 std::vector<PartChoice> pinPartChoices(const Library &library, const QString &housingPartNumber,
-                                       PinPartKind kind)
+                                       PinPartKind kind, const QString &catalogRef)
 {
     std::vector<PartChoice> choices;
     QSet<QString> listed;
-    if (const ConnectorPart *housing = library.connectorPart(housingPartNumber)) {
+    if (const ConnectorPart *housing = library.connectorPart(housingPartNumber);
+        housing && (catalogRef.isEmpty() || housing->extra.value(u"catalogRef").toString() == catalogRef)) {
         for (const QString &number : housing->parts(kind)) {
             if (listed.contains(number))
                 continue;
@@ -406,7 +515,8 @@ Library usedLibraryEntries(const Harness &harness, const Library &library)
     Library used;
     QSet<QString> refs;
     for (const Connector &c : harness.connectors) {
-        if (const auto *record = documentedConnector(library, c.manufacturer, c.partNumber)) {
+        refs.insert(c.extra.value(u"catalogRef").toString());
+        if (const auto *record = documentedConnector(library, c)) {
             refs.insert(catalogReference(*record));
             for (const auto type : {QStringView(u"connector-boot"), QStringView(u"backshell"), QStringView(u"contact"),
                                     QStringView(u"connector-seal"), QStringView(u"cavity-plug")}) {
@@ -424,7 +534,10 @@ Library usedLibraryEntries(const Harness &harness, const Library &library)
     for (const FreeEnd &f : harness.freeEnds)
         refs.insert(f.extra.value(u"catalogRef").toString());
     for (const ConnectorPart &p : library.connectorParts) {
-        if (connectors.contains(p.partNumber)) {
+        if (connectors.contains(p.partNumber) && std::any_of(harness.connectors.begin(), harness.connectors.end(), [&](const Connector &c) {
+            const auto ref = c.extra.value(u"catalogRef").toString();
+            return c.partNumber.trimmed() == p.partNumber && (ref.isEmpty() || p.extra.value(u"catalogRef").toString() == ref);
+        })) {
             used.connectorParts.push_back(p);
             refs.insert(p.extra.value(u"catalogRef").toString());
         }

@@ -6,6 +6,7 @@
 #include "calc/Bundle.h"
 #include "model/HarnessModel.h"
 #include "model/Library.h"
+#include "model/ConnectorCatalog.h"
 
 #include <QFile>
 #include <QJsonDocument>
@@ -22,6 +23,53 @@ class TestCatalogCsv : public QObject
     Q_OBJECT
 
 private slots:
+    void sharedConnectorHeaderTargetRejectsAmbiguity()
+    {
+        // Synthetic fixtures only: a connector and a header with the same
+        // spelling target the same P/N-keyed legacy selector.
+        QJsonObject header{{u"category"_s,u"connectors"_s},{u"type"_s,u"header"_s},
+            {u"manufacturer"_s,u"Test fixture maker"_s},{u"partNumber"_s,u"PART-01"_s},
+            {u"cavityCount"_s,34}};
+        Library lib;
+        lib.catalogParts = {header};
+        addCatalogSelectorParts(lib);
+        QCOMPARE(lib.connectorParts.size(), size_t(1));
+        QCOMPARE(lib.connectorParts.front().cavityLabels.size(), 34);
+        QCOMPARE(lib.connectorParts.front().extra.value(u"catalogRef").toString(), catalogReference(header));
+        QVERIFY(lib.connectorParts.front().extra.value(u"cavityLabelsUnverified").toBool());
+        const auto originalProjection = lib.connectorParts.front();
+        auto collision = header;
+        collision[u"type"] = u"connector"_s;
+        lib.catalogParts.push_back(collision);
+        addCatalogSelectorParts(lib);
+        QVERIFY(lib.connectorParts.empty()); // also remove the stale embedded projection
+        QCOMPARE(catalogSelection(lib,header).path, CatalogSelectionPath::None);
+        QCOMPARE(catalogSelection(lib,collision).path, CatalogSelectionPath::None);
+        QCOMPARE(lib.catalogParts.size(),size_t(2));
+        Connector assigned;
+        assigned.partNumber = u"PART-01"_s;
+        assigned.manufacturer = u"Test fixture maker"_s;
+        assigned.extra[u"catalogRef"] = catalogReference(header);
+        QVERIFY(catalogConnectorRecord(lib, assigned) && *catalogConnectorRecord(lib, assigned) == header);
+        // Same target across different manufacturers and case spellings.
+        collision[u"manufacturer"] = u"Other test maker"_s;
+        collision[u"partNumber"] = u"part-01"_s;
+        lib.catalogParts[1] = collision;
+        addCatalogSelectorParts(lib);
+        QVERIFY(lib.connectorParts.empty());
+        ConnectorPart custom = originalProjection;
+        custom.extra = {};
+        custom.manufacturer = u"Native custom"_s;
+        lib.connectorParts = {custom, originalProjection};
+        addCatalogSelectorParts(lib);
+        QCOMPARE(lib.connectorParts.size(),size_t(1));
+        QCOMPARE(lib.connectorParts.front(),custom);
+        lib.catalogParts.pop_back();
+        addCatalogSelectorParts(lib);
+        QCOMPARE(lib.connectorParts.front(),custom);
+        QCOMPARE(catalogSelection(lib,header).path,CatalogSelectionPath::None);
+    }
+
     void schemasAndTypesRoundTrip()
     {
         QString archiveError;

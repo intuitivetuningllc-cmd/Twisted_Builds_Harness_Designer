@@ -351,6 +351,9 @@ QString availableParts(const Harness &harness, const Library &library, const Con
     }
     if (!anyClamp) html += none.toHtmlEscaped();
     const auto *native = library.connectorPart(c.partNumber);
+    const auto ref = c.extra.value(u"catalogRef").toString();
+    if (native && !ref.isEmpty() && native->extra.value(u"catalogRef").toString() != ref)
+        native = nullptr;
     for (const auto &[key, title, kind] : {std::tuple{QStringView(u"terminals"), Tr::tr("Terminals"), PinPartKind::Terminal},
                                           std::tuple{QStringView(u"seals"), Tr::tr("Seals"), PinPartKind::Seal},
                                           std::tuple{QStringView(u"plugs"), Tr::tr("Cavity plugs"), PinPartKind::Plug}}) {
@@ -496,7 +499,7 @@ QString connectorPreviewTooltip(Document *document, const QString &connectorId, 
     const auto *c = model->find<Connector>(connectorId);
     if (!c)
         return {};
-    const auto *record = documentedConnector(model->library(), c->manufacturer, c->partNumber);
+    const auto *record = documentedConnector(model->library(), *c);
     auto faces = record && connectorCatalogError(*record).isEmpty() ? record->value(u"physicalFaces").toArray() : QJsonArray{};
     if (faces.isEmpty())
         return Tr::tr("%1 — physical pinout unavailable. %2").arg(c->partNumber, connectorUnavailable(model->library(), *c, record));
@@ -522,7 +525,7 @@ void showConnectorPreview(Document *document, const QString &connectorId, QWidge
     const auto *c = model->find<Connector>(connectorId);
     if (!c)
         return;
-    const auto *record = documentedConnector(model->library(), c->manufacturer, c->partNumber);
+    const auto *record = documentedConnector(model->library(), *c);
     QDialog dialog(parent);
     dialog.setWindowTitle(Tr::tr("Physical connector and compatible parts — %1").arg(c->label));
     dialog.resize(650, 720);

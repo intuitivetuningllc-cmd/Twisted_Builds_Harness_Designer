@@ -492,21 +492,45 @@ void CatalogPage::showDetails()
     if (!part.contains(u"native")) {
         Library model = m_library;
         addCatalogSelectorParts(model);
-        const QString ref = catalogReference(part);
-        const auto contains = [&ref](const auto &items) {
-            return std::any_of(items.begin(), items.end(), [&](const auto &item) {
-                return item.extra.value(u"catalogRef").toString() == ref;
-            });
-        };
-        const auto cables = catalogCables(model, size_t(part.value(u"conductorCount").toInt()));
-        const auto rings = catalogRingTerminals(model);
-        const auto matching = [&](const auto *p) { return catalogReference(*p) == ref; };
-        const bool assignable = contains(model.sleevings) || contains(model.wireTypes)
-            || contains(model.connectorParts) || contains(model.pinParts)
-            || std::any_of(cables.begin(), cables.end(), matching)
-            || std::any_of(rings.begin(), rings.end(), matching);
-        const QString availability = assignable ? tr("Available in a harness selector.")
-            : tr("Catalog only. No unambiguous selector entry is available for this record.");
+        const auto selection = catalogSelection(model, part);
+        using Path = CatalogSelectionPath;
+        QString availability;
+        switch (selection.path) {
+        case Path::Wire: availability = tr("Available: select a wire in Schematic > Properties > Wire type."); break;
+        case Path::Sleeving: availability = tr("Available: select a branch in Layout > Manage Layers… > Add Additional Protection Layer > Library part."); break;
+        case Path::Connector: availability = tr("Available: select a connector in Schematic > Properties > Part number (library dropdown for connectors and headers)."); break;
+        case Path::PinPart: availability = tr("Available: select a connector and use the terminal, seal or plug part-number selector in its pin table."); break;
+        case Path::Cable: availability = tr("Available: select a bought cable > Choose Cable from Catalog… (matching conductor count)."); break;
+        case Path::Ring: availability = tr("Available: select an eyelet/ring terminal > Choose Ring Terminal from Catalog…"); break;
+        case Path::Tape: availability = tr("Available: select a branch in Layout > Manage Layers… > Add Additional Protection Layer > Library part (tape), or right-click the branch > Add Tape / Wrap… . Wrap quantity and fit require documented inputs."); break;
+        case Path::Clamp: availability = tr("Available: select a Zip tie / strain relief in Layout > Review Clamp Size… . Explicit selection is independent of diameter fit."); break;
+        case Path::Backshell: availability = tr("Available: select a connector assigned to %1, then Properties > Backshell (compatible part-number suggestions). Documented compatibility is not universal fit.").arg(selection.contexts.join(u"; "_s)); break;
+        case Path::Label: availability = tr("Available: select a Label in Layout > Properties > Catalog… beside Part number (Choose Label Stock from Catalog). Stock selection does not set coverage or dimensions."); break;
+        case Path::Tie: availability = tr("Available: select a Zip tie / strain relief in Layout > Properties > Catalog… beside Part number (Choose Cable Tie from Catalog). One placed tie is one piece; package quantity is separate."); break;
+        case Path::None: {
+            const auto type = part.value(u"type").toString();
+            const auto category = part.value(u"category").toString();
+            if (type == u"wire")
+                availability = tr("Catalog only. The Wire type selector requires an unambiguous gauge and insulated OD. Missing or disputed dimensions are not used.");
+            else if (category == u"connectors")
+                availability = tr("Catalog only. The shared connector/header selector requires an unambiguous part number and documented positions. A conflicting identity or existing custom part may prevent assignment.");
+            else if (category == u"boots-backshells")
+                availability = tr("Catalog only. No supported compatible backshell or dedicated molded boot assignment workflow is available for this record.");
+            else if (category == u"splices-shield-terminations")
+                availability = tr("Catalog only. Dedicated shield/drain termination selection is not implemented.");
+            else if (category == u"adhesives")
+                availability = tr("Catalog only. Dedicated adhesive application/consumption selection is not implemented.");
+            else availability = tr("Catalog only. No unambiguous typed selector entry is available for this record.");
+            break;
+        }}
+        if (part.value(u"verification").toString() == u"conflict")
+            availability += tr(" Conflicting source evidence; fit remains unknown where the required dimensions are disputed.");
+        else if (selection.path != Path::None)
+            availability += tr(" Selectable does not certify fit, dimensions or installation.");
+        if (selection.path == Path::Clamp && (!part.value(u"applicationMinMm").isDouble() || !part.value(u"applicationMaxMm").isDouble()))
+            availability += tr(" Diameter fit is unknown: at least one application diameter limit is unavailable.");
+        if (selection.path == Path::Tape && (!part.value(u"tapeWidthMm").isDouble() || !part.value(u"tapeThicknessMm").isDouble()))
+            availability += tr(" Tape width or thickness is unavailable; automatic wrap quantity may be unknown.");
         html += u"<p><b>%1</b></p>"_s.arg(availability.toHtmlEscaped());
     }
     html += u"<h4>%1</h4><table cellspacing=\"6\">"_s.arg(tr("Specifications").toHtmlEscaped());

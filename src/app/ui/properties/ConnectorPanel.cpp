@@ -260,9 +260,9 @@ std::vector<PartChoice> PinTableModel::partChoices(int column) const
     }
     const auto *model = m_document->model();
     const auto &library = model->library();
-    auto choices = pinPartChoices(library, housingPartNumber(), kind);
     const auto *c = model->find<Connector>(m_connectorId);
-    const auto *record = c ? documentedConnector(library, c->manufacturer, c->partNumber) : nullptr;
+    auto choices = pinPartChoices(library, housingPartNumber(), kind, c ? c->extra.value(u"catalogRef").toString() : QString());
+    const auto *record = c ? documentedConnector(library, *c) : nullptr;
     if (record) {
         const QStringView type = kind == PinPartKind::Terminal ? QStringView(u"contact") : kind == PinPartKind::Seal ? QStringView(u"connector-seal") : QStringView(u"cavity-plug");
         const auto exact = compatibleConnectorAccessories(library, *record, type);
@@ -665,11 +665,11 @@ ConnectorPanel::ConnectorPanel(Document *document, QWidget *parent)
 
     m_partNumber->setCompleter(m_housings);
     m_partNumber->setAccessibleName(tr("Connector part number"));
-    m_partNumber->setToolTip(tr("Type or pick a housing from the parts library to fill the maker, "
+    m_partNumber->setToolTip(tr("Type or pick a connector or header from the parts library to fill the maker, "
                                 "description and pins. Any other part number is kept as typed."));
     auto *browse = new QToolButton(this);
     browse->setArrowType(Qt::DownArrow);
-    browse->setToolTip(tr("Show the connector housings in the parts library"));
+    browse->setToolTip(tr("Show connector housings and headers in the parts library"));
     browse->setAccessibleName(tr("Show library housings"));
     auto *partNumberRow = new QHBoxLayout;
     partNumberRow->addWidget(m_partNumber, 1);
@@ -678,7 +678,10 @@ ConnectorPanel::ConnectorPanel(Document *document, QWidget *parent)
         m_partNumber->setFocus();
         showCompletions(m_housings, QString());
     });
-    connect(m_housings, qOverload<const QString &>(&QCompleter::activated), this, [this] { commitInfo(); });
+    connect(m_housings, qOverload<const QString &>(&QCompleter::activated), this, [this](const QString &pn) {
+        m_partNumber->setText(pn);
+        commitInfoFromFields(true);
+    });
     connect(document->model(), &HarnessModel::libraryChanged, this, &ConnectorPanel::refreshHousings);
     connect(document->model(), &HarnessModel::harnessReset, this, &ConnectorPanel::refreshHousings);
     refreshHousings();
@@ -824,7 +827,7 @@ void ConnectorPanel::refreshPreview()
     const auto *c = model->find<Connector>(m_id);
     if (!c) { m_physicalPreview->clear(); m_mates->clear(); return; }
     m_physicalPreview->setText(connectorPreviewTooltip(m_document, m_id, 144));
-    const auto *record = documentedConnector(model->library(), c->manufacturer, c->partNumber);
+    const auto *record = documentedConnector(model->library(), *c);
     const QString previous = m_mates->currentData().toString();
     m_mates->clear();
     m_mates->addItem(tr("Choose to review (not assigned)"), QString());
@@ -845,6 +848,11 @@ void ConnectorPanel::refreshPreview()
 
 void ConnectorPanel::commitInfo()
 {
+    commitInfoFromFields(false);
+}
+
+void ConnectorPanel::commitInfoFromFields(bool explicitPick)
+{
     if (!m_pendingHousing.isEmpty()) return;
     const Connector *current = m_document->model()->find<Connector>(m_id);
     if (!current)
@@ -859,11 +867,16 @@ void ConnectorPanel::commitInfo()
     updated.gender = Gender(m_gender->currentData().toInt());
     updated.factory = m_factory->isChecked();
     updated.notes = m_notes->toPlainText();
-    if (updated.partNumber.trimmed() != current->partNumber.trimmed()) {
-        if (const ConnectorPart *housing = m_document->model()->library().connectorPart(updated.partNumber)) {
+    if (const ConnectorPart *housing = m_document->model()->library().connectorPart(updated.partNumber)) {
+        if (updated.partNumber.trimmed() != current->partNumber.trimmed()
+            || (explicitPick && housing->extra.value(u"catalogRef") != current->extra.value(u"catalogRef"))) {
             applyHousing(updated, *housing);
             return;
         }
+    }
+    if (updated.partNumber.trimmed() != current->partNumber.trimmed() || updated.manufacturer != current->manufacturer) {
+        updated.extra.remove(u"catalogRef");
+        updated.extra.remove(u"catalogType");
     }
     if (updated != *current)
         m_document->undoStack()->push(
@@ -899,6 +912,14 @@ void ConnectorPanel::applyHousing(Connector edited, const ConnectorPart &housing
     }
     edited.extra.remove(u"cavityLabelsUnverified");
     if (logicalOnly) edited.extra[u"cavityLabelsUnverified"] = true;
+    edited.extra.remove(u"catalogRef");
+    edited.extra.remove(u"catalogType");
+    const auto ref = housing.extra.value(u"catalogRef").toString();
+    if (!ref.isEmpty()) {
+        edited.extra[u"catalogRef"] = ref;
+        if (housing.extra.contains(u"catalogType"))
+            edited.extra[u"catalogType"] = housing.extra.value(u"catalogType");
+    }
     edited.partNumber = housing.partNumber;
     if (!housing.manufacturer.isEmpty())
         edited.manufacturer = housing.manufacturer;
@@ -940,6 +961,8 @@ void ConnectorPanel::refreshHousings()
                                    .join(u", "_s);
         if (!detail.isEmpty())
             text += u" — "_s + detail;
+        if (housing.extra.value(u"catalogType").toString() == u"header")
+            text += tr(" — Board header");
         if (housing.extra.value(u"cavityLabelsUnverified").toBool())
             text += tr(" — documented positions only; cavity map unavailable");
         if (housing.approximate)

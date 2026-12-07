@@ -2,7 +2,8 @@
 # Run the staged Windows executable on the disposable CI runner desktop.
 param(
     [Parameter(Mandatory)][string]$Exe,
-    [Parameter(Mandatory)][string]$Project
+    [Parameter(Mandatory)][string]$Project,
+    [Parameter(Mandatory)][string]$PreviewName
 )
 $ErrorActionPreference = 'Stop'
 $Exe = (Resolve-Path -LiteralPath $Exe).Path
@@ -63,7 +64,7 @@ function Test-Launch([bool]$WithProject) {
         Wait-Condition {
             $p.Refresh()
             -not $p.HasExited -and $p.MainWindowHandle -ne [IntPtr]::Zero -and
-                $p.MainWindowTitle.Contains('CatalogReview1.8') -and $p.MainWindowTitle.Contains($expected)
+                $p.MainWindowTitle.Contains($PreviewName) -and $p.MainWindowTitle.Contains($expected)
         } "GUI launch did not present the expected title ($expected)."
         $handle = $p.MainWindowHandle
         Write-Output "Launch verified: $($p.MainWindowTitle)"

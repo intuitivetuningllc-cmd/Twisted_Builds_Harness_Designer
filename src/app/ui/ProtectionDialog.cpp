@@ -193,9 +193,8 @@ bool editLayer(ProtectionLayer &layer, const LayoutSegment &segment, const Libra
     if (!tapeOnly)
         for (const Sleeving &part : sorted)
             parts->addItem(partLabel(library, part.id), part.id);
-    for (const auto &record : library.catalogParts) {
-        if (record.value(u"category").toString() != u"tape-wrap") continue;
-        const auto ref = catalogReference(record);
+    for (const auto *record : catalogTapeParts(library)) {
+        const auto ref = catalogReference(*record);
         parts->addItem(partLabel(library, ref), ref);
     }
     if (!layer.sleevingId.isEmpty() && parts->findData(layer.sleevingId) < 0)
@@ -369,9 +368,7 @@ void manageProtectionLayers(Document *document, const QString &segmentId, QWidge
     LayoutSegment draft = *source;
     const auto &harness = model->harness();
     const auto &library = model->library();
-    if (tapeOnly && std::none_of(library.catalogParts.begin(), library.catalogParts.end(), [](const auto &p) {
-        return p.value(u"category").toString() == u"tape-wrap";
-    })) {
+    if (tapeOnly && catalogTapeParts(library).empty()) {
         QMessageBox::information(parent, Tr::tr("No tape library records"),
             Tr::tr("Open Parts Library > Update Library > Review missing tesa tape records (or Review All Missing Library Updates). "
                    "Select the records, click Apply, then OK in Parts Library to save. No layer was added."));

@@ -21,6 +21,18 @@ void addCatalogSelectorParts(Library &library);
 QString catalogReference(const QJsonObject &part);
 std::vector<const QJsonObject *> catalogCables(const Library &library, size_t conductors);
 std::vector<const QJsonObject *> catalogRingTerminals(const Library &library);
+std::vector<const QJsonObject *> catalogTapeParts(const Library &library);
+std::vector<const QJsonObject *> catalogClampParts(const Library &library);
+std::vector<const QJsonObject *> catalogAccessoryParts(const Library &library, AccessoryKind kind);
+// Resolve an explicitly assigned record; never guess from a part number alone.
+const QJsonObject *catalogPartByReference(const Library &library, const QString &reference);
+enum class CatalogSelectionPath { None, Wire, Sleeving, Connector, PinPart, Cable, Ring, Tape, Clamp, Backshell, Label, Tie };
+struct CatalogSelection {
+    CatalogSelectionPath path = CatalogSelectionPath::None;
+    QStringList contexts; // documented compatible housings, for backshells
+};
+// Pass the effective library (with selector parts projected), just as the UI does.
+CatalogSelection catalogSelection(const Library &library, const QJsonObject &part);
 
 // Entries of `library` referenced by the harness (wire types of its wires, sleeving of its
 // segments, connector parts by the part numbers on its connectors, pins and free ends), for
@@ -38,6 +50,6 @@ struct PartChoice
     bool madeForHousing = false;
 };
 std::vector<PartChoice> pinPartChoices(const Library &library, const QString &housingPartNumber,
-                                       PinPartKind kind);
+                                       PinPartKind kind, const QString &catalogRef = {});
 
 } // namespace tbh

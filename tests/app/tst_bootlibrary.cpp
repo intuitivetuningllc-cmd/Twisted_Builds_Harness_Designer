@@ -17,11 +17,17 @@
 #include "ui/MainWindow.h"
 #include "ui/ProtectionDialog.h"
 #include "ui/properties/ConnectorPanel.h"
+#include "ui/properties/LayoutPanels.h"
 #include "bom/Bom.h"
+#include "bom/BomCsv.h"
+#include "calc/Protection.h"
+#include "print/PdfExport.h"
 
 #include <QAction>
 #include <QAbstractButton>
 #include <QComboBox>
+#include <QCompleter>
+#include <QInputDialog>
 #include <QDialogButtonBox>
 #include <QDir>
 #include <QFile>
@@ -392,7 +398,7 @@ private slots:
         QVERIFY(io::catalog::apply(baseline, repeat) == baseline);
         Library projected = baseline;
         addCatalogSelectorParts(projected);
-        QCOMPARE(projected.connectorParts.size(), size_t(84));
+        QCOMPARE(projected.connectorParts.size(), size_t(87));
         QVERIFY(projected.connectorPart(u"DTM04-08PB"_s)->extra.value(u"cavityLabelsUnverified").toBool());
         QVERIFY(!projected.connectorPart(u"DTM04-4P"_s)->extra.value(u"cavityLabelsUnverified").toBool());
         QCOMPARE(projected.wireTypes.size(), size_t(2));
@@ -725,6 +731,317 @@ private slots:
         harness.connectors.front() = connector;
         doc.model()->reset(harness);
         QVERIFY(connectorPreviewTooltip(&doc, connector.id).contains(u"physical pinout unavailable"));
+    }
+
+    void existingCatalogSelectionCoverage()
+    {
+        const Library raw = libraryStore::defaultLibrary();
+        Library resolved = raw;
+        addCatalogSelectorParts(resolved);
+        using Path = CatalogSelectionPath;
+        QSet<QString> withheld;
+        QMap<int,int> counts;
+        int sourceBacked = 0, conflicts = 0;
+        for (const auto &part : raw.catalogParts) {
+            const auto path = catalogSelection(resolved, part).path;
+            ++counts[int(path)];
+            if (path == Path::None) withheld.insert(part.value(u"partNumber").toString());
+            if (part.value(u"verification").toString() == u"source-backed") ++sourceBacked;
+            if (part.value(u"verification").toString() == u"conflict") ++conflicts;
+        }
+        QCOMPARE(raw.catalogParts.size(),size_t(151));
+        QCOMPARE(sourceBacked,149);
+        QCOMPARE(conflicts,2);
+        QCOMPARE(counts.value(int(Path::None)),8);
+        QCOMPARE(int(raw.catalogParts.size()) - counts.value(int(Path::None)),143);
+        const QSet<QString> expected{u"2160313004"_s,u"DTM4S-BT"_s,u"259472-000"_s,u"975754-000"_s,
+            u"090186-000"_s,u"346656-000"_s,u"775210-000"_s,u"878677-000"_s};
+        QCOMPARE(withheld,expected);
+        LibraryDialog library(raw);
+        auto *page = library.findChild<CatalogPage *>();
+        QVERIFY(page);
+        auto *table = named<QTableWidget>(*page,u"Catalog results"_s);
+        auto *search = named<QLineEdit>(*page,u"Search parts and sources"_s);
+        auto *details = named<QTextBrowser>(*page,u"Catalog part details"_s);
+        QVERIFY(table && search && details);
+        const auto check = [&](const QString &pn, const QString &path, bool unavailable = false) {
+            search->setText(pn);
+            for (int row = 0; row < table->rowCount(); ++row) {
+                if (table->item(row,2)->text() != pn) continue;
+                table->selectRow(row);
+                const auto text = details->toPlainText();
+                return text.contains(path) && text.contains(u"Catalog only"_s) == unavailable;
+            }
+            return false;
+        };
+        for (const auto &pn : {u"51036-00060-02"_s,u"51036-01266-02"_s,u"7000050064"_s,u"7000050121"_s,u"7010350130"_s})
+            QVERIFY2(check(pn,u"Add Tape / Wrap"_s),qPrintable(pn));
+        for (const auto &pn : {u"151-01439"_s,u"151-01457"_s})
+            QVERIFY2(check(pn,u"Review Clamp Size"_s),qPrintable(pn));
+        QVERIFY(details->toPlainText().contains(u"Conflicting source evidence"_s));
+        QVERIFY(details->toPlainText().contains(u"fit remains unknown"_s));
+        if (const auto out=qEnvironmentVariable("TBH_CATALOG_SCREENSHOT_DIR"); !out.isEmpty()) {
+            library.resize(1250,800); library.show();
+            QTest::qWait(30);
+            QVERIFY(library.grab().save(QDir(out).filePath(u"clamp-availability-1.9.png"_s)));
+        }
+        QVERIFY(check(u"1028-027-0405"_s,u"TE Connectivity DTM04-4P"_s));
+        for (const auto &pn : {u"6437288-2"_s,u"2-6437285-6"_s,u"2-6447232-4"_s})
+            QVERIFY2(check(pn,u"library dropdown for connectors and headers"_s),qPrintable(pn));
+        QVERIFY(check(u"5273550001"_s,u"Choose Label Stock from Catalog"_s));
+        QVERIFY(check(u"0173830001"_s,u"Choose Label Stock from Catalog"_s));
+        QVERIFY(check(u"111-01914"_s,u"Choose Cable Tie from Catalog"_s));
+        QVERIFY(check(u"2160313004"_s,u"Missing or disputed dimensions"_s,true));
+        for (const auto &pn : expected) {
+            if (pn == u"2160313004") continue;
+            QVERIFY2(check(pn,u"Catalog only"_s,true),qPrintable(pn));
+        }
+        // Actual existing controls expose all five tape records, both clamps
+        // including the conflict, and the exact compatible backshell.
+        Document doc;
+        doc.model()->setUserLibrary(raw);
+        Harness h = testing::sample();
+        h.connectors.front().partNumber = u"DTM04-4P"_s;
+        h.connectors.front().manufacturer = u"TE Connectivity"_s;
+        LayoutAccessory tie;
+        tie.id=u"tie-test"_s; tie.kind=AccessoryKind::Tie; tie.segmentId=u"seg1"_s; tie.offsetMm=30;
+        h.accessories = {tie};
+        doc.model()->reset(h);
+        QWidget owner;
+        bool tapeChoices = false;
+        QTimer::singleShot(0,&owner,[&] {
+            if (auto *modal = qobject_cast<QDialog *>(QApplication::activeModalWidget())) {
+                if (auto *parts = named<QComboBox>(*modal,u"Protection library part"_s)) {
+                    tapeChoices = parts->count()==6;
+                    for (const auto *part : catalogTapeParts(doc.model()->library()))
+                        tapeChoices = tapeChoices && parts->findData(catalogReference(*part)) >= 0;
+                }
+                modal->reject();
+            }
+        });
+        manageProtectionLayers(&doc,u"seg1"_s,&owner,true,{},true);
+        QVERIFY(tapeChoices);
+        QCOMPARE(doc.undoStack()->count(),0);
+        AccessoryPanel accessory(&doc);
+        accessory.setAccessory(tie.id);
+        QPushButton *clampButton = nullptr;
+        for (auto *button : accessory.findChildren<QPushButton *>())
+            if (button->text().startsWith(u"Review Clamp Size"_s)) clampButton=button;
+        QVERIFY(clampButton);
+        bool clampChoices=false, clampConflict=false, clampApplied=false;
+        QTimer clampDriver;
+        connect(&clampDriver,&QTimer::timeout,&accessory,[&] {
+            if (auto *dialog = qobject_cast<QInputDialog *>(QApplication::activeModalWidget())) {
+                auto *parts=dialog->findChild<QComboBox *>();
+                if (parts) {
+                    int selected=-1; bool first=false;
+                    for(int i=0;i<parts->count();++i) {
+                        const auto text=parts->itemText(i);
+                        first |= text.contains(u"151-01439"_s);
+                        if(text.contains(u"151-01457"_s)) {selected=i; clampConflict=text.contains(u"Fit unknown"_s);}
+                    }
+                    clampChoices=first && selected>=0;
+                    if(clampChoices) {parts->setCurrentIndex(selected); dialog->accept(); return;}
+                }
+                dialog->reject();
+            } else if (auto *message=qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+                clampApplied=message->text().contains(u"151-01457"_s);
+                message->button(QMessageBox::Yes)->click();
+            }
+        });
+        clampDriver.start(10); clampButton->click(); clampDriver.stop();
+        QVERIFY(clampChoices && clampConflict && clampApplied);
+        QCOMPARE(doc.model()->find<LayoutAccessory>(tie.id)->partNumber,u"151-01457"_s);
+        doc.undoStack()->undo();
+        QCOMPARE(*doc.model()->find<LayoutAccessory>(tie.id),tie);
+        ConnectorPanel connector(&doc);
+        connector.setConnector(h.connectors.front().id);
+        auto *backshell=named<QLineEdit>(connector,u"Backshell part number"_s);
+        QVERIFY(backshell && backshell->completer());
+        auto *choices=backshell->completer()->model();
+        QCOMPARE(choices->rowCount(),1);
+        QCOMPARE(choices->index(0,0).data().toString(),u"1028-027-0405"_s);
+        backshell->setText(u"1028-027-0405"_s);
+        emit backshell->editingFinished();
+        const auto bom=bom::buildBom(doc.model()->harness(),doc.model()->library());
+        QVERIFY(std::any_of(bom.parts.begin(),bom.parts.end(),[](const auto &p) {
+            return p.category==bom::PartCategory::Backshell && p.partNumber==u"1028-027-0405" && p.quantity==1;
+        }));
+    }
+
+    void selectionsHeadersLabelsTiesRoundTrip()
+    {
+        const Library starter=libraryStore::defaultLibrary();
+        Document doc;
+        doc.model()->setUserLibrary(starter);
+        auto h=testing::sample();
+        // Wire w1 links the first two selected board headers. Their fixed
+        // pins must not produce phantom loose-terminal requirements.
+        h.wires.resize(1);
+        const auto cover=std::find_if(starter.catalogParts.begin(),starter.catalogParts.end(),[](const auto &p) {
+            return p.value(u"partNumber").toString()==u"NB17592001";
+        });
+        QVERIFY(cover!=starter.catalogParts.end());
+        LayoutAccessory label;
+        label.id=u"label-stock"_s; label.kind=AccessoryKind::Label; label.segmentId=u"seg1"_s;
+        label.offsetMm=123.456789; label.text=u"ECU A"_s; label.partNumber=u"USER-MARKER"_s;
+        label.coverSleevingId=catalogReference(*cover); label.coverLengthMm=42.123456;
+        label.notes=u"Keep notes"_s; label.extra[u"labelSizing"]=QJsonObject{{u"labelMm"_s,32.12345},{u"legendText"_s,label.text}};
+        LayoutAccessory tie;
+        tie.id=u"tie-stock"_s; tie.kind=AccessoryKind::Tie; tie.segmentId=u"seg1"_s; tie.offsetMm=222.123456; tie.notes=u"Keep tie notes"_s;
+        h.accessories={label,tie};
+        doc.model()->reset(h);
+        ConnectorPanel connector(&doc);
+        auto *pn=named<QLineEdit>(connector,u"Connector part number"_s);
+        auto *status=named<QLabel>(connector,u"Physical connector preview"_s);
+        auto *mates=named<QComboBox>(connector,u"Documented mating options"_s);
+        QVERIFY(pn && pn->completer() && status && mates);
+        const QStringList headers{u"6437288-2"_s,u"2-6437285-6"_s,u"2-6447232-4"_s};
+        for (qsizetype i=0;i<headers.size();++i) {
+            const QString part=headers[i];
+            const QString id=h.connectors[size_t(i)].id;
+            connector.setConnector(id);
+            const Connector before=*doc.model()->find<Connector>(id);
+            const auto *record=documentedConnector(starter,u"TE Connectivity"_s,part);
+            QVERIFY(record && record->value(u"type").toString()==u"header");
+            auto *items=pn->completer()->model();
+            bool offered=false;
+            for(int row=0;row<items->rowCount();++row)
+                if(items->index(row,0).data(Qt::UserRole).toString()==part)
+                    offered=items->index(row,0).data().toString().contains(u"Board header"_s);
+            QVERIFY(offered);
+            auto choose=[&](bool accept) {
+                bool warned=false;
+                QTimer::singleShot(0,&connector,[&] {
+                    if(auto *message=qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+                        warned=message->text().contains(u"34 positions documented"_s) && message->text().contains(u"physical cavity map not yet available"_s);
+                        if (accept && i==0) {
+                            if (const auto out=qEnvironmentVariable("TBH_CATALOG_SCREENSHOT_DIR"); !out.isEmpty())
+                                warned=warned && message->grab().save(QDir(out).filePath(u"header-warning-1.9.png"_s));
+                        }
+                        if(!accept) {message->button(QMessageBox::Cancel)->click(); return;}
+                        for(auto *button:message->buttons()) if(button->text()==u"Use schematic positions") {button->click();return;}
+                        message->reject();
+                    }
+                });
+                pn->setText(part); emit pn->editingFinished();
+                return warned;
+            };
+            const int count=doc.undoStack()->count();
+            QVERIFY(choose(false));
+            QCOMPARE(*doc.model()->find<Connector>(id),before);
+            QCOMPARE(doc.undoStack()->count(),count);
+            QVERIFY(choose(true));
+            const Connector selected=*doc.model()->find<Connector>(id);
+            QCOMPARE(selected.partNumber,part); QCOMPARE(selected.manufacturer,u"TE Connectivity"_s);
+            QCOMPARE(selected.pins.size(),size_t(34)); QVERIFY(!selected.factory);
+            QCOMPARE(selected.extra.value(u"catalogRef").toString(),catalogReference(*record));
+            QCOMPARE(selected.extra.value(u"catalogType").toString(),u"header"_s);
+            QVERIFY(selected.extra.value(u"cavityLabelsUnverified").toBool());
+            QVERIFY(status->text().contains(u"exact catalog record found"_s));
+            QVERIFY(status->text().contains(u"34 positions documented"_s));
+            QVERIFY(mates->findData(u"4-1437290-1"_s)>=0);
+            QCOMPARE(doc.model()->harness().connectors.size(),h.connectors.size());
+            QCOMPARE(doc.model()->harness().wires,h.wires);
+            for(const auto &pin:selected.pins) QVERIFY(pin.terminalPartNumber.isEmpty());
+            QCOMPARE(doc.undoStack()->count(),count+1);
+            doc.undoStack()->undo(); QCOMPARE(*doc.model()->find<Connector>(id),before);
+            doc.undoStack()->redo(); QCOMPARE(*doc.model()->find<Connector>(id),selected);
+        }
+        AccessoryPanel accessory(&doc);
+        const auto chooseStock=[&](const QString &id,const QString &part,bool accept) {
+            accessory.setAccessory(id);
+            const auto kind=doc.model()->find<LayoutAccessory>(id)->kind;
+            auto *button=named<QPushButton>(accessory,kind==AccessoryKind::Label?u"Choose Label Stock from Catalog…"_s:u"Choose Cable Tie from Catalog…"_s);
+            if(!button) return false;
+            bool offered=false;
+            QTimer::singleShot(0,&accessory,[&] {
+                auto *modal=qobject_cast<QDialog *>(QApplication::activeModalWidget());
+                if(!modal) return;
+                auto *parts=named<QComboBox>(*modal,u"Accessory catalog stock"_s);
+                auto *info=named<QTextBrowser>(*modal,u"Accessory catalog source and stock information"_s);
+                if(parts && info) {
+                    for(const auto *p:catalogAccessoryParts(doc.model()->library(),kind)) {
+                        if(p->value(u"partNumber").toString()!=part) continue;
+                        const int index=parts->findData(catalogReference(*p));
+                        if(index<0) continue;
+                        parts->setCurrentIndex(index);
+                        offered=info->toPlainText().contains(part) && info->toHtml().contains(u"https://"_s);
+                        if(kind==AccessoryKind::Tie) offered=offered && info->toPlainText().contains(u"Package quantity: 100"_s);
+                        if (accept) {
+                            if (const auto out=qEnvironmentVariable("TBH_CATALOG_SCREENSHOT_DIR"); !out.isEmpty()) {
+                                QTest::qWait(30);
+                                const auto imageName=kind==AccessoryKind::Label ? u"label-stock-1.9.png"_s : u"tie-stock-1.9.png"_s;
+                                offered=offered && modal->grab().save(QDir(out).filePath(imageName));
+                            }
+                        }
+                        if(accept) {modal->accept(); return;}
+                    }
+                }
+                modal->reject();
+            });
+            button->click();
+            return offered;
+        };
+        QVERIFY(chooseStock(label.id,u"5273550001"_s,false));
+        QCOMPARE(*doc.model()->find<LayoutAccessory>(label.id),label);
+        QVERIFY(chooseStock(label.id,u"5273550001"_s,true));
+        const auto first=*doc.model()->find<LayoutAccessory>(label.id);
+        auto expectedLabel=label; expectedLabel.partNumber=u"5273550001"_s;
+        expectedLabel.extra[u"catalogRef"]=first.extra.value(u"catalogRef");
+        QVERIFY(catalogPartByReference(doc.model()->library(),first.extra.value(u"catalogRef").toString()));
+        QCOMPARE(first,expectedLabel);
+        QVERIFY(chooseStock(label.id,u"0173830001"_s,false)); QCOMPARE(*doc.model()->find<LayoutAccessory>(label.id),first);
+        QVERIFY(chooseStock(label.id,u"0173830001"_s,true));
+        const auto second=*doc.model()->find<LayoutAccessory>(label.id);
+        expectedLabel.partNumber=u"0173830001"_s; expectedLabel.extra[u"catalogRef"]=second.extra.value(u"catalogRef");
+        QCOMPARE(second,expectedLabel);
+        QVERIFY(second.extra.value(u"catalogRef")!=first.extra.value(u"catalogRef"));
+        doc.undoStack()->undo(); QCOMPARE(*doc.model()->find<LayoutAccessory>(label.id),first);
+        doc.undoStack()->redo(); QCOMPARE(*doc.model()->find<LayoutAccessory>(label.id),second);
+        auto *manual=named<QLineEdit>(accessory,u"Accessory part number"_s);
+        QVERIFY(manual); manual->setText(u"CUSTOM-2"_s); emit manual->editingFinished();
+        QCOMPARE(doc.model()->find<LayoutAccessory>(label.id)->partNumber,u"CUSTOM-2"_s);
+        QVERIFY(!doc.model()->find<LayoutAccessory>(label.id)->extra.contains(u"catalogRef"));
+        doc.undoStack()->undo(); QCOMPARE(*doc.model()->find<LayoutAccessory>(label.id),second);
+        QVERIFY(chooseStock(tie.id,u"111-01914"_s,false)); QCOMPARE(*doc.model()->find<LayoutAccessory>(tie.id),tie);
+        QVERIFY(chooseStock(tie.id,u"111-01914"_s,true));
+        const auto selectedTie=*doc.model()->find<LayoutAccessory>(tie.id);
+        const auto *tieRecord=catalogPartByReference(doc.model()->library(),selectedTie.extra.value(u"catalogRef").toString());
+        QVERIFY(tieRecord); QCOMPARE(tieRecord->value(u"packageQuantity").toInt(),100);
+        auto expectedTie=tie; expectedTie.partNumber=u"111-01914"_s; expectedTie.extra[u"catalogRef"]=selectedTie.extra.value(u"catalogRef");
+        QCOMPARE(selectedTie,expectedTie);
+        doc.undoStack()->undo(); QCOMPARE(*doc.model()->find<LayoutAccessory>(tie.id),tie);
+        doc.undoStack()->redo(); QCOMPARE(*doc.model()->find<LayoutAccessory>(tie.id),selectedTie);
+        const auto expectedHarness=doc.model()->harness();
+        QTemporaryDir temp;
+        QVERIFY(temp.isValid());
+        QString error;
+        QVERIFY2(doc.saveAs(temp.filePath(u"header-label-tie.tbh"_s),&error),qPrintable(error));
+        Document reopened;
+        reopened.model()->setUserLibrary({});
+        QVERIFY2(reopened.open(temp.filePath(u"header-label-tie.tbh"_s),&error),qPrintable(error));
+        QCOMPARE(reopened.model()->harness().connectors,expectedHarness.connectors);
+        QCOMPARE(reopened.model()->harness().accessories,expectedHarness.accessories);
+        QCOMPARE(reopened.model()->harness().wires,expectedHarness.wires);
+        for(const auto &c:reopened.model()->harness().connectors) {
+            const auto *record=catalogConnectorRecord(reopened.model()->library(),c);
+            QVERIFY(record && record->value(u"type").toString()==u"header");
+        }
+        const auto result=bom::buildBom(reopened.model()->harness(),reopened.model()->library());
+        const auto has=[&](bom::PartCategory category,const QString &part) {
+            return std::any_of(result.parts.begin(),result.parts.end(),[&](const auto &line) {
+                return line.category==category && line.partNumber==part && line.quantity==1;
+            });
+        };
+        for(const auto &part:headers) QVERIFY(has(bom::PartCategory::Connector,part));
+        QVERIFY(has(bom::PartCategory::Label,u"0173830001"_s)); QVERIFY(has(bom::PartCategory::Tie,u"111-01914"_s));
+        QVERIFY(std::none_of(result.parts.begin(),result.parts.end(),[](const auto &line) {return line.category==bom::PartCategory::Terminal;}));
+        const auto csv=bom::sectionToCsv(result,bom::CsvSection::Parts,Units::Millimeters);
+        QVERIFY(csv.contains(u"Label,0173830001,TE Connectivity"_s));
+        QVERIFY(csv.contains(u"Tie / strain relief,111-01914,HellermannTyton"_s));
+        for(const auto &part:headers) QVERIFY(csv.contains(part));
+        QVERIFY(exportBuildPackage(*reopened.model(),temp.filePath(u"header-label-tie.pdf"_s),PdfExportOptions{},&error)>0);
     }
 
     void existingProfileUpdateActualUiTapeAndNativeConnector()

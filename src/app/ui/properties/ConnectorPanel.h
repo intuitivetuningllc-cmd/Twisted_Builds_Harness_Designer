@@ -95,6 +95,7 @@ signals:
 
 private:
     void commitInfo();
+    void commitInfoFromFields(bool explicitPick);
     // Uses library housing `housing` for this connector: part number, maker, description,
     // contacts, and pins from its cavities (asks before wires would be lost). One undo step.
     // `edited` carries the other fields as typed.
