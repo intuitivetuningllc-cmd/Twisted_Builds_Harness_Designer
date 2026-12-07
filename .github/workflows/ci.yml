@@ -104,8 +104,11 @@ jobs:
           }
           Copy-Item docs/CATALOG_REVIEW_1_6.md $catalogDir
           Copy-Item docs/CATALOG_REVIEW_1_7.md $catalogDir
+          Copy-Item docs/CATALOG_REVIEW_1_8.md $catalogDir
           $evidence = Join-Path $env:RUNNER_TEMP "catalog-verification"
           if (-not (Test-Path (Join-Path $evidence "representative-dr25.png"))) { throw "Catalog rendering verification screenshots missing." }
+          if (-not (Test-Path (Join-Path $evidence "enlarged-dtm04-4p.png"))) { throw "Enlarged pinout verification screenshot missing." }
+          & .github/scripts/verify-windows-startup.ps1 -Exe (Join-Path $stage 'bin/twisted-harness-designer.exe') -Project (Join-Path $PWD 'example_harness/S10_harness_design.tbh') | Tee-Object -FilePath (Join-Path $evidence 'startup-verification.txt')
           Copy-Item -Recurse -LiteralPath $evidence -Destination (Join-Path $catalogDir "verification")
           $sha = (git rev-parse HEAD).Trim()
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

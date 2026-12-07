@@ -71,7 +71,9 @@ int main(int argc, char *argv[])
 
     tbh::app::Theme theme;
     tbh::app::MainWindow window(&theme);
-    window.show();
+    // Maximize within the desktop work area, retaining the normal restored size
+    // and native frame/controls. The non-GUI export paths above remain unchanged.
+    window.showMaximized();
     if (!parser.positionalArguments().isEmpty())
         window.openFile(parser.positionalArguments().constFirst());
     return app.exec();

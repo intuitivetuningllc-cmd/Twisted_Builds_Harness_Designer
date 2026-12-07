@@ -33,10 +33,13 @@
 #include <QTextBlock>
 #include <QTextImageFormat>
 #include <QLineEdit>
+#include <QMap>
 #include <QMessageBox>
 #include <QMenu>
 #include <QLabel>
 #include <QGraphicsView>
+#include <QGraphicsItem>
+#include <QGraphicsScene>
 #include <QPushButton>
 #include <QSettings>
 #include <QSet>
@@ -480,7 +483,62 @@ private slots:
             table->selectRow(0);
             QVERIFY(details->toPlainText().contains(u"Exact part"_s));
             QVERIFY(details->toPlainText().contains(u"Illustration drawing source"_s));
+            const auto enlarge = details->document()->find(u"Enlarge verified pinout"_s);
+            QVERIFY(!enlarge.isNull());
+            QCOMPARE(enlarge.charFormat().anchorHref(), u"tbh:catalog-pinout"_s);
             snapshot(u"exact-dtm04-4p.png"_s);
+            // Enter the actual catalog link's handler, inspect the live scene in
+            // the modal detail window, and close without altering the library.
+            bool opened = false, orientation = false, source = false, resizes = false, snapshotSaved = screenshots.isEmpty();
+            QMap<QString, QPointF> callouts;
+            QMap<QString, int> fontSizes;
+            QTimer::singleShot(0, &dialog, [&] {
+                auto *modal = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+                if (!modal || modal == &dialog) return;
+                opened = modal->windowTitle().contains(u"DTM04-4P"_s);
+                auto *label = modal->findChild<QLabel *>(u"catalogPinoutOrientation"_s);
+                orientation = label && label->text().contains(u"Wire-entry view (not mating face)"_s)
+                    && label->text().contains(u"Latch / retainer at top"_s);
+                auto *links = modal->findChild<QLabel *>(u"catalogPinoutSources"_s);
+                source = links && links->text().contains(u"DTM04-4P"_s) && links->text().contains(u"revision A"_s)
+                    && links->text().contains(u"https://www.te.com/"_s) && links->text().contains(u"https://conectoresdeutsch.com.br/"_s)
+                    && links->text().contains(u"not a dimensional drawing"_s);
+                auto *view = named<QGraphicsView>(*modal, u"Documented bare-housing pinout"_s);
+                if (view) {
+                    for (auto *item : view->scene()->items()) {
+                        if (auto *number = qgraphicsitem_cast<QGraphicsSimpleTextItem *>(item)) {
+                            callouts.insert(number->text(), number->sceneBoundingRect().center());
+                            fontSizes.insert(number->text(), number->font().pixelSize());
+                        }
+                    }
+                    modal->resize(610, 460);
+                    QTest::qWait(30);
+                    const qreal small = view->transform().m11();
+                    modal->resize(860, 690);
+                    QTest::qWait(30);
+                    resizes = view->transform().m11() > small
+                        && qFuzzyCompare(view->transform().m11(), view->transform().m22());
+                    if (!screenshots.isEmpty())
+                        snapshotSaved = modal->grab().save(QDir(screenshots).filePath(u"enlarged-dtm04-4p.png"_s));
+                }
+                modal->reject();
+            });
+            QVERIFY(QMetaObject::invokeMethod(details, "anchorClicked", Qt::DirectConnection, Q_ARG(QUrl, QUrl(u"tbh:catalog-pinout"_s))));
+            QVERIFY(opened && orientation && source && resizes && snapshotSaved);
+            QCOMPARE(callouts.size(), 4);
+            // The exact rev A wire-entry arrangement: 1 / 4 above 2 / 3.
+            // Callouts stay outside the normalized housing (x = 0..280).
+            QVERIFY(callouts.value(u"1"_s).x() < 0 && callouts.value(u"2"_s).x() < 0);
+            QVERIFY(callouts.value(u"4"_s).x() > 280 && callouts.value(u"3"_s).x() > 280);
+            QVERIFY(callouts.value(u"1"_s).y() < callouts.value(u"2"_s).y());
+            QVERIFY(callouts.value(u"4"_s).y() < callouts.value(u"3"_s).y());
+            QCOMPARE(fontSizes.value(u"1"_s), 26);
+            QCOMPARE/fontSizes.value(u"4"_s), 26);
+            search->setText(u"DTM04-12PD"_s);
+            table->selectRow(0);
+            QVERIFY(details->document()->find(u"Enlarge verified pinout"_s).isNull());
+            QVERIFY(details->toPlainText().contains(u"Representative housing"_s));
+            QVERIFY(dialog.library() == baseline);
             search->clear();
             selectCategory(u"Heat Shrink"_s);
             QVERIFY(table->isColumnHidden(7));

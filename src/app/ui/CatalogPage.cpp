@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ui/CatalogPage.h"
 #include "ui/CatalogIllustration.h"
+#include "ui/ConnectorPreview.h"
 
 #include "LibraryStore.h"
 #include "io/PartsCsv.h"
@@ -232,8 +233,11 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     m_details->setAccessibleName(tr("Catalog part details"));
     m_details->setOpenLinks(false);
     m_details->setTextInteractionFlags(Qt::TextBrowserInteraction);
-    connect(m_details, &QTextBrowser::anchorClicked, this, [](const QUrl &url) {
-        if (cat::isWebUrl(url.toString(QUrl::FullyEncoded)))
+    connect(m_details, &QTextBrowser::anchorClicked, this, [this](const QUrl &url) {
+        if (url == QUrl(u"tbh:catalog-pinout"_s)) {
+            const auto part = selected();
+            showCatalogConnectorFace(part, this);
+        } else if (cat::isWebUrl(url.toString(QUrl::FullyEncoded)))
             QDesktopServices::openUrl(url);
     });
     auto *split = new QSplitter(Qt::Horizontal, this);
@@ -433,6 +437,8 @@ void CatalogPage::showDetails()
     }
     QString html = u"<h3>%1</h3>"_s.arg(partLabel(part).toHtmlEscaped());
     const auto preview = catalogIllustration(part);
+    if (preview.kind == IllustrationKind::ExactDrawing)
+        html += u"<p><b><a href=\"tbh:catalog-pinout\">%1</a></b></p>"_s.arg(tr("Enlarge verified pinout…").toHtmlEscaped());
     if (!preview.image.isNull()) {
         // The image resource is generated locally, never fetched from an
         // imported URL. Keep its native aspect ratio at the display size.
