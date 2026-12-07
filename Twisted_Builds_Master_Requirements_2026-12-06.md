@@ -1292,3 +1292,28 @@ DTM04-12PD remains count-only. No reimport/reset required and no need to
 repeat unrelated previously accepted workflows. User acceptance of
 095/096 remains pending; no new strike-throughs on developer evidence alone.
 Issue #2 stays open for user acceptance and future selected requirements.
+
+
+## 22. CatalogReview1.8 delivery review and user handoff
+
+**Recorded:** December 7, 2026 (America/New_York). The user reported **"its done"** after the Section 20 Codex assignment. This reports Codex completion, not manual acceptance of the new behavior.
+
+The follow-up review read the current canonical Master, the 1.8 checklist, Issue #2 completion report and application comparison. GitHub independently shows final run 47888723587 completed successfully at application commit 81ec769fe6a217466de19015efbd8fbc757a1d8f, with successful Configure/Build/Test steps on Windows, Linux and macOS. The Windows artifact 16091980344 is available and not expired; its recorded SHA-256 matches the value in Section 21. The 63/63 suite count, actual ZIP execution and local interactive checks are developer-reported evidence from Section 21 and the completion report; this follow-up review did not run the Windows binary.
+
+The comparison confirms maximized GUI startup and initial deferred canvas fitting, the exact **Enlarge verified pinout…** action in the library detail pane, and no catalog-data/profile/model changes. The documentation-only successor a434a66b86065dd92e03a25065e73ae48c96faab preserved the entire previously committed Master as an exact prefix. No earlier requirement or completion evidence was removed.
+
+**Next user checks retain the two-item 1.8 checklist numbering:**
+
+1. **Startup:** Launch the extracted CatalogReview1.8 executable. Confirm the version, automatic maximized opening with normal desktop/window controls, Restore Down, resizing and maximizing again. Existing startup/deferred-fit checks are documented in Section 21; any observed regression should be reported specifically.
+2. **Detailed pinout:** In Parts Library, select the exact TE Connectivity **DTM04-4P** record and click **Enlarge verified pinout…**. Resize or maximize the pinout window. Assess legible sharp cavity labels, visible view/orientation and drawing-source information, and whether the detail meets the requested improvement. A screenshot of the enlarged view is useful for any remaining refinement. Do not describe this control as wheel zoom; the delivered behavior is enlargement by resizing/maximizing.
+
+The actual Windows download and launch file are:
+- [CatalogReview1.8 Windows x64 portable ZIP](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/47888723587/artifacts/16091980344)
+- Extract once and run bin/twisted-harness-designer.exe.
+
+No starter-pack reimport or library reset is required. Preserve the earlier accepted search, Recent/Open, import/export and Apply/Undo/Redo results; do not repeat unrelated accepted checks solely for this revision. Requirements 095 and 096 remain pending user acceptance. The separate 094 DTM04-12PD physical-map gap and all other unfinished data/feature work remain open. No CatalogReview1.9 assignment is introduced by this handoff.
+
+Evidence:
+- [Final CI run](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/47888723587)
+- [Codex completion report](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/issues/2#issuecomment-7492091556)
+- [Delivered 1.8 checklist](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/81ec769fe6a217466de19015efbd8fbc757a1d8f/docs/CATALOG_REVIEW_1_8.md)
