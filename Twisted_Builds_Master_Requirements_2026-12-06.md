@@ -1,5 +1,8 @@
 # Twisted Builds Harness Designer — Master Requirements and RapidHarness Review
 
+> **Current checkpoint — multiline label correction, December 7, 2026 (America/New_York):** **Section 35 controls the revised CatalogReview1.11 handoff** and supersedes only Section 34.3's single-line restriction. Enter in label Text creates a new line; font-based sizing uses the widest line and separate full block height. Retain Arial 12 pt defaults, both 1.25 factors, measured/manual modes and removal of the duplicate sidebar Cover length editor. After this bounded update and its checks, return to real-parts library completion under Section 33.4. Earlier checkpoints remain history; this is a requirements update, not implementation evidence.
+
+
 > **Current checkpoint — CatalogReview1.10 user results and library-first priority, December 7, 2026 (America/New_York):** **Section 33** records the user's positive search, backshell-discovery and sizing-form feedback and explicit save/reopen pass. The next bounded update is **CatalogReview1.11, Section 34**: Arial 12 pt font-based printed-length suggestions and removal of the duplicate sidebar Cover length editor. After these current checks and updates, the primary focus returns to **completing the real-parts library**, not further software refinements. The boot recommendation interface in Section 32 remains deferred. Preserve the user's current library and Pro8-S54 project. Earlier checkpoints below remain historical snapshots.
 
 > **Current checkpoint — CatalogReview1.9 user feedback, December 7, 2026 (America/New_York):** **Section 29** records the latest four numbered results. Header selection passed; tesa tape and the real tie were assigned; one installed tie appears as one BOM piece. In-context search, visible backshell selection and clear label-sizing behavior remain open. The current substantial **Ecu Master Pro8-S54 PnP** project and its library must be preserved.
@@ -2150,3 +2153,120 @@ Keep the next user checklist short and stable:
 3. **CR111-03 — Preservation:** save/reopen, Cancel and Undo/Redo preserve the chosen font, printed-length source, saved dimensions and cover assignment.
 
 Update this Master with implementation evidence and each actual acceptance result. Preserve every earlier requirement and suggestion; only strike through completed scope. Show **DONE** after implementation, required verification, packaging and the completion report. This section is the prepared Codex handoff, not a claim that 1.11 is implemented or has been sent into the user's separate Codex conversation.
+
+
+## 35. CatalogReview1.11 — multiline label correction and revised controlling handoff
+
+**Recorded:** December 7, 2026 (America/New_York). **Status:** requested and prepared for implementation; not implemented or user-accepted by this documentation change.
+
+The user clarifies that pressing **Enter in the label Text box must start the next line**, allowing this exact arrangement:
+
+~~~text
+This is
+For Wrap
+Around Text
+~~~
+
+This extends the bounded 1.11 assignment under **064/065**. It explicitly **supersedes the single-line restriction in Section 34.3**. Keep that older instruction readable as history; it is not a completed requirement and must not be struck through as complete. Sections 33–34 otherwise continue to apply. The scope now includes intentional multiline editing, font-based width/height suggestions, and faithful existing label display/export. Printer integration, automatic wrap manufacturing layouts, circumference/overlap rules and the Section 32 boot-recommendation interface remain deferred.
+
+### 35.1 Label text editing and keyboard behavior
+
+Replace the actual label **Text** editor in Properties with a compact plain-text multiline control with room for at least the three example lines and scrolling for longer text. Add the same multiline wording editor in the sizing dialog above the font controls, using the same underlying label text property. Keep changes made there in the dialog draft until OK; do not maintain a second independent saved string.
+
+- **Enter/Return and numeric-keypad Enter insert a hard line break at the caret while the label text editor has focus.** Keep focus and the caret in the editor. These keys must not accept the dialog, move to another setting or commit an incomplete edit.
+- **Tab/Shift+Tab navigates between controls.** Preserve normal text selection, copy/paste and context-appropriate text Undo/Redo. An editor shortcut must not unexpectedly undo a different harness operation.
+- Support typed and pasted multiline text. Normalize CRLF/CR to the internal LF convention without flattening line structure. Preserve intentional spaces, empty lines and trailing empty lines; do not use a whole-string trimmed()/simplified() assignment on label text.
+- Treat punctuation, ampersands, angle brackets and backslashes as literal text. Keep rich-text/HTML formatting out of this control. Pasted/imported tabs must use an explicit, consistent layout rule or a visible validation message; never silently drop them or measure a different string from the displayed one.
+- Use no automatic wrapping in the editor and physical preview for this update. Long lines may scroll or the preview may scale to fit with its scale made clear. Resizing the sidebar/dialog must not introduce stored line breaks, change the physical measurement, shrink the selected font or alter saved wording.
+- In the sidebar, use the existing focus-out/explicit commit convention rather than Enter to commit. Opening Size Label / Clear Cover must include the latest text edit. Scope Cancel correctly: it discards changes made inside the sizing dialog, while retaining a sidebar edit already committed before the dialog opened. Escape rejects the dialog.
+- Avoid per-keystroke document commands or panel refreshes that lose caret position, selection or unfinished text. Committed text/sizing edits must remain undoable.
+
+The inspected 1.10 AccessoryPanel uses a QLineEdit and assigns m_text->text().trimmed(); both assumptions need review. PanelWidgets already provides a CommitTextEdit using QPlainTextEdit, Tab focus navigation and focus-out commit. Reuse or adapt that pattern for labels, checking its signals/refresh behavior and avoiding global changes to unrelated notes editors.
+
+### 35.2 Font controls and physical multiline dimensions
+
+Keep **Font = Arial**, **Size = 12 pt**, Regular/normal, as defaults for new labels. Put Font and Size above **Printed Text Length** in the existing Lengths tab. Respect saved per-label settings, show the actual wording and give a live preview.
+
+Use the actual resolved font, point size and a defined physical measurement context. Measure shaped lines with consistent glyph-bound, whitespace and line-spacing rules. Use those same rules in the preview.
+
+| Quantity | Required meaning |
+|---|---|
+| Suggested printed text length | The width required by the widest hard line along the existing label-length axis. |
+| Suggested text block height | The full stacked block, including line spacing and intentional blank lines, across the label / in the wrap direction. |
+| Effective printed text length | The chosen font-derived suggestion or the user's retained measured/manual length. |
+| Finished label length | Effective printed text length × label multiplier, default 1.25, unless the finished label length is manually set. |
+| Finished clear-cover length | Effective finished label length × cover multiplier, default 1.25, unless the finished cover length is manually set. |
+
+Do not concatenate lines, sum all line widths, estimate by character count or use editor width to calculate physical label length. Adding a shorter line increases block height without extending axial length. Include relevant glyph overhangs and descenders; point size alone is not a line-height measurement. Preserve blank-line height even where an ink-only bounding box has no glyphs.
+
+These are two distinct physical dimensions. The new block-height estimate does not establish available label wrap circumference, overlap, printable stock area or printer capability. Use known, applicable stock limits to identify an oversized text block; otherwise retain an explicit unknown capacity/fit state. Do not silently shrink the font, enlarge a fixed-size manufacturer's stock record or treat an axial-length pass as proof of wrap fit. The current 1.25 factors apply to axial lengths only. No new wrap/circumference factor or rotation control is introduced by this request.
+
+A font suggestion remains an estimate of lettering geometry. With measured/manual printed length selected, the separately displayed text-block height still has its font-estimate status; do not label it a measured height.
+
+### 35.3 Retained sizing, storage and sidebar requirements
+
+Keep the full Section 34 behavior while integrating multiline text:
+
+- Preserve three separate choices: printed-length source (font estimate or measured/manual), finished label Automatic/Manual, and finished cover Automatic/Manual.
+- Preserve the accepted default 1.25 factors, project/per-label overrides, centered end margins and cover overhangs. The cover factor uses the effective finished label length.
+- A text/font/size change refreshes the draft suggestion and dependent automatic results. It must not silently overwrite measured input, a manual finished length or an existing accepted length merely because the dialog was opened.
+- Treat wording, hard line breaks, font, size and relevant layout policy as the measurement basis. Show when accepted dimensions were based on older text/settings. Applying a reviewed change and Cancel must follow the existing transaction model.
+- Save exact multiline text, requested font and point size, source mode, relevant resolved-font/layout basis and accepted physical values through the existing persistence conventions. Keep old single-line projects compatible. Disclose font substitution and preserve saved dimensions until an explicit change; do not download/bundle fonts.
+- Empty or whitespace-only content gives no usable automatic sizing suggestion. It must not zero an existing valid measured/manual dimension.
+- Remove the duplicate **Cover length** input and its units from the sidebar, as requested. Retain the Cover selector, Size Label / Clear Cover control, stored coverLengthMm, dialog manual cover sizing, None/reattach behavior, precision, BOM and cut calculations. Editing another sidebar property must not erase the cover length.
+- Preserve the user's real Pro8-S54 project, current catalog, custom parts, existing assignments and accepted 1.10 behavior. No reset is authorized.
+
+### 35.4 Existing display and export fidelity
+
+A multiline editor alone is insufficient. Review the affected existing label consumers and correct single-line assumptions necessary to keep the new text intact:
+
+- The label preview and drawing must show the intended lines with sufficient text and selection bounds; avoid overlapping or clipped lines. The drawing may remain a schematic presentation, while the sizing preview identifies the length and wrap directions and uses the defined physical text layout.
+- Existing PDF views/tables that display the label wording must keep it readable with suitable bounds/row heights. This is fidelity in the existing report path, not a new printer or report-design subsystem.
+- Existing CSV exports containing label text must keep embedded newlines within the correctly escaped field, preserving one logical accessory/BOM record and its quantity. Verify through a real CSV parser, not physical file-line counting.
+- Save/reopen, selection refresh and Undo/Redo must preserve the intended hard line breaks. A compact list may use a clearly defined display summary, but must not replace the underlying saved text.
+- Keep literal text safe in rich-text/HTML report contexts by escaping it before representing line breaks; do not accidentally interpret label wording as markup.
+
+### 35.5 Source review and primary technical references
+
+Source baseline inspected for this correction: **CatalogReview1.10 application commit 240ed9adde0332fb5e0dc9c1e06c63a24d8d7d1a**, with current documentation branch head **1311b503f5903d68fb6cc2dcca768652e7f1c7de** before this section was added. Preserve any later local implementation when bringing in these requirements.
+
+- src/app/ui/properties/LayoutPanels.{h,cpp}: actual sidebar label text editor, commit/refresh behavior, Cover length editor and launch of the sizing dialog.
+- src/app/ui/LabelSizingDialog.cpp: current numeric printed-length input, draft measurement basis and UndoBatch apply.
+- src/core/calc/Protection.{h,cpp}: existing factors, sizing modes and persistence helpers; reuse these rather than adding a parallel calculation system.
+- src/app/ui/properties/PanelWidgets.{h,cpp}: reusable plain-text focus-out commit pattern.
+- src/app/layout/LayoutItems.cpp: layoutTag currently measures a whole string with a fixed single-line tag height; inspect tag bounds, painting and selection geometry for multiline text.
+- src/app/print/PdfExport.cpp: scene output and fixed-height evidence headings/tables require affected-path review.
+- src/core/io/HarnessJson.cpp: accessory text already uses a JSON string; preserve it without manual double escaping.
+- src/core/bom/BomCsv.cpp: the existing field writer already quotes LF/CR/comma/quote-containing fields. Reuse and verify that behavior; a new CSV subsystem is unnecessary.
+
+Official Qt 6.8 references checked:
+
+- [QPlainTextEdit](https://doc.qt.io/qt-6.8/qplaintextedit.html): plain-text paragraphs, NoWrap and Tab focus behavior.
+- [QDialog](https://doc.qt.io/qt-6.8/qdialog.html#default-button) and [QKeySequence](https://doc.qt.io/qt-6.8/qkeysequence.html#standard-shortcuts): default-button/keyboard interaction requiring a focused GUI check.
+- [QFontMetricsF](https://doc.qt.io/qt-6.8/qfontmetricsf.html): the simple QString boundingRect/tightBoundingRect overloads do not handle newline as a line break; use a true multiline layout or correctly measured individual hard lines.
+- [QTextLayout](https://doc.qt.io/qt-6.8/qtextlayout.html) and [QTextLine](https://doc.qt.io/qt-6.8/qtextline.html): shaped lines, positioned bounds, height and leading.
+- Section 34.3 retains the QFont/QFontInfo references for point size and resolved-font disclosure.
+
+Keep measurement independent of viewport zoom, widget size, monitor choice and display scaling, with consistent physical mm/in conversion. No dependency upgrade is required. No exact numerical width or height for the user's three-line example has been verified in this requirements review; calculate it from the actual resolved font.
+
+### 35.6 Focused verification, stable user checks and delivery
+
+Use isolated fixtures and meaningful changed-path regressions. Verify the following before packaging:
+
+- Enter and keypad Enter create the requested three lines, retain editor focus and do not accept the dialog. Tab/Shift+Tab navigates correctly.
+- Typed text and Windows multiline paste give the same saved text and dimensions. A case such as A, blank line, B, trailing blank line survives save/reopen and Undo/Redo.
+- The widest rendered line determines axial length; additional shorter lines increase height. Preserve blank-line spacing and relevant glyph bounds. Resize/zoom/display-scale changes do not change physical suggestions.
+- Font/size changes update both suggestions; Arial 12 defaults, proportional-width examples, missing-font disclosure, literal characters and empty input behave correctly.
+- Measured/manual inputs, independent finished-length modes, the two 1.25 factors and old single-line projects retain their intended behavior. Cancel does not alter the entity present at dialog entry.
+- Removing the sidebar editor preserves saved cover dimensions/assignment and BOM/cut behavior during unrelated edits.
+- Existing drawing/PDF paths handle the new text without clipping. CSV round-trip preserves an embedded newline within one logical record.
+
+Retain the previously issued user check IDs, extending their descriptions rather than renumbering:
+
+1. **CR111-01 — Font controls and multiline suggestion:** Arial 12 pt defaults; Enter creates the user's three lines; Tab navigates; preview and separate width/height respond to text/font/size.
+2. **CR111-02 — Sizing and sidebar:** sidebar Cover length removed; 1.25 factors, finished results and measured/manual overrides retained; multiline height/capacity is distinct from axial length/fit.
+3. **CR111-03 — Preservation:** save/reopen, Cancel and Undo/Redo preserve multiline text, font, source modes, dimensions and cover assignment; affected drawing/PDF/CSV output retains the label text.
+
+Run the repository's required build/test gates and inspect the actual final Windows package and changed native controls. Package as **CatalogReview1.11**, keeping 1.10 available as a fallback. Provide the exact application commit, package/download/path, meaningful test evidence and remaining limits. Developer verification and user acceptance must remain separate. Update this Master with actual results, striking through only completed scope and retaining history.
+
+After this bounded update and its current checks, return the primary work to **completing the real-parts library under Section 33.4**. Preserve all other ideas in the Master; defer further software refinements, boot-recommendation UI and printer/production work. No merge to main/upstream or production release is part of this handoff. Show **DONE** only after implementation, required verification, packaging and the completion report.
