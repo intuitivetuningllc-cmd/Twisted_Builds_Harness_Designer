@@ -12,10 +12,10 @@ authorization to install a part. No default key is claimed.
 
 | Category | Records | Included scope | Known incomplete coverage |
 |---|---:|---|---|
-| Wires & Cables | 3 | TE RAYCHEM SPEC 55 white 18/20/22 AWG (2160313004, 2160053004, 2160013004); 20/22 exact listed product-page OD, 18 OD conflict | Other gauges, colors, striped and shielded cable, SAE J1128 TXL/GXL/SXL, ISO FLRY, other manufacturers |
-| Connectors | 87 | DEUTSCH DT/DTM/DTP common order table (80); 3 EMU PRO 8 SUPERSEAL housings, 3 SUPERSEAL headers, AS612-04SN | Other DEUTSCH modifications and AS inserts/key variants; full SUPERSEAL, AMPSEAL, AMPSEAL16, Molex CMC ranges; exact physical drawings for most |
+| Wires & Cables | 3 | TE RAYCHEM SPEC 55 white 18/20/22 AWG (2160313004, 2160053004, 2160013004); 20/22 exact listed product-page OD, 18 OD conflict | Other gauges, colors, striped and shielded cable, AS22759 exact variants beyond listed SPEC 55 identities, SAE J1128 TXL/GXL/SXL, ISO FLRY, other manufacturers |
+| Connectors | 87 | DEUTSCH DT/DTM/DTP common order table (80); 3 EMU PRO 8 SUPERSEAL housings, 3 SUPERSEAL headers, AS612-04SN | Other DEUTSCH modifications, Autosport inserts/key variants (including circular 10-6, 10-7, 12-08, 12-10, 14-12, 14-19, 16-26, 18-32, 24-31); Souriau 8STA, Bosch/common OEM; full SUPERSEAL, AMPSEAL, AMPSEAL16, Molex CMC ranges; exact physical drawings for most |
 | Contacts, Seals & Plugs | 3 | TE 0460-202-2031, 0462-201-2031, 0413-204-2005 | Exact contacts for every wire/material, seals, other sizes, tooling, EMU contacts |
-| Sleeving | 23 | 8 HellermannTyton BSNMX, 8 Bentley-Harris ROUNDIT 2000 NX and 7 NX HT (manufacturer table designations) | Other sizes/pack options, Techflex F6/Nomex, Expando, Textalu, NXN; measured thermal protection in specified installations |
+| Sleeving | 36 | 8 HellermannTyton BSNMX, 8 Bentley-Harris ROUNDIT 2000 NX and 7 NX HT, 8 Techflex F6X, 5 Expando HTNS-LA/HO | Other sizes/pack options, Flexo NXN, Expando HTNS-L/HO, Textalu, fiberglass; measured thermal protection |
 | Boots & Backshells | 5 | TE DTM4S-BT, 1028-027-0405, RAYCHEM 259472-000, 975754-000 and 090186-000 | Exact per-opening diameter/length drawings, 90°/breakouts/inline range, automatic fit, approval to mate/fit |
 | Heat Shrink | 3 | RT-375 NB17592001; RNF-100-CL ES97544001; DR-25 5039274019 | Complete dimensional families, dual-wall, adhesive, axial tolerance for each SKU |
 | Labels & Markers | 2 | TE TMS-SCE 5273550001 and 0173830001 | Continuous stock, other lengths, printable area and stock/printer/ribbon evidence |
@@ -25,10 +25,10 @@ authorization to install a part. No default key is claimed.
 | Splices & Shield Terminations | 2 | TE 346656-000 and 775210-000 | Other solder/crimp splices, exact jacket/shield fit and tooling |
 | Adhesives | 1 | RAYCHEM S1125 epoxy kit 878677-000 | Mix/cure/adhesive application; other sealants |
 | Mounting Hardware | 2 | HellermannTyton Ratchet P-Clamps 151-01439 and 151-01457 | Other materials/diameters, installation geometry; min diameter conflict below |
-| **Total** | **138** | **All 13 categories represented** | **No category claimed complete** |
+| **Total** | **151** | **All 13 categories represented** | **No category claimed complete** |
 
-Compared with CatalogReview1.5: **43 retained professional identities**, **95
-added** (78 additional DEUTSCH table identities, two EMU housings, fifteen
+Compared with CatalogReview1.5: **43 retained professional identities**, **108
+added** (78 additional DEUTSCH table identities, two EMU housings, twenty-eight
 other starter records); two original DTM housings and the existing EMU A
 housing enriched, AS612-04SN enriched with count/key. **82 approximate basic
 seed entries removed from active startup** (4 wires, 29 sleeving, 30
@@ -120,7 +120,7 @@ primary references: [TE 20 AWG SPEC 55](https://www.te.com/es/product-2160053004
 
 1. Extract the portable ZIP once, into its own CatalogReview1.6 folder; run
    `bin\twisted-harness-designer.exe`. Confirm title/About. Open Parts Library:
-   138 real records, no native demo records, all 13 category tabs.
+   151 real records, no native demo records, all 13 category tabs.
 2. Search `DTM8`, `8, DTM` (8 results), `DTM8P` (4),
    `DTM 8 Key B` (2), `DTM04-08PA` (exact first then PB/PC/PD),
    `DTM6` (2), `DTM6 Key A` (0). Repeat equivalent DT and DTP groups in audit.
@@ -142,7 +142,7 @@ primary references: [TE 20 AWG SPEC 55](https://www.te.com/es/product-2160053004
 6. Create a small project using real housing, wire and protection parts,
    save/reopen and compare exact SKU, electrical assignments, physical branch
    length, tape coverage and BOM quantity.
-7. Restore Defaults (confirmed) and OK; restart and confirm 138 reviewed
+7. Restore Defaults (confirmed) and OK; restart and confirm 151 reviewed
    records, no demo/custom/trial data. This affects only the 1.6 preview
    catalog. Keep any custom/client records before a future explicit reset.
 8. Open `catalog-templates/` and `reviewed-catalog/reviewed-catalog.csv`
@@ -152,3 +152,5 @@ primary references: [TE 20 AWG SPEC 55](https://www.te.com/es/product-2160053004
 
 Future preservation of real customer projects/libraries and production
 upgrade/migration policy are deferred, not erased. See MASTER_REQUIREMENTS.
+
+Additional sleeve sources: [Techflex F6X sizing chart](https://cdn.techflex.com/assets/pdfs/specification-sheets/f6x.pdf) lists eight exact green part codes; application OD range and service limits are not established, so nominal dimensions are not fit guarantees. [Systems Protection Expando HTNS-LA/HO revision A](https://www.systemsprotection.com/datasheets/NA/ExpandoHTNS-LAHO-GL%28EN-LTR%29.pdf#page=2) lists five exact green commercial part numbers; L/HO color-code descriptions conflict across the manufacturer's web page, so those codes are deferred. The Techflex NXN table lists base size codes, colors and separate put-ups; the exact color/pack ordering identity is not resolved. No fabricated suffix combinations added.

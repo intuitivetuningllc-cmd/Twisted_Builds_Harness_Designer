@@ -685,6 +685,633 @@
         }
       ],
       "notes": "Not a verified permanent harness qualification; no continuous service limit assigned from typical material data."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "sleeving",
+      "type": "self-wrap-sleeve",
+      "manufacturer": "Techflex",
+      "partNumber": "F6X0.19GN",
+      "family": "F6X Nomex",
+      "description": "Green self-wrapping braided Nomex/PPS protection sleeve",
+      "material": "Multifilament Nomex and monofilament PPS",
+      "color": "Green",
+      "verification": "source-backed",
+      "nominalDiameterMm": 4.762499999999999,
+      "wallMm": 0.6858,
+      "construction": "Self-wrapping",
+      "datasheetUrl": "https://cdn.techflex.com/assets/pdfs/specification-sheets/f6x.pdf",
+      "details": {
+        "wallThicknessBasis": "Nominal .027 in with .005 in tolerance; converted to mm",
+        "spoolOptionsFt": [
+          200,
+          600
+        ]
+      },
+      "notes": "Manufacturer part number from sizing chart; shop/bulk put-up selection separate. Nominal diameter is not a validated application range; exact fit, service limits and measured thermal attenuation not established.",
+      "sources": [
+        {
+          "title": "Techflex F6X technical data sheet",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "documentNumber": "TF001F6X-WD",
+          "url": "https://cdn.techflex.com/assets/pdfs/specification-sheets/f6x.pdf",
+          "locator": "Sizing chart page 1, material and colour",
+          "publicationDate": "2023",
+          "lastTechnicalReview": "2026-12-06",
+          "fields": [
+            "partNumber",
+            "family",
+            "material",
+            "color",
+            "nominalDiameterMm",
+            "wallMm",
+            "construction",
+            "details"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "sleeving",
+      "type": "self-wrap-sleeve",
+      "manufacturer": "Techflex",
+      "partNumber": "F6X0.31GN",
+      "family": "F6X Nomex",
+      "description": "Green self-wrapping braided Nomex/PPS protection sleeve",
+      "material": "Multifilament Nomex and monofilament PPS",
+      "color": "Green",
+      "verification": "source-backed",
+      "nominalDiameterMm": 7.9375,
+      "wallMm": 0.6858,
+      "construction": "Self-wrapping",
+      "datasheetUrl": "https://cdn.techflex.com/assets/pdfs/specification-sheets/f6x.pdf",
+      "details": {
+        "wallThicknessBasis": "Nominal .027 in with .005 in tolerance; converted to mm",
+        "spoolOptionsFt": [
+          125,
+          325
+        ]
+      },
+      "notes": "Manufacturer part number from sizing chart; shop/bulk put-up selection separate. Nominal diameter is not a validated application range; exact fit, service limits and measured thermal attenuation not established.",
+      "sources": [
+        {
+          "title": "Techflex F6X technical data sheet",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "documentNumber": "TF001F6X-WD",
+          "url": "https://cdn.techflex.com/assets/pdfs/specification-sheets/f6x.pdf",
+          "locator": "Sizing chart page 1, material and colour",
+          "publicationDate": "2023",
+          "lastTechnicalReview": "2026-12-06",
+          "fields": [
+            "partNumber",
+            "family",
+            "material",
+            "color",
+            "nominalDiameterMm",
+            "wallMm",
+            "construction",
+            "details"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "sleeving",
+      "type": "self-wrap-sleeve",
+      "manufacturer": "Techflex",
+      "partNumber": "F6X0.50GN",
+      "family": "F6X Nomex",
+      "description": "Green self-wrapping braided Nomex/PPS protection sleeve",
+      "material": "Multifilament Nomex and monofilament PPS",
+      "color": "Green",
+      "verification": "source-backed",
+      "nominalDiameterMm": 12.7,
+      "wallMm": 0.6858,
+      "construction": "Self-wrapping",
+      "datasheetUrl": "https://cdn.techflex.com/assets/pdfs/specification-sheets/f6x.pdf",
+      "details": {
+        "wallThicknessBasis": "Nominal .027 in with .005 in tolerance; converted to mm",
+        "spoolOptionsFt": [
+          75,
+          150
+        ]
+      },
+      "notes": "Manufacturer part number from sizing chart; shop/bulk put-up selection separate. Nominal diameter is not a validated application range; exact fit, service limits and measured thermal attenuation not established.",
+      "sources": [
+        {
+          "title": "Techflex F6X technical data sheet",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "documentNumber": "TF001F6X-WD",
+          "url": "https://cdn.techflex.com/assets/pdfs/specification-sheets/f6x.pdf",
+          "locator": "Sizing chart page 1, material and colour",
+          "publicationDate": "2023",
+          "lastTechnicalReview": "2026-12-06",
+          "fields": [
+            "partNumber",
+            "family",
+            "material",
+            "color",
+            "nominalDiameterMm",
+            "wallMm",
+            "construction",
+            "details"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "sleeving",
+      "type": "self-wrap-sleeve",
+      "manufacturer": "Techflex",
+      "partNumber": "F6X0.63GN",
+      "family": "F6X Nomex",
+      "description": "Green self-wrapping braided Nomex/PPS protection sleeve",
+      "material": "Multifilament Nomex and monofilament PPS",
+      "color": "Green",
+      "verification": "source-backed",
+      "nominalDiameterMm": 15.875,
+      "wallMm": 0.6858,
+      "construction": "Self-wrapping",
+      "datasheetUrl": "https://cdn.techflex.com/assets/pdfs/specification-sheets/f6x.pdf",
+      "details": {
+        "wallThicknessBasis": "Nominal .027 in with .005 in tolerance; converted to mm",
+        "spoolOptionsFt": [
+          75,
+          125
+        ]
+      },
+      "notes": "Manufacturer part number from sizing chart; shop/bulk put-up selection separate. Nominal diameter is not a validated application range; exact fit, service limits and measured thermal attenuation not established.",
+      "sources": [
+        {
+          "title": "Techflex F6X technical data sheet",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "documentNumber": "TF001F6X-WD",
+          "url": "https://cdn.techflex.com/assets/pdfs/specification-sheets/f6x.pdf",
+          "locator": "Sizing chart page 1, material and colour",
+          "publicationDate": "2023",
+          "lastTechnicalReview": "2026-12-06",
+          "fields": [
+            "partNumber",
+            "family",
+            "material",
+            "color",
+            "nominalDiameterMm",
+            "wallMm",
+            "construction",
+            "details"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "sleeving",
+      "type": "self-wrap-sleeve",
+      "manufacturer": "Techflex",
+      "partNumber": "F6X0.75GN",
+      "family": "F6X Nomex",
+      "description": "Green self-wrapping braided Nomex/PPS protection sleeve",
+      "material": "Multifilament Nomex and monofilament PPS",
+      "color": "Green",
+      "verification": "source-backed",
+      "nominalDiameterMm": 19.049999999999997,
+      "wallMm": 0.6858,
+      "construction": "Self-wrapping",
+      "datasheetUrl": "https://cdn.techflex.com/assets/pdfs/specification-sheets/f6x.pdf",
+      "details": {
+        "wallThicknessBasis": "Nominal .027 in with .005 in tolerance; converted to mm",
+        "spoolOptionsFt": [
+          50,
+          100
+        ]
+      },
+      "notes": "Manufacturer part number from sizing chart; shop/bulk put-up selection separate. Nominal diameter is not a validated application range; exact fit, service limits and measured thermal attenuation not established.",
+      "sources": [
+        {
+          "title": "Techflex F6X technical data sheet",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "documentNumber": "TF001F6X-WD",
+          "url": "https://cdn.techflex.com/assets/pdfs/specification-sheets/f6x.pdf",
+          "locator": "Sizing chart page 1, material and colour",
+          "publicationDate": "2023",
+          "lastTechnicalReview": "2026-12-06",
+          "fields": [
+            "partNumber",
+            "family",
+            "material",
+            "color",
+            "nominalDiameterMm",
+            "wallMm",
+            "construction",
+            "details"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "sleeving",
+      "type": "self-wrap-sleeve",
+      "manufacturer": "Techflex",
+      "partNumber": "F6X1.00GN",
+      "family": "F6X Nomex",
+      "description": "Green self-wrapping braided Nomex/PPS protection sleeve",
+      "material": "Multifilament Nomex and monofilament PPS",
+      "color": "Green",
+      "verification": "source-backed",
+      "nominalDiameterMm": 25.4,
+      "wallMm": 0.6858,
+      "construction": "Self-wrapping",
+      "datasheetUrl": "https://cdn.techflex.com/assets/pdfs/specification-sheets/f6x.pdf",
+      "details": {
+        "wallThicknessBasis": "Nominal .027 in with .005 in tolerance; converted to mm",
+        "spoolOptionsFt": [
+          50,
+          75
+        ]
+      },
+      "notes": "Manufacturer part number from sizing chart; shop/bulk put-up selection separate. Nominal diameter is not a validated application range; exact fit, service limits and measured thermal attenuation not established.",
+      "sources": [
+        {
+          "title": "Techflex F6X technical data sheet",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "documentNumber": "TF001F6X-WD",
+          "url": "https://cdn.techflex.com/assets/pdfs/specification-sheets/f6x.pdf",
+          "locator": "Sizing chart page 1, material and colour",
+          "publicationDate": "2023",
+          "lastTechnicalReview": "2026-12-06",
+          "fields": [
+            "partNumber",
+            "family",
+            "material",
+            "color",
+            "nominalDiameterMm",
+            "wallMm",
+            "construction",
+            "details"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "sleeving",
+      "type": "self-wrap-sleeve",
+      "manufacturer": "Techflex",
+      "partNumber": "F6X1.25GN",
+      "family": "F6X Nomex",
+      "description": "Green self-wrapping braided Nomex/PPS protection sleeve",
+      "material": "Multifilament Nomex and monofilament PPS",
+      "color": "Green",
+      "verification": "source-backed",
+      "nominalDiameterMm": 31.75,
+      "wallMm": 0.6858,
+      "construction": "Self-wrapping",
+      "datasheetUrl": "https://cdn.techflex.com/assets/pdfs/specification-sheets/f6x.pdf",
+      "details": {
+        "wallThicknessBasis": "Nominal .027 in with .005 in tolerance; converted to mm",
+        "spoolOptionsFt": [
+          25,
+          50
+        ]
+      },
+      "notes": "Manufacturer part number from sizing chart; shop/bulk put-up selection separate. Nominal diameter is not a validated application range; exact fit, service limits and measured thermal attenuation not established.",
+      "sources": [
+        {
+          "title": "Techflex F6X technical data sheet",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "documentNumber": "TF001F6X-WD",
+          "url": "https://cdn.techflex.com/assets/pdfs/specification-sheets/f6x.pdf",
+          "locator": "Sizing chart page 1, material and colour",
+          "publicationDate": "2023",
+          "lastTechnicalReview": "2026-12-06",
+          "fields": [
+            "partNumber",
+            "family",
+            "material",
+            "color",
+            "nominalDiameterMm",
+            "wallMm",
+            "construction",
+            "details"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "sleeving",
+      "type": "self-wrap-sleeve",
+      "manufacturer": "Techflex",
+      "partNumber": "F6X1.50GN",
+      "family": "F6X Nomex",
+      "description": "Green self-wrapping braided Nomex/PPS protection sleeve",
+      "material": "Multifilament Nomex and monofilament PPS",
+      "color": "Green",
+      "verification": "source-backed",
+      "nominalDiameterMm": 38.099999999999994,
+      "wallMm": 0.6858,
+      "construction": "Self-wrapping",
+      "datasheetUrl": "https://cdn.techflex.com/assets/pdfs/specification-sheets/f6x.pdf",
+      "details": {
+        "wallThicknessBasis": "Nominal .027 in with .005 in tolerance; converted to mm",
+        "spoolOptionsFt": [
+          25
+        ]
+      },
+      "notes": "Manufacturer part number from sizing chart; shop/bulk put-up selection separate. Nominal diameter is not a validated application range; exact fit, service limits and measured thermal attenuation not established.",
+      "sources": [
+        {
+          "title": "Techflex F6X technical data sheet",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "documentNumber": "TF001F6X-WD",
+          "url": "https://cdn.techflex.com/assets/pdfs/specification-sheets/f6x.pdf",
+          "locator": "Sizing chart page 1, material and colour",
+          "publicationDate": "2023",
+          "lastTechnicalReview": "2026-12-06",
+          "fields": [
+            "partNumber",
+            "family",
+            "material",
+            "color",
+            "nominalDiameterMm",
+            "wallMm",
+            "construction",
+            "details"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "sleeving",
+      "type": "protective-sleeve",
+      "manufacturer": "Bentley-Harris",
+      "partNumber": "Expando HTNS-LA/HO 5-5",
+      "family": "Expando HTNS-LA/HO",
+      "manufacturerAliases": [
+        "Systems Protection"
+      ],
+      "description": "Green expandable braided protective sleeve",
+      "color": "Green",
+      "verification": "source-backed",
+      "construction": "Expandable braided",
+      "applicationMinMm": 2,
+      "applicationMaxMm": 6,
+      "linearWeightGm": 6.5,
+      "weightQualifier": "maximum",
+      "purchaseUnit": "m",
+      "packageLengthMm": 100000,
+      "serviceMinC": -60,
+      "serviceMaxC": 240,
+      "temperatureQualifier": "Manufacturer continuous range; performance data typical",
+      "datasheetUrl": "https://www.systemsprotection.com/datasheets/NA/ExpandoHTNS-LAHO-GL%28EN-LTR%29.pdf#page=2",
+      "notes": "Exact LA/HO variant; not interchangeable with L/HO. Material, measured thermal reduction and wall thickness not independently confirmed.",
+      "sources": [
+        {
+          "title": "Systems Protection Expando HTNS-LA/HO technical datasheet",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "documentNumber": "EXPHTNSLAHO-GL(EN-LTR)",
+          "revision": "A",
+          "publicationDate": "2024",
+          "url": "https://www.systemsprotection.com/datasheets/NA/ExpandoHTNS-LAHO-GL%28EN-LTR%29.pdf#page=2",
+          "locator": "Page 2 product table and performance data",
+          "lastTechnicalReview": "2026-12-06",
+          "fields": [
+            "partNumber",
+            "family",
+            "color",
+            "applicationMinMm",
+            "applicationMaxMm",
+            "linearWeightGm",
+            "weightQualifier",
+            "packageLengthMm",
+            "serviceMinC",
+            "serviceMaxC",
+            "temperatureQualifier"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "sleeving",
+      "type": "protective-sleeve",
+      "manufacturer": "Bentley-Harris",
+      "partNumber": "Expando HTNS-LA/HO 10-5",
+      "family": "Expando HTNS-LA/HO",
+      "manufacturerAliases": [
+        "Systems Protection"
+      ],
+      "description": "Green expandable braided protective sleeve",
+      "color": "Green",
+      "verification": "source-backed",
+      "construction": "Expandable braided",
+      "applicationMinMm": 5,
+      "applicationMaxMm": 15,
+      "linearWeightGm": 13,
+      "weightQualifier": "maximum",
+      "purchaseUnit": "m",
+      "packageLengthMm": 100000,
+      "serviceMinC": -60,
+      "serviceMaxC": 240,
+      "temperatureQualifier": "Manufacturer continuous range; performance data typical",
+      "datasheetUrl": "https://www.systemsprotection.com/datasheets/NA/ExpandoHTNS-LAHO-GL%28EN-LTR%29.pdf#page=2",
+      "notes": "Exact LA/HO variant; not interchangeable with L/HO. Material, measured thermal reduction and wall thickness not independently confirmed.",
+      "sources": [
+        {
+          "title": "Systems Protection Expando HTNS-LA/HO technical datasheet",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "documentNumber": "EXPHTNSLAHO-GL(EN-LTR)",
+          "revision": "A",
+          "publicationDate": "2024",
+          "url": "https://www.systemsprotection.com/datasheets/NA/ExpandoHTNS-LAHO-GL%28EN-LTR%29.pdf#page=2",
+          "locator": "Page 2 product table and performance data",
+          "lastTechnicalReview": "2026-12-06",
+          "fields": [
+            "partNumber",
+            "family",
+            "color",
+            "applicationMinMm",
+            "applicationMaxMm",
+            "linearWeightGm",
+            "weightQualifier",
+            "packageLengthMm",
+            "serviceMinC",
+            "serviceMaxC",
+            "temperatureQualifier"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "sleeving",
+      "type": "protective-sleeve",
+      "manufacturer": "Bentley-Harris",
+      "partNumber": "Expando HTNS-LA/HO 15-5",
+      "family": "Expando HTNS-LA/HO",
+      "manufacturerAliases": [
+        "Systems Protection"
+      ],
+      "description": "Green expandable braided protective sleeve",
+      "color": "Green",
+      "verification": "source-backed",
+      "construction": "Expandable braided",
+      "applicationMinMm": 8,
+      "applicationMaxMm": 24,
+      "linearWeightGm": 18,
+      "weightQualifier": "maximum",
+      "purchaseUnit": "m",
+      "packageLengthMm": 100000,
+      "serviceMinC": -60,
+      "serviceMaxC": 240,
+      "temperatureQualifier": "Manufacturer continuous range; performance data typical",
+      "datasheetUrl": "https://www.systemsprotection.com/datasheets/NA/ExpandoHTNS-LAHO-GL%28EN-LTR%29.pdf#page=2",
+      "notes": "Exact LA/HO variant; not interchangeable with L/HO. Material, measured thermal reduction and wall thickness not independently confirmed.",
+      "sources": [
+        {
+          "title": "Systems Protection Expando HTNS-LA/HO technical datasheet",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "documentNumber": "EXPHTNSLAHO-GL(EN-LTR)",
+          "revision": "A",
+          "publicationDate": "2024",
+          "url": "https://www.systemsprotection.com/datasheets/NA/ExpandoHTNS-LAHO-GL%28EN-LTR%29.pdf#page=2",
+          "locator": "Page 2 product table and performance data",
+          "lastTechnicalReview": "2026-12-06",
+          "fields": [
+            "partNumber",
+            "family",
+            "color",
+            "applicationMinMm",
+            "applicationMaxMm",
+            "linearWeightGm",
+            "weightQualifier",
+            "packageLengthMm",
+            "serviceMinC",
+            "serviceMaxC",
+            "temperatureQualifier"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "sleeving",
+      "type": "protective-sleeve",
+      "manufacturer": "Bentley-Harris",
+      "partNumber": "Expando HTNS-LA/HO 25-5",
+      "family": "Expando HTNS-LA/HO",
+      "manufacturerAliases": [
+        "Systems Protection"
+      ],
+      "description": "Green expandable braided protective sleeve",
+      "color": "Green",
+      "verification": "source-backed",
+      "construction": "Expandable braided",
+      "applicationMinMm": 12,
+      "applicationMaxMm": 36,
+      "linearWeightGm": 24,
+      "weightQualifier": "maximum",
+      "purchaseUnit": "m",
+      "packageLengthMm": 50000,
+      "serviceMinC": -60,
+      "serviceMaxC": 240,
+      "temperatureQualifier": "Manufacturer continuous range; performance data typical",
+      "datasheetUrl": "https://www.systemsprotection.com/datasheets/NA/ExpandoHTNS-LAHO-GL%28EN-LTR%29.pdf#page=2",
+      "notes": "Exact LA/HO variant; not interchangeable with L/HO. Material, measured thermal reduction and wall thickness not independently confirmed.",
+      "sources": [
+        {
+          "title": "Systems Protection Expando HTNS-LA/HO technical datasheet",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "documentNumber": "EXPHTNSLAHO-GL(EN-LTR)",
+          "revision": "A",
+          "publicationDate": "2024",
+          "url": "https://www.systemsprotection.com/datasheets/NA/ExpandoHTNS-LAHO-GL%28EN-LTR%29.pdf#page=2",
+          "locator": "Page 2 product table and performance data",
+          "lastTechnicalReview": "2026-12-06",
+          "fields": [
+            "partNumber",
+            "family",
+            "color",
+            "applicationMinMm",
+            "applicationMaxMm",
+            "linearWeightGm",
+            "weightQualifier",
+            "packageLengthMm",
+            "serviceMinC",
+            "serviceMaxC",
+            "temperatureQualifier"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "sleeving",
+      "type": "protective-sleeve",
+      "manufacturer": "Bentley-Harris",
+      "partNumber": "Expando HTNS-LA/HO 40-5",
+      "family": "Expando HTNS-LA/HO",
+      "manufacturerAliases": [
+        "Systems Protection"
+      ],
+      "description": "Green expandable braided protective sleeve",
+      "color": "Green",
+      "verification": "source-backed",
+      "construction": "Expandable braided",
+      "applicationMinMm": 22,
+      "applicationMaxMm": 60,
+      "linearWeightGm": 32,
+      "weightQualifier": "maximum",
+      "purchaseUnit": "m",
+      "packageLengthMm": 50000,
+      "serviceMinC": -60,
+      "serviceMaxC": 240,
+      "temperatureQualifier": "Manufacturer continuous range; performance data typical",
+      "datasheetUrl": "https://www.systemsprotection.com/datasheets/NA/ExpandoHTNS-LAHO-GL%28EN-LTR%29.pdf#page=2",
+      "notes": "Exact LA/HO variant; not interchangeable with L/HO. Material, measured thermal reduction and wall thickness not independently confirmed.",
+      "sources": [
+        {
+          "title": "Systems Protection Expando HTNS-LA/HO technical datasheet",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "documentNumber": "EXPHTNSLAHO-GL(EN-LTR)",
+          "revision": "A",
+          "publicationDate": "2024",
+          "url": "https://www.systemsprotection.com/datasheets/NA/ExpandoHTNS-LAHO-GL%28EN-LTR%29.pdf#page=2",
+          "locator": "Page 2 product table and performance data",
+          "lastTechnicalReview": "2026-12-06",
+          "fields": [
+            "partNumber",
+            "family",
+            "color",
+            "applicationMinMm",
+            "applicationMaxMm",
+            "linearWeightGm",
+            "weightQualifier",
+            "packageLengthMm",
+            "serviceMinC",
+            "serviceMaxC",
+            "temperatureQualifier"
+          ]
+        }
+      ]
     }
   ]
 }

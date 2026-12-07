@@ -225,7 +225,7 @@ private slots:
     void bundledCatalogAndExistingProfile()
     {
         const auto original = libraryStore::loadUserLibrary(nullptr);
-        QCOMPARE(original.catalogParts.size(), size_t(138));
+        QCOMPARE(original.catalogParts.size(), size_t(151));
         QCOMPARE(original.catalogVersions, (QStringList{u"nomex-2026-12.1"_s, u"te-components-2026-12.1"_s,
                                                         u"te-connectors-2026-12.2"_s, u"tesa-tape-2026-12.1"_s, u"hardware-2026-12.1"_s,
                                                         u"reviewed-starter-2026-12.1"_s}));
@@ -314,7 +314,7 @@ private slots:
         QCOMPARE(file.write(bytes), bytes.size());
         file.close();
         QString warning;
-        QCOMPARE(libraryStore::loadUserLibrary(&warning).catalogParts.size(), size_t(138));
+        QCOMPARE(libraryStore::loadUserLibrary(&warning).catalogParts.size(), size_t(151));
         QVERIFY(!warning.isEmpty());
         QVERIFY(!libraryStore::saveUserLibrary({}, &warning));
         QVERIFY(file.open(QIODevice::ReadOnly));
@@ -328,7 +328,7 @@ private slots:
         const Library baseline = libraryStore::defaultLibrary();
         QVERIFY(baseline.wireTypes.empty() && baseline.sleevings.empty()
                 && baseline.connectorParts.empty() && baseline.pinParts.empty() && baseline.bootParts.empty());
-        QCOMPARE(baseline.catalogParts.size(), size_t(138));
+        QCOMPARE(baseline.catalogParts.size(), size_t(151));
         QSet<QString> categories;
         for (const auto &part : baseline.catalogParts) {
             categories.insert(part.value(u"category").toString());
@@ -643,7 +643,8 @@ private slots:
         bool prompted = false;
         QTimer::singleShot(0, &panel, [&] {
             if (auto *message = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
-                prompted = message->windowTitle().contains(u"Cavity labels not verified"_s);
+                prompted = message->text().contains(u"documented positions"_s)
+                    && message->text().contains(u"not verified"_s);
                 message->button(QMessageBox::Yes)->click();
             }
         });
@@ -712,7 +713,7 @@ private slots:
         QVERIFY2(error.isEmpty(), qPrintable(error));
         QVERIFY(catalog.wireTypes.empty());
         QVERIFY(catalog.connectorParts.empty());
-        QCOMPARE(catalog.catalogParts.size(), size_t(138));
+        QCOMPARE(catalog.catalogParts.size(), size_t(151));
         QVERIFY(QFile::exists(libraryStore::userLibraryPath()));
         catalog.bootParts = {testBoot()};
         QVERIFY2(libraryStore::saveUserLibrary(catalog, &error), qPrintable(error));
