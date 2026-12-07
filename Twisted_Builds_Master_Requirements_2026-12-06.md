@@ -1332,3 +1332,16 @@ Evidence:
 Next action remains checklist item **2**: open the blue **Enlarge verified pinout…** link, resize/maximize that window, and confirm whether the enlarged view now has enough detail or still needs refinement. A screenshot can document any remaining presentation concern. Do not request another startup test or issue a new build solely because the second response is ambiguous.
 
 All previous requirements, accepted results, deferred ideas and unresolved physical-pinout/data gaps remain intact. No failure is recorded for item 2, and no application or catalog changes are made by this acceptance entry.
+
+
+## 24. CatalogReview1.8 user acceptance — enlarged pinout function passed
+
+**Recorded:** December 7, 2026 (America/New_York). The user confirmed **"yes it does make it larger"** and supplied image(20261207-191445).png.
+
+**CR18-02, enlargement function — PASSED:** ~~Open the separate enlarged DTM04-4P pinout from the library detail link and display the connector with larger readable cavity callouts.~~ The screenshot shows the Documented connector pinout dialog open, four large numbered callouts, the displayed wire-entry/latch orientation, drawing revision A and source links.
+
+This closes the uncertainty in Section 23 about whether opening/enlarging the view works. Requirement 095's enlarged-view behavior is accepted; the user's statement does not separately confirm dialog maximization or express a broader judgment about every desired geometric detail. Retain any remaining detail refinement under 095 without marking it failed or inferring new requested changes. Do not ask the same satisfaction question again solely to obtain another wording of this result.
+
+Requirement 096 / CR18-01 maximized startup remains passed. The two reported functional checks can now be left accepted: startup and pinout enlargement. This evidence does not establish physical maps for other connectors or complete the broader catalog-data requirement.
+
+**Next priority:** Continue the established library-completion work: review remaining real-data and assignable-part coverage, retaining the unresolved DTM04-12PD physical-map evidence gap and other documented limitations. Use the Master and current implementation to select the next bounded library task. Keep broader feature ideas deferred, preserve all prior requirements and test history, and do not request another software build solely to record this pass. No CatalogReview1.9 implementation scope is selected by this entry.
