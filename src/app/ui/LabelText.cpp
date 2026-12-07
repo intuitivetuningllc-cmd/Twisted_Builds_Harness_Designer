@@ -75,6 +75,10 @@ void LabelTextEdit::keyPressEvent(QKeyEvent *event)
         event->accept();
         return;
     }
+    if (event->key() == Qt::Key_Escape) {
+        event->ignore(); // let the enclosing dialog reject its draft
+        return;
+    }
     CommitTextEdit::keyPressEvent(event);
 }
 
@@ -111,6 +115,10 @@ HardLineLayout::HardLineLayout(const QString &text, const QFont &font, const QPa
             layout->endLayout();
             for (const auto &run : layout->glyphRuns()) {
                 const auto raw = run.rawFont();
+                if (!raw.isValid()) {
+                    m_missingGlyphs = true;
+                    continue;
+                }
                 if (!raw.familyName().isEmpty() && !m_families.contains(raw.familyName()))
                     m_families.append(raw.familyName());
                 const auto glyphs = run.glyphIndexes();

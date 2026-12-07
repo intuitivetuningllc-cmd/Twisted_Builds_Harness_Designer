@@ -153,6 +153,10 @@ void sizeLabelAndCover(Document *document,const QString &accessoryId,QWidget *pa
     QString manualText=originalManual?precise(*originalManual,units,false):QString();
     auto *printed=field(lengthsForm,Tr::tr("Printed text length"),originalState.printedMm);
     if(source->currentIndex()==1)printed->setText(manualText);
+    QWidget::setTabOrder(wording,fontFamily);
+    QWidget::setTabOrder(fontFamily,fontPoints);
+    QWidget::setTabOrder(fontPoints,source);
+    QWidget::setTabOrder(source,printed);
     auto *basisStatus=new QLabel(&dialog);basisStatus->setWordWrap(true);
     basisStatus->setAccessibleName(Tr::tr("Saved measurement basis"));
     lengthsForm->addRow(basisStatus);

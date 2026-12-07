@@ -621,8 +621,7 @@ void CanvasView::resizeEvent(QResizeEvent *event)
 void CanvasView::editText(const QRectF &sceneRect, const QString &text,
                           std::function<void(const QString &, Nav)> commit, const QStringList &suggestions)
 {
-    m_fitPending = false; // do not let a queued overview disrupt inline editing/navigation
-    closeEditor();
+    beginTextEdit();
     m_editor = new InlineEdit(viewport(), [commit](const QString &value, int nav) {
         commit(value, Nav(nav));
     });
@@ -653,6 +652,12 @@ void CanvasView::editText(const QRectF &sceneRect, const QString &text,
         if (m_editor == editor)
             m_editor = nullptr;
     });
+}
+
+void CanvasView::beginTextEdit()
+{
+    m_fitPending = false;
+    closeEditor();
 }
 
 void CanvasView::closeEditor()

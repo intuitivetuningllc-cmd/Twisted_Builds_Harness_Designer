@@ -60,6 +60,8 @@ protected:
     void editText(const QRectF &sceneRect, const QString &text,
                   std::function<void(const QString &, Nav)> commit, const QStringList &suggestions = {});
     void closeEditor();
+    // Explicit text editing is user navigation; keep a pending overview from moving it.
+    void beginTextEdit();
     // Lets subclasses use the wheel over an item (e.g. scroll rows). Return true if handled.
     virtual bool wheelOverItem(QWheelEvent *) { return false; }
     // Moves the selected items by `delta` as one undoable step. Return false if nothing

@@ -302,6 +302,7 @@ void LayoutView::editAccessoryText(const QString &accessoryId)
     const LayoutAccessory *accessory = m_document->model()->find<LayoutAccessory>(accessoryId);
     if (!item || !accessory || accessory->kind != AccessoryKind::Label)
         return;
+    beginTextEdit();
     // A single-line inline QLineEdit would flatten an existing multiline label.
     // Keep the label-add/edit path nonblocking, with an explicit text transaction.
     auto *dialog = new QDialog(this);
@@ -325,6 +326,7 @@ void LayoutView::editAccessoryText(const QString &accessoryId)
         dialog->accept();
     });
     connect(m_document->model(), &HarnessModel::harnessReset, dialog, &QDialog::reject);
+    connect(dialog, &QDialog::finished, this, [this] { setFocus(Qt::OtherFocusReason); });
     dialog->resize(440, 155);
     dialog->open();
     editor->setFocus();editor->selectAll();

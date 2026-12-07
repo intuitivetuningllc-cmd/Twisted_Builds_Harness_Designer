@@ -1500,18 +1500,23 @@ private slots:
             auto *height=named<QLabel>(*dialog,u"Suggested text block height"_s);
             auto *source=named<QComboBox>(*dialog,u"Printed length source"_s);
             if(edit&&font&&size&&width&&height&&source){
-                checked=edit->labelText()==three&&font->currentData().toString()==u"Arial"&&size->value()==12&&source->currentIndex()==0;
+                const bool defaults=edit->labelText()==three&&font->currentData().toString()==u"Arial"&&size->value()==12&&source->currentIndex()==0;
                 const auto initialWidth=width->text(),initialHeight=height->text();
-                edit->setFocus();edit->moveCursor(QTextCursor::End);
+                dialog->activateWindow();QTest::qWait(20);
+                QTest::mouseClick(edit->viewport(),Qt::LeftButton);
+                edit->setFocus();edit->moveCursor(QTextCursor::End);QCoreApplication::processEvents();
                 QTest::keyClick(edit,Qt::Key_Return);QTest::keyClick(edit,Qt::Key_Enter,Qt::KeypadModifier);
-                checked &= edit->hasFocus()&&edit->labelText()==three+u"\n\n"_s&&QApplication::activeModalWidget()==dialog;
-                checked &= width->text()==initialWidth&&height->text()!=initialHeight;
-                dialog->resize(700,600);checked &= width->text()==initialWidth;
-                QTest::keyClick(edit,Qt::Key_Tab);checked &= !edit->hasFocus();
+                const bool enter=edit->hasFocus()&&edit->labelText()==three+u"\n\n"_s&&QApplication::activeModalWidget()==dialog;
+                const bool dimensions=width->text()==initialWidth&&height->text()!=initialHeight;
+                dialog->resize(700,600);QCoreApplication::processEvents();const bool resize=width->text()==initialWidth;
+                QTest::keyClick(edit,Qt::Key_Tab);QCoreApplication::processEvents();const bool tab=!edit->hasFocus();
                 if(auto *focus=QApplication::focusWidget())QTest::keyClick(focus,Qt::Key_Backtab,Qt::ShiftModifier);
-                checked &= edit->hasFocus();
+                QCoreApplication::processEvents();const bool backtab=edit->hasFocus();
                 QTest::keyClick(edit,Qt::Key_Escape);
-                if(!dialog->isVisible())return;
+                const bool escape=!dialog->isVisible();
+                checked=defaults&&enter&&dimensions&&resize&&tab&&backtab&&escape;
+                qInfo()<<"multiline dialog keyboard checks"<<defaults<<enter<<dimensions<<resize<<tab<<backtab<<escape;
+                if(escape)return;
             }
             dialog->reject();
         });
@@ -1547,6 +1552,18 @@ private slots:
             edit->selectAll();QApplication::clipboard()->setText(pasted);edit->paste();
             bool valid=edit->labelText()==exact;
             const auto initial=width->text();size->setValue(18);valid &= width->text()!=initial;
+            const int initialFont=font->currentIndex();
+            bool alternate=false;
+            for(int i=0;i<font->count();++i){
+                if(i==initialFont)continue;
+                const auto candidate=suggestLabelText(exact,font->itemData(i).toString(),18);
+                if(candidate.usable&&std::abs(candidate.sizeMm.width()-suggestLabelText(exact,font->currentData().toString(),18).sizeMm.width())>0.01){
+                    const auto oldWidth=width->text();font->setCurrentIndex(i);
+                    alternate=width->text()!=oldWidth;break;
+                }
+            }
+            valid &= alternate;
+            font->setCurrentIndex(initialFont);
             source->setCurrentIndex(1);printed->setText(u"32"_s);size->setValue(15);
             valid &= printed->text()==u"32"&&finished->text().startsWith(u"40 "_s)&&cover->text().startsWith(u"50 "_s);
             source->setCurrentIndex(0);const auto suggestion=suggestLabelText(exact,font->currentData().toString(),size->value());
@@ -1592,6 +1609,31 @@ private slots:
         Document reopened;reopened.model()->setUserLibrary({});
         QVERIFY2(reopened.open(path,&error),qPrintable(error));
         QCOMPARE(*reopened.model()->find<LayoutAccessory>(label.id),final);
+        AccessoryPanel reopenedPanel(&reopened);reopenedPanel.setAccessory(label.id);
+        QPushButton *reopenedSize=nullptr;
+        for(auto *b:reopenedPanel.findChildren<QPushButton *>())if(b->text().startsWith(u"Size Label / Clear Cover"))reopenedSize=b;
+        QVERIFY(reopenedSize);
+        bool reopenVerified=false;
+        QTimer::singleShot(0,&reopenedPanel,[&]{
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            if(!dialog)return;
+            auto *edit=named<LabelTextEdit>(*dialog,u"Label text"_s);
+            auto *font=named<QComboBox>(*dialog,u"Font"_s);
+            auto *size=named<QDoubleSpinBox>(*dialog,u"Size (pt)"_s);
+            auto *source=named<QComboBox>(*dialog,u"Printed length source"_s);
+            auto *printed=named<QLineEdit>(*dialog,u"Printed text length"_s);
+            if(edit&&font&&size&&source&&printed){
+                reopenVerified=edit->labelText()==exact&&font->currentData().toString()==u"Arial"&&size->value()==15&&source->currentIndex()==0;
+                source->setCurrentIndex(1);reopenVerified &= printed->text()==u"32";
+                source->setCurrentIndex(0);
+                edit->setPlainText(u"   "_s);
+                reopenVerified &= !dialog->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok)->isEnabled();
+                source->setCurrentIndex(1);reopenVerified &= printed->text()==u"32";
+            }
+            dialog->reject();
+        });
+        reopenedSize->click();QVERIFY(reopenVerified);
+        QCOMPARE(*reopened.model()->find<LayoutAccessory>(label.id),final);
         const auto bom=bom::buildBom(reopened.model()->harness(),reopened.model()->library());
         const auto csv=bom::sectionToCsv(bom,bom::CsvSection::Parts,Units::Millimeters);
         const auto records=io::readCsvRecords(csv.toUtf8(),&error);
@@ -1601,6 +1643,30 @@ private slots:
             ++matches;QCOMPARE(record.cells[3],u"1"_s);QCOMPARE(record.cells[4],exact);
         }
         QCOMPARE(matches,1);
+
+        Document missingFontDoc;missingFontDoc.model()->setUserLibrary(lib);
+        auto missingHarness=reopened.model()->harness();
+        auto &missingLabel=missingHarness.accessories.front();
+        auto missingInfo=missingLabel.extra.value(u"labelSizing").toObject();
+        missingInfo[u"fontFamily"]=u"Nonexistent test font 97db"_s;
+        missingInfo[u"resolvedFontFamily"]=u"Prior saved font"_s;
+        missingLabel.extra[u"labelSizing"]=missingInfo;
+        missingFontDoc.model()->reset(missingHarness);
+        AccessoryPanel missingPanel(&missingFontDoc);missingPanel.setAccessory(label.id);
+        QPushButton *missingSize=nullptr;
+        for(auto *b:missingPanel.findChildren<QPushButton *>())if(b->text().startsWith(u"Size Label / Clear Cover"))missingSize=b;
+        QVERIFY(missingSize);
+        bool disclosed=false;
+        QTimer::singleShot(0,&missingPanel,[&]{
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            if(!dialog)return;
+            auto *status=named<QLabel>(*dialog,u"Resolved font and layout status"_s);
+            auto *basis=named<QLabel>(*dialog,u"Saved measurement basis"_s);
+            disclosed=status&&basis&&status->text().contains(u"actual resolved font"_s)&&basis->text().contains(u"earlier wording/font/layout"_s);
+            dialog->reject();
+        });
+        missingSize->click();QVERIFY(disclosed);
+        QCOMPARE(*missingFontDoc.model()->find<LayoutAccessory>(label.id),missingLabel);
 
         // A schematic tag has full hard-line bounds and no elision, with
         // appropriate selection geometry and branch-side clearance.

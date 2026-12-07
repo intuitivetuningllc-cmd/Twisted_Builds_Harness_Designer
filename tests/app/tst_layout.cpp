@@ -634,6 +634,7 @@ private slots:
         QVERIFY(editor);
         editor->setPlainText(u"ECU"_s);
         dialog->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok)->click();
+        view.activateWindow();view.setFocus();
         QCoreApplication::processEvents();
         QCOMPARE(model->find<LayoutAccessory>(id)->text, u"ECU"_s);
         QCOMPARE(view.layoutScene()->accessoryItem(id)->pos(), QPointF(400, 0));
@@ -646,7 +647,8 @@ private slots:
         QTest::mouseMove(view.viewport(), from + QPoint(10, 0));
         QTest::mouseMove(view.viewport(), to);
         QTest::mouseRelease(view.viewport(), Qt::LeftButton, {}, to);
-        QVERIFY(std::abs(model->find<LayoutAccessory>(id)->offsetMm - 300.0) < 1.0);
+        QVERIFY2(std::abs(model->find<LayoutAccessory>(id)->offsetMm - 300.0) < 1.0,
+            qPrintable(QStringLiteral("Accessory offset %1, view scale %2").arg(model->find<LayoutAccessory>(id)->offsetMm).arg(view.transform().m11())));
         QVERIFY(std::abs(view.layoutScene()->accessoryItem(id)->pos().y()) < 1e-6);
         QCOMPARE(document.undoStack()->count(), undoBase + 3); // add, text, move
         document.undoStack()->undo();

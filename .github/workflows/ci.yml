@@ -61,18 +61,25 @@ jobs:
         if: failure() && runner.os == 'Windows'
         shell: pwsh
         run: |
-          if (-not (Test-Path build/release/Testing/Temporary/LastTestsFailed.log)) { return }
+          if (-not (Test-Path build/release/CMakeCache.txt)) { return }
           $listing = ctest --test-dir build/release --show-only=json-v1 | ConvertFrom-Json
-          $failed = Get-Content build/release/Testing/Temporary/LastTestsFailed.log | ForEach-Object { ($_ -split ':',2)[1] }
-          $env:QT_QPA_PLATFORM = 'offscreen'
-          foreach ($testcase in $listing.tests | Where-Object { $_.name -in $failed }) {
-            $exe = $testcase.command[0]
-            if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { continue }
-            $log = Join-Path $env:RUNNER_TEMP ("failed-" + $testcase.name + ".txt")
-            $test = Start-Process -FilePath $exe -ArgumentList '-o', ('"' + $log + ',txt"') -WorkingDirectory (Split-Path -Parent $exe) -WindowStyle Hidden -PassThru
-            $null = $test.Handle
-            if (-not $test.WaitForExit(30000)) { Stop-Process -Id $test.Id; Write-Warning "Diagnostic timed out." }
-            if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log }
+          $failedPath = Join-Path $PWD 'build/release/Testing/Temporary/LastTestsFailed.log'
+          $failed = if (Test-Path -LiteralPath $failedPath) { @(Get-Content -LiteralPath $failedPath | ForEach-Object { ($_ -split ':',2)[1].Trim() }) } else { @() }
+          # GUI executables don't reliably write to CTest's stdout on Windows.
+          # Run the exact failed suites plus these changed-path checks with explicit log files.
+          foreach ($platform in @('offscreen','windows')) {
+            $env:QT_QPA_PLATFORM = $platform
+            foreach ($testcase in $listing.tests | Where-Object { $_.name -in $failed -or $_.name -in @('tst_layout','tst_bootlibrary') }) {
+              $exe = $testcase.command[0]
+              if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { continue }
+              $log = Join-Path $env:RUNNER_TEMP ("failed-" + $platform + "-" + $testcase.name + ".txt")
+              Write-Output "Diagnostic $platform $($testcase.name)"
+              $test = Start-Process -FilePath $exe -ArgumentList '-o', ('"' + $log + ',txt"') -WorkingDirectory (Split-Path -Parent $exe) -WindowStyle Hidden -PassThru
+              $null = $test.Handle
+              if (-not $test.WaitForExit(30000)) { Stop-Process -Id $test.Id; Write-Warning "Diagnostic timed out." }
+              Write-Output "Diagnostic exit: $($test.ExitCode)"
+              if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log } else { Write-Warning "Diagnostic log was not created." }
+            }
           }
       - name: Render catalog verification with native Windows platform
         if: runner.os == 'Windows'
