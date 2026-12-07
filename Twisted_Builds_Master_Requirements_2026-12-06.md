@@ -1087,3 +1087,26 @@ The CatalogReview1.7 applyHousing implementation at application commit 80002cf14
 **User-comprehension finding:** The present terminology still leaves the user thinking they must choose between an "OK connector" and a "Cancel connector". Keep requirement 094 open for clarity and data completeness. Explain the choice in terms of applying or abandoning the selected part, and make the missing physical-pinout evidence explicit. Completing source-verified cavity data should remove this exception for that record; removing the warning alone is not completion of the data.
 
 The user's question requests an explanation. It does not authorize silently certifying unverified labels or establish a preference to remove all confirmations. Preserve the existing connection-removal safeguard. The DTM04-4P detail request (095), the unresolved DTM04-12PD map, and CatalogReview1.7 test 5 remain open. All prior accepted results and earlier text remain intact.
+
+
+## 18. CatalogReview1.7 test 5 — user-confirmed Apply and Undo
+
+**Recorded:** December 7, 2026 (America/New_York). This is a manual acceptance update, appended without removing the earlier question, explanation or requirements.
+
+**CR17-05 — PASSED:** ~~Apply DTM04-12PD to the new one-pin J2 connector, obtain the documented 12 schematic positions and part assignment, and Undo back to J2's original unassigned one-pin state while leaving J1 unchanged.~~
+
+The user replied **"yes it works"** directly to the Apply/Undo check. Attached evidence is image(20261207-172414).png and image(20261207-172427).png. The two screenshots show the expected states: J1 and J2 both labeled DTM04-12PD with 12 positions, and J1 retaining 12 positions while J2 has one unassigned position. The user's confirmation is the evidence that the instructed Apply/Undo workflow works; the images document the resulting states. The shown fixture contains zero wires, so this does not extend manual acceptance to replacing already wired housings.
+
+This closes the pending Apply/Undo acceptance item from Sections 16–17. Preserve the earlier Cancel observation as history; there is no confirmed data-loss defect in this report. The tested behavior is complete, while the separate physical cavity-map evidence gap and wording/detail refinements remain open.
+
+**Current CatalogReview1.7 acceptance status:**
+
+- Tests 1–3: no explicit result yet recorded in the available feedback.
+- Test 4: partial; DTM04-4P picture is a decent starting point, more detailed pinout requested (095).
+- Test 5: passed for the instructed Apply/Undo workflow.
+- Test 6: next; accepted library search, save/reopen and same-version CSV duplicate-import check.
+- The seven earlier CatalogReview1.6 passes remain unchanged.
+
+For test 6 use a freshly exported **1.7** catalog, not the older 1.6 CSV whose DTM04-12PD evidence can differ. On the unchanged 151-record starter the expected duplicate-only result is 0 added, 0 changed, 151 skipped, 0 rejected; if the user has added custom records the matching exported-record count can differ. Do not ask the user to reset or reimport starter packs to perform this check. Rechecking this small workflow is justified by the 1.7 profile/evidence enrichment; it does not invalidate the earlier 1.6 pass.
+
+No manufacturer geometry, image-detail requirement, broad wired-pin preservation rule or other unfinished feature is marked complete by this result.
