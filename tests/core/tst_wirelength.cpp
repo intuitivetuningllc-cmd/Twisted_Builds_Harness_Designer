@@ -41,6 +41,19 @@ private slots:
         QVERIFY(grown.firstColumn < 0 && grown.firstRow < 0 && grown.lastColumn > 25 && grown.lastRow > 25);
         QCOMPARE(grown.location({250,250}), grid.location({250,250}));
         QCOMPARE(schematicWorkspaceGrid(h, h.schematic.sheets.front().id).location({0,0}), u"C1"_s);
+        // Custom 1.4 frame larger than the new minimum stays covered. Only
+        // its old bounding rectangle is honored, not its non-square pitch.
+        h.settings.extra[u"drawingZones"] = QJsonObject{
+            {u"layout"_s, QJsonObject{{u"x"_s,0},{u"y"_s,0},{u"width"_s,8000},{u"height"_s,7500}}},
+            {u"schematic:"_s + h.schematic.sheets.front().id,
+                QJsonObject{{u"x"_s,-500},{u"y"_s,-250},{u"width"_s,9000},{u"height"_s,7800}}}};
+        const auto legacyLayout = layoutWorkspaceGrid(h);
+        QVERIFY(legacyLayout.rect().contains(QRectF(0,0,8000,7500)));
+        QCOMPARE(legacyLayout.location({250,250}), u"B1"_s);
+        const auto legacySheet = schematicWorkspaceGrid(h,h.schematic.sheets.front().id);
+        QVERIFY(legacySheet.rect().contains(QRectF(-500,-250,9000,7800)));
+        QCOMPARE(legacySheet.location({0,0}), u"C1"_s);
+        h.settings.extra.remove(u"drawingZones");
         h.layoutNodes[0].position = QPointF(10, 10);
         h.layoutNodes[1].position = QPointF(740, 10);
         const auto &s = h.layoutSegments[0];

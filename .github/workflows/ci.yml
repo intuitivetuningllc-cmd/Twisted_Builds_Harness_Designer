@@ -48,6 +48,8 @@ jobs:
       - name: Build
         run: cmake --build --preset release
       - name: Test
+        env:
+          TBH_CATALOG_SCREENSHOT_DIR: ${{ runner.os == 'Windows' && format('{0}/catalog-verification', runner.temp) || '' }}
         run: ctest --preset release
       - name: Stage portable Windows app
         if: runner.os == 'Windows'
@@ -84,6 +86,9 @@ jobs:
           }
           Copy-Item docs/CATALOG_REVIEW_1_6.md $catalogDir
           Copy-Item docs/CATALOG_REVIEW_1_7.md $catalogDir
+          $evidence = Join-Path $env:RUNNER_TEMP "catalog-verification"
+          if (-not (Test-Path (Join-Path $evidence "representative-dr25.png"))) { throw "Catalog rendering verification screenshots missing." }
+          Copy-Item -Recurse -LiteralPath $evidence -Destination (Join-Path $catalogDir "verification")
           $sha = (git rev-parse HEAD).Trim()
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $previewName = (Select-String -Path build/release/CMakeCache.txt -Pattern '^TBH_PREVIEW_NAME:INTERNAL=(.+)$').Matches[0].Groups[1].Value

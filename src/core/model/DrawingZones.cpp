@@ -14,6 +14,20 @@ qint64 indexAt(double distance, double pitch)
     if (!std::isfinite(distance)) return 0;
     return qint64(std::clamp(std::floor(distance / pitch + 1e-10), -1e9, 1e9));
 }
+
+// 1.4 frame metadata is retained in schema 7. Treat a valid larger legacy
+// rectangle as a minimum workspace bound, not a separate frame or grid pitch.
+QRectF includeLegacyExtent(const Settings &settings, const QString &key, const QRectF &contents)
+{
+    const auto frame = settings.extra.value(u"drawingZones").toObject().value(key).toObject();
+    for (const auto field : {QStringView(u"x"), QStringView(u"y"), QStringView(u"width"), QStringView(u"height")}) {
+        if (!frame.value(field).isDouble() || !std::isfinite(frame.value(field).toDouble())) return contents;
+    }
+    const QRectF legacy(frame.value(u"x").toDouble(), frame.value(u"y").toDouble(),
+        frame.value(u"width").toDouble(), frame.value(u"height").toDouble());
+    if (!legacy.isValid() || !std::isfinite(legacy.right()) || !std::isfinite(legacy.bottom())) return contents;
+    return contents.isNull() ? legacy : contents.united(legacy);
+}
 }
 
 double workspaceGridStep(Units units) { return units == Units::Inches ? 152.4 : 250.0; }
@@ -67,12 +81,14 @@ WorkspaceGrid workspaceGrid(QPointF origin, Units units, const QRectF &contents)
 
 WorkspaceGrid layoutWorkspaceGrid(const Harness &h, const QRectF &contents)
 {
-    return workspaceGrid(h.settings.layoutGridOrigin, h.info.units, contents);
+    return workspaceGrid(h.settings.layoutGridOrigin, h.info.units, includeLegacyExtent(h.settings, QStringLiteral("layout"), contents));
 }
 
 WorkspaceGrid schematicWorkspaceGrid(const Harness &h, const QString &sheetId, const QRectF &contents)
 {
-    return workspaceGrid(h.schematic.sheets[size_t(h.schematic.sheetIndex(sheetId))].gridOrigin, h.info.units, contents);
+    const auto &sheet = h.schematic.sheets[size_t(h.schematic.sheetIndex(sheetId))];
+    return workspaceGrid(sheet.gridOrigin, h.info.units,
+        includeLegacyExtent(h.settings, QStringLiteral("schematic:") + sheet.id, contents));
 }
 
 QStringList layoutBranchZones(const Harness &harness, const LayoutSegment &segment, const WorkspaceGrid &grid)

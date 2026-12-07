@@ -452,6 +452,13 @@ private slots:
             auto *search = named<QLineEdit>(*page, u"Search parts and sources"_s);
             auto *details = named<QTextBrowser>(*page, u"Catalog part details"_s);
             QVERIFY(table && search && details);
+            const QString screenshots = qEnvironmentVariable("TBH_CATALOG_SCREENSHOT_DIR");
+            const auto snapshot = [&](const QString &name) {
+                if (screenshots.isEmpty()) return;
+                QVERIFY(QDir().mkpath(screenshots));
+                QTest::qWait(30);
+                QVERIFY(dialog.grab().save(QDir(screenshots).filePath(name)));
+            };
             QVERIFY(!table->isColumnHidden(7));
             table->setColumnWidth(2, 215);
             table->setColumnWidth(7, 195);
@@ -466,6 +473,7 @@ private slots:
             table->selectRow(0);
             QVERIFY(details->toPlainText().contains(u"Exact part"_s));
             QVERIFY(details->toPlainText().contains(u"Illustration drawing source"_s));
+            snapshot(u"exact-dtm04-4p.png"_s);
             search->clear();
             selectCategory(u"Heat Shrink"_s);
             QVERIFY(table->isColumnHidden(7));
@@ -490,11 +498,13 @@ private slots:
                 }
             }
             QVERIFY(rendered);
+            snapshot(u"representative-dr25.png"_s);
             search->clear();
             selectCategory(u"Tape & Wrap"_s);
             QVERIFY(table->isColumnHidden(7));
             table->selectRow(0);
             QVERIFY(details->toPlainText().contains(u"Representative"_s));
+            snapshot(u"representative-tape.png"_s);
             // Persist a resized width with the unrelated key column hidden.
             table->setColumnWidth(2, 217);
         }

@@ -106,13 +106,20 @@ protected:
         const int labelSpace = m_horizontal ? std::max(16, std::max(fontMetrics().horizontalAdvance(gridColumnName(first)),
             fontMetrics().horizontalAdvance(gridColumnName(last))) + 6) : fontMetrics().height() + 4;
         const qint64 stride = std::max<qint64>(1, qint64(std::ceil(labelSpace / std::max(0.001, pixels))));
-        for (auto i = first; i <= last; i += stride) {
+        const auto paintLabel = [&](qint64 i) {
             const QPointF at = transform.map(grid->origin + QPointF(m_horizontal ? (i + 0.5) * grid->pitch : 0,
                                                                     m_horizontal ? 0 : (i + 0.5) * grid->pitch));
             const QString label = m_horizontal ? gridColumnName(i) : QString::number(i);
             if (m_horizontal) painter.drawText(QRectF(at.x() - labelSpace / 2.0, 0, labelSpace, height()), Qt::AlignCenter, label);
             else painter.drawText(QRectF(0, at.y() - labelSpace / 2.0, width(), labelSpace), Qt::AlignCenter, label);
+        };
+        // At a small overview, thin intermediate labels but retain the
+        // visible edge addresses when there is enough room for both.
+        for (auto i = first; i <= last; i += stride) {
+            if (i != first && i != last && last - i < stride) continue;
+            paintLabel(i);
         }
+        if (last - first >= stride && (last - first) % stride != 0) paintLabel(last);
     }
 private:
     CanvasView *m_view;
@@ -346,6 +353,7 @@ bool CanvasView::viewportEvent(QEvent *event)
 {
     switch (event->type()) {
     case QEvent::MouseButtonPress:
+    case QEvent::MouseButtonDblClick:
     case QEvent::Wheel:
         m_fitPending = false; // the user is working in the view
         break;
@@ -613,6 +621,7 @@ void CanvasView::resizeEvent(QResizeEvent *event)
 void CanvasView::editText(const QRectF &sceneRect, const QString &text,
                           std::function<void(const QString &, Nav)> commit, const QStringList &suggestions)
 {
+    m_fitPending = false; // do not let a queued overview disrupt inline editing/navigation
     closeEditor();
     m_editor = new InlineEdit(viewport(), [commit](const QString &value, int nav) {
         commit(value, Nav(nav));

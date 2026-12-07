@@ -13,7 +13,8 @@ compatibility features.
   250 mm / 152.4 mm pitch. It is presentation geometry, not a physical harness
   length. Origins, existing addresses, wire endpoints, branch lengths and
   BOM values are retained. Bounds still grow beyond A–Z / 0–25 and into
-  negative coordinates. Screen and PDF share the calculation.
+  negative coordinates; a valid larger legacy frame contributes its extent
+  as a minimum bound, without restoring non-square cells. Screen and PDF share the calculation.
 - Positions / key is shown only in Catalog / All categories and Connectors.
   The persistent header state/widths are retained when switching filters,
   and hidden state is recalculated from the actual category.

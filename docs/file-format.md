@@ -742,7 +742,8 @@ packaged executable validates by importing and re-exporting it.
 
 The workspace has an initial minimum of 26 columns A–Z and 26 rows 0–25.
 Pitch is unchanged (250 mm metric, 152.4 mm imperial). Bounds are derived
-from the persisted origin and visible content as before; larger content
+from the persisted origin and visible content; valid larger legacy frame
+metadata supplies a minimum bound, not a separate overlay. Larger content
 extent is preserved and negative/AA+ addresses remain stable. No harness
 schema migration or physical-dimension change is required. The print and
 screen grid share the same bounds; PDF axis and key margins are enlarged.

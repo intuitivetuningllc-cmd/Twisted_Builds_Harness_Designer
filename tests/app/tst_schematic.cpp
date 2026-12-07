@@ -573,12 +573,13 @@ private slots:
         QTest::qWait(1);
         QCOMPARE(f.model()->find<Connector>(h.connectors[0].id)->pins[0].label, u"X1"_s);
         // Editor moved to row 2 of the same column.
-        QLineEdit *next = nullptr;
-        for (auto *e : f.view.viewport()->findChildren<QLineEdit *>()) {
-            if (e->isVisible())
-                next = e;
-        }
-        QVERIFY(next);
+        const auto nextEditor = [&]() -> QLineEdit * {
+            for (auto *e : f.view.viewport()->findChildren<QLineEdit *>())
+                if (e->isVisible()) return e;
+            return nullptr;
+        };
+        QTRY_VERIFY(nextEditor());
+        auto *next = nextEditor();
         QCOMPARE(next->text(), h.connectors[0].pins[1].label);
         QTest::keyClick(next, Qt::Key_Escape);
     }
