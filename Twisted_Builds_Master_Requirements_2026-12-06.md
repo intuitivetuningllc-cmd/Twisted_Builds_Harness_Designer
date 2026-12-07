@@ -1936,3 +1936,86 @@ See [packaged/manual checklist](docs/CATALOG_REVIEW_1_10.md). Save the existing 
 4. **CR110-04 — Save/reopen of the changed assignments and automatic/manual sizing modes.** Reopen the test copy; exact protection/accessory/backshell identities and BOM persist; change the printed length, verify Automatic recomputes and Manual stays fixed. The previously accepted tie quantity remains one installed piece, separate from package quantity 100.
 
 All implementation, repository checks, native verification and archive checks above passed at the exact build SHA. These do not establish fresh user acceptance or physical engineering fit. Issue #2 remains open for focused user acceptance; no new user check is struck through.
+
+
+## 32. Connector boot recommendations from Layout Properties — deferred refinement
+
+**Recorded:** December 7, 2026 (America/New_York), from the user's latest request and screenshot. **Status: open/deferred.** This refines existing requirements **042, 054 and 062**, with identity/evidence and preservation requirements **026, 027, 052, 073 and 083**. It does not complete those requirements or create a competing boot specification.
+
+**Priority remains CatalogReview1.10, Sections 30–31:** Section 31 now records developer completion and a packaged build, with the four focused user acceptance checks still pending. Complete acceptance of the existing protection/tie/clamp search, visible backshell selection, label/clear-cover sizing and persistence corrections first. Record the boot workflow now for a later bounded assignment; this entry does not start boot implementation or expand 1.10. Earlier straight, angled, breakout and transition boot requirements remain intact.
+
+### 32.1 Requested location and controls
+
+The user wants boot selection in the selected connector's **Layout Properties** sidebar. Their screenshot shows **Represents: Bosch 4.9 LSU 1** and **Segments: 1**. This identifies the requested entry point; it does not establish that the illustrated Bosch connector uses the separate DTM example below.
+
+Add a future **Boot** section with **Add Recommended Boot Size**. Resolve the selected Layout node to its actual connector, and expose the same underlying boot assignment from the corresponding connector elsewhere. Do not maintain separate conflicting Schematic and Layout assignments. Keep a boot distinct from a backshell, cable tie or other strain relief.
+
+Evidence attachment: **image(20261207-222137).png**, ChatGPT file ID **libfile_810ca9da86f88191b8e78eb32437e370**. The screenshot shows CatalogReview1.9 and the user's existing Pro8-S54 project; recording this request does not authorize resetting that project or library.
+
+### 32.2 Explicit connector-variant recommendation
+
+Preserve the user's example: when the connector is **DTM06-2S**, requesting a recommended boot may identify **DTM06-2S-E007** as the appropriate adapter variant. Where documented compatibility supports that choice, present a clear explanation such as:
+
+> Recommended to switch connector to DTM06-2S-E007 for boot compatibility.
+
+The two explicit actions are:
+
+- **Switch to DTM06-2S-E007**
+- **Stay with DTM06-2S**
+
+Use exact manufacturer part-number spelling with hyphens. The user's underscore in one example of the Stay label is not a new part identity.
+
+**Confirmed research:** [TE's exact DTM06-2S-E007 product page](https://www.te.com/en/product-DTM06-2S-E007.html), checked December 7, 2026, identifies its connector modification as **Shrink Boot Adapter**. That supports the example's adapter purpose. It does not prove that every boot requires E007, identify a particular compatible boot, or by itself establish every mating, contact, seal, key and cavity-mapping implication of replacing the standard housing.
+
+Trigger the suggestion from an evidenced boot/connector relationship, not a blanket suffix rule. Record whether the adapter is required or merely preferred for the evaluated option and explain the reason. Before enabling a replacement, resolve the exact catalog record and substantiate the compatibility and pin mapping needed to preserve the existing design. Do not treat equal position count as proof of interchangeability.
+
+**Stay** leaves the connector, pins, wires and other properties unchanged, and continues with the choices that can be evaluated for the original housing. Closing or cancelling the recommendation also leaves the design unchanged. Opening the control, typing a search or changing an angle filter must not substitute a connector.
+
+**Switch** requires that explicit user action. Preserve wire endpoint identities, mapped cavity labels, user circuit/base-function data, connector label, placement, notes and unaffected properties. Do not silently delete an existing accessory if its compatibility becomes unresolved. Apply the accepted change through the existing undoable model. Choosing a replacement housing must not silently assign an unselected boot; show the proposed result before the user applies the boot.
+
+### 32.3 Connector and harness sizing
+
+Retain the user's requested calculation/display of **connector circumference** and **harness circumference**. Use the actual interface and local harness construction:
+
+- Connector profile and dimensions at the boot's seating/sealing region, including relevant retention features.
+- The maximum features the boot must pass during installation; this can differ from the final seating size.
+- Finished harness OD/circumference at the boot outlet, including the actual assigned jacket, sleeving, tape, heat shrink and other underlying layers without double-counting them.
+- Each relevant boot opening's supplied/expanded limits and recovered/application range, plus documented engagement/overlap, length and installation clearance.
+- Selected orientation, available exit clearance, materials, adhesive/sealant requirements and relevant service conditions.
+
+For a circular section, convert consistently with **circumference = π × diameter**. A noncircular connector needs its documented profile/installation envelope or a traceable measurement; circumference divided by π alone is not sufficient proof that a boot will pass over or seal to it. Do not infer a sealing-land circumference from an illustrative picture or unrelated overall catalog dimensions.
+
+Distinguish manufacturer data, calculated estimates and measured overrides, with units and provenance. If the local protective stack or essential boot/interface data is unknown, state what is missing and retain an **unverified fit** result. Do not invent dimensions, use a family-wide assumption for an exact variant, or turn an estimated diameter into verified compatibility.
+
+### 32.4 Angle filters, library choices and recommendation
+
+Provide independent checkboxes:
+
+- **Straight**
+- **45°**
+- **90°**
+
+Allow more than one angle to be enabled. Keep the broader breakout/transition requirements recorded separately; these three filters do not erase them.
+
+Provide a **searchable dropdown of library boots**, with manufacturer, exact part number, angle and concise fit/compatibility information. With all angle filters enabled, all library boot records remain discoverable; unknown-angle records need an explicit unknown state rather than disappearing without explanation. When filtering, show matching angles clearly. Distinguish compatible, requires-adapter, unverified and incompatible choices so being present in the library is not mistaken for a fit approval.
+
+Place **(Recommended)** beside the best supported candidate for the current connector, finished harness, selected angles and installation/sealing requirements. Keep the other library choices accessible. Explain the recommendation in plain language, including any necessary adapter, adhesive or missing measurement. If the evidence cannot distinguish a best candidate, do not invent a unique winner.
+
+The user's goal is the best sealing choice. Rank against documented fit and sealing requirements, rather than choosing from circumference or the tightest apparent shrink fit alone. [TE's heat-shrink boot guidance](https://www.te.com/en/products/wire-protection-and-management/heat-shrink-shapes/heat-shrink-boots.html), checked December 7, 2026, specifically associates sealing capability with adhesive/sealant-coated parts. Record the selected boot's actual construction and installation requirements; the recommendation is not a blanket guarantee of an installed environmental seal.
+
+Changing connector, local protection layers or harness dimensions should refresh the evaluation and identify a potentially affected assignment. Preserve an explicitly selected/locked boot until the user reviews a change; do not silently replace it.
+
+### 32.5 Future implementation and acceptance boundaries
+
+Before a later implementation handoff, resolve exact boot records and the connector/boot dimensional evidence needed for at least one real end-to-end example. The current research has **not** established a specific boot part number for DTM06-2S or DTM06-2S-E007, mandatory adapter use for a particular boot, full replacement interchangeability, actual sealing-land dimensions, or which documented 45°/90° variants are present in the user's library.
+
+The later bounded tests must cover:
+
+1. Access through the selected **Layout connector** and the same assignment through the corresponding connector elsewhere.
+2. Evidence-based adapter suggestion; Switch, Stay and Cancel behavior; preservation of existing pin assignments, wires, labels and project data.
+3. Search and all three angle checkboxes, multiple enabled angles, browse-all and unknown/incompatible states, exact identities and an explained recommendation.
+4. Separate connector-side and harness-side fit, installation clearance, local protection layers, measurement provenance and missing-data behavior.
+5. Explicit boot assignment with exact P/N and orientation, correct BOM quantity without duplicate counting, Undo/Redo, save/reopen and relevant exports.
+6. Re-evaluation after an interface or harness change without silently replacing a saved/locked choice.
+
+No boot implementation, packaging or user acceptance is claimed by this entry. Preserve all prior requirements, decisions, completed evidence and failed attempts. Leave this refinement unstruck until its actual implemented scope is verified and accepted.
