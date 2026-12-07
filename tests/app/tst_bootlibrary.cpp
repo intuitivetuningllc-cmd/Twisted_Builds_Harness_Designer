@@ -22,6 +22,7 @@
 #include "bom/Bom.h"
 #include "bom/BomCsv.h"
 #include "calc/Protection.h"
+#include "calc/WireLength.h"
 #include "print/PdfExport.h"
 
 #include <QAction>
@@ -31,6 +32,7 @@
 #include <QInputDialog>
 #include <QListWidget>
 #include <QDoubleSpinBox>
+#include <QCheckBox>
 #include <QDialogButtonBox>
 #include <QDir>
 #include <QFile>
@@ -1069,6 +1071,10 @@ private slots:
         doc.undoStack()->undo(); QCOMPARE(*doc.model()->find<LayoutAccessory>(tie.id),tie);
         doc.undoStack()->redo(); QCOMPARE(*doc.model()->find<LayoutAccessory>(tie.id),selectedTie);
         const auto expectedHarness=doc.model()->harness();
+        const auto problems=calc::findProblems(expectedHarness,doc.model()->library());
+        QVERIFY(std::any_of(problems.begin(),problems.end(),[](const auto &problem){
+            return problem.kind==calc::Problem::Kind::AccessoryReview&&problem.message.contains(u"Cable tie 111-01914"_s);
+        }));
         QTemporaryDir temp;
         QVERIFY(temp.isValid());
         QString error;
@@ -1103,9 +1109,9 @@ private slots:
     {
         // The same display/P/N can refer to distinct manufacturers.
         CatalogPicker picker(u"Test picker"_s);
-        QJsonObject a{{u"partNumber"_s,u"AB-12"_s},{u"manufacturer"_s,u"Maker A"_s},{u"description"_s,u"Protection test"_s}};
-        QJsonObject b=a;b[u"manufacturer"]=u"Maker B"_s;b[u"partNumber"]=u"AB-123"_s;
-        QJsonObject c=a;c[u"manufacturer"]=u"Maker C"_s;
+        QJsonObject a{{u"partNumber"_s,u"AB-12"_s},{u"manufacturer"_s,u"Maker Alpha"_s},{u"description"_s,u"Protection test"_s},{u"userLabel"_s,u"Workshop stock"_s}};
+        QJsonObject b=a;b[u"manufacturer"]=u"Maker Bravo"_s;b[u"partNumber"]=u"AB-123"_s;b[u"applicationAliases"]=QJsonArray{u"samplealias"_s};
+        QJsonObject c=a;c[u"manufacturer"]=u"Maker Cobalt"_s;
         picker.setChoices({{u"b"_s,u"AB-123"_s,b},{u"a"_s,u"AB-12"_s,a},{u"c"_s,u"AB-12"_s,c}});
         auto *search=named<QLineEdit>(picker,u"Search catalog choices"_s);
         QVERIFY(search);QCOMPARE(results(picker)->count(),3);
@@ -1115,8 +1121,10 @@ private slots:
         results(picker)->setCurrentRow(1);
         QVERIFY(picker.chosenId().isEmpty()&&!picker.canApply());
         QVERIFY(selectChoice(picker,u"c"_s));
-        search->setText(u"test, maker a"_s);
+        search->setText(u"test, alpha"_s);
         QCOMPARE(results(picker)->count(),1);QVERIFY(!picker.canApply());QCOMPARE(picker.chosenId(),u"c"_s);
+        search->setText(u"samplealias, workshop"_s);
+        QCOMPARE(results(picker)->count(),1);QVERIFY(choiceItem(picker,u"b"_s)&&!picker.canApply());
         search->clear();QVERIFY(picker.canApply());
         results(picker)->setCurrentItem(choiceItem(picker,u"b"_s));
         QVERIFY(!picker.canApply());QCOMPARE(picker.chosenId(),u"c"_s);
@@ -1133,9 +1141,10 @@ private slots:
         QVERIFY(housing);
         const auto compatible=compatibleConnectorAccessories(doc.model()->library(),*housing,u"backshell");
         QCOMPARE(compatible.size(),size_t(1));
-        const auto ref=catalogReference(*compatible.front());
+        const QJsonObject compatibleRecord=*compatible.front();
+        const auto ref=catalogReference(compatibleRecord);
         ConnectorPanel panel(&doc);panel.setConnector(original.id);
-        auto *browse=named<QPushButton>(panel,u"Choose Compatible Backshell from Catalog?"_s);
+        auto *browse=named<QPushButton>(panel,u"Choose Compatible Backshell from Catalog…"_s);
         auto *manual=named<QLineEdit>(panel,u"Backshell part number"_s);
         QVERIFY(browse&&manual);
         auto choose=[&](bool accept) {
@@ -1177,9 +1186,49 @@ private slots:
         QVERIFY(std::any_of(bom.parts.begin(),bom.parts.end(),[](const auto &line){
             return line.category==bom::PartCategory::Backshell&&line.partNumber==u"1028-027-0405"&&line.description.contains(u"TE Connectivity"_s)&&line.quantity==1;
         }));
+        const auto exported=bom::sectionToCsv(bom,bom::CsvSection::Parts,Units::Millimeters);
+        QVERIFY(exported.contains(u"1028-027-0405,TE Connectivity"_s));
         manual->setText(u"CUSTOM-BACK"_s);emit manual->editingFinished();
         QVERIFY(!doc.model()->find<Connector>(original.id)->extra.contains(u"backshellCatalogRef"));
         doc.undoStack()->undo();QCOMPARE(*doc.model()->find<Connector>(original.id),expected);
+        // Synthetic test record only, never exported with the shipped catalog.
+        Library ambiguous=library;
+        QJsonObject alternative=compatibleRecord;
+        alternative[u"manufacturer"]=u"Test alias manufacturer"_s;
+        alternative[u"manufacturerAliases"]=QJsonArray{u"TE Connectivity"_s};
+        const auto alternativeRef=catalogReference(alternative);
+        ambiguous.catalogParts.push_back(alternative);
+        Document collision;collision.model()->setUserLibrary(ambiguous);collision.model()->reset(h);
+        ConnectorPanel collisionPanel(&collision);collisionPanel.setConnector(original.id);
+        auto *collisionBrowse=named<QPushButton>(collisionPanel,u"Choose Compatible Backshell from Catalog…"_s);
+        QVERIFY(collisionBrowse);
+        bool distinct=false;
+        QTimer::singleShot(0,&collisionPanel,[&]{
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            if(!dialog)return;
+            auto *choices=named<CatalogPicker>(*dialog,u"Compatible backshell choices"_s);
+            if(choices&&choiceItem(*choices,ref)&&choiceItem(*choices,alternativeRef)){
+                distinct=selectChoice(*choices,alternativeRef);
+                if(distinct){dialog->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok)->click();return;}
+            }
+            dialog->reject();
+        });
+        collisionBrowse->click();QVERIFY(distinct);
+        QCOMPARE(collision.model()->find<Connector>(original.id)->extra.value(u"backshellCatalogRef").toString(),alternativeRef);
+        auto other=collision.model()->harness();
+        other.connectors.front().partNumber=u"UNKNOWN-HOUSING"_s;
+        collision.model()->reset(other);collisionPanel.setConnector(original.id);
+        auto *status=named<QLabel>(collisionPanel,u"Backshell compatibility"_s);
+        QVERIFY(status&&status->text().contains(u"unknown"_s,Qt::CaseInsensitive));
+        bool noChoices=false;
+        QTimer::singleShot(0,&collisionPanel,[&]{
+            if(auto *message=qobject_cast<QMessageBox *>(QApplication::activeModalWidget())){
+                noChoices=message->text().contains(u"No documented compatible backshell choices"_s);
+                message->accept();
+            }else if(auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget()))dialog->reject();
+        });
+        collisionBrowse->click();QVERIFY(noChoices);
+        QCOMPARE(collision.model()->harness().connectors,other.connectors);
     }
 
     void labelSizingActualDialogRoundTrip()
@@ -1226,6 +1275,7 @@ private slots:
                 auto *ok=dialog->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok);
                 if(!printed||!factor||!coverFactor||!lm||!cm||!manualLabel||!manualCover||!finished||!cover||!end||!stock||!fit){dialog->reject();return;}
                 if(checked)return;
+                driver.stop();
                 const auto number=[](QLabel *v){return QLocale().toDouble(v->text().section(u' ',0,0));};
                 bool valid=factor->value()==1.25&&coverFactor->value()==1.25;
                 if(step==0){
@@ -1248,9 +1298,34 @@ private slots:
                     valid &= !ok->isEnabled();
                     manualCover->setText(u"85"_s);
                     valid &= number(finished)==60&&number(cover)==85;
-                }else{
+                }else if(step==2){
                     valid &= lm->currentIndex()==1&&cm->currentIndex()==1&&number(finished)==60&&number(cover)==85;
                     printed->setText(u"45"_s);valid &= number(finished)==60&&number(cover)==85;
+                }else if(step==3){
+                    printed->setText(u"2"_s);
+                    valid &= lm->currentIndex()==0&&cm->currentIndex()==0&&number(finished)==2.5&&number(cover)==3.125&&number(end)==0.3125;
+                    printed->setText(u"12"_s);
+                    valid &= !ok->isEnabled();
+                    printed->setText(u"2"_s);
+                }else if(step==4){
+                    valid &= lm->currentIndex()==1&&cm->currentIndex()==1&&number(finished)==40&&number(cover)==50;
+                    printed->setText(u"36"_s);valid &= number(finished)==40&&number(cover)==50;
+                    lm->setCurrentIndex(0);cm->setCurrentIndex(0);
+                    valid &= number(finished)==45&&number(cover)==56.25;
+                }else if(step==5){
+                    auto *projectLabel=named<QDoubleSpinBox>(*dialog,u"Project label multiplier"_s);
+                    auto *projectCover=named<QDoubleSpinBox>(*dialog,u"Project clear-cover multiplier"_s);
+                    auto *useDefault=named<QCheckBox>(*dialog,u"Use project label multiplier"_s);
+                    if(!projectLabel||!projectCover||!useDefault){dialog->reject();return;}
+                    printed->setText(u"32"_s);
+                    projectLabel->setValue(1.5);projectCover->setValue(1.5);
+                    valid &= factor->value()==1.5&&coverFactor->value()==1.5&&number(finished)==48&&number(cover)==72;
+                    useDefault->setChecked(false);factor->setValue(1.125);
+                    valid &= number(finished)==36&&number(cover)==54;
+                }else if(step==6){
+                    valid=factor->value()==1.125&&coverFactor->value()==1.5&&lm->currentIndex()==0&&cm->currentIndex()==0;
+                    valid &= number(finished)==36&&number(cover)==54;
+                    printed->setText(u"48"_s);valid &= number(finished)==54&&number(cover)==81;
                 }
                 checked=valid&&ok->isEnabled();
                 driver.stop();
@@ -1283,6 +1358,50 @@ private slots:
         QVERIFY2(again.open(path,&error),qPrintable(error));
         QCOMPARE(*again.model()->find<LayoutAccessory>(label.id),manual);
         QVERIFY(exercise(again,2,false));QCOMPARE(*again.model()->find<LayoutAccessory>(label.id),manual);
+        Document imperial;imperial.model()->setUserLibrary(library);
+        auto inches=h;inches.info.units=Units::Inches;imperial.model()->reset(inches);
+        QVERIFY(exercise(imperial,3,true));
+        QVERIFY(std::abs(imperial.model()->find<LayoutAccessory>(label.id)->coverLengthMm-3.125*25.4)<1e-9);
+        Document legacy;legacy.model()->setUserLibrary(library);
+        auto legacyHarness=h;auto legacyLabel=sized;
+        auto oldInfo=legacyLabel.extra.value(u"labelSizing").toObject();
+        oldInfo.remove(u"labelMode");oldInfo.remove(u"coverMode");legacyLabel.extra[u"labelSizing"]=oldInfo;
+        legacyHarness.accessories={legacyLabel};legacy.model()->reset(legacyHarness);
+        QVERIFY(exercise(legacy,4,false));QCOMPARE(*legacy.model()->find<LayoutAccessory>(label.id),legacyLabel);
+        QVERIFY(exercise(legacy,4,true));
+        QCOMPARE(legacy.model()->find<LayoutAccessory>(label.id)->coverLengthMm,56.25);
+
+        Document defaultsDoc;defaultsDoc.model()->setUserLibrary(library);
+        auto multi=h;
+        auto dependent=sized;dependent.id=u"dependent"_s;dependent.offsetMm=75;
+        auto legacyOther=legacyLabel;legacyOther.id=u"legacy"_s;legacyOther.offsetMm=225;
+        auto overrideOther=sized;overrideOther.id=u"override"_s;overrideOther.offsetMm=225;
+        auto overrideInfo=overrideOther.extra.value(u"labelSizing").toObject();
+        overrideInfo[u"labelMultiplier"]=1.25;overrideInfo[u"coverMultiplier"]=1.25;
+        overrideOther.extra[u"labelSizing"]=overrideInfo;
+        multi.accessories={label,dependent,legacyOther,overrideOther};defaultsDoc.model()->reset(multi);
+        QVERIFY(exercise(defaultsDoc,5,true));
+        QCOMPARE(calc::labelSizingDefaults(defaultsDoc.model()->harness().settings),(calc::LabelSizingFactors{1.5,1.5}));
+        QCOMPARE(defaultsDoc.model()->find<LayoutAccessory>(dependent.id)->coverLengthMm,72.0);
+        QCOMPARE(*defaultsDoc.model()->find<LayoutAccessory>(legacyOther.id),legacyOther);
+        QCOMPARE(*defaultsDoc.model()->find<LayoutAccessory>(overrideOther.id),overrideOther);
+        const auto updated=*defaultsDoc.model()->find<LayoutAccessory>(label.id);
+        QCOMPARE(updated.coverLengthMm,54.0);
+        QCOMPARE(calc::labelSizingState(updated).labelFactor,std::optional(1.125));
+        defaultsDoc.undoStack()->undo();QCOMPARE(defaultsDoc.model()->harness().accessories,multi.accessories);
+        QCOMPARE(calc::labelSizingDefaults(defaultsDoc.model()->harness().settings),calc::LabelSizingFactors{});
+        defaultsDoc.undoStack()->redo();
+        const auto defaultsPath=temp.filePath(u"defaults.tbh"_s);
+        QVERIFY2(defaultsDoc.saveAs(defaultsPath,&error),qPrintable(error));
+        Document defaultsReopened;defaultsReopened.model()->setUserLibrary({});
+        QVERIFY2(defaultsReopened.open(defaultsPath,&error),qPrintable(error));
+        QVERIFY(exercise(defaultsReopened,6,false));
+        AccessoryPanel sidebar(&defaultsReopened);sidebar.setAccessory(label.id);
+        auto *length=named<QLineEdit>(sidebar,u"Cover length"_s);
+        QVERIFY(length);length->setText(u"68"_s);emit length->editingFinished();
+        const auto sidebarState=calc::labelSizingState(*defaultsReopened.model()->find<LayoutAccessory>(label.id));
+        QVERIFY(!sidebarState.coverAutomatic&&sidebarState.labelAutomatic);
+        QCOMPARE(sidebarState.coverMm,std::optional(68.0));
     }
 
     void existingProfileUpdateActualUiTapeAndNativeConnector()
@@ -1428,7 +1547,9 @@ private slots:
                     if(item->text().contains(u"51036-00060-02"_s))first=item->data(Qt::UserRole).toString();
                     if(item->text().contains(u"51036-01266-02"_s))second=item->data(Qt::UserRole).toString();
                 }
-                tapeChoices=!first.isEmpty()&&!second.isEmpty();
+                auto *search=named<QLineEdit>(*parts,u"Search catalog choices"_s);
+                if(search)search->setText(u"51036, tesa"_s);
+                tapeChoices=!first.isEmpty()&&!second.isEmpty()&&search&&results(*parts)->count()==2;
                 if(!tapeChoices||!selectChoice(*parts,first)){modal->reject();return;}
                 if (auto *measure = named<QLineEdit>(*modal, u"Measured maximum underlying OD"_s)) {
                     measure->setText(u"12"_s); measure->setModified(true);

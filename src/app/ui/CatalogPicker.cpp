@@ -143,8 +143,8 @@ bool CatalogPicker::eventFilter(QObject *object,QEvent *event)
 
 QString catalogChoiceLabel(const QJsonObject &record)
 {
-    return QStringLiteral("%1 — %2 — %3 (%4)").arg(record.value(u"manufacturer").toString(),
-        record.value(u"partNumber").toString(),record.value(u"description").toString(),record.value(u"type").toString());
+    return QStringLiteral("%1 — %2 — %3 — %4 (%5)").arg(record.value(u"manufacturer").toString(),
+        record.value(u"partNumber").toString(),record.value(u"family").toString(),record.value(u"description").toString(),record.value(u"type").toString());
 }
 
 QString catalogSourceLinks(const QJsonObject &record)

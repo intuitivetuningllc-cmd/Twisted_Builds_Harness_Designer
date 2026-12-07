@@ -66,6 +66,7 @@ private slots:
         QString error;
         QVERIFY(!calculateLabelSizing(state,{},&error));
         QVERIFY(!error.isEmpty());
+        // 32 * 1.25 = 40; 40 * 1.25 = 50; margins (40-32)/2 and (50-40)/2.
         state.printedMm=32;
         auto lengths=calculateLabelSizing(state,{});
         QVERIFY(lengths);
@@ -97,6 +98,7 @@ private slots:
         label.extra[u"labelSizing"]=legacy;
         state=labelSizingState(label);
         QVERIFY(state.legacyLabel&&state.legacyCover&&!state.labelAutomatic&&!state.coverAutomatic);
+        // 2 inches -> 2.5 -> 3.125; cover overhang (3.125-2.5)/2 = 0.3125.
         state={};state.printedMm=2*25.4;
         lengths=calculateLabelSizing(state,{});
         QVERIFY(lengths);QVERIFY(std::abs(lengths->labelMm/25.4-2.5)<1e-10);

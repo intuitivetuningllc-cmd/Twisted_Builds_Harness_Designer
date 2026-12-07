@@ -17,21 +17,16 @@
 
 #include <QCheckBox>
 #include <QComboBox>
-#include <QDialog>
-#include <QDialogButtonBox>
 #include <QMessageBox>
-#include <QInputDialog>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QLabel>
-#include <QJsonArray>
 #include <QLineEdit>
 #include <QGroupBox>
 #include <QListWidget>
 #include <QPushButton>
 #include <QSignalBlocker>
 #include <QSet>
-#include <QTextBrowser>
 #include <QLocale>
 #include <QVBoxLayout>
 

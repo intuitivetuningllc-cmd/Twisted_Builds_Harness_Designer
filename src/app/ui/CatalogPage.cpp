@@ -504,7 +504,7 @@ void CatalogPage::showDetails()
         case Path::Ring: availability = tr("Available: select an eyelet/ring terminal > Choose Ring Terminal from Catalog…"); break;
         case Path::Tape: availability = tr("Available: select a branch in Layout > Manage Layers… > Add Additional Protection Layer > Library part (tape), or right-click the branch > Add Tape / Wrap… . Wrap quantity and fit require documented inputs."); break;
         case Path::Clamp: availability = tr("Available: select a Zip tie / strain relief in Layout > Review Clamp Size… . Explicit selection is independent of diameter fit."); break;
-        case Path::Backshell: availability = tr("Available: select a connector assigned to %1, then Properties > Backshell (compatible part-number suggestions). Documented compatibility is not universal fit.").arg(selection.contexts.join(u"; "_s)); break;
+        case Path::Backshell: availability = tr("Available: select a connector assigned to %1, then Properties > Backshell > Catalog… (documented compatible choices). Documented compatibility is not universal fit.").arg(selection.contexts.join(u"; "_s)); break;
         case Path::Label: availability = tr("Available: select a Label in Layout > Properties > Catalog… beside Part number (Choose Label Stock from Catalog). Stock selection does not set coverage or dimensions."); break;
         case Path::Tie: availability = tr("Available: select a Zip tie / strain relief in Layout > Properties > Catalog… beside Part number (Choose Cable Tie from Catalog). One placed tie is one piece; package quantity is separate."); break;
         case Path::None: {

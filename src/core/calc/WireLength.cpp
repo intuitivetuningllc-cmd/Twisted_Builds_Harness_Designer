@@ -528,15 +528,14 @@ std::vector<Problem> findProblems(const Harness &harness, const Library &library
     for (const auto &a : harness.accessories) {
         if (a.kind == AccessoryKind::Tie && a.extra.value(u"catalogRef").isString()) {
             const auto s = std::find_if(harness.layoutSegments.begin(), harness.layoutSegments.end(), [&](const auto &s) { return s.id == a.segmentId; });
-            const auto p = std::find_if(library.catalogParts.begin(), library.catalogParts.end(), [&](const auto &p) {
-                return catalogReference(p) == a.extra.value(u"catalogRef").toString();
-            });
+            const auto *record = catalogPartByReference(library,a.extra.value(u"catalogRef").toString());
+            const auto *p = record && record->value(u"partNumber").toString()==a.partNumber ? record : nullptr;
             if (s != harness.layoutSegments.end()) {
                 const auto stack = evaluateProtection(*s, library, bundleDiameter(harness, library, usage.value(s->id)), harness.settings.sleevingDiameterMarginPercent);
-                const auto fit = p == library.catalogParts.end() || p->value(u"type").toString() != u"clamp" ? SleevingFit::Unknown
+                const auto fit = !p || p->value(u"type").toString() != u"clamp" ? SleevingFit::Unknown
                     : applicationDiameterFit(*p, localProtectionDiameter(stack, a.offsetMm, a.offsetMm));
                 if (fit != SleevingFit::Fits) {
-                    const auto type=p==library.catalogParts.end()?QString():p->value(u"type").toString();
+                    const auto type=!p?QString():p->value(u"type").toString();
                     QString message;
                     if(type==u"tie") message=Tr::tr("Cable tie %1 on %2: diameter fit unknown; verify tie application range separately. Review Clamp Size offers clamp stock only; assigned tie retained.").arg(a.partNumber,layoutBranchLabel(harness,*s));
                     else if(type==u"clamp") message=Tr::tr("Clamp %1 on %2: %3. Review Clamp Size; assigned part retained.").arg(a.partNumber,layoutBranchLabel(harness,*s),

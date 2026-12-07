@@ -36,6 +36,12 @@
 namespace tbh::app {
 namespace {
 class Tr { Q_DECLARE_TR_FUNCTIONS(tbh::app::LabelSizingDialog) };
+class MultiplierSpinBox : public QDoubleSpinBox {
+public:
+    using QDoubleSpinBox::QDoubleSpinBox;
+protected:
+    QString textFromValue(double value) const override { return locale().toString(value,'g',8); }
+};
 QString precise(double mm,Units units,bool symbol=true)
 {
     const auto text=QLocale().toString(mmToUnits(mm,units),'g',12);
@@ -98,7 +104,7 @@ void sizeLabelAndCover(Document *document,const QString &accessoryId,QWidget *pa
     intro->setWordWrap(true);
     lengthsForm->addRow(intro);
     const auto factor=[&](const QString &name,double initial){
-        auto *spin=new QDoubleSpinBox(&dialog);
+        auto *spin=new MultiplierSpinBox(&dialog);
         spin->setAccessibleName(name);
         spin->setRange(1,1000);
         spin->setDecimals(6);
@@ -301,7 +307,7 @@ void sizeLabelAndCover(Document *document,const QString &accessoryId,QWidget *pa
         }
         if(const auto *record=catalogPartByReference(library,a.coverSleevingId)){
             const auto dim=[&](QStringView key){return number(*record,key)?precise(*number(*record,key),units):Tr::tr("unknown");};
-            detail+=Tr::tr("\nExpanded ID %1; recovered ID %2. Material %3; verification %4.").arg(dim(u"expandedMm"),dim(u"recoveredMm"),record->value(u"material").toString(),record->value(u"verification").toString());
+            detail+=Tr::tr("\nExpanded ID %1; recovered ID %2. Material %3; adhesive %4; verification %5.").arg(dim(u"expandedMm"),dim(u"recoveredMm"),record->value(u"material").toString(),record->value(u"adhesive").toString(Tr::tr("unknown")),record->value(u"verification").toString());
         }
         if(options.empty())detail+=Tr::tr("\nNo documented clear tubing choices; existing cover retained.");
         fitSummary->setText(detail);
