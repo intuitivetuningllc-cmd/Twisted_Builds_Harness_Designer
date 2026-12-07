@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "../core/SampleHarness.h"
 #include "Autosave.h"
 #include "DevelopmentProfile.h"
 #include "Document.h"
@@ -18,6 +19,7 @@
 #include "bom/Bom.h"
 
 #include <QAction>
+#include <QAbstractButton>
 #include <QComboBox>
 #include <QDialogButtonBox>
 #include <QDir>
@@ -358,6 +360,10 @@ private slots:
                 QCOMPARE(table->rowCount(), expected.size());
             }
         }
+        search->setText(u"TE, 8 dtm"_s);
+        QCOMPARE(table->rowCount(), 8);
+        search->setText(u"key B, TE, dtm8"_s);
+        QCOMPARE(table->rowCount(), 2);
         search->setText(u"DTM 8 key B"_s);
         QCOMPARE(table->rowCount(), 2);
         for (int row=0; row<2; ++row) QVERIFY(table->item(row,7)->text().contains(u"Key B"_s));
@@ -366,6 +372,9 @@ private slots:
         QCOMPARE(table->item(0,2)->text(), u"DTM04-08PA"_s);
         search->setText(u"DTM6 key A"_s);
         QCOMPARE(table->rowCount(), 0);
+        auto invalidDefault = *documentedConnector(baseline, u"TE Connectivity"_s, u"DTM04-08PA"_s);
+        invalidDefault[u"keyCode"] = u"A (default)"_s;
+        QVERIFY(!io::catalog::recordError(invalidDefault).isEmpty());
         const auto repeat = io::catalog::previewCsv(io::catalog::exportCsv(baseline), baseline);
         QVERIFY(repeat.error.isEmpty());
         QCOMPARE(repeat.rows.size(), baseline.catalogParts.size());
@@ -376,7 +385,7 @@ private slots:
         QCOMPARE(projected.connectorParts.size(), size_t(84));
         QVERIFY(projected.connectorPart(u"DTM04-08PB"_s)->extra.value(u"cavityLabelsUnverified").toBool());
         QVERIFY(!projected.connectorPart(u"DTM04-4P"_s)->extra.value(u"cavityLabelsUnverified").toBool());
-        QCOMPARE(projected.wireTypes.size(), size_t(3));
+        QCOMPARE(projected.wireTypes.size(), size_t(2));
         for (const auto &pn : {u"4-1437290-1"_s, u"1473416-1"_s, u"4-1437290-0"_s})
             QVERIFY(projected.connectorPart(pn));
         Library custom = baseline;
@@ -386,7 +395,7 @@ private slots:
         QVERIFY(buttons && buttons->button(QDialogButtonBox::RestoreDefaults));
         QTimer::singleShot(0, &restore, [] {
             if (auto *message = qobject_cast<QMessageBox *>(QApplication::activeModalWidget()))
-                message->done(QMessageBox::Yes);
+                message->button(QMessageBox::Yes)->click();
         });
         buttons->button(QDialogButtonBox::RestoreDefaults)->click();
         restore.accept();
@@ -603,7 +612,90 @@ private slots:
         QCOMPARE(bom.sleeving.size(), size_t(1));
         const double expected = 300.0 / 9.5 * std::hypot(std::numbers::pi * 12, 9.5);
         QVERIFY(std::abs(bom.sleeving.front().lengthMm - expected) < 1e-8);
+        const auto path = project.filePath(u"real-tape.tbh"_s);
+        QVERIFY2(doc.saveAs(path, &error), qPrintable(error));
+        QVERIFY2(isolated.open(path, &error), qPrintable(error));
+        const auto restoredBom = tbh::bom::buildBom(isolated.model()->harness(), isolated.model()->library());
+        QCOMPARE(restoredBom.sleeving.size(), size_t(1));
+        QCOMPARE(restoredBom.sleeving.front().sleevingId, bom.sleeving.front().sleevingId);
+        QCOMPARE(restoredBom.sleeving.front().lengthMm, bom.sleeving.front().lengthMm);
+        QCOMPARE(isolated.model()->harness().layoutSegments.front().lengthMm, 300.0);
         QVERIFY(QFile::remove(libraryStore::userLibraryPath()));
+    }
+
+    void realWireAndHousingProjectRoundTrip()
+    {
+        const Library baseline = libraryStore::defaultLibrary();
+        Document doc;
+        doc.model()->setUserLibrary(baseline);
+        Harness h;
+        auto male = testing::connector(u"a"_s, 4);
+        male.partNumber = u"DTM04-4P"_s;
+        male.manufacturer = u"TE Connectivity"_s;
+        male.pins.front().terminalPartNumber = u"0460-202-2031"_s;
+        auto female = testing::connector(u"b"_s, 1);
+        h.connectors = {male, female};
+        doc.model()->reset(h);
+        ConnectorPanel panel(&doc);
+        panel.setConnector(female.id);
+        auto *part = named<QLineEdit>(panel, u"Connector part number"_s);
+        QVERIFY(part);
+        bool prompted = false;
+        QTimer::singleShot(0, &panel, [&] {
+            if (auto *message = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+                prompted = message->windowTitle().contains(u"Cavity labels not verified"_s);
+                message->button(QMessageBox::Yes)->click();
+            }
+        });
+        part->setText(u"DTM06-4S"_s);
+        emit part->editingFinished();
+        QVERIFY(prompted);
+        h = doc.model()->harness();
+        QCOMPARE(h.connectors[1].partNumber, u"DTM06-4S"_s);
+        QCOMPARE(h.connectors[1].pins.size(), size_t(4));
+        QVERIFY(h.connectors[1].extra.value(u"cavityLabelsUnverified").toBool());
+        h.connectors[1].pins.front().terminalPartNumber = u"0462-201-2031"_s;
+        Wire wire = testing::wire(u"w"_s, PinRef{male.id, male.pins.front().id},
+            PinRef{female.id, h.connectors[1].pins.front().id});
+        wire.gauge = Gauge{20, GaugeSystem::Awg};
+        const auto it = std::find_if(baseline.catalogParts.begin(), baseline.catalogParts.end(), [](const auto &record) {
+            return record.value(u"partNumber").toString() == u"2160053004";
+        });
+        QVERIFY(it != baseline.catalogParts.end());
+        wire.wireTypeId = catalogReference(*it);
+        h.wires = {wire};
+        h.layoutNodes = {testing::node(u"n1"_s, LayoutNodeType::Connector, male.id),
+                         testing::node(u"n2"_s, LayoutNodeType::Connector, female.id)};
+        h.layoutSegments = {testing::segment(u"s"_s, u"n1"_s, u"n2"_s, 300)};
+        doc.model()->reset(h);
+        const auto before = bom::buildBom(doc.model()->harness(), doc.model()->library());
+        QCOMPARE(before.wires.size(), size_t(1));
+        QCOMPARE(before.wires.front().pieces, 1);
+        QVERIFY(before.wires.front().wireTypeName.contains(u"2160053004"_s));
+        QTemporaryDir dir;
+        QString error;
+        QVERIFY2(doc.saveAs(dir.filePath(u"real-wire.tbh"_s), &error), qPrintable(error));
+        Document reopened;
+        reopened.model()->setUserLibrary({});
+        QVERIFY2(reopened.open(dir.filePath(u"real-wire.tbh"_s), &error), qPrintable(error));
+        const auto &restored = reopened.model()->harness();
+        QCOMPARE(restored.wires.front().wireTypeId, wire.wireTypeId);
+        QVERIFY(restored.wires.front().endA == wire.endA && restored.wires.front().endB == wire.endB);
+        QCOMPARE(restored.connectors[0].partNumber, male.partNumber);
+        QCOMPARE(restored.connectors[1].partNumber, u"DTM06-4S"_s);
+        QCOMPARE(restored.connectors[0].pins.front().terminalPartNumber, u"0460-202-2031"_s);
+        QVERIFY(restored.connectors[1].extra.value(u"cavityLabelsUnverified").toBool());
+        QCOMPARE(restored.layoutSegments.front().lengthMm, 300.0);
+        const auto after = bom::buildBom(restored, reopened.model()->library());
+        QCOMPARE(after.wires.size(), before.wires.size());
+        QCOMPARE(after.wires.front().wireTypeId, before.wires.front().wireTypeId);
+        QCOMPARE(after.wires.front().wireTypeName, before.wires.front().wireTypeName);
+        QCOMPARE(after.wires.front().lengthMm, before.wires.front().lengthMm);
+        QCOMPARE(after.parts.size(), before.parts.size());
+        for (size_t n = 0; n < before.parts.size(); ++n) {
+            QCOMPARE(after.parts[n].partNumber, before.parts[n].partNumber);
+            QCOMPARE(after.parts[n].quantity, before.parts[n].quantity);
+        }
     }
 
     void stageTwoWritesSeparateCatalog()

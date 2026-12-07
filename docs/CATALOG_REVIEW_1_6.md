@@ -1,4 +1,4 @@
-﻿# CatalogReview1.6 — clean real-parts starter
+# CatalogReview1.6 — clean real-parts starter
 
 Research and release scope: 2026-12-06. This is an offline development preview,
 **not** a complete production-qualified manufacturer library. All six bundled
@@ -12,7 +12,7 @@ authorization to install a part. No default key is claimed.
 
 | Category | Records | Included scope | Known incomplete coverage |
 |---|---:|---|---|
-| Wires & Cables | 3 | TE RAYCHEM SPEC 55 white 18/20/22 AWG (2160313004, 2160053004, 2160013004); exact product-page OD | Other gauges, colors, striped and shielded cable, SAE J1128 TXL/GXL/SXL, ISO FLRY, other manufacturers |
+| Wires & Cables | 3 | TE RAYCHEM SPEC 55 white 18/20/22 AWG (2160313004, 2160053004, 2160013004); 20/22 exact listed product-page OD, 18 OD conflict | Other gauges, colors, striped and shielded cable, SAE J1128 TXL/GXL/SXL, ISO FLRY, other manufacturers |
 | Connectors | 87 | DEUTSCH DT/DTM/DTP common order table (80); 3 EMU PRO 8 SUPERSEAL housings, 3 SUPERSEAL headers, AS612-04SN | Other DEUTSCH modifications and AS inserts/key variants; full SUPERSEAL, AMPSEAL, AMPSEAL16, Molex CMC ranges; exact physical drawings for most |
 | Contacts, Seals & Plugs | 3 | TE 0460-202-2031, 0462-201-2031, 0413-204-2005 | Exact contacts for every wire/material, seals, other sizes, tooling, EMU contacts |
 | Sleeving | 23 | 8 HellermannTyton BSNMX, 8 Bentley-Harris ROUNDIT 2000 NX and 7 NX HT (manufacturer table designations) | Other sizes/pack options, Techflex F6/Nomex, Expando, Textalu, NXN; measured thermal protection in specified installations |
@@ -107,6 +107,7 @@ primary references: [TE 20 AWG SPEC 55](https://www.te.com/es/product-2160053004
   Some exact drawings inaccessible; per-opening figures not guessed. The
   45-degree boot page and 135-degree included-angle drawing title describe
   its orientation; neither establishes connector compatibility.
+- SPEC 55 18 AWG 2160313004 product page reports inconsistent OD: 1.52 mm vs 0.062 in (1.5748 mm). Retained exact identity, marked conflict, withheld automatic selector OD until drawing is reviewed.
 - Wire product-listed metric ODs are not a tolerance-backed maximum. Source
   backed values remain approximate in legacy dimension selectors.
 - Retained prior Nomex/source-backed data was audited for identity and

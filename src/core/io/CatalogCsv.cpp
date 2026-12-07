@@ -381,6 +381,8 @@ QString recordError(const QJsonObject &record)
         if (record.contains(low) && record.contains(high) && record.value(low).toDouble() > record.value(high).toDouble())
             return Tr::tr("%1 must be at or below %2.").arg(low, high);
     }
+    if (record.value(u"keyCode").toString().contains(u"default"_s, Qt::CaseInsensitive))
+        return Tr::tr("Use the exact manufacturer key code, without a default designation.");
     if (record.contains(u"cavityCount")) {
         const int count = record.value(u"cavityCount").toInt();
         const auto cavities = record.value(u"cavities").toArray();
@@ -628,7 +630,7 @@ std::optional<int> searchRelevance(const QJsonObject &record, const QString &que
     if (explicitKey.hasMatch()) {
         if (!connector || record.value(u"keyCode").toString().toCaseFolded() != explicitKey.captured(1))
             return std::nullopt;
-        familyQuery.remove(explicitKey.capturedStart(), explicitKey.capturedLength());
+        familyQuery.replace(explicitKey.capturedStart(), explicitKey.capturedLength(), u" "_s);
     }
     const auto native = record.value(u"native").toObject();
     auto cavities = record.value(u"cavities").toArray();
@@ -639,14 +641,48 @@ std::optional<int> searchRelevance(const QJsonObject &record, const QString &que
     const QString normalizedFamilyQuery = compact(familyQuery);
     static const QRegularExpression familyCount(u"^(dtm|dtp|dt)([0-9]{1,2})([ps])?$"_s);
     static const QRegularExpression reverseFamilyCount(u"^([0-9]{1,2})([ps]?)(dtm|dtp|dt)$"_s);
-    const auto forward = familyCount.match(normalizedFamilyQuery);
-    const auto reverse = reverseFamilyCount.match(normalizedFamilyQuery);
+    auto forward = familyCount.match(normalizedFamilyQuery);
+    auto reverse = reverseFamilyCount.match(normalizedFamilyQuery);
+    QStringList extraTerms;
+    if (!forward.hasMatch() && !reverse.hasMatch()) {
+        // Also accept maker/alias terms alongside a compact or separated family/count.
+        const auto terms = familyQuery.simplified().split(u' ', Qt::SkipEmptyParts);
+        for (qsizetype i = 0; i < terms.size(); ++i) {
+            const auto term = compact(terms[i]);
+            forward = familyCount.match(term);
+            reverse = reverseFamilyCount.match(term);
+            if (forward.hasMatch() || reverse.hasMatch()) {
+                extraTerms = terms;
+                extraTerms.removeAt(i);
+                break;
+            }
+            if (term != u"dt" && term != u"dtm" && term != u"dtp") continue;
+            for (qsizetype j = 0; j < terms.size(); ++j) {
+                if (j == i) continue;
+                forward = familyCount.match(term + compact(terms[j]));
+                if (!forward.hasMatch()) continue;
+                extraTerms = terms;
+                extraTerms.removeAt(std::max(i,j));
+                extraTerms.removeAt(std::min(i,j));
+                break;
+            }
+            if (forward.hasMatch()) break;
+        }
+    }
     if (forward.hasMatch() || reverse.hasMatch()) {
         const QString name = forward.hasMatch() ? forward.captured(1) : reverse.captured(3);
         const int wanted = (forward.hasMatch() ? forward.captured(2) : reverse.captured(1)).toInt();
         const QString contact = forward.hasMatch() ? forward.captured(3) : reverse.captured(2);
+        QStringList identityFields{make, family, part, record.value(u"userLabel").toString()};
+        for (const auto field : {QStringView(u"manufacturerAliases"), QStringView(u"applicationAliases")})
+            for (const auto &alias : record.value(field).toArray()) identityFields << alias.toString();
+        const bool extrasMatch = std::all_of(extraTerms.begin(), extraTerms.end(), [&](const QString &term) {
+            return std::any_of(identityFields.begin(), identityFields.end(), [&](const QString &field) {
+                return compact(field).contains(compact(term));
+            });
+        });
         if (connector && family.split(u' ', Qt::SkipEmptyParts).contains(name)
-            && count == wanted && (contact.isEmpty() || contact == contactCode)) return 3;
+            && count == wanted && (contact.isEmpty() || contact == contactCode) && extrasMatch) return 3;
         return std::nullopt;
     }
     if (explicitKey.hasMatch()) {

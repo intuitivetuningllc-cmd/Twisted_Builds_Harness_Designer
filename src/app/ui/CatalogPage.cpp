@@ -17,6 +17,7 @@
 #include <QDir>
 #include <QFormLayout>
 #include <QHeaderView>
+#include <QHash>
 #include <QHBoxLayout>
 #include <QInputDialog>
 #include <QJsonDocument>
@@ -868,21 +869,36 @@ void CatalogPage::reviewPreview(const Library &current, cat::Preview preview, co
         }
         auto decisions = preview;
         QList<int> replaceLines;
-        int added = 0, replaced = 0, skipped = preview.skipped, rejected = preview.rejected + int(legacyProblems.size());
         for (int i = 0; i < int(decisions.rows.size()); ++i) {
             auto &row = decisions.rows[size_t(i)];
             const bool checked = table->item(i, 0)->checkState() == Qt::Checked;
-            if (row.change == cat::Change::Invalid) ++rejected;
-            else if ((row.change != cat::Change::Add && row.change != cat::Change::Conflict) || !checked) ++skipped;
             if (checked && row.change == cat::Change::Conflict)
-                { replaceLines.append(row.line); ++replaced; }
-            if (table->item(i, 0)->checkState() == Qt::Checked && row.change == cat::Change::Add) ++added;
-            if (table->item(i, 0)->checkState() != Qt::Checked && row.change == cat::Change::Add)
+                replaceLines.append(row.line);
+            if (!checked && row.change == cat::Change::Add)
                 row.change = cat::Change::Invalid;
         }
         const auto next = cat::apply(current, decisions, replaceLines);
-        if (next == current) {
-            QMessageBox::warning(&dialog, tr("Import did not apply"), tr("The selected changes could not be applied. 0 records added; the library was not changed."));
+        // Count actual record differences rather than selected checkboxes. An
+        // imported verification claim, for example, may normalize to an existing record.
+        QHash<QString, QJsonObject> before, after;
+        for (const auto &part : cat::records(current)) before.insert(cat::identity(part), part);
+        for (const auto &part : cat::records(next)) after.insert(cat::identity(part), part);
+        int added = 0, replaced = 0, skipped = preview.skipped, rejected = preview.rejected + int(legacyProblems.size());
+        for (int i = 0; i < int(preview.rows.size()); ++i) {
+            const auto &row = preview.rows[size_t(i)];
+            const bool checked = table->item(i, 0)->checkState() == Qt::Checked;
+            if (row.change == cat::Change::Invalid) { ++rejected; continue; }
+            if (checked && (row.change == cat::Change::Add || row.change == cat::Change::Conflict)) {
+                const QString id = cat::identity(row.incoming);
+                if (after.contains(id) && !before.contains(id)) { ++added; continue; }
+                if (after.contains(id) && before.value(id) != after.value(id)) { ++replaced; continue; }
+            }
+            ++skipped;
+        }
+        if (added == 0 && replaced == 0) {
+            QMessageBox::information(&dialog, tr("No record changes applied"),
+                tr("0 records added, 0 changed, %1 skipped, %2 rejected. The library was not changed.")
+                    .arg(skipped).arg(rejected));
             return;
         }
         change(current, next, tr("Import catalog"));

@@ -16,7 +16,23 @@
           "kind": "product",
           "authority": "manufacturer",
           "url": "https://www.te.com/es/product-2160053004.html",
-          "locator": "Product features"
+          "locator": "Product features",
+          "fields": [
+            "manufacturer",
+            "partNumber",
+            "family",
+            "productUrl",
+            "description",
+            "applicationAliases",
+            "material",
+            "color",
+            "conductorCount",
+            "serviceMinC",
+            "serviceMaxC",
+            "temperatureQualifier",
+            "details"
+          ],
+          "lastTechnicalReview": "2026-12-06"
         }
       ],
       "description": "55A0111-20-9, white 20 AWG primary wire",
@@ -50,7 +66,20 @@
           "kind": "product",
           "authority": "manufacturer",
           "url": "https://www.te.com/en/product-5273550001.html",
-          "locator": "Product features"
+          "locator": "Product features",
+          "fields": [
+            "manufacturer",
+            "partNumber",
+            "family",
+            "productUrl",
+            "description",
+            "applicationAliases",
+            "expandedMm",
+            "recoveredMm",
+            "lengthMm",
+            "color"
+          ],
+          "lastTechnicalReview": "2026-12-06"
         }
       ],
       "description": "TMS-SCE-3/16-2.0-9 white ladder marker",
@@ -77,7 +106,17 @@
           "kind": "product",
           "authority": "manufacturer",
           "url": "https://www.te.com/en/product-878677-000.html",
-          "locator": "Product features"
+          "locator": "Product features",
+          "fields": [
+            "manufacturer",
+            "partNumber",
+            "family",
+            "productUrl",
+            "description",
+            "applicationAliases",
+            "material"
+          ],
+          "lastTechnicalReview": "2026-12-06"
         }
       ],
       "description": "S1125-KIT-2 epoxy adhesive",
@@ -102,7 +141,28 @@
           "kind": "product",
           "authority": "manufacturer",
           "url": "https://www.te.com/en/product-ES97544001.html",
-          "locator": "Product features"
+          "locator": "Product features",
+          "fields": [
+            "manufacturer",
+            "partNumber",
+            "family",
+            "productUrl",
+            "description",
+            "applicationAliases",
+            "material",
+            "color",
+            "optical",
+            "walls",
+            "expandedMm",
+            "recoveredMm",
+            "wallMm",
+            "serviceMinC",
+            "serviceMaxC",
+            "temperatureQualifier",
+            "installationC",
+            "details"
+          ],
+          "lastTechnicalReview": "2026-12-06"
         }
       ],
       "description": "RNF-100-1/4-CL-C-SP clear tubing",
@@ -139,7 +199,21 @@
           "kind": "product",
           "authority": "manufacturer",
           "url": "https://www.te.com/en/product-5039274019.html",
-          "locator": "Product features"
+          "locator": "Product features",
+          "fields": [
+            "manufacturer",
+            "partNumber",
+            "family",
+            "productUrl",
+            "description",
+            "applicationAliases",
+            "material",
+            "color",
+            "expandedMm",
+            "recoveredMm",
+            "walls"
+          ],
+          "lastTechnicalReview": "2026-12-06"
         }
       ],
       "description": "DR-25-1/4-0-SP",
@@ -167,7 +241,22 @@
           "kind": "product",
           "authority": "manufacturer",
           "url": "https://www.te.com/en/product-259472-000.html",
-          "locator": "Product features"
+          "locator": "Product features",
+          "fields": [
+            "manufacturer",
+            "partNumber",
+            "family",
+            "productUrl",
+            "description",
+            "applicationAliases",
+            "bootKind",
+            "material",
+            "adhesive",
+            "serviceMinC",
+            "serviceMaxC",
+            "temperatureQualifier"
+          ],
+          "lastTechnicalReview": "2026-12-06"
         }
       ],
       "description": "202K132-25-01/225-0 straight lipped molded boot",
@@ -198,7 +287,22 @@
           "kind": "product",
           "authority": "manufacturer",
           "url": "https://www.hellermanntyton.com/products/cable-ties-inside-serrated/t18r/111-01914",
-          "locator": "Product features"
+          "locator": "Product features",
+          "fields": [
+            "manufacturer",
+            "partNumber",
+            "family",
+            "productUrl",
+            "description",
+            "material",
+            "lengthMm",
+            "widthMm",
+            "applicationMinMm",
+            "applicationMaxMm",
+            "color",
+            "packageQuantity"
+          ],
+          "lastTechnicalReview": "2026-12-06"
         }
       ],
       "description": "T18R-PA66W-BK UV-resistant cable tie",
@@ -225,7 +329,21 @@
           "kind": "product",
           "authority": "manufacturer",
           "url": "https://www.3m.com/3M/en_US/p/d/v000091713/",
-          "locator": "Product features"
+          "locator": "Product features",
+          "fields": [
+            "manufacturer",
+            "partNumber",
+            "family",
+            "productUrl",
+            "description",
+            "material",
+            "adhesive",
+            "color",
+            "tapeWidthMm",
+            "tapeThicknessMm",
+            "packageLengthMm"
+          ],
+          "lastTechnicalReview": "2026-12-06"
         }
       ],
       "description": "PTFE film tape, 3/4 inch x 36 yards",
@@ -252,7 +370,19 @@
           "kind": "product",
           "authority": "manufacturer",
           "url": "https://www.3m.com/3M/en_US/p/dc/v000437830/",
-          "locator": "Product features"
+          "locator": "Product features",
+          "fields": [
+            "manufacturer",
+            "partNumber",
+            "family",
+            "productUrl",
+            "description",
+            "material",
+            "color",
+            "tapeWidthMm",
+            "packageLengthMm"
+          ],
+          "lastTechnicalReview": "2026-12-06"
         }
       ],
       "description": "Vinyl electrical tape, 3/4 inch x 44 ft",
@@ -269,7 +399,7 @@
       "manufacturer": "TE Connectivity",
       "partNumber": "2160313004",
       "family": "RAYCHEM SPEC 55",
-      "verification": "source-backed",
+      "verification": "conflict",
       "productUrl": "https://www.te.com/en/product-2160313004.html",
       "sources": [
         {
@@ -277,7 +407,33 @@
           "kind": "product",
           "authority": "manufacturer",
           "url": "https://www.te.com/en/product-2160313004.html",
-          "locator": "Product features"
+          "locator": "Product features",
+          "fields": [
+            "manufacturer",
+            "partNumber",
+            "family",
+            "productUrl",
+            "description",
+            "applicationAliases",
+            "material",
+            "color",
+            "conductorCount",
+            "serviceMinC",
+            "serviceMaxC",
+            "temperatureQualifier",
+            "details"
+          ],
+          "lastTechnicalReview": "2026-12-06"
+        },
+        {
+          "title": "TE 55A0111 dimensional drawing",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "documentNumber": "55A0111",
+          "revision": "R",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=55A0111&DocType=Customer+Drawing&PartCntxt=2160313004",
+          "locator": "Exact drawing referenced by product page; dimensions not independently readable",
+          "status": "unchecked"
         }
       ],
       "description": "55A0111-18-9, white 18 AWG primary wire",
@@ -292,9 +448,11 @@
       "temperatureQualifier": "Operating range listed by TE",
       "details": {
         "gauge": "18 AWG",
-        "insulatedOdMm": 1.52,
-        "diameterBasis": "Listed metric cable outside diameter; tolerance not established"
-      }
+        "listedMetricOdMm": 1.52,
+        "listedImperialOdIn": 0.062,
+        "diameterBasis": "The manufacturer product page lists inconsistent metric and inch ODs. Exact drawing needed; no automatic OD projection."
+      },
+      "notes": "Metric 1.52 mm versus 0.062 in (1.5748 mm). The orderable identity and gauge remain valid, but the disputed OD is withheld from automatic sizing."
     },
     {
       "schemaVersion": 1,
@@ -311,7 +469,23 @@
           "kind": "product",
           "authority": "manufacturer",
           "url": "https://www.te.com/en/product-2160013004.html",
-          "locator": "Product features"
+          "locator": "Product features",
+          "fields": [
+            "manufacturer",
+            "partNumber",
+            "family",
+            "productUrl",
+            "description",
+            "applicationAliases",
+            "material",
+            "color",
+            "conductorCount",
+            "serviceMinC",
+            "serviceMaxC",
+            "temperatureQualifier",
+            "details"
+          ],
+          "lastTechnicalReview": "2026-12-06"
         }
       ],
       "description": "55A0111-22-9, white 22 AWG primary wire",
@@ -374,7 +548,23 @@
           "kind": "product",
           "authority": "manufacturer",
           "url": "https://www.te.com/en/product-975754-000.html",
-          "locator": "Product features"
+          "locator": "Product features",
+          "fields": [
+            "manufacturer",
+            "partNumber",
+            "family",
+            "productUrl",
+            "description",
+            "applicationAliases",
+            "bootKind",
+            "material",
+            "adhesive",
+            "serviceMinC",
+            "serviceMaxC",
+            "temperatureQualifier",
+            "details"
+          ],
+          "lastTechnicalReview": "2026-12-06"
         }
       ],
       "description": "202K232-25-01/225-0 straight lipped boot",
@@ -408,7 +598,23 @@
           "kind": "product",
           "authority": "manufacturer",
           "url": "https://www.te.com/en/product-090186-000.html",
-          "locator": "Product features"
+          "locator": "Product features",
+          "fields": [
+            "manufacturer",
+            "partNumber",
+            "family",
+            "productUrl",
+            "description",
+            "applicationAliases",
+            "bootKind",
+            "material",
+            "adhesive",
+            "serviceMinC",
+            "serviceMaxC",
+            "temperatureQualifier",
+            "details"
+          ],
+          "lastTechnicalReview": "2026-12-06"
         }
       ],
       "description": "242W063-25/225-0 45-degree lipped boot",
@@ -453,7 +659,22 @@
           "kind": "product",
           "authority": "manufacturer",
           "url": "https://www.3m.com/3M/en_US/p/dc/v000091658/?preselect=3292695489",
-          "locator": "Exact product and dimensions"
+          "locator": "Exact product and dimensions",
+          "fields": [
+            "manufacturer",
+            "partNumber",
+            "family",
+            "description",
+            "applicationAliases",
+            "productUrl",
+            "material",
+            "adhesive",
+            "color",
+            "tapeWidthMm",
+            "tapeThicknessMm",
+            "packageLengthMm"
+          ],
+          "lastTechnicalReview": "2026-12-06"
         },
         {
           "title": "3M 5413 technical data sheet",
