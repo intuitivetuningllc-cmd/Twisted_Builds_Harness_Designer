@@ -1,5 +1,12 @@
 # Twisted Builds Harness Designer — Master Requirements and RapidHarness Review
 
+> **Current checkpoint — December 7, 2026 (America/New_York):** The application baseline is **CatalogReview1.8**, build `81ec769fe6a217466de19015efbd8fbc757a1d8f`. The user has passed maximized startup and the DTM04-4P enlargement function (Sections 23–24).
+>
+> **Current bounded assignment:** **CatalogReview1.9 — existing library selection completion**, specified in **Sections 25–26**. These sections control the next task. Earlier version labels and statements naming an older "current" assignment are retained historical snapshots.
+>
+> **Preservation:** The clean development-library reset authorized for 1.6 is finished. It is not renewed. Keep the accepted writable library, projects, custom records and all prior requirements/history. Library completion remains first; broader features remain deferred.
+
+
 > **Latest controlling update:** Show all documented key variants and label a source-supported default. The user authorizes a clean development-library rebuild because there are no existing preview projects to preserve. Keep all captured ideas permanently; strike through only completed requirements. **Sections 10–12 govern the current assignment; Section 9 is an earlier handoff retained as history.**
 
 **Review date:** December 6, 2026, America/New_York  
@@ -1345,3 +1352,173 @@ This closes the uncertainty in Section 23 about whether opening/enlarging the vi
 Requirement 096 / CR18-01 maximized startup remains passed. The two reported functional checks can now be left accepted: startup and pinout enlargement. This evidence does not establish physical maps for other connectors or complete the broader catalog-data requirement.
 
 **Next priority:** Continue the established library-completion work: review remaining real-data and assignable-part coverage, retaining the unresolved DTM04-12PD physical-map evidence gap and other documented limitations. Use the Master and current implementation to select the next bounded library task. Keep broader feature ideas deferred, preserve all prior requirements and test history, and do not request another software build solely to record this pass. No CatalogReview1.9 implementation scope is selected by this entry.
+
+
+## 25. Current library audit after CatalogReview1.8
+
+**Recorded:** December 7, 2026 (America/New_York), following the user's "What is next" request. This is a source/data audit to select the next bounded task, not a new application test or manufacturer requalification.
+
+**Baseline:** application 81ec769fe6a217466de19015efbd8fbc757a1d8f; canonical Master through 6ad9d86ed6589b61926137cc9b08241fd7fea0f8. Reviewed the canonical requirements, repository guidance, existing coverage report, six active catalog packs, selector/projection code, properties controls, persistence and BOM paths. The migration-only dtm04-12pd-accepted-1.6.json snapshot is not counted as another active pack.
+
+### 25.1 Actual records and existing selection paths
+
+The active packs contain **151 distinct manufacturer/part-number identities** in 13 categories. Their stored verification states are **149 source-backed and 2 conflict**. Source-backed describes the record's evidence status; it does not establish complete dimensions, a physical cavity map, automatic fit, procurement availability or completeness of its family.
+
+The table below is a **static code/data audit of the unmodified starter**, not an installed GUI execution. "Details says available" follows the current CatalogPage calculation; "Other existing paths" are real typed controls omitted by that calculation. These columns concern selection availability, independently of dimensional/compatibility confidence.
+
+| Category | Records | Details says available | Other existing paths omitted by that message |
+|---|---:|---:|---:|
+| Wires & Cables | 3 | 2 | 0 |
+| Connectors | 87 | 84 | 0 |
+| Contacts, Seals & Plugs | 3 | 3 | 0 |
+| Sleeving | 36 | 36 | 0 |
+| Boots & Backshells | 5 | 0 | 1 |
+| Heat Shrink | 3 | 3 | 0 |
+| Labels & Markers | 2 | 0 | 0 |
+| Tape & Wrap | 5 | 0 | 5 |
+| Lacing & Ties | 1 | 0 | 0 |
+| Crimp Terminations | 1 | 1 | 0 |
+| Splices & Shield Terminations | 2 | 0 | 0 |
+| Adhesives | 1 | 0 | 0 |
+| Mounting Hardware | 2 | 0 | 2 |
+| **Total** | **151** | **129** | **8** |
+
+Thus the details pane currently classifies 22 starter records as "Catalog only"; eight have existing selection paths, leaving fourteen without the audited typed paths. The next task addresses six of those fourteen. If these baseline identities and eligibility remain unchanged, the expected result is **143 records with supported typed selection paths and eight still without them**. This is a review target to verify against actual controls, not a claim that 143 records are fully engineered or a hard-coded application count. Custom records, collisions, overrides and deliberate deletions can change a user's actual counts.
+
+### 25.2 Misleading availability messages: eight already supported records
+
+CatalogPage checks projected sleeving, wire, connector and pin lists plus bought cable and ring choices. It omits the following existing workflows:
+
+- **Tape protection selection:** tesa 51036-00060-02 and 51036-01266-02; 3M 7000050064, 7000050121 and 7010350130. ProtectionDialog already reads tape-wrap records directly.
+- **Review Clamp Size:** HellermannTyton 151-01439 and 151-01457. The existing accessory control explicitly assigns partNumber/catalogRef through Undo. 151-01457 remains a conflict record and its automatic diameter-fit result remains Unknown; being selectable does not resolve the conflict.
+- **Compatible backshell field:** TE 1028-027-0405 is offered for the documented DTM04-4P housing and is counted by the existing backshell BOM path. Availability must state the compatible-connector context rather than imply universal fit.
+
+These are presentation/capability-classification defects, not eight absent assignment implementations.
+
+### 25.3 Six records that can use existing entity models and assignment workflows
+
+| Exact manufacturer / part number | Current record | Existing destination / identified gap |
+|---|---|---|
+| TE Connectivity 6437288-2 | 34-position code 2, upper-locking right-angle board header | Connector selector excludes type header although the catalog record is in Connectors. |
+| TE Connectivity 2-6437285-6 | 34-position code 2, lower-locking right-angle board header | Same missing projection into the existing connector selection path. |
+| TE Connectivity 2-6447232-4 | 34-position code 2, upper-locking vertical board header | Same missing projection into the existing connector selection path. |
+| TE Connectivity 5273550001 | TMS-SCE-3/16-2.0-9 white marker stock | Existing layout Label has a manual P/N field, but no catalog-stock chooser. |
+| TE Connectivity 0173830001 | TMS-SCE-1K-1/8-2.0-S2-4 yellow prescored marker stock | Same existing Label workflow; preserve leading zero and exact identity. |
+| HellermannTyton 111-01914 | T18R-PA66W-BK cable tie | Existing Zip tie / strain relief has a manual P/N field, but no exact tie-stock chooser. |
+
+All three headers have a stored count of 34, male contacts and a documented mate 4-1437290-1. They have **no explicit physical cavity-label list or physical face**. Their descriptions identify code 2; this audit does not add an explicit keyCode field. Preserve header type and count-only uncertainty. Their board pins are not an implied order for loose crimp contacts.
+
+The layout accessory already stores a P/N, kind, text, position, cover and extra metadata. Existing Undo commands, referenced-record collection and Label/Tie BOM paths can be reused. A new accessory or device model is not needed. A catalog choice must preserve the user's text, placement, cover, lengths and other unrelated fields.
+
+The tie record's packageQuantity is 100; **one placed tie remains one BOM piece**. Stock dimensions/package sizes do not become project coverage, printable area, cut length or purchase quantities without an explicit supported calculation.
+
+### 25.4 Already implemented and remaining gaps
+
+**Do not reimplement the ring-terminal path:** TE 60771-2 is already offered by catalogRingTerminals and the FreeEndEditor **Choose Ring Terminal from Catalog…** action. It stores the catalog reference, supports existing Undo/save behavior and contributes to the Terminal BOM. Its source/dimensional limitations remain separate.
+
+The eight records expected to remain without a typed path after this task are:
+
+| Records | Reason retained |
+|---|---|
+| TE 2160313004, SPEC 55 18 AWG | Conflicting OD evidence; usable selector OD deliberately withheld. Resolve source evidence before projecting a dimension for fit. |
+| TE DTM4S-BT, 259472-000, 975754-000, 090186-000 | Full boot assignment/placement/BOM workflow and, for the molded boots, required opening/fit data remain incomplete under 054. |
+| TE 346656-000 and 775210-000 | Shield SolderSleeves require the separately scoped shield/drain workflow under 068. A free-text splice P/N does not establish that workflow. |
+| TE 878677-000 | Adhesive identity is cataloged; dedicated application/consumption workflow is not implemented. |
+
+Retain the broader evidence gaps as well:
+
+- Only DTM04-4P among the 87 connector/header rows has explicit physical face data and cavity labels; the other 86 have documented position counts only. No new map is inferred.
+- 84 of 87 have at least one recorded mate (86 mate relations). AS612-04SN, 1473416-1 and 4-1437290-0 have no recorded mate list.
+- The three Contacts/Seals/Plugs rows are two 20 AWG contacts and one cavity plug; no separate seal record is present. The existing explicit accessory compatibility lists are confined to the DTM04-4P / DTM06-4S pair.
+- Of 36 sleeves, 28 have application OD ranges and eight F6X entries have nominal sizes without those ranges. Wall-thickness and service-limit coverage remains partial. All three heat-shrink records have expanded/recovered diameters; stored DR-25 wall/service data remains incomplete.
+- The two conflict records remain TE 2160313004 and HellermannTyton 151-01457. Selection availability must not erase their uncertainty.
+- The previous DTM04-12PD drawing access failures remain recorded. Do not repeat a blocked-source loop without a new exact source lead.
+
+These findings refine existing requirements 020, 026–028, 031–032, 040, 042, 054, 064, 068, 071, 073 and 083; they do not create a new feature mandate. All accepted 1.6–1.8 behaviors and other deferred ideas remain intact.
+
+### 25.5 Audit sources
+
+- [Existing coverage inventory](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/81ec769fe6a217466de19015efbd8fbc757a1d8f/docs/CATALOG_REVIEW_1_6.md)
+- [Catalog availability calculation](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/81ec769fe6a217466de19015efbd8fbc757a1d8f/src/app/ui/CatalogPage.cpp)
+- [Library projection and referenced-record persistence](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/81ec769fe6a217466de19015efbd8fbc757a1d8f/src/core/model/Library.cpp)
+- [Connector/header records](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/81ec769fe6a217466de19015efbd8fbc757a1d8f/resources/catalog/te-connectors-2026-12.json)
+- [Marker, tie and other starter records](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/81ec769fe6a217466de19015efbd8fbc757a1d8f/resources/catalog/reviewed-starter-2026-12.json)
+- [Contact/plug/clamp records](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/81ec769fe6a217466de19015efbd8fbc757a1d8f/resources/catalog/hardware-2026-12.json)
+- [Existing label/tie/clamp controls](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/81ec769fe6a217466de19015efbd8fbc757a1d8f/src/app/ui/properties/LayoutPanels.cpp)
+- [Existing tape selector](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/81ec769fe6a217466de19015efbd8fbc757a1d8f/src/app/ui/ProtectionDialog.cpp)
+- [Existing connector/backshell controls](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/81ec769fe6a217466de19015efbd8fbc757a1d8f/src/app/ui/properties/ConnectorPanel.cpp)
+- [Existing ring-terminal control](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/81ec769fe6a217466de19015efbd8fbc757a1d8f/src/app/ui/properties/WirePanel.cpp)
+- [BOM handling](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/81ec769fe6a217466de19015efbd8fbc757a1d8f/src/core/bom/Bom.cpp)
+
+
+## 26. Current Codex assignment — CatalogReview1.9 existing library selection completion
+
+**Controlling next scope:** This section follows the accepted CatalogReview1.8 baseline. It replaces older version-specific handoffs as the active assignment while preserving their history. It continues the library-first sequence under 089. No second reset is authorized.
+
+### 26.1 Correct catalog availability and name the usable workflow
+
+Correct the eight false "Catalog only" classifications identified in Section 25.2. Use consistent capability/eligibility checks shared with the actual selectors where practical, so the details pane cannot drift from real assignment behavior.
+
+Tell the user where the part can be selected, using the current UI's actual action/control names. Distinguish:
+
+- A supported selector, including contextual compatibility such as the DTM04-4P backshell.
+- A supported explicit selection with missing/conflicting fit data.
+- A record withheld because required fields or identity are missing/ambiguous.
+- A future workflow that is not implemented.
+
+Use plain explanations; do not expose implementation terms such as adapter/projection in product text. Do not mark a part usable merely because a generic free-text field can accept its P/N. Keep dimensional verification and compatibility independent of selection availability. In particular, keep 151-01457's fit Unknown and 2160313004's disputed OD unresolved.
+
+### 26.2 Make the three existing headers selectable
+
+Include 6437288-2, 2-6437285-6 and 2-6447232-4 in the existing connector/header assignment flow, using their existing real records. Preserve exact manufacturer/P/N/type, count, source data, uncertainty and documented mate relationships. Reuse current count-only confirmation and accepted Cancel/Apply behavior. Do not create a physical face or verified molded labels from the count.
+
+Review identity ambiguity across the shared target selector: the current projection counts duplicates by type/P/N, while the target connector list keys by P/N. Simply adding "or header" must not allow an arbitrary connector/header or cross-manufacturer collision to overwrite another identity. Use the established stable catalog reference and reject/explain ambiguous projections where the legacy target cannot represent them safely. Preserve user-created/custom entries and their existing behavior.
+
+Selecting a header must not automatically place its mate, change the Factory connector setting or create loose crimp-contact requirements from its fixed board pins. Informational mate browsing retains its existing meaning.
+
+### 26.3 Add catalog choices for the existing Label and Zip tie / strain relief
+
+Provide a clear catalog-selection action beside the existing accessory part-number field, filtered for the current supported kind:
+
+- Label stock: TE 5273550001 and 0173830001.
+- Cable tie: HellermannTyton 111-01914.
+
+Show manufacturer, exact P/N, useful stock description and available source information; support applicable custom/imported records through explicit identity. Apply the exact part and stable catalogRef with one undoable action. Preserve label text, location, selected cover, cover length, sizing choices, notes and other unrelated values. Cancel leaves everything unchanged. Preserve manual custom P/N entry, clearing stale catalogRef if the identity/kind is manually changed, as the current code already does.
+
+Do not infer printable area, printer compatibility, cover selection, automatic stock consumption or new fit guarantees from a catalog choice. One placed tie counts as one piece; a package quantity of 100 remains procurement metadata. Use the existing Label/Tie entities, project persistence and BOM/export paths.
+
+### 26.4 Preserve data and keep the assignment bounded
+
+The six records are already in the starter; this task does not require a new manufacturer-data batch. Preserve the six active packs, all 151 existing identities, 149 source-backed/two-conflict states, the accepted writable profile, embedded project references, deliberate deletions, custom/locked edits and existing templates/import behavior. Do not make users reset, reimport their starter packs or rebuild folders. If a targeted implementation reveals an actual data defect, document exact source evidence and handle it explicitly rather than silently changing unrelated records.
+
+The ring-terminal picker, tape assignment and other existing paths are preservation cases, not features to reimplement. Full boot/shield/adhesive workflows, broader manufacturer data expansion, device grouping/presets/Base Functions, online update/supplier services, installers and other retained ideas remain deferred. No new grid, routing or pinout-art refinement is included. DTM04-12PD's separate evidence gap remains open.
+
+### 26.5 Implementation plan and meaningful verification
+
+Before coding, list the concrete files to change using the repository's existing conventions. Likely locations include Library.cpp/.h or a small shared catalog-usage helper, CatalogPage.cpp, existing connector lookup/properties code as needed, LayoutPanels.cpp/.h, focused core/app tests, version/packaging metadata, docs/CATALOG_REVIEW_1_9.md and this Master. Reuse existing model and storage fields; avoid a schema change unless a demonstrated need is documented.
+
+Run the repository's required test/build gates plus focused, behavior-based checks for:
+
+- Actual selector availability corresponding to the catalog message for the eight existing paths and six newly connected records.
+- Exact header identity/count and count-only status through selection, Cancel, Undo/Redo, save/reopen and existing BOM/export; no arbitrary choice when the shared selector identity is ambiguous.
+- Selecting and changing each marker stock on an already populated Label preserves the text, cover, physical position and manually set values. Cancel does not mutate; Undo/Redo restores exact part identity and catalogRef.
+- Selecting one 111-01914 tie produces one placed/BOM piece, retaining its package metadata independently.
+- Save/reopen retains the referenced real records and exact identities, including 0173830001's leading zero; existing BOM/export reflects the assigned part and correct piece quantities.
+- Conflict/unknown/unsupported states remain honest, and no fake boot/shield/adhesive workflow appears.
+
+Use focused regression checks for changed behavior and existing required gates. Do not make the user repeat accepted 1.7/1.8 tests without a concrete regression risk. Compare the actual starter capability counts with the Section 25 audit and explain any discrepancy; do not hard-code counts into the product to satisfy the report. Record developer verification separately from user acceptance.
+
+### 26.6 Delivery and stable user-check numbering
+
+Package as **CatalogReview1.9**, verify the actual downloadable Windows artifact, and report the application commit, artifact/path, changed files, before/after usable-selection inventory, remaining catalog-only reasons, tests and limitations. Update the canonical Master by retaining every earlier requirement, suggestion, failed attempt, correction and acceptance result. Strike through only the completed scope with evidence. No merge to main/upstream or production release is implied.
+
+Use this numbered checklist for the changed behavior and keep its numbering in the completion report:
+
+1. **CR19-01 — Availability messages:** representative tape, clamp and documented backshell records name their real selection path; conflicting fit data stays explicit.
+2. **CR19-02 — Header selection:** select a listed real header through the connector control; exact identity and documented count apply, with physical-map uncertainty preserved.
+3. **CR19-03 — Label stock:** select/change the two real label stocks on an existing label without losing its text, location, cover or manual settings.
+4. **CR19-04 — Tie and persistence:** choose the real tie, confirm one placed tie means one BOM piece, then save/reopen the small changed-workflow fixture and confirm its exact header/label/tie assignments remain.
+
+Put **DONE** clearly on screen only after implementation, required verification, packaging and the completion report. State a blocker explicitly if completion is prevented.
+
+This is a reviewed handoff specification. No CatalogReview1.9 application implementation or runtime pass is claimed by this document update.
