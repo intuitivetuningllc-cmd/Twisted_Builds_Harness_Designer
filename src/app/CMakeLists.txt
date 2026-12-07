@@ -26,6 +26,8 @@ add_library(tbh_app_lib STATIC
     ui/ConnectorEdits.h ui/ConnectorEdits.cpp
     ui/BootPartsPage.h ui/BootPartsPage.cpp
     ui/CatalogPage.h ui/CatalogPage.cpp
+    ui/CatalogPicker.h ui/CatalogPicker.cpp
+    ui/LabelSizingDialog.h ui/LabelSizingDialog.cpp
     ui/CatalogIllustration.h ui/CatalogIllustration.cpp
     ui/Format.h ui/Format.cpp
     ui/HelpDialog.h ui/HelpDialog.cpp

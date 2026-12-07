@@ -535,9 +535,15 @@ std::vector<Problem> findProblems(const Harness &harness, const Library &library
                 const auto stack = evaluateProtection(*s, library, bundleDiameter(harness, library, usage.value(s->id)), harness.settings.sleevingDiameterMarginPercent);
                 const auto fit = p == library.catalogParts.end() || p->value(u"type").toString() != u"clamp" ? SleevingFit::Unknown
                     : applicationDiameterFit(*p, localProtectionDiameter(stack, a.offsetMm, a.offsetMm));
-                if (fit != SleevingFit::Fits) problems.push_back({Problem::Kind::AccessoryReview, a.id,
-                    Tr::tr("Clamp %1 on %2: %3. Review Clamp Size; assigned part retained.").arg(a.partNumber, layoutBranchLabel(harness, *s),
-                        fit == SleevingFit::Unknown ? Tr::tr("diameter fit unknown") : Tr::tr("outside documented diameter range"))});
+                if (fit != SleevingFit::Fits) {
+                    const auto type=p==library.catalogParts.end()?QString():p->value(u"type").toString();
+                    QString message;
+                    if(type==u"tie") message=Tr::tr("Cable tie %1 on %2: diameter fit unknown; verify tie application range separately. Review Clamp Size offers clamp stock only; assigned tie retained.").arg(a.partNumber,layoutBranchLabel(harness,*s));
+                    else if(type==u"clamp") message=Tr::tr("Clamp %1 on %2: %3. Review Clamp Size; assigned part retained.").arg(a.partNumber,layoutBranchLabel(harness,*s),
+                        fit==SleevingFit::Unknown?Tr::tr("diameter fit unknown"):Tr::tr("outside documented diameter range"));
+                    else message=Tr::tr("Strain relief %1 on %2: exact stock or diameter fit unknown; assigned part retained.").arg(a.partNumber,layoutBranchLabel(harness,*s));
+                    problems.push_back({Problem::Kind::AccessoryReview,a.id,message});
+                }
             }
             continue;
         }

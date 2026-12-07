@@ -291,6 +291,92 @@ double labelCoverCutLength(const LayoutAccessory &accessory, const Library &libr
         : accessory.coverLengthMm;
 }
 
+namespace {
+std::optional<double> positiveValue(const QJsonObject &object,QStringView key)
+{
+    const auto value=object.value(key);
+    const double n=value.toDouble();
+    return value.isDouble() && std::isfinite(n) && n>0?std::optional(n):std::nullopt;
+}
+std::optional<double> factorValue(const QJsonObject &object,QStringView key)
+{
+    const auto factor=positiveValue(object,key);
+    return factor && *factor>=1?factor:std::nullopt;
+}
+}
+
+LabelSizingFactors labelSizingDefaults(const Settings &settings)
+{
+    const auto info=settings.extra.value(u"labelSizingDefaults").toObject();
+    return {factorValue(info,u"labelMultiplier").value_or(1.25),factorValue(info,u"coverMultiplier").value_or(1.25)};
+}
+
+Settings withLabelSizingDefaults(Settings settings,LabelSizingFactors factors)
+{
+    auto info=settings.extra.value(u"labelSizingDefaults").toObject();
+    info[u"labelMultiplier"]=factors.label;
+    info[u"coverMultiplier"]=factors.cover;
+    settings.extra[u"labelSizingDefaults"]=info;
+    return settings;
+}
+
+LabelSizingState labelSizingState(const LayoutAccessory &accessory)
+{
+    const auto info=accessory.extra.value(u"labelSizing").toObject();
+    LabelSizingState state;
+    state.printedMm=positiveValue(info,u"legendMm");
+    state.labelMm=positiveValue(info,u"labelMm");
+    // Actual installed length takes precedence over old/desired metadata.
+    state.coverMm=accessory.coverLengthMm>0 && std::isfinite(accessory.coverLengthMm)
+        ?std::optional(accessory.coverLengthMm):positiveValue(info,u"coverMm");
+    state.labelFactor=factorValue(info,u"labelMultiplier");
+    state.coverFactor=factorValue(info,u"coverMultiplier");
+    const auto lm=info.value(u"labelMode").toString(), cm=info.value(u"coverMode").toString();
+    state.legacyLabel=lm!=u"automatic" && lm!=u"manual" && state.labelMm.has_value();
+    state.legacyCover=cm!=u"automatic" && cm!=u"manual" && state.coverMm.has_value();
+    state.labelAutomatic=lm==u"automatic" || (lm!=u"manual" && !state.legacyLabel);
+    state.coverAutomatic=cm==u"automatic" || (cm!=u"manual" && !state.legacyCover);
+    return state;
+}
+
+std::optional<LabelSizingLengths> calculateLabelSizing(const LabelSizingState &state,LabelSizingFactors defaults,QString *error)
+{
+    if(error)error->clear();
+    const auto fail=[&](const QString &message)->std::optional<LabelSizingLengths>{if(error)*error=message;return {};};
+    const auto valid=[](double n){return std::isfinite(n)&&n>0;};
+    if(!state.printedMm||!valid(*state.printedMm))return fail(Tr::tr("Enter a positive physical printed text length."));
+    const double lf=state.labelFactor.value_or(defaults.label), cf=state.coverFactor.value_or(defaults.cover);
+    if(!std::isfinite(lf)||lf<1||!std::isfinite(cf)||cf<1)
+        return fail(Tr::tr("Multipliers must be finite and at least 1.0."));
+    const double label=state.labelAutomatic?*state.printedMm*lf:state.labelMm.value_or(0);
+    if(!valid(label))return fail(Tr::tr("Enter a positive manual finished label length."));
+    if(label+1e-8<*state.printedMm)return fail(Tr::tr("Finished label is shorter than the printed text. Increase the manual length or choose Automatic."));
+    const double cover=state.coverAutomatic?label*cf:state.coverMm.value_or(0);
+    if(!valid(cover))return fail(Tr::tr("Enter a positive manual finished cover length."));
+    if(cover+1e-8<label)return fail(Tr::tr("Finished cover is shorter than the finished label. Increase the manual cover or choose Automatic."));
+    return LabelSizingLengths{label,cover,std::max(0.0,(label-*state.printedMm)/2),std::max(0.0,(cover-label)/2)};
+}
+
+bool labelSizingFitsBranch(const LabelSizingLengths &lengths,double centerMm,double branchLengthMm)
+{
+    return std::isfinite(centerMm)&&std::isfinite(branchLengthMm)&&centerMm-lengths.coverMm/2>=-1e-8
+        && centerMm+lengths.coverMm/2<=branchLengthMm+1e-8;
+}
+
+void storeLabelSizing(LayoutAccessory &accessory,const LabelSizingState &state,const LabelSizingLengths &lengths)
+{
+    auto info=accessory.extra.value(u"labelSizing").toObject();
+    info[u"legendMm"]=*state.printedMm;
+    info[u"labelMm"]=lengths.labelMm;
+    info[u"coverMm"]=lengths.coverMm;
+    info[u"labelMode"]=state.labelAutomatic?QStringLiteral("automatic"):QStringLiteral("manual");
+    info[u"coverMode"]=state.coverAutomatic?QStringLiteral("automatic"):QStringLiteral("manual");
+    if(state.labelFactor)info[u"labelMultiplier"]=*state.labelFactor; else info.remove(u"labelMultiplier");
+    if(state.coverFactor)info[u"coverMultiplier"]=*state.coverFactor; else info.remove(u"coverMultiplier");
+    accessory.extra[u"labelSizing"]=info;
+    accessory.coverLengthMm=accessory.coverSleevingId.isEmpty()?0:lengths.coverMm;
+}
+
 LocalDiameter labelUnderlay(const LayoutAccessory &accessory, const ProtectionStack &stack)
 {
     const auto info = accessory.extra.value(u"labelSizing").toObject();

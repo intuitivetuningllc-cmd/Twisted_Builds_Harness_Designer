@@ -516,6 +516,7 @@ Library usedLibraryEntries(const Harness &harness, const Library &library)
     QSet<QString> refs;
     for (const Connector &c : harness.connectors) {
         refs.insert(c.extra.value(u"catalogRef").toString());
+        refs.insert(c.extra.value(u"backshellCatalogRef").toString());
         if (const auto *record = documentedConnector(library, c)) {
             refs.insert(catalogReference(*record));
             for (const auto type : {QStringView(u"connector-boot"), QStringView(u"backshell"), QStringView(u"contact"),

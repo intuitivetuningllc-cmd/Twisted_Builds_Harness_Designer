@@ -72,7 +72,7 @@ jobs:
           $exe = $tests[0].command[0]
           if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw "CTest executable not found: $exe" }
           $log = Join-Path $env:RUNNER_TEMP 'catalog-render-verification.txt'
-          $test = Start-Process -FilePath $exe -ArgumentList 'catalogImagesAndCategoryHeaderPersistence', 'existingCatalogSelectionCoverage', 'selectionsHeadersLabelsTiesRoundTrip', '-o', ('"' + $log + ',txt"') -WorkingDirectory (Split-Path -Parent $exe) -WindowStyle Hidden -PassThru
+          $test = Start-Process -FilePath $exe -ArgumentList 'catalogImagesAndCategoryHeaderPersistence', 'existingCatalogSelectionCoverage', 'selectionsHeadersLabelsTiesRoundTrip', 'catalogPickerExactIdentityAndBackshell', 'labelSizingActualDialogRoundTrip', '-o', ('"' + $log + ',txt"') -WorkingDirectory (Split-Path -Parent $exe) -WindowStyle Hidden -PassThru
           $null = $test.Handle
           if (-not $test.WaitForExit(60000)) { Stop-Process -Id $test.Id; throw 'Native catalog rendering test timed out.' }
           if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log }
@@ -114,9 +114,13 @@ jobs:
           Copy-Item docs/CATALOG_REVIEW_1_7.md $catalogDir
           Copy-Item docs/CATALOG_REVIEW_1_8.md $catalogDir
           Copy-Item docs/CATALOG_REVIEW_1_9.md $catalogDir
+          Copy-Item docs/CATALOG_REVIEW_1_10.md $catalogDir
           $evidence = Join-Path $env:RUNNER_TEMP "catalog-verification"
           if (-not (Test-Path (Join-Path $evidence "representative-dr25.png"))) { throw "Catalog rendering verification screenshots missing." }
           if (-not (Test-Path (Join-Path $evidence "enlarged-dtm04-4p.png"))) { throw "Enlarged pinout verification screenshot missing." }
+          foreach ($rendered in @('search-tesa-1.10.png','backshell-1.10.png','label-sizing-1.10.png')) {
+            if (-not (Test-Path (Join-Path $evidence $rendered))) { throw "Missing native GUI verification: $rendered" }
+          }
           $previewName = (Select-String -Path build/release/CMakeCache.txt -Pattern '^TBH_PREVIEW_NAME:INTERNAL=(.+)$').Matches[0].Groups[1].Value
           if (-not $previewName) { throw 'Preview name missing from CMake cache.' }
           & .github/scripts/verify-windows-startup.ps1 -Exe (Join-Path $stage 'bin/twisted-harness-designer.exe') -Project (Join-Path $PWD 'example_harness/S10_harness_design.tbh') -PreviewName $previewName | Tee-Object -FilePath (Join-Path $evidence 'startup-verification.txt')

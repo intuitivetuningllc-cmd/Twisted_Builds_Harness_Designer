@@ -773,3 +773,25 @@ Label/tie selection uses the existing accessory `partNumber` and
 notes intact. Older manual-entry assignments remain supported. A cable
 tie's package quantity does not alter its one-piece BOM count. No new
 required fields or format version.
+
+### CatalogReview1.10 selection and label-sizing metadata (schema unchanged)
+
+An explicitly selected backshell retains `extra.backshellCatalogRef` in
+the connector, independently of its housing reference and P/N. The exact
+catalog record is embedded on save; manual P/N changes clear the stale
+reference, and housing changes do not remove the installed accessory.
+
+`settings.extra.labelSizingDefaults` optionally records `labelMultiplier`
+and `coverMultiplier` (both default to 1.25). A label's existing
+`extra.labelSizing` object preserves its physical `legendMm`, `labelMm`,
+and fitting metadata; optional `coverMm` is the desired finished length
+even if no cover is selected. Explicit `labelMode` and `coverMode` are
+`automatic` or `manual`; optional `labelMultiplier` and `coverMultiplier`
+are per-label overrides, otherwise the project defaults apply. Existing
+positive saved lengths without a known mode are conservatively manual.
+The normal `coverLengthMm` remains the installed length for an assigned
+cover and drives existing BOM/cut calculations. No separate cover material
+is invented for an unassigned cover. These optional keys do not change the
+schema version or data/library profile; earlier previews may ignore the
+new intent metadata, so keep a separate copy when editing with an older
+version.

@@ -12,6 +12,7 @@
 #include "ui/BootPartsPage.h"
 #include "ui/ConnectorPreview.h"
 #include "ui/CatalogPage.h"
+#include "ui/CatalogPicker.h"
 #include "ui/CatalogIllustration.h"
 #include "ui/LibraryDialog.h"
 #include "ui/MainWindow.h"
@@ -28,6 +29,8 @@
 #include <QComboBox>
 #include <QCompleter>
 #include <QInputDialog>
+#include <QListWidget>
+#include <QDoubleSpinBox>
 #include <QDialogButtonBox>
 #include <QDir>
 #include <QFile>
@@ -39,6 +42,7 @@
 #include <QTextBlock>
 #include <QTextImageFormat>
 #include <QLineEdit>
+#include <QLocale>
 #include <QMap>
 #include <QMessageBox>
 #include <QMenu>
@@ -85,6 +89,26 @@ Widget *named(QWidget &parent, const QString &name)
             return widget;
     }
     return nullptr;
+}
+QListWidget *results(CatalogPicker &picker)
+{
+    return named<QListWidget>(picker,u"Catalog choice results"_s);
+}
+QListWidgetItem *choiceItem(CatalogPicker &picker,const QString &id)
+{
+    auto *list=results(picker);
+    if(!list)return nullptr;
+    for(int i=0;i<list->count();++i)
+        if(list->item(i)->data(Qt::UserRole).toString()==id)return list->item(i);
+    return nullptr;
+}
+bool selectChoice(CatalogPicker &picker,const QString &id)
+{
+    auto *item=choiceItem(picker,id);
+    if(!item)return false;
+    results(picker)->setCurrentItem(item);
+    QTest::keyClick(results(picker),Qt::Key_Return);
+    return picker.canApply()&&picker.chosenId()==id;
 }
 } // namespace
 
@@ -811,10 +835,29 @@ private slots:
         bool tapeChoices = false;
         QTimer::singleShot(0,&owner,[&] {
             if (auto *modal = qobject_cast<QDialog *>(QApplication::activeModalWidget())) {
-                if (auto *parts = named<QComboBox>(*modal,u"Protection library part"_s)) {
-                    tapeChoices = parts->count()==6;
-                    for (const auto *part : catalogTapeParts(doc.model()->library()))
-                        tapeChoices = tapeChoices && parts->findData(catalogReference(*part)) >= 0;
+                if (auto *parts = named<CatalogPicker>(*modal,u"Protection library part"_s)) {
+                    auto *search=named<QLineEdit>(*parts,u"Search catalog choices"_s);
+                    auto *ok=modal->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok);
+                    tapeChoices=results(*parts)->count()==5&&!ok->isEnabled();
+                    QString target;
+                    for(const auto *part:catalogTapeParts(doc.model()->library())){
+                        const auto ref=catalogReference(*part);
+                        tapeChoices &= choiceItem(*parts,ref)!=nullptr;
+                        if(part->value(u"partNumber").toString()==u"51036-01266-02")target=ref;
+                    }
+                    for(const auto &query:{u"tesa"_s,u"TESA"_s,u"51036"_s,u"tesa 51036"_s,u"51036, tesa"_s}){
+                        search->clear();QTest::keyClicks(search,query);
+                        tapeChoices &= results(*parts)->count()==2&&choiceItem(*parts,target)&&!ok->isEnabled()&&parts->chosenId().isEmpty();
+                    }
+                    tapeChoices &= selectChoice(*parts,target)&&ok->isEnabled();
+                    search->setText(u"no-such-tape"_s);
+                    tapeChoices &= results(*parts)->count()==0&&parts->chosenId()==target&&!ok->isEnabled();
+                    search->clear();
+                    tapeChoices &= results(*parts)->count()==5&&ok->isEnabled();
+                    if(const auto out=qEnvironmentVariable("TBH_CATALOG_SCREENSHOT_DIR");!out.isEmpty()){
+                        search->setText(u"tesa"_s);QTest::qWait(30);
+                        tapeChoices &= modal->grab().save(QDir(out).filePath(u"search-tesa-1.10.png"_s));
+                    }
                 }
                 modal->reject();
             }
@@ -829,27 +872,32 @@ private slots:
             if (button->text().startsWith(u"Review Clamp Size"_s)) clampButton=button;
         QVERIFY(clampButton);
         bool clampChoices=false, clampConflict=false, clampApplied=false;
-        QTimer clampDriver;
-        connect(&clampDriver,&QTimer::timeout,&accessory,[&] {
-            if (auto *dialog = qobject_cast<QInputDialog *>(QApplication::activeModalWidget())) {
-                auto *parts=dialog->findChild<QComboBox *>();
-                if (parts) {
-                    int selected=-1; bool first=false;
-                    for(int i=0;i<parts->count();++i) {
-                        const auto text=parts->itemText(i);
-                        first |= text.contains(u"151-01439"_s);
-                        if(text.contains(u"151-01457"_s)) {selected=i; clampConflict=text.contains(u"Fit unknown"_s);}
-                    }
-                    clampChoices=first && selected>=0;
-                    if(clampChoices) {parts->setCurrentIndex(selected); dialog->accept(); return;}
+        QTimer::singleShot(0,&accessory,[&]{
+            auto *modal=qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            if(!modal)return;
+            auto *parts=named<CatalogPicker>(*modal,u"Clamp catalog choices"_s);
+            auto *info=named<QTextBrowser>(*modal,u"Clamp catalog source and fit information"_s);
+            if(parts&&info){
+                auto *search=named<QLineEdit>(*parts,u"Search catalog choices"_s);
+                auto *ok=modal->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok);
+                clampChoices=results(*parts)->count()==2&&!ok->isEnabled();
+                for(const auto *p:catalogClampParts(doc.model()->library())){
+                    const auto pn=p->value(u"partNumber").toString();
+                    search->setText(pn);
+                    auto *item=choiceItem(*parts,catalogReference(*p));
+                    clampChoices &= item&&results(*parts)->count()==1&&!ok->isEnabled();
                 }
-                dialog->reject();
-            } else if (auto *message=qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
-                clampApplied=message->text().contains(u"151-01457"_s);
-                message->button(QMessageBox::Yes)->click();
+                search->setText(u"151-01457"_s);
+                auto *item=results(*parts)->item(0);
+                if(item){
+                    clampConflict=item->text().contains(u"Fit unknown"_s);
+                    clampApplied=selectChoice(*parts,item->data(Qt::UserRole).toString())&&info->toPlainText().contains(u"151-01457"_s);
+                    if(clampApplied&&ok->isEnabled()){ok->click();return;}
+                }
             }
+            modal->reject();
         });
-        clampDriver.start(10); clampButton->click(); clampDriver.stop();
+        clampButton->click();
         QVERIFY(clampChoices && clampConflict && clampApplied);
         QCOMPARE(doc.model()->find<LayoutAccessory>(tie.id)->partNumber,u"151-01457"_s);
         doc.undoStack()->undo();
@@ -958,15 +1006,22 @@ private slots:
             QTimer::singleShot(0,&accessory,[&] {
                 auto *modal=qobject_cast<QDialog *>(QApplication::activeModalWidget());
                 if(!modal) return;
-                auto *parts=named<QComboBox>(*modal,u"Accessory catalog stock"_s);
+                auto *parts=named<CatalogPicker>(*modal,u"Accessory catalog stock"_s);
                 auto *info=named<QTextBrowser>(*modal,u"Accessory catalog source and stock information"_s);
                 if(parts && info) {
                     for(const auto *p:catalogAccessoryParts(doc.model()->library(),kind)) {
                         if(p->value(u"partNumber").toString()!=part) continue;
-                        const int index=parts->findData(catalogReference(*p));
-                        if(index<0) continue;
-                        parts->setCurrentIndex(index);
-                        offered=info->toPlainText().contains(part) && info->toHtml().contains(u"https://"_s);
+                        auto *search=named<QLineEdit>(*parts,u"Search catalog choices"_s);
+                        auto *ok=modal->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok);
+                        search->setText(part);
+                        if(!choiceItem(*parts,catalogReference(*p)))continue;
+                        offered=selectChoice(*parts,catalogReference(*p))&&ok->isEnabled()&&info->toPlainText().contains(part)&&info->toHtml().contains(u"https://"_s);
+                        search->setText(kind==AccessoryKind::Tie?u"Hellermann cable"_s:u"TE 017383"_s);
+                        if(kind==AccessoryKind::Tie)offered &= choiceItem(*parts,catalogReference(*p))!=nullptr;
+                        search->setText(u"no-such-part"_s);
+                        offered &= !ok->isEnabled()&&parts->chosenId()==catalogReference(*p);
+                        search->setText(part);
+                        offered &= ok->isEnabled();
                         if(kind==AccessoryKind::Tie) offered=offered && info->toPlainText().contains(u"Package quantity: 100"_s);
                         if (accept) {
                             if (const auto out=qEnvironmentVariable("TBH_CATALOG_SCREENSHOT_DIR"); !out.isEmpty()) {
@@ -975,7 +1030,7 @@ private slots:
                                 offered=offered && modal->grab().save(QDir(out).filePath(imageName));
                             }
                         }
-                        if(accept) {modal->accept(); return;}
+                        if(accept && offered) {ok->click(); return;}
                     }
                 }
                 modal->reject();
@@ -1042,6 +1097,192 @@ private slots:
         QVERIFY(csv.contains(u"Tie / strain relief,111-01914,HellermannTyton"_s));
         for(const auto &part:headers) QVERIFY(csv.contains(part));
         QVERIFY(exportBuildPackage(*reopened.model(),temp.filePath(u"header-label-tie.pdf"_s),PdfExportOptions{},&error)>0);
+    }
+
+    void catalogPickerExactIdentityAndBackshell()
+    {
+        // The same display/P/N can refer to distinct manufacturers.
+        CatalogPicker picker(u"Test picker"_s);
+        QJsonObject a{{u"partNumber"_s,u"AB-12"_s},{u"manufacturer"_s,u"Maker A"_s},{u"description"_s,u"Protection test"_s}};
+        QJsonObject b=a;b[u"manufacturer"]=u"Maker B"_s;b[u"partNumber"]=u"AB-123"_s;
+        QJsonObject c=a;c[u"manufacturer"]=u"Maker C"_s;
+        picker.setChoices({{u"b"_s,u"AB-123"_s,b},{u"a"_s,u"AB-12"_s,a},{u"c"_s,u"AB-12"_s,c}});
+        auto *search=named<QLineEdit>(picker,u"Search catalog choices"_s);
+        QVERIFY(search);QCOMPARE(results(picker)->count(),3);
+        search->setText(u"AB-12"_s);
+        QCOMPARE(results(picker)->item(0)->data(Qt::UserRole).toString(),u"a"_s);
+        QVERIFY(picker.chosenId().isEmpty()&&!picker.canApply());
+        results(picker)->setCurrentRow(1);
+        QVERIFY(picker.chosenId().isEmpty()&&!picker.canApply());
+        QVERIFY(selectChoice(picker,u"c"_s));
+        search->setText(u"test, maker a"_s);
+        QCOMPARE(results(picker)->count(),1);QVERIFY(!picker.canApply());QCOMPARE(picker.chosenId(),u"c"_s);
+        search->clear();QVERIFY(picker.canApply());
+        results(picker)->setCurrentItem(choiceItem(picker,u"b"_s));
+        QVERIFY(!picker.canApply());QCOMPARE(picker.chosenId(),u"c"_s);
+
+        Document doc;
+        const auto library=libraryStore::defaultLibrary();
+        doc.model()->setUserLibrary(library);
+        auto h=testing::sample();
+        h.connectors.front().partNumber=u"DTM04-4P"_s;
+        h.connectors.front().manufacturer=u"TE Connectivity"_s;
+        doc.model()->reset(h);
+        const auto original=h.connectors.front();
+        const auto *housing=documentedConnector(doc.model()->library(),original);
+        QVERIFY(housing);
+        const auto compatible=compatibleConnectorAccessories(doc.model()->library(),*housing,u"backshell");
+        QCOMPARE(compatible.size(),size_t(1));
+        const auto ref=catalogReference(*compatible.front());
+        ConnectorPanel panel(&doc);panel.setConnector(original.id);
+        auto *browse=named<QPushButton>(panel,u"Choose Compatible Backshell from Catalog?"_s);
+        auto *manual=named<QLineEdit>(panel,u"Backshell part number"_s);
+        QVERIFY(browse&&manual);
+        auto choose=[&](bool accept) {
+            bool observed=false;
+            QTimer::singleShot(0,&panel,[&]{
+                auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());
+                if(!dialog)return;
+                auto *choices=named<CatalogPicker>(*dialog,u"Compatible backshell choices"_s);
+                auto *info=named<QTextBrowser>(*dialog,u"Backshell source information"_s);
+                auto *buttons=dialog->findChild<QDialogButtonBox *>();
+                if(choices&&info&&buttons){
+                    auto *ok=buttons->button(QDialogButtonBox::Ok);
+                    observed=choiceItem(*choices,ref)&&!ok->isEnabled()&&selectChoice(*choices,ref);
+                    observed &= info->toPlainText().contains(u"1028-027-0405"_s)&&info->toHtml().contains(u"https://"_s);
+                    if(const auto out=qEnvironmentVariable("TBH_CATALOG_SCREENSHOT_DIR");!out.isEmpty()&&accept){
+                        QTest::qWait(30);
+                        observed &= dialog->grab().save(QDir(out).filePath(u"backshell-1.10.png"_s));
+                    }
+                    if(accept&&observed){ok->click();return;}
+                }
+                dialog->reject();
+            });
+            browse->click();return observed;
+        };
+        QVERIFY(choose(false));QCOMPARE(*doc.model()->find<Connector>(original.id),original);
+        QVERIFY(choose(true));
+        auto expected=original;expected.backshellPartNumber=u"1028-027-0405"_s;expected.extra[u"backshellCatalogRef"]=ref;
+        QCOMPARE(*doc.model()->find<Connector>(original.id),expected);
+        QCOMPARE(doc.model()->harness().wires,h.wires);
+        doc.undoStack()->undo();QCOMPARE(*doc.model()->find<Connector>(original.id),original);
+        doc.undoStack()->redo();QCOMPARE(*doc.model()->find<Connector>(original.id),expected);
+        QTemporaryDir temp;QVERIFY(temp.isValid());QString error;
+        QVERIFY2(doc.saveAs(temp.filePath(u"backshell.tbh"_s),&error),qPrintable(error));
+        Document reopened;reopened.model()->setUserLibrary({});
+        QVERIFY2(reopened.open(temp.filePath(u"backshell.tbh"_s),&error),qPrintable(error));
+        QCOMPARE(*reopened.model()->find<Connector>(original.id),expected);
+        QVERIFY(catalogPartByReference(reopened.model()->library(),ref));
+        const auto bom=bom::buildBom(reopened.model()->harness(),reopened.model()->library());
+        QVERIFY(std::any_of(bom.parts.begin(),bom.parts.end(),[](const auto &line){
+            return line.category==bom::PartCategory::Backshell&&line.partNumber==u"1028-027-0405"&&line.description.contains(u"TE Connectivity"_s)&&line.quantity==1;
+        }));
+        manual->setText(u"CUSTOM-BACK"_s);emit manual->editingFinished();
+        QVERIFY(!doc.model()->find<Connector>(original.id)->extra.contains(u"backshellCatalogRef"));
+        doc.undoStack()->undo();QCOMPARE(*doc.model()->find<Connector>(original.id),expected);
+    }
+
+    void labelSizingActualDialogRoundTrip()
+    {
+        const auto library=libraryStore::defaultLibrary();
+        Document doc;doc.model()->setUserLibrary(library);
+        auto h=testing::sample();h.info.units=Units::Millimeters;
+        LayoutAccessory label;label.id=u"size-label"_s;label.kind=AccessoryKind::Label;label.segmentId=u"seg1"_s;
+        label.offsetMm=150;label.text=u"Club racing Conn"_s;label.notes=u"Keep"_s;
+        for(const auto &p:library.catalogParts){
+            if(p.value(u"partNumber").toString()==u"0173830001"){label.partNumber=u"0173830001"_s;label.extra[u"catalogRef"]=catalogReference(p);}
+            if(p.value(u"partNumber").toString()==u"NB17592001")label.coverSleevingId=catalogReference(p);
+        }
+        QVERIFY(!label.coverSleevingId.isEmpty()&&!label.partNumber.isEmpty());
+        h.accessories={label};doc.model()->reset(h);
+        const auto exercise=[&](Document &d,int step,bool accept){
+            AccessoryPanel panel(&d);panel.setAccessory(label.id);
+            QPushButton *button=nullptr;
+            for(auto *b:panel.findChildren<QPushButton *>())if(b->text().startsWith(u"Size Label / Clear Cover"))button=b;
+            if(!button)return false;
+            bool checked=false;
+            QTimer driver;driver.setInterval(10);
+            QTimer deadline;deadline.setSingleShot(true);
+            connect(&deadline,&QTimer::timeout,&panel,[&]{if(auto *m=qobject_cast<QDialog *>(QApplication::activeModalWidget()))m->reject();});
+            connect(&driver,&QTimer::timeout,&panel,[&]{
+                if(auto *message=qobject_cast<QMessageBox *>(QApplication::activeModalWidget())){
+                    if(message->button(QMessageBox::Yes))message->button(QMessageBox::Yes)->click();else message->reject();
+                    return;
+                }
+                auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());
+                if(!dialog)return;
+                auto *printed=named<QLineEdit>(*dialog,u"Printed text length"_s);
+                auto *factor=named<QDoubleSpinBox>(*dialog,u"Label multiplier"_s);
+                auto *coverFactor=named<QDoubleSpinBox>(*dialog,u"Clear-cover multiplier"_s);
+                auto *lm=named<QComboBox>(*dialog,u"Label length mode"_s);
+                auto *cm=named<QComboBox>(*dialog,u"Cover length mode"_s);
+                auto *manualLabel=named<QLineEdit>(*dialog,u"Manual finished label length"_s);
+                auto *manualCover=named<QLineEdit>(*dialog,u"Manual finished cover length"_s);
+                auto *finished=named<QLabel>(*dialog,u"Finished label length"_s);
+                auto *cover=named<QLabel>(*dialog,u"Finished cover length"_s);
+                auto *end=named<QLabel>(*dialog,u"Cover overhang per end"_s);
+                auto *stock=named<QLabel>(*dialog,u"Label stock capacity"_s);
+                auto *fit=named<QLabel>(*dialog,u"Independent cover fit status"_s);
+                auto *ok=dialog->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok);
+                if(!printed||!factor||!coverFactor||!lm||!cm||!manualLabel||!manualCover||!finished||!cover||!end||!stock||!fit){dialog->reject();return;}
+                if(checked)return;
+                const auto number=[](QLabel *v){return QLocale().toDouble(v->text().section(u' ',0,0));};
+                bool valid=factor->value()==1.25&&coverFactor->value()==1.25;
+                if(step==0){
+                    valid &= lm->currentIndex()==0&&cm->currentIndex()==0;
+                    printed->setText(u"-"_s);valid &= !ok->isEnabled();
+                    printed->setText(u"32"_s);
+                    valid &= number(finished)==40&&number(cover)==50&&number(end)==5;
+                    valid &= stock->text().contains(u"Printable capacity unknown"_s)&&fit->text().contains(u"Unknown"_s,Qt::CaseInsensitive);
+                    if(const auto out=qEnvironmentVariable("TBH_CATALOG_SCREENSHOT_DIR");!out.isEmpty()&&accept){
+                        QTest::qWait(30);
+                        valid &= dialog->grab().save(QDir(out).filePath(u"label-sizing-1.10.png"_s));
+                    }
+                }else if(step==1){
+                    valid &= lm->currentIndex()==0&&cm->currentIndex()==0&&number(finished)==40;
+                    printed->setText(u"40"_s);
+                    valid &= number(finished)==50&&number(cover)==62.5;
+                    lm->setCurrentIndex(1);manualLabel->setText(u"60"_s);
+                    valid &= number(cover)==75;
+                    cm->setCurrentIndex(1);manualCover->setText(u"59"_s);
+                    valid &= !ok->isEnabled();
+                    manualCover->setText(u"85"_s);
+                    valid &= number(finished)==60&&number(cover)==85;
+                }else{
+                    valid &= lm->currentIndex()==1&&cm->currentIndex()==1&&number(finished)==60&&number(cover)==85;
+                    printed->setText(u"45"_s);valid &= number(finished)==60&&number(cover)==85;
+                }
+                checked=valid&&ok->isEnabled();
+                driver.stop();
+                if(accept&&checked){QTimer confirm;confirm.setInterval(10);
+                    connect(&confirm,&QTimer::timeout,&panel,[&]{if(auto *m=qobject_cast<QMessageBox *>(QApplication::activeModalWidget()))if(auto *yes=m->button(QMessageBox::Yes))yes->click();});
+                    confirm.start();ok->click();confirm.stop();
+                }else dialog->reject();
+            });
+            deadline.start(8000);driver.start();button->click();driver.stop();deadline.stop();return checked;
+        };
+        QVERIFY(exercise(doc,0,false));QCOMPARE(*doc.model()->find<LayoutAccessory>(label.id),label);
+        QVERIFY(exercise(doc,0,true));
+        auto sized=*doc.model()->find<LayoutAccessory>(label.id);
+        QCOMPARE(sized.coverLengthMm,50.0);QCOMPARE(sized.partNumber,label.partNumber);QCOMPARE(sized.notes,label.notes);
+        QVERIFY(calc::labelSizingState(sized).labelAutomatic&&calc::labelSizingState(sized).coverAutomatic);
+        doc.undoStack()->undo();QCOMPARE(*doc.model()->find<LayoutAccessory>(label.id),label);
+        doc.undoStack()->redo();QCOMPARE(*doc.model()->find<LayoutAccessory>(label.id),sized);
+        QTemporaryDir temp;QVERIFY(temp.isValid());QString error;
+        const auto path=temp.filePath(u"label.tbh"_s);
+        QVERIFY2(doc.saveAs(path,&error),qPrintable(error));
+        Document reopened;reopened.model()->setUserLibrary({});
+        QVERIFY2(reopened.open(path,&error),qPrintable(error));
+        QCOMPARE(*reopened.model()->find<LayoutAccessory>(label.id),sized);
+        QVERIFY(exercise(reopened,1,true));
+        auto manual=*reopened.model()->find<LayoutAccessory>(label.id);
+        QCOMPARE(manual.coverLengthMm,85.0);
+        QVERIFY(!calc::labelSizingState(manual).labelAutomatic&&!calc::labelSizingState(manual).coverAutomatic);
+        QVERIFY2(reopened.saveAs(path,&error),qPrintable(error));
+        Document again;again.model()->setUserLibrary({});
+        QVERIFY2(again.open(path,&error),qPrintable(error));
+        QCOMPARE(*again.model()->find<LayoutAccessory>(label.id),manual);
+        QVERIFY(exercise(again,2,false));QCOMPARE(*again.model()->find<LayoutAccessory>(label.id),manual);
     }
 
     void existingProfileUpdateActualUiTapeAndNativeConnector()
@@ -1180,15 +1421,15 @@ private slots:
             if (!modal) return;
             if (qobject_cast<QMessageBox *>(modal)) { tapeFailed = true; modal->reject(); return; }
             if (tapeFailed) { modal->reject(); return; }
-            if (auto *parts = named<QComboBox>(*modal, u"Protection library part"_s)) {
-                int first = -1, second = -1;
-                for (int i=0;i<parts->count();++i) {
-                    if (parts->itemText(i).contains(u"51036-00060-02"_s)) first=i;
-                    if (parts->itemText(i).contains(u"51036-01266-02"_s)) second=i;
+            if (auto *parts = named<CatalogPicker>(*modal, u"Protection library part"_s)) {
+                QString first,second;
+                for(int i=0;i<results(*parts)->count();++i){
+                    const auto *item=results(*parts)->item(i);
+                    if(item->text().contains(u"51036-00060-02"_s))first=item->data(Qt::UserRole).toString();
+                    if(item->text().contains(u"51036-01266-02"_s))second=item->data(Qt::UserRole).toString();
                 }
-                tapeChoices = first >= 0 && second >= 0;
-                if (!tapeChoices) { modal->reject(); return; }
-                parts->setCurrentIndex(first);
+                tapeChoices=!first.isEmpty()&&!second.isEmpty();
+                if(!tapeChoices||!selectChoice(*parts,first)){modal->reject();return;}
                 if (auto *measure = named<QLineEdit>(*modal, u"Measured maximum underlying OD"_s)) {
                     measure->setText(u"12"_s); measure->setModified(true);
                 }

@@ -62,6 +62,28 @@ struct LocalDiameter {
 LocalDiameter localProtectionDiameter(const ProtectionStack &stack, double fromMm, double toMm);
 double labelCoverCutLength(const LayoutAccessory &accessory, const Library &library);
 LocalDiameter labelUnderlay(const LayoutAccessory &accessory, const ProtectionStack &stack);
+struct LabelSizingFactors {
+    double label = 1.25;
+    double cover = 1.25;
+    bool operator==(const LabelSizingFactors &) const = default;
+};
+struct LabelSizingState {
+    std::optional<double> printedMm;
+    std::optional<double> labelMm, coverMm; // saved values; used as overrides in manual mode
+    std::optional<double> labelFactor, coverFactor; // absent = follow project default
+    bool labelAutomatic = true, coverAutomatic = true;
+    bool legacyLabel = false, legacyCover = false;
+};
+struct LabelSizingLengths {
+    double labelMm = 0, coverMm = 0, labelEndMm = 0, coverEndMm = 0;
+};
+LabelSizingFactors labelSizingDefaults(const Settings &settings);
+Settings withLabelSizingDefaults(Settings settings, LabelSizingFactors factors);
+LabelSizingState labelSizingState(const LayoutAccessory &accessory);
+std::optional<LabelSizingLengths> calculateLabelSizing(const LabelSizingState &state, LabelSizingFactors defaults,
+                                                       QString *error = nullptr);
+bool labelSizingFitsBranch(const LabelSizingLengths &lengths, double centerMm, double branchLengthMm);
+void storeLabelSizing(LayoutAccessory &accessory, const LabelSizingState &state, const LabelSizingLengths &lengths);
 // Clear tubing selection requires explicit exact-part dimensions, service range and clearance.
 QString clearCoverFit(const QJsonObject &record, const LocalDiameter &underlay, std::optional<double> clearanceMm,
                       std::optional<double> temperatureC, double marginPercent);

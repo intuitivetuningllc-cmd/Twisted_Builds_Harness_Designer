@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ui/ProtectionDialog.h"
+#include "ui/CatalogPicker.h"
 
 #include "Document.h"
 #include "calc/Protection.h"
@@ -24,6 +25,7 @@
 #include <QLocale>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QScrollArea>
 #include <QStringList>
 #include <QTableWidget>
 #include <QTextBrowser>
@@ -180,26 +182,37 @@ bool editLayer(ProtectionLayer &layer, const LayoutSegment &segment, const Libra
 {
     QDialog dialog(parent);
     dialog.setWindowTitle(coverageOnly ? Tr::tr("Edit Installed Coverage and Cut Length") : Tr::tr("Protection Layer"));
-    auto *form = new QFormLayout(&dialog);
-    auto *parts = new QComboBox(&dialog);
-    parts->setAccessibleName(Tr::tr("Protection library part"));
-    parts->setEditable(true);
-    parts->setInsertPolicy(QComboBox::NoInsert);
-    parts->addItem(Tr::tr("Choose a part"), QString());
+    auto *outer = new QVBoxLayout(&dialog);
+    auto *scroll = new QScrollArea(&dialog);
+    scroll->setWidgetResizable(true);
+    auto *fields = new QWidget(scroll);
+    auto *form = new QFormLayout(fields);
+    scroll->setWidget(fields);
+    outer->addWidget(scroll,1);
+    auto *parts = new CatalogPicker(Tr::tr("Protection library part"), fields);
+    std::vector<CatalogChoice> choices;
     auto sorted = library.sleevings;
     std::sort(sorted.begin(), sorted.end(), [&](const Sleeving &a, const Sleeving &b) {
         return partLabel(library, a.id).localeAwareCompare(partLabel(library, b.id)) < 0;
     });
     if (!tapeOnly)
-        for (const Sleeving &part : sorted)
-            parts->addItem(partLabel(library, part.id), part.id);
+        for (const Sleeving &part : sorted) {
+            const auto *record=catalogPartByReference(library,part.extra.value(u"catalogRef").toString());
+            const auto label=partLabel(library,part.id);
+            // Native entries remain searchable by their own name/size/ID;
+            // the synthetic search fields are never persisted as catalog data.
+            QJsonObject search=record?*record:QJsonObject{{QStringLiteral("partNumber"),part.id},
+                {QStringLiteral("family"),part.family},{QStringLiteral("description"),label}};
+            choices.push_back({part.id,label,std::move(search)});
+        }
     for (const auto *record : catalogTapeParts(library)) {
         const auto ref = catalogReference(*record);
-        parts->addItem(partLabel(library, ref), ref);
+        choices.push_back({ref,partLabel(library, ref),*record});
     }
-    if (!layer.sleevingId.isEmpty() && parts->findData(layer.sleevingId) < 0)
-        parts->addItem(partLabel(library, layer.sleevingId), layer.sleevingId);
-    parts->setCurrentIndex(std::max(0, parts->findData(layer.sleevingId)));
+    if (!layer.sleevingId.isEmpty() && std::none_of(choices.begin(),choices.end(),[&](const auto &c){return c.id==layer.sleevingId;}))
+        choices.push_back({layer.sleevingId,partLabel(library, layer.sleevingId),
+            QJsonObject{{QStringLiteral("partNumber"),layer.sleevingId},{QStringLiteral("description"),partLabel(library,layer.sleevingId)}}});
+    parts->setChoices(std::move(choices),layer.sleevingId);
     form->addRow(Tr::tr("&Library part"), parts);
     auto *full = new QCheckBox(Tr::tr("Cover the whole branch"), &dialog);
     full->setChecked(!layer.lengthMm);
@@ -261,16 +274,16 @@ bool editLayer(ProtectionLayer &layer, const LayoutSegment &segment, const Libra
     details->setMinimumHeight(105);
     form->addRow(details);
     const auto isTape = [&] {
-        return calc::tapeRecord(library, parts->currentData().toString()) ||
-            (layer.tapeOverlapPercent && parts->currentData().toString() == layer.sleevingId);
+        return calc::tapeRecord(library, parts->chosenId()) ||
+            (layer.tapeOverlapPercent && parts->chosenId() == layer.sleevingId);
     };
     const auto refreshDetails = [&] {
-        details->setHtml(evidence(library, parts->currentData().toString()));
+        details->setHtml(evidence(library, parts->chosenId()));
         for (auto *field : {overlap, startTurns, endTurns}) form->setRowVisible(field, !coverageOnly && isTape());
         form->setRowVisible(direction, !coverageOnly && isTape());
         form->setRowVisible(waste, !coverageOnly && isTape());
     };
-    QObject::connect(parts, &QComboBox::currentIndexChanged, &dialog, refreshDetails);
+    QObject::connect(parts, &CatalogPicker::choiceChanged, &dialog, refreshDetails);
     if (coverageOnly) {
         for (QWidget *field : std::initializer_list<QWidget *>{parts, measure, install, mode, visible, notes, details})
             form->setRowVisible(field, false);
@@ -286,7 +299,7 @@ bool editLayer(ProtectionLayer &layer, const LayoutSegment &segment, const Libra
             calculated->setText(Tr::tr("Enter the installed length."));
             return;
         }
-        const auto *part = library.sleeving(parts->currentData().toString());
+        const auto *part = library.sleeving(parts->chosenId());
         if (isTape()) {
             calculated->setText(Tr::tr("Calculated from local branch diameters in Layer Manager after saving this edit."));
             return;
@@ -307,15 +320,18 @@ bool editLayer(ProtectionLayer &layer, const LayoutSegment &segment, const Libra
     QObject::connect(full, &QCheckBox::toggled, &dialog, showCut);
     QObject::connect(length, &QLineEdit::textEdited, &dialog, showCut);
     QObject::connect(overrideLength, &QLineEdit::textEdited, &dialog, showCut);
-    QObject::connect(parts, &QComboBox::currentIndexChanged, &dialog, showCut);
+    QObject::connect(parts, &CatalogPicker::choiceChanged, &dialog, showCut);
     enableCoverage();
     showCut();
     refreshDetails();
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
-    form->addRow(buttons);
+    outer->addWidget(buttons);
+    buttons->button(QDialogButtonBox::Ok)->setEnabled(coverageOnly || parts->canApply());
+    QObject::connect(parts,&CatalogPicker::stateChanged,&dialog,[&]{
+        buttons->button(QDialogButtonBox::Ok)->setEnabled(coverageOnly || parts->canApply());
+    });
     QObject::connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
     QObject::connect(buttons, &QDialogButtonBox::accepted, &dialog, [&] {
-        const int partIndex = parts->findText(parts->currentText());
         const auto start = number(offset, layer.offsetMm);
         const auto span = number(length, layer.lengthMm);
         const auto od = number(measure, layer.measuredUnderlayMm);
@@ -324,7 +340,7 @@ bool editLayer(ProtectionLayer &layer, const LayoutSegment &segment, const Libra
         const auto validOptional = [](QLineEdit *field, std::optional<double> v) {
             return field->text().trimmed().isEmpty() || (v && std::isfinite(*v) && *v > 0);
         };
-        if ((!coverageOnly && partIndex <= 0) || (!full->isChecked() && (!start || !std::isfinite(*start) || *start < 0
+        if ((!coverageOnly && !parts->canApply()) || (!full->isChecked() && (!start || !std::isfinite(*start) || *start < 0
                                 || !span || !std::isfinite(*span) || *span <= 0 || *start + *span > segment.lengthMm + 1e-8))
             || !validOptional(measure, od) || !validOptional(install, installOd) || !validOptional(overrideLength, manualCut)
             || (manualCut && cutReason->text().trimmed().isEmpty())) {
@@ -339,7 +355,7 @@ bool editLayer(ProtectionLayer &layer, const LayoutSegment &segment, const Libra
         layer.fromNodeB = origin->currentIndex() == 1;
         if (!coverageOnly) {
             const bool tape = isTape();
-            layer.sleevingId = parts->itemData(partIndex).toString();
+            layer.sleevingId = parts->chosenId();
             layer.tapeOverlapPercent = tape ? std::optional(overlap->value()) : std::nullopt;
             layer.tapeStartTurns = tape ? startTurns->value() : 0;
             layer.tapeEndTurns = tape ? endTurns->value() : 0;
@@ -353,6 +369,7 @@ bool editLayer(ProtectionLayer &layer, const LayoutSegment &segment, const Libra
         }
         dialog.accept();
     });
+    dialog.resize(740,680);
     return dialog.exec() == QDialog::Accepted;
 }
 

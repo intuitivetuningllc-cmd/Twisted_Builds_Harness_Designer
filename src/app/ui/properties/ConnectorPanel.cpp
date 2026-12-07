@@ -8,6 +8,8 @@
 #include "commands/UndoBatch.h"
 #include "model/Queries.h"
 #include "model/ConnectorCatalog.h"
+#include "model/Library.h"
+#include "ui/CatalogPicker.h"
 #include "ui/ConnectorEdits.h"
 #include "ui/ConnectorPreview.h"
 #include "ui/PinPatternDialog.h"
@@ -630,6 +632,7 @@ ConnectorPanel::ConnectorPanel(Document *document, QWidget *parent)
     , m_housings(partCompleter(new QStandardItemModel(this), m_partNumber))
     , m_manufacturer(new QLineEdit(this))
     , m_backshell(new QLineEdit(this))
+    , m_backshellStatus(new QLabel(this))
     , m_strainRelief(new QLineEdit(this))
     , m_factory(new QCheckBox(tr("&Factory connector (already there, not built)"), this))
     , m_description(new QLineEdit(this))
@@ -717,7 +720,19 @@ ConnectorPanel::ConnectorPanel(Document *document, QWidget *parent)
     m_strainRelief->setPlaceholderText(tr("none"));
     m_strainRelief->setToolTip(tr("Strain relief at the connector, e.g. the zip tie or clamp on its backshell. "
                                   "Counted in the BOM with the other ties."));
-    form->addRow(tr("&Backshell:"), m_backshell);
+    auto *backBrowse=new QPushButton(tr("Catalog…"),this);
+    backBrowse->setAccessibleName(tr("Choose Compatible Backshell from Catalog…"));
+    backBrowse->setToolTip(tr("Browse documented compatible backshells for this exact connector. Manual entry remains available."));
+    connect(backBrowse,&QPushButton::clicked,this,&ConnectorPanel::chooseBackshell);
+    auto *backRow=new QHBoxLayout;
+    backRow->addWidget(m_backshell,1);
+    backRow->addWidget(backBrowse);
+    auto *backLabel=new QLabel(tr("&Backshell:"),this);
+    backLabel->setBuddy(m_backshell);
+    form->addRow(backLabel,backRow);
+    m_backshellStatus->setWordWrap(true);
+    m_backshellStatus->setAccessibleName(tr("Backshell compatibility"));
+    form->addRow(m_backshellStatus);
     form->addRow(tr("&Strain relief:"), m_strainRelief);
     m_factory->setToolTip(tr("Part of the existing (factory) harness: drawn dashed, and only the terminals "
                              "of add-on wires in it are counted in the BOM."));
@@ -832,18 +847,69 @@ void ConnectorPanel::refreshPreview()
     m_mates->clear();
     m_mates->addItem(tr("Choose to review (not assigned)"), QString());
     QStringList backshells;
+    std::vector<const QJsonObject *> compatible;
     if (record) {
         for (const auto &value : record->value(u"compatibleMates").toArray()) {
             const auto mate = value.toObject();
             const auto pn = mate.value(u"partNumber").toString();
             m_mates->addItem(mate.value(u"manufacturer").toString() + u' ' + pn, pn);
         }
-        for (const auto *part : compatibleConnectorAccessories(model->library(), *record, u"backshell"))
+        compatible=compatibleConnectorAccessories(model->library(), *record, u"backshell");
+        for (const auto *part : compatible)
             backshells << part->value(u"partNumber").toString();
     }
     if (m_mates->count() == 1) m_mates->setItemText(0, tr("No documented mating options"));
     m_mates->setCurrentIndex(std::max(0, m_mates->findData(previous)));
-    static_cast<QStringListModel *>(m_backshell->completer()->model())->setStringList(backshells);
+    // The manual P/N completion cannot distinguish duplicate identities;
+    // only offer unambiguous numbers there. Catalog browse uses exact IDs.
+    QStringList unambiguous;
+    for(const auto &pn:backshells)
+        if(std::count_if(backshells.begin(),backshells.end(),[&](const QString &v){return v.compare(pn,Qt::CaseInsensitive)==0;})==1)
+            unambiguous << pn;
+    static_cast<QStringListModel *>(m_backshell->completer()->model())->setStringList(unambiguous);
+    const auto ref=c->extra.value(u"backshellCatalogRef").toString();
+    const auto matches=std::count_if(compatible.begin(),compatible.end(),[&](const auto *part){
+        return part->value(u"partNumber").toString()==c->backshellPartNumber && (ref.isEmpty()||catalogReference(*part)==ref);
+    });
+    m_backshellStatus->setVisible(!c->backshellPartNumber.isEmpty());
+    m_backshellStatus->setText(matches==1?tr("Documented compatible backshell; installation fit still requires review.")
+        :tr("Backshell compatibility unknown or ambiguous for this housing. Existing assignment retained; review Catalog… or manual entry."));
+}
+
+void ConnectorPanel::chooseBackshell()
+{
+    auto *model=m_document->model();
+    const auto *connector=model->find<Connector>(m_id);
+    if(!connector)return;
+    const auto *record=documentedConnector(model->library(),*connector);
+    std::vector<CatalogChoice> rows;
+    if(record) for(const auto *part:compatibleConnectorAccessories(model->library(),*record,u"backshell"))
+        rows.push_back({catalogReference(*part),catalogChoiceLabel(*part),*part});
+    if(rows.empty()) {
+        QMessageBox::information(this,tr("Compatible backshells"),tr("No documented compatible backshell choices for this exact housing. Existing assignment and manual entry are retained."));
+        return;
+    }
+    const auto id=connector->id;
+    const auto ref=chooseCatalogPart(this,tr("Choose Compatible Backshell from Catalog"),
+        tr("Documented choices for %1. Selecting a record does not establish installation clearance or fit.").arg(connector->partNumber),
+        tr("Compatible backshell choices"),tr("Backshell source information"),std::move(rows),
+        connector->extra.value(u"backshellCatalogRef").toString(),[&](const CatalogChoice &choice){
+            return QStringLiteral("<h3>%1</h3><p>%2</p>").arg(choice.label.toHtmlEscaped(),tr("Documented compatibility; verify installation independently.").toHtmlEscaped())
+                +catalogSourceLinks(choice.record);
+        });
+    if(!ref)return;
+    connector=model->find<Connector>(id);
+    if(!connector)return;
+    record=documentedConnector(model->library(),*connector);
+    if(!record)return;
+    const auto candidates=compatibleConnectorAccessories(model->library(),*record,u"backshell");
+    const auto *chosen=catalogPartByReference(model->library(),*ref);
+    if(!chosen||std::find(candidates.begin(),candidates.end(),chosen)==candidates.end())return;
+    Connector edited=*connector;
+    edited.backshellPartNumber=chosen->value(u"partNumber").toString();
+    edited.extra[u"backshellCatalogRef"]=*ref;
+    if(edited!=*connector)
+        m_document->undoStack()->push(new UpdateEntityCommand<Connector>(model,edited,tr("Assign compatible backshell")));
 }
 
 void ConnectorPanel::commitInfo()
@@ -862,6 +928,7 @@ void ConnectorPanel::commitInfoFromFields(bool explicitPick)
     updated.partNumber = m_partNumber->text();
     updated.manufacturer = m_manufacturer->text();
     updated.backshellPartNumber = m_backshell->text().trimmed();
+    if(updated.backshellPartNumber!=current->backshellPartNumber) updated.extra.remove(u"backshellCatalogRef");
     updated.strainReliefPartNumber = m_strainRelief->text().trimmed();
     updated.description = m_description->text();
     updated.gender = Gender(m_gender->currentData().toInt());

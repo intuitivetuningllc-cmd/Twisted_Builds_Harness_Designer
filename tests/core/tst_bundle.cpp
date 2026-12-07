@@ -55,6 +55,59 @@ class TestBundle : public QObject
     Q_OBJECT
 
 private slots:
+    void labelSizingModesAndDefaults()
+    {
+        Settings settings;
+        QCOMPARE(labelSizingDefaults(settings),LabelSizingFactors{});
+        LayoutAccessory label;
+        label.coverSleevingId=u"clear"_s;
+        auto state=labelSizingState(label);
+        QVERIFY(state.labelAutomatic&&state.coverAutomatic);
+        QString error;
+        QVERIFY(!calculateLabelSizing(state,{},&error));
+        QVERIFY(!error.isEmpty());
+        state.printedMm=32;
+        auto lengths=calculateLabelSizing(state,{});
+        QVERIFY(lengths);
+        QCOMPARE(lengths->labelMm,40.0);QCOMPARE(lengths->coverMm,50.0);
+        QCOMPARE(lengths->labelEndMm,4.0);QCOMPARE(lengths->coverEndMm,5.0);
+        QVERIFY(labelSizingFitsBranch(*lengths,25,100));
+        QVERIFY(!labelSizingFitsBranch(*lengths,24,100));
+        storeLabelSizing(label,state,*lengths);
+        QCOMPARE(label.coverLengthMm,50.0);
+        state=labelSizingState(label);
+        QVERIFY(state.labelAutomatic&&state.coverAutomatic);
+        state.printedMm=40;
+        lengths=calculateLabelSizing(state,{});
+        QVERIFY(lengths);QCOMPARE(lengths->coverMm,62.5);
+        state.labelAutomatic=false;state.labelMm=60;
+        state.coverFactor=1.5;
+        lengths=calculateLabelSizing(state,{});QVERIFY(lengths);QCOMPARE(lengths->coverMm,90.0);
+        state.coverAutomatic=false;state.coverMm=95;
+        lengths=calculateLabelSizing(state,{2,2});QVERIFY(lengths);QCOMPARE(lengths->coverMm,95.0);
+        storeLabelSizing(label,state,*lengths);
+        state=labelSizingState(label);QVERIFY(!state.labelAutomatic&&!state.coverAutomatic);
+        QCOMPARE(state.labelMm,std::optional(60.0));QCOMPARE(state.coverMm,std::optional(95.0));
+        state.coverMm=59;QVERIFY(!calculateLabelSizing(state,{}));
+        state.coverMm=95;state.printedMm=61;QVERIFY(!calculateLabelSizing(state,{}));
+        Settings updated=withLabelSizingDefaults(settings,{1.5,1.2});
+        QCOMPARE(labelSizingDefaults(updated),(LabelSizingFactors{1.5,1.2}));
+        auto legacy=label.extra.value(u"labelSizing").toObject();
+        legacy.remove(u"labelMode");legacy.remove(u"coverMode");
+        label.extra[u"labelSizing"]=legacy;
+        state=labelSizingState(label);
+        QVERIFY(state.legacyLabel&&state.legacyCover&&!state.labelAutomatic&&!state.coverAutomatic);
+        state={};state.printedMm=2*25.4;
+        lengths=calculateLabelSizing(state,{});
+        QVERIFY(lengths);QVERIFY(std::abs(lengths->labelMm/25.4-2.5)<1e-10);
+        QVERIFY(std::abs(lengths->coverMm/25.4-3.125)<1e-10);
+        QVERIFY(std::abs(lengths->coverEndMm/25.4-0.3125)<1e-10);
+        label.coverSleevingId.clear();
+        storeLabelSizing(label,state,*lengths);
+        QCOMPARE(label.coverLengthMm,0.0);
+        QCOMPARE(labelSizingState(label).coverMm,std::optional(lengths->coverMm));
+    }
+
     void localLabelAndCoverFit()
     {
         ProtectionStack stack;

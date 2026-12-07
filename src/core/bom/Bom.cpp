@@ -305,8 +305,14 @@ Bom buildBom(const Harness &harness, const Library &library)
         parts.add(PartCategory::Connector, c.partNumber,
                   header ? c.manufacturer + QStringLiteral(" — ") + c.description : (c.description.isEmpty() ? c.manufacturer : c.description),
                   c.label, header ? c.extra.value(u"catalogRef").toString() : QString());
-        if (!c.backshellPartNumber.trimmed().isEmpty())
-            parts.add(PartCategory::Backshell, c.backshellPartNumber, {}, c.label);
+        if (!c.backshellPartNumber.trimmed().isEmpty()) {
+            const auto ref=c.extra.value(u"backshellCatalogRef").toString();
+            const auto *back=catalogPartByReference(library,ref);
+            const bool exact=back && back->value(u"type").toString()==u"backshell" && back->value(u"partNumber").toString()==c.backshellPartNumber;
+            parts.add(PartCategory::Backshell,c.backshellPartNumber,
+                exact?back->value(u"manufacturer").toString()+QStringLiteral(" — ")+back->value(u"description").toString():QString(),
+                c.label,exact?ref:QString());
+        }
         if (!c.strainReliefPartNumber.trimmed().isEmpty())
             parts.add(PartCategory::Tie, c.strainReliefPartNumber, {}, c.label);
         for (const Pin &p : c.pins) {

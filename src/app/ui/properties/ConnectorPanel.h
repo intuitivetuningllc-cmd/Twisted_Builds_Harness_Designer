@@ -102,6 +102,7 @@ private:
     void applyHousing(Connector edited, const ConnectorPart &housing);
     void refreshHousings();
     void refreshPreview();
+    void chooseBackshell();
     void openPatternDialog();
 
     Document *m_document;
@@ -112,6 +113,7 @@ private:
     QCompleter *m_housings; // library housings for m_partNumber
     QLineEdit *m_manufacturer;
     QLineEdit *m_backshell;
+    QLabel *m_backshellStatus;
     QLineEdit *m_strainRelief;
     QCheckBox *m_factory;
     QLineEdit *m_description;
