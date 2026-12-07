@@ -736,3 +736,23 @@ only after confirmation and normal Parts Library OK/save. Older profiles are
 untouched; this bounded preview reset is not a production migration policy.
 The portable artifact includes a schema-generated reviewed CSV that the
 packaged executable validates by importing and re-exporting it.
+
+
+### CatalogReview1.7 workspace and catalog presentation
+
+The workspace has an initial minimum of 26 columns A–Z and 26 rows 0–25.
+Pitch is unchanged (250 mm metric, 152.4 mm imperial). Bounds are derived
+from the persisted origin and visible content as before; larger content
+extent is preserved and negative/AA+ addresses remain stable. No harness
+schema migration or physical-dimension change is required. The print and
+screen grid share the same bounds; PDF axis and key margins are enlarged.
+
+The accepted 1.6 user library path remains in use. 1.7 supplies one exact-P/N
+DTM04-12PD evidence refinement: the untouched 1.6 record is atomically enriched
+with the exact product page and documented row count/key information. Locked,
+edited or deliberately deleted records are never restored or overwritten.
+The base pack version remains unchanged, with the record's evidence review
+revision in details/source metadata. Physical cavity labels and face remain
+unavailable. Images are original offline recognition illustrations generated
+in app code, or an exact drawing-derived face for an already documented
+physicalFaces record. Images do not add fields or imply compatibility.

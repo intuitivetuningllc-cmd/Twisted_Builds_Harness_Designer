@@ -26,6 +26,7 @@ add_library(tbh_app_lib STATIC
     ui/ConnectorEdits.h ui/ConnectorEdits.cpp
     ui/BootPartsPage.h ui/BootPartsPage.cpp
     ui/CatalogPage.h ui/CatalogPage.cpp
+    ui/CatalogIllustration.h ui/CatalogIllustration.cpp
     ui/Format.h ui/Format.cpp
     ui/HelpDialog.h ui/HelpDialog.cpp
     ui/LibraryDialog.h ui/LibraryDialog.cpp
@@ -58,6 +59,7 @@ qt_add_resources(tbh_app_lib "default_library"
           "${PROJECT_SOURCE_DIR}/resources/catalog/nomex-2026-12.json"
           "${PROJECT_SOURCE_DIR}/resources/catalog/te-components-2026-12.json"
           "${PROJECT_SOURCE_DIR}/resources/catalog/te-connectors-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/dtm04-12pd-accepted-1.6.json"
           "${PROJECT_SOURCE_DIR}/resources/catalog/tesa-tape-2026-12.json"
           "${PROJECT_SOURCE_DIR}/resources/catalog/hardware-2026-12.json"
           "${PROJECT_SOURCE_DIR}/resources/catalog/reviewed-starter-2026-12.json"

@@ -815,6 +815,11 @@ void ConnectorPanel::refresh()
 
 void ConnectorPanel::refreshPreview()
 {
+    if (!m_pendingHousing.isEmpty()) {
+        m_physicalPreview->setText(tr("Housing selection pending: %1. The current connector is unchanged until you confirm.")
+            .arg(m_pendingHousing.toHtmlEscaped()));
+        return;
+    }
     const auto *model = m_document->model();
     const auto *c = model->find<Connector>(m_id);
     if (!c) { m_physicalPreview->clear(); m_mates->clear(); return; }
@@ -840,6 +845,7 @@ void ConnectorPanel::refreshPreview()
 
 void ConnectorPanel::commitInfo()
 {
+    if (!m_pendingHousing.isEmpty()) return;
     const Connector *current = m_document->model()->find<Connector>(m_id);
     if (!current)
         return;
@@ -871,13 +877,25 @@ void ConnectorPanel::applyHousing(Connector edited, const ConnectorPart &housing
     if (!current)
         return;
     const bool logicalOnly = housing.extra.value(u"cavityLabelsUnverified").toBool();
-    if (logicalOnly && QMessageBox::question(this, tr("Cavity labels not verified"),
-        tr("%1 has %2 documented positions, but the exact manufacturer cavity markings are not verified. "
-           "Use logical schematic slots only? Verify or edit the pin labels against the exact drawing before wiring.")
-            .arg(housing.partNumber).arg(housing.cavityLabels.size()),
-        QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) {
-        refresh();
-        return;
+    m_pendingHousing = housing.partNumber;
+    refreshPreview();
+    if (logicalOnly) {
+        QMessageBox choice(QMessageBox::Question, tr("Use documented schematic positions?"),
+            tr("%1: %2 positions documented; physical cavity map not yet available. "
+               "Exact molded cavity labels and viewing direction have not been verified. "
+               "Using this part creates logical schematic positions and retains existing pin labels where possible. "
+               "Verify the labels against the manufacturer's exact drawing before wiring or installation.")
+                .arg(housing.partNumber).arg(housing.cavityLabels.size()), QMessageBox::NoButton, this);
+        auto *use = choice.addButton(tr("Use schematic positions"), QMessageBox::AcceptRole);
+        auto *cancel = choice.addButton(QMessageBox::Cancel);
+        choice.setDefaultButton(cancel);
+        choice.setEscapeButton(cancel);
+        choice.exec();
+        if (choice.clickedButton() != use) {
+            m_pendingHousing.clear();
+            refresh();
+            return;
+        }
     }
     edited.extra.remove(u"cavityLabelsUnverified");
     if (logicalOnly) edited.extra[u"cavityLabelsUnverified"] = true;
@@ -899,9 +917,11 @@ void ConnectorPanel::applyHousing(Connector edited, const ConnectorPart &housing
     }
     const auto lost = wiresLostByPinChange(model->harness(), *current, pins);
     if (!confirmWireRemoval(this, model->harness(), lost, tr("Using housing %1").arg(housing.partNumber))) {
+        m_pendingHousing.clear();
         refresh(); // back to the connector as it is
         return;
     }
+    m_pendingHousing.clear();
     UndoBatch batch(m_document->undoStack(), tr("Use housing %1").arg(housing.partNumber));
     if (edited != *current)
         batch.push(std::make_unique<UpdateEntityCommand<Connector>>(model, edited, tr("Edit connector")));
@@ -921,7 +941,7 @@ void ConnectorPanel::refreshHousings()
         if (!detail.isEmpty())
             text += u" — "_s + detail;
         if (housing.extra.value(u"cavityLabelsUnverified").toBool())
-            text += tr(" — cavity labels unverified");
+            text += tr(" — documented positions only; cavity map unavailable");
         if (housing.approximate)
             text = tr("%1 (approx.)").arg(text);
         auto *item = new QStandardItem(text);

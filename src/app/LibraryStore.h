@@ -13,7 +13,7 @@ Library defaultLibrary(QString *warning = nullptr);
 QStringList bundledCatalogPaths();
 // The user's library; the seed library if there is none yet. If the file exists but cannot
 // be read, returns the seed library and explains why in `warning` (the file is left alone).
-// CatalogReview1.6 initializes a distinct preview file only when absent.
+// CatalogReview1.7 retains the accepted CatalogReview1.6 profile and initializes only when absent.
 Library loadUserLibrary(QString *warning);
 bool saveUserLibrary(const Library &library, QString *error);
 

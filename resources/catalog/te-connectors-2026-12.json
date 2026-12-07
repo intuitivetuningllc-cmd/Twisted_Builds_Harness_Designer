@@ -1641,6 +1641,44 @@
             "compatibleMates"
           ],
           "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        },
+        {
+          "title": "TE Connectivity DTM04-12PD exact product",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-DTM04-12PD.html",
+          "locator": "Configuration, body, contact and dimension features",
+          "fields": [
+            "partNumber",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "color",
+            "details"
+          ],
+          "lastTechnicalReview": "2026-12-06",
+          "status": "reachable"
+        },
+        {
+          "title": "TE DTM receptacle assembly drawing",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "documentNumber": "DTM04-12PX",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=DTM04-12PX&DocType=Customer+Drawing&PartCntxt=DTM04-12PD",
+          "locator": "Exact product page drawing link",
+          "status": "blocked",
+          "notes": "Referenced by exact product page; download returned HTTP 403 and web rendering unavailable. No cavity geometry or revision inferred."
+        },
+        {
+          "title": "TE 12-way receptacle standard seal drawing",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "documentNumber": "DTM04-12PX-XXXX",
+          "revision": "A1",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=DTM04-12PX-XXXX&DocType=Customer+Drawing&PartCntxt=DTM04-12PD",
+          "locator": "Exact product page drawing filename ENG_CD_DTM04-12PX-XXXX_A1.pdf",
+          "status": "blocked",
+          "notes": "Revision as listed on manufacturer product page; drawing content not accessible. Related L012 and E003 drawings are different variants and not used as evidence."
         }
       ],
       "compatibleMates": [
@@ -1656,9 +1694,18 @@
       "contacts": "male",
       "keyCode": "D",
       "details": {
-        "orderingVariant": "Base ordering number"
+        "orderingVariant": "Base ordering number",
+        "documentedRows": 2,
+        "documentedBlankPositions": 0,
+        "contactSize": "20",
+        "centerlineMm": 3.81,
+        "rowSpacingMm": 7.11,
+        "evidenceRevision": "CatalogReview1.7, 2026-12-06",
+        "cavityEvidence": "Product page confirms position count, row count, key code and contact type. Exact drawing not rendered; no molded labels, face geometry or view direction verified."
       },
-      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation. Exact product page reviewed 2026-12-06: 12 positions, two rows, Key D; physical cavity map remains unavailable.",
+      "productUrl": "https://www.te.com/en/product-DTM04-12PD.html",
+      "color": "Brown"
     },
     {
       "schemaVersion": 1,

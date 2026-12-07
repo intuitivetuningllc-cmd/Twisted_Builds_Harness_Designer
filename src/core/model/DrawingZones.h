@@ -17,8 +17,8 @@ struct GridCell {
 struct WorkspaceGrid {
     QPointF origin;
     double pitch = 152.4;
-    qint64 firstColumn = 0, lastColumn = 15;
-    qint64 firstRow = 0, lastRow = 9;
+    qint64 firstColumn = 0, lastColumn = 25;
+    qint64 firstRow = 0, lastRow = 25;
     QRectF rect() const;
     GridCell cellAt(QPointF point) const;
     QString location(QPointF point) const;

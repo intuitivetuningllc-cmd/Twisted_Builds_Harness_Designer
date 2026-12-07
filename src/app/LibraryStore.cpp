@@ -8,6 +8,7 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
+#include <QJsonDocument>
 #include <QSaveFile>
 #include <algorithm>
 #include <QStandardPaths>
@@ -70,8 +71,8 @@ QStringList bundledCatalogPaths()
 Library loadUserLibrary(QString *warning)
 {
     QFile file(userLibraryPath());
-    // A deliberately separate preview file is initialized only once. Older
-    // review files and stable application data are never read or removed.
+    // Preserve the accepted 1.6/1.7 preview file and initialize only when absent.
+    // Older review files and stable application data are never read or removed.
     if (!file.exists()) {
         QString error;
         const Library baseline = defaultLibrary(&error);
@@ -84,6 +85,27 @@ Library loadUserLibrary(QString *warning)
         error = file.errorString();
     } else if (auto library = io::deserializeLibrary(file.readAll(), &error)) {
         file.close();
+        // One bounded 1.7 evidence enrichment of the exact unedited 1.6 record.
+        // No default merge, reset, restoration of a deletion or replacement of
+        // any user-edited/locked record. Unchanged identities and pack versions
+        // retain their accepted CSV behavior.
+        QFile priorFile(QStringLiteral(":/catalog/dtm04-12pd-accepted-1.6.json"));
+        if (priorFile.open(QIODevice::ReadOnly)) {
+            const auto prior = QJsonDocument::fromJson(priorFile.readAll()).object();
+            const auto at = std::find(library->catalogParts.begin(), library->catalogParts.end(), prior);
+            if (!prior.isEmpty() && at != library->catalogParts.end()) {
+                QString updateError;
+                const Library defaults = defaultLibrary(&updateError);
+                const auto revised = std::find_if(defaults.catalogParts.begin(), defaults.catalogParts.end(),
+                    [&](const auto &part) { return io::catalog::identity(part) == io::catalog::identity(prior); });
+                if (updateError.isEmpty() && revised != defaults.catalogParts.end() && *revised != prior) {
+                    const auto original = *at;
+                    *at = *revised;
+                    if (!saveUserLibrary(*library, &updateError)) *at = original;
+                }
+                if (!updateError.isEmpty() && warning) *warning = updateError;
+            }
+        }
         return *library;
     }
     if (warning)

@@ -144,11 +144,11 @@ private slots:
         SchematicView view(&document, &selection);
         view.resize(800, 600);
         // ecu (0, 0), sensor (600, 0), sp, fl, note on the first sheet; lamp far off at
-        // (3000, 3000) on sheet "far".
+        // (8000, 8000) on sheet "far".
         Harness h = placedSample();
         h.schematic.sheets = {SchematicSheet{kDefaultSheetId, u"Engine"_s, {}},
                               SchematicSheet{u"far"_s, u"Far"_s, {}}};
-        h.schematic.placements[u"lamp"_s].position = QPointF(3000, 3000);
+        h.schematic.placements[u"lamp"_s].position = QPointF(8000, 8000);
         h.schematic.placements[u"lamp"_s].sheetId = u"far"_s;
         document.model()->reset(h);
         QTest::qWait(1);
@@ -160,18 +160,18 @@ private slots:
         // The first sheet now fits the whole required grid, not just its objects.
         QVERIFY(shown().contains(view.activeWorkspaceGrid()->rect()));
         const auto firstGrid = view.activeWorkspaceGrid()->rect();
-        QVERIFY(!shown().contains(QPointF(3000, 3000)));
+        QVERIFY(!shown().contains(QPointF(8000, 8000)));
 
         view.schematicScene()->setCurrentSheet(u"far"_s);
         QTest::qWait(20);
-        QVERIFY(shown().contains(QPointF(3000, 3000)));
+        QVERIFY(shown().contains(QPointF(8000, 8000)));
         QVERIFY(shown().contains(view.activeWorkspaceGrid()->rect()));
         QVERIFY(view.activeWorkspaceGrid()->rect().width() > firstGrid.width());
 
         // A resize refits until the user zooms; after that it is left alone.
         view.resize(900, 700);
         QTest::qWait(20);
-        QVERIFY(shown().contains(QPointF(3000, 3000)));
+        QVERIFY(shown().contains(QPointF(8000, 8000)));
         view.zoomIn();
         const QTransform zoomed = view.transform();
         view.resize(700, 500);

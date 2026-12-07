@@ -83,6 +83,7 @@ jobs:
             throw 'The staged app failed to validate/export its catalog.'
           }
           Copy-Item docs/CATALOG_REVIEW_1_6.md $catalogDir
+          Copy-Item docs/CATALOG_REVIEW_1_7.md $catalogDir
           $sha = (git rev-parse HEAD).Trim()
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $previewName = (Select-String -Path build/release/CMakeCache.txt -Pattern '^TBH_PREVIEW_NAME:INTERNAL=(.+)$').Matches[0].Groups[1].Value

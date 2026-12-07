@@ -105,6 +105,7 @@ private:
 
     Document *m_document;
     QString m_id;
+    QString m_pendingHousing; // a proposed selection, not the committed connector
     QLineEdit *m_label;
     QLineEdit *m_partNumber;
     QCompleter *m_housings; // library housings for m_partNumber

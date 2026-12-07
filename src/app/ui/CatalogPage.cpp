@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ui/CatalogPage.h"
+#include "ui/CatalogIllustration.h"
 
 #include "LibraryStore.h"
 #include "io/PartsCsv.h"
 #include "model/Library.h"
 
 #include <QCheckBox>
+#include <QBuffer>
+#include <QTextDocument>
 #include <QComboBox>
 #include <QCoreApplication>
 #include <QDesktopServices>
@@ -205,7 +208,7 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_table->setSelectionMode(QAbstractItemView::SingleSelection);
     m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    m_table->horizontalHeader()->setStretchLastSection(true);
+    m_table->horizontalHeader()->setStretchLastSection(false);
     m_table->horizontalHeader()->setSectionResizeMode(QHeaderView::Interactive);
     const int widths[] = {120, 140, 145, 160, 115, 100, 105, 175};
     for (int col = 0; col < m_table->columnCount(); ++col)
@@ -213,6 +216,8 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     const auto header = QSettings().value(u"catalog/resultsHeader16"_s).toByteArray();
     if (!header.isEmpty())
         m_table->horizontalHeader()->restoreState(header);
+    // Do not stretch the last visible section on category switch: retain each user width.
+    m_table->horizontalHeader()->setStretchLastSection(false);
     connect(m_table->horizontalHeader(), &QHeaderView::sectionResized, this, [this] {
         QSettings().setValue(u"catalog/resultsHeader16"_s, m_table->horizontalHeader()->saveState());
     });
@@ -332,6 +337,12 @@ void CatalogPage::reload()
 void CatalogPage::updateTable()
 {
     m_table->setSortingEnabled(false);
+    {
+        const QSignalBlocker preserveWidths(m_table->horizontalHeader());
+        const bool showPositions = category().isEmpty() || category() == u"connectors";
+        m_table->setColumnHidden(7, !showPositions);
+        if (!showPositions && m_sortColumn == 7) m_sortColumn = -1;
+    }
     m_table->setRowCount(0);
     m_relevance->setVisible(m_sortColumn >= 0);
     m_table->horizontalHeader()->setSortIndicatorShown(m_sortColumn >= 0);
@@ -421,6 +432,23 @@ void CatalogPage::showDetails()
         return;
     }
     QString html = u"<h3>%1</h3>"_s.arg(partLabel(part).toHtmlEscaped());
+    const auto preview = catalogIllustration(part);
+    if (!preview.image.isNull()) {
+        // The image resource is generated locally, never fetched from an
+        // imported URL. Keep its native aspect ratio at the display size.
+        const int width = std::clamp(m_details->viewport()->width() - 28, 160, 320);
+        const int height = qRound(double(preview.image.height()) * width / preview.image.width());
+        QByteArray bytes;
+        QBuffer buffer(&bytes);
+        buffer.open(QIODevice::WriteOnly);
+        if (preview.image.save(&buffer, "PNG"))
+            html += u"<p><img src=\"data:image/png;base64,%1\" width=\"%2\" height=\"%3\"></p>"_s
+                .arg(QString::fromLatin1(bytes.toBase64())).arg(width).arg(height);
+    }
+    html += u"<p><b>%1</b></p>"_s.arg(preview.caption.toHtmlEscaped());
+    if (cat::isWebUrl(preview.sourceUrl))
+        html += u"<p>%1</p>"_s.arg(link(preview.sourceUrl,
+            preview.kind == IllustrationKind::ExactDrawing ? tr("Illustration drawing source") : tr("Part documentation (not artwork source)")));
     html += u"<h4>%1</h4>"_s.arg(tr("Technical documentation").toHtmlEscaped());
     QSet<QString> urls;
     auto appendLink = [&](const QString &url, const QString &label) {

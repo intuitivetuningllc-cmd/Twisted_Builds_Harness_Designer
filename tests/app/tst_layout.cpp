@@ -1800,7 +1800,7 @@ private slots:
         QCOMPARE(key->text(), u"Grid: 25 cm × 25 cm"_s);
         auto *model = view->schematicScene()->model();
         const auto fixed = view->activeWorkspaceGrid()->location(QPointF(0,0));
-        for (const auto point : {QPointF(-800,300), QPointF(6000,300), QPointF(300,-1000), QPointF(300,4500)}) {
+        for (const auto point : {QPointF(-800,300), QPointF(7500,300), QPointF(300,-1000), QPointF(300,7500)}) {
             auto placement = *model->placement(u"j5"_s);
             placement.position = point;
             model->setPlacement(u"j5"_s, placement);
@@ -1841,7 +1841,7 @@ private slots:
         const auto address = layoutView->activeWorkspaceGrid()->location(original);
         layoutView->zoomToFit();
         const auto layoutScale = layoutView->transform().m11();
-        for (const auto point : {QPointF(-1000,100), QPointF(3500,100), QPointF(100,-1000), QPointF(100,3800)}) {
+        for (const auto point : {QPointF(-1000,100), QPointF(5000,100), QPointF(100,-1000), QPointF(100,5000)}) {
             node.position = point;
             model->update(node);
             QTRY_VERIFY(layoutView->activeWorkspaceGrid()->rect().contains(layoutView->layoutScene()->nodeItem(node.id)->sceneBoundingRect()));

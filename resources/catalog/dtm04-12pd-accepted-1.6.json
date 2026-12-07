@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "category": "connectors",
+  "type": "connector",
+  "manufacturer": "TE Connectivity",
+  "partNumber": "DTM04-12PD",
+  "family": "DEUTSCH DTM",
+  "verification": "source-backed",
+  "manufacturerAliases": [
+    "DEUTSCH"
+  ],
+  "description": "12-position pin receptacle",
+  "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+  "sources": [
+    {
+      "title": "TE Terminals and Connectors",
+      "kind": "datasheet",
+      "authority": "manufacturer",
+      "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+      "locator": "DTM series ordering table",
+      "fields": [
+        "partNumber",
+        "family",
+        "cavityCount",
+        "contacts",
+        "keyCode",
+        "compatibleMates"
+      ],
+      "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+    }
+  ],
+  "compatibleMates": [
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTM06-12SD",
+      "kind": "connector",
+      "sourceIndex": 0,
+      "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+    }
+  ],
+  "cavityCount": 12,
+  "contacts": "male",
+  "keyCode": "D",
+  "details": {
+    "orderingVariant": "Base ordering number"
+  },
+  "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation.",
+  "packVersion": "te-connectors-2026-12.2"
+}

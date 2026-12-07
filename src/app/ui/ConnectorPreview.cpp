@@ -244,11 +244,48 @@ QString availableParts(const Harness &harness, const Library &library, const Con
 
 QString connectorUnavailable(const Library &library, const Connector &c, const QJsonObject *record)
 {
-    if (record) return Tr::tr("%1 — exact catalog record found, but a documented physical face is unavailable.").arg(c.partNumber);
+    if (record) {
+        const auto labels = record->value(u"cavities").toArray();
+        const int count = record->value(u"cavityCount").toInt(int(labels.size()));
+        const auto key = record->value(u"keyCode").toString();
+        QString status = Tr::tr("%1 — exact catalog record found.").arg(c.partNumber);
+        if (count > 0) status += Tr::tr(" %1 positions documented.").arg(count);
+        if (!key.isEmpty() && key != u"unlettered") status += Tr::tr(" Key %1.").arg(key);
+        status += labels.isEmpty()
+            ? Tr::tr(" Molded cavity labels are not verified; schematic positions are logical only.")
+            : Tr::tr(" Cavity labels are recorded, but their physical arrangement is not verified.");
+        status += Tr::tr(" Documented physical face unavailable.");
+        return status;
+    }
     if (const auto *candidate = documentedConnector(library, {}, c.partNumber))
         return Tr::tr("%1 — catalog manufacturer is %2, different from the selected %3. Verify the exact variant and correct the manufacturer explicitly.")
             .arg(c.partNumber, candidate->value(u"manufacturer").toString(), c.manufacturer);
     return Tr::tr("%1 — no unambiguous source-backed catalog record. Use Parts Library > Update Library > Review All Missing Library Updates; apply and save, then check the exact manufacturer and SKU.").arg(c.partNumber);
+}
+
+QImage catalogConnectorFaceIllustration(const QJsonObject &record)
+{
+    const auto verification = record.value(u"verification").toString();
+    if ((verification != u"source-backed" && verification != u"reviewed")
+        || !connectorCatalogError(record).isEmpty()) return {};
+    const auto faces = record.value(u"physicalFaces").toArray();
+    if (faces.isEmpty()) return {};
+    Connector connector;
+    connector.partNumber = record.value(u"partNumber").toString();
+    for (const auto &label : record.value(u"cavities").toArray()) {
+        Pin pin;
+        pin.label = label.toString();
+        connector.pins.push_back(pin);
+    }
+    QGraphicsScene scene;
+    drawFace(scene, Harness{}, connector, faces.first().toObject());
+    QImage image(440, 440, QImage::Format_ARGB32_Premultiplied);
+    image.fill(Qt::white);
+    QPainter painter(&image);
+    painter.setRenderHint(QPainter::Antialiasing);
+    scene.render(&painter);
+    painter.end();
+    return image;
 }
 
 QString connectorPreviewTooltip(Document *document, const QString &connectorId, int imageSize)

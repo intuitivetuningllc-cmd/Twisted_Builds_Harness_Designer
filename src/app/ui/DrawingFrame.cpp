@@ -25,7 +25,7 @@ std::optional<WorkspaceGrid> sceneWorkspaceGrid(const QGraphicsScene &scene)
 QRectF gridPrintBounds(const WorkspaceGrid &grid)
 {
     const auto p = grid.pitch;
-    return grid.rect().adjusted(-0.55 * p, -0.32 * p, 0, 0.36 * p);
+    return grid.rect().adjusted(-0.72 * p, -0.46 * p, 0, 0.52 * p);
 }
 
 void paintWorkspaceGridLines(QPainter *painter, const WorkspaceGrid &grid, const QRectF &visible, const QColor &color)
@@ -60,7 +60,7 @@ void paintWorkspaceGridPrintLabels(QPainter *painter, const WorkspaceGrid &grid,
     const auto rect = grid.rect();
     const auto p = grid.pitch;
     QFont f = painter->font();
-    f.setPixelSize(std::max(1, qRound(p * 0.18)));
+    f.setPixelSize(std::max(1, qRound(p * 0.30)));
     painter->setFont(f);
     painter->setPen(QColor(70, 80, 90));
     // Keep very large overview pages legible. Omitted labels repeat on zoomed
@@ -70,12 +70,12 @@ void paintWorkspaceGridPrintLabels(QPainter *painter, const WorkspaceGrid &grid,
     const auto columnStride = std::max<qint64>(1, (columns + 63) / 64);
     const auto rowStride = std::max<qint64>(1, (rows + 63) / 64);
     for (auto col = grid.firstColumn; col <= grid.lastColumn; col += columnStride)
-        painter->drawText(QRectF(grid.origin.x() + col * p, rect.top() - 0.32*p, p, 0.32*p),
+        painter->drawText(QRectF(grid.origin.x() + col * p, rect.top() - 0.46*p, p, 0.46*p),
                           Qt::AlignCenter, gridColumnName(col));
     for (auto row = grid.firstRow; row <= grid.lastRow; row += rowStride)
-        painter->drawText(QRectF(rect.left() - 0.55*p, grid.origin.y() + row*p, 0.55*p, p),
+        painter->drawText(QRectF(rect.left() - 0.72*p, grid.origin.y() + row*p, 0.72*p, p),
                           Qt::AlignCenter, QString::number(row));
-    painter->drawText(QRectF(rect.left(), rect.bottom(), rect.width(), 0.36*p),
+    painter->drawText(QRectF(rect.left(), rect.bottom(), rect.width(), 0.52*p),
                       Qt::AlignRight | Qt::AlignVCenter, workspaceGridKey(units));
     painter->restore();
 }

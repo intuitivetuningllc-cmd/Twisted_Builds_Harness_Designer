@@ -12,6 +12,7 @@
 #include "ui/BootPartsPage.h"
 #include "ui/ConnectorPreview.h"
 #include "ui/CatalogPage.h"
+#include "ui/CatalogIllustration.h"
 #include "ui/LibraryDialog.h"
 #include "ui/MainWindow.h"
 #include "ui/ProtectionDialog.h"
@@ -25,6 +26,11 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonDocument>
+#include <QHeaderView>
+#include <QTextDocument>
+#include <QTextBlock>
+#include <QTextImageFormat>
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QMenu>
@@ -402,6 +408,206 @@ private slots:
         QVERIFY(restore.library() == baseline);
     }
 
+    void catalogImagesAndCategoryHeaderPersistence()
+    {
+        const auto baseline = libraryStore::defaultLibrary();
+        QCOMPARE(baseline.catalogParts.size(), size_t(151));
+        int exact = 0, representative = 0, unavailable = 0;
+        for (const auto &record : baseline.catalogParts) {
+            const auto art = catalogIllustration(record);
+            if (art.kind == IllustrationKind::ExactDrawing) {
+                ++exact;
+                QCOMPARE(record.value(u"partNumber").toString(), u"DTM04-4P"_s);
+                QVERIFY(art.caption.contains(u"Exact part"_s));
+            } else if (art.kind == IllustrationKind::Representative) {
+                ++representative;
+                QVERIFY(art.caption.startsWith(u"Representative"_s));
+                QVERIFY(art.caption.contains(u"original TBH"_s));
+            } else ++unavailable;
+            QVERIFY(!art.image.isNull());
+            QVERIFY(io::catalog::isWebUrl(art.sourceUrl));
+            QVERIFY(art.image.width() > 100 && art.image.height() > 100);
+            // Verify the renderer has produced nonuniform, opaque artwork.
+            const QRgb pixel = art.image.pixel(0,0);
+            bool different = false;
+            for (int y=0; y<art.image.height() && !different; y+=5)
+                for (int x=0; x<art.image.width() && !different; x+=5)
+                    different = art.image.pixel(x,y) != pixel;
+            QVERIFY(different);
+        }
+        QCOMPARE(exact, 1);
+        QCOMPARE(representative, 150);
+        QCOMPARE(unavailable, 0);
+        QJsonObject unknown{{u"category"_s,u"mounting-hardware"_s},{u"type"_s,u"hardware"_s}};
+        const auto missing = catalogIllustration(unknown);
+        QCOMPARE(missing.kind, IllustrationKind::Unavailable);
+        QVERIFY(missing.image.isNull());
+        QVERIFY(missing.caption.contains(u"unavailable"_s));
+        {
+            LibraryDialog dialog(baseline);
+            dialog.resize(1250,800);
+            dialog.show();
+            auto *page = dialog.findChild<CatalogPage *>();
+            auto *table = named<QTableWidget>(*page, u"Catalog results"_s);
+            auto *search = named<QLineEdit>(*page, u"Search parts and sources"_s);
+            auto *details = named<QTextBrowser>(*page, u"Catalog part details"_s);
+            QVERIFY(table && search && details);
+            QVERIFY(!table->isColumnHidden(7));
+            table->setColumnWidth(2, 215);
+            table->setColumnWidth(7, 195);
+            const auto selectCategory = [&](const QString &label) {
+                auto *button = named<QPushButton>(dialog,label);
+                QVERIFY(button);
+                button->click();
+            };
+            selectCategory(u"Connectors"_s);
+            QVERIFY(!table->isColumnHidden(7));
+            search->setText(u"DTM04-4P"_s);
+            table->selectRow(0);
+            QVERIFY(details->toPlainText().contains(u"Exact part"_s));
+            QVERIFY(details->toPlainText().contains(u"Illustration drawing source"_s));
+            search->clear();
+            selectCategory(u"Heat Shrink"_s);
+            QVERIFY(table->isColumnHidden(7));
+            QCOMPARE(table->columnWidth(2), 215);
+            search->setText(u"DR-25"_s);
+            QCOMPARE(table->rowCount(),1);
+            table->selectRow(0);
+            QVERIFY(details->toPlainText().contains(u"Representative component-type illustration"_s));
+            QVERIFY(details->toPlainText().contains(u"Technical documentation"_s));
+            // Inspect the actual QTextDocument image resource, not merely the HTML.
+            bool rendered = false;
+            for (auto block = details->document()->begin(); block.isValid(); block = block.next()) {
+                for (auto it = block.begin(); !it.atEnd(); ++it) {
+                    const auto fragment = it.fragment();
+                    if (!fragment.isValid() || !fragment.charFormat().isImageFormat()) continue;
+                    const auto format = fragment.charFormat().toImageFormat();
+                    const auto resource = details->document()->resource(QTextDocument::ImageResource, QUrl(format.name()));
+                    QVERIFY(resource.isValid());
+                    QVERIFY(format.width() > 0 && format.height() > 0);
+                    QVERIFY(std::abs(format.width() / format.height() - 480.0/260) < 0.02);
+                    rendered = true;
+                }
+            }
+            QVERIFY(rendered);
+            search->clear();
+            selectCategory(u"Tape & Wrap"_s);
+            QVERIFY(table->isColumnHidden(7));
+            table->selectRow(0);
+            QVERIFY(details->toPlainText().contains(u"Representative"_s));
+            // Persist a resized width with the unrelated key column hidden.
+            table->setColumnWidth(2, 217);
+        }
+        LibraryDialog reopened(baseline);
+        auto *page = reopened.findChild<CatalogPage *>();
+        auto *table = named<QTableWidget>(*page, u"Catalog results"_s);
+        QVERIFY(table && !table->isColumnHidden(7));
+        QCOMPARE(table->columnWidth(2), 217);
+        QCOMPARE(table->columnWidth(7), 195);
+        page->restrictToCategory(u"sleeving"_s);
+        QVERIFY(table->isColumnHidden(7));
+        page->restrictToCategory(u"connectors"_s);
+        QVERIFY(!table->isColumnHidden(7));
+        QCOMPARE(table->columnWidth(7), 195);
+    }
+
+    void exactHousingEvidencePreservesAcceptedProfile()
+    {
+        const auto baseline = libraryStore::defaultLibrary();
+        const auto *revised = documentedConnector(baseline, u"TE Connectivity"_s, u"DTM04-12PD"_s);
+        QVERIFY(revised);
+        QCOMPARE(revised->value(u"cavityCount").toInt(), 12);
+        QCOMPARE(revised->value(u"details").toObject().value(u"documentedRows").toInt(), 2);
+        QCOMPARE(revised->value(u"keyCode").toString(), u"D"_s);
+        QVERIFY(revised->value(u"cavities").toArray().isEmpty());
+        QVERIFY(revised->value(u"physicalFaces").toArray().isEmpty());
+        QFile predecessor(QStringLiteral(":/catalog/dtm04-12pd-accepted-1.6.json"));
+        QVERIFY(predecessor.open(QIODevice::ReadOnly));
+        const auto prior = QJsonDocument::fromJson(predecessor.readAll()).object();
+        QVERIFY(!prior.isEmpty());
+        Library accepted = baseline;
+        const auto at = std::find(accepted.catalogParts.begin(), accepted.catalogParts.end(), *revised);
+        QVERIFY(at != accepted.catalogParts.end());
+        const size_t index = size_t(std::distance(accepted.catalogParts.begin(), at));
+        *at = prior;
+        accepted.bootParts = {testBoot()};
+        QString error;
+        QVERIFY2(libraryStore::saveUserLibrary(accepted, &error), qPrintable(error));
+        auto expected = accepted;
+        expected.catalogParts[index] = *revised;
+        QVERIFY(libraryStore::loadUserLibrary(&error) == expected);
+        QVERIFY(error.isEmpty());
+        QVERIFY(libraryStore::loadUserLibrary(&error) == expected); // idempotent
+        accepted.catalogParts[index][u"userLabel"] = u"Private customer label"_s;
+        accepted.catalogParts[index][u"locked"] = true;
+        QVERIFY2(libraryStore::saveUserLibrary(accepted, &error), qPrintable(error));
+        QVERIFY(libraryStore::loadUserLibrary(&error) == accepted);
+        accepted.catalogParts.erase(accepted.catalogParts.begin() + index);
+        QVERIFY2(libraryStore::saveUserLibrary(accepted, &error), qPrintable(error));
+        QVERIFY(libraryStore::loadUserLibrary(&error) == accepted); // deliberate deletion stays deleted
+        QVERIFY(QFile::remove(libraryStore::userLibraryPath()));
+    }
+
+    void countOnlyTwelvePositionPendingCancelAndAccept()
+    {
+        Document doc;
+        doc.model()->setUserLibrary(libraryStore::defaultLibrary());
+        Harness h;
+        auto first = testing::connector(u"a"_s, 2);
+        first.pins.front().label = u"Custom label"_s;
+        auto second = testing::connector(u"b"_s, 2);
+        h.connectors = {first,second};
+        h.wires = {testing::wire(u"w"_s, PinRef{first.id,first.pins.front().id},
+            PinRef{second.id,second.pins.front().id})};
+        doc.model()->reset(h);
+        ConnectorPanel panel(&doc);
+        panel.setConnector(first.id);
+        auto *pn = named<QLineEdit>(panel,u"Connector part number"_s);
+        auto *status = named<QLabel>(panel,u"Physical connector preview"_s);
+        QVERIFY(pn && status);
+        bool pending = false, warned = false;
+        const auto choose = [&](bool accept) {
+            QTimer::singleShot(0, &panel, [&,accept] {
+                if (auto *message = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+                    pending = status->text().contains(u"Housing selection pending: DTM04-12PD"_s)
+                        && doc.model()->find<Connector>(first.id)->partNumber.isEmpty();
+                    warned = message->text().contains(u"12 positions documented"_s)
+                        && message->text().contains(u"physical cavity map not yet available"_s);
+                    if (!accept) { message->button(QMessageBox::Cancel)->click(); return; }
+                    for (auto *button : message->buttons()) {
+                        if (button->text() == u"Use schematic positions") { button->click(); return; }
+                    }
+                    message->reject();
+                }
+            });
+            pn->setText(u"DTM04-12PD"_s);
+            emit pn->editingFinished();
+        };
+        choose(false);
+        QVERIFY(pending && warned);
+        QCOMPARE(*doc.model()->find<Connector>(first.id), first);
+        QCOMPARE(doc.undoStack()->count(),0);
+        pending = warned = false;
+        choose(true);
+        QVERIFY(pending && warned);
+        const auto *chosen = doc.model()->find<Connector>(first.id);
+        QVERIFY(chosen);
+        QCOMPARE(chosen->partNumber,u"DTM04-12PD"_s);
+        QCOMPARE(chosen->manufacturer,u"TE Connectivity"_s);
+        QCOMPARE(chosen->pins.size(), size_t(12));
+        QCOMPARE(chosen->pins.front().label, first.pins.front().label);
+        QVERIFY(chosen->extra.value(u"cavityLabelsUnverified").toBool());
+        QCOMPARE(doc.model()->harness().wires, h.wires);
+        QVERIFY(status->text().contains(u"exact catalog record found"_s));
+        QVERIFY(status->text().contains(u"12 positions documented"_s));
+        QVERIFY(status->text().contains(u"Key D"_s));
+        QVERIFY(!status->text().contains(u"selection pending"_s));
+        QCOMPARE(doc.undoStack()->count(),1);
+        doc.undoStack()->undo();
+        QCOMPARE(*doc.model()->find<Connector>(first.id),first);
+        QCOMPARE(doc.model()->harness().wires,h.wires);
+    }
+
     void documentedConnectorsAndAliases()
     {
         const Library library = libraryStore::defaultLibrary();
@@ -643,9 +849,14 @@ private slots:
         bool prompted = false;
         QTimer::singleShot(0, &panel, [&] {
             if (auto *message = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
-                prompted = message->text().contains(u"documented positions"_s)
-                    && message->text().contains(u"not verified"_s);
-                message->button(QMessageBox::Yes)->click();
+                prompted = message->text().contains(u"positions documented"_s)
+                    && message->text().contains(u"not been verified"_s);
+                const auto buttons = message->buttons();
+                const auto use = std::find_if(buttons.begin(), buttons.end(), [](const auto *button) {
+                    return button->text() == u"Use schematic positions";
+                });
+                if (use != buttons.end()) (*use)->click();
+                else message->reject();
             }
         });
         part->setText(u"DTM06-4S"_s);

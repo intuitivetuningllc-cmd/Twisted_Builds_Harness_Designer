@@ -29,15 +29,16 @@ private slots:
         h.settings.layoutGridOrigin = {0,0};
         h.schematic.sheets.front().gridOrigin = {-500, -250};
         const auto grid = layoutWorkspaceGrid(h);
-        QCOMPARE(grid.rect(), QRectF(0, 0, 4000, 2500));
+        QCOMPARE(grid.rect(), QRectF(0, 0, 6500, 6500));
         QCOMPARE(grid.location({1,1}), u"A0"_s);
-        QCOMPARE(grid.location({3999,2499}), u"P9"_s);
+        QCOMPARE(grid.location({3999,2499}), u"P9"_s); // existing addresses unchanged
+        QCOMPARE(grid.location({6499,6499}), u"Z25"_s);
         QCOMPARE(grid.location({4001,2501}), u"Q10"_s);
         QCOMPARE(grid.location({6501,10}), u"AA0"_s);
         QCOMPARE(grid.location({-1,-1}), u"Column -A, row -1"_s);
         QCOMPARE(grid.location({250,250}), u"B1"_s);
-        const auto grown = layoutWorkspaceGrid(h, QRectF(-501,-251,7100,3100));
-        QVERIFY(grown.firstColumn < 0 && grown.firstRow < 0 && grown.lastColumn > 15 && grown.lastRow > 9);
+        const auto grown = layoutWorkspaceGrid(h, QRectF(-501,-251,8100,8100));
+        QVERIFY(grown.firstColumn < 0 && grown.firstRow < 0 && grown.lastColumn > 25 && grown.lastRow > 25);
         QCOMPARE(grown.location({250,250}), grid.location({250,250}));
         QCOMPARE(schematicWorkspaceGrid(h, h.schematic.sheets.front().id).location({0,0}), u"C1"_s);
         h.layoutNodes[0].position = QPointF(10, 10);
@@ -51,6 +52,7 @@ private slots:
         const auto beforeBom = bom::buildBom(h, h.library);
         h.info.units = Units::Inches;
         QCOMPARE(layoutWorkspaceGrid(h).pitch, 152.4);
+        QCOMPARE(layoutWorkspaceGrid(h).rect(), QRectF(0,0,26 * 152.4,26 * 152.4));
         QCOMPARE(layoutWorkspaceGrid(h).location({250,250}), u"B1"_s);
         QVERIFY(layoutWorkspaceGrid(h).location({390,390}) != grid.location({390,390}));
         QCOMPARE(wireLength(h, LayoutGraph(h), h.wires.front()).cutMm, before.cutMm);
