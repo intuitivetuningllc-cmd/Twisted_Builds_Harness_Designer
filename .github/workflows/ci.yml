@@ -55,10 +55,17 @@ jobs:
         run: |
           $env:QT_QPA_PLATFORM = 'windows'
           $env:TBH_CATALOG_SCREENSHOT_DIR = Join-Path $env:RUNNER_TEMP 'catalog-verification'
-          $tests = @(Get-ChildItem -LiteralPath (Join-Path $PWD 'build/release/tests') -Filter 'tst_bootlibrary.exe' -Recurse -File)
-          if ($tests.Count -ne 1) { throw 'Could not identify catalog GUI verification executable.' }
+          # Resolve the real executable and configuration from CTest rather than
+          # guessing a generator-specific output directory.
+          $listing = ctest --test-dir build/release --show-only=json-v1 | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { throw 'Could not read CTest manifest.' }
+          $tests = @($listing.tests | Where-Object { $_.name -eq 'tst_bootlibrary' })
+          if ($tests.Count -ne 1) { throw 'Could not identify catalog GUI verification test.' }
+          $exe = $tests[0].command[0]
+          if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw "CTest executable not found: $exe" }
           $log = Join-Path $env:RUNNER_TEMP 'catalog-render-verification.txt'
-          $test = Start-Process -FilePath $tests[0].FullName -ArgumentList 'catalogImagesAndCategoryHeaderPersistence', '-o', ('"' + $log + ',txt"') -WindowStyle Hidden -PassThru
+          $test = Start-Process -FilePath $exe -ArgumentList 'catalogImagesAndCategoryHeaderPersistence', '-o', ('"' + $log + ',txt"') -WorkingDirectory (Split-Path -Parent $exe) -WindowStyle Hidden -PassThru
+          $null = $test.Handle
           if (-not $test.WaitForExit(60000)) { Stop-Process -Id $test.Id; throw 'Native catalog rendering test timed out.' }
           if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log }
           if ($test.ExitCode -ne 0) { throw "Native catalog rendering verification failed: $($test.ExitCode)" }
