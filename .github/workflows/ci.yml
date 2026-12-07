@@ -48,9 +48,20 @@ jobs:
       - name: Build
         run: cmake --build --preset release
       - name: Test
-        env:
-          TBH_CATALOG_SCREENSHOT_DIR: ${{ runner.os == 'Windows' && format('{0}/catalog-verification', runner.temp) || '' }}
         run: ctest --preset release
+      - name: Render catalog verification with native Windows platform
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:QT_QPA_PLATFORM = 'windows'
+          $env:TBH_CATALOG_SCREENSHOT_DIR = Join-Path $env:RUNNER_TEMP 'catalog-verification'
+          $tests = @(Get-ChildItem -LiteralPath (Join-Path $PWD 'build/release/tests') -Filter 'tst_bootlibrary.exe' -Recurse -File)
+          if ($tests.Count -ne 1) { throw 'Could not identify catalog GUI verification executable.' }
+          $log = Join-Path $env:RUNNER_TEMP 'catalog-render-verification.txt'
+          $test = Start-Process -FilePath $tests[0].FullName -ArgumentList 'catalogImagesAndCategoryHeaderPersistence', '-o', ('"' + $log + ',txt"') -WindowStyle Hidden -PassThru
+          if (-not $test.WaitForExit(60000)) { Stop-Process -Id $test.Id; throw 'Native catalog rendering test timed out.' }
+          if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log }
+          if ($test.ExitCode -ne 0) { throw "Native catalog rendering verification failed: $($test.ExitCode)" }
       - name: Stage portable Windows app
         if: runner.os == 'Windows'
         shell: pwsh

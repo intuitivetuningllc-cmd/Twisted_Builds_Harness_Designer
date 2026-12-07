@@ -28,6 +28,7 @@
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QHeaderView>
+#include <QFont>
 #include <QTextDocument>
 #include <QTextBlock>
 #include <QTextImageFormat>
@@ -410,6 +411,12 @@ private slots:
 
     void catalogImagesAndCategoryHeaderPersistence()
     {
+#ifdef Q_OS_WIN
+        // Render evidence using the actual native Qt Windows font engine,
+        // not offscreen's runner-dependent missing font fallback.
+        if (!qEnvironmentVariable("TBH_CATALOG_SCREENSHOT_DIR").isEmpty())
+            QApplication::setFont(QFont(QStringLiteral("Segoe UI"), 9));
+#endif
         const auto baseline = libraryStore::defaultLibrary();
         QCOMPARE(baseline.catalogParts.size(), size_t(151));
         int exact = 0, representative = 0, unavailable = 0;

@@ -436,7 +436,8 @@ void CatalogPage::showDetails()
     if (!preview.image.isNull()) {
         // The image resource is generated locally, never fetched from an
         // imported URL. Keep its native aspect ratio at the display size.
-        const int width = std::clamp(m_details->viewport()->width() - 28, 160, 320);
+        const int heightLimitedWidth = qRound(232.0 * preview.image.width() / preview.image.height());
+        const int width = std::min(std::clamp(m_details->viewport()->width() - 28, 120, 320), heightLimitedWidth);
         const int height = qRound(double(preview.image.height()) * width / preview.image.width());
         QByteArray bytes;
         QBuffer buffer(&bytes);
