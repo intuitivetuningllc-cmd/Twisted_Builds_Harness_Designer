@@ -1,5 +1,7 @@
 # Twisted Builds Harness Designer — Master Requirements and RapidHarness Review
 
+> **Current checkpoint — CatalogReview1.10 user results and library-first priority, December 7, 2026 (America/New_York):** **Section 33** records the user's positive search, backshell-discovery and sizing-form feedback and explicit save/reopen pass. The next bounded update is **CatalogReview1.11, Section 34**: Arial 12 pt font-based printed-length suggestions and removal of the duplicate sidebar Cover length editor. After these current checks and updates, the primary focus returns to **completing the real-parts library**, not further software refinements. The boot recommendation interface in Section 32 remains deferred. Preserve the user's current library and Pro8-S54 project. Earlier checkpoints below remain historical snapshots.
+
 > **Current checkpoint — CatalogReview1.9 user feedback, December 7, 2026 (America/New_York):** **Section 29** records the latest four numbered results. Header selection passed; tesa tape and the real tie were assigned; one installed tie appears as one BOM piece. In-context search, visible backshell selection and clear label-sizing behavior remain open. The current substantial **Ecu Master Pro8-S54 PnP** project and its library must be preserved.
 >
 > **Next bounded handoff: CatalogReview1.10**, specified in **Section 30**, completes those existing controls and fixes automatic/manual label-length persistence. It is a specification only until Codex implements, verifies and packages it. All earlier checkpoint notices below are retained historical snapshots. The 1.6 clean reset remains finished; it is not renewed.
@@ -2019,3 +2021,132 @@ The later bounded tests must cover:
 6. Re-evaluation after an interface or harness change without silently replacing a saved/locked choice.
 
 No boot implementation, packaging or user acceptance is claimed by this entry. Preserve all prior requirements, decisions, completed evidence and failed attempts. Leave this refinement unstruck until its actual implemented scope is verified and accepted.
+
+
+## 33. CatalogReview1.10 — user results, next label refinement and library-first priority
+
+**Recorded:** December 7, 2026 (America/New_York). The screenshots identify **CatalogReview1.10**. This appends user acceptance to the developer/package evidence in Section 31; it preserves the previous checklist and its numbering.
+
+### 33.1 User-reported results and evidence boundaries
+
+| Check | Latest result |
+|---|---|
+| **CR110-01 — in-context selection search** | ~~Working search in the existing selector.~~ The user reports **“yes it works.”** The screenshot shows the partial query **tes** with both tesa tape choices visible. Retain the user's pass without claiming that the image independently exercises every search permutation or every selector. |
+| **CR110-02 — compatible-backshell discovery** | ~~Expose the documented backshell through the visible Catalog control.~~ The user reports **“yes it pulls it up.”** The screenshot shows **1028-027-0405** offered for **DTM04-4P** before selection. This confirms discoverability. The image says no part selected and does not independently establish backshell application/BOM/Undo behavior; do not invent that additional user evidence. |
+| **CR110-03 — label/clear-cover calculation** | ~~Working existing sizing form and displayed factor calculation.~~ The user gives positive feedback (“yes the font works”) and requests the refinement in 33.2. The current form shows **1 in → 1.25 in → 1.5625 in**, with per-end label margin **0.125 in** and cover overhang **0.15625 in**. The source and screenshot contain no font selector, so do not treat that wording as proof that font-derived measurement already exists. |
+| **CR110-04 — save/reopen and sizing-mode persistence** | ~~Save/reopen the changed assignments and automatic/manual modes under the supplied checklist.~~ The user explicitly reports **passed**. Preserve this scoped acceptance; it does not establish every future migration/edit or physical fit. |
+
+The current arithmetic is consistent with the accepted 1.25 factors. The desired new font suggestion is a refinement under **064/065**, not a failure of the displayed multiplication. Broader library, stock-fit and manufacturing requirements remain open. Do not repeat these accepted checks merely to fill another checklist; test only changed behavior and concrete regression risks.
+
+### 33.2 New label request
+
+The user requests:
+
+- Remove **Cover length** from the label's Properties sidebar.
+- Above **Printed Text Length** in **Size Label / Clear Cover…**, add a font-family dropdown with **Arial** as the default and **Size 12**.
+- Use the wanted label text with that font and size to suggest its physical printed length.
+
+Interpret size 12 as **12 pt** and label the family control **Font**, distinguishing it from the actual label wording. Retain the existing text, such as the screenshot's **Club Racing Harness**. Section 34 is the bounded implementation handoff. Removing the duplicate sidebar editor does not remove stored cover length, manual cover sizing in the dialog, or BOM/cut calculations.
+
+This activates the font-measurement portion already recorded in **Section 4.8 / requirement 064**. Section 30's exclusion of font work remains valid history for 1.10; the new instruction authorizes this limited next update. Printer/ribbon/production workflows under **067** remain deferred.
+
+### 33.3 Evidence attachments
+
+| Attachment | ChatGPT file ID | Observation |
+|---|---|---|
+| image(20261207-225445).png | libfile_7c67c6ed76608191970c220713b24fdf | Protection selector query tes displays choices including both tesa records. |
+| image(20261207-225529).png | libfile_f22420768fac8191b78065373e092a6b | Compatible-backshell chooser exposes 1028-027-0405 for DTM04-4P. |
+| image(20261207-225925).png | libfile_b052b54009dc819199b005663b7dd8ba | Sizing form with 1-inch printed input, calculated lengths/margins, and the sidebar Cover length editor. |
+
+### 33.4 Controlling priority reaffirmed
+
+The user then explicitly states: **“After these checks and updates please make sure our primary focus is still on completing the library and not the in and outs of the software.”**
+
+Finish only the current requested checks and the bounded font/sidebar update in Section 34. Afterward, return the primary work to completing the **real-parts library**: missing exact manufacturer records, documented specifications, cavity labels/pinouts, mates/headers, terminals, seals, plugs and compatible accessory/boot data. Use the existing completeness audit and preserve its known gaps; do not equate an imported record or a catalog count with a complete, usable part.
+
+During that library work, change software only where needed to import, classify, find, select, preserve or use the actual library records correctly. Further UI polishing, broad feature development and the Section 32 boot-recommendation interface remain deferred. Collecting verified boot compatibility/data belongs to library completion; building the new recommendation interface is a separate later assignment. Preserve all earlier ideas and requirements unstruck until their actual scope is complete.
+
+### 33.5 Monitoring-cadence request and capability limit
+
+The user asks to change the Codex/GitHub checker from hourly to every ten minutes. The automation capability available during this turn explicitly limits recurring scheduled checks to **once per hour** and does not permit a ten-minute update. **No schedule change was made.** Record the requested ten-minute preference as unfulfilled because of that capability limit; do not claim it was applied or create staggered duplicate tasks to simulate it. This records a monitoring preference and limitation, not an application/library feature.
+
+
+## 34. CatalogReview1.11 — bounded font-length suggestion and sidebar cleanup
+
+Implement the specific request in Section 33, completing a narrow portion of existing **064/065** while preserving **052/073/083**. Read the current Master and retain local work first. The source baseline is CatalogReview1.10 application commit **240ed9adde0332fb5e0dc9c1e06c63a24d8d7d1a**; later documentation commits do not change that application baseline.
+
+**Scope:** Arial 12 pt text-length suggestions in the existing label-sizing dialog, and removal of the duplicate sidebar Cover length input. Keep the existing 1.25 factors, independent fit checks and data model behavior. After this update and its focused acceptance, the next primary assignment is library completion under 33.4. Do not use this handoff to start the deferred boot interface, printer integration, routing/grid changes, more general UI polish or a new catalog/library reset.
+
+### 34.1 Controls and source text
+
+In the existing **Lengths** tab, above **Printed Text Length**:
+
+- Show the actual selected label wording from the existing label text property so the user knows what is being measured. A small preview may use the chosen font; do not create a second independent copy of the wording. If edited here, commit it to the same label text through the dialog's existing Apply/Cancel transaction.
+- Add **Font**, an installed-font family dropdown, initially **Arial** for new labels.
+- Add **Size (pt)**, initially **12** for new labels. Use Regular/normal styling for this bounded default and respect stored per-label selections. Broader style/production controls remain recorded under 064/067 rather than being mandatory additions to this update.
+- Display a live **Suggested printed text length** in the project's physical units.
+- Provide an explicit way to use that suggestion and a measured/manual printed-length alternative. Label the result as a font-based suggestion, not a verified measurement of a particular printer.
+
+New unsized labels may follow the font suggestion by default. Existing labels with a saved printed length retain it until the user deliberately chooses to use the suggestion. Showing proposed Arial/12 controls on an older label must not claim its old measurement was produced by that font.
+
+### 34.2 Preserve three independent choices
+
+Persist the **printed-length source** (font suggestion versus measured/manual input) separately from the existing **Label length mode** and **Cover length mode**.
+
+When printed length follows the font suggestion, changing the wording, family or point size updates the draft printed length and any dependent automatic finished lengths. When the printed input is measured/manual, font changes update the suggestion but leave that input fixed. Manual finished label/cover lengths stay fixed and retain actionable validation if the new text would no longer fit.
+
+Retain both accepted multipliers, each defaulting to **1.25**, their project/per-label overrides and equal end margins. The cover factor continues to act on the effective final label length. Do not change the existing material fit, installation clearance, stock capacity or source-based axial-change calculations.
+
+Save the requested font family, point size, printed-length source, wording basis and accepted physical values using the existing extensible persistence conventions. Preserve enough resolved-font/measurement information to disclose a substitution. Save/reopen must not turn a calculated value into an unexplained manual one or silently recalculate a saved label from a different fallback font.
+
+Changes to label text in the existing sidebar must not leave a stale suggestion represented as current. Refresh the font-derived draft when reopening the sizing dialog, and show when a saved measurement/suggestion belongs to older wording. Keep actual accepted lengths until the user applies the reviewed change. Cancel/Escape keeps the original entity; an accepted edit remains undoable.
+
+### 34.3 Physical measurement and missing-font behavior
+
+Use Qt's full-string font measurement/text layout for the actual wording, including proportional widths, spacing, kerning and appropriate glyph bounds. Do not use character count times a guessed width. Recreate the metrics when font settings change. Use a defined physical measurement context and consistent unit conversion; canvas zoom, window size, monitor choice or Windows display scaling must not change the calculated physical length.
+
+Primary references checked for this handoff:
+
+- [Qt 6.8 QFontMetricsF](https://doc.qt.io/qt-6.8/qfontmetricsf.html): full-string metrics, paint-device context, and the distinction between advance and rendered bounds.
+- [Qt 6.8 QFont](https://doc.qt.io/qt-6.8/qfont.html): point-size versus pixel-size settings and font selection.
+- [Qt 6.8 QFontInfo](https://doc.qt.io/qt-6.8/qfontinfo.html): requested versus resolved font properties.
+
+Use the existing supported Qt APIs; this task does not require a dependency upgrade. Define and test the width convention so the intended rendered text is enclosed, including relevant overhangs. Do not treat the width of the preview widget as the physical lettering length.
+
+If Arial or a stored font is missing, disclose the actual font used for a new estimate, let the user choose an installed alternative or retain measured input, and preserve saved dimensions until a deliberate change. Do not silently label another family as Arial. Do not download or bundle fonts as part of this update.
+
+Handle empty/whitespace-only wording, invalid sizes, literal punctuation/ampersands and supported Unicode explicitly. A blank string must not clear an existing valid dimension to zero. Retain the current single-line workflow; imported line breaks/tabs must be identified or handled with an explicit tested layout rule, not silently mismeasured. Detailed multiline/wrap production remains deferred. No exact width for **Club Racing Harness** has been verified here; calculate it from the actual resolved font during implementation.
+
+### 34.4 Remove only the sidebar Cover length editor
+
+Remove the **Cover length** row and its units from the label Properties sidebar. Keep **Text**, **Cover**, **Size Label / Clear Cover…**, position and notes. Keep automatic/manual finished cover lengths editable and visible in the sizing dialog.
+
+The current `AccessoryPanel` has real `m_coverLength` commit behavior. Remove the obsolete widget, signal/commit path and corresponding stale reads, while preserving `coverLengthMm`, existing desired-length metadata, selection, precision, mode, BOM and cut-length behavior. Editing unrelated sidebar fields must never zero or overwrite the saved cover length. Retain the existing explicit None/reattach-cover behavior.
+
+Relevant inspected source at the 1.10 application SHA:
+
+- `src/app/ui/LabelSizingDialog.cpp`: creates Printed text length first, invokes the existing calculation, stores the wording basis and applies through UndoBatch. Its current QFont use only bolds result labels; font-derived measurement is new work.
+- `src/app/ui/properties/LayoutPanels.{h,cpp}`: contains the actual label text, cover selector and sidebar cover-length editor/commit path.
+- `src/core/calc/Protection.{h,cpp}`: existing label sizing state, calculation, storage and factor-default helpers. Reuse the accepted arithmetic and persistence semantics; keep GUI font measurement in an appropriate application helper rather than inventing a second label-calculation system.
+
+### 34.5 Focused verification and delivery
+
+Use isolated fixtures, preserving the user's substantial live Pro8-S54 project and accepted library. Verify the changed behavior with meaningful tests:
+
+- New-label Arial/12 defaults, actual wording/preview, and resolved-font disclosure.
+- Equal character counts with different real widths, such as **WWW** and **iii**; changes in text, family and size update the suggestion correctly.
+- Physical-length independence from display scaling/viewport zoom and consistent mm/in conversion with justified tolerances.
+- Font-derived versus measured printed-length sources; independent automatic/manual label and cover lengths; existing saved/legacy values retained.
+- Missing fonts/glyphs, invalid/blank input and literal text handling without invented dimensions.
+- Sidebar row removal preserving existing cover assignment, exact stored length and BOM when unrelated properties change.
+- Cancel, Undo/Redo, save/reopen and stale-wording behavior, with only affected accepted workflows used as regression cases.
+
+Run the repository's required build/test gates and verify the actual final Windows package, version/title and changed native controls. Package as **CatalogReview1.11**, retaining 1.10 as a fallback. Report the exact application commit, downloadable package/path, meaningful test results and known limits; distinguish developer verification from user acceptance. No merge to main/upstream or production release is part of this handoff.
+
+Keep the next user checklist short and stable:
+
+1. **CR111-01 — Font controls and suggestion:** actual label text, Arial 12 pt defaults, and suggestion responding to wording/font/size.
+2. **CR111-02 — Sizing and sidebar:** Cover length removed from the sidebar; the dialog still provides 1.25 factors, results and measured/manual overrides.
+3. **CR111-03 — Preservation:** save/reopen, Cancel and Undo/Redo preserve the chosen font, printed-length source, saved dimensions and cover assignment.
+
+Update this Master with implementation evidence and each actual acceptance result. Preserve every earlier requirement and suggestion; only strike through completed scope. Show **DONE** after implementation, required verification, packaging and the completion report. This section is the prepared Codex handoff, not a claim that 1.11 is implemented or has been sent into the user's separate Codex conversation.
