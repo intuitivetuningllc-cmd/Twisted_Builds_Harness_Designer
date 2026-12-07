@@ -1027,3 +1027,42 @@ made for DTM04-12PD. Retain all device/group/preset, base-function, online
 update, supplier, formboard and other suggestions; no unrelated feature
 development was initiated. Keep Issue #2 open for user acceptance and
 the later selected assignment.
+
+
+## 16. CatalogReview1.7 test 4 feedback — more detailed DTM04-4P pinout
+
+**Recorded:** December 6, 2026 (America/New_York). This is an append-only user-feedback entry. It preserves all earlier requirements, suggestions, completion evidence and open limitations.
+
+### Manual result and numbering
+
+The user reported: **"4. DTM04-4P is a decent picture but i would prefer a bit more detailed pin out"**, then asked what is next.
+
+- **CatalogReview1.7 test 4: partial / acceptable starting picture, more detailed pinout requested.** This is feedback on the DTM04-4P example, not acceptance of every illustration or the complete pinout requirement.
+- CatalogReview1.7 tests **1–3 and 5–6 have not yet been reported** in the available feedback. Do not infer a pass from the user's earlier CatalogReview1.6 results.
+- All seven accepted CatalogReview1.6 results in Section 14 remain unchanged.
+- Requirements 040, 093 and the refinement below remain unstruck until their applicable acceptance criteria are met. No application change is claimed by this entry.
+
+### Permanent register extension
+
+| ID | Requirement / refinement | Status and origin |
+|---|---|---|
+| 095 | Improve the library's verified connector pinout detail and readability, starting with DTM04-4P: a larger sharp preview, clearly readable cavity numbers, explicit face/view orientation and supported housing/insert/latch detail, with the exact part and drawing source visible. | Direct user request from CatalogReview1.7 test 4. Refines 040 and 093; open. The engineering details below are proposed implementation criteria, not a claim of implementation or user acceptance. |
+
+### Focused implementation criteria for the next selected library revision
+
+1. Provide an enlarged/resizable or zoomable face view with sharp geometry and readable cavity labels. Reuse the existing face-view capability where practical. Increasing the display size must not merely stretch a low-resolution thumbnail.
+2. Keep the exact case-sensitive manufacturer cavity labels tied to their verified positions; enlarge label text, improve contrast, and prevent label overlap with cavities or the housing.
+3. Display the verified view direction prominently, such as **Wire-entry view**, and the supported latch/retainer orientation. Do not imply that the same view is the mating face.
+4. Review the exact manufacturer drawing before adding finer housing, insert, latch/key or contact geometry. Keep normalized identification geometry separate from any dimensional claim. Additional faces require supporting source evidence; never invent a face by assuming a mirror transformation or borrowing another housing/key variant.
+5. Keep the exact manufacturer/part number, source drawing number/revision and source link accessible alongside the pinout.
+6. Keep bare-housing cavity identification separate from device-specific electrical functions and project wire assignments. Existing requests for wire-colored populated cavities (041) and ECU Base Functions/device presets (043) remain recorded under their own scope; this readability request does not mark either complete.
+
+### Existing implementation evidence and next acceptance action
+
+At the tested CatalogReview1.7 application commit, the face renderer supplies a 440 × 440 image; the library detail pane caps a square preview at 232 × 232 display pixels. It uses normalized outline/insert/key polygons and circular cavity markers with labels. The library picture has no enlarge/zoom control. This source review explains the current presentation limit; it is not an independent re-verification of the manufacturer's drawing.
+
+- [Library detail sizing](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/80002cf1431bba18cbb2dd24d2316b061847ed73/src/app/ui/CatalogPage.cpp)
+- [Existing face renderer](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/80002cf1431bba18cbb2dd24d2316b061847ed73/src/app/ui/ConnectorPreview.cpp)
+- [Exact-versus-representative illustration selection](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/80002cf1431bba18cbb2dd24d2316b061847ed73/src/app/ui/CatalogIllustration.cpp)
+
+Next manual action: continue the same CatalogReview1.7 checklist with **test 5**, checking DTM04-12PD Cancel / Use schematic positions / committed metadata / Undo, followed by **test 6**, checking accepted library search, save/reopen and same-version CSV reimport. Retain the numbering. Collect any remaining test 1–3 results without assuming their status. Consolidate confirmed defects and this pinout refinement before issuing the next selected revision; the library-first priority remains in effect.
