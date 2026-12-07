@@ -5,6 +5,14 @@ name: CI
 on:
   pull_request:
   workflow_dispatch:
+    inputs:
+      macos_runner:
+        description: 'Standard macOS 15 runner (Intel fallback if ARM queue is unavailable)'
+        type: choice
+        options:
+          - macos-15
+          - macos-15-intel
+        default: macos-15
 
 permissions:
   contents: read
@@ -27,7 +35,7 @@ jobs:
             os: windows-2022
             qt_arch: win64_msvc2022_64
           - name: macOS
-            os: macos-15
+            os: ${{ inputs.macos_runner || 'macos-15' }}
             qt_arch: clang_64
     runs-on: ${{ matrix.os }}
     defaults:
