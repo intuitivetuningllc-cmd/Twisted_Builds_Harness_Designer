@@ -1,5 +1,9 @@
 # Twisted Builds Harness Designer — Master Requirements and RapidHarness Review
 
+> **Current checkpoint — CatalogReview1.9 user feedback, December 7, 2026 (America/New_York):** **Section 29** records the latest four numbered results. Header selection passed; tesa tape and the real tie were assigned; one installed tie appears as one BOM piece. In-context search, visible backshell selection and clear label-sizing behavior remain open. The current substantial **Ecu Master Pro8-S54 PnP** project and its library must be preserved.
+>
+> **Next bounded handoff: CatalogReview1.10**, specified in **Section 30**, completes those existing controls and fixes automatic/manual label-length persistence. It is a specification only until Codex implements, verifies and packages it. All earlier checkpoint notices below are retained historical snapshots. The 1.6 clean reset remains finished; it is not renewed.
+
 > **Current checkpoint — CatalogReview1.9 delivered, December 7, 2026 (America/New_York):** The user reports that Codex is done. Build `3556b349cc03a13576b0ac92647f1ee604b71d2b` and its Windows artifact are available; independent delivery review is recorded in **Section 28**, following Codex's developer evidence in Section 27. **CR19-01 through CR19-04 remain awaiting user acceptance.** CatalogReview1.8 remains the last accepted application baseline within the previously recorded test scope. The next action is the four bounded 1.9 checks; no 1.10 assignment or broader feature work is authorized by this checkpoint.
 >
 > The checkpoint immediately below is the pre-1.9 handoff, retained as history. The completed 1.6 clean reset remains historical authorization only; preserve the current library and projects.
@@ -1723,3 +1727,163 @@ The controls above were read in the delivered build's **MainWindow.cpp**, **Layo
 Close the older application normally, extract the 1.9 Windows portable archive, run `bin/twisted-harness-designer.exe`, and confirm the title identifies **CatalogReview1.9**. Use the accepted library in place. No starter import, clean reset, or project-folder recreation is needed for this revision.
 
 Wait for the user's four results and investigate any reported failure before assigning the next bounded change. Do not repeat accepted startup, enlarged DTM04-4P viewing, general search, or unrelated earlier tests without a demonstrated regression. The 143 supported selection paths among 151 starter identities do not close broader library completeness, physical pinout, compatibility, data-coverage, or the eight catalog-only workflow gaps. All retained future ideas remain in the Master. No new requirement or user acceptance is struck through by this delivery review.
+
+
+## 29. CatalogReview1.9 — user results, selector issues and label-sizing clarification
+
+**Recorded:** December 7, 2026 (America/New_York), following Section 28. The user supplied four numbered results and seven application screenshots. These results update the current acceptance status without erasing any earlier pending states, developer verification, accepted behavior, or limitations.
+
+### 29.1 Latest acceptance, keeping CR19 numbering
+
+| Test | Confirmed result | Open scope |
+|---|---|---|
+| CR19-01 — availability/selection | **Partial success:** ~~Assign an existing tesa tape through the protection dropdown.~~ The user reports success; the branch manager shows **tesa 51036 PV2 — 51036-01266-02**. Backshell **1028-027-0405** is visibly in the library with its documented DTM04-4P context. | Typing **tesa** in Protection Layer → Library part does not produce the desired search. User requests searchable clamp/tie choices. The compatible backshell is not discoverable in the sidebar. Neither clamp's assignment/fit is user-confirmed. Do not mark the complete CR19-01 check passed. |
+| CR19-02 — header selection | **USER PASSED:** ~~Complete the single-header selection workflow requested in Section 28.2.~~ The user explicitly reported item 2 passed. | This does not establish user testing of all three headers or verification of their physical cavity maps. Preserve the narrower accepted scope. |
+| CR19-03 — label stock | **Observed partial result:** label stock **0173830001**, including its leading zero, is assigned to the label **Club racing Conn** and appears in Parts BOM. RT-375 cover **NB17592001** is selected and the existing sizing dialog is open. | No entered measurement or calculated length is shown. Switching stocks, Cancel/Undo/Redo, retention of populated manual settings, and this workflow's exact save/reopen/CSV results were not explicitly reported. User reaffirms the original 1.25 × 1.25 sizing requirement. |
+| CR19-04 — tie and persistence | **USER PASSED, quantity/assignment portion:** ~~Assign HellermannTyton 111-01914 and show one placed tie as BOM quantity 1.~~ Explicit user statement and Parts BOM screenshot support this. | Exact-identity save/reopen and CSV preservation for this 1.9 fixture remain unconfirmed by the user. Do not infer these from previous general file-open/export passes. |
+
+Do not request another generic startup, catalog-search, DTM04-4P enlargement, or header acceptance round without a concrete regression. The user-confirmed tape/tie assignments and one-piece tie quantity are preserved regression cases, not unfinished features to reimplement.
+
+### 29.2 The current project is substantial and must be preserved
+
+The screenshots show **Ecu Master Pro8-S54 PnP.tbh**, with 101 wires, nine splices, 14–15 connectors and 29–30 Layout nodes/27 segments at different editing stages. Several titles show unsaved changes. The actual project file was not supplied in this turn, and save/reopen of these latest changes is not established by screenshots alone.
+
+This supersedes the earlier two-connector/zero-wire test-fixture context. Do not tell the user to reconstruct that fixture, reset their library, recreate folders, or rebuild their project. The earlier clean-library authorization applied to the completed 1.6 reset and is not permission to delete this work.
+
+### 29.3 Source-level diagnosis of selector behavior
+
+Source inspection used application build **3556b349cc03a13576b0ac92647f1ee604b71d2b**, with the Master/branch at **1ef90f3a4d8cab7124a7e458171a549226e55368**. No independent Windows runtime reproduction is claimed.
+
+- **Protection search:** [ProtectionDialog.cpp](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/3556b349cc03a13576b0ac92647f1ee604b71d2b/src/app/ui/ProtectionDialog.cpp) creates an editable QComboBox with the default completer, without the catalog search matcher. Tape labels start with **Tape/wrap:**, then maker/family/P/N. [Qt QComboBox](https://doc.qt.io/qt-6/qcombobox.html#setCompleter) documents its default case-insensitive inline completion, and [QCompleter](https://doc.qt.io/qt-6/qcompleter.html#filterMode-prop) documents default prefix matching. This source-level explanation is consistent with the reported failure of the interior word **tesa** while full-dropdown selection succeeds. It is not another missing-pack failure.
+- **Tie/label catalog and clamp review:** [LayoutPanels.cpp](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/3556b349cc03a13576b0ac92647f1ee604b71d2b/src/app/ui/properties/LayoutPanels.cpp) uses a non-editable combo for Catalog stock selection and a non-editable item dialog for clamp choices. These do not offer the main catalog's search.
+- **Backshell:** [ConnectorPanel.cpp](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/3556b349cc03a13576b0ac92647f1ee604b71d2b/src/app/ui/properties/ConnectorPanel.cpp) creates a plain line-edit with a P/N-only completer. **none** is its unassigned placeholder, not proof that the catalog has no compatible entry. There is no browse arrow/Catalog button or click handler to open all documented choices. The screenshot already shows **TE Connectivity DTM04-4P** selected with four pins, so asking the user to choose the correct housing again would miss the actual issue.
+- **Reusable search:** [CatalogCsv.cpp](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/3556b349cc03a13576b0ac92647f1ee604b71d2b/src/core/io/CatalogCsv.cpp) provides `io::catalog::searchRelevance(record, query)`, used by the working catalog. It already supports the established case-insensitive, comma/space, order-independent partial identity/metadata/alias searches and exact-part ranking. Reuse it within each selector's eligible candidates.
+- **Selection identity risk to address during the fix:** Protection previews currently inspect currentData while acceptance resolves currentText/findText; clamp acceptance maps a formatted string back to its list index. A search query must never be mistaken for an actual selected part or leave an old hidden ID selected. Bind rows to stable identities. Backshell currently stores only its part-number string; preserve an explicit catalog identity using the model's existing extensible mechanism if necessary, or withhold unsupported ambiguous matches instead of choosing arbitrarily.
+
+The older broad search passes remain valid for their original main/category-catalog scope. The new in-context selector failure is a distinct gap under requirements **025/028/042**, not grounds to erase those earlier passes.
+
+### 29.4 Label intent and verified arithmetic
+
+The user correctly recalls **Section 4.8 and requirement 065**:
+
+- Finished label length = physical printed lettering length × **1.25** by default.
+- Finished clear-cover length = finished label length × **1.25** by default.
+- Center the lettering/label/cover so the excess is split equally between the two ends.
+- Preserve adjustable defaults and per-label overrides, independent diameter/installation fit and source-based cut-length behavior.
+
+The current **Size label and clear cover** dialog already calculates those two defaults when the two finished-length fields are blank. The screenshot's **Measured printed legend length** is also blank, so the calculation has no input yet. The additional radial-build, OD, installation-clearance and temperature fields concern fit; they are not all prerequisites to display the length arithmetic. Unknown fit remains unknown.
+
+Checked examples:
+
+| Input/output | Metric example retained from Section 4.8 | Imperial arithmetic example |
+|---|---:|---:|
+| Physical printed lettering length | 32 mm | 2.000 in |
+| Finished label, ×1.25 | 40 mm | 2.500 in |
+| Finished clear cover, ×1.25 again | 50 mm | 3.125 in |
+| Label margin beyond lettering, each end | 4 mm | 0.250 in |
+| Cover overhang beyond label, each end | 5 mm | 0.3125 in |
+
+The cover is therefore **1.5625 times the original printed length**, not 1.50 times. The examples verify arithmetic; they do not assert that a selected fixed/precut stock supplies those lengths or that the tubing diameter fits.
+
+**Source-level correctness gap:** Current label sizing hard-codes 1.25. On applying, calculated `labelMm` and cover length are saved; on reopening, the dialog fills the finished-length boxes. Changing the printed length then treats those filled values like manual lengths. Automatic-versus-manual intent is not recorded. This finding comes from initialization/calculation code, not a new user runtime test. Correct both the visibility of the calculation and the persistence of its mode.
+
+The starter stores `lengthMm: 50` for 5273550001 and `lengthMm: 12.7` for 0173830001, with no `printableLengthMm` on those two records. These are reviewed stored catalog fields, not newly manufacturer-verified measurements in this turn. Do not treat overall/segment length as proven printable area or pretend the calculation physically resizes a fixed stock. Preserve the distinction between desired finished length and actual documented stock capacity.
+
+[Protection.cpp](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/3556b349cc03a13576b0ac92647f1ee604b71d2b/src/core/calc/Protection.cpp) already separates label cover's installed and cut lengths through the existing sizing opt-in. Keep documented axial-change treatment and the unknown-data state; do not invent shrink percentages.
+
+### 29.5 Incidental observations retained without invented fixes
+
+- The branch manager shows **Primary: Missing:seed-hs2-3-4**. Record the unresolved old reference. Do not restore fictional starter data, silently remap it to a real material, or reset the library. Its relation to this project's computed underlay needs actual project data before a definitive diagnosis.
+- Tape assignment succeeded, but **tape consumption/quantity remains Unknown** in the screenshot. Exact width/underlay information is requested by the UI. Successful selection does not verify tape consumption.
+- The zip tie is described in a problem message as **Clamp 111-01914** and shares **Review Clamp Size**. Retain this as a small related wording issue: tie and rigid-clamp identities should be distinguishable without suppressing legitimate unknown fit.
+- The TP2 twisted-cable route warning and incomplete BOM part numbers are not established new regressions and are outside this follow-up's repair scope. Do not suppress them.
+
+### 29.6 Screenshot evidence register
+
+The original attachments remain user evidence. Their transient local copies are not project-source files.
+
+| Uploaded file | ChatGPT file ID |
+|---|---|
+| image(20261207-211621).png — typed tesa in Protection Layer | libfile_fa0d96ccc67c8191a79f3e73ad25895a |
+| image(20261207-211656).png — assigned tape in branch manager | libfile_a53a4a0e2bb88191ad8246071ffa263b |
+| image(20261207-211814).png — exact tie stock chooser | libfile_06d21e807b8881918fdce09dadafd7d3 |
+| image(20261207-212641).png — backshell catalog record | libfile_e4a9d4c6a0308191a66d6b14e130dd19 |
+| image(20261207-212708).png — DTM04-4P sidebar | libfile_647ac296cd7c8191a5d11976fc29d2d9 |
+| image(20261207-213124).png — label and clear-cover sizing | libfile_b96628ef760081919ac7002954a58323 |
+| image(20261207-213452).png — Parts BOM with tie quantity 1 | libfile_c352e2e186288191a667b9091e0294d5 |
+
+No broader requirement is completed by this evidence. Only the narrowly stated completed portions above are struck through.
+
+
+## 30. CatalogReview1.10 — bounded selector and label-sizing completion handoff
+
+This implements the existing requirements clarified by Section 29. It follows the user's library-first and stabilization priorities. It does not start new device presets, physical pinout expansion, online supplier/update services, print-production features, grid/routing redesign, or full boot/shield/adhesive workflows.
+
+### 30.1 Shared search in the existing selection controls
+
+Make the following existing choices genuinely searchable, with a visible results list and browse-all behavior:
+
+- Protection Layer → **Library part**, including tesa tape and existing protection candidates.
+- **Catalog…** stock chooser for cable ties and the shared label-stock path.
+- **Review Clamp Size…** choices.
+- The compatible-backshell chooser in 30.2.
+
+Reuse the accepted `searchRelevance` behavior rather than building another incompatible search dialect. Search existing maker, family, exact/partial P/N, description, and stored aliases/user labels. Match case-insensitively; accept comma or whitespace separators and either keyword order. Keep exact P/N first and preserve distinct suffixes/keys/makers/identities. Search only eligible candidates for the current operation; do not imply that an unrelated record becomes compatible merely because it matches text.
+
+Opening an empty search displays all eligible rows. Clearing the search restores them. A zero-result state explains no matching choices. Query typing/filtering/highlighting alone must not assign, clear, or replace a part or change tape-kind dependent fields. Mouse or keyboard explicit selection must bind the stable row identity and synchronize the preview. Cancel/Escape preserves the previous state. Keep manual/custom entry where already supported, clearing stale references only on an explicit identity change. Never create a new catalog record from a search query.
+
+For the current starter, verify **tesa**, **TESA**, **51036**, **tesa 51036**, and **51036, tesa** find the existing tesa choices including **51036-01266-02**. Verify tie **111-01914** and maker/description fragments, both clamp P/Ns **151-01439/151-01457**, and label **0173830001**. Applicable imported records and old missing/custom references must not be lost by list filtering.
+
+### 30.2 Visible backshell selection
+
+Add a visible **Catalog…** button or browse arrow beside **Backshell** in Connector Properties. Opening it immediately shows the documented compatible exact records without requiring the user to know the P/N. For the existing **TE Connectivity DTM04-4P**, the existing **1028-027-0405** choice must be visible with maker, exact P/N, description, and source access.
+
+Keep selection explicit. Opening/browsing does not assign. Cancel leaves the entire connector unchanged. Applying updates only the backshell identity/assignment using one undoable action, appears in the sidebar/BOM, and persists on save/reopen. Keep manual custom entry and a clear no-documented-choice state. Do not auto-place a mate, change pin count, wiring, Factory state or unrelated connector values.
+
+Preserve exact identity when distinct manufacturers/variants collide on a display string/P/N, using existing extensible metadata if needed. Do not resolve ambiguity by picking the first record. Changing a housing must not silently delete/substitute its existing accessory; report compatibility uncertainty appropriately. Keep backshells distinct from boots and other strain relief.
+
+### 30.3 Make the established label-length workflow direct
+
+Refine **Size Label / Clear Cover…**, retaining the current calculation and source-backed stock controls:
+
+- Present the physical **Printed text length** input first, then visible adjustable **Label multiplier** and **Clear-cover multiplier**, both defaulting to **1.25**. A 25% addition is total extra length, split evenly at the two ends.
+- Display live calculated finished label length, finished cover length, and equal end overhang. The user must not have to discover automatic behavior by leaving visually empty result boxes.
+- Fulfil the already-recorded project/default factors and per-label overrides using existing settings/extensible persistence conventions. Expose whether values follow defaults or override them. Changing defaults must not silently overwrite manually set dimensions or unrelated accepted project data.
+- Record explicit **Automatic** versus **Manual finished length** modes for label and cover. A computed value must remain automatic after apply/save/reopen, and recompute when its relevant input/factor changes. Manual overrides remain fixed until the user deliberately restores automatic sizing. Treat the cover multiplier as acting on the effective final label length, including an explicit label-length override.
+- For older saved labels with no mode metadata, preserve existing finished lengths conservatively; do not guess whether an old value was automatic and resize the user's design. Provide a deliberate return-to-automatic control. A new label with no saved sizes uses automatic defaults.
+- Put OD, radial build, installation clearance and temperature details in a separate **Fit details** section. Unknown fit must remain visible but must not prevent displaying the length arithmetic. Keep current explicit selection and independent fit evaluation; do not label unknown/incompatible fit as passed.
+- Give specific, actionable validation for invalid input, a manual length shorter than what it must cover, or the cover extending beyond its available segment. Preserve centered placement and actual physical dimensions across display-unit changes.
+- Preserve stock identity, printed text, placement, notes, selected cover, existing manual inputs, Undo/Redo, saved-project embedding and existing BOM/cut-length behavior.
+- Separate desired label length from actual documented stock dimensions/printable capacity; do not pretend selected precut markers resize to the calculated target. Verify field meaning before imposing a stock constraint; keep unknown printable capacity explicit. Preserve documented axial-shrink correction separately from finished clear-cover length.
+
+Do not implement font/printer hardware integration, estimate printed length from character count alone, invent missing dimensions, or broaden this into a new labeling system. Those earlier requirements remain recorded separately.
+
+### 30.4 Related wording and preservation
+
+Where the existing accessory chooser/fit messaging already knows the exact kind, distinguish **Cable tie** from **Clamp** and explain that common fit controls do not change the selected record's type. Preserve the legitimate Unknown/conflict states, especially **151-01457**. This is a small clarity correction accompanying those controls, not a new engineering fit model.
+
+No new manufacturer pack, full-library reset or wholesale data migration is needed. Preserve all existing real records and exact references, custom/locked edits, user deletions, templates, library location and current projects. Do not regenerate the retired approximate seed referred to by **seed-hs2-3-4**. Keep that unresolved assignment visible for a deliberate, separately reviewed replacement; it is not a reason to reset the library.
+
+Read the current Master and preserve local work before implementing. Use an isolated test fixture to verify changed behavior; do not overwrite the user's substantial live Pro8-S54 project. Record any actual data defect separately with sources instead of silently repairing unrelated catalog records.
+
+### 30.5 Focused verification and delivery
+
+Run required repository build/test gates plus meaningful tests of the actual changed controls:
+
+- Typed search and browse/select work with manufacturer, partial/exact P/N and reordered/comma-separated terms; zero results and query edits cannot accidentally assign a stale/first row. Selected stable identity, preview, Cancel and Undo/Redo agree.
+- Backshell choices appear before typing, **DTM04-4P → 1028-027-0405** assigns correctly, unrelated connector/wire state remains intact, and exact assignment/BOM survive save/reopen. Cover ambiguity/custom/no-compatible-choice cases.
+- Label examples **32 → 40 → 50 mm** and **2.000 → 2.500 → 3.125 in** calculate correctly. The cover's centered extra at each end is respectively **5 mm** and **0.3125 in**.
+- Automatic lengths stay automatic after reopening; changing printed length recomputes them. Per-label/default-factor behavior and independent manual label/cover overrides persist correctly. Legacy labels retain their saved dimensions until a deliberate mode change. Unit switches, partial input, branch-edge limits, unknown fit, unknown stock capacity and absent axial data remain honest.
+- Tape/tie assignments, accepted header selection and **one placed tie = one BOM piece** remain developer regression cases. Do not ask the user to repeat unrelated accepted tests.
+- Verify the actual final downloadable Windows archive, version marker/title, startup, appropriate runtime controls, exact embedded catalog/project identity, and expected package contents. Separate source inspection, automated/native GUI verification and user acceptance.
+
+Package as **CatalogReview1.10**, preserve 1.9 as a fallback, and report application commit, artifact/path, changed files, test results, known limits and this Master update. Do not merge main/upstream or publish a production release as part of this handoff.
+
+Keep the next manual checklist numbered:
+
+1. **CR110-01 — Search in the existing protection, tie and clamp choices.**
+2. **CR110-02 — Visible compatible-backshell selection and assignment.**
+3. **CR110-03 — Visible label/cover factors, calculated lengths and manual overrides.**
+4. **CR110-04 — Save/reopen of the changed assignments and automatic/manual sizing modes.**
+
+Put **DONE** clearly on screen only after implementation, required checks, actual packaging and the completion report. Preserve every earlier requirement/idea/history; strike through only completed scope with evidence. This documentation update is the prepared handoff, not a claim that 1.10 has been implemented, tested, submitted to the user's Codex, or released.
