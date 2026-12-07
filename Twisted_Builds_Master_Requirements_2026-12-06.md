@@ -1187,3 +1187,108 @@ Device grouping, ECU Base Functions/presets, additional catalog-family expansion
 - Put **DONE** clearly on screen after implementation, required verification, packaging and the completion report. If something prevents completion, report the specific blocker and remaining action instead of implying a finished build.
 
 This is the Codex handoff specification; no application code or catalog record is changed by this documentation entry.
+
+
+## 21. CatalogReview1.8 — implementation and developer verification
+
+**Recorded:** December 7, 2026 (America/New_York). Append-only evidence
+for the bounded assignment in Section 20, not a new user acceptance
+report. All prior entries, suggestions, requests, source gaps and
+completion evidence remain intact. The seven 1.6 passes and the actual
+1.7 user-reported Apply/Undo/Redo (zero-wire fixture), Recent/Open,
+main/category search, import/export operation passes and limited
+imperial-grid visual confirmation remain recorded in Sections 14 and
+18–19. No unreported quantitative import, wired-replacement, metric,
+growth/PDF, category-column or other manual acceptance is inferred.
+
+### Delivery and regression evidence
+
+- Application/package commit
+  [81ec769fe6a217466de19015efbd8fbc757a1d8f](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/commit/81ec769fe6a217466de19015efbd8fbc757a1d8f),
+  on the fork's feature/catalog-stage-2a, based on canonical documentation
+  revision d689f625d2bfc45955b311b7a8b874bc30f26c64.
+- [Successful full CI matrix 47888723587](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/47888723587):
+  Windows, Linux and macOS each compiled and passed 21/21 CTest suites
+  (63/63). Native Windows catalog verification additionally passed
+  (QtTest 3 passed including setup/cleanup, 0 failed); native staged
+  executable started maximized both ordinarily and with the repository
+  sample project, verified normal frame/controls and 1024 × 728 monitor
+  work area, Restore Down, normal resize, maximize again and clean exit.
+  Sample project checksum unchanged.
+- [CatalogReview1.8 Windows x64 portable ZIP](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/47888723587/artifacts/16091980344),
+  SHA-256 375f8ddcdf27c3fd04b8c46486db30f78ef4260a31e7983f6a56be2175adfa35.
+  [Catalog CSV templates and AI instructions](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/47888723587/artifacts/16090697387),
+  SHA-256 68c51bd73b412ca7858fe997cd2679d3516ace17d13a484826ca3bc46f99d760.
+- Both downloaded archives matched GitHub SHA-256, CRC integrity and no
+  nested ZIP (115 and 43 entries). Extracted actual Windows binary PE x64,
+  native Qt Windows plugin, exact build/preview markers checked; executed
+  its catalog and template export commands, both exit 0. The entire
+  151-row, 90-column CSV is byte-identical to the 1.7 catalog, including
+  exact identities, source metadata, DTM04-12PD count-only state and all
+  43 generated template files. No new catalog/profile/schema migration.
+- The actual downloaded portable app was also launched locally, first
+  ordinarily then with the already-most-recent accepted
+  CatalogReview1.7_Test.tbh as a positional filename. Both showed
+  CatalogReview1.8 in the title, normal maximized desktop frame and
+  fitted grid; project displayed its original two 12-position connectors
+  and zero wires. Observed Restore Down, resizing (window capture width
+  1403 to 1201 logical pixels), and maximizing again (2133 × 1285);
+  project, properties and problems docks remained usable. Opened existing
+  Parts Library maximized, confirmed 151 records and selected DTM04-4P,
+  clicked the actual enlarge link, inspected the sharp view in the user's
+  dark theme and maximized that separate dialog. Closed without changes.
+  Both GUI sessions closed normally. All four existing development
+  library-file hashes, accepted test project SHA-256 and Recent history
+  matched before/after. Local script execution policy prevented running
+  the CI smoke-test script as a file; used permitted normal executable
+  launch and interactive GUI observation instead, without changing or
+  bypassing security settings. Four actual native Windows CI screenshots
+  and startup verification text are included in reviewed-catalog/verification
+  and were inspected in the downloaded package. No user manual 1.8 result
+  is assumed.
+- Initial CI caught a regression-test assertion syntax typo, corrected
+  in b4ac706. The next Windows/Linux run passed the pinout suite but exposed
+  an ordinary untitled startup fit gap: project reset scheduled the fit,
+  whereas initial construction did not. MainWindow now schedules the
+  existing deferred fit for both initial canvases; deliberate zoom/pan
+  cancels pending fit as before. Final full matrix passed, including the
+  focused startup tests. Local toolchain (Qt/CMake/MSVC) unavailable;
+  used required CI toolchain without installing dependencies locally.
+- [CatalogReview1.7 fallback](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/47737351223/artifacts/16024202508)
+  and accepted 1.6 remain intact. No main/upstream/modification to stable
+  release, merge or production release, new runtime networking or
+  unapproved software installation.
+
+### Scoped requirements
+
+| ID | Developer implementation and evidence; user acceptance pending |
+|---|---|
+| 095 | Exact TE product page lists DTM04-4P rev A drawing. Direct manufacturer download returned HTTP 403; retrieved the existing one-page manufacturer drawing mirror (SHA-256 1584BD1A2235874CDF8ED9B800047F368C05E1753A02AF5F36426E14AA69C3D6), rendered and visually examined the entire Deutsch Company drawing, revision A. The numbered wire-entry view has 1/4 above 2/3, latch/retainer up, rounded nested surrounds, concentric grommet openings and divided upper latch. Retained exact stored positions and source records. Original normalized recognition geometry, bold separated callouts, high-resolution thumbnail, resizable/maximizable live graphics scene, explicit wire-entry direction/not mating face, exact manufacturer/part, drawing revision and official/alternate source links. Native UI render, data preservation, enlarging and no false DTM04-12PD physical link verified; actual local click and maximize confirmed. No dimensions or opposite-side map inferred; no third-party drawing scan bundled. This is bare-housing identification, not project-specific wire assignments or device functions. |
+| 096 | GUI entry path uses showMaximized (not fullscreen); normal window frame controls, menu, usable desktop work area, existing restored size and independent library geometry retained. Blank and project-file startup use the same deferred canvas fit; deliberate user zoom stays unchanged on later resizing. Headless catalog/template exports unchanged. Automated GUI tests and both native CI and actual local launch checks passed. |
+| 094 | Separate DTM04-12PD gap remains explicit: logical count 12, Key D, exact cavity markings/view geometry unverified. Count-only selection and accepted Apply/Undo/Redo not redesigned. No unsupported opposite face, key mapping or cavity detail introduced. |
+| 089, 020–094 and H01–H04 | All earlier data coverage, category/selector, grid, stabilization, device/group/preset/Base Function, online update/supplier, formboard and other requirements retain their documented status and scope. No unrelated feature initiated. |
+
+Primary sources for 095: [TE exact DTM04-4P product](https://www.te.com/en/product-DTM04-4P.html);
+[official DTM04-4P drawing link](https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=DTM04-4P&DocType=Customer+Drawing&PartCntxt=DTM04-4P);
+[existing manufacturer drawing mirror](https://conectoresdeutsch.com.br/wp-content/uploads/2023/04/44.pdf).
+The mirror is the manufacturer's document, not a supplier-inferred pin map.
+
+### Changed files and next acceptance
+
+- Workflow/version: .github/workflows/ci.yml,
+  .github/scripts/verify-windows-startup.ps1, CMakeLists.txt.
+- Application: src/app/main.cpp, src/app/ui/MainWindow.cpp,
+  src/app/ui/CatalogPage.cpp, src/app/ui/ConnectorPreview.cpp/.h.
+- Tests: tests/app/tst_accessibility.cpp, tests/app/tst_bootlibrary.cpp.
+- Documentation: docs/CATALOG_REVIEW_1_8.md and this Master append.
+  No catalog record, library storage path, model or file-format change.
+
+The [short changed-behavior acceptance checklist](docs/CATALOG_REVIEW_1_8.md)
+is ready. Close earlier preview normally; extract once; confirm maximized
+startup/Restore Down/resize/project opening and retained dock/library
+geometry/initial fitting; select TE Connectivity DTM04-4P and use
+Enlarge verified pinout, check labels, direction, source and resize.
+DTM04-12PD remains count-only. No reimport/reset required and no need to
+repeat unrelated previously accepted workflows. User acceptance of
+095/096 remains pending; no new strike-throughs on developer evidence alone.
+Issue #2 stays open for user acceptance and future selected requirements.
