@@ -1522,3 +1522,164 @@ Use this numbered checklist for the changed behavior and keep its numbering in t
 Put **DONE** clearly on screen only after implementation, required verification, packaging and the completion report. State a blocker explicitly if completion is prevented.
 
 This is a reviewed handoff specification. No CatalogReview1.9 application implementation or runtime pass is claimed by this document update.
+
+
+## 27. CatalogReview1.9 — implementation, selection coverage and developer verification
+
+**Recorded:** December 7, 2026 (America/New_York). Append-only evidence
+for the bounded scope in Sections 25–26. All prior requirements/suggestions,
+the accepted 1.6–1.8 workflows within their recorded scope, failed source
+access, corrections and unresolved limitations remain intact. The 1.6
+clean reset is finished; no reset or import is required for 1.9. This is
+developer verification, not a new user acceptance result; do not strike
+through broader unfinished requirements or mark CR19-01–04 user-passed.
+
+### Build and verified actual delivery
+
+- Application implementation commit
+  [0de56a43668ae0364eb7008070613da26fdff177](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/commit/0de56a43668ae0364eb7008070613da26fdff177).
+  Final build/package commit
+  [3556b349cc03a13576b0ac92647f1ee604b71d2b](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/commit/3556b349cc03a13576b0ac92647f1ee604b71d2b)
+  differs only in CI runner selection, not application or catalog bytes.
+  The canonical base d7db5df2a1f76bb3f839d100438b106b32865082 was fetched
+  and fast-forwarded on the authorized fork feature/catalog-stage-2a.
+- [Initial CI](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/47904308815):
+  Windows and Linux 21/21 each; native Windows selector and package
+  checks passed. macos-15 ARM was cancelled before runner assignment
+  in the first two attempts (jobs 146924915852 and 146938822995, no
+  runner name or steps, roughly 15 minutes queued each). Third attempt
+  was superseded by the fallback. No application compilation or test
+  failure was observed on ARM; it did not execute. The public fork
+  now allows a manually selected standard macos-15-intel fallback,
+  retaining macos-15 as the default including PRs. See
+  [GitHub's standard runner reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners).
+- [Final full CI 47911811269](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/47911811269)
+  at 3556b34 succeeded: Windows x64, Linux and macOS 15 Intel each
+  configured, compiled and passed 21/21 CTest suites (63/63). Native
+  Windows supplementary selector/catalog tests 5 passed (including
+  init/cleanup), 0 failed. Packaged executable normal and sample-file
+  GUI startup both passed maximization, Restore Down, resize, maximize
+  again, clean exit and unchanged sample project. ARM-native execution
+  remains unverified for this revision because no runner was assigned.
+- [CatalogReview1.9 Windows x64 portable ZIP](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/47911811269/artifacts/16102011165),
+  SHA-256 6d3e685fedccd7a6202faa5538bb5eb86fa8fef7c6bb46f1d89f87df87134e7d.
+  [CSV templates and AI instructions](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/47911811269/artifacts/16099924635),
+  SHA-256 23300db9098b26ea07db5cfce7236dddbcbeb6c5f948d0739e7254ade474ed87.
+- Both actual files downloaded and checked: GitHub SHA-256 and CRC
+  matched, no nested ZIPs (120 and 43 entries), expected PE x64/Qt
+  Windows plugin and build/preview marker files. Actual extracted
+  Windows binary ran both headless export commands (exit 0), internally
+  round-tripping the whole catalog. Its 151 × 90 CSV is byte-identical
+  to the 1.8 and delivered catalog, 149 source-backed and two conflict
+  records, 43 schema template files unchanged. Four new native Windows
+  screenshots (conflict clamp availability, header warning, leading-zero
+  label picker, tie picker and package quantity) were visually inspected
+  in the actual download, retained under reviewed-catalog/verification.
+  Local actual executable CLI verification left all four user-library
+  SHA-256 hashes unchanged. The user's 1.8 application instance was
+  running, so it was left alone; no interactive test/edit of the user's
+  live project. Dedicated fixture and native CI GUI tests establish
+  the developer assignment/save/reopen behavior. Local CMake/Qt/MSVC
+  toolchain still unavailable; no local software installed.
+- [1.8 working fallback](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/47888723587/artifacts/16091980344)
+  and all earlier revisions preserved. No main/upstream changes, merge,
+  official release, new runtime networking or user security changes.
+
+### Selection coverage, actual behavior and remaining scope
+
+Focused test existingCatalogSelectionCoverage calculated eligibility from
+the actual effective library, then checked the details pane for the
+affected exact records and the five tape choices, both clamp choices
+(including selecting the conflicting clamp explicitly with undo), and
+compatible DTM04-4P backshell suggestion and BOM. Selection availability
+is not fit confidence. On the unchanged default 151 raw records:
+
+| Category | Records | Displayed available in 1.8 | Supported typed path in 1.9 |
+|---|---:|---:|---:|
+| Wires & Cables | 3 | 2 | 2 |
+| Connectors | 87 | 84 | 87 |
+| Contacts, Seals & Plugs | 3 | 3 | 3 |
+| Sleeving | 36 | 36 | 36 |
+| Boots & Backshells | 5 | 0 | 1 |
+| Heat Shrink | 3 | 3 | 3 |
+| Labels & Markers | 2 | 0 | 2 |
+| Tape & Wrap | 5 | 0 | 5 |
+| Lacing & Ties | 1 | 0 | 1 |
+| Crimp Terminations | 1 | 1 | 1 |
+| Splices & Shield Terminations | 2 | 0 | 0 |
+| Adhesives | 1 | 0 | 0 |
+| Mounting Hardware | 2 | 0 | 2 |
+| **Total** | **151** | **129** | **143** |
+
+The 1.8 actual typed-path audit was 137 (129 + 8 unreported). Corrected
+eight messages and added six paths; no new catalog identities. Actual
+typed-path increase 137 to 143, displayed 129 to 143. All eight remaining
+withheld identities match Section 25.4 (no count hard-coded in UI).
+
+- **CR19-01:** five tapes name Layout Manage Layers / Add Additional
+  Protection Layer / Library part and right-click Add Tape / Wrap; both
+  clamps name Review Clamp Size; 151-01457 remains explicitly conflicting
+  and fit Unknown; 1028-027-0405 names DTM04-4P context and Backshell
+  field. Shared eligibility with actual typed controls, not free text.
+- **CR19-02:** 6437288-2, 2-6437285-6, 2-6447232-4 exact TE headers are
+  listed in shared part-number selector; every one tested through
+  Cancel/Apply/Undo/Redo, preserved existing wire identities and pins,
+  exact stable reference/type, 34 logical positions, unverified labels,
+  4-1437290-1 informational mate. No newly fabricated physical face,
+  mate placement, Factory change or automatically added loose contact.
+  Wired fixed board pins do not create an unnamed terminal BOM line;
+  explicitly entered terminal/plug/seal fields are retained. Core
+  collision test covers connector/header same target, differing maker
+  and case, old projected rows and native custom precedence; ambiguous
+  shared targets withheld rather than arbitrarily replacing a record.
+- **CR19-03:** 5273550001 and 0173830001 are eligible label stocks using
+  Catalog… beside existing Part number. Maker, exact SKU, description,
+  source metadata/links provided. Actual dialog Cancel, apply, switch,
+  undo/redo, manual P/N and stale-reference clearing tested; original
+  label text, location, precise cover length, selected cover, notes and
+  manual sizing JSON unchanged. Leading zero preserved.
+- **CR19-04:** 111-01914 available under tie Catalog…; actual assign,
+  cancel, undo/redo, package quantity 100 distinct from one placed/BOM
+  piece. Combined synthetic fixture saved and reopened with an empty
+  user library, retaining all three exact header records and assignments,
+  label and tie references, original wiring and full accessory state.
+  Parts BOM exact P/N and piece quantities, CSV output including maker
+  and leading-zero label, and PDF build-package generation verified.
+  Existing manual parts remain accepted; explicit different catalog
+  stock identities are not lumped together merely by P/N.
+
+**Still catalog-only (eight):** TE 2160313004 (disputed insulated OD),
+DTM4S-BT, 259472-000, 975754-000, 090186-000 (full boot assignment /
+placement / BOM/fit data), 346656-000 and 775210-000 (dedicated
+shield/drain workflow), 878677-000 (adhesive application/consumption).
+DTM04-12PD remains count-only; 86/87 connector/header records still
+lack verified exact physical labels/map; broader family/mate/terminal/
+seal/dimension/thermal coverage and all earlier source gaps remain.
+Conflicting or missing dimensions are not resolved by explicit selection.
+No device grouping/preset/Base Function, supplier/online updates,
+installer, formboard or other deferred feature work was initiated.
+
+### Changed files and user acceptance
+
+- Workflow/version: .github/workflows/ci.yml,
+  .github/scripts/verify-windows-startup.ps1, CMakeLists.txt.
+- Model/fit/BOM: src/core/model/Library.cpp/.h,
+  src/core/model/ConnectorCatalog.cpp/.h, src/core/calc/PartFit.cpp,
+  src/core/bom/Bom.cpp.
+- UI: src/app/ui/CatalogPage.cpp, ConnectorPreview.cpp,
+  ProtectionDialog.cpp, properties/ConnectorPanel.cpp/.h,
+  properties/LayoutPanels.cpp/.h (all under src/app/ui).
+- Tests: tests/core/tst_catalogcsv.cpp and tests/app/tst_bootlibrary.cpp.
+- Docs: docs/file-format.md, docs/CATALOG_REVIEW_1_9.md, this Master
+  append. No data pack, schema version or library path change.
+
+Keep [the exact four-item manual checklist](docs/CATALOG_REVIEW_1_9.md)
+numbered as defined in Section 26.6:
+1. CR19-01 — Availability messages.
+2. CR19-02 — Header selection (count-only uncertainty).
+3. CR19-03 — Label-stock selection (preserve text, cover and settings).
+4. CR19-04 — Cable-tie one-piece quantity and saved exact assignments.
+
+Developer checks passed; manual user acceptance remains pending.
+Issue #2 remains open. Never reset or reimport the accepted starter just
+to install this revision; all earlier ideas and status records stay readable.
