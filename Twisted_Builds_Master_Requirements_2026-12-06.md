@@ -1317,3 +1317,18 @@ Evidence:
 - [Final CI run](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/47888723587)
 - [Codex completion report](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/issues/2#issuecomment-7492091556)
 - [Delivered 1.8 checklist](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/81ec769fe6a217466de19015efbd8fbc757a1d8f/docs/CATALOG_REVIEW_1_8.md)
+
+
+## 23. CatalogReview1.8 user acceptance — startup passed, pinout response pending
+
+**Recorded:** December 7, 2026 (America/New_York). The user replied **"1. pass"** to the two-item 1.8 checklist, then pasted the unselected answer alternatives for startup and detailed pinout. Attached evidence: image(20261207-191024).png.
+
+**CR18-01 — PASSED, user reported:** ~~Open CatalogReview1.8 maximized automatically with normal desktop/window controls; use Restore Down, resize and maximize again.~~
+
+**Requirement 096 — completed for the requested maximized-startup behavior:** ~~Open the main application maximized by default while retaining normal window controls and normal resizing.~~ Evidence is the implementation/developer verification in Section 21 and the user's explicit pass for checklist item 1. Earlier pending statuses remain preserved as history. This user response is not a separate claim that every command-line/project-file launch variation was manually exercised; the developer's recorded verification retains its own scope.
+
+**CR18-02 / requirement 095 — awaiting a clear acceptance response.** The copied text still contains both "passed" and "needs more detail"; do not interpret it as selecting either. The screenshot shows CatalogReview1.8 Parts Library with the exact TE Connectivity DTM04-4P record selected, its updated embedded illustration and four numbered callouts, source/drawing information, and the **Enlarge verified pinout…** link directly above the picture. It does not show the enlarged dialog or establish the user's satisfaction with the requested detail. Do not infer whether the user previously clicked that link.
+
+Next action remains checklist item **2**: open the blue **Enlarge verified pinout…** link, resize/maximize that window, and confirm whether the enlarged view now has enough detail or still needs refinement. A screenshot can document any remaining presentation concern. Do not request another startup test or issue a new build solely because the second response is ambiguous.
+
+All previous requirements, accepted results, deferred ideas and unresolved physical-pinout/data gaps remain intact. No failure is recorded for item 2, and no application or catalog changes are made by this acceptance entry.
