@@ -28,6 +28,7 @@ add_library(tbh_app_lib STATIC
     ui/CatalogPage.h ui/CatalogPage.cpp
     ui/CatalogPicker.h ui/CatalogPicker.cpp
     ui/LabelSizingDialog.h ui/LabelSizingDialog.cpp
+    ui/LabelText.h ui/LabelText.cpp
     ui/CatalogIllustration.h ui/CatalogIllustration.cpp
     ui/Format.h ui/Format.cpp
     ui/HelpDialog.h ui/HelpDialog.cpp

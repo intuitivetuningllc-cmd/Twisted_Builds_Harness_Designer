@@ -12,7 +12,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 # Qt 6.8 LTS is the minimum supported version (CI pins 6.8.x).
 find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Test LinguistTools)
-set(TBH_PREVIEW_NAME "CatalogReview1.10" CACHE INTERNAL "Development preview name")
+set(TBH_PREVIEW_NAME "CatalogReview1.11" CACHE INTERNAL "Development preview name")
 # Source strings are English. To add a language, list it in I18N_TRANSLATED_LANGUAGES
 # (e.g. "de fr") and run: cmake --build <build dir> --target update_translations
 # (see translations/README.md).

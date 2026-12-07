@@ -15,6 +15,7 @@ class QPushButton;
 namespace tbh::app {
 
 class CommitTextEdit;
+class LabelTextEdit;
 class Document;
 
 // One layout segment: entered length, label, and the wires routed through it.
@@ -86,6 +87,7 @@ public:
 
 private:
     void commit();
+    void commitLabelText();
     void sizeLabel();
     void sizeClamp();
     void chooseCatalogStock();
@@ -93,11 +95,9 @@ private:
     Document *m_document;
     QString m_id;
     QComboBox *m_kind;
-    QLineEdit *m_text;
+    LabelTextEdit *m_text;
     QLineEdit *m_partNumber;
     QComboBox *m_cover;
-    QLineEdit *m_coverLength;
-    QLabel *m_coverUnits;
     QLineEdit *m_distance;
     QLabel *m_distanceUnits;
     QLabel *m_distanceNote;

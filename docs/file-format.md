@@ -795,3 +795,31 @@ is invented for an unassigned cover. These optional keys do not change the
 schema version or data/library profile; earlier previews may ignore the
 new intent metadata, so keep a separate copy when editing with an older
 version.
+
+### CatalogReview1.11 multiline label wording and font suggestion (schema unchanged)
+
+Existing accessory `text` remains the authoritative literal JSON string.
+New edits normalize CRLF/CR and Unicode line/paragraph separators to LF;
+hard line breaks, blank/trailing lines, spaces and tabs are retained.
+No editor-width wrapping or extra saved wording property is introduced.
+
+Optional keys in `extra.labelSizing`: `fontFamily` (requested, default Arial),
+`fontPointSize` (default 12), `printedSource` (`font` or `measured`),
+`resolvedFontFamily`, `fontGlyphFamilies`, `fontLayoutPolicy`
+(`hard-lines-720dpi-tabs4-v1`), `suggestedWidthMm` and
+`suggestedHeightMm` (available font estimates), optional
+`manualLegendMm` (retained measured/manual input). Existing `legendText`
+is the exact accepted wording basis; `legendMm` is the accepted effective
+printed length, independent of the two finished-length modes. Old saved
+lengths without a source mode remain measured/manual. Reopening only
+proposes a new draft when the basis differs; the stored dimensions remain
+until explicit application. Unavailable glyphs/empty wording cannot
+produce a usable font estimate.
+
+Cover length remains stored in the normal `coverLengthMm`; only its duplicate
+sidebar input is removed. On explicit detach/reselect, previously unsized
+legacy labels may retain `extra.detachedCoverLengthMm` without opting into
+sizing/axial correction; sized labels retain desired `coverMm`.
+No harness schema migration or catalog/library path change. Older previews
+may ignore the font/measurement metadata or flatten wording if edited there;
+keep separate backup copies before falling back.

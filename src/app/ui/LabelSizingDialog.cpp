@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ui/LabelSizingDialog.h"
+#include "ui/LabelText.h"
 #include "Document.h"
 #include "calc/Protection.h"
 #include "calc/WireLength.h"
@@ -17,6 +18,9 @@
 #include <QDoubleSpinBox>
 #include <QFormLayout>
 #include <QFont>
+#include <QFontDatabase>
+#include <QJsonArray>
+#include <QPixmap>
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -99,10 +103,72 @@ void sizeLabelAndCover(Document *document,const QString &accessoryId,QWidget *pa
         const auto parsed=parseLength(edit->text(),units);
         return parsed&&std::isfinite(*parsed)?parsed:std::nullopt;
     };
+    auto *wording=new LabelTextEdit(&dialog);
+    wording->setLabelTextIfDifferent(original.text);
+    auto *preview=new QLabel(&dialog);
+    preview->setAccessibleName(Tr::tr("Scaled lettering preview"));
+    preview->setAlignment(Qt::AlignCenter);
+    preview->setMinimumSize(260,100);
+    preview->setMaximumHeight(125);
+    auto *wordingRow=new QHBoxLayout;
+    wordingRow->addWidget(wording,1);wordingRow->addWidget(preview,1);
+    lengthsForm->addRow(Tr::tr("Text / preview"),wordingRow);
+    auto *previewHelp=new QLabel(Tr::tr("Hard lines only. Preview scaled to fit: length across →; wrap-direction height ↓. Tabs use four-space stops."),&dialog);
+    previewHelp->setWordWrap(true);lengthsForm->addRow(previewHelp);
+
+    const QString requestedFamily=existing.value(u"fontFamily").toString(QStringLiteral("Arial"));
+    const double savedPoints=existing.value(u"fontPointSize").toDouble(12);
+    auto *fontFamily=new QComboBox(&dialog);
+    fontFamily->setAccessibleName(Tr::tr("Font"));
+    for (const auto &family:QFontDatabase::families())fontFamily->addItem(family,family);
+    int fontIndex=fontFamily->findData(requestedFamily);
+    if(fontIndex<0){
+        fontFamily->insertItem(0,Tr::tr("%1 (not installed or not listed)").arg(requestedFamily),requestedFamily);
+        fontIndex=0;
+    }
+    fontFamily->setCurrentIndex(fontIndex);
+    auto *fontPoints=new QDoubleSpinBox(&dialog);
+    fontPoints->setAccessibleName(Tr::tr("Size (pt)"));
+    fontPoints->setDecimals(1);fontPoints->setRange(1,300);fontPoints->setSingleStep(1);
+    fontPoints->setValue(std::isfinite(savedPoints)&&savedPoints>=1&&savedPoints<=300?savedPoints:12);
+    auto *fontRow=new QHBoxLayout;
+    fontRow->addWidget(fontFamily,1);fontRow->addWidget(new QLabel(Tr::tr("Size (pt)"),&dialog));fontRow->addWidget(fontPoints);
+    lengthsForm->addRow(Tr::tr("Font"),fontRow);
+    auto *fontStatus=new QLabel(&dialog);
+    fontStatus->setAccessibleName(Tr::tr("Resolved font and layout status"));
+    fontStatus->setWordWrap(true);lengthsForm->addRow(fontStatus);
+    auto *suggestWidth=new QLabel(&dialog);suggestWidth->setAccessibleName(Tr::tr("Suggested printed text length"));
+    auto *suggestHeight=new QLabel(&dialog);suggestHeight->setAccessibleName(Tr::tr("Suggested text block height"));
+    lengthsForm->addRow(Tr::tr("Suggested printed text length"),suggestWidth);
+    lengthsForm->addRow(Tr::tr("Suggested text block height (wrap direction)"),suggestHeight);
+    auto *source=new QComboBox(&dialog);
+    source->setAccessibleName(Tr::tr("Printed length source"));
+    source->addItems({Tr::tr("Font suggestion"),Tr::tr("Measured / manual length")});
+    const bool followsFont=existing.value(u"printedSource").toString()==u"font";
+    const bool newUnsized=!originalState.printedMm&&!originalState.labelMm&&!originalState.coverMm;
+    source->setCurrentIndex(followsFont||newUnsized?0:1);
+    lengthsForm->addRow(Tr::tr("Printed length source"),source);
+    const auto savedManual=number(existing,u"manualLegendMm");
+    const auto originalManual=savedManual?savedManual:(!followsFont?originalState.printedMm:std::nullopt);
+    QString manualText=originalManual?precise(*originalManual,units,false):QString();
     auto *printed=field(lengthsForm,Tr::tr("Printed text length"),originalState.printedMm);
-    auto *intro=new QLabel(Tr::tr("Measure the actual printed lettering, not character count. The total extra length is split equally between both ends."),&dialog);
-    intro->setWordWrap(true);
-    lengthsForm->addRow(intro);
+    if(source->currentIndex()==1)printed->setText(manualText);
+    auto *basisStatus=new QLabel(&dialog);basisStatus->setWordWrap(true);
+    basisStatus->setAccessibleName(Tr::tr("Saved measurement basis"));
+    lengthsForm->addRow(basisStatus);
+    auto *intro=new QLabel(Tr::tr("Font dimensions are estimates, not printer measurements. Measured text length remains independent; total extra axial length is split equally between both ends."),&dialog);
+    intro->setWordWrap(true);lengthsForm->addRow(intro);
+    LabelTextSuggestion suggestion;
+    QString measuredText,measuredFamily;
+    double measuredPoints=0;
+    bool staleBasis=false;
+    const auto manualValue=[&]()->std::optional<double>{
+        if(originalManual&&manualText==precise(*originalManual,units,false))return originalManual;
+        if(!originalManual&&originalState.printedMm&&manualText==precise(*originalState.printedMm,units,false))return originalState.printedMm;
+        const auto value=parseLength(manualText,units);
+        return value&&std::isfinite(*value)&&*value>0?value:std::nullopt;
+    };
+
     const auto factor=[&](const QString &name,double initial){
         auto *spin=new MultiplierSpinBox(&dialog);
         spin->setAccessibleName(name);
@@ -191,7 +257,8 @@ void sizeLabelAndCover(Document *document,const QString &accessoryId,QWidget *pa
     const auto defaults=[&]{return calc::LabelSizingFactors{projectLabel->value(),projectCover->value()};};
     const auto state=[&]{
         auto s=originalState;
-        s.printedMm=valueOf(printed,originalState.printedMm);
+        s.printedMm=source->currentIndex()==0
+            ? (suggestion.usable?std::optional(suggestion.sizeMm.width()):std::nullopt) : manualValue();
         s.labelMm=valueOf(manualLabel,originalState.labelMm);
         s.coverMm=valueOf(manualCover,originalState.coverMm);
         s.labelAutomatic=labelMode->currentIndex()==0;s.coverAutomatic=coverMode->currentIndex()==0;
@@ -222,7 +289,6 @@ void sizeLabelAndCover(Document *document,const QString &accessoryId,QWidget *pa
             if((!ok&&!(originalTemperature&&temperature->text()==temperatureText))||!std::isfinite(value)){fitError=Tr::tr("Enter a valid service temperature or leave unknown.");return false;}
             info[u"temperatureC"]=value;
         }
-        info[u"legendText"]=a.text;
         a.extra[u"labelSizing"]=info;
         fitError.clear();return true;
     };
@@ -235,6 +301,44 @@ void sizeLabelAndCover(Document *document,const QString &accessoryId,QWidget *pa
     const auto refresh=[&]{
         if(updating)return;
         updating=true;
+        const QString text=wording->labelText();
+        const QString family=fontFamily->currentData().toString();
+        const double points=fontPoints->value();
+        if(text!=measuredText||family!=measuredFamily||points!=measuredPoints){
+            measuredText=text;measuredFamily=family;measuredPoints=points;
+            suggestion=suggestLabelText(text,family,points);
+            preview->setPixmap(QPixmap::fromImage(suggestion.preview).scaled(300,115,Qt::KeepAspectRatio,Qt::SmoothTransformation));
+        }
+        const auto showSuggestion=[&](QLabel *label,double amount){
+            label->setText(suggestion.usable?precise(amount,units):Tr::tr("Unavailable"));
+        };
+        showSuggestion(suggestWidth,suggestion.sizeMm.width());
+        showSuggestion(suggestHeight,suggestion.sizeMm.height());
+        QString fontMessage=Tr::tr("Regular font: %1.").arg(suggestion.resolvedFamily);
+        if(family.compare(suggestion.resolvedFamily,Qt::CaseInsensitive)!=0)
+            fontMessage=Tr::tr("Requested %1; actual resolved font %2.").arg(family,suggestion.resolvedFamily);
+        if(!suggestion.glyphFamilies.isEmpty())
+            fontMessage+=Tr::tr(" Glyph fonts: %1.").arg(suggestion.glyphFamilies.join(QStringLiteral(", ")));
+        if(suggestion.missingGlyphs)fontMessage+=Tr::tr(" Missing glyphs; use a different font or measured length.");
+        if(text.trimmed().isEmpty())fontMessage+=Tr::tr(" No usable lettering; keep a measured length or enter text.");
+        fontStatus->setText(fontMessage);
+        staleBasis = originalState.printedMm && (
+            (normalizeLabelText(existing.value(u"legendText").toString(original.text)) != text) ||
+            (existing.value(u"fontFamily").isString() && requestedFamily != family) ||
+            (existing.value(u"fontPointSize").isDouble() && savedPoints != points) ||
+            (followsFont && (existing.value(u"resolvedFontFamily").toString()!=suggestion.resolvedFamily ||
+                existing.value(u"fontLayoutPolicy").toString()!=u"hard-lines-720dpi-tabs4-v1" ||
+                existing.value(u"suggestedWidthMm").toDouble()!=suggestion.sizeMm.width() ||
+                existing.value(u"suggestedHeightMm").toDouble()!=suggestion.sizeMm.height())));
+        basisStatus->setText(staleBasis?Tr::tr("Saved dimensions belong to earlier wording/font/layout. Review the draft before applying; saved values are retained until OK."):
+            (originalState.printedMm&&!existing.value(u"fontFamily").isString()?Tr::tr("Older saved measured length retained; proposed font is not its documented measurement basis."):QString()));
+        basisStatus->setVisible(!basisStatus->text().isEmpty());
+        {
+            const QSignalBlocker blocker(printed);
+            printed->setReadOnly(source->currentIndex()==0);
+            const QString shown=source->currentIndex()==0?(suggestion.usable?precise(suggestion.sizeMm.width(),units,false):QString()):manualText;
+            if(printed->text()!=shown)printed->setText(shown);
+        }
         for(const auto &[check,spin,project]:{std::tuple{labelDefault,labelFactor,projectLabel},std::tuple{coverDefault,coverFactor,projectCover}}){
             spin->setEnabled(!check->isChecked());
             if(check->isChecked()){const QSignalBlocker blocker(spin);spin->setValue(project->value());}
@@ -255,13 +359,22 @@ void sizeLabelAndCover(Document *document,const QString &accessoryId,QWidget *pa
         if(stock&&stock->value(u"partNumber").toString()==original.partNumber&&stock->value(u"category").toString()==u"labels-markers"){
             stockText+=Tr::tr("Stock %1 %2. ").arg(stock->value(u"manufacturer").toString(),original.partNumber);
             if(const auto n=number(*stock,u"lengthMm"))stockText+=Tr::tr("Stored overall/segment length %1 (not printable capacity). ").arg(precise(*n,units));
-            if(const auto n=number(*stock,u"printableLengthMm")){
+            const QString evidence=stock->value(u"verification").toString();
+            const bool documented=evidence==u"source-backed"||evidence==u"reviewed";
+            if(const auto n=number(*stock,u"printableLengthMm");documented&&n&&*n>0){
                 stockText+=Tr::tr("Documented printable length %1. ").arg(precise(*n,units));
-                if(s.printedMm&&*s.printedMm>*n) stockText+=Tr::tr("Printed text exceeds documented printable length; check stock.");
-            } else stockText+=Tr::tr("Printable capacity unknown; verify stock.");
-        }else stockText+=Tr::tr("Exact stock or printable capacity unknown.");
+                if(s.printedMm&&*s.printedMm>*n)stockText+=Tr::tr("Printed text exceeds documented printable length; check stock. ");
+                if(suggestion.usable&&suggestion.sizeMm.width()>*n)stockText+=Tr::tr("Font estimate exceeds printable length. ");
+            }else stockText+=Tr::tr("Printable capacity unknown; verify stock. ");
+            if(const auto n=number(*stock,u"printableWidthMm");documented&&n&&*n>0){
+                stockText+=Tr::tr("Documented printable width %1 (wrap direction). ").arg(precise(*n,units));
+                if(suggestion.usable&&suggestion.sizeMm.height()>*n)stockText+=Tr::tr("Estimated text block exceeds printable width; review stock/font. ");
+            }else stockText+=Tr::tr("Printable wrap-direction capacity unknown. ");
+        }else stockText+=Tr::tr("Exact stock or printable capacity unknown. ");
+        stockText+=Tr::tr("Axial fit does not establish wrap circumference, overlap or printer fit.");
         stockInfo->setText(stockText);
         LayoutAccessory a=original;
+        a.text=text;
         a.coverSleevingId=parts->currentData().toString();
         if(calculated){calc::storeLabelSizing(a,s,*calculated);a.coverLengthMm=calculated->coverMm;}
         const bool fitValid=fitDraft(a);
@@ -314,7 +427,19 @@ void sizeLabelAndCover(Document *document,const QString &accessoryId,QWidget *pa
         buttons->button(QDialogButtonBox::Ok)->setEnabled(branchFits&&fitValid);
         updating=false;
     };
-    for(auto *edit:{printed,manualLabel,manualCover,build,maximum,minimum,clearance,temperature})QObject::connect(edit,&QLineEdit::textChanged,&dialog,refresh);
+    QObject::connect(wording,&QPlainTextEdit::textChanged,&dialog,refresh);
+    QObject::connect(fontFamily,&QComboBox::currentIndexChanged,&dialog,refresh);
+    QObject::connect(fontPoints,&QDoubleSpinBox::valueChanged,&dialog,refresh);
+    QObject::connect(source,&QComboBox::currentIndexChanged,&dialog,[&]{
+        if(source->currentIndex()==1&&manualText.isEmpty()&&originalState.printedMm)
+            manualText=precise(*originalState.printedMm,units,false);
+        refresh();
+    });
+    QObject::connect(printed,&QLineEdit::textChanged,&dialog,[&]{
+        if(source->currentIndex()==1)manualText=printed->text();
+        refresh();
+    });
+    for(auto *edit:{manualLabel,manualCover,build,maximum,minimum,clearance,temperature})QObject::connect(edit,&QLineEdit::textChanged,&dialog,refresh);
     for(auto *spin:{labelFactor,coverFactor,projectLabel,projectCover})QObject::connect(spin,&QDoubleSpinBox::valueChanged,&dialog,refresh);
     for(auto *check:{labelDefault,coverDefault})QObject::connect(check,&QCheckBox::toggled,&dialog,refresh);
     QObject::connect(labelMode,&QComboBox::currentIndexChanged,&dialog,[&]{
@@ -332,9 +457,28 @@ void sizeLabelAndCover(Document *document,const QString &accessoryId,QWidget *pa
         const auto lengths=calc::calculateLabelSizing(s,factors);
         if(!lengths||!calc::labelSizingFitsBranch(*lengths,original.offsetMm,segment.lengthMm))return;
         LayoutAccessory edited=original;
+        edited.text=wording->labelText();
         edited.coverSleevingId=parts->currentData().toString();
         calc::storeLabelSizing(edited,s,*lengths);
         if(!fitDraft(edited))return;
+        auto sizing=edited.extra.value(u"labelSizing").toObject();
+        sizing[u"legendText"]=edited.text;
+        sizing[u"fontFamily"]=fontFamily->currentData().toString();
+        sizing[u"fontPointSize"]=fontPoints->value();
+        sizing[u"printedSource"]=source->currentIndex()==0?QStringLiteral("font"):QStringLiteral("measured");
+        sizing[u"resolvedFontFamily"]=suggestion.resolvedFamily;
+        QJsonArray glyphFonts;for(const auto &f:suggestion.glyphFamilies)glyphFonts.append(f);
+        sizing[u"fontGlyphFamilies"]=glyphFonts;
+        sizing[u"fontLayoutPolicy"]=QStringLiteral("hard-lines-720dpi-tabs4-v1");
+        if(suggestion.usable){
+            sizing[u"suggestedWidthMm"]=suggestion.sizeMm.width();
+            sizing[u"suggestedHeightMm"]=suggestion.sizeMm.height();
+        }else{
+            sizing.remove(u"suggestedWidthMm");sizing.remove(u"suggestedHeightMm");
+        }
+        if(const auto v=manualValue())sizing[u"manualLegendMm"]=*v;else sizing.remove(u"manualLegendMm");
+        edited.extra[u"labelSizing"]=sizing;
+        edited.extra.remove(u"detachedCoverLengthMm");
         const bool changeDefaults=factors!=originalDefaults;
         std::vector<LayoutAccessory> others;
         if(changeDefaults)for(const auto &other:model->harness().accessories){
@@ -359,8 +503,10 @@ void sizeLabelAndCover(Document *document,const QString &accessoryId,QWidget *pa
             if(update!=other)others.push_back(std::move(update));
         }
         QString confirmation=Tr::tr("Apply displayed finished lengths and the selected cover? Unknown or incompatible fits remain for review.");
-        if(existing.value(u"legendText").isString()&&existing.value(u"legendText").toString()!=original.text)
-            confirmation+=Tr::tr("\nThe printed text has changed. Confirm the measured lettering length is correct for the current text.");
+        if(staleBasis)
+            confirmation+=Tr::tr("\nThe saved measurement basis differs. Confirm the reviewed text, font and effective lettering length.");
+        if(source->currentIndex()==0 && fontFamily->currentData().toString().compare(suggestion.resolvedFamily,Qt::CaseInsensitive)!=0)
+            confirmation+=Tr::tr("\nThe requested font resolves to %1; confirm using this substitute estimate.").arg(suggestion.resolvedFamily);
         if(changeDefaults)confirmation+=Tr::tr("\nUpdate project defaults and recalculate %1 other explicitly automatic label(s)? Manual and legacy lengths are retained.").arg(others.size());
         if(QMessageBox::question(&dialog,Tr::tr("Apply explicit size selection"),confirmation)!=QMessageBox::Yes)return;
         UndoBatch batch(document->undoStack(),Tr::tr("Size label and clear cover"));
@@ -369,7 +515,7 @@ void sizeLabelAndCover(Document *document,const QString &accessoryId,QWidget *pa
         if(edited!=original)batch.push(std::make_unique<UpdateEntityCommand<LayoutAccessory>>(model,edited,Tr::tr("Size label and clear cover")));
         dialog.accept();
     });
-    dialog.resize(790,690);
+    dialog.resize(850,720);
     dialog.exec();
 }
 } // namespace tbh::app

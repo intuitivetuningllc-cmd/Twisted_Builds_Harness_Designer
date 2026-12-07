@@ -2,6 +2,7 @@
 #include "layout/LayoutView.h"
 #include "ui/ProtectionDialog.h"
 #include "ui/ConnectorPreview.h"
+#include "ui/LabelText.h"
 
 #include "Document.h"
 #include "SelectionModel.h"
@@ -14,6 +15,8 @@
 
 #include <QApplication>
 #include <QGraphicsLineItem>
+#include <QDialog>
+#include <QDialogButtonBox>
 #include <QLineF>
 #include <QKeyEvent>
 #include <QLabel>
@@ -299,17 +302,32 @@ void LayoutView::editAccessoryText(const QString &accessoryId)
     const LayoutAccessory *accessory = m_document->model()->find<LayoutAccessory>(accessoryId);
     if (!item || !accessory || accessory->kind != AccessoryKind::Label)
         return;
-    QRectF rect = item->mapRectToScene(item->tagRect());
-    rect.setWidth(std::max(rect.width(), 120.0));
-    editText(rect, accessory->text, [this, accessoryId](const QString &text, Nav) {
-        HarnessModel *model = m_document->model();
-        const LayoutAccessory *current = model->find<LayoutAccessory>(accessoryId);
-        if (!current || current->text == text.trimmed())
-            return;
-        LayoutAccessory updated = *current;
-        updated.text = text.trimmed();
-        m_document->undoStack()->push(new UpdateEntityCommand<LayoutAccessory>(model, updated, tr("Edit label text")));
+    // A single-line inline QLineEdit would flatten an existing multiline label.
+    // Keep the label-add/edit path nonblocking, with an explicit text transaction.
+    auto *dialog = new QDialog(this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setWindowTitle(tr("Edit label text"));
+    auto *layout = new QVBoxLayout(dialog);
+    auto *editor = new LabelTextEdit(dialog);
+    editor->setLabelTextIfDifferent(accessory->text);
+    layout->addWidget(editor);
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, dialog);
+    layout->addWidget(buttons);
+    connect(buttons, &QDialogButtonBox::rejected, dialog, &QDialog::reject);
+    connect(buttons, &QDialogButtonBox::accepted, dialog, [this, dialog, editor, accessoryId] {
+        auto *model = m_document->model();
+        const auto *current = model->find<LayoutAccessory>(accessoryId);
+        if (current && current->kind == AccessoryKind::Label && current->text != editor->labelText()) {
+            auto updated = *current;
+            updated.text = editor->labelText();
+            m_document->undoStack()->push(new UpdateEntityCommand<LayoutAccessory>(model, updated, tr("Edit label text")));
+        }
+        dialog->accept();
     });
+    connect(m_document->model(), &HarnessModel::harnessReset, dialog, &QDialog::reject);
+    dialog->resize(440, 155);
+    dialog->open();
+    editor->setFocus();editor->selectAll();
 }
 
 void LayoutView::selectAll()

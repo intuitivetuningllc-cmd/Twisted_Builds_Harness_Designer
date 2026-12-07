@@ -13,6 +13,8 @@
 #include "ui/ConnectorPreview.h"
 #include "ui/CatalogPage.h"
 #include "ui/CatalogPicker.h"
+#include "ui/LabelText.h"
+#include "layout/LayoutItems.h"
 #include "ui/CatalogIllustration.h"
 #include "ui/LibraryDialog.h"
 #include "ui/MainWindow.h"
@@ -26,6 +28,8 @@
 #include "print/PdfExport.h"
 
 #include <QAction>
+#include <QApplication>
+#include <QTextCursor>
 #include <QAbstractButton>
 #include <QComboBox>
 #include <QCompleter>
@@ -40,6 +44,9 @@
 #include <QJsonDocument>
 #include <QHeaderView>
 #include <QFont>
+#include <QFontDatabase>
+#include <QClipboard>
+#include <QPainter>
 #include <QTextDocument>
 #include <QTextBlock>
 #include <QTextImageFormat>
@@ -1261,6 +1268,7 @@ private slots:
                 auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());
                 if(!dialog)return;
                 auto *printed=named<QLineEdit>(*dialog,u"Printed text length"_s);
+                auto *source=named<QComboBox>(*dialog,u"Printed length source"_s);
                 auto *factor=named<QDoubleSpinBox>(*dialog,u"Label multiplier"_s);
                 auto *coverFactor=named<QDoubleSpinBox>(*dialog,u"Clear-cover multiplier"_s);
                 auto *lm=named<QComboBox>(*dialog,u"Label length mode"_s);
@@ -1273,9 +1281,12 @@ private slots:
                 auto *stock=named<QLabel>(*dialog,u"Label stock capacity"_s);
                 auto *fit=named<QLabel>(*dialog,u"Independent cover fit status"_s);
                 auto *ok=dialog->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok);
-                if(!printed||!factor||!coverFactor||!lm||!cm||!manualLabel||!manualCover||!finished||!cover||!end||!stock||!fit){dialog->reject();return;}
+                if(!printed||!source||!factor||!coverFactor||!lm||!cm||!manualLabel||!manualCover||!finished||!cover||!end||!stock||!fit){dialog->reject();return;}
                 if(checked)return;
                 driver.stop();
+                // The existing measured-length regression explicitly selects
+                // measured/manual instead of the new unsized font default.
+                source->setCurrentIndex(1);
                 const auto number=[](QLabel *v){return QLocale().toDouble(v->text().section(u' ',0,0));};
                 bool valid=factor->value()==1.25&&coverFactor->value()==1.25;
                 if(step==0){
@@ -1397,11 +1408,228 @@ private slots:
         QVERIFY2(defaultsReopened.open(defaultsPath,&error),qPrintable(error));
         QVERIFY(exercise(defaultsReopened,6,false));
         AccessoryPanel sidebar(&defaultsReopened);sidebar.setAccessory(label.id);
-        auto *length=named<QLineEdit>(sidebar,u"Cover length"_s);
-        QVERIFY(length);length->setText(u"68"_s);emit length->editingFinished();
+        QVERIFY(!named<QLineEdit>(sidebar,u"Cover length"_s));
+        auto *part=named<QLineEdit>(sidebar,u"Accessory part number"_s);
+        QVERIFY(part);part->setText(u"OTHER-STOCK"_s);emit part->editingFinished();
         const auto sidebarState=calc::labelSizingState(*defaultsReopened.model()->find<LayoutAccessory>(label.id));
-        QVERIFY(!sidebarState.coverAutomatic&&sidebarState.labelAutomatic);
-        QCOMPARE(sidebarState.coverMm,std::optional(68.0));
+        QVERIFY(sidebarState.coverAutomatic&&sidebarState.labelAutomatic);
+        QCOMPARE(sidebarState.coverMm,std::optional(54.0));
+    }
+
+    void labelFontHardLines()
+    {
+        const auto width=[](const QString &text,double pt=12){return suggestLabelText(text,u"Arial"_s,pt);};
+        const auto wide=width(u"WWW"_s),narrow=width(u"iii"_s);
+        QVERIFY(wide.usable&&narrow.usable);QVERIFY(wide.sizeMm.width()>narrow.sizeMm.width());
+        const auto stacked=width(u"WWW\niii"_s);
+        QVERIFY(stacked.usable);QCOMPARE(stacked.sizeMm.width(),wide.sizeMm.width());
+        QVERIFY(stacked.sizeMm.height()>wide.sizeMm.height());
+        const auto blanks=width(u"WWW\n\niii\n"_s);
+        QCOMPARE(blanks.sizeMm.width(),wide.sizeMm.width());
+        QVERIFY(blanks.sizeMm.height()>stacked.sizeMm.height());
+        // Actual proportional metrics are platform-font dependent. Doubling the
+        // physical point size should double width/height (allow font rounding).
+        const auto doubled=width(u"WWW\n\niii\n"_s,24);
+        QVERIFY(std::abs(doubled.sizeMm.width()/blanks.sizeMm.width()-2)<0.03);
+        QVERIFY(std::abs(doubled.sizeMm.height()/blanks.sizeMm.height()-2)<0.03);
+        QVERIFY(width(u"WWW   "_s).sizeMm.width()>wide.sizeMm.width());
+        QVERIFY(width(u"A\tB"_s).usable);
+        const auto literal=width(u"<&> \\ \"quoted\""_s);QVERIFY(literal.usable&&!literal.preview.isNull());
+        QVERIFY(!width(u"  \n\t"_s).usable);QVERIFY(!width(u"word"_s,0).usable);
+        const auto missing=suggestLabelText(u"ABC"_s,u"Nonexistent test font 97db"_s,12);
+        QVERIFY(missing.usable&&missing.resolvedFamily!=u"Nonexistent test font 97db");
+        QCOMPARE(normalizeLabelText(u" A \r\n\rB\r\n"_s),u" A \n\nB\n"_s);
+        const auto example=width(u"This is\nFor Wrap\nAround Text"_s);
+        QVERIFY(example.usable);
+        // One physical axis is the maximum of three independently shaped lines,
+        // never the sum. The other includes every baseline row.
+        const auto line1=width(u"This is"_s),line2=width(u"For Wrap"_s),line3=width(u"Around Text"_s);
+        QCOMPARE(example.sizeMm.width(),std::max({line1.sizeMm.width(),line2.sizeMm.width(),line3.sizeMm.width()}));
+        QVERIFY(std::abs(example.sizeMm.height()-(line1.sizeMm.height()+line2.sizeMm.height()+line3.sizeMm.height()))<1e-8);
+        if(const auto path=qEnvironmentVariable("TBH_FONT_METRICS_FILE");!path.isEmpty()){
+            QFile file(path);QVERIFY(file.open(QIODevice::WriteOnly));
+            const QByteArray bytes=QStringLiteral("%1;%2;%3\n").arg(example.resolvedFamily).arg(example.sizeMm.width(),0,'g',17).arg(example.sizeMm.height(),0,'g',17).toUtf8();
+            QCOMPARE(file.write(bytes),bytes.size());
+        }
+    }
+
+    void multilineLabelEditorAndOutputs()
+    {
+        const auto lib=libraryStore::defaultLibrary();
+        Document doc;doc.model()->setUserLibrary(lib);
+        auto h=testing::sample();h.info.units=Units::Millimeters;
+        LayoutAccessory label;
+        label.id=u"multiline-label"_s;label.kind=AccessoryKind::Label;label.segmentId=u"seg1"_s;
+        label.offsetMm=150;label.partNumber=u"LBL-LINES"_s;label.notes=u"keep notes"_s;
+        for(const auto &p:lib.catalogParts)if(p.value(u"partNumber").toString()==u"NB17592001")label.coverSleevingId=catalogReference(p);
+        QVERIFY(!label.coverSleevingId.isEmpty());
+        h.accessories={label};doc.model()->reset(h);
+        AccessoryPanel panel(&doc);panel.setAccessory(label.id);panel.resize(360,550);panel.show();panel.activateWindow();
+        QVERIFY(QTest::qWaitForWindowExposed(&panel));
+        auto *sidebar=named<LabelTextEdit>(panel,u"Label text"_s);
+        auto *coverSelector=named<QComboBox>(panel,u"Label cover"_s);
+        QVERIFY(sidebar&&coverSelector&&!named<QLineEdit>(panel,u"Cover length"_s));
+        QPushButton *sizeButton=nullptr;
+        for(auto *b:panel.findChildren<QPushButton *>())if(b->text().startsWith(u"Size Label / Clear Cover"))sizeButton=b;
+        QVERIFY(sizeButton);
+        sidebar->setFocus();
+        QTest::keyClicks(sidebar,u"This is"_s);QTest::keyClick(sidebar,Qt::Key_Return);
+        QTest::keyClicks(sidebar,u"For Wrap"_s);QTest::keyClick(sidebar,Qt::Key_Enter,Qt::KeypadModifier);
+        QTest::keyClicks(sidebar,u"Around Text"_s);
+        const QString three=u"This is\nFor Wrap\nAround Text"_s;
+        QCOMPARE(sidebar->labelText(),three);QVERIFY(sidebar->hasFocus());
+        QCOMPARE(doc.model()->find<LayoutAccessory>(label.id)->text,QString());
+        sidebar->undo();QVERIFY(sidebar->labelText()!=three);
+        sidebar->redo();QCOMPARE(sidebar->labelText(),three);
+        QTest::keyClick(sidebar,Qt::Key_Tab);QVERIFY(!sidebar->hasFocus());
+        QCOMPARE(doc.model()->find<LayoutAccessory>(label.id)->text,three);
+        if(auto *focus=QApplication::focusWidget())QTest::keyClick(focus,Qt::Key_Backtab,Qt::ShiftModifier);
+        QVERIFY(sidebar->hasFocus());
+        const auto before=*doc.model()->find<LayoutAccessory>(label.id);
+        const int undoBefore=doc.undoStack()->count();
+        bool checked=false;
+        // Open actual sizing dialog. Return/keypad Enter insert hard lines, do
+        // not apply; escape cancels only the dialog draft.
+        QTimer::singleShot(0,&panel,[&]{
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            if(!dialog)return;
+            auto *edit=named<LabelTextEdit>(*dialog,u"Label text"_s);
+            auto *font=named<QComboBox>(*dialog,u"Font"_s);
+            auto *size=named<QDoubleSpinBox>(*dialog,u"Size (pt)"_s);
+            auto *width=named<QLabel>(*dialog,u"Suggested printed text length"_s);
+            auto *height=named<QLabel>(*dialog,u"Suggested text block height"_s);
+            auto *source=named<QComboBox>(*dialog,u"Printed length source"_s);
+            if(edit&&font&&size&&width&&height&&source){
+                checked=edit->labelText()==three&&font->currentData().toString()==u"Arial"&&size->value()==12&&source->currentIndex()==0;
+                const auto initialWidth=width->text(),initialHeight=height->text();
+                edit->setFocus();edit->moveCursor(QTextCursor::End);
+                QTest::keyClick(edit,Qt::Key_Return);QTest::keyClick(edit,Qt::Key_Enter,Qt::KeypadModifier);
+                checked &= edit->hasFocus()&&edit->labelText()==three+u"\n\n"_s&&QApplication::activeModalWidget()==dialog;
+                checked &= width->text()==initialWidth&&height->text()!=initialHeight;
+                dialog->resize(700,600);checked &= width->text()==initialWidth;
+                QTest::keyClick(edit,Qt::Key_Tab);checked &= !edit->hasFocus();
+                if(auto *focus=QApplication::focusWidget())QTest::keyClick(focus,Qt::Key_Backtab,Qt::ShiftModifier);
+                checked &= edit->hasFocus();
+                QTest::keyClick(edit,Qt::Key_Escape);
+                if(!dialog->isVisible())return;
+            }
+            dialog->reject();
+        });
+        sizeButton->click();QVERIFY(checked);
+        QCOMPARE(*doc.model()->find<LayoutAccessory>(label.id),before);
+        QCOMPARE(doc.undoStack()->count(),undoBefore);
+
+        const QString pasted=u" A<&>\\,\t \r\n\r\nB \"q\" \r\n"_s;
+        const QString exact=normalizeLabelText(pasted);
+        checked=false;
+        QTimer driver;driver.setInterval(10);
+        connect(&driver,&QTimer::timeout,&panel,[&]{
+            if(auto *message=qobject_cast<QMessageBox *>(QApplication::activeModalWidget())){
+                if(auto *yes=message->button(QMessageBox::Yes))yes->click();else message->reject();
+                return;
+            }
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            if(!dialog||checked)return;
+            auto *edit=named<LabelTextEdit>(*dialog,u"Label text"_s);
+            auto *font=named<QComboBox>(*dialog,u"Font"_s);
+            auto *size=named<QDoubleSpinBox>(*dialog,u"Size (pt)"_s);
+            auto *source=named<QComboBox>(*dialog,u"Printed length source"_s);
+            auto *printed=named<QLineEdit>(*dialog,u"Printed text length"_s);
+            auto *width=named<QLabel>(*dialog,u"Suggested printed text length"_s);
+            auto *height=named<QLabel>(*dialog,u"Suggested text block height"_s);
+            auto *finished=named<QLabel>(*dialog,u"Finished label length"_s);
+            auto *cover=named<QLabel>(*dialog,u"Finished cover length"_s);
+            auto *stock=named<QLabel>(*dialog,u"Label stock capacity"_s);
+            auto *ok=dialog->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok);
+            if(!edit||!font||!size||!source||!printed||!width||!height||!finished||!cover||!stock){dialog->reject();return;}
+            // Clipboard paste exercises CRLF normalization, tabs, literal
+            // punctuation, leading/trailing spaces and trailing blank line.
+            edit->selectAll();QApplication::clipboard()->setText(pasted);edit->paste();
+            bool valid=edit->labelText()==exact;
+            const auto initial=width->text();size->setValue(18);valid &= width->text()!=initial;
+            source->setCurrentIndex(1);printed->setText(u"32"_s);size->setValue(15);
+            valid &= printed->text()==u"32"&&finished->text().startsWith(u"40 "_s)&&cover->text().startsWith(u"50 "_s);
+            source->setCurrentIndex(0);const auto suggestion=suggestLabelText(exact,font->currentData().toString(),size->value());
+            valid &= suggestion.usable&&std::abs(QLocale().toDouble(printed->text())-suggestion.sizeMm.width())<1e-7&&stock->text().contains(u"wrap"_s,Qt::CaseInsensitive);
+            source->setCurrentIndex(1);valid &= printed->text()==u"32";
+            source->setCurrentIndex(0);
+            checked=valid&&ok->isEnabled();
+            if(!checked){dialog->reject();return;}
+            ok->click();
+        });
+        QTimer timeout;timeout.setSingleShot(true);
+        connect(&timeout,&QTimer::timeout,&panel,[&]{if(auto *m=qobject_cast<QDialog *>(QApplication::activeModalWidget()))m->reject();});
+        timeout.start(10000);driver.start();sizeButton->click();driver.stop();timeout.stop();
+        QVERIFY(checked);
+        const auto applied=*doc.model()->find<LayoutAccessory>(label.id);
+        QCOMPARE(applied.text,exact);QCOMPARE(applied.notes,label.notes);
+        const auto metadata=applied.extra.value(u"labelSizing").toObject();
+        QCOMPARE(metadata.value(u"legendText").toString(),exact);QCOMPARE(metadata.value(u"fontPointSize").toDouble(),15.0);
+        QCOMPARE(metadata.value(u"printedSource").toString(),u"font"_s);
+        QCOMPARE(metadata.value(u"manualLegendMm").toDouble(),32.0);
+        QVERIFY(metadata.value(u"suggestedHeightMm").toDouble()>0);
+        const auto measured=metadata.value(u"legendMm").toDouble();
+        QVERIFY(std::abs(applied.coverLengthMm-measured*1.25*1.25)<1e-9);
+        doc.undoStack()->undo();QCOMPARE(*doc.model()->find<LayoutAccessory>(label.id),before);
+        doc.undoStack()->redo();QCOMPARE(*doc.model()->find<LayoutAccessory>(label.id),applied);
+
+        // Explicit None and reattach must not silently discard the exact length.
+        const auto oldCover=applied.coverSleevingId;
+        coverSelector->setCurrentIndex(0);emit coverSelector->activated(0);
+        QCOMPARE(doc.model()->find<LayoutAccessory>(label.id)->coverLengthMm,0.0);
+        const int index=coverSelector->findData(oldCover);QVERIFY(index>0);
+        coverSelector->setCurrentIndex(index);emit coverSelector->activated(index);
+        QCOMPARE(doc.model()->find<LayoutAccessory>(label.id)->coverLengthMm,applied.coverLengthMm);
+        QCOMPARE(doc.model()->find<LayoutAccessory>(label.id)->text,exact);
+        auto *part=named<QLineEdit>(panel,u"Accessory part number"_s);QVERIFY(part);
+        part->setText(u"LBL-LINES-2"_s);emit part->editingFinished();
+        const auto final=*doc.model()->find<LayoutAccessory>(label.id);
+        QCOMPARE(final.coverLengthMm,applied.coverLengthMm);
+
+        QTemporaryDir temp;QVERIFY(temp.isValid());QString error;
+        const QString path=temp.filePath(u"multiline.tbh"_s);
+        QVERIFY2(doc.saveAs(path,&error),qPrintable(error));
+        Document reopened;reopened.model()->setUserLibrary({});
+        QVERIFY2(reopened.open(path,&error),qPrintable(error));
+        QCOMPARE(*reopened.model()->find<LayoutAccessory>(label.id),final);
+        const auto bom=bom::buildBom(reopened.model()->harness(),reopened.model()->library());
+        const auto csv=bom::sectionToCsv(bom,bom::CsvSection::Parts,Units::Millimeters);
+        const auto records=io::readCsvRecords(csv.toUtf8(),&error);
+        QVERIFY(error.isEmpty());
+        int matches=0;
+        for(const auto &record:records)if(record.cells.size()==5&&record.cells[1]==final.partNumber){
+            ++matches;QCOMPARE(record.cells[3],u"1"_s);QCOMPARE(record.cells[4],exact);
+        }
+        QCOMPARE(matches,1);
+
+        // A schematic tag has full hard-line bounds and no elision, with
+        // appropriate selection geometry and branch-side clearance.
+        LayoutAccessory tag=final;tag.text=three;
+        LayoutAccessoryItem item(tag);item.setPlacement(QPointF(),QPointF(1,0),4);
+        const QRectF multiline=item.tagRect();QVERIFY(multiline.height()>35&&multiline.top()>2);
+        QVERIFY(item.boundingRect().contains(multiline)&&item.shape().contains(multiline.center()));
+        tag.text=u"Around Text"_s;item.setAccessory(tag);QVERIFY(item.tagRect().height()<multiline.height());
+        tag.text=three;item.setAccessory(tag);item.setPlacement(QPointF(),QPointF(0,1),4);QVERIFY(item.tagRect().left()>2);
+
+        // Native evidence at the exact tested revision, including the PDF.
+        const auto out=qEnvironmentVariable("TBH_CATALOG_SCREENSHOT_DIR");
+        const QString pdf=out.isEmpty()?temp.filePath(u"multiline-label.pdf"_s):QDir(out).filePath(u"multiline-label-1.11.pdf"_s);
+        QVERIFY2(exportBuildPackage(*reopened.model(),pdf,PdfExportOptions{},&error)>0,qPrintable(error));
+        if(!out.isEmpty()){
+            QTimer::singleShot(0,&panel,[&]{
+                auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());
+                if(!dialog)return;
+                auto *edit=named<LabelTextEdit>(*dialog,u"Label text"_s);
+                if(edit){edit->setPlainText(three);dialog->resize(850,720);QTest::qWait(30);checked=dialog->grab().save(QDir(out).filePath(u"multiline-label-sizing-1.11.png"_s));}
+                dialog->reject();
+            });
+            checked=false;sizeButton->click();QVERIFY(checked);
+            QGraphicsScene scene;auto *drawn=new LayoutAccessoryItem(tag);
+            scene.addItem(drawn);drawn->setPlacement(QPointF(),QPointF(1,0),4);
+            QImage image(640,300,QImage::Format_ARGB32_Premultiplied);image.fill(Qt::white);
+            QPainter painter(&image);scene.render(&painter,QRectF(0,0,640,300),drawn->boundingRect().adjusted(-10,-10,10,10));painter.end();
+            QVERIFY(image.save(QDir(out).filePath(u"multiline-layout-tag-1.11.png"_s)));
+        }
     }
 
     void existingProfileUpdateActualUiTapeAndNativeConnector()

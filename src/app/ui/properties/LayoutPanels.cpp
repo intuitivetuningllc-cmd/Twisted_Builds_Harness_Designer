@@ -12,6 +12,8 @@
 #include "ui/Format.h"
 #include "ui/CatalogPicker.h"
 #include "ui/LabelSizingDialog.h"
+#include "ui/LabelText.h"
+#include <QTextDocument>
 #include "ui/ProtectionDialog.h"
 #include "ui/properties/PanelWidgets.h"
 
@@ -413,11 +415,9 @@ AccessoryPanel::AccessoryPanel(Document *document, QWidget *parent)
     : QWidget(parent)
     , m_document(document)
     , m_kind(new QComboBox(this))
-    , m_text(new QLineEdit(this))
+    , m_text(new LabelTextEdit(this))
     , m_partNumber(new QLineEdit(this))
     , m_cover(new QComboBox(this))
-    , m_coverLength(new QLineEdit(this))
-    , m_coverUnits(new QLabel(this))
     , m_distance(new QLineEdit(this))
     , m_distanceUnits(new QLabel(this))
     , m_distanceNote(new QLabel(this))
@@ -436,19 +436,14 @@ AccessoryPanel::AccessoryPanel(Document *document, QWidget *parent)
     m_cover->setAccessibleName(tr("Label cover"));
     m_cover->setToolTip(tr("Protective cover over the label, e.g. clear heat shrink, from the sleeving "
                            "library. Its length is added to the sleeving totals in the BOM."));
-    m_coverLength->setAccessibleName(tr("Cover length"));
     m_distance->setAccessibleName(tr("Distance along the segment"));
     m_distanceNote->setWordWrap(true);
     m_distanceNote->setEnabled(false);
 
-    auto *coverLengthRow = new QHBoxLayout;
-    coverLengthRow->addWidget(m_coverLength, 1);
-    coverLengthRow->addWidget(m_coverUnits);
     auto *labelForm = new QFormLayout(m_labelFields);
     labelForm->setContentsMargins(0, 0, 0, 0);
     labelForm->addRow(tr("&Text:"), m_text);
     labelForm->addRow(tr("&Cover:"), m_cover);
-    labelForm->addRow(tr("Cover length:"), coverLengthRow);
     auto *sizing = new QPushButton(tr("Size Label / Clear Cover…"), m_labelFields);
     connect(sizing, &QPushButton::clicked, this, &AccessoryPanel::sizeLabel);
     labelForm->addRow(sizing);
@@ -477,7 +472,8 @@ AccessoryPanel::AccessoryPanel(Document *document, QWidget *parent)
     layout->addLayout(form);
     layout->addStretch();
 
-    for (QLineEdit *edit : {m_text, m_partNumber, m_coverLength, m_distance})
+    m_text->onCommit = [this] { commitLabelText(); };
+    for (QLineEdit *edit : {m_partNumber, m_distance})
         connect(edit, &QLineEdit::editingFinished, this, &AccessoryPanel::commit);
     connect(m_kind, &QComboBox::activated, this, &AccessoryPanel::commit);
     connect(m_cover, &QComboBox::activated, this, &AccessoryPanel::commit);
@@ -493,7 +489,12 @@ AccessoryPanel::AccessoryPanel(Document *document, QWidget *parent)
 
 void AccessoryPanel::setAccessory(const QString &id)
 {
-    m_id = id;
+    if (m_id != id) {
+        commitLabelText();
+        m_id = id;
+        if (const auto *accessory = m_document->model()->find<LayoutAccessory>(id))
+            m_text->setLabelTextIfDifferent(accessory->text);
+    }
     refresh();
 }
 
@@ -505,14 +506,15 @@ void AccessoryPanel::refresh()
         return;
     const Harness &h = model->harness();
     const Units units = h.info.units;
-    const QSignalBlocker b1(m_kind), b2(m_text), b3(m_partNumber), b4(m_cover), b5(m_coverLength), b6(m_distance);
+    const QSignalBlocker b1(m_kind), b2(m_text), b3(m_partNumber), b4(m_cover), b6(m_distance);
     m_kind->setCurrentIndex(m_kind->findData(int(a->kind)));
     m_labelFields->setVisible(a->kind == AccessoryKind::Label);
     m_sizeClamp->setVisible(a->kind == AccessoryKind::Tie);
     const QString chooser = a->kind == AccessoryKind::Label ? tr("Choose Label Stock from Catalog…") : tr("Choose Cable Tie from Catalog…");
     m_catalogStock->setAccessibleName(chooser);
     m_catalogStock->setToolTip(chooser);
-    m_text->setText(a->text);
+    if (!m_text->document()->isModified())
+        m_text->setLabelTextIfDifferent(a->text);
     m_partNumber->setText(a->partNumber);
     // Heat shrink first: the usual label cover.
     m_cover->clear();
@@ -527,9 +529,6 @@ void AccessoryPanel::refresh()
     if (!a->coverSleevingId.isEmpty() && m_cover->findData(a->coverSleevingId) < 0)
         m_cover->addItem(tr("%1 (not in library)").arg(a->coverSleevingId), a->coverSleevingId);
     m_cover->setCurrentIndex(m_cover->findData(a->coverSleevingId));
-    m_coverLength->setText(a->coverLengthMm > 0 ? formatLength(a->coverLengthMm, units, false) : QString());
-    m_coverLength->setEnabled(!a->coverSleevingId.isEmpty());
-    m_coverUnits->setText(unitsSymbol(units));
     m_distanceUnits->setText(unitsSymbol(units));
     m_distance->setText(formatLength(a->offsetMm, units, false));
     const LayoutSegment *segment = model->find<LayoutSegment>(a->segmentId);
@@ -553,29 +552,28 @@ void AccessoryPanel::commit()
     const Units units = model->harness().info.units;
     LayoutAccessory updated = *current;
     updated.kind = AccessoryKind(m_kind->currentData().toInt());
-    updated.text = m_text->text().trimmed();
     updated.partNumber = m_partNumber->text().trimmed();
     if (updated.partNumber != current->partNumber || updated.kind != current->kind)
         updated.extra.remove(u"catalogRef");
     updated.coverSleevingId = updated.kind == AccessoryKind::Label ? m_cover->currentData().toString() : QString();
-    const QString priorLength=current->coverLengthMm>0?formatLength(current->coverLengthMm,units,false):QString();
-    const bool editedLength=m_coverLength->text()!=priorLength;
-    if (updated.coverSleevingId.isEmpty()) {
-        updated.coverLengthMm = 0;
-    } else if (!editedLength) {
-        // Preserve precision and mode. Reattaching a cover uses the saved desired length.
-        if(current->coverSleevingId.isEmpty() && updated.kind==AccessoryKind::Label)
-            updated.coverLengthMm=calc::labelSizingState(*current).coverMm.value_or(current->coverLengthMm);
-    } else {
-        const auto length=m_coverLength->text().trimmed().isEmpty()?std::optional(0.0):parseLength(m_coverLength->text(),units);
-        if(length&&std::isfinite(*length)&&*length>=0) {
-            updated.coverLengthMm=*length;
-            if(updated.kind==AccessoryKind::Label && updated.extra.value(u"labelSizing").isObject()) {
-                auto sizing=updated.extra.value(u"labelSizing").toObject();
-                sizing[u"coverMode"]=QStringLiteral("manual");
-                sizing[u"coverMm"]=*length;
-                updated.extra[u"labelSizing"]=sizing;
+    if (updated.coverSleevingId != current->coverSleevingId) {
+        if (updated.coverSleevingId.isEmpty()) {
+            // Keep the desired physical length for explicit reattachment,
+            // without opting an older unsized label into new cut calculations.
+            if (updated.kind == AccessoryKind::Label && current->coverLengthMm > 0) {
+                if (updated.extra.value(u"labelSizing").isObject()) {
+                    auto sizing = updated.extra.value(u"labelSizing").toObject();
+                    sizing[u"coverMm"] = current->coverLengthMm;
+                    updated.extra[u"labelSizing"] = sizing;
+                } else {
+                    updated.extra[u"detachedCoverLengthMm"] = current->coverLengthMm;
+                }
             }
+            updated.coverLengthMm = 0;
+        } else if (current->coverSleevingId.isEmpty()) {
+            updated.coverLengthMm = calc::labelSizingState(*current).coverMm.value_or(
+                current->extra.value(u"detachedCoverLengthMm").toDouble(current->coverLengthMm));
+            updated.extra.remove(u"detachedCoverLengthMm");
         }
     }
     const LayoutSegment *segment = model->find<LayoutSegment>(updated.segmentId);
@@ -588,6 +586,20 @@ void AccessoryPanel::commit()
             model, updated, updated.kind == AccessoryKind::Label ? tr("Edit label") : tr("Edit tie")));
     else
         refresh(); // undo invalid input
+}
+
+void AccessoryPanel::commitLabelText()
+{
+    if (!m_text->document()->isModified()) return;
+    auto *model = m_document->model();
+    const auto *current = model->find<LayoutAccessory>(m_id);
+    if (!current || current->kind != AccessoryKind::Label) return;
+    const auto text = m_text->labelText();
+    m_text->document()->setModified(false);
+    if (text == current->text) return;
+    auto edited = *current;
+    edited.text = text;
+    m_document->undoStack()->push(new UpdateEntityCommand<LayoutAccessory>(model, edited, tr("Edit label text")));
 }
 
 void AccessoryPanel::chooseCatalogStock()
@@ -636,6 +648,7 @@ void AccessoryPanel::chooseCatalogStock()
 
 void AccessoryPanel::sizeLabel()
 {
+    commitLabelText();
     sizeLabelAndCover(m_document,m_id,this);
 }
 

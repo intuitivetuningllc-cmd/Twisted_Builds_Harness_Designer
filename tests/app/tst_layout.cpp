@@ -14,6 +14,7 @@
 #include "schematic/SchematicScene.h"
 #include "schematic/SchematicView.h"
 #include "ui/Format.h"
+#include "ui/LabelText.h"
 #include "ui/properties/LayoutPanels.h"
 #include "ui/MainWindow.h"
 #include "ui/ProblemsPanel.h"
@@ -626,11 +627,14 @@ private slots:
         const QString id = view.addAccessoryAt(u"s2"_s, QPointF(400, 0), AccessoryKind::Label);
         QCOMPARE(model->find<LayoutAccessory>(id)->offsetMm, 150.0);
         QVERIFY(selection.selection().accessories.contains(id));
-        // Its text editor opens at once.
-        QLineEdit *editor = visibleEditor(view.viewport());
+        // Its explicit multiline text editor opens at once.
+        auto *dialog = view.findChild<QDialog *>();
+        QVERIFY(dialog);
+        auto *editor = dialog->findChild<LabelTextEdit *>();
         QVERIFY(editor);
-        editor->setText(u"ECU"_s);
-        QTest::keyClick(editor, Qt::Key_Return);
+        editor->setPlainText(u"ECU"_s);
+        dialog->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok)->click();
+        QCoreApplication::processEvents();
         QCOMPARE(model->find<LayoutAccessory>(id)->text, u"ECU"_s);
         QCOMPARE(view.layoutScene()->accessoryItem(id)->pos(), QPointF(400, 0));
         verifyLoadable(model->harness());

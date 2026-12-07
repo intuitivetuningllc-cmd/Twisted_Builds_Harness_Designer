@@ -13,6 +13,7 @@
 #include "model/Queries.h"
 #include "schematic/SchematicScene.h"
 #include "ui/Format.h"
+#include "ui/LabelText.h"
 #include "ui/WireColors.h"
 #include "ui/properties/PanelWidgets.h"
 #include "ui/theme/Theme.h"
@@ -24,6 +25,8 @@
 #include <QLocale>
 #include <QPainter>
 #include <QPdfWriter>
+#include <QTextLayout>
+#include <QTextOption>
 
 #include <algorithm>
 #include <functional>
@@ -105,6 +108,7 @@ struct Cell
     QString wireColor;   // base color: draws a swatch before the text
     QString wireStripe;
     bool checkbox = false;
+    bool literalLabel = false; // one hard line or a report-only continuation
 };
 
 Cell textCell(const QString &text)
@@ -264,7 +268,15 @@ qreal drawSlice(QPainter &p, const BlockSlice &slice, const QRectF &area)
             }
             p.setPen(kInk);
             const Qt::Alignment align = header ? Qt::AlignLeft : block.columns[c].align;
-            p.drawText(box, int(align | Qt::AlignVCenter), metrics.elidedText(cell.text, Qt::ElideRight, box.width()));
+            if (cell.literalLabel) {
+                QTextOption option(align | Qt::AlignVCenter | Qt::AlignAbsolute);
+                option.setWrapMode(QTextOption::NoWrap);
+                option.setFlags(QTextOption::IncludeTrailingSpaces);
+                option.setTabStopDistance(metrics.horizontalAdvance(QStringLiteral("    ")));
+                p.drawText(box, cell.text, option);
+            } else {
+                p.drawText(box, int(align | Qt::AlignVCenter), metrics.elidedText(cell.text, Qt::ElideRight, box.width()));
+            }
         }
         p.setPen(QPen(kGrid, pt(0.4)));
         p.drawLine(rowRect.bottomLeft(), rowRect.bottomRight());
@@ -417,8 +429,9 @@ QString unitsName(Units units)
 }
 
 std::vector<TableBlock> protectionBlocks(const Harness &harness, const Library &library,
-                                        const QFontMetricsF &metrics, qreal width)
+                                        const QPaintDevice *device, qreal width)
 {
+    const QFontMetricsF metrics(font(8), device);
     const bool hasLayers = std::any_of(harness.layoutSegments.begin(), harness.layoutSegments.end(),
         [](const auto &s) { return !s.protectionLayers.empty(); });
     const bool hasSizedLabels = std::any_of(harness.accessories.begin(), harness.accessories.end(),
@@ -514,7 +527,31 @@ std::vector<TableBlock> protectionBlocks(const Harness &harness, const Library &
     }
     for (const auto &a : harness.accessories) {
         if (a.kind != AccessoryKind::Label || !a.extra.value(u"labelSizing").isObject()) continue;
-        auto block = make(Tr::tr("Label — %1").arg(a.text));
+        // A fixed one-line heading cannot contain multiline text. Keep the
+        // short heading and put each literal hard line on its own report row;
+        // long lines continue into additional rows solely for page readability.
+        auto block = make(Tr::tr("Label — %1").arg(a.partNumber.isEmpty()?Tr::tr("custom stock"):a.partNumber));
+        QString caption=Tr::tr("Label text");
+        const auto appendLine=[&](const QString &line){
+            Cell cell=textCell(line);cell.literalLabel=true;
+            block.rows.push_back({textCell(caption),std::move(cell)});
+            caption.clear();
+        };
+        for(const auto &hardLine:normalizeLabelText(a.text).split(u'\n',Qt::KeepEmptyParts)){
+            if(hardLine.isEmpty()){appendLine({});continue;}
+            QTextLayout layout(hardLine,font(8),device);
+            QTextOption option(Qt::AlignLeft|Qt::AlignAbsolute);
+            option.setWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
+            option.setFlags(QTextOption::IncludeTrailingSpaces);
+            option.setTabStopDistance(metrics.horizontalAdvance(QStringLiteral("    ")));
+            layout.setTextOption(option);layout.beginLayout();
+            while(true){
+                auto line=layout.createLine();if(!line.isValid())break;
+                line.setLineWidth(std::max<qreal>(1,width*0.8-pt(8)));
+                appendLine(hardLine.mid(line.textStart(),line.textLength()));
+            }
+            layout.endLayout();
+        }
         add(block, Tr::tr("Finished label"), formatLength(a.extra.value(u"labelSizing").toObject().value(u"labelMm").toDouble(), harness.info.units));
         if (!a.coverSleevingId.isEmpty()) {
             add(block, Tr::tr("Finished cover"), formatLength(a.coverLengthMm, harness.info.units));
@@ -734,7 +771,7 @@ int exportBuildPackage(const HarnessModel &source, const QString &path, const Pd
     for (TableBlock &block : cableBlocks(harness))
         cutList.push_back(std::move(block));
     const std::vector<TableBlock> pinouts = pinoutBlocks(harness);
-    const auto protection = protectionBlocks(harness, model.library(), QFontMetricsF(font(8), &writer), content.width());
+    const auto protection = protectionBlocks(harness, model.library(), &writer, content.width());
     auto addTableSheets = [&](const QString &title, const QString &subtitle, const std::vector<TableBlock> &blocks) {
         for (const std::vector<BlockSlice> &slices : paginate(blocks, content.height())) {
             sheets.push_back({title, subtitle, [slices](QPainter &p, const QRectF &area) {

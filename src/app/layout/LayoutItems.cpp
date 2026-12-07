@@ -4,6 +4,7 @@
 
 #include "layout/LayoutScene.h"
 #include "ui/CanvasView.h"
+#include "ui/LabelText.h"
 #include "ui/Twist.h"
 
 #include <QApplication>
@@ -946,9 +947,12 @@ void LayoutAccessoryItem::layoutTag()
     QPointF normal(-m_tangent.y(), m_tangent.x());
     if (normal.y() < 0 || (std::abs(normal.y()) < 1e-6 && normal.x() < 0))
         normal = -normal;
-    const QFontMetricsF metrics(captionFont(false));
-    const QSizeF size(std::min(metrics.horizontalAdvance(tagText()), 160.0) + 10, kCaptionHeight + 2);
-    const QPointF anchor = normal * (m_lineWidth / 2 + kTagGap + size.height() / 2);
+    const HardLineLayout text(tagText(), captionFont(false));
+    const QSizeF size = text.size() + QSizeF(10, 6);
+    // Project the whole rectangular tag onto the normal so even a tall or wide
+    // multiline tag stays clear of its own bundle, including vertical branches.
+    const qreal halfExtent = (std::abs(normal.x()) * size.width() + std::abs(normal.y()) * size.height()) / 2;
+    const QPointF anchor = normal * (m_lineWidth / 2 + kTagGap + halfExtent);
     m_tag = QRectF(anchor - QPointF(size.width() / 2, size.height() / 2), size);
 }
 
@@ -1016,13 +1020,15 @@ void LayoutAccessoryItem::paint(QPainter *painter, const QStyleOptionGraphicsIte
     const qreal tagLength = std::hypot(tagCenter.x(), tagCenter.y());
     if (tagLength > 1e-6) {
         const QPointF unit = tagCenter / tagLength;
-        painter->drawLine(unit * (m_lineWidth / 2 + 2), unit * (tagLength - m_tag.height() / 2));
+        const qreal reach = std::min(
+            std::abs(unit.x()) > 1e-6 ? m_tag.width() / (2 * std::abs(unit.x())) : tagLength,
+            std::abs(unit.y()) > 1e-6 ? m_tag.height() / (2 * std::abs(unit.y())) : tagLength);
+        painter->drawLine(unit * (m_lineWidth / 2 + 2), unit * (tagLength - reach));
     }
     painter->drawRect(m_tag);
     painter->setFont(captionFont(false));
-    const QFontMetricsF metrics(captionFont(false));
-    painter->drawText(m_tag, Qt::AlignCenter,
-                      metrics.elidedText(tagText(), Qt::ElideRight, m_tag.width() - 6));
+    const HardLineLayout textLayout(tagText(), captionFont(false));
+    textLayout.draw(*painter, m_tag.topLeft() + QPointF(5, 3));
 }
 
 } // namespace tbh::app

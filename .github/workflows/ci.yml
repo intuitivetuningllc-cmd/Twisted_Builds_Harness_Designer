@@ -89,11 +89,23 @@ jobs:
           $exe = $tests[0].command[0]
           if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw "CTest executable not found: $exe" }
           $log = Join-Path $env:RUNNER_TEMP 'catalog-render-verification.txt'
-          $test = Start-Process -FilePath $exe -ArgumentList 'catalogImagesAndCategoryHeaderPersistence', 'existingCatalogSelectionCoverage', 'selectionsHeadersLabelsTiesRoundTrip', 'catalogPickerExactIdentityAndBackshell', 'labelSizingActualDialogRoundTrip', '-o', ('"' + $log + ',txt"') -WorkingDirectory (Split-Path -Parent $exe) -WindowStyle Hidden -PassThru
+          $env:TBH_FONT_METRICS_FILE = Join-Path $env:RUNNER_TEMP 'label-font-metrics-100.txt'
+          $test = Start-Process -FilePath $exe -ArgumentList 'catalogImagesAndCategoryHeaderPersistence', 'existingCatalogSelectionCoverage', 'selectionsHeadersLabelsTiesRoundTrip', 'catalogPickerExactIdentityAndBackshell', 'labelSizingActualDialogRoundTrip', 'labelFontHardLines', 'multilineLabelEditorAndOutputs', '-o', ('"' + $log + ',txt"') -WorkingDirectory (Split-Path -Parent $exe) -WindowStyle Hidden -PassThru
           $null = $test.Handle
           if (-not $test.WaitForExit(60000)) { Stop-Process -Id $test.Id; throw 'Native catalog rendering test timed out.' }
           if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log }
           if ($test.ExitCode -ne 0) { throw "Native catalog rendering verification failed: $($test.ExitCode)" }
+          $baselineMetrics = $env:TBH_FONT_METRICS_FILE
+          $env:TBH_FONT_METRICS_FILE = Join-Path $env:RUNNER_TEMP 'label-font-metrics-150.txt'
+          $env:QT_SCALE_FACTOR = '1.5'
+          $scaledLog = Join-Path $env:RUNNER_TEMP 'label-scale-verification.txt'
+          $test = Start-Process -FilePath $exe -ArgumentList 'labelFontHardLines', '-o', ('"' + $scaledLog + ',txt"') -WorkingDirectory (Split-Path -Parent $exe) -WindowStyle Hidden -PassThru
+          $null = $test.Handle
+          if (-not $test.WaitForExit(30000)) { Stop-Process -Id $test.Id; throw 'Scaled font test timed out.' }
+          Get-Content -LiteralPath $scaledLog
+          if ($test.ExitCode -ne 0 -or (Get-FileHash -LiteralPath $baselineMetrics).Hash -ne (Get-FileHash -LiteralPath $env:TBH_FONT_METRICS_FILE).Hash) { throw 'Physical label dimensions changed with display scaling.' }
+          Remove-Item Env:QT_SCALE_FACTOR
+          "Identical Arial-family width and height at 100% and 150% scale: $(Get-Content -LiteralPath $baselineMetrics)" | Set-Content -LiteralPath (Join-Path $env:TBH_CATALOG_SCREENSHOT_DIR 'label-scale-verification.txt')
       - name: Stage portable Windows app
         if: runner.os == 'Windows'
         shell: pwsh
@@ -132,10 +144,11 @@ jobs:
           Copy-Item docs/CATALOG_REVIEW_1_8.md $catalogDir
           Copy-Item docs/CATALOG_REVIEW_1_9.md $catalogDir
           Copy-Item docs/CATALOG_REVIEW_1_10.md $catalogDir
+          Copy-Item docs/CATALOG_REVIEW_1_11.md $catalogDir
           $evidence = Join-Path $env:RUNNER_TEMP "catalog-verification"
           if (-not (Test-Path (Join-Path $evidence "representative-dr25.png"))) { throw "Catalog rendering verification screenshots missing." }
           if (-not (Test-Path (Join-Path $evidence "enlarged-dtm04-4p.png"))) { throw "Enlarged pinout verification screenshot missing." }
-          foreach ($rendered in @('search-tesa-1.10.png','backshell-1.10.png','label-sizing-1.10.png')) {
+          foreach ($rendered in @('search-tesa-1.10.png','backshell-1.10.png','label-sizing-1.10.png','multiline-label-sizing-1.11.png','multiline-layout-tag-1.11.png','multiline-label-1.11.pdf','label-scale-verification.txt')) {
             if (-not (Test-Path (Join-Path $evidence $rendered))) { throw "Missing native GUI verification: $rendered" }
           }
           $previewName = (Select-String -Path build/release/CMakeCache.txt -Pattern '^TBH_PREVIEW_NAME:INTERNAL=(.+)$').Matches[0].Groups[1].Value
