@@ -1,5 +1,9 @@
 # Twisted Builds Harness Designer — Master Requirements and RapidHarness Review
 
+> **Current checkpoint — CatalogReview1.9 delivered, December 7, 2026 (America/New_York):** The user reports that Codex is done. Build `3556b349cc03a13576b0ac92647f1ee604b71d2b` and its Windows artifact are available; independent delivery review is recorded in **Section 28**, following Codex's developer evidence in Section 27. **CR19-01 through CR19-04 remain awaiting user acceptance.** CatalogReview1.8 remains the last accepted application baseline within the previously recorded test scope. The next action is the four bounded 1.9 checks; no 1.10 assignment or broader feature work is authorized by this checkpoint.
+>
+> The checkpoint immediately below is the pre-1.9 handoff, retained as history. The completed 1.6 clean reset remains historical authorization only; preserve the current library and projects.
+
 > **Current checkpoint — December 7, 2026 (America/New_York):** The application baseline is **CatalogReview1.8**, build `81ec769fe6a217466de19015efbd8fbc757a1d8f`. The user has passed maximized startup and the DTM04-4P enlargement function (Sections 23–24).
 >
 > **Current bounded assignment:** **CatalogReview1.9 — existing library selection completion**, specified in **Sections 25–26**. These sections control the next task. Earlier version labels and statements naming an older "current" assignment are retained historical snapshots.
@@ -1683,3 +1687,39 @@ numbered as defined in Section 26.6:
 Developer checks passed; manual user acceptance remains pending.
 Issue #2 remains open. Never reset or reimport the accepted starter just
 to install this revision; all earlier ideas and status records stay readable.
+
+
+## 28. CatalogReview1.9 — delivery review and user-test handoff
+
+**Recorded:** December 7, 2026 (America/New_York). The user reported **“codex is done.”** This confirms the user's report of developer completion; it is not a report that the four 1.9 acceptance checks passed. This entry preserves Sections 1–27, all requirements, prior decisions, failures, corrections, and acceptance history.
+
+### 28.1 Independently checked delivery evidence
+
+The repository branch `feature/catalog-stage-2a` was checked at `e4500abfce18b68dc0bf141e9fa0d1043ab758a5`. [Final CI run 47911811269](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/47911811269) is completed/success for build `3556b349cc03a13576b0ac92647f1ee604b71d2b`. Job metadata records successful build/test steps on Windows x64, Linux, and **macOS 15 Intel**. Windows native catalog verification also succeeded. ARM-native execution was not established by this run.
+
+The run's artifact metadata shows both archives unexpired. GitHub's Windows SHA-256 and templates SHA-256 match the values in Section 27 and [Codex's completion report](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/issues/2#issuecomment-7495542628). This delivery review inspected GitHub metadata and source; it did not independently download/hash archive bytes or run the Windows binary. The actual archive/CLI/native-GUI checks and 21/21 per platform, 63/63 total suite counts remain explicitly attributed to Codex's recorded developer verification.
+
+- [Windows x64 portable download](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/47911811269/artifacts/16102011165).
+- [Templates download](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/47911811269/artifacts/16099924635).
+- Application implementation `0de56a43668ae0364eb7008070613da26fdff177` to final build `3556b349cc03a13576b0ac92647f1ee604b71d2b` changes only CI runner selection.
+- Final build to reviewed branch head `e4500abfce18b68dc0bf141e9fa0d1043ab758a5` changes only this Master, adding 161 lines with none deleted. No application changes followed the tested package at that point.
+- This current entry and checkpoint are a further documentation-only update; they do not alter that binary.
+
+### 28.2 Actual UI paths checked for the four existing acceptance items
+
+Keep the four test numbers from Sections 26.6–27. Do not introduce a different numbering scheme or count the setup as an additional acceptance check.
+
+1. **CR19-01 — Availability messages — pending.** Open **Edit → Parts Library…**, use Catalog, and select a representative tesa tape, clamps **151-01439** and **151-01457**, and backshell **1028-027-0405**. Details should name the existing tape-layer path, **Review Clamp Size…**, and the **DTM04-4P** connector's Backshell field respectively. The conflicting/unknown fit for 151-01457 must remain explicit. This is a classification/path-text check, not a repeat of accepted tape behavior or a new fit validation.
+2. **CR19-02 — Header selection — pending.** In Schematic, select a connector and use the down-arrow beside **Part number** to choose **6437288-2**. The count-only confirmation's actual buttons are **Use schematic positions** and **Cancel**; do not instruct the user to find an Apply/OK button there. Cancel should preserve the old assignment and pins. Selecting again and accepting should show exact TE Connectivity identity and 34 schematic positions with physical-label uncertainty retained. Undo/Redo should restore the old/new assignment. The other two headers remain part of developer coverage; do not infer user testing of all three from one tested example.
+3. **CR19-03 — Label stock — pending.** On a Layout segment, **right-click → Add Label Here**; enter label text, then use **Catalog…** beside the selected accessory's **Part number** in Properties. The chooser starts with **Choose exact stock**, and uses **OK/Cancel**. Change between **5273550001** and **0173830001**, retaining the leading zero, label text, position, and entered notes. Existing cover and manual settings should remain unchanged; Cancel and Undo/Redo should preserve/restore the assignment. A fresh label with empty/default cover and sizing cannot establish preservation of populated cover/manual sizing. If only the simple fixture is tested, record that narrower user scope and retain the populated-setting checks as developer evidence/unconfirmed by the user.
+4. **CR19-04 — Tie and persistence — pending.** On the same Layout segment, **right-click → Add Zip Tie Here**. Use **Catalog…** beside Part number to select **111-01914**, then OK. **BOM → Parts → Qty** should show one piece for this one tie, independent of package quantity 100. Save/reopen the test file and check exact header, label **0173830001**, and tie assignments. Use the BOM view's **Export CSV…** or **File → Export BOM (CSV)… → One File** for the exact-identity/quantity export check. Record whether the leading-zero identity was verified in the raw CSV or a text-preserving viewer; spreadsheet automatic number conversion must not be mistaken for changed export data.
+
+**One-time fixture setup if there is no existing Layout segment:** The user's last shown file had two schematic connectors and no Layout nodes/segments. Open the small test project and save a test copy as `CatalogReview1.9_Test.tbh` in the user's normal project location. In **Layout**, click **Place All**; click blank canvas to clear multiple selection, and move the connectors apart. Choose **Segment**, drag from one connector to the other, enter a test branch length such as **12 in**, press Enter, and return to **Select**. No schematic wire is required for these accessory selection checks. Skip this setup if a suitable segment already exists.
+
+The controls above were read in the delivered build's **MainWindow.cpp**, **LayoutView.cpp**, **properties/ConnectorPanel.cpp**, **properties/LayoutPanels.cpp**, and **BomView.cpp**. Source inspection establishes the paths and labels, not an independent runtime pass.
+
+### 28.3 Next step and preservation
+
+Close the older application normally, extract the 1.9 Windows portable archive, run `bin/twisted-harness-designer.exe`, and confirm the title identifies **CatalogReview1.9**. Use the accepted library in place. No starter import, clean reset, or project-folder recreation is needed for this revision.
+
+Wait for the user's four results and investigate any reported failure before assigning the next bounded change. Do not repeat accepted startup, enlarged DTM04-4P viewing, general search, or unrelated earlier tests without a demonstrated regression. The 143 supported selection paths among 151 starter identities do not close broader library completeness, physical pinout, compatibility, data-coverage, or the eight catalog-only workflow gaps. All retained future ideas remain in the Master. No new requirement or user acceptance is struck through by this delivery review.
