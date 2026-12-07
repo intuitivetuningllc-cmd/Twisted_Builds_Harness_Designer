@@ -14,6 +14,9 @@ remain. The existing constructor's restored size and independent Library
 dialog geometry are unchanged. No forced monitor or exclusive fullscreen,
 and no change to canvas grid/units or to intentional pan and zoom. Both
 command-line catalog/template exports still return before GUI creation.
+An empty startup did not previously emit the project-reset notification;
+the constructor now schedules the same deferred fit for both initial canvases
+that a project open uses. Deliberate zoom/pan still cancels a pending fit.
 
 ## DTM04-4P source review
 

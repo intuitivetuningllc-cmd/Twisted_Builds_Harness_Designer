@@ -179,6 +179,11 @@ MainWindow::MainWindow(Theme *theme, QWidget *parent)
     updateTitle();
     statusBar()->showMessage(tr("Ready"));
     resize(1400, 860);
+    // A fresh untitled startup does not emit harnessReset. Schedule the same
+    // deferred fit used when a project opens, once the maximized viewport has
+    // its final size. CanvasView cancels the pending fit on deliberate input.
+    m_schematic->fitWhenShown();
+    m_layout->view()->fitWhenShown();
 }
 
 bool MainWindow::layoutActive() const
