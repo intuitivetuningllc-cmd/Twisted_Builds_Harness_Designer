@@ -80,3 +80,7 @@ part of the requirements.
   preserve all existing functionality and defer all new non-library features.
 - **MR-D005 → MR-031 (2026-12-06):** independent source archive is retained;
   missing separate updated Master Requirements must be appended when received.
+
+## MR-D006 — user-supplied canonical requirements recovered (2026-12-06)
+
+The prior missing-attachment note is retained as history. The actual user-supplied [Master Requirements](../Twisted_Builds_Master_Requirements_2026-12-06.md) was found in Downloads and copied verbatim into the repository root. Its Section 11 IDs 001–090 and H01–H04 are canonical; Section 13 adds versioned developer evidence for 1.6 and a crosswalk to these historical MR IDs. Keep this reconstructed register and original origins; append subsequent status updates to the canonical document. The original user completion marks and unaccepted ideas are unchanged.

@@ -1,0 +1,868 @@
+# Twisted Builds Harness Designer — Master Requirements and RapidHarness Review
+
+> **Latest controlling update:** Show all documented key variants and label a source-supported default. The user authorizes a clean development-library rebuild because there are no existing preview projects to preserve. Keep all captured ideas permanently; strike through only completed requirements. **Sections 10–12 govern the current assignment; Section 9 is an earlier handoff retained as history.**
+
+**Review date:** December 6, 2026, America/New_York  
+**Current user-tested preview shown in screenshots:** CatalogReview1.4  
+**Latest developer-reported package:** CatalogReview1.5 ([completion report][U17]); manual acceptance is separate.  
+**Next assignment:** Finish the real-parts library; use CatalogReview1.6 for the next review package.  
+**Purpose:** Preserve the complete product direction, distinguish tested behavior from unfinished work, and identify useful ideas from official RapidHarness documentation.
+
+## Controlling scope correction — latest user instruction
+
+**First finish the library and import real manufacturer data while removing confusing shipped demonstration/default data. Then stabilize and test the existing software. Then add features gradually.** This sequence supersedes the earlier feature-first delivery plan in this review.
+
+Preserve completed CatalogReview1.5 work. During the library phase, make only the software changes necessary to import, categorize, find, select, save, migrate, and preserve real catalog data. The detailed requirements below remain recorded; their presence does not authorize expanding this immediate assignment.
+
+The user has now approved a future device/group preset for **ECUMaster EMU PRO 8**, containing its three connectors and retaining manufacturer base pin functions in the connector pin table. Section 4.4 records that requirement and its verified examples. Implementing the preset is deferred until after the library and stabilization phases.
+
+## 1. Overall assessment
+
+The project is moving toward the intended product: a practical harness-design application with real manufacturer parts, electrical connections, physical layout, protection materials, and manufacturing outputs. Several basic editing and persistence workflows have passed the user's tests. The main risk is losing the wider requirements while repeatedly repairing the latest preview.
+
+The next assignment should complete the real-parts catalog, the existing data-import and selection paths, and the removal of confusing shipped placeholders. The broader roadmap remains recorded, including independent unit preferences, first-connector placement, device presets, full boot and accessory assignment, shield termination, persistent layer-stack editing, label production, technical-document maintenance, supplier searching, and updates that preserve client data. Those features follow library acceptance and stabilization rather than expanding the current assignment.
+
+RapidHarness is a useful reference for connected workflows and manufacturing documentation. Its documented features are benchmarks, not proof that Twisted Builds has implemented them. New recommendations in this document are explicitly separated from recovered user requests and recorded project specifications.
+
+### Scope and evidence
+
+This review used:
+
+- The current conversation, screenshots, test results, and latest grid clarification.
+- Retrieved excerpts from earlier Twisted Builds conversations, including “Add User Defined Labels,” connector mating/preview, navigation, catalog, label, and tape discussions.
+- The available project development records in [Issue 1][U1], [Issue 2][U2], and its recorded refinements and completion reports.
+- Official RapidHarness help pages, dated release notes, tutorial chapter lists, screenshots, and a sample manufacturing PDF.
+
+This is not a claim that every historical chat transcript was available or reread word for word. Retrieved chat excerpts, logged development specifications, developer completion reports, and manual user acceptance are different kinds of evidence. Newer user instructions take precedence over older specifications.
+
+### Status language
+
+| Status | Meaning |
+|---|---|
+| User-confirmed | The user reported that the specific tested behavior worked. This does not certify every related feature. |
+| Open defect | A user test or screenshot shows a remaining problem. |
+| Partial / reported | Some implementation was reported or demonstrated, but the complete workflow has not passed user acceptance. |
+| Required, not confirmed | A recovered or recorded requirement remains in scope; completion is not established. |
+| New recommendation | An idea arising from this review, not a claim that the user previously requested it. |
+
+## 2. User acceptance baseline and latest developer report
+
+The table below records the user's CatalogReview1.4 tests. CatalogReview1.5 has since been reported ready at commit `a3ee542daa3bc532b73978a60d08b2ded27eeaf7`, with grid, tape-update, connector lookup, compact search, and clearance changes. Those developer-reported changes are not yet a replacement for the user's manual acceptance. Preserve them and verify the actual running version when retesting; do not diagnose a new build from an older application's screenshot. [CatalogReview1.5 report][U17]
+
+| Area | Evidence and status | What still needs attention |
+|---|---|---|
+| Library window | User-confirmed: all 13 categories accessible; maximize, title-bar maximize/restore, saved window size and column widths work. | Catalog contents and updater behavior need separate acceptance. |
+| Imported library records | User-confirmed: previously imported packs remain available. | Preserve them through subsequent upgrades and catalog changes. |
+| Search | User-confirmed: RT/RT-375 searches now find the 375 material. | `dtm4` still fails where `dtm 4` works; test normalization and aliases across categories. |
+| Schematic connectors | User-confirmed: one-sided pins, side flipping, reversed pin order without changing electrical connections, and attached wires when moved. | Exact manufacturer physical face and accessory selection remain separate work. |
+| Routing | User-confirmed: 45°/90° routes, movable bend points, moving connectors updates routes. | User still finds wire clearance near connectors too tight; protect readable escape segments and avoid bodies/labels. |
+| Navigation | User-confirmed: middle-button pan, middle-button double-click fit, wheel zoom. | Whole-workspace fit must include the new coordinate system and newly added objects. |
+| Additional protection | User-confirmed: multiple layers, independent reorder/remove, and both layers in the BOM. | Persistent stack interface, local fit explanations, and all material-specific calculations remain incomplete. |
+| Partial coverage | User found the whole-branch option and confirmed the partial-coverage control. | Full acceptance of every cut-length, offset, recommendation, and material-consumption case remains open. |
+| Locked layer behavior | User reported retaining the chosen layer while changing the layer underneath, with warnings. | Do not treat this as acceptance of every automatic/manual/locked interaction or verified physical fit. |
+| Save and reopen | User-confirmed: routes and protection layers survive reopening. | Continue checking new grid settings, part revisions, and newly completed workflows. |
+| Tape | Open defect: Tape & Wrap and Add Tape remain empty, including after Update Library. | The visible update-to-selection path must work before tape quantity calculations can be accepted. |
+| Physical connector preview | Open defect: user reported missing pinout/physical view even for a new connector and new project. | Reproduce with the actual upgraded library profile; distinguish exact supported geometry from unavailable geometry. |
+| Drawing coordinates | Open defect / changed requirement: fixed frame exists, but a newly added connector can sit outside it, and full zoom-out is unhelpful. | Implement the latest integrated workspace grid in Section 3. |
+| Labels, thermal checks, clamp/boot checks | Partial / reported in development records. | Require visible workflow and output acceptance; do not equate reported calculations with completed production functionality. |
+
+The [CatalogReview1.4 completion report][U3] identifies limits including the modal layer editor, restricted boot fit checking, limited sourced connector geometry, and deferred online features. The [latest logged user tests][U4] keep tape, compact connector search, and routing clearance open. A build report and automated tests do not override a reproducible failure in the user's installed profile.
+
+## 3. Retained grid specification — no additional feature expansion in the library phase
+
+The user's latest choice is the wider A–P layout with square cells and a corner size key. This supersedes the earlier 4:3 preference, reversed axes, one-foot imperial spacing, and standalone coordinate-frame approach.
+
+The grid implementation is now reported in CatalogReview1.5. Preserve it and retain these acceptance criteria for the existing-software stabilization phase. The new library-first priority does not require reimplementing or extending the grid now.
+
+| Property | Required behavior |
+|---|---|
+| Horizontal / X axis | A–P from left to right: 16 starting columns. |
+| Vertical / Y axis | 0–9 from top to bottom: 10 starting rows. |
+| Cell shape | Square in drawing space; do not stretch the cells to force a 4:3 frame. |
+| Starting shape | 16 columns × 10 rows, hence 16:10. |
+| Metric spacing | 25 cm × 25 cm, equivalent to 250 mm pitch. |
+| Imperial spacing | 6 in × 6 in, equivalent to 152.4 mm pitch. |
+| Corner key | Clearly show the active size, such as “Grid: 25 cm × 25 cm” or “Grid: 6 in × 6 in.” Include it in print/PDF. |
+| Meaning | A persistent workspace reference system used by objects, issue locations, navigation, and exported drawings. |
+| New objects | Newly placed or moved connectors and other objects automatically receive valid locations. No manual frame recreation. |
+| Growth | A–P and 0–9 are starting extents, not a placement limit. Continue letters and row numbers when the drawing grows. |
+| Stability | Pan, zoom, and growth at any boundary do not renumber stationary objects. Save and reopen preserves the origin and grid settings. |
+| Overview | Zoom to Fit and the full zoomed-out overview include all drawing objects and useful grid labels/key, without shrinking everything into a tiny patch of mostly empty canvas. |
+| Editing | Adding or dragging objects should not forcibly jump the viewport. Fine snapping remains independently usable. |
+| Screen and output | Coordinate references agree between drawing, Properties, Problems, print preview, and PDF. |
+
+### Locations and issue navigation
+
+Use readable references such as **Schematic / Sheet 1 / F4**. A wire issue may need its actual affected route or endpoints; a protection issue may need a branch and coverage interval. The location should identify the affected object, not merely repeat a stale text label.
+
+Selecting a problem should open the relevant view/sheet, focus the affected item at a useful scale, and highlight it. If a connector exists in the schematic but has not been placed in the layout, state that explicitly and provide a useful path to its known schematic location or placement action. Do not invent a layout coordinate for an unplaced object.
+
+Implementation decisions should preserve a stable origin when items move outside the initial top or left edge. Signed indices or another explicit extension can do this; automatically shifting the origin and renumbering the whole drawing cannot. This is an implementation recommendation supporting the user's stability requirement.
+
+Metric and imperial pitches are intentionally different, not simple alternative labels for the same square. Switching pitch may change cell addresses. Update all references and the key consistently while retaining physical geometry, entered branch lengths, electrical connections, and BOM quantities. Changing display or navigation settings must not rewrite manufacturing dimensions. Schematic spacing is not itself a measured wire length.
+
+### Grid acceptance examples
+
+1. Create a new sheet: A–P horizontal, 0–9 vertical, square cells, correct key.
+2. Add connectors beyond each of the four current edges: the workspace grows and each connector has a usable reference immediately, while existing addresses remain stable.
+3. Pan, zoom, and add another distant item: stationary items keep their references within the same grid mode.
+4. Click a problem involving the distant connector: it is located and highlighted.
+5. Save, reopen, and export PDF: references and key agree.
+6. Switch unit/grid mode: entered lengths and BOM remain unchanged; addresses and displayed key update together.
+
+## 4. Master functional requirements
+
+### 4.1 Drawing, electrical identity, and navigation
+
+| Requirement | Provenance / status | Acceptance intent |
+|---|---|---|
+| One-sided schematic pin blocks; flip connection side; reverse displayed pin order | Current-thread user request; core behavior user-confirmed. | Presentation changes preserve stable electrical endpoint identities. |
+| 45° and 90° routing, manual bends, editable routes | Current-thread request; core behavior user-confirmed. | Wires remain connected and do not pass behind unrelated connector bodies. |
+| More clearance around connector bodies and pins | Current user feedback; open defect. | Clear initial escape from a pin; readable nearby traces; moving a connector does not collapse clearance. |
+| Middle pan, wheel zoom, middle double-click fit | Prior request; user-confirmed. | Retain through grid and routing revisions. |
+| First-connector starting position | Retrieved direct user request from “Add User Defined Labels.” | On a blank drawing offer middle, left, right, or bottom so the user need not scroll before beginning. |
+| Independent unit preferences | Retrieved direct user request from the same discussion. | Wire size AWG/mm², lengths, and °C/°F are selected independently. For example: AWG wires, inch lengths, Celsius temperatures. |
+| Integrated workspace grid and issue location | Latest user decision. | Implement Section 3 rather than the earlier fixed overlay. |
+| Undo/redo and persistence across editing | Recorded project requirements and current save tests. | Meaningful actions are reversible; moving display geometry does not create accidental electrical joins or alter physical lengths. |
+
+### 4.2 Professional catalog, search, and client data
+
+The production baseline should contain real, identifiable manufacturer parts with sourced specifications. A growing preview catalog is not yet the requested complete client starting library. Client-created basic or generic records remain allowed and must be preserved.
+
+The 13 scoped categories are: wires/cables; connectors; contacts/seals/plugs; sleeving; boots/backshells; heat shrink; labels/markers; tape/wrap; lacing/ties; crimp terminations; splices/shield terminations; adhesives; mounting hardware. [Catalog specification][U2]
+
+| Requirement | Provenance / status | Acceptance intent |
+|---|---|---|
+| Exact manufacturer, orderable part number, variant, dimensions, units, sources, and verification state | Recorded catalog specification. | Family names and approximate defaults are not presented as verified orderable SKUs. Unknown data remains unknown. |
+| Complete approved baseline bundled with software | Direct user direction; recorded [production catalog plan][U5]. | A new client can start with usable manufacturer records without manually assembling packs. |
+| Update Library | Direct user direction; current visible tape path defective. | Compare installed data with available approved updates; preview additions/changes/conflicts; preserve imports, custom records, and project references. |
+| Persistent library across application releases | Direct user direction; imported-pack persistence user-confirmed. | Keep the user's data outside disposable release folders; upgrading does not require finding and reimporting old packs. |
+| Broad search and normalization | Retrieved chat requests plus current `dtm4` failure. | Case/spacing/punctuation normalization, multiple words in either order, partial words, exact part numbers, manufacturer/family, and aliases. Test `dtm4`, `dtm 4`, and RT-375 variants. |
+| User-defined application labels | Retrieved direct request. | Client can add terms such as “S54 PPS”; searches work across user labels and catalog identity. |
+| Public cross-references with private client additions | Retrieved direct request. | Public application/supplier aliases may enrich the catalog; private customer labels and proprietary design data are not published. |
+| Group keyed variants | Retrieved direct request. | Related keying variants are discoverable; a “master” or universal option is marked interchangeable only with supporting evidence. |
+| Useful supplier/manufacturer links | User liked the existing link. | Keep product/drawing/datasheet links accessible from the relevant part and design context. |
+| Broad protection materials, including Nomex | Retrieved request and recorded priority. | Expand verified material choices without using guessed ratings or dimensions. |
+
+### Immediate catalog cleanup rule
+
+Remove known application-supplied demonstration, fictional, and approximate placeholder records from the shipped production baseline and ordinary new-design choices. Identify them from their origin, rather than deleting every record with a generic name or incomplete field. Real source-backed manufacturer records are retained and corrected where needed.
+
+Existing project references and engineering snapshots must survive cleanup. Retire a referenced shipped placeholder from new selection while preserving its identity and saved values for old projects. Keep client-created basic parts, user edits, and imported real records. Do not silently substitute a real part for a legacy placeholder or label unverified data as verified. Uncertain record origins need an explicit cleanup report, not a destructive guess.
+
+Review library banners and verification labels so real manufacturer data is not presented as generic approximate defaults, and incomplete records are not presented as fully verified. Catalog completion means the stated, inventoried starter scope is usable; it does not mean every part in existence has been collected.
+
+The tape defect needs a traced end-to-end repair: packaged data → update manifest/payload → profile merge → category mapping → search/visibility → Add Tape selector. The available evidence does not establish which of these is the root cause. Repeating an import instruction does not resolve a reproduced update failure.
+
+Update: the [1.5 checkpoint][U18] reports a zero-selection/update-review cause and a repair. The library phase must validate the completed UI path and persistence using that build, rather than assume the earlier 1.4 defect remains unchanged.
+
+### 4.3 CSV, AI-assisted catalog population, and source maintenance
+
+The requested [CSV contract][U6] is a portable, documented interchange format, not just one sample spreadsheet.
+
+- One versioned model governs parser, exporter, validator, master template, category templates, and data dictionary.
+- Downloadable instructions let another AI research and fill a compatible CSV without manual reformatting.
+- Preserve exact identifiers, leading zeros, UTF-8, quoted commas/newlines, nested data where supported, and explicit units.
+- Preview additions, conflicts, validation errors, and row-level reasons before applying changes. Malformed catalog input must not leave a partially damaged library.
+- Imported AI research is not automatically verified. Retain source, document revision, evidence location, and review status.
+- Preserve legacy IDs and supported round trips; do not silently discard unknown fields.
+
+[Technical-document maintenance][U7] must distinguish product pages, drawings, datasheets, application instructions, and tooling documents. Retain source revision/history and distinguish “link checked” from “technical specification reviewed.” Saved projects retain the evidence and part revision used for that build; a changed webpage does not silently rewrite an old project.
+
+### 4.4 Connector representations and compatible assemblies
+
+| Requirement | Provenance / status | Acceptance intent |
+|---|---|---|
+| Real physical connector face | Direct user request, [recorded refinement][U8]; current lookup defect. | Manufacturer-referenced cavity arrangement, labels, keying, orientation, and view direction. Do not substitute invented geometry for unavailable evidence. |
+| Separate schematic block and physical face | Existing direction. | One-sided schematic editing remains convenient while the physical preview represents the selected housing accurately. |
+| Actual wire colors and tracers in cavities | Retrieved connector-preview request. | Preview, selected pin, connection table, and wire identity agree. |
+| Mating connectors and headers | Direct user request. | Show appropriate alternatives and key restrictions, with source-supported compatibility. |
+| Contacts, seals, plugs, locks, backshells, strain relief, and boots | Direct user requests and catalog specifications. | Selections are usable project assignments with correct quantities, not descriptive text alone. |
+| Changing connector identity | Recommended implementation safeguard. | Show cavity mapping and affected connections before replacing an incompatible cavity layout. |
+
+Compatibility is a relationship requiring evidence: a housing accepting a contact, a contact accepting a conductor, a seal accepting an insulation diameter, or two housings mating. Sharing a family label is not sufficient evidence.
+
+The [1.4 report][U3] describes a limited sourced face implementation. The user-facing failure remains open even if a clean developer fixture renders that face. Test the upgraded real profile, supported manufacturer aliases, a newly added connector, and a new project; do not assert the alias mechanism is the root cause until it is reproduced.
+
+Update: the [1.5 checkpoint][U18] reports reproduction and correction of the legacy `TE Deutsch` lookup. Its manual acceptance remains to be established; no broad connector-preview feature expansion belongs in the library-only assignment.
+
+#### Approved future device/group presets and base pin functions
+
+**Status: user-approved future requirement, deferred until library completion and current-software stabilization.** A device preset should place and associate multiple connector instances with their device roles, exact part identities, cavity numbering, and source-backed functions.
+
+The user's ECUMaster EMU PRO 8 example is confirmed by the manufacturer's [Pinout v1.0][E1]:
+
+| Device connector | Housing part number | Positions |
+|---|---|---|
+| A | 4-1437290-1 | 34 |
+| B | 1473416-1 | 26 |
+| C | 4-1437290-0 | 34 |
+
+The circled connector pin table should retain a **Base Function** field, alongside the editable project **Circuit / User Label** and the existing **Wired to** information. Verified examples from that document are A21 — Digital 1 (crank), C10 — Analog 1 (MAP), and C6 — H-bridge 1A.
+
+Base functions belong to the device/application preset and its source revision. A bare housing can be used by different devices, so its generic part record must not impose one ECU's signal assignments on all uses. Retain the base function when a user changes a project circuit name, moves or flips the connector, reorders displayed pins, copies the group, or saves and reopens the project. Store the pin identity separately from the display row.
+
+Record these future data requirements now. Import the real housing records through the current supported library format during the library phase. If the current format cannot store device-function mappings, preserve the verified source and backlog requirement without inventing unsupported CSV fields or beginning a new preset UI.
+
+### 4.5 Boots, backshells, and strain relief
+
+Boots must be usable in the design, not just searchable in the library. [Issue 1][U1] recorded seven catalog forms: straight, 45°, 90°, T-breakout, Y-breakout, multi-leg, and inline transition.
+
+The full workflow needs actual placement/assignment, orientation, connector or branch compatibility, per-opening dimensions, fit on each relevant branch, installation clearance, and BOM inclusion. The user specifically asked for boot support around DEUTSCH and AMP SUPERSEAL 1.0 applications.
+
+The current reported local opening-diameter check is partial. It does not establish complete multi-opening fit, installation-path feasibility, correct assignment, or a finished boot-placement workflow.
+
+### 4.6 Branch protection, stack editing, fit, and locking
+
+The [layer-stack specification][U9] calls for a persistent branch-properties manager with a useful local stack/cross-section view. The current modal editor is an intermediate step.
+
+- Multiple independent layers, ordered from inside to outside.
+- Whole-branch or partial coverage, with end A/B reference, start offset, installed coverage, cut length, and relevant allowance/waste.
+- A local interval model: a 10-inch sleeve changes the physical stack only over those 10 inches.
+- Actual manufacturer part, dimensions, installation type, measured/calculated OD, known/unknown fit, temperature evidence, and source links.
+- A lower-layer change recalculates affected outer fits and recommendations while retaining assigned outer parts.
+- Cable jacket and constituent conductors are not counted twice in OD or material quantities.
+- Hidden drawing layers still count in the BOM.
+- Actual assigned parts remain separate from proposed replacements.
+
+The [automatic/manual/locked specification][U10] requires automatic recommendations for new size-dependent parts, a clear action to accept a recommendation, retained manual choices, and locked assignments that change only after unlocking. Recalculation and warnings continue while locked. A branch-level Lock All Layers action and visible effective state belong in the full roadmap.
+
+Show what changed: old/new underlying OD, affected interval, fit result, assigned part, and proposed replacement. Even a locked part that still fits may need a visible changed-underlay indication. Aggregate related impacts rather than opening a separate modal warning for every downstream item.
+
+### 4.7 Tape and lacing
+
+The [tape specification][U11] includes actual part number and width, reference end, offset, axial coverage, wrap direction, overlap (50% default), anchor turns, waste, and local underlying size. Axial branch coverage, consumed tape length, and purchased roll quantity are distinct outputs. Apply waste once and aggregate by exact part identity.
+
+Measured OD/circumference overrides should be traceable. State the calculation assumptions and unresolved data. Multiple local wraps must remain independently editable.
+
+**CatalogReview1.4 acceptance blocker:** the user could not choose tape because the catalog and Add Tape selector remained empty after updating. CatalogReview1.5 reports a repair; the actual installed-profile path still needs manual acceptance. The tape calculation cannot be treated as user-tested while selection remains unconfirmed.
+
+Lacing records need meaningful material, finish, dimensions, strength, spool length, and application information. Stitch/spacing and consumption calculations require a documented method and remain future work unless separately demonstrated.
+
+### 4.8 Labels and clear tubing
+
+The [label specification][U2] and [clear-tubing refinement][U12] require more than a text annotation:
+
+- Editable text, font family/style/size, physical text measurement, and a manual measurement fallback.
+- Label stock, colors, orientation, branch position/offset, and useful printable-area information.
+- Default label length = measured rendered text length × 1.25.
+- Default clear-cover length = label length × 1.25, centered with equal overhang.
+- Global and per-label overrides for those factors.
+- Recorded example: 32 mm text → 40 mm label → 50 mm clear cover, leaving 5 mm overhang at each end.
+- Diameter fit calculated independently from those length multipliers, using the actual local stack and installation path.
+- Manufacturer/family/exact part selector with fit explanation, source, unknown data, and no-compatible-part state.
+- A standalone clear-tubing workflow with manual installed length, not only label covers.
+- Distinguish installed and cut length where documented shrink behavior requires it.
+- Warnings for coverage beyond branch limits; persistence, undo, BOM, cut list, and PDF.
+
+Printer/ribbon support, print-width optimization, and detailed wrap layout remain explicit later work in the current completion report. Keep those requirements visible.
+
+### 4.9 Shield and drain terminations
+
+The [shield specification][U13] requires an explicit termination workflow at end A, end B, or an intermediate point:
+
+- Use an existing drain or define a new drain lead with actual gauge, length, color, and destination.
+- Select solder sleeve, crimp termination, 360° backshell connection, or insulated/unconnected treatment as appropriate to the design.
+- The user controls single-end/both-end bonding and floating shields; the software must not silently add grounding.
+- Check documented jacket/shield/contact dimensions and installation requirements.
+- Include each installed sleeve or termination once in the BOM; include drain wire only when actually used.
+
+A catalog category for shield parts is not completion of the placement, connection, calculation, and manufacturing workflow.
+
+### 4.10 Thermal information and material evidence
+
+The [recorded thermal requirement][U14] distinguishes:
+
+1. The material's service-temperature rating.
+2. Measured thermal protection or temperature reduction under stated test conditions.
+
+Display method, source, conditions, and evidence alongside the result. Unmeasured data is unavailable, not zero. Multiple test conditions may require separate entries. Do not add layer ratings or measured reductions together, and do not automatically increase wire ampacity or temperature limits because a covering was added.
+
+An optional local design-temperature range can identify known limiting components, missing ratings, and incomplete coverage. Differential-temperature conversion uses a scale factor without an absolute-temperature offset. These are data and rule-check requirements, not a validated predictive thermal simulation engine.
+
+### 4.11 Manufacturing outputs and quantities
+
+The intended manufacturing information must stay consistent with the assigned design:
+
+- Drawing with project/revision identification, coordinates, notes, and selected visible details.
+- Engineering BOM containing each actual installed part and layer.
+- Wire and protection cut information with explained assumptions and overrides.
+- Cavity/termination information, contacts, seals, plugs, mates, backshells, and boots as applicable.
+- Label content and dimensions.
+- Quantities distinguished as installed, cut/prepared, waste-adjusted, and purchased where those meanings differ.
+- Clear unresolved-data warnings rather than false precision or invented zero values.
+
+CatalogReview1.4 already reports an Export Build Package (PDF) command. The recommendation is to extend and verify that existing output as the manufacturing workflows mature, including a dedicated tool/fixture preparation sheet and reusable or custom output templates. Those additions should be scheduled explicitly rather than silently added to the next bug-fix release.
+
+### 4.12 Three separate update and online workflows
+
+| Workflow | Intended behavior | Current status |
+|---|---|---|
+| Update Library | Compare curated part data, additions, revisions, compatibility and sources; preserve client records and project snapshots; review changes before adoption. | Requested; current tape path fails; full online catalog service remains later work. |
+| Check for Software Updates | Update the installed app while retaining projects, libraries, preferences, and recent paths. | Requested in the [software update direction][U15]; production updater remains later work. |
+| Online Searching in BOM | Find supplier offers for selected/all exact engineering parts and quantities. | Explicit [recorded future requirement][U16]. |
+
+BOM sourcing includes region/currency, stock and quantity, pack size, MOQ, order multiples, price tiers, comparable purchasable totals, additional offers, timestamps, supplier links, and export/grouping. Sourcing results remain separate from engineering identity and installed quantities. Purchase completion remains a user action.
+
+Online queries and updates are user initiated. Sourcing must explain and confirm the outgoing exact part numbers and quantities, without automatic background queries or uploading full proprietary projects, customer details, or private application labels. Public catalog maintenance and private customer design data remain separate.
+
+Local/offline editing, opening, and saving remain part of the desired architecture. Current runtime-network constraints are an implementation issue to resolve at the appropriate milestone; they do not erase these requested future online features.
+
+### 4.13 Releases and completion reporting
+
+- Use CatalogReview1.5, CatalogReview1.6, and sequential numeric names thereafter, following the user's naming request.
+- Preserve the current folder/data locations; avoid requiring a new client folder system for every release.
+- Migrations must preserve connections, project IDs, routes, assigned parts, layers, settings, and evidence. Keep recoverable originals when a file format is upgraded.
+- `DONE` is a completion signal after implementation, relevant tests, packaging, and the release report. It must not mean only that coding stopped or a plan was written.
+- A genuine blocker should identify the blocked action and exact user action needed. Do not substitute repetitive confirmations for authorized development work.
+- Report automated tests, packaging verification, manual tests, known limitations, and outstanding user acceptance separately.
+
+## 5. RapidHarness findings and recommended adaptations
+
+These are short summaries of official documentation. Recommendations are for Twisted Builds and should not be read as claims about current Twisted Builds capabilities. All scheduling labels in this historical comparison are subordinate to the controlling library-first sequence. The device/group preset has since become an explicitly approved future requirement; the remaining new ideas stay deferred.
+
+| Officially documented pattern | Recommended Twisted Builds adaptation | Priority |
+|---|---|---|
+| A connection is reflected in the drawing and related manufacturing outputs. [Connections][R1] | One shared electrical model with stable endpoints, synchronized canvas/table/Properties, and consistent BOM/cut information. | Foundational; preserve during current fixes. |
+| Rule-check results can locate affected objects. [September release][R2] | Sheet/view/grid reference and click-to-focus for actionable problems. | Reported in 1.5; verify in the stabilization phase. |
+| Wire routes can be highlighted using conductor and tracer colors. [Connections][R1] | Trace from a pin or table row through the schematic/layout, with matching cavity colors. | Retained later improvement after library completion and stabilization. |
+| Length dialogs expose contributing lengths and identifiable overrides. [Editing lengths][R3] | Explain route, connector/backshell, preparation, allowance, and final cut length; show unknown values and avoid double counting. | Manufacturing completion. |
+| Ordered coverings are checked against the underlying size; missing dimensions affect calculation availability. [Bundle diameters][R4] | Explain local stack fit and missing data, retaining Twisted Builds' partial coverage and locked selections. | Manufacturing completion. |
+| Named configurations reuse related parts. [Configurations][R5] | Evidence-backed assembly presets; the user has now additionally approved a device preset containing all EMU PRO 8 connectors and their base pin functions. | Approved future device preset; implement after library completion and stabilization. |
+| Editable designs and saved immutable versions are distinct. [Version control][R6] | Separate project revisions, part revisions, and application versions; preserve exact part evidence in saved builds. | Core data architecture. |
+| Spreadsheet imports map columns, resolve parts, preview changes, and support a single undo. [Connection import][R7] | Add a separate from-to wiring importer after the parts-catalog CSV contract is stable. | New recommendation. |
+| A tools table lists assembly equipment and where it is used separately from consumed BOM items. [Tools][R8] | Technician tool/fixture sheet linked to exact termination requirements. | New recommendation. |
+| Custom document pages and page order are supported. [October release][R9] | Later build packets with overview, build notes, selected images, tables, and consistent revision identity. | New recommendation. |
+| Explicit actions bring assigned bundle lengths to drawing scale. [To-scale drawings][R10] | Later formboard mode with a deliberate scale action and validated print scale. | New recommendation; not implied by the coordinate grid. |
+
+### Important distinctions
+
+RapidHarness documentation about assigning associated hardware does not establish a comprehensive manufacturer-verified compatibility database. Optional images do not establish a verified, interactive cavity-geometry catalog. Twisted Builds needs its own evidence-backed relationships and physical representations to satisfy the user's requirements.
+
+The referenced material did not establish the user's exact automatic A–P/0–9 location system, physical continuity-tester export, or an engineering thermal solver. Do not promise those as competitor features on this evidence.
+
+Older FAQ statements can conflict with newer specific documentation. Prefer feature-specific help and dated release notes. Custom documentation pages should not be assumed to prove electrical cross-sheet continuation behavior.
+
+Keep the desired Twisted Builds local project workflow. Use the reference material for interaction and information design; do not copy RapidHarness code, artwork, or sample generic catalog records into the product.
+
+## 6. Official help and pictures worth reviewing
+
+| Resource | Why it is useful |
+|---|---|
+| [RapidHarness support home][R0] | Entry point for the official help sections. |
+| [Tutorial chapter index][R11] | Useful chapters include connector accessories at 6:32, bundles and branch points at 31:59, Rule Checker at 40:03, and BOM/cut list at 40:53. These are published chapter markers, not a claim that every video was watched. |
+| [Rule Checker screenshot][P1] | Shows a problem list paired with a direct location control. |
+| [Colored wire highlighting screenshot][P2] | Shows actual conductor/tracer colors along routes beside connection tables. |
+| [Connection editor screenshot][P3] | Shows structured endpoint, wire, and termination editing. |
+| [Import review screenshot][P4] | Example of reviewing spreadsheet changes before import. |
+| [Official example harness PDF][P5] | Useful output structure: drawing, BOM, wiring/cut information, and labels. It is an older demonstration, not a source of verified production part records. |
+
+## 7. Controlling delivery sequence
+
+### Phase 1 — finish the library and real-data imports
+
+Use completed CatalogReview1.5 as the baseline. The next review package is CatalogReview1.6, focused on the existing library.
+
+1. Inventory all 13 categories, current packs and templates, exact records, aliases, sources, duplicates, conflicts, and shipped placeholders. Publish the intended starter coverage and actual gaps.
+2. Add and correct real manufacturer records in the existing supported format. Include the previously requested families and materials, and the three confirmed EMU PRO 8 housing identities, while retaining exact suffixes and key variants.
+3. Keep identity, units, relevant specifications, source document/revision, and confidence attached to each record. Unknown values remain unknown. Conflicting evidence must be resolved or shown; source-backed does not automatically mean independently verified.
+4. Remove confusing shipped demo/default records from the active production baseline and normal new selections using the preservation rule in Section 4.2.
+5. Verify fresh-profile initialization and existing-profile update/import. Records must appear in the correct category and current selectors; specifically test tesa in Tape & Wrap and Add Tape, RT-375, connector identities, and supported compact searches.
+6. Verify close/reopen, app restart, saved-project reopen, and repeated import/update without accidental duplication or data loss. Preserve existing project references and customer records.
+7. Package the actual reviewed catalog with the software and supply its matching import/export templates. Report category and family coverage, added/corrected/retired counts, sources, remaining missing data, and acceptance results.
+
+Only software changes necessary for those library workflows belong in this phase. Do not begin device presets, new grid features, new routing systems, expanded manufacturing workflows, supplier shopping, or production online update services here. Preserve already completed behavior.
+
+**Library acceptance:** the agreed starter catalog is populated with real, identifiable records; normal selection does not mix in shipped demo placeholders; imports/updates visibly apply; actual selectors can use the parts; data persists; old projects remain intact; remaining gaps are stated plainly. A successful parser run or a large row count alone does not establish completion.
+
+### Phase 2 — stabilize and test the existing software
+
+Use the completed real-parts library to exercise existing drawing, connection, grid, routing, protection, recommendation, label, BOM, print/PDF, undo, and save/reopen workflows. Reproduce and fix defects without expanding features. Distinguish automated tests, developer manual checks, and the user's acceptance on the installed build. The target is no known unresolved blocking defects in the agreed tested workflows, rather than an unsupported promise that software can be proved to contain no bugs.
+
+### Phase 3 — add retained features in small increments
+
+Choose a small feature or coherent group, implement it, test it, and review it before expanding again. The approved EMU PRO 8 device preset with retained base pin functions belongs here, alongside the earlier retained requirements. RapidHarness-inspired ideas stay in the backlog until selected. The user's new priority controls over older milestone suggestions.
+
+## 8. How to keep development aligned
+
+Maintain one requirements table with an identifier, origin, current status, affected release, and a concrete acceptance example. A developer may mark implementation reported; a visible failure remains open until the actual path passes. A catalog entry alone does not complete its design workflow. A new UI button alone does not complete its underlying calculation or output.
+
+For each release, report:
+
+- What is now possible for the user.
+- Which previously reported failure was reproduced and resolved.
+- Which automated and interactive checks were performed, and on what profile/build.
+- Exact packaged build/version and launch path.
+- Remaining limitations and requirements carried forward.
+- A short user test list covering the changed behaviors.
+
+This review does not start a local Codex task or modify the repository. It is a consolidated requirements and research handoff for the existing development workflow.
+
+## 9. Current Codex assignment — library completion only
+
+Continue from the completed CatalogReview1.5 baseline. Prepare CatalogReview1.6 with the following scope:
+
+- First finish the library and real manufacturer-data imports. Then we will stabilize existing software. New features come later in small increments.
+- Inventory the 13 categories, existing packs, import/export schema, real records, duplicates, source conflicts, missing families, and known shipped demo/default entries. State the starter-library coverage being completed.
+- Import and correct actual manufacturer/orderable parts with exact variants, units, documented specifications and source links. Use authoritative manufacturer documents; keep unknown or disputed data explicit. Preserve suffixes, leading zeros, keys, and distinct pin/socket variants.
+- Include the requested protection and connector families. Ensure tesa appears in Tape & Wrap and Add Tape, RT-375 remains searchable, and the supported connector searches and selectors work. Add the source-backed EMU PRO 8 housings A 4-1437290-1, B 1473416-1, and C 4-1437290-0 through the existing supported catalog format.
+- Remove application-supplied fictional/demo/approximate placeholder data from the shipped production baseline and ordinary new-design choices. Do not delete client-created parts or imported real records. Preserve existing projects' referenced records and saved values; retire legacy placeholders from new selection instead of breaking old designs. Do not silently substitute parts.
+- Fix only code defects necessary to import, categorize, search, select, save, migrate, and preserve the library. Use the completed 1.5 changes; do not start additional grid, routing, device-preset, or other feature work.
+- Verify the actual UI in both fresh and existing profiles: import/update results, category and selector availability, search, save/reopen, app restart, old-project reopen, and repeated import without duplication. Package the real catalog and matching templates.
+- Report record/category/family coverage, sources, added/corrected/retired counts, unresolved data gaps and tests. Do not label missing data as complete or verified merely because it imports.
+- Record this approved future requirement without implementing its UI now: an EMU PRO 8 device preset groups A/B/C and retains the source-defined Base Function for each pin separately from the client's editable Circuit/User Label. Exact source: https://ecumaster.com/files/EMU_PRO/EMU_PRO_8_Pinout_v1.0.pdf . Preserve this requirement for Phase 3.
+- Keep the existing project/library folders and completed behavior intact. At completion provide the CatalogReview1.6 package, changes, limitations and a short library-only test list. Put DONE on screen only after implementation, relevant tests, packaging and the completion report. State any genuine blocker precisely.
+
+## Sources
+
+### Twisted Builds development records
+
+[U1]: https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/issues/1
+[U2]: https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/issues/2
+[U3]: https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/issues/2#issuecomment-7459146096
+[U4]: https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/issues/2#issuecomment-7463331920
+[U5]: https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/issues/2#issuecomment-7449143081
+[U6]: https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/issues/2#issuecomment-7426097958
+[U7]: https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/issues/2#issuecomment-7425604815
+[U8]: https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/issues/2#issuecomment-7450940807
+[U9]: https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/issues/2#issuecomment-7425497612
+[U10]: https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/issues/2#issuecomment-7425905452
+[U11]: https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/issues/2#issuecomment-7425232968
+[U12]: https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/issues/2#issuecomment-7424977080
+[U13]: https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/issues/2#issuecomment-7425350536
+[U14]: https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/issues/2#issuecomment-7425941534
+[U15]: https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/issues/2#issuecomment-7449717648
+[U16]: https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/issues/2#issuecomment-7425719970
+[U17]: https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/issues/2#issuecomment-7465772756
+[U18]: https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/issues/2#issuecomment-7465621101
+
+### ECUMaster source for the newly approved future preset
+
+[E1]: https://ecumaster.com/files/EMU_PRO/EMU_PRO_8_Pinout_v1.0.pdf
+
+### RapidHarness official documentation
+
+[R0]: https://rapidharness.com/support
+[R1]: https://rapidharness.com/support/design-types/harnesses/connections
+[R2]: https://rapidharness.com/support/software-overview/version-history/2026-09-10
+[R3]: https://rapidharness.com/support/design-types/harnesses/editing-lengths
+[R4]: https://rapidharness.com/support/design-types/harnesses/bundle-diameters
+[R5]: https://rapidharness.com/support/design-types/configurations
+[R6]: https://rapidharness.com/support/version-control
+[R7]: https://rapidharness.com/support/design-types/harnesses/importing-connections
+[R8]: https://rapidharness.com/support/design-types/tools
+[R9]: https://rapidharness.com/support/software-overview/version-history/2026-10-09
+[R10]: https://rapidharness.com/support/design-types/harnesses/to-scale-drawings
+[R11]: https://rapidharness.com/harness-software-tutorials
+
+### Official reference pictures and example
+
+[P1]: https://rapidharness.com/Images/support/release-notes/2026-09-10-09.png?v=1791557464
+[P2]: https://rapidharness.com/Images/support/release-notes/2026-10-16-07.png?v=1791918195
+[P3]: https://rapidharness.com/images/support/editing-a-connection.png?v=1714147283
+[P4]: https://rapidharness.com/images/support/import-connections-4-review.png?v=1791316537
+[P5]: https://rapidharness.com/Images/support/Example%20Harness%20600553-A1.pdf?v=1714147283
+
+## 10. Latest controlling clarification — all keys, clean library, permanent history
+
+**This section supersedes conflicting preview-data and search instructions in Sections 4.2, 7, and the earlier Section 9 handoff. Those earlier entries remain as readable history and are not marked complete. Section 12 is the active CatalogReview1.6 assignment.**
+
+### Show all documented keys and identify any supported default
+
+A family search shows all documented matching key variants, each as an identifiable result with its actual manufacturer part number, cavity count, pin/socket type, and key or variant label. Showing all keys does not merge their identities or declare them interchangeable. Exact-part searches rank the exact record first and keep related keys identifiable; an explicit key/filter may narrow the list.
+
+Label a manufacturer-supported default or standard key clearly, for example “Key A (default)” where the evidence supports that wording. Do not infer a default from alphabetical order, product color, popularity, or a family label. A default key is not a universal/master mating key. Keep the earlier request for a genuinely universal variant, if supported, as a distinct retained requirement.
+
+The user's `DTM04-6P — Key A (default) / Key B` example establishes the desired presentation, not a new manufacturer part-number definition. [TE's DTM ordering table][TEKEY1] lists its six-position example without a lettered key and documents the eight-position A/B/C/D variants. The live [DTM04-08PA page][TEKEY2] identifies A and the [DTM04-08PB page][TEKEY3] identifies B. This review did not establish that A is a manufacturer-designated default. Use the applicable primary data for each family instead of creating unsupported key records.
+
+### Clean development library is now authorized
+
+The user explicitly states that there are **no existing projects from these preview builds to preserve** and prefers a clean, correct library. For CatalogReview1.6, rebuilding or resetting this development preview catalog is authorized. Remove obsolete preview records, shipped sample/default placeholders, invalid duplicate imports, and stale catalog indexes/caches from active use. Previously imported records can be reused after validation; retaining them is not a reason to retain incorrect data.
+
+Do not spend this assignment preserving obsolete test records solely for backward compatibility. The active library, bundled seeds, startup initialization, pickers, and Restore Defaults must consistently use the reviewed real catalog. Test fixtures may remain isolated inside tests; they must not be shipped as customer catalog data.
+
+The authorization is limited to the current app's development catalog/profile data. It is not authorization to delete unrelated files or the Master Requirements, or to implement a wipe on every launch or future client update.
+
+**Retained future client-release requirement:** normal upgrades must preserve clients' real projects, custom parts, settings, and referenced engineering data. That requirement remains open and visible in the master register. The current clean-start decision is a scoped development exception, not completion or cancellation of the future requirement.
+
+### Permanent requirement and idea retention
+
+Every captured user request and assistant suggestion remains in this document with a stable identifier, origin, status, and acceptance history. New entries and corrections are appended. Older requirements, proposals, and superseded instructions remain readable.
+
+- **Complete:** strike through the requirement text only after its stated acceptance criteria are satisfied; retain version, recorded date, and evidence.
+- **Open, partial, blocked, or developer-reported:** keep readable and unstruck. A successful build or a DONE message alone is not full acceptance of an interactive workflow.
+- **Deferred or superseded:** keep readable and unstruck, with the newer decision linked. Changing direction is not completing the old instruction.
+- **Regression:** preserve the earlier completion record and append a linked reopened defect/follow-up. Do not erase the history.
+- **Compound feature:** complete and strike through only independently accepted subitems; keep unfinished portions open.
+
+Section 11 is the canonical status register. The detailed specifications and historical test tables above remain intact as reference material. Their preservation does not reauthorize superseded scope. The software priority remains library first, stabilization second, then small feature increments.
+
+## 11. Permanent requirements and suggestions register
+
+This register consolidates the requests and suggestions captured in the reviewed conversation, the retained detailed specifications above, and the earlier research review. It does not claim to recover messages that were never available. Add subsequently recovered ideas to this register without deleting existing entries.
+
+Completion entries below reflect the user's reported CatalogReview1.3/1.4 tests, recorded in the December 6, 2026 requirements review. Their original manual report is the evidence; this is not a claim that CatalogReview1.6 has been tested. New builds must still avoid regressions.
+
+### Accepted individual behaviors — keep completed entries
+
+| ID | Requirement | Completion record / evidence |
+|---|---|---|
+| 001 | ~~Make all 13 library category tabs accessible.~~ | User-confirmed, CatalogReview1.3 test report. |
+| 002 | ~~Provide a working maximize control for the library window.~~ | User-confirmed, CatalogReview1.3. |
+| 003 | ~~Maximize and restore the library by double-clicking its title bar.~~ | User-confirmed, CatalogReview1.3. |
+| 004 | ~~Retain library window size and column widths after reopening.~~ | User-confirmed, CatalogReview1.3. |
+| 005 | ~~Retain imported packs through closing and reopening the library/application.~~ | User-confirmed in the later 1.4 tests; the explicitly authorized 1.6 reset is a separate exception. |
+| 006 | ~~Find RT-375 using the reported RT search.~~ | User-confirmed in CatalogReview1.4; retest on the rebuilt catalog. |
+| 007 | ~~Show schematic connector pins on one side.~~ | User-confirmed, CatalogReview1.3. |
+| 008 | ~~Allow flipping the connector's connection side.~~ | User-confirmed, CatalogReview1.3. |
+| 009 | ~~Reverse displayed pin order while preserving electrical connections.~~ | User-confirmed, CatalogReview1.3. |
+| 010 | ~~Keep wires attached when moving connectors.~~ | User-confirmed, CatalogReview1.3. |
+| 011 | ~~Support the tested 45-degree and 90-degree wire routing modes.~~ | User-confirmed, CatalogReview1.3; clearance refinement remains 046. |
+| 012 | ~~Allow adding and moving wire bend points.~~ | User-confirmed, CatalogReview1.3/1.4. |
+| 013 | ~~Pan by holding the middle mouse button and dragging.~~ | User-confirmed, CatalogReview1.3. |
+| 014 | ~~Zoom to fit with a middle-button double-click.~~ | User-confirmed, CatalogReview1.3; new grid overview acceptance remains 045. |
+| 015 | ~~Zoom using the mouse wheel.~~ | User-confirmed, CatalogReview1.3. |
+| 016 | ~~Add an additional protection layer and assign two different layers.~~ | User-confirmed, CatalogReview1.3. |
+| 017 | ~~Reorder and remove protection layers independently.~~ | User-confirmed, CatalogReview1.3. |
+| 018 | ~~Include both assigned protection layers in the BOM.~~ | User-confirmed, CatalogReview1.3. |
+| 019 | ~~Retain routes and protection layers when saving and reopening.~~ | User-confirmed, CatalogReview1.3. |
+
+### Current library assignment and data requirements
+
+| ID | Requirement or idea | Status / origin / detailed reference |
+|---|---|---|
+| 020 | Finish a documented real-manufacturer starter catalog across the 13 categories; expose gaps honestly. | Current priority; direct user instruction; Sections 4.2 and 10. |
+| 021 | Rebuild/reset this disposable development library and remove incorrect preview/default data. | Authorized for 1.6 by the latest user clarification; not yet executed here. |
+| 022 | Ensure startup seeds, bundled packs, normal pickers, caches and Restore Defaults all use the reviewed real catalog. | Current library implementation requirement; prevents obsolete data returning. |
+| 023 | Show every documented matching key variant in family searches with exact part identities. | Current priority; latest user request; Section 10. |
+| 024 | Clearly label a documented default/standard key while retaining all other keys in the results. | Current priority; source-supported only; no assumption that A is default. |
+| 025 | Support case-insensitive partial and order-independent multi-keyword search, comma/space separators, compact family/count queries, aliases, and exact-part ranking. | Open / 1.5 implementation partly reported; Sections 4.2 and 10. |
+| 026 | Preserve suffixes, leading zeros, keying, gender/pin/socket distinctions and exact orderable variants. | Current catalog correctness requirement. |
+| 027 | Store manufacturer specifications, units, source revision and confidence; retain unknowns and conflicts honestly. | Current catalog correctness requirement; Section 4.2. |
+| 028 | Make real imports usable in the correct categories and existing selectors, including tesa under Tape & Wrap and Add Tape. | 1.5 repair reported; manual library acceptance still required. |
+| 029 | Report import/update additions, changes, skips, errors and selected counts; repeated imports remain idempotent. | Current data workflow; requires actual UI/persistence acceptance. |
+| 030 | Bundle the approved real catalog so clients do not assemble packs before starting. | Direct user request; current baseline goal. |
+| 031 | Provide master/category CSV templates, data dictionary and portable AI population instructions aligned with the parser/exporter. | Required; reported portions need round-trip acceptance; Section 4.3. |
+| 032 | Validate CSV safely, preview conflicts and preserve UTF-8, quoting, leading zeros and supported nested data. | Required; Section 4.3; no need to preserve disposable incorrect preview records for 1.6. |
+| 033 | Support user-defined application labels and broad public vehicle/component cross-references. | Retained user request; keep correct existing metadata during library work. |
+| 034 | Keep private client aliases/designs separate from shared public catalog data. | Retained user requirement; Section 4.2. |
+| 035 | Let clients create basic/custom parts while shipping no confusing generic examples as the production baseline. | Retained user requirement; the ability remains, example records are removed. |
+| 036 | Group related keyed parts and identify a truly universal/master variant only with documented compatibility. | Earlier user request retained; distinct from 024's default label. |
+| 037 | Expand requested protection materials including Nomex and keep exact real records. | Retained user request; catalog coverage report identifies progress. |
+| 038 | Keep manufacturer/product/drawing/datasheet links accessible from relevant records. | Retained user preference; existing link liked, complete coverage not established. |
+| 039 | Maintain technical-document history and field provenance; distinguish link checks from technical review. | Retained later maintenance requirement; Section 4.3. |
+
+### Connector, device, drawing, and interaction requirements
+
+| ID | Requirement or idea | Status / origin / detailed reference |
+|---|---|---|
+| 040 | Show verified connector-specific cavity geometry, labels, keying, orientation and view direction, separately from the schematic block. | Partial / lookup repair reported in 1.5; user acceptance remains open. |
+| 041 | Show populated cavities with assigned wire colors and tracers; distinguish unassigned cavities. | User-approved future requirement; connector preview discussion. |
+| 042 | Provide evidence-backed mates/headers, contacts, seals, plugs, locks, boots, backshells and strain relief as usable selections. | Required; partial records/controls do not complete the workflow. |
+| 043 | Add the EMU PRO 8 device preset with A/B/C connectors and retained Base Function separate from Circuit/User Label and Wired to. | User-approved future requirement; Section 4.4; deferred beyond library and stabilization. |
+| 044 | Offer a first-connector starting choice: middle, left, right or bottom. | Retrieved direct user request; deferred. |
+| 045 | Complete acceptance of the A–P/0–9 square workspace grid, 25 cm/6 in key, stable growth, all-object coverage, useful overview and matching print/PDF references. | User requirement; 1.5 implementation reported, full acceptance pending; Section 3. |
+| 046 | Improve connector escape/keep-out clearance and parallel trace readability while preserving electrical endpoints and manual bends. | User request; 1.5 work reported, acceptance pending. |
+| 047 | Clicking a problem opens the right view/sheet, locates and highlights the actual affected item or interval. | User-aligned requirement and RapidHarness reference; 1.5 reported, acceptance pending. |
+| 048 | Set wire-size, length and temperature units independently. | Retrieved direct user request; deferred. |
+| 049 | Synchronize canvas, pin table, properties, drawing and manufacturing outputs through stable electrical identities. | Retained architectural recommendation; never complete solely because one screen works. |
+| 050 | Trace a selected connection using actual conductor and tracer colors through the relevant views. | Retained RapidHarness-inspired recommendation; deferred. |
+| 051 | Review cavity mapping and affected connections when changing connector identity. | Retained implementation recommendation; deferred. |
+| 052 | Provide reliable undo/redo and save/reopen across supported edits without unintended electrical or physical changes. | Broad requirement; some behaviors passed, full coverage remains open. |
+| 053 | Improve complex cable-group/bus routing when selected for a future milestone. | Recorded deferred development limitation; no new routing work in 1.6. |
+
+### Protection, accessories, labels, and engineering data
+
+| ID | Requirement or idea | Status / origin / detailed reference |
+|---|---|---|
+| 054 | Provide full boot placement and assignment across straight, angled, breakout and transition forms, with per-opening fit, installation clearance and BOM. | User requirement; current checks partial; Sections 4.5 and Issue 1. |
+| 055 | Add a persistent branch Layer Manager and local stack/cross-section with exact parts, dimensions, coverage, fit and evidence. | Recorded requirement; current modal editor is partial. |
+| 056 | Support whole or partial branch coverage, end reference, offset, installed length and independent layer intervals. | Partial UI behavior confirmed; complete material/edge-case acceptance remains open. |
+| 057 | Allow manual protection cut lengths and explain the difference between installed coverage, calculated cut, waste and overrides. | Direct user request and recorded refinement; partial. |
+| 058 | Recalculate local underlying OD and outer-layer fit after edits without double-counting cable jackets/conductors or silently replacing assignments. | Recorded requirement; partial. |
+| 059 | Provide automatic recommendations with an explicit acceptance action and preserve manual/locked assignments while recalculating warnings. | Recorded requirement; locked retention observed in a tested case, full workflow open. |
+| 060 | Add branch Lock All Layers, effective lock state, changed-OD explanations and aggregated impact review. | Recorded requirement; deferred/unfinished. |
+| 061 | Calculate tape usage from actual width, overlap, local OD, offsets, coverage and anchors; distinguish consumed length and rolls, with waste once. | Recorded requirement; actual user workflow not yet accepted. |
+| 062 | Support traceable measured OD/circumference overrides where needed. | Recorded refinement; partial/deferred. |
+| 063 | Provide lacing records and documented spacing/stitch/consumption calculations. | Catalog plus deferred calculation requirement. |
+| 064 | Provide real label stock, text/font sizing, position, orientation, colors and usable physical text measurement. | Recorded requirement; partial. |
+| 065 | Support adjustable 1.25 text-to-label and 1.25 label-to-clear-cover factors, with fit and source-based sizing. | Recorded requirement; reported calculation portions, acceptance open. |
+| 066 | Provide a standalone clear-tubing selector with manual length and explained fit. | Recorded requirement; dedicated workflow deferred. |
+| 067 | Add label printer/ribbon/print-width support and detailed production/wrap layout. | Recorded deferred requirement. |
+| 068 | Support shield/drain terminations at explicit locations with user-selected bonding, drain details, actual materials and correct BOM. | Recorded requirement; not complete merely by adding catalog entries. |
+| 069 | Show material service rating separately from measured thermal protection and its test conditions; expose missing data and local limits. | Recorded requirement; no unsupported thermal simulation or additive temperature benefits. |
+| 070 | Complete clamp selection/fit for the applicable mounting, footprint, load and environment information. | Retained development limitation; current diameter-only checking is partial. |
+| 071 | Retain crimp conductor/insulation ranges, barrel/wire count, stud/strip details and evidence-backed tool/die/application compatibility. | Catalog requirement; specialized placement/tooling behavior is later work. |
+
+### Manufacturing, reuse, maintenance, and later recommendations
+
+| ID | Requirement or idea | Status / origin / detailed reference |
+|---|---|---|
+| 072 | Explain wire cut length from route, termination/backshell contributions, preparation, allowances and overrides. | Retained recommendation/requirement; avoid hidden double counting. |
+| 073 | Generate consistent engineering BOM, cut/preparation data, pin/termination schedules and labels from the assigned design. | Broad requirement; individual accepted items do not close the whole requirement. |
+| 074 | Distinguish installed, prepared, wasted and purchased quantities and keep proposed replacements separate from assigned BOM parts. | Recorded requirement. |
+| 075 | Extend and verify the existing Build Package PDF as manufacturing workflows mature. | Existing export reported; full output acceptance remains open. |
+| 076 | Add reusable/custom drawing and table templates, build-note/photo pages and useful document ordering. | Retained earlier recommendations; deferred. |
+| 077 | Add a tool/fixture preparation sheet showing where equipment is used, separate from consumed BOM materials. | Retained RapidHarness-inspired recommendation; deferred. |
+| 078 | Add general reusable verified assembly presets for contacts, seals, plugs, locks, boots, backshells and tools, with a change preview. | Restored distinct earlier recommendation; separate from device preset 043; deferred. |
+| 079 | Add from-to wiring spreadsheet import with mapping, part resolution, unit handling, preview and undo. | Retained recommendation; distinct from catalog CSV; deferred. |
+| 080 | Add an explicit to-scale/formboard workflow with validated print scale. | Retained recommendation; not implied by the navigation grid; deferred. |
+| 081 | Add library where-used lookup and reviewable duplicate management/recovery. | Restored earlier review suggestion; current cleanup inventory is not this future feature. |
+| 082 | Separate saved project revisions, part revisions/evidence and application versions; preserve reproducible builds and explicit updates. | Retained requirement/recommendation; future client scope. |
+| 083 | Preserve real client projects, custom parts, preferences and referenced engineering data during normal upgrades. | Retained future client requirement; current disposable-preview reset is a scoped exception. |
+| 084 | Provide in-place software updates without requiring clients to reconstruct folders or find old projects. | Direct user request; deferred production capability. |
+| 085 | Provide optional curated online library comparisons/updates with change review and provenance. | Direct user request; separate from existing local pack-update behavior. |
+| 086 | Provide user-initiated exact-part BOM supplier search with region/currency, stock, pack/MOQ/tier-aware totals, alternatives, timestamps and exports. | Recorded future requirement; separate from engineering identity; deferred. |
+| 087 | Preserve local/offline project work and private customer data; disclose/limit online sourcing payloads. | Retained architecture/privacy requirement. |
+| 088 | Use sequential CatalogReview numeric names and show DONE only after implementation, relevant tests, packaging and reporting. | Ongoing user instruction; no permanent completion state. |
+| 089 | Finish the real library, then stabilize existing software, then add features incrementally. | Current controlling priority; earlier feature-first scheduling remains historical. |
+| 090 | Retain all captured ideas and suggestions permanently; strike through only completed requirements with evidence. | Latest user instruction; ongoing rule. |
+
+### Historical decisions retained without completion marks
+
+| ID | Earlier decision or instruction | Current treatment |
+|---|---|---|
+| H01 | Earlier one-foot imperial major grid and earlier axis/frame preferences. | Superseded by the user's square 6-inch / 25-cm, A–P X, 0–9 Y decision; not marked complete. |
+| H02 | Preserve all obsolete preview project/library references during the 1.6 cleanup. | Superseded for this user's disposable preview data by Section 10; future client requirement 083 remains. |
+| H03 | Earlier suggestion to prioritize drawing/grid feature expansion ahead of completing the library. | Superseded by 089; underlying feature ideas remain recorded. |
+| H04 | Earlier CatalogReview1.6 handoff in Section 9. | Preserved as history; Section 12 is the current handoff. |
+
+## 12. Current Codex assignment — revised CatalogReview1.6
+
+Use the following complete instruction with the Master Requirements. It replaces the earlier handoff while retaining that handoff in Section 9 as history.
+
+```text
+CATALOGREVIEW1.6 — CLEAN REAL-PARTS LIBRARY
+This instruction supersedes the earlier CatalogReview1.6 handoff.
+
+BASELINE AND PRIORITY
+Continue from the completed CatalogReview1.5 code. Keep the working 1.5
+features. The order is: finish the library, stabilize the existing
+software, then add features in small increments.
+
+1. CLEAN START IS AUTHORIZED
+The user confirms there are no existing projects from these review
+builds that need preservation. A clean rebuild/reset of this development
+preview library is authorized. Remove obsolete preview records, sample
+parts, fictional/default placeholders, duplicate trial imports, and stale
+catalog indexes/caches from the active library as needed.
+
+Do not spend 1.6 building migration or archival machinery for disposable
+preview data. Reuse previously imported manufacturer records only after
+checking their identity, sources, and correctness.
+
+Limit cleanup to this app's development catalog/profile data. Preserve
+application code, unrelated files, and the Master Requirements. Do not
+implement an unconditional wipe on every launch or future client update.
+Keep future preservation of real client projects as a deferred requirement.
+
+2. BUILD THE REAL CATALOG
+Inventory all 13 categories and the previously requested manufacturer
+families. Populate a documented, usable starter library with actual
+manufacturer/orderable part numbers and relevant specifications.
+
+Preserve exact suffixes, leading zeros, cavity counts, pin/socket types,
+key codes, units, and documented compatibility. Record primary sources,
+document revisions where available, and field confidence. Unknown or
+conflicting data must stay explicit. Do not invent a value to fill a field
+or call a record verified merely because its CSV imports.
+
+Keep all synthetic test fixtures out of the shipped catalog. Ensure the
+startup seeds, bundled packs, ordinary selectors, and Restore Defaults
+all use the reviewed real catalog and cannot resurrect old demo data.
+Keep the ability for clients to create their own basic parts.
+
+3. SHOW ALL DOCUMENTED KEYS IN FAMILY SEARCHES
+A broad family/cavity search must show all documented matching key
+variants, each with its exact manufacturer part number and a clear key
+label. Do not hide other keys behind a preferred/default variant or
+collapse different keys into a duplicate record.
+
+Show family, cavity count, pin/socket type, key/variant, and exact part
+number clearly. A documented standard/default key may carry a label such
+as "Key A (default)". Add that label only when the source supports it;
+alphabetical order, color, popularity, and a shared family name do not
+establish a manufacturer default. A default label is not a claim of
+universal mating compatibility.
+
+Exact-part searches should rank the exact part first while keeping
+related key variants visible and clearly identified. An explicitly
+entered key or other user filter may narrow the results. Existing
+compatibility selectors must still identify actual compatible parts.
+
+Support case-insensitive partial multi-keyword searches, commas/spaces,
+either word order, and compact family/count searches. Retain significant
+digits, suffixes and exact stored part numbers.
+
+The user's DTM04-6P / Key A / Key B wording illustrates the desired UI;
+do not fabricate those six-position variants. TE's published DTM ordering
+table lists DTM04-6P without a lettered key and documents these real
+eight-position examples: DTM04-08PA, DTM04-08PB, DTM04-08PC, DTM04-08PD.
+Verify current source data and any default designation before importing.
+
+4. MAKE IMPORTED DATA USABLE
+Verify category placement and the existing relevant selection dialogs.
+Specifically include the requested tesa records under Tape & Wrap and
+Add Tape, retain RT-375 search, and verify documented connector variants.
+
+Include the confirmed ECUMaster EMU PRO 8 housings using the current
+supported catalog format:
+  Connector A: 4-1437290-1
+  Connector B: 1473416-1
+  Connector C: 4-1437290-0
+Source: https://ecumaster.com/files/EMU_PRO/EMU_PRO_8_Pinout_v1.0.pdf
+
+The installed build must start with the clean real library available;
+the user should not have to assemble or reimport packs to begin testing.
+Provide matching CSV templates and an importable copy of the reviewed
+catalog. Show actual added/changed/skipped/rejected counts for imports
+and Update Library operations.
+
+5. VERIFY THIS LIBRARY RELEASE
+Test the actual packaged application and normal UI:
+- Clean initialization contains the reviewed real records, without demo
+  placeholders mixed into normal selections.
+- Each supported category and selector can find and use its real parts.
+- Broad keyed-family searches show every imported documented key;
+  key-specific searches narrow correctly; exact part numbers stay exact.
+- For every family/cavity group in the coverage inventory, compare the
+  catalog and search results against the manufacturer's expected variant
+  list. Missing documented keys are incomplete coverage. Do not call a
+  family complete merely because all imported rows are searchable.
+- Default badges appear only when supported by the record's evidence.
+- Import and Update Library visibly apply their reported changes.
+- Repeating an import/update does not create duplicates or restore demos.
+- Library close/reopen and application restart retain the clean catalog.
+- A newly created real-part test project saves/reopens without losing
+  part identity or changing assignments/BOM quantities.
+- Restore Defaults restores the clean real catalog.
+
+Make only library-related code changes needed for these outcomes, and
+run meaningful regression checks for touched behavior. Broad software
+stabilization is the next phase. Do not begin new drawing, device-preset,
+routing, sourcing, or other feature development during this assignment.
+
+6. MAINTAIN THE MASTER REQUIREMENTS PERMANENTLY
+Use the attached updated Master Requirements and the existing repository
+record. Merge additions without removing existing ideas or suggestions.
+Give each entry a stable identifier, origin, status, and acceptance evidence.
+
+Never erase an idea or request. Append changes, deferrals and superseding
+decisions while keeping the earlier entry readable. Strike through only
+completed requirements, and retain their completion version/date/evidence.
+Do not strike through deferred, superseded, partial, or merely
+developer-reported work. If a completed item regresses, retain its history
+and add a linked reopened defect. Keep incomplete items plainly visible.
+
+Keep the EMU PRO 8 device/group preset deferred: it will group A/B/C and
+retain manufacturer Base Function separately from Circuit/User Label and
+Wired to. Keep all other recorded feature ideas deferred until selected
+after library completion and stabilization.
+
+7. DELIVERY
+Produce CatalogReview1.6 with the clean catalog, matching import/export
+templates, source/coverage inventory, and a short library-only test list.
+Report counts by category, added/corrected/removed records, documented
+key coverage, unresolved source conflicts and missing specifications.
+Do not call an incomplete category complete or use placeholders to pad it.
+
+Provide the exact package and launch location, checks actually run, and
+remaining limitations. If local execution is blocked, provide a working
+bounded initialization/reset path for this preview and state what remains.
+
+Put DONE clearly on screen only after implementation, relevant tests,
+packaging, and the completion report are finished. A genuine blocker must
+identify the action needed instead of presenting the build as complete.
+```
+
+### Sources for the key-display clarification
+
+[TEKEY1]: https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118
+[TEKEY2]: https://www.te.com/en/product-DTM04-08PA.html
+[TEKEY3]: https://www.te.com/en/product-DTM04-08PB.html
+
+## 13. CatalogReview1.6 — implementation and developer verification record
+
+**Recorded:** December 6, 2026 (America/New_York), CatalogReview1.6. This is
+an append-only implementation record, **not** a new user acceptance report or
+a superseding feature assignment. Section 11 remains the canonical status
+register. All accepted 001–019 entries, open 020–090 entries, historical H01–H04
+and original specifications are intentionally preserved verbatim above.
+
+### Build and evidence
+
+- Application build commit [e3dabb1014065c4dd4e1e899754b6267f91e6690](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/commit/e3dabb1014065c4dd4e1e899754b6267f91e6690),
+  fork feature/catalog-stage-2a, from the unchanged 1.5 baseline.
+- [Full CI matrix](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/47727149025):
+  Windows, Linux and macOS compiled; 21/21 CTest suites on each (63/63).
+- [Windows x64 portable ZIP](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/47727149025/artifacts/16020431908),
+  SHA-256 99979335d3e7837aca80fb75f95ca551aaf4655428a24e3bbad43992312b4303.
+  [CSV templates](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/47727149025/artifacts/16020142430).
+  Both actual downloaded archives verified for hashes, CRC, no nested ZIP;
+  executable compiled x64 with Windows Qt plugin. Packaged executable
+  regenerated an identical reviewed catalog CSV (151 unique rows, 90
+  columns) and all 43 schema template files; exported CSV imported and
+  re-exported without loss. The actual Windows GUI launched and created the
+  isolated clean profile; both prior profile library hashes remained unchanged.
+  Live target then displayed an edited unsaved harness, so it was left
+  untouched rather than forcibly restarted. Automated GUI/reopen tests
+  passed; full manual installed-build acceptance remains open.
+- [Library-only completion report and test checklist][CR16REPORT].
+  [Full coverage inventory](docs/CATALOG_REVIEW_1_6.md).
+- No main/upstream or stable release change, no runtime network, no dependency
+  installation, no new drawing/routing/device/supplier purchasing features.
+
+### Canonical status additions (no completion marks added)
+
+| Section 11 ID(s) | Status, version, concrete developer evidence |
+|---|---|
+| 020, 027, 030, 037 | CatalogReview1.6 implemented starter: 151 exact manufacturer identities, 43 retained, 108 new, all 13 categories represented. 36 sleeves including original 23 Nomex-related records plus F6X and Expando LA/HO; gaps and source conflicts documented. Partial manufacturer coverage, manual acceptance pending. |
+| 021, 022, 035 | CatalogReview1.6 bounded one-time development exception: 82 approximate native seed rows removed from active initialization and Restore Defaults. Actual new library file initialized with 151 raw professional records and zero native/demo arrays; older files unchanged. Custom basic editors retained; automatic re-seeding disabled. Test of explicit Restore Defaults and deliberate deletion reload passed. User acceptance pending. |
+| 023–026 | CatalogReview1.6 exact TE common-table variant sets DTM 24/24, DT 48/48, DTP 8/8; key-specific, reverse/compact/comma/maker searches and exact SKU priority tested. All four documented eight-position keys distinct; no invented six-position key or default label. Entire current manufacturer family ranges remain incomplete. |
+| 028, 029 | Existing real source-backed category tabs and supported selectors, tape/RT-375, update review, selected and actual added/changed/skipped/rejected reporting, duplicate repeat import and protected locked/custom data tested. Current Update Library missing-record review does not silently replace conflicts; explicit offline import conflict selection. User-facing end-to-end manual acceptance pending. |
+| 031, 032 | Schema-generated templates/data dictionary/AI instructions and 151-row catalog exported, imported, re-exported. Local actual packaged executable produces identical official CSV/templates; regression covers leading-zero identities, nested data, malformed input and conflict/lock behavior. Pending user acceptance. |
+| 033, 034, 036, 038, 039 | Aliases/source metadata preserved, no universal/master key asserted, field-level evidence and conflict notes extended. Full client alias isolation, universal matching, source revision-history maintenance are not complete. |
+| 040, 042, 043 | Exactly documented mate relationships and DTM04-4P physical geometry retained. Count-only new housings explicitly warn no verified cavity markings; no other face invented. EMU PRO 8 A/B/C exact records and manufacturer source included. Full physical/compatibility workflows and device preset remain deferred/open; base functions not imposed on bare housings. |
+| 045–053, 054–087 | No additional feature expansion in 1.6. Existing application regression matrix passed; earlier individual acceptance records retained and all unfinished/partial requirements remain unstruck. Stabilization and incremental features remain subsequent phases. |
+| 083, 084, H02 | Production client-data preservation and in-place upgrade requirement remains open. The disposable preview exception explicitly does not authorize future irreversible resets. |
+| 088–090 | Ongoing rules; verified library package named CatalogReview1.6, actual checks and limitations reported, document maintained append-only. Never substitute build success for manual acceptance. |
+
+### Recovered source and repository-history crosswalk
+
+The user-supplied December 6 Master Requirements file was located in
+`Downloads/Twisted_Builds_Master_Requirements_2026-12-06.md`
+and copied into the project root, preserving the original contents before
+this appended section. It resolves the previously recorded missing attachment.
+The repository's independently reconstructed [historical register](docs/MASTER_REQUIREMENTS.md)
+and [issue origin snapshots](docs/MASTER_REQUIREMENTS_ORIGINS.md) are retained
+as historical provenance, not parallel competing status registers. Section 11
+above contains the canonical identifiers; retain the older MR identifiers as
+cross-reference aliases so no recorded idea is lost.
+
+| Reconstructed repository IDs | Canonical Section 11 IDs / history |
+|---|---|
+| MR-001 | 083–090, H02, H04; branch/release safety ongoing |
+| MR-002 | 020, 027, 054, 071 |
+| MR-003–004 | 020–039 |
+| MR-005–009 | 001–006, 013–015, 038–039 |
+| MR-010–012 | 007–015, 044–053, H01 |
+| MR-013–015 | 016–019, 055–063 |
+| MR-016–018 | 064–071, 073–075 |
+| MR-019–021 | 006, 023–026, 036, 040–043, 046 |
+| MR-022–024 | 020–032, 035, 037, 088 |
+| MR-025–027 | 043, 081–087, H02 |
+| MR-028 | 044–053, 072–080; original PROJECT_PLAN/V0.1.1_PLAN backlog retained (including additional keyboard/manual-route/translation and multiple-harness-variant ideas) |
+| MR-029–030 | 020–039, 088–089 |
+| MR-031–032 | 088–090, H03–H04; original plans and sources remain readable |
+| MR-D001–005 | H01–H04 and Sections 10–12; missing-attachment exception resolved in this append |
+
+### Acceptance remaining
+
+The actual installed build is ready for the short library-only checklist.
+A fresh-profile launch and artifact CLI were physically performed on Windows;
+tester-driven restart, all relevant interactive selector operations and the
+actual user's final manual acceptance should be recorded separately. Do not
+start Phase 2 stabilization until the user selects it. Do not strike through
+partly implemented, deferred, superseded, or developer-reported work.
+
+[CR16REPORT]: https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/issues/2#issuecomment-7468928597
