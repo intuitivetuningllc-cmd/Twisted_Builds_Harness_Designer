@@ -284,9 +284,16 @@ void addCatalogSelectorParts(Library &library)
         } else if (numbers.value(countKey(part)) == 1) {
             const QString description = part.value(u"description").toString();
             if (type == u"connector") {
-                const auto cavities = partStrings(part, u"cavities");
-                if (cavities.isEmpty() || cavities.size() > 999)
-                    continue;
+                auto cavities = partStrings(part, u"cavities");
+                if (cavities.isEmpty()) {
+                    const int count = part.value(u"cavityCount").toInt();
+                    if (count < 1 || count > 999) continue;
+                    // Logical schematic slots only, not manufacturer markings.
+                    // The selector explicitly asks before creating these pins.
+                    info[u"cavityLabelsUnverified"] = true;
+                    for (int i = 1; i <= count; ++i) cavities << QString::number(i);
+                }
+                if (cavities.size() > 999) continue;
                 const QString contacts = part.value(u"contacts").toString();
                 const Gender gender = contacts == u"male" ? Gender::Male
                     : contacts == u"female" ? Gender::Female : Gender::None;

@@ -9,6 +9,7 @@
 #include <QHash>
 #include <QJsonDocument>
 #include <QSet>
+#include <QRegularExpression>
 #include <QUrl>
 
 #include <algorithm>
@@ -261,6 +262,8 @@ const std::vector<Field> &fields()
         {"wireFrom", "Wire from"}, {"wireTo", "Wire to"},
         {"insulationMinMm", "Insulation min (mm)", V::Number}, {"insulationMaxMm", "Insulation max (mm)", V::Number},
         {"contacts", "Contacts", V::Text, "connectors", "", "male female none"},
+        {"cavityCount", "Documented cavity count", V::Integer, "connectors", "Position count; does not establish exact cavity labels."},
+        {"keyCode", "Manufacturer key code", V::Text, "connectors", "Exact documented key code; unlettered if the ordering table has no lettered key. Do not infer a default."},
         {"cavities", "Cavities", V::Array, "connectors"}, {"terminals", "Terminals", V::Array, "connectors"},
         {"seals", "Seals", V::Array, "connectors"}, {"plugs", "Plugs", V::Array, "connectors"},
         {"compatibleMates", "Compatible mating parts JSON", V::Array, "connectors",
@@ -377,6 +380,12 @@ QString recordError(const QJsonObject &record)
                                    std::pair{u"recoveredMm"_s, u"expandedMm"_s}}) {
         if (record.contains(low) && record.contains(high) && record.value(low).toDouble() > record.value(high).toDouble())
             return Tr::tr("%1 must be at or below %2.").arg(low, high);
+    }
+    if (record.contains(u"cavityCount")) {
+        const int count = record.value(u"cavityCount").toInt();
+        const auto cavities = record.value(u"cavities").toArray();
+        if (count < 1 || count > 999 || (!cavities.isEmpty() && cavities.size() != count))
+            return Tr::tr("Documented cavity count must be 1–999 and agree with any cavity labels.");
     }
     const QJsonArray sources = record.value(u"sources").toArray();
     const QString sourceError = validateObjects(sources, sourceFields, Tr::tr("Source records"));
@@ -585,7 +594,9 @@ std::optional<int> searchRelevance(const QJsonObject &record, const QString &que
         }
         return result.toCaseFolded();
     };
-    const QString needle = query.simplified().toCaseFolded();
+    QString needle = query.toCaseFolded();
+    needle.replace(u',', u' ');
+    needle = needle.simplified();
     if (needle.isEmpty())
         return 0;
     const QString key = compact(needle);
@@ -595,26 +606,59 @@ std::optional<int> searchRelevance(const QJsonObject &record, const QString &que
     const QString make = record.value(u"manufacturer").toString().toCaseFolded();
     if (part == needle)
         return 0;
+    // Interpret explicit keyed family searches before free-text matching so a
+    // source note mentioning other keys cannot accidentally satisfy the filter.
+    const bool connector = record.value(u"category").toString() == u"connectors";
+    static const QRegularExpression sku(u"^(dtm|dtp|dt)(04|06)(0?[0-9]{1,2})([ps])([abcd])?(c015)?$"_s);
+    const auto skuQuery = sku.match(key);
+    if (skuQuery.hasMatch()) {
+        const auto recordSku = sku.match(number);
+        if (number == key) return 1;
+        if (connector && recordSku.hasMatch()
+            && recordSku.captured(1) == skuQuery.captured(1)
+            && recordSku.captured(2) == skuQuery.captured(2)
+            && recordSku.captured(3).toInt() == skuQuery.captured(3).toInt()
+            && recordSku.captured(4) == skuQuery.captured(4))
+            return 4; // related documented keys/modifications, after exact SKU
+        return std::nullopt;
+    }
+    static const QRegularExpression keyFilter(u"(?:^| )key *(unlettered|[a-z0-9]+)(?: |$)"_s);
+    const auto explicitKey = keyFilter.match(needle);
+    QString familyQuery = needle;
+    if (explicitKey.hasMatch()) {
+        if (!connector || record.value(u"keyCode").toString().toCaseFolded() != explicitKey.captured(1))
+            return std::nullopt;
+        familyQuery.remove(explicitKey.capturedStart(), explicitKey.capturedLength());
+    }
+    const auto native = record.value(u"native").toObject();
+    auto cavities = record.value(u"cavities").toArray();
+    if (cavities.isEmpty()) cavities = native.value(u"cavityLabels").toArray();
+    const int count = record.value(u"cavityCount").toInt(int(cavities.size()));
+    const QString contacts = record.value(u"contacts").toString(native.value(u"gender").toString());
+    const QString contactCode = contacts == u"male" ? u"p"_s : contacts == u"female" ? u"s"_s : QString();
+    const QString normalizedFamilyQuery = compact(familyQuery);
+    static const QRegularExpression familyCount(u"^(dtm|dtp|dt)([0-9]{1,2})([ps])?$"_s);
+    static const QRegularExpression reverseFamilyCount(u"^([0-9]{1,2})([ps]?)(dtm|dtp|dt)$"_s);
+    const auto forward = familyCount.match(normalizedFamilyQuery);
+    const auto reverse = reverseFamilyCount.match(normalizedFamilyQuery);
+    if (forward.hasMatch() || reverse.hasMatch()) {
+        const QString name = forward.hasMatch() ? forward.captured(1) : reverse.captured(3);
+        const int wanted = (forward.hasMatch() ? forward.captured(2) : reverse.captured(1)).toInt();
+        const QString contact = forward.hasMatch() ? forward.captured(3) : reverse.captured(2);
+        if (connector && family.split(u' ', Qt::SkipEmptyParts).contains(name)
+            && count == wanted && (contact.isEmpty() || contact == contactCode)) return 3;
+        return std::nullopt;
+    }
+    if (explicitKey.hasMatch()) {
+        if (normalizedFamilyQuery.isEmpty()) return 3;
+        return compact(family).contains(normalizedFamilyQuery) || number.contains(normalizedFamilyQuery)
+            ? std::optional(3) : std::nullopt;
+    }
     if (!key.isEmpty()) {
         if (number == key)
             return 1;
         if (number.startsWith(key))
             return 2;
-        // Structured family + cavity-count shorthand, not a rewrite of the SKU.
-        // DEUTSCH DTM uses P/S for the documented pin/socket housing variants.
-        if (key.startsWith(u"dtm") && key.size() > 3
-            && (record.value(u"category").toString() == u"connectors")) {
-            const auto native = record.value(u"native").toObject();
-            auto cavities = record.value(u"cavities").toArray();
-            if (cavities.isEmpty()) cavities = native.value(u"cavityLabels").toArray();
-            const auto words = family.split(u' ', Qt::SkipEmptyParts);
-            if (words.contains(QStringLiteral("dtm")) && !cavities.isEmpty()) {
-                QString shorthand = QStringLiteral("dtm") + QString::number(cavities.size());
-                const QString contacts = record.value(u"contacts").toString(native.value(u"gender").toString());
-                if (key == shorthand || (contacts == u"male" && key == shorthand + u'p')
-                    || (contacts == u"female" && key == shorthand + u's')) return 3;
-            }
-        }
         if (compact(family) == key)
             return 3;
         for (const QString &word : family.simplified().split(u' ')) {

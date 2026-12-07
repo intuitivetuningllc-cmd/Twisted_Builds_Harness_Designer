@@ -32,6 +32,7 @@
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
+#include <QMessageBox>
 #include <QLineEdit>
 #include <QPushButton>
 #include <QSignalBlocker>
@@ -869,6 +870,17 @@ void ConnectorPanel::applyHousing(Connector edited, const ConnectorPart &housing
     const Connector *current = model->find<Connector>(m_id);
     if (!current)
         return;
+    const bool logicalOnly = housing.extra.value(u"cavityLabelsUnverified").toBool();
+    if (logicalOnly && QMessageBox::question(this, tr("Cavity labels not verified"),
+        tr("%1 has %2 documented positions, but the exact manufacturer cavity markings are not verified. "
+           "Use logical schematic slots only? Verify or edit the pin labels against the exact drawing before wiring.")
+            .arg(housing.partNumber).arg(housing.cavityLabels.size()),
+        QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) {
+        refresh();
+        return;
+    }
+    edited.extra.remove(u"cavityLabelsUnverified");
+    if (logicalOnly) edited.extra[u"cavityLabelsUnverified"] = true;
     edited.partNumber = housing.partNumber;
     if (!housing.manufacturer.isEmpty())
         edited.manufacturer = housing.manufacturer;
@@ -881,8 +893,10 @@ void ConnectorPanel::applyHousing(Connector edited, const ConnectorPart &housing
         edited.gender = housing.gender;
     edited.pins = current->pins;
     std::vector<Pin> pins = resizedPins(current->pins, int(housing.cavityLabels.size()));
-    for (size_t i = 0; i < pins.size(); ++i)
-        pins[i].label = housing.cavityLabels[qsizetype(i)];
+    if (!logicalOnly) {
+        for (size_t i = 0; i < pins.size(); ++i)
+            pins[i].label = housing.cavityLabels[qsizetype(i)];
+    }
     const auto lost = wiresLostByPinChange(model->harness(), *current, pins);
     if (!confirmWireRemoval(this, model->harness(), lost, tr("Using housing %1").arg(housing.partNumber))) {
         refresh(); // back to the connector as it is
@@ -906,6 +920,8 @@ void ConnectorPanel::refreshHousings()
                                    .join(u", "_s);
         if (!detail.isEmpty())
             text += u" — "_s + detail;
+        if (housing.extra.value(u"cavityLabelsUnverified").toBool())
+            text += tr(" — cavity labels unverified");
         if (housing.approximate)
             text = tr("%1 (approx.)").arg(text);
         auto *item = new QStandardItem(text);

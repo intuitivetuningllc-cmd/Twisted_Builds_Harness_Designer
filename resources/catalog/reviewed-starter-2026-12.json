@@ -1,0 +1,469 @@
+{
+  "catalogPackVersion": "reviewed-starter-2026-12.1",
+  "catalogParts": [
+    {
+      "schemaVersion": 1,
+      "category": "wires-cables",
+      "type": "wire",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2160053004",
+      "family": "RAYCHEM SPEC 55",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/es/product-2160053004.html",
+      "sources": [
+        {
+          "title": "TE Connectivity 2160053004",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/es/product-2160053004.html",
+          "locator": "Product features"
+        }
+      ],
+      "description": "55A0111-20-9, white 20 AWG primary wire",
+      "applicationAliases": [
+        "55A0111-20-9"
+      ],
+      "material": "Radiation-crosslinked modified ETFE insulation; tin-coated copper",
+      "color": "White",
+      "conductorCount": 1,
+      "serviceMinC": -65,
+      "serviceMaxC": 150,
+      "temperatureQualifier": "Operating range listed by TE",
+      "details": {
+        "gauge": "20 AWG",
+        "insulatedOdMm": 1.27,
+        "diameterBasis": "Listed cable outside diameter; tolerance not established"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "labels-markers",
+      "type": "marker",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "5273550001",
+      "family": "TMS-SCE",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-5273550001.html",
+      "sources": [
+        {
+          "title": "TE Connectivity 5273550001",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-5273550001.html",
+          "locator": "Product features"
+        }
+      ],
+      "description": "TMS-SCE-3/16-2.0-9 white ladder marker",
+      "applicationAliases": [
+        "TMS-SCE-3/16-2.0-9"
+      ],
+      "expandedMm": 4.76,
+      "recoveredMm": 1.57,
+      "lengthMm": 50,
+      "color": "White"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "adhesives",
+      "type": "adhesive",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "878677-000",
+      "family": "RAYCHEM S1125",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-878677-000.html",
+      "sources": [
+        {
+          "title": "TE Connectivity 878677-000",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-878677-000.html",
+          "locator": "Product features"
+        }
+      ],
+      "description": "S1125-KIT-2 epoxy adhesive",
+      "applicationAliases": [
+        "S1125-KIT-2"
+      ],
+      "material": "Epoxy",
+      "notes": "Exact kit identity verified; mix ratio, cure and application limits require the current application specification."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "heat-shrink",
+      "type": "shrink-tubing",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "ES97544001",
+      "family": "RAYCHEM RNF-100-CL",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-ES97544001.html",
+      "sources": [
+        {
+          "title": "TE Connectivity ES97544001",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-ES97544001.html",
+          "locator": "Product features"
+        }
+      ],
+      "description": "RNF-100-1/4-CL-C-SP clear tubing",
+      "applicationAliases": [
+        "RNF-100-1/4-CL-C-SP"
+      ],
+      "material": "Irradiated modified polyolefin",
+      "color": "Clear",
+      "optical": "clear",
+      "walls": 1,
+      "expandedMm": 6.35,
+      "recoveredMm": 3.17,
+      "wallMm": 0.64,
+      "serviceMinC": -55,
+      "serviceMaxC": 135,
+      "temperatureQualifier": "Operating range listed by TE",
+      "installationC": 121,
+      "details": {
+        "wallThicknessBasis": "Recovered nominal"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "heat-shrink",
+      "type": "shrink-tubing",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "5039274019",
+      "family": "RAYCHEM DR-25",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-5039274019.html",
+      "sources": [
+        {
+          "title": "TE Connectivity 5039274019",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-5039274019.html",
+          "locator": "Product features"
+        }
+      ],
+      "description": "DR-25-1/4-0-SP",
+      "applicationAliases": [
+        "DR-25-1/4-0-SP"
+      ],
+      "material": "Crosslinked elastomer",
+      "color": "Black",
+      "expandedMm": 6.4,
+      "recoveredMm": 3.2,
+      "walls": 1
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "259472-000",
+      "family": "RAYCHEM 202K",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-259472-000.html",
+      "sources": [
+        {
+          "title": "TE Connectivity 259472-000",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-259472-000.html",
+          "locator": "Product features"
+        }
+      ],
+      "description": "202K132-25-01/225-0 straight lipped molded boot",
+      "applicationAliases": [
+        "202K132-25-01/225-0"
+      ],
+      "bootKind": "straight",
+      "material": "Fluid resistant modified elastomer",
+      "adhesive": "Adhesive precoat",
+      "serviceMinC": -75,
+      "serviceMaxC": 150,
+      "temperatureQualifier": "Operating range listed by TE",
+      "notes": "Per-opening expanded/recovered dimensions and connector compatibility not established; not an automatic fit recommendation.",
+      "datasheetUrl": "https://www.te.com/en/product-259472-000.datasheet.pdf"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "lacing-ties",
+      "type": "tie",
+      "manufacturer": "HellermannTyton",
+      "partNumber": "111-01914",
+      "family": "T18R",
+      "verification": "source-backed",
+      "productUrl": "https://www.hellermanntyton.com/products/cable-ties-inside-serrated/t18r/111-01914",
+      "sources": [
+        {
+          "title": "HellermannTyton 111-01914",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.hellermanntyton.com/products/cable-ties-inside-serrated/t18r/111-01914",
+          "locator": "Product features"
+        }
+      ],
+      "description": "T18R-PA66W-BK UV-resistant cable tie",
+      "material": "PA66W",
+      "lengthMm": 100,
+      "widthMm": 2.5,
+      "applicationMinMm": 1.5,
+      "applicationMaxMm": 22,
+      "color": "Black",
+      "packageQuantity": 100
+    },
+    {
+      "schemaVersion": 1,
+      "category": "tape-wrap",
+      "type": "tape",
+      "manufacturer": "3M",
+      "partNumber": "7000050121",
+      "family": "5490",
+      "verification": "source-backed",
+      "productUrl": "https://www.3m.com/3M/en_US/p/d/v000091713/",
+      "sources": [
+        {
+          "title": "3M 7000050121",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.3m.com/3M/en_US/p/d/v000091713/",
+          "locator": "Product features"
+        }
+      ],
+      "description": "PTFE film tape, 3/4 inch x 36 yards",
+      "material": "Extruded PTFE",
+      "adhesive": "Silicone",
+      "color": "Brown",
+      "tapeWidthMm": 19.05,
+      "tapeThicknessMm": 0.09,
+      "packageLengthMm": 32918.4,
+      "notes": "Width and roll length converted from title dimensions; not qualified for automotive harness use by this record."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "tape-wrap",
+      "type": "tape",
+      "manufacturer": "3M",
+      "partNumber": "7010350130",
+      "family": "Scotch Super 33+",
+      "verification": "source-backed",
+      "productUrl": "https://www.3m.com/3M/en_US/p/dc/v000437830/",
+      "sources": [
+        {
+          "title": "3M 7010350130",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.3m.com/3M/en_US/p/dc/v000437830/",
+          "locator": "Product features"
+        }
+      ],
+      "description": "Vinyl electrical tape, 3/4 inch x 44 ft",
+      "material": "Vinyl",
+      "color": "Black",
+      "tapeWidthMm": 19.05,
+      "packageLengthMm": 13411.2,
+      "notes": "Width and roll length converted from manufacturer title dimensions."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "wires-cables",
+      "type": "wire",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2160313004",
+      "family": "RAYCHEM SPEC 55",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-2160313004.html",
+      "sources": [
+        {
+          "title": "TE Connectivity 2160313004",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-2160313004.html",
+          "locator": "Product features"
+        }
+      ],
+      "description": "55A0111-18-9, white 18 AWG primary wire",
+      "applicationAliases": [
+        "55A0111-18-9"
+      ],
+      "material": "Radiation-crosslinked modified ETFE insulation; tin-coated copper",
+      "color": "White",
+      "conductorCount": 1,
+      "serviceMinC": -65,
+      "serviceMaxC": 150,
+      "temperatureQualifier": "Operating range listed by TE",
+      "details": {
+        "gauge": "18 AWG",
+        "insulatedOdMm": 1.52,
+        "diameterBasis": "Listed metric cable outside diameter; tolerance not established"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "wires-cables",
+      "type": "wire",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2160013004",
+      "family": "RAYCHEM SPEC 55",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-2160013004.html",
+      "sources": [
+        {
+          "title": "TE Connectivity 2160013004",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-2160013004.html",
+          "locator": "Product features"
+        }
+      ],
+      "description": "55A0111-22-9, white 22 AWG primary wire",
+      "applicationAliases": [
+        "55A0111-22-9"
+      ],
+      "material": "Radiation-crosslinked modified ETFE insulation; tin-coated copper",
+      "color": "White",
+      "conductorCount": 1,
+      "serviceMinC": -65,
+      "serviceMaxC": 150,
+      "temperatureQualifier": "Operating range listed by TE",
+      "details": {
+        "gauge": "22 AWG",
+        "insulatedOdMm": 1.09,
+        "diameterBasis": "Listed metric cable outside diameter; tolerance not established"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "labels-markers",
+      "type": "marker",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "0173830001",
+      "family": "TMS-SCE",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-0173830001.html",
+      "sources": [
+        {
+          "title": "TE TMS-SCE product family",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-CAT-T3437-T548.html",
+          "locator": "Exact product row 0173830001"
+        }
+      ],
+      "description": "TMS-SCE-1K-1/8-2.0-S2-4 yellow prescored marker",
+      "applicationAliases": [
+        "TMS-SCE-1K-1/8-2.0-S2-4"
+      ],
+      "expandedMm": 3.18,
+      "recoveredMm": 1.07,
+      "lengthMm": 12.7,
+      "color": "Yellow",
+      "applicationMinMm": 1.11,
+      "applicationMaxMm": 2.66
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "975754-000",
+      "family": "RAYCHEM 202",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-975754-000.html",
+      "sources": [
+        {
+          "title": "TE Connectivity 975754-000",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-975754-000.html",
+          "locator": "Product features"
+        }
+      ],
+      "description": "202K232-25-01/225-0 straight lipped boot",
+      "applicationAliases": [
+        "202K232-25-01/225-0"
+      ],
+      "bootKind": "straight",
+      "material": "Fluid resistant modified elastomer",
+      "adhesive": "Adhesive precoat",
+      "serviceMinC": -75,
+      "serviceMaxC": 150,
+      "temperatureQualifier": "Operating range listed by TE",
+      "notes": "Per-opening expanded/recovered dimensions and connector compatibility not established; not an automatic fit recommendation.",
+      "details": {
+        "listedExpandedIdMinMm": 25,
+        "diameterBasis": "Product page does not identify individual openings; do not use for automatic fit."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "090186-000",
+      "family": "RAYCHEM 242",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-090186-000.html",
+      "sources": [
+        {
+          "title": "TE Connectivity 090186-000",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-090186-000.html",
+          "locator": "Product features"
+        }
+      ],
+      "description": "242W063-25/225-0 45-degree lipped boot",
+      "applicationAliases": [
+        "242W063-25/225-0"
+      ],
+      "bootKind": "45-degree",
+      "material": "Fluid resistant modified elastomer",
+      "adhesive": "Adhesive precoat",
+      "serviceMinC": -75,
+      "serviceMaxC": 150,
+      "temperatureQualifier": "Operating range listed by TE",
+      "notes": "Per-opening expanded/recovered dimensions and connector compatibility not established; not an automatic fit recommendation.",
+      "details": {
+        "listedExpandedIdMinMm": 43,
+        "diameterBasis": "Product page does not identify individual openings; do not use for automatic fit."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "tape-wrap",
+      "type": "tape",
+      "manufacturer": "3M",
+      "partNumber": "7000050064",
+      "family": "5413",
+      "description": "Polyimide film tape, 1/4 inch x 36 yards",
+      "applicationAliases": [
+        "Kapton",
+        "5413"
+      ],
+      "verification": "source-backed",
+      "productUrl": "https://www.3m.com/3M/en_US/p/dc/v000091658/?preselect=3292695489",
+      "material": "Polyimide film",
+      "adhesive": "Silicone",
+      "color": "Amber",
+      "tapeWidthMm": 6.35,
+      "tapeThicknessMm": 0.069,
+      "packageLengthMm": 32918.4,
+      "sources": [
+        {
+          "title": "3M 5413 product variant 7000050064",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.3m.com/3M/en_US/p/dc/v000091658/?preselect=3292695489",
+          "locator": "Exact product and dimensions"
+        },
+        {
+          "title": "3M 5413 technical data sheet",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://multimedia.3m.com/mws/media/136011O/3m-polyimide-film-tape-5413-tds.pdf",
+          "locator": "Typical properties and use limitations"
+        }
+      ],
+      "notes": "Not a verified permanent harness qualification; no continuous service limit assigned from typical material data."
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "catalogPackVersion": "te-connectors-2026-12.1",
+  "catalogPackVersion": "te-connectors-2026-12.2",
   "catalogParts": [
     {
       "schemaVersion": 1,
@@ -62,6 +62,22 @@
           "authority": "manufacturer",
           "url": "https://www.te.com/content/dam/te-com/custom/documents/ts-ict-t-c-cat-2018/docs/TS-ICT-T-C-CAT-2018.pdf#page=118",
           "locator": "DTM series ordering table"
+        },
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+          "locator": "DTM series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
         }
       ],
       "physicalFaces": [
@@ -227,7 +243,12 @@
           ]
         }
       ],
-      "notes": "Wire-entry geometry represents the relative cavity arrangement in the revision A drawing. Do not use the illustration for dimensional measurement."
+      "notes": "Wire-entry geometry represents the relative cavity arrangement in the revision A drawing. Do not use the illustration for dimensional measurement.",
+      "cavityCount": 4,
+      "keyCode": "unlettered",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      }
     },
     {
       "schemaVersion": 1,
@@ -278,8 +299,30 @@
           "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=DTM06-4S&DocType=Customer+Drawing&PartCntxt=DTM06-4S",
           "status": "blocked",
           "notes": "Product drawing content unavailable; no physical face geometry included."
+        },
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+          "locator": "DTM series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
         }
-      ]
+      ],
+      "cavityCount": 4,
+      "keyCode": "unlettered",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
     },
     {
       "schemaVersion": 1,
@@ -420,8 +463,33 @@
           "authority": "manufacturer",
           "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=9",
           "locator": "Pin header and receptacle matching table"
+        },
+        {
+          "title": "ECUMaster EMU PRO 8 Pinout v1.0",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://ecumaster.com/files/EMU_PRO/EMU_PRO_8_Pinout_v1.0.pdf",
+          "locator": "Page 1 connector part numbers; connector A pin table",
+          "revision": "1.0",
+          "fields": [
+            "partNumber",
+            "cavityCount",
+            "applicationAliases",
+            "details"
+          ]
         }
-      ]
+      ],
+      "cavityCount": 34,
+      "keyCode": "2",
+      "applicationAliases": [
+        "ECUMaster EMU PRO 8",
+        "EMU PRO 8 connector A"
+      ],
+      "details": {
+        "deviceReference": "ECUMaster EMU PRO 8 connector A",
+        "deviceKeying": "2 top, 2 bottom"
+      },
+      "notes": "ECUMaster device pin references are not claimed to be molded housing cavity labels. Device preset and exact physical arrangement remain unverified/deferred."
     },
     {
       "schemaVersion": 1,
@@ -460,7 +528,8 @@
           "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=9",
           "locator": "Pin header and receptacle matching table"
         }
-      ]
+      ],
+      "cavityCount": 34
     },
     {
       "schemaVersion": 1,
@@ -499,7 +568,8 @@
           "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=9",
           "locator": "Pin header and receptacle matching table"
         }
-      ]
+      ],
+      "cavityCount": 34
     },
     {
       "schemaVersion": 1,
@@ -538,7 +608,8 @@
           "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=9",
           "locator": "Pin header and receptacle matching table"
         }
-      ]
+      ],
+      "cavityCount": 34
     },
     {
       "schemaVersion": 1,
@@ -577,7 +648,3851 @@
           "status": "blocked",
           "notes": "Exact customer drawing could not be independently rendered; physical face withheld."
         }
-      ]
+      ],
+      "cavityCount": 4,
+      "keyCode": "N"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTM04-2P",
+      "family": "DEUTSCH DTM",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "2-position pin receptacle",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+          "locator": "DTM series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTM06-2S",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 2,
+      "contacts": "male",
+      "keyCode": "unlettered",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTM06-2S",
+      "family": "DEUTSCH DTM",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "2-position socket plug",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+          "locator": "DTM series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTM04-2P",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 2,
+      "contacts": "female",
+      "keyCode": "unlettered",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTM04-3P",
+      "family": "DEUTSCH DTM",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "3-position pin receptacle",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+          "locator": "DTM series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTM06-3S",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 3,
+      "contacts": "male",
+      "keyCode": "unlettered",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTM06-3S",
+      "family": "DEUTSCH DTM",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "3-position socket plug",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+          "locator": "DTM series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTM04-3P",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 3,
+      "contacts": "female",
+      "keyCode": "unlettered",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTM04-6P",
+      "family": "DEUTSCH DTM",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "6-position pin receptacle",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+          "locator": "DTM series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTM06-6S",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 6,
+      "contacts": "male",
+      "keyCode": "unlettered",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTM06-6S",
+      "family": "DEUTSCH DTM",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "6-position socket plug",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+          "locator": "DTM series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTM04-6P",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 6,
+      "contacts": "female",
+      "keyCode": "unlettered",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTM04-08PA",
+      "family": "DEUTSCH DTM",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "8-position pin receptacle",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+          "locator": "DTM series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTM06-08SA",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 8,
+      "contacts": "male",
+      "keyCode": "A",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTM06-08SA",
+      "family": "DEUTSCH DTM",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "8-position socket plug",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+          "locator": "DTM series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTM04-08PA",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 8,
+      "contacts": "female",
+      "keyCode": "A",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTM04-08PB",
+      "family": "DEUTSCH DTM",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "8-position pin receptacle",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+          "locator": "DTM series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTM06-08SB",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 8,
+      "contacts": "male",
+      "keyCode": "B",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTM06-08SB",
+      "family": "DEUTSCH DTM",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "8-position socket plug",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+          "locator": "DTM series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTM04-08PB",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 8,
+      "contacts": "female",
+      "keyCode": "B",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTM04-08PC",
+      "family": "DEUTSCH DTM",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "8-position pin receptacle",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+          "locator": "DTM series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTM06-08SC",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 8,
+      "contacts": "male",
+      "keyCode": "C",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTM06-08SC",
+      "family": "DEUTSCH DTM",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "8-position socket plug",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+          "locator": "DTM series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTM04-08PC",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 8,
+      "contacts": "female",
+      "keyCode": "C",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTM04-08PD",
+      "family": "DEUTSCH DTM",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "8-position pin receptacle",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+          "locator": "DTM series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTM06-08SD",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 8,
+      "contacts": "male",
+      "keyCode": "D",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTM06-08SD",
+      "family": "DEUTSCH DTM",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "8-position socket plug",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+          "locator": "DTM series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTM04-08PD",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 8,
+      "contacts": "female",
+      "keyCode": "D",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTM04-12PA",
+      "family": "DEUTSCH DTM",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "12-position pin receptacle",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+          "locator": "DTM series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTM06-12SA",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 12,
+      "contacts": "male",
+      "keyCode": "A",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTM06-12SA",
+      "family": "DEUTSCH DTM",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "12-position socket plug",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+          "locator": "DTM series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTM04-12PA",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 12,
+      "contacts": "female",
+      "keyCode": "A",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTM04-12PB",
+      "family": "DEUTSCH DTM",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "12-position pin receptacle",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+          "locator": "DTM series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTM06-12SB",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 12,
+      "contacts": "male",
+      "keyCode": "B",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTM06-12SB",
+      "family": "DEUTSCH DTM",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "12-position socket plug",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+          "locator": "DTM series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTM04-12PB",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 12,
+      "contacts": "female",
+      "keyCode": "B",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTM04-12PC",
+      "family": "DEUTSCH DTM",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "12-position pin receptacle",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+          "locator": "DTM series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTM06-12SC",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 12,
+      "contacts": "male",
+      "keyCode": "C",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTM06-12SC",
+      "family": "DEUTSCH DTM",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "12-position socket plug",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+          "locator": "DTM series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTM04-12PC",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 12,
+      "contacts": "female",
+      "keyCode": "C",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTM04-12PD",
+      "family": "DEUTSCH DTM",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "12-position pin receptacle",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+          "locator": "DTM series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTM06-12SD",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 12,
+      "contacts": "male",
+      "keyCode": "D",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTM06-12SD",
+      "family": "DEUTSCH DTM",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "12-position socket plug",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+          "locator": "DTM series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTM04-12PD",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 12,
+      "contacts": "female",
+      "keyCode": "D",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT04-2P",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "2-position pin receptacle",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT06-2S",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 2,
+      "contacts": "male",
+      "keyCode": "unlettered",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT06-2S",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "2-position socket plug",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT04-2P",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 2,
+      "contacts": "female",
+      "keyCode": "unlettered",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT04-2P-C015",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "2-position pin receptacle, reduced diameter seals",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT06-2S-C015",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 2,
+      "contacts": "male",
+      "keyCode": "unlettered",
+      "details": {
+        "orderingVariant": "C015 reduced diameter seals"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT06-2S-C015",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "2-position socket plug, reduced diameter seals",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT04-2P-C015",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 2,
+      "contacts": "female",
+      "keyCode": "unlettered",
+      "details": {
+        "orderingVariant": "C015 reduced diameter seals"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT04-3P",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "3-position pin receptacle",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT06-3S",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 3,
+      "contacts": "male",
+      "keyCode": "unlettered",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT06-3S",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "3-position socket plug",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT04-3P",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 3,
+      "contacts": "female",
+      "keyCode": "unlettered",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT04-3P-C015",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "3-position pin receptacle, reduced diameter seals",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT06-3S-C015",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 3,
+      "contacts": "male",
+      "keyCode": "unlettered",
+      "details": {
+        "orderingVariant": "C015 reduced diameter seals"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT06-3S-C015",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "3-position socket plug, reduced diameter seals",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT04-3P-C015",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 3,
+      "contacts": "female",
+      "keyCode": "unlettered",
+      "details": {
+        "orderingVariant": "C015 reduced diameter seals"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT04-4P",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "4-position pin receptacle",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT06-4S",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 4,
+      "contacts": "male",
+      "keyCode": "unlettered",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT06-4S",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "4-position socket plug",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT04-4P",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 4,
+      "contacts": "female",
+      "keyCode": "unlettered",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT04-4P-C015",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "4-position pin receptacle, reduced diameter seals",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT06-4S-C015",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 4,
+      "contacts": "male",
+      "keyCode": "unlettered",
+      "details": {
+        "orderingVariant": "C015 reduced diameter seals"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT06-4S-C015",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "4-position socket plug, reduced diameter seals",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT04-4P-C015",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 4,
+      "contacts": "female",
+      "keyCode": "unlettered",
+      "details": {
+        "orderingVariant": "C015 reduced diameter seals"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT04-6P",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "6-position pin receptacle",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT06-6S",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 6,
+      "contacts": "male",
+      "keyCode": "unlettered",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT06-6S",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "6-position socket plug",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT04-6P",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 6,
+      "contacts": "female",
+      "keyCode": "unlettered",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT04-6P-C015",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "6-position pin receptacle, reduced diameter seals",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT06-6S-C015",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 6,
+      "contacts": "male",
+      "keyCode": "unlettered",
+      "details": {
+        "orderingVariant": "C015 reduced diameter seals"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT06-6S-C015",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "6-position socket plug, reduced diameter seals",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT04-6P-C015",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 6,
+      "contacts": "female",
+      "keyCode": "unlettered",
+      "details": {
+        "orderingVariant": "C015 reduced diameter seals"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT04-08PA",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "8-position pin receptacle",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT06-08SA",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 8,
+      "contacts": "male",
+      "keyCode": "A",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT06-08SA",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "8-position socket plug",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT04-08PA",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 8,
+      "contacts": "female",
+      "keyCode": "A",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT04-08PA-C015",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "8-position pin receptacle, reduced diameter seals",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT06-08SA-C015",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 8,
+      "contacts": "male",
+      "keyCode": "A",
+      "details": {
+        "orderingVariant": "C015 reduced diameter seals"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT06-08SA-C015",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "8-position socket plug, reduced diameter seals",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT04-08PA-C015",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 8,
+      "contacts": "female",
+      "keyCode": "A",
+      "details": {
+        "orderingVariant": "C015 reduced diameter seals"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT04-08PB",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "8-position pin receptacle",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT06-08SB",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 8,
+      "contacts": "male",
+      "keyCode": "B",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT06-08SB",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "8-position socket plug",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT04-08PB",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 8,
+      "contacts": "female",
+      "keyCode": "B",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT04-08PB-C015",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "8-position pin receptacle, reduced diameter seals",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT06-08SB-C015",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 8,
+      "contacts": "male",
+      "keyCode": "B",
+      "details": {
+        "orderingVariant": "C015 reduced diameter seals"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT06-08SB-C015",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "8-position socket plug, reduced diameter seals",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT04-08PB-C015",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 8,
+      "contacts": "female",
+      "keyCode": "B",
+      "details": {
+        "orderingVariant": "C015 reduced diameter seals"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT04-08PC",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "8-position pin receptacle",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT06-08SC",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 8,
+      "contacts": "male",
+      "keyCode": "C",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT06-08SC",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "8-position socket plug",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT04-08PC",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 8,
+      "contacts": "female",
+      "keyCode": "C",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT04-08PC-C015",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "8-position pin receptacle, reduced diameter seals",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT06-08SC-C015",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 8,
+      "contacts": "male",
+      "keyCode": "C",
+      "details": {
+        "orderingVariant": "C015 reduced diameter seals"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT06-08SC-C015",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "8-position socket plug, reduced diameter seals",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT04-08PC-C015",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 8,
+      "contacts": "female",
+      "keyCode": "C",
+      "details": {
+        "orderingVariant": "C015 reduced diameter seals"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT04-08PD",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "8-position pin receptacle",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT06-08SD",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 8,
+      "contacts": "male",
+      "keyCode": "D",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT06-08SD",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "8-position socket plug",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT04-08PD",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 8,
+      "contacts": "female",
+      "keyCode": "D",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT04-08PD-C015",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "8-position pin receptacle, reduced diameter seals",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT06-08SD-C015",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 8,
+      "contacts": "male",
+      "keyCode": "D",
+      "details": {
+        "orderingVariant": "C015 reduced diameter seals"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT06-08SD-C015",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "8-position socket plug, reduced diameter seals",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT04-08PD-C015",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 8,
+      "contacts": "female",
+      "keyCode": "D",
+      "details": {
+        "orderingVariant": "C015 reduced diameter seals"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT04-12PA",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "12-position pin receptacle",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT06-12SA",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 12,
+      "contacts": "male",
+      "keyCode": "A",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT06-12SA",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "12-position socket plug",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT04-12PA",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 12,
+      "contacts": "female",
+      "keyCode": "A",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT04-12PA-C015",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "12-position pin receptacle, reduced diameter seals",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT06-12SA-C015",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 12,
+      "contacts": "male",
+      "keyCode": "A",
+      "details": {
+        "orderingVariant": "C015 reduced diameter seals"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT06-12SA-C015",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "12-position socket plug, reduced diameter seals",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT04-12PA-C015",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 12,
+      "contacts": "female",
+      "keyCode": "A",
+      "details": {
+        "orderingVariant": "C015 reduced diameter seals"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT04-12PB",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "12-position pin receptacle",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT06-12SB",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 12,
+      "contacts": "male",
+      "keyCode": "B",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT06-12SB",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "12-position socket plug",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT04-12PB",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 12,
+      "contacts": "female",
+      "keyCode": "B",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT04-12PB-C015",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "12-position pin receptacle, reduced diameter seals",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT06-12SB-C015",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 12,
+      "contacts": "male",
+      "keyCode": "B",
+      "details": {
+        "orderingVariant": "C015 reduced diameter seals"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT06-12SB-C015",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "12-position socket plug, reduced diameter seals",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT04-12PB-C015",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 12,
+      "contacts": "female",
+      "keyCode": "B",
+      "details": {
+        "orderingVariant": "C015 reduced diameter seals"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT04-12PC",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "12-position pin receptacle",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT06-12SC",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 12,
+      "contacts": "male",
+      "keyCode": "C",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT06-12SC",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "12-position socket plug",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT04-12PC",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 12,
+      "contacts": "female",
+      "keyCode": "C",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT04-12PC-C015",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "12-position pin receptacle, reduced diameter seals",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT06-12SC-C015",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 12,
+      "contacts": "male",
+      "keyCode": "C",
+      "details": {
+        "orderingVariant": "C015 reduced diameter seals"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT06-12SC-C015",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "12-position socket plug, reduced diameter seals",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT04-12PC-C015",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 12,
+      "contacts": "female",
+      "keyCode": "C",
+      "details": {
+        "orderingVariant": "C015 reduced diameter seals"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT04-12PD",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "12-position pin receptacle",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT06-12SD",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 12,
+      "contacts": "male",
+      "keyCode": "D",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT06-12SD",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "12-position socket plug",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT04-12PD",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 12,
+      "contacts": "female",
+      "keyCode": "D",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT04-12PD-C015",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "12-position pin receptacle, reduced diameter seals",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT06-12SD-C015",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 12,
+      "contacts": "male",
+      "keyCode": "D",
+      "details": {
+        "orderingVariant": "C015 reduced diameter seals"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT06-12SD-C015",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "12-position socket plug, reduced diameter seals",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT04-12PD-C015",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 12,
+      "contacts": "female",
+      "keyCode": "D",
+      "details": {
+        "orderingVariant": "C015 reduced diameter seals"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTP04-2P",
+      "family": "DEUTSCH DTP",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "2-position pin receptacle",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+          "locator": "DTP series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTP06-2S",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 2,
+      "contacts": "male",
+      "keyCode": "unlettered",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTP06-2S",
+      "family": "DEUTSCH DTP",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "2-position socket plug",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+          "locator": "DTP series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTP04-2P",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 2,
+      "contacts": "female",
+      "keyCode": "unlettered",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTP04-2P-C015",
+      "family": "DEUTSCH DTP",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "2-position pin receptacle, reduced diameter seals",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+          "locator": "DTP series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTP06-2S-C015",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 2,
+      "contacts": "male",
+      "keyCode": "unlettered",
+      "details": {
+        "orderingVariant": "C015 reduced diameter seals"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTP06-2S-C015",
+      "family": "DEUTSCH DTP",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "2-position socket plug, reduced diameter seals",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+          "locator": "DTP series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTP04-2P-C015",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 2,
+      "contacts": "female",
+      "keyCode": "unlettered",
+      "details": {
+        "orderingVariant": "C015 reduced diameter seals"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTP04-4P",
+      "family": "DEUTSCH DTP",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "4-position pin receptacle",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+          "locator": "DTP series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTP06-4S",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 4,
+      "contacts": "male",
+      "keyCode": "unlettered",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTP06-4S",
+      "family": "DEUTSCH DTP",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "4-position socket plug",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+          "locator": "DTP series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTP04-4P",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 4,
+      "contacts": "female",
+      "keyCode": "unlettered",
+      "details": {
+        "orderingVariant": "Base ordering number"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTP04-4P-C015",
+      "family": "DEUTSCH DTP",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "4-position pin receptacle, reduced diameter seals",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+          "locator": "DTP series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTP06-4S-C015",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 4,
+      "contacts": "male",
+      "keyCode": "unlettered",
+      "details": {
+        "orderingVariant": "C015 reduced diameter seals"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTP06-4S-C015",
+      "family": "DEUTSCH DTP",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "4-position socket plug, reduced diameter seals",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+          "locator": "DTP series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTP04-4P-C015",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Matching plug/receptacle in the same ordering-table row and seal variant. Verify exact drawing for design."
+        }
+      ],
+      "cavityCount": 4,
+      "contacts": "female",
+      "keyCode": "unlettered",
+      "details": {
+        "orderingVariant": "C015 reduced diameter seals"
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "1473416-1",
+      "family": "AMP SUPERSEAL 1.0",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-1473416-1.html",
+      "sources": [
+        {
+          "title": "TE Connectivity 1473416-1",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-1473416-1.html",
+          "locator": "Product features"
+        },
+        {
+          "title": "ECUMaster EMU PRO 8 Pinout v1.0",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://ecumaster.com/files/EMU_PRO/EMU_PRO_8_Pinout_v1.0.pdf",
+          "locator": "Page 1 connector part numbers; connector B pin table",
+          "revision": "1.0",
+          "fields": [
+            "partNumber",
+            "cavityCount",
+            "applicationAliases",
+            "details"
+          ]
+        }
+      ],
+      "manufacturerAliases": [
+        "AMP"
+      ],
+      "contacts": "female",
+      "description": "26-position female-terminal housing, code 3",
+      "cavityCount": 26,
+      "keyCode": "3",
+      "applicationAliases": [
+        "ECUMaster EMU PRO 8",
+        "EMU PRO 8 connector B"
+      ],
+      "details": {
+        "deviceReference": "ECUMaster EMU PRO 8 connector B",
+        "deviceKeying": "3 top, 2 bottom"
+      },
+      "notes": "ECUMaster device pin references are not claimed to be molded housing cavity labels. Device preset and exact physical arrangement remain unverified/deferred."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "4-1437290-0",
+      "family": "AMP SUPERSEAL 1.0",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-4-1437290-0.html",
+      "sources": [
+        {
+          "title": "TE Connectivity 4-1437290-0",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-4-1437290-0.html",
+          "locator": "Product features"
+        },
+        {
+          "title": "ECUMaster EMU PRO 8 Pinout v1.0",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://ecumaster.com/files/EMU_PRO/EMU_PRO_8_Pinout_v1.0.pdf",
+          "locator": "Page 1 connector part numbers; connector C pin table",
+          "revision": "1.0",
+          "fields": [
+            "partNumber",
+            "cavityCount",
+            "applicationAliases",
+            "details"
+          ]
+        }
+      ],
+      "manufacturerAliases": [
+        "AMP"
+      ],
+      "contacts": "female",
+      "description": "34-position female-terminal housing, code 1",
+      "cavityCount": 34,
+      "keyCode": "1",
+      "applicationAliases": [
+        "ECUMaster EMU PRO 8",
+        "EMU PRO 8 connector C"
+      ],
+      "details": {
+        "deviceReference": "ECUMaster EMU PRO 8 connector C",
+        "deviceKeying": "2 top, 1 bottom"
+      },
+      "notes": "ECUMaster device pin references are not claimed to be molded housing cavity labels. Device preset and exact physical arrangement remain unverified/deferred."
     }
   ]
 }

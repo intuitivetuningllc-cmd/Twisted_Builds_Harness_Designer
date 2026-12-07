@@ -125,7 +125,7 @@ QString changeLabel(cat::Change change)
     case cat::Change::Duplicate: return Tr::tr("Duplicate");
     case cat::Change::Conflict: return Tr::tr("Conflict");
     case cat::Change::Locked: return Tr::tr("Locked");
-    case cat::Change::Invalid: return Tr::tr("Skipped");
+    case cat::Change::Invalid: return Tr::tr("Rejected");
     }
     return {};
 }
@@ -150,7 +150,7 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
       m_categories(new QComboBox(this)), m_verification(new QComboBox(this)),
       m_search(new QLineEdit(this)), m_manufacturer(new QLineEdit(this)), m_family(new QLineEdit(this)),
       m_temperature(new QLineEdit(this)), m_matchCount(new QLabel(this)),
-      m_relevance(new QPushButton(tr("Restore relevance order"), this)), m_table(new QTableWidget(0, 7, this)),
+      m_relevance(new QPushButton(tr("Restore relevance order"), this)), m_table(new QTableWidget(0, 8, this)),
       m_details(new QTextBrowser(this))
 {
     auto *layout = new QVBoxLayout(this);
@@ -200,20 +200,20 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
 
     m_table->setAccessibleName(tr("Catalog results"));
     m_table->setHorizontalHeaderLabels({tr("Category"), tr("Manufacturer"), tr("Part number"), tr("Family"),
-                                        tr("Type"), tr("Verification"), tr("Service °C")});
+                                        tr("Type"), tr("Verification"), tr("Service °C"), tr("Positions / key")});
     m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_table->setSelectionMode(QAbstractItemView::SingleSelection);
     m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_table->horizontalHeader()->setStretchLastSection(true);
     m_table->horizontalHeader()->setSectionResizeMode(QHeaderView::Interactive);
-    const int widths[] = {120, 140, 125, 160, 115, 100, 105};
+    const int widths[] = {120, 140, 145, 160, 115, 100, 105, 175};
     for (int col = 0; col < m_table->columnCount(); ++col)
         m_table->setColumnWidth(col, widths[col]);
-    const auto header = QSettings().value(u"catalog/resultsHeader"_s).toByteArray();
+    const auto header = QSettings().value(u"catalog/resultsHeader16"_s).toByteArray();
     if (!header.isEmpty())
         m_table->horizontalHeader()->restoreState(header);
     connect(m_table->horizontalHeader(), &QHeaderView::sectionResized, this, [this] {
-        QSettings().setValue(u"catalog/resultsHeader"_s, m_table->horizontalHeader()->saveState());
+        QSettings().setValue(u"catalog/resultsHeader16"_s, m_table->horizontalHeader()->saveState());
     });
     m_table->horizontalHeader()->setSectionsClickable(true);
     m_table->horizontalHeader()->setSortIndicatorShown(false);
@@ -291,6 +291,9 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     packs->addAction(tr("Review missing contacts, plugs and mounting hardware"), this, [openPack, bundledPaths] {
         openPack(bundledPaths[4]);
     });
+    packs->addAction(tr("Review missing starter components"), this, [openPack, bundledPaths] {
+        openPack(bundledPaths[5]);
+    });
     packs->addAction(tr("Import an offline pack or CSV…"), this, &CatalogPage::importFile);
     packs->addSeparator();
     packs->addAction(tr("Library storage and backup location…"), this, [this] {
@@ -365,12 +368,23 @@ void CatalogPage::updateTable()
         const auto maximum = part.value(u"serviceMaxC");
         const int row = m_table->rowCount();
         m_table->insertRow(row);
+        QString variant;
+        const int count = part.value(u"cavityCount").toInt(int(part.value(u"cavities").toArray().size()));
+        if (count > 0) {
+            const QString contacts = part.value(u"contacts").toString();
+            const QString key = part.value(u"keyCode").toString();
+            variant = tr("%1 pos.").arg(count);
+            if (contacts == u"male") variant += tr(" / pins");
+            if (contacts == u"female") variant += tr(" / sockets");
+            if (key == u"unlettered") variant += tr(" / no lettered key");
+            else if (!key.isEmpty()) variant += tr(" / Key %1").arg(key);
+        }
         const QStringList cells{catalogCategoryLabel(part.value(u"category").toString()),
                                 part.value(u"manufacturer").toString(), part.value(u"partNumber").toString(),
                                 part.value(u"family").toString(), part.value(u"type").toString(),
                                 part.contains(u"native") ? tr("Native record") : part.value(u"verification").toString(u"unreviewed"_s),
                                 minimum.isDouble() || maximum.isDouble()
-                                    ? u"%1 … %2"_s.arg(displayValue(minimum), displayValue(maximum)) : QString()};
+                                    ? u"%1 … %2"_s.arg(displayValue(minimum), displayValue(maximum)) : QString(), variant};
         for (int column = 0; column < cells.size(); ++column) {
             auto *item = new QTableWidgetItem(cells[column]);
             item->setToolTip(cells[column]);
@@ -688,7 +702,11 @@ void CatalogPage::reviewMissingPacks(const QStringList &paths)
             return;
         }
         for (auto row : pack.rows) {
-            if (row.change != cat::Change::Add) continue;
+            if (row.change != cat::Change::Add) {
+                if (row.change == cat::Change::Invalid) ++combined.rejected;
+                else ++combined.skipped;
+                continue;
+            }
             const auto id = cat::identity(row.incoming);
             if (identities.contains(id)) {
                 QMessageBox::warning(this, tr("Library update failed"), tr("Bundled packs contain duplicate missing identities. No changes were applied."));
@@ -743,9 +761,14 @@ void CatalogPage::reviewPreview(const Library &current, cat::Preview preview, co
         return;
     }
     if (missingOnly) {
-        std::erase_if(preview.rows, [](const cat::Row &row) { return row.change != cat::Change::Add; });
+        std::erase_if(preview.rows, [&](const cat::Row &row) {
+            if (row.change == cat::Change::Add) return false;
+            if (row.change == cat::Change::Invalid) ++preview.rejected;
+            else ++preview.skipped;
+            return true;
+        });
         if (preview.rows.empty()) {
-            QMessageBox::information(this, tr("Bundled Catalog"), tr("No missing records. 0 records added; existing entries were left unchanged."));
+            QMessageBox::information(this, tr("Bundled Catalog"), tr("No missing records. 0 records added, 0 changed, %1 skipped, %2 rejected.").arg(preview.skipped).arg(preview.rejected));
             return;
         }
     }
@@ -795,7 +818,7 @@ void CatalogPage::reviewPreview(const Library &current, cat::Preview preview, co
     for (const auto &problem : legacyProblems) {
         const int index = table->rowCount();
         table->insertRow(index);
-        table->setItem(index, 2, new QTableWidgetItem(tr("Skipped")));
+        table->setItem(index, 2, new QTableWidgetItem(tr("Rejected")));
         table->setItem(index, 4, new QTableWidgetItem(problem));
     }
     const auto countSelection = [&] {
@@ -833,15 +856,25 @@ void CatalogPage::reviewPreview(const Library &current, cat::Preview preview, co
     connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
     connect(buttons->button(QDialogButtonBox::Apply), &QPushButton::clicked, &dialog, [&] {
         if (countSelection() == 0) {
-            QMessageBox::information(&dialog, tr("Nothing selected"), tr("0 records added. Select the missing records you want, then click Apply."));
+            const int rejected = preview.rejected + int(legacyProblems.size())
+                + int(std::count_if(preview.rows.begin(), preview.rows.end(), [](const auto &row) {
+                    return row.change == cat::Change::Invalid;
+                }));
+            const int skipped = preview.skipped + int(preview.rows.size()) - (rejected - preview.rejected - int(legacyProblems.size()));
+            QMessageBox::information(&dialog, tr("Nothing selected"),
+                tr("0 records added, 0 changed, %1 skipped, %2 rejected. No changes applied. Select records to apply or close this review.")
+                    .arg(skipped).arg(rejected));
             return;
         }
         auto decisions = preview;
         QList<int> replaceLines;
-        int added = 0, replaced = 0;
+        int added = 0, replaced = 0, skipped = preview.skipped, rejected = preview.rejected + int(legacyProblems.size());
         for (int i = 0; i < int(decisions.rows.size()); ++i) {
             auto &row = decisions.rows[size_t(i)];
-            if (table->item(i, 0)->checkState() == Qt::Checked && row.change == cat::Change::Conflict)
+            const bool checked = table->item(i, 0)->checkState() == Qt::Checked;
+            if (row.change == cat::Change::Invalid) ++rejected;
+            else if ((row.change != cat::Change::Add && row.change != cat::Change::Conflict) || !checked) ++skipped;
+            if (checked && row.change == cat::Change::Conflict)
                 { replaceLines.append(row.line); ++replaced; }
             if (table->item(i, 0)->checkState() == Qt::Checked && row.change == cat::Change::Add) ++added;
             if (table->item(i, 0)->checkState() != Qt::Checked && row.change == cat::Change::Add)
@@ -854,7 +887,7 @@ void CatalogPage::reviewPreview(const Library &current, cat::Preview preview, co
         }
         change(current, next, tr("Import catalog"));
         QMessageBox::information(&dialog, tr("Library update reviewed"),
-            tr("%1 record(s) added, %2 replaced in this pending library. Click OK in Parts Library to save; Cancel discards pending changes.").arg(added).arg(replaced));
+            tr("%1 record(s) added, %2 changed, %3 skipped, %4 rejected in this pending library. Click OK in Parts Library to save; Cancel discards pending changes.").arg(added).arg(replaced).arg(skipped).arg(rejected));
         dialog.accept();
     });
     dialog.exec();

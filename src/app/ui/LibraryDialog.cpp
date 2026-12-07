@@ -101,11 +101,9 @@ LibraryDialog::LibraryDialog(const Library &library, QWidget *parent)
     setSizeGripEnabled(true);
     resize(1120, 730);
 
-    auto *notice = new QLabel(tr("<b>Values shipped with the app are approximate</b> (marked \"approx.\"). "
-                                 "Check them against your manufacturer's datasheets and correct them here; "
-                                 "edited entries are no longer marked approximate. Diameters are in "
-                                 "millimeters."),
-                              this);
+    auto *notice = new QLabel(tr("<b>Source-backed catalog, not design certification.</b> Check exact manufacturer drawings "
+                                 "and unresolved specifications before installation. User-created parts are kept separately "
+                                 "in the basic editors. Diameters are in millimeters."), this);
     notice->setWordWrap(true);
 
     // Wire types.
@@ -259,11 +257,16 @@ LibraryDialog::LibraryDialog(const Library &library, QWidget *parent)
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
     connect(buttons->button(QDialogButtonBox::RestoreDefaults), &QPushButton::clicked, this, [this] {
         if (QMessageBox::question(this, tr("Restore Defaults"),
-                                  tr("Replace the whole library with the approximate defaults shipped "
-                                     "with the app?"))
+                                  tr("Replace this preview library, including custom and imported parts, with the reviewed bundled catalog?"))
             != QMessageBox::Yes)
             return;
-        m_library = libraryStore::defaultLibrary();
+        QString error;
+        const Library baseline = libraryStore::defaultLibrary(&error);
+        if (!error.isEmpty()) {
+            QMessageBox::warning(this, tr("Restore Defaults"), error);
+            return;
+        }
+        m_library = baseline;
         m_original = m_library; // restored entries stay marked approximate
         m_currentType = -1;
         loadTypes();

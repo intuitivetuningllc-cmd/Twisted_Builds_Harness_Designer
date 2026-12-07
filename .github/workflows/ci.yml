@@ -69,6 +69,20 @@ jobs:
             throw 'The staged Catalog Preview failed to write the template archive.'
           }
           Expand-Archive -LiteralPath $templateZip -DestinationPath (Join-Path $stage 'catalog-templates')
+          $catalogDir = Join-Path $stage 'reviewed-catalog'
+          New-Item -ItemType Directory -Path $catalogDir | Out-Null
+          $catalogCsv = Join-Path $catalogDir 'reviewed-catalog.csv'
+          $preview = Start-Process -FilePath (Join-Path $stage 'bin/twisted-harness-designer.exe') `
+            -ArgumentList '--write-reviewed-catalog', ('"' + $catalogCsv + '"') `
+            -WorkingDirectory $stage -WindowStyle Hidden -PassThru
+          if (-not $preview.WaitForExit(30000)) {
+            Stop-Process -Id $preview.Id
+            throw 'The staged app did not finish its catalog validation.'
+          }
+          if ($preview.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $catalogCsv)) {
+            throw 'The staged app failed to validate/export its catalog.'
+          }
+          Copy-Item docs/CATALOG_REVIEW_1_6.md $catalogDir
           $sha = (git rev-parse HEAD).Trim()
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $previewName = (Select-String -Path build/release/CMakeCache.txt -Pattern '^TBH_PREVIEW_NAME:INTERNAL=(.+)$').Matches[0].Groups[1].Value

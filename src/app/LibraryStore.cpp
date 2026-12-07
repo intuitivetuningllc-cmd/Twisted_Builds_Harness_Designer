@@ -9,7 +9,7 @@
 #include <QDir>
 #include <QFile>
 #include <QSaveFile>
-#include <QSettings>
+#include <algorithm>
 #include <QStandardPaths>
 
 namespace tbh::app::libraryStore {
@@ -22,54 +22,40 @@ class Tr
 };
 } // namespace
 
-namespace {
-
-// Set once the seed connector parts have been added to an existing user library.
-constexpr auto kConnectorPartsSeededKey = "library/stage2aConnectorPartsSeeded";
-
-// Adds the seed connector parts to a library from before they existed.
-Library withSeedConnectorParts(const Library &library)
-{
-    if (QSettings().value(QLatin1StringView(kConnectorPartsSeededKey)).toBool())
-        return library;
-    QFile file(QStringLiteral(":/default-library/library.json"));
-    if (!file.open(QIODevice::ReadOnly))
-        return library;
-    const Library seed = io::deserializeLibrary(file.readAll(), nullptr).value_or(Library{});
-    Library parts;
-    parts.connectorParts = seed.connectorParts;
-    parts.pinParts = seed.pinParts;
-    const Library merged = mergeLibraries(library, parts);
-    if (merged == library || saveUserLibrary(merged, nullptr)) {
-        QSettings().setValue(QLatin1StringView(kConnectorPartsSeededKey), true);
-        return merged;
-    }
-    return library; // not saved: try again next time
-}
-
-} // namespace
-
 QString userLibraryPath()
 {
     return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)
-           + QStringLiteral("/library-stage-2a.json");
+           + QStringLiteral("/library-catalog-review-1.6.json");
 }
 
 QString userLibraryBackupPath()
 {
-    return QFileInfo(userLibraryPath()).dir().filePath(QStringLiteral("library-stage-2a.previous.json"));
+    return QFileInfo(userLibraryPath()).dir().filePath(QStringLiteral("library-catalog-review-1.6.previous.json"));
 }
 
-Library defaultLibrary()
+Library defaultLibrary(QString *warning)
 {
-    QFile file(QStringLiteral(":/default-library/library.json"));
     Library library;
-    if (file.open(QIODevice::ReadOnly))
-        library = io::deserializeLibrary(file.readAll(), nullptr).value_or(Library{});
     for (const QString &path : bundledCatalogPaths()) {
         QFile pack(path);
-        if (pack.open(QIODevice::ReadOnly))
-            library = io::catalog::apply(library, io::catalog::previewPack(pack.readAll(), library));
+        if (!pack.open(QIODevice::ReadOnly)) {
+            if (warning) *warning = Tr::tr("Bundled catalog could not be opened: %1").arg(path);
+            return {};
+        }
+        const auto preview = io::catalog::previewPack(pack.readAll(), library);
+        if (!preview.error.isEmpty() || preview.rows.empty()
+            || std::any_of(preview.rows.begin(), preview.rows.end(), [](const auto &row) {
+                return row.change != io::catalog::Change::Add;
+            })) {
+            if (warning) *warning = Tr::tr("Bundled catalog validation failed: %1 (%2)").arg(path, preview.error);
+            return {};
+        }
+        const auto next = io::catalog::apply(library, preview);
+        if (next.catalogParts.size() != library.catalogParts.size() + preview.rows.size()) {
+            if (warning) *warning = Tr::tr("Bundled catalog could not be applied: %1").arg(path);
+            return {};
+        }
+        library = next;
     }
     return library;
 }
@@ -78,30 +64,27 @@ QStringList bundledCatalogPaths()
 {
     return {QStringLiteral(":/catalog/nomex-2026-12.json"), QStringLiteral(":/catalog/te-components-2026-12.json"),
             QStringLiteral(":/catalog/te-connectors-2026-12.json"), QStringLiteral(":/catalog/tesa-tape-2026-12.json"),
-            QStringLiteral(":/catalog/hardware-2026-12.json")};
+            QStringLiteral(":/catalog/hardware-2026-12.json"), QStringLiteral(":/catalog/reviewed-starter-2026-12.json")};
 }
 
 Library loadUserLibrary(QString *warning)
 {
     QFile file(userLibraryPath());
-    const bool previewCopy = !file.exists();
-    if (previewCopy)
-        file.setFileName(QFileInfo(userLibraryPath()).dir().filePath(QStringLiteral("library.json")));
+    // A deliberately separate preview file is initialized only once. Older
+    // review files and stable application data are never read or removed.
     if (!file.exists()) {
-        QSettings().setValue(QLatin1StringView(kConnectorPartsSeededKey), true); // the seed has them
-        return defaultLibrary();
+        QString error;
+        const Library baseline = defaultLibrary(&error);
+        if (error.isEmpty()) saveUserLibrary(baseline, &error);
+        if (warning && !error.isEmpty()) *warning = error;
+        return baseline;
     }
     QString error;
     if (!file.open(QIODevice::ReadOnly)) {
         error = file.errorString();
     } else if (auto library = io::deserializeLibrary(file.readAll(), &error)) {
         file.close();
-        // Stage 1 already managed its own connector seed and user deletions.
-        if (previewCopy) {
-            QSettings().setValue(QLatin1StringView(kConnectorPartsSeededKey), true);
-            return *library;
-        }
-        return withSeedConnectorParts(*library);
+        return *library;
     }
     if (warning)
         *warning = Tr::tr("Your parts library (%1) could not be read: %2. Using the default library for now; "

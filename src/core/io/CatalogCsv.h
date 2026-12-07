@@ -56,6 +56,8 @@ struct Preview {
     QString error;
     QString packVersion;
     std::vector<Row> rows;
+    int skipped = 0; // rows omitted from a missing-only review
+    int rejected = 0;
 };
 
 // Comparison is against a snapshot of the library. Conflicts keep their existing

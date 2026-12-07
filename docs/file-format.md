@@ -710,3 +710,29 @@ preview has build commit and preview-name markers; this is an offline foundation
 not an installer or automatic downloader. A future updater should verify a
 signed release manifest, stage a separate directory, validate binaries and data
 schema compatibility, and offer rollback only after explicit user approval.
+
+
+### CatalogReview1.6 clean preview baseline
+
+The optional catalog schema-1 fields `cavityCount` (integer 1–999) and
+`keyCode` (manufacturer's exact code; `unlettered` for an ordering table
+without a lettered key) are additive; they do not change the harness schema.
+If `cavities` is present, its nonempty list must have the documented count.
+No default designation is inferred. Count-only source-backed housings are
+projected as logical slots in the normal housing selector, explicitly marked
+with `cavityLabelsUnverified`; selection requires confirmation. These are
+not manufacturer cavity markings, and no physical face is generated.
+Existing pins retain labels when resizing count-only housings. The connector
+extra flag persists with a project. The exact catalog snapshot is retained.
+A manufacturer's drawing is still required for physical layout, keying and pin
+markings.
+
+The development profile uses `library-catalog-review-1.6.json` and
+`library-catalog-review-1.6.previous.json`, with no fallback to older preview
+library files. First initialization persists only the reviewed baseline.
+Subsequent launches load the saved file; deliberate custom edits/deletions
+are not reversed. Restore Defaults explicitly replaces this preview file
+only after confirmation and normal Parts Library OK/save. Older profiles are
+untouched; this bounded preview reset is not a production migration policy.
+The portable artifact includes a schema-generated reviewed CSV that the
+packaged executable validates by importing and re-exporting it.

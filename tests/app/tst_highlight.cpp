@@ -4,6 +4,7 @@
 #include "Document.h"
 #include "Highlighter.h"
 #include "LibraryStore.h"
+#include "model/Library.h"
 #include "SelectionModel.h"
 #include "calc/Bundle.h"
 #include "commands/EntityCommands.h"
@@ -532,30 +533,16 @@ private slots:
     void libraryStore()
     {
         const Library seed = libraryStore::defaultLibrary();
-        QVERIFY(seed.wireTypes.size() >= 4);
-        QVERIFY(seed.sleevings.size() >= 10);
-        for (const WireType &t : seed.wireTypes)
-            QVERIFY(t.approximate); // shipped values must be marked approximate
-        for (const Sleeving &s : seed.sleevings)
-            QVERIFY(s.approximate);
-        // Connector parts: Deutsch DT / DTM / DTP and AMPSEAL housings, Molex CMC terminals.
-        QVERIFY(seed.connectorParts.size() >= 30);
-        QVERIFY(seed.pinParts.size() >= 19);
-        for (const ConnectorPart &p : seed.connectorParts) {
-            QVERIFY2(p.approximate, qPrintable(p.partNumber));
-            QVERIFY(!p.cavityLabels.isEmpty());
-            // Every compatible part a housing lists is in the seed itself.
-            for (PinPartKind kind : {PinPartKind::Terminal, PinPartKind::Seal, PinPartKind::Plug}) {
-                for (const QString &number : p.parts(kind))
-                    QVERIFY2(seed.pinPart(kind, number), qPrintable(p.partNumber + u" -> "_s + number));
-            }
-        }
-        for (const PinPart &p : seed.pinParts)
-            QVERIFY2(p.approximate, qPrintable(p.partNumber));
-        const ConnectorPart *dt = seed.connectorPart(u"DT06-4S"_s);
+        QVERIFY(seed.wireTypes.empty() && seed.sleevings.empty());
+        QVERIFY(seed.connectorParts.empty() && seed.pinParts.empty());
+        QCOMPARE(seed.catalogParts.size(), size_t(138));
+        Library projected = seed;
+        addCatalogSelectorParts(projected);
+        const ConnectorPart *dt = projected.connectorPart(u"DT06-4S"_s);
         QVERIFY(dt);
         QCOMPARE(dt->gender, Gender::Female);
         QCOMPARE(dt->cavityLabels.size(), 4);
+        QVERIFY(dt->extra.value(u"cavityLabelsUnverified").toBool());
 
         QFile::remove(libraryStore::userLibraryPath());
         QString warning;
@@ -579,20 +566,13 @@ private slots:
         // Start a separate fixture for the legacy migration from a valid library.
         QVERIFY(QFile::remove(libraryStore::userLibraryPath()));
 
-        // A v0.1.0 library (no connector parts) gets the seed parts once, saved to the file;
-        // after the user deletes them they stay deleted.
-        QSettings().remove(u"library"_s);
+        // An existing 1.6 custom library is loaded without reintroducing defaults.
         QVERIFY(libraryStore::saveUserLibrary(testLibrary(), &error));
         warning.clear();
-        Library upgraded = libraryStore::loadUserLibrary(&warning);
+        QVERIFY(libraryStore::loadUserLibrary(&warning) == testLibrary());
         QVERIFY(warning.isEmpty());
-        QCOMPARE(upgraded.wireTypes, testLibrary().wireTypes);
-        QCOMPARE(upgraded.connectorParts.size(), seed.connectorParts.size());
-        QVERIFY(libraryStore::loadUserLibrary(&warning) == upgraded); // saved, not added again
-        upgraded.connectorParts.clear();
-        upgraded.pinParts.clear();
-        QVERIFY(libraryStore::saveUserLibrary(upgraded, &error));
-        QVERIFY(libraryStore::loadUserLibrary(&warning).connectorParts.empty());
+        QVERIFY(libraryStore::saveUserLibrary({}, &error));
+        QVERIFY(libraryStore::loadUserLibrary(&warning) == Library{});
         QFile::remove(libraryStore::userLibraryPath());
     }
 };
