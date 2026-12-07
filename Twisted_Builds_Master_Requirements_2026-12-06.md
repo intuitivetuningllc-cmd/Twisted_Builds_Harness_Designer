@@ -1066,3 +1066,24 @@ At the tested CatalogReview1.7 application commit, the face renderer supplies a 
 - [Exact-versus-representative illustration selection](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/80002cf1431bba18cbb2dd24d2316b061847ed73/src/app/ui/CatalogIllustration.cpp)
 
 Next manual action: continue the same CatalogReview1.7 checklist with **test 5**, checking DTM04-12PD Cancel / Use schematic positions / committed metadata / Undo, followed by **test 6**, checking accepted library search, save/reopen and same-version CSV reimport. Retain the numbering. Collect any remaining test 1–3 results without assuming their status. Consolidate confirmed defects and this pinout refinement before issuing the next selected revision; the library-first priority remains in effect.
+
+
+## 17. Connector selection explanation and unresolved test observation
+
+**Recorded:** December 7, 2026 (America/New_York). Append-only clarification under requirements 040 and 094; no code change or new acceptance result.
+
+The user reported that pressing Cancel removes the pins and sidebar information, then asked what differs between the "OK" connector and the "Cancel" connector and why the choice exists. The screenshot image(20261207-034504).png shows J1 listed with 12 pins and selected J2 with one pin and empty assigned-part fields. J2's committed state immediately before the attempted selection has not been established. Do not classify this observation as confirmed pin loss or a completed Cancel-preservation test.
+
+The CatalogReview1.7 applyHousing implementation at application commit 80002cf1431bba18cbb2dd24d2316b061847ed73 confirms:
+
+- The choices control whether to apply one selected catalog part; they are not different connector variants.
+- The extra question is triggered by cavityLabelsUnverified. DTM04-12PD has a documented position count but lacks verified molded cavity labels/view mapping.
+- **Use schematic positions** applies the housing metadata and documented count as logical schematic positions while preserving the uncertainty state. It does not certify the physical pinout.
+- **Cancel** returns before applying the proposed model changes and refreshes the original connector. A previously blank one-pin connector remains blank with one pin; a previously assigned connector should retain its committed state.
+- Housing records without the unverified-label flag skip this particular question. A separate confirmation for removing already wired pins remains a distinct behavior.
+
+[Verified selection code](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/80002cf1431bba18cbb2dd24d2316b061847ed73/src/app/ui/properties/ConnectorPanel.cpp)
+
+**User-comprehension finding:** The present terminology still leaves the user thinking they must choose between an "OK connector" and a "Cancel connector". Keep requirement 094 open for clarity and data completeness. Explain the choice in terms of applying or abandoning the selected part, and make the missing physical-pinout evidence explicit. Completing source-verified cavity data should remove this exception for that record; removing the warning alone is not completion of the data.
+
+The user's question requests an explanation. It does not authorize silently certifying unverified labels or establish a preference to remove all confirmations. Preserve the existing connection-removal safeguard. The DTM04-4P detail request (095), the unresolved DTM04-12PD map, and CatalogReview1.7 test 5 remain open. All prior accepted results and earlier text remain intact.
