@@ -25,6 +25,14 @@ tbh_add_test(tst_layout SOURCES app/tst_layout.cpp LIBS tbh_app_lib)
 tbh_add_test(tst_highlight SOURCES app/tst_highlight.cpp LIBS tbh_app_lib)
 tbh_add_test(tst_bomview SOURCES app/tst_bomview.cpp LIBS tbh_app_lib)
 tbh_add_test(tst_bootlibrary SOURCES app/tst_bootlibrary.cpp LIBS tbh_app_lib)
+# This suite now verifies installed Windows font resolution, glyph coverage
+# and native text focus. Qt 6.8's Windows offscreen plugin reports no coverage
+# even for ordinary Arial Latin glyphs; run the entire suite, without skips,
+# on the same native platform used by the application. All other tests keep
+# their established platform, including offscreen layout/PDF regressions.
+if(WIN32)
+    set_tests_properties(tst_bootlibrary PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=windows")
+endif()
 tbh_add_test(tst_pdfexport SOURCES app/tst_pdfexport.cpp LIBS tbh_app_lib)
 tbh_add_test(tst_autosave SOURCES app/tst_autosave.cpp LIBS tbh_app_lib)
 tbh_add_test(tst_accessibility SOURCES app/tst_accessibility.cpp LIBS tbh_app_lib)
