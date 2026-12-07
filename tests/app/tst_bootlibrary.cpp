@@ -533,7 +533,7 @@ private slots:
             QVERIFY(callouts.value(u"1"_s).y() < callouts.value(u"2"_s).y());
             QVERIFY(callouts.value(u"4"_s).y() < callouts.value(u"3"_s).y());
             QCOMPARE(fontSizes.value(u"1"_s), 26);
-            QCOMPARE/fontSizes.value(u"4"_s), 26);
+            QCOMPARE(fontSizes.value(u"4"_s), 26);
             search->setText(u"DTM04-12PD"_s);
             table->selectRow(0);
             QVERIFY(details->document()->find(u"Enlarge verified pinout"_s).isNull());
