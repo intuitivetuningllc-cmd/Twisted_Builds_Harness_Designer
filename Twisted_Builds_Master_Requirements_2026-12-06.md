@@ -1110,3 +1110,80 @@ This closes the pending Apply/Undo acceptance item from Sections 16–17. Preser
 For test 6 use a freshly exported **1.7** catalog, not the older 1.6 CSV whose DTM04-12PD evidence can differ. On the unchanged 151-record starter the expected duplicate-only result is 0 added, 0 changed, 151 skipped, 0 rejected; if the user has added custom records the matching exported-record count can differ. Do not ask the user to reset or reimport starter packs to perform this check. Rechecking this small workflow is justified by the 1.7 profile/evidence enrichment; it does not invalidate the earlier 1.6 pass.
 
 No manufacturer geometry, image-detail requirement, broad wired-pin preservation rule or other unfinished feature is marked complete by this result.
+
+
+## 19. CatalogReview1.7 additional acceptance and maximized startup request
+
+**Recorded:** December 7, 2026 (America/New_York). This append-only entry updates the status in Sections 16–18. It retains every earlier requirement, suggestion, test result, correction and unresolved limitation.
+
+### 19.1 User-reported results
+
+The user reported: "Side note redo works as well, Ctl+Y", that the project opens from Recent and Open, that searches work in the main Catalog and individual tabs, and that the import/export button works.
+
+| Existing test / behavior | Latest evidence and scoped result |
+|---|---|
+| CR17-05, Redo extension | **PASSED — user reported:** ~~Redo the demonstrated connector assignment using Ctrl+Y.~~ This supplements the accepted Apply/Undo result in Section 18; the demonstrated fixture contains zero wires. It does not establish replacement behavior for already wired housings. |
+| CR17-06, reopen through Recent | **PASSED — user reported:** ~~Open the saved test project from Recent.~~ |
+| CR17-06, reopen through Open | **PASSED — user reported:** ~~Open the saved test project through the normal Open command.~~ |
+| CR17-06, search | **PASSED — user reported:** ~~Search successfully in the main Catalog and individual category tabs.~~ Preserve the earlier exact-part, all-key, RT-375 and pro8 evidence and their original scope. |
+| CR17-06, import/export operations | **PASSED — user reported:** ~~Use the catalog import and export operations successfully.~~ This message does not supply an import summary or establish the exact duplicate-only counts, every exported field, or full round-trip fidelity. Keep those quantitative acceptance details separate. |
+| CR17-02, visible imperial grid extent/key | **VISUALLY CONFIRMED PORTION:** image(20261207-173936).png shows the schematic workspace with A–Z across, 0–25 down, square-looking cells and the key "Grid: 6 in × 6 in". The screenshot confirms the displayed labels and key, not a measured physical pitch, metric operation, automatic growth, layout references or PDF output. |
+
+The same screenshot shows CatalogReview1.7_Test.tbh open in CatalogReview1.7, with J1 and J2 each listed as 12-pin connectors and zero wires. The window is maximized with normal desktop controls. These observations do not prove that it starts maximized.
+
+**Latest acceptance status:** CR17-05's demonstrated Apply/Undo/Redo workflow is accepted. CR17-06's reported search, reopen and import/export operations are accepted within the limits above. CR17-02 has partial visual confirmation. The remaining launch/preservation details, category-column presentation under CR17-03, metric/growth/PDF behavior, and exact CR17-06 duplicate-import summary have not been separately supplied in this feedback. CR17-04 remains partial under requirement 095. Do not ask the user to repeat the accepted steps without a changed behavior or concrete new risk; do not declare all six 1.7 tests or the entire library complete.
+
+Requirements 025, 029, 032, 052, 091–095 retain their broader scope and any remaining work. All seven CatalogReview1.6 passes remain preserved.
+
+### 19.2 Permanent register extension — startup window
+
+| ID | Requirement / refinement | Status and origin |
+|---|---|---|
+| 096 | Open the main application window maximized by default, filling the desktop work area while retaining the normal title bar, menus, window controls and taskbar. Allow Restore Down and subsequent resizing normally. Apply this to ordinary GUI launch and launch with a project file. | Direct user request: "Can we set the program to open full screen?" Interpreted as maximized startup to match the supplied screenshot; this interpretation was communicated to the user. Open; recorded for CatalogReview1.8. This is a main-window startup request, separate from the already accepted library-window maximize behavior. |
+
+This request does not require an exclusive/borderless full-screen mode, another preferences dialog, a new saved-window-position system, or changing the physical drawing scale. Preserve the library dialog's existing geometry behavior.
+
+### 19.3 Verified implementation starting point
+
+At application commit 80002cf1431bba18cbb2dd24d2316b061847ed73:
+
+- MainWindow finishes construction with resize(1400, 860).
+- The GUI path in main.cpp constructs MainWindow and calls window.show(), then opens a positional project filename if supplied.
+- MainWindow does not currently restore a saved maximized state; its closeEvent handles the save/discard/cancel decision.
+- The catalog/template command-line export paths return before constructing the main window.
+- The Parts Library dialog has its own saved geometry under catalog/dialogGeometry.
+
+A minimal implementation is to use window.showMaximized() in the existing GUI startup path while retaining the normal restored-window size and existing command-line behavior. Let the window manager choose the usable display area; do not hard-code screen dimensions, force a particular monitor, or call a borderless full-screen API for this request.
+
+Sources:
+- [GUI entry point](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/80002cf1431bba18cbb2dd24d2316b061847ed73/src/app/main.cpp)
+- [Main window construction and close handling](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/80002cf1431bba18cbb2dd24d2316b061847ed73/src/app/ui/MainWindow.cpp)
+- [Library dialog geometry](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/80002cf1431bba18cbb2dd24d2316b061847ed73/src/app/ui/LibraryDialog.cpp)
+
+This entry records source review and the requested change. It does not claim that CatalogReview1.8 has been implemented or built.
+
+
+## 20. Bounded next revision — CatalogReview1.8
+
+Continue from the current CatalogReview1.7 build, its accepted behaviors and the latest canonical Master. Read Sections 16–20 together: Section 16 specifies the still-open pinout improvement, Sections 18–19 record the additional accepted behavior, and this section sets the next scope. Preserve all local work and earlier history when bringing the latest document into the local checkout.
+
+### Authorized implementation scope
+
+1. **Maximized startup (096):** Start the main GUI maximized with normal window controls, using the small startup change described in Section 19.3. Check both an ordinary launch and launching with a project file. Restore Down, resizing, maximize again, dock panels, library-dialog geometry and initial canvas fitting must continue to work. Preserve headless catalog/template exports. Do not modify grid pitch or model dimensions, or make later resize events override the user's deliberate zoom/pan.
+2. **Detailed DTM04-4P pinout (095):** Improve the existing library pinout using the criteria in Section 16. Provide readable enlargement with sharp rendering, exact supported cavity labels, an explicit verified face/view direction, supported latch/retainer orientation, and accessible exact part/drawing/revision/source information. Reuse existing face-view functionality where practical. Inspect the exact manufacturer source before adding finer housing, insert, key or contact geometry. Do not infer an opposite face, transpose labels, borrow another key variant, or substitute a representative picture for a verified physical pinout.
+3. **Preserve the accepted baseline:** Keep the real catalog and accepted writable profile intact. Do not require a fresh starter import, another clean reset, or a new user-data folder. Retain exact part identities, all documented key search results, accepted search behavior, the A–Z / 0–25 grid and its existing 6-inch / 25-cm settings, and the accepted connector Apply/Undo/Redo and project-open workflows. Keep all earlier unresolved category, selector and data-coverage limitations visible in the Master.
+
+The DTM04-12PD physical cavity-map gap under 094 remains open. Do not reclassify its logical schematic positions as a verified physical map or suppress its uncertainty merely to complete this revision. The accepted Apply/Undo/Redo behavior does not require another redesign of the selection flow. Newly available exact primary evidence may be recorded, but previously failed source-access attempts must not become an indefinite release loop.
+
+Device grouping, ECU Base Functions/presets, additional catalog-family expansion, online library services, software installer/updater work, supplier integrations, formboard work and the other retained ideas remain deferred under 089. This is a focused library-presentation and existing-application refinement.
+
+### Verification and delivery
+
+- Run the repository's required build/test gates and focused checks for startup and the pinout changes. Distinguish automated checks, developer observations and user acceptance. Use existing regression coverage for unaffected accepted behavior unless a concrete remaining risk requires more.
+- Verify both normal GUI startup and project-file startup on the actual extracted Windows package when the local environment permits it. Record Restore Down/maximize behavior, readable pinout output and offline source/preview behavior. If a required interactive check cannot be performed, say so accurately rather than inventing a result.
+- Preserve the remaining 1.7 manual acceptance details without converting them to passes. Carry forward any unreported metric/growth/PDF, category-column or quantitative duplicate-import details; avoid making the user repeat the already accepted small workflows unnecessarily.
+- Package with the exact numeric name **CatalogReview1.8**, report the application commit, actual downloadable artifact/path, changed files, validation results, source limitations and a short user checklist for the changed behaviors.
+- Append implementation and test evidence to this canonical Master. Retain every earlier idea, decision and result; only strike through work completed with evidence. Do not mark 095 or 096 user-accepted based solely on compilation or automated tests.
+- Put **DONE** clearly on screen after implementation, required verification, packaging and the completion report. If something prevents completion, report the specific blocker and remaining action instead of implying a finished build.
+
+This is the Codex handoff specification; no application code or catalog record is changed by this documentation entry.
