@@ -323,7 +323,7 @@ void sizeLabelAndCover(Document *document,const QString &accessoryId,QWidget *pa
             fontMessage=Tr::tr("Requested %1; actual resolved font %2.").arg(family,suggestion.resolvedFamily);
         if(!suggestion.glyphFamilies.isEmpty())
             fontMessage+=Tr::tr(" Glyph fonts: %1.").arg(suggestion.glyphFamilies.join(QStringLiteral(", ")));
-        if(suggestion.missingGlyphs)fontMessage+=Tr::tr(" Missing glyphs; use a different font or measured length.");
+        if(suggestion.missingGlyphs)fontMessage+=Tr::tr(" Resolved font lacks glyph coverage; choose a font covering the wording or use measured length. The preview may show missing-glyph markers.");
         if(text.trimmed().isEmpty())fontMessage+=Tr::tr(" No usable lettering; keep a measured length or enter text.");
         fontStatus->setText(fontMessage);
         staleBasis = originalState.printedMm && (

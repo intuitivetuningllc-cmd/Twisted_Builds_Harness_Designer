@@ -4,12 +4,10 @@
 #include <QEvent>
 #include <QFontInfo>
 #include <QFontMetricsF>
-#include <QGlyphRun>
 #include <QKeyEvent>
 #include <QKeySequence>
 #include <QMimeData>
 #include <QPainter>
-#include <QRawFont>
 #include <QTextDocument>
 #include <QTextLayout>
 #include <QTextOption>
@@ -91,6 +89,8 @@ void LabelTextEdit::insertFromMimeData(const QMimeData *source)
 HardLineLayout::HardLineLayout(const QString &text, const QFont &font, const QPaintDevice *device)
 {
     const QFontMetricsF metrics(font, device);
+    const QString resolved = QFontInfo(font).family();
+    if (!resolved.isEmpty()) m_families.append(resolved);
     QTextOption option(Qt::AlignLeft | Qt::AlignAbsolute);
     option.setWrapMode(QTextOption::NoWrap);
     option.setFlags(QTextOption::IncludeTrailingSpaces);
@@ -111,27 +111,22 @@ HardLineLayout::HardLineLayout(const QString &text, const QFont &font, const QPa
                 line.setPosition(QPointF(0, 0));
                 right = std::max(line.naturalTextWidth(), line.horizontalAdvance());
                 bottom = std::max(bottom, line.height());
+                // Use Qt's full-string ink bounds with the same text option
+                // (including tab stops), relative to the shaped line baseline.
+                // Avoid extracting raw platform glyph runs: this crashes in
+                // Qt 6.8 Windows offscreen when a label is drawn/printed.
+                const QRectF ink = metrics.tightBoundingRect(hardLine, option).translated(0, line.ascent());
+                left = std::min(left, ink.left());
+                right = std::max({right, ink.right(), metrics.horizontalAdvance(hardLine, option)});
+                top = std::min(top, ink.top());
+                bottom = std::max(bottom, ink.bottom());
             }
             layout->endLayout();
-            for (const auto &run : layout->glyphRuns()) {
-                const auto raw = run.rawFont();
-                if (!raw.isValid()) {
-                    m_missingGlyphs = true;
-                    continue;
-                }
-                if (!raw.familyName().isEmpty() && !m_families.contains(raw.familyName()))
-                    m_families.append(raw.familyName());
-                const auto glyphs = run.glyphIndexes();
-                const auto positions = run.positions();
-                for (qsizetype i = 0; i < std::min(glyphs.size(), positions.size()); ++i) {
-                    m_missingGlyphs |= glyphs[i] == 0;
-                    const QRectF ink = raw.boundingRect(glyphs[i]).translated(positions[i]);
-                    if (ink.isEmpty()) continue;
-                    left = std::min(left, ink.left());
-                    right = std::max(right, ink.right());
-                    top = std::min(top, ink.top());
-                    bottom = std::max(bottom, ink.bottom());
-                }
+            // Do not declare a font estimate supported when the selected
+            // resolved font cannot represent a non-whitespace character.
+            for (const uint cp : hardLine.toUcs4()) {
+                if (QChar::isSpace(cp) || QChar::category(cp) == QChar::Other_Format) continue;
+                if (!metrics.inFontUcs4(cp)) m_missingGlyphs = true;
             }
         }
         m_rows.push_back({std::move(layout), QPointF(-left, m_size.height() - top)});
@@ -163,6 +158,9 @@ LabelTextSuggestion suggestLabelText(const QString &text, const QString &family,
     requested.setStyle(QFont::StyleNormal);
     requested.setWeight(QFont::Normal);
     requested.setHintingPreference(QFont::PreferNoHinting);
+    // Resolve an unavailable requested family as one actual font, but do
+    // not silently mix per-character substitutes into a physical estimate.
+    requested.setStyleStrategy(QFont::NoFontMerging);
     const QFont font(requested, &device);
     result.resolvedFamily = QFontInfo(font).family();
     const HardLineLayout layout(text, font, &device);

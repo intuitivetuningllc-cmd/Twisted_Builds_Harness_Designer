@@ -1438,6 +1438,8 @@ private slots:
         QVERIFY(!width(u"  \n\t"_s).usable);QVERIFY(!width(u"word"_s,0).usable);
         const auto missing=suggestLabelText(u"ABC"_s,u"Nonexistent test font 97db"_s,12);
         QVERIFY(missing.usable&&missing.resolvedFamily!=u"Nonexistent test font 97db");
+        const auto unavailable=width(QString::fromUcs4(U"A\U0010ffff"));
+        QVERIFY(unavailable.missingGlyphs&&!unavailable.usable);
         QCOMPARE(normalizeLabelText(u" A \r\n\rB\r\n"_s),u" A \n\nB\n"_s);
         const auto example=width(u"This is\nFor Wrap\nAround Text"_s);
         QVERIFY(example.usable);
@@ -1571,8 +1573,17 @@ private slots:
             source->setCurrentIndex(1);valid &= printed->text()==u"32";
             source->setCurrentIndex(0);
             checked=valid&&ok->isEnabled();
+            driver.stop();
             if(!checked){dialog->reject();return;}
-            ok->click();
+            // A second timer is needed while OK enters the nested
+            // confirmation event loop; the current timer cannot reenter.
+            QTimer confirm;confirm.setInterval(10);
+            connect(&confirm,&QTimer::timeout,&panel,[&]{
+                if(auto *m=qobject_cast<QMessageBox *>(QApplication::activeModalWidget()))
+                    if(auto *yes=m->button(QMessageBox::Yes))yes->click();
+            });
+            confirm.start();ok->click();confirm.stop();
+            if(dialog->isVisible()){checked=false;dialog->reject();}
         });
         QTimer timeout;timeout.setSingleShot(true);
         connect(&timeout,&QTimer::timeout,&panel,[&]{if(auto *m=qobject_cast<QDialog *>(QApplication::activeModalWidget()))m->reject();});

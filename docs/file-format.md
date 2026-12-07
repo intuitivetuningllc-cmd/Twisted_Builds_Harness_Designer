@@ -805,7 +805,8 @@ No editor-width wrapping or extra saved wording property is introduced.
 
 Optional keys in `extra.labelSizing`: `fontFamily` (requested, default Arial),
 `fontPointSize` (default 12), `printedSource` (`font` or `measured`),
-`resolvedFontFamily`, `fontGlyphFamilies`, `fontLayoutPolicy`
+`resolvedFontFamily`, `fontGlyphFamilies` (the resolved font used for the
+estimate, with no silent per-glyph font merging), `fontLayoutPolicy`
 (`hard-lines-720dpi-tabs4-v1`), `suggestedWidthMm` and
 `suggestedHeightMm` (available font estimates), optional
 `manualLegendMm` (retained measured/manual input). Existing `legendText`
