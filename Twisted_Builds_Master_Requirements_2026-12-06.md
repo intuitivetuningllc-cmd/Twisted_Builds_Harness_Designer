@@ -866,3 +866,77 @@ start Phase 2 stabilization until the user selects it. Do not strike through
 partly implemented, deferred, superseded, or developer-reported work.
 
 [CR16REPORT]: https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/issues/2#issuecomment-7468928597
+
+## 14. CatalogReview1.6 user acceptance and confirmed follow-up requests
+
+**Recorded:** December 6, 2026 (America/New_York). This section records the user's actual installed-build feedback after Section 13. It supplements the canonical Section 11 register without deleting or rewriting any earlier requirement, suggestion, limitation, or completion history. Older "manual acceptance pending" statements remain historical; the results below are the later evidence.
+
+### 14.1 Numbering correction and completed manual checks
+
+The user's earlier five numbered observations were improvement requests/questions, **not** answers to the seven-test checklist. The user explicitly corrected that numbering and then reported tests 1 through 7 passed. Keep those two lists separate.
+
+| Acceptance check | Completed behavior and evidence | Related canonical IDs |
+|---|---|---|
+| CR16-01 | ~~Check the clean 151-record starter library without the old shipped generic/demo records.~~ **User reported passed.** | 020–022, 030, 035 |
+| CR16-02 | ~~Check the supplied family/key and exact-part search examples.~~ **User reported passed** and separately said the search works great. | 023–026 |
+| CR16-03 | ~~Check the supplied tesa tape/category/selector and RT-375 availability workflow.~~ **User reported passed.** | 006, 028 |
+| CR16-04 | ~~Check EMU PRO 8 catalog discovery.~~ **User reported passed, with the specific note "searched pro8".** Record that stated observation; it does not establish a completed device preset, retained Base Functions, or verified physical maps for every housing. The broader original connector check remains bounded by its documented coverage. | 033, 040, 042, 043 |
+| CR16-05 | ~~Export/reimport the same catalog without adding duplicates or changing the existing records.~~ **User reported passed.** Screenshots show 151 reviewed, duplicate rows, and the applied summary: 0 added, 0 changed, 151 skipped, 0 rejected; no changes applied. | 029, 031, 032 |
+| CR16-06 | ~~Save and reopen the supplied real-part test project while retaining the checked assignments, connections, lengths, protection layers and BOM.~~ **User reported passed.** This is the tested workflow, not a claim about every future edit or migration. | 019, 026, 052, 073 |
+| CR16-07 | ~~Restore the reviewed defaults, save and restart with the clean 151-record library.~~ **User reported passed.** | 021, 022, 030 |
+
+Screenshot evidence: image(20261207-015940).png and image(20261207-015953).png (Windows clock December 6, 2026, 8:59 PM; filename timestamp is not the user's local date). The second screenshot explicitly reports all four import outcome counts. User messages are the evidence for the other reported passes; no additional hands-on testing by ChatGPT is implied.
+
+**Completion updates, with prior text retained:**
+
+- **021:** ~~Rebuild/reset this disposable development library and remove incorrect preview/default data.~~ Completed for CatalogReview1.6 by the Section 13 implementation plus user checks CR16-01 and CR16-07. The one-time preview reset is finished; it is not permission to clear subsequent custom records or test projects.
+- **030:** ~~Bundle the approved real catalog so clients do not assemble packs before starting.~~ Completed for the accepted 151-record CatalogReview1.6 starter. Expanding the actual manufacturer coverage remains 020/027/037 and is not closed by this bundling result.
+- **023–026:** The supplied search/identity cases have user acceptance. Keep that evidence distinct from complete coverage of every manufacturer's variants and from the source requirement for any "default key" label.
+- **028–032:** The reported tape/RT-375, normal import/reimport, counts, and persistence checks pass. Catalog-only records, specialized placement workflows, and any untested conflict/malformed-input cases are not silently reclassified as manually accepted.
+- **040/042/043:** The PRO 8 search passes. Full cavity geometry, all compatible-part assignment workflows, and the grouped ECU preset with Base Function retention remain open.
+- No completed historical behavior is deleted. Broad requirements stay open where they include unfinished work. No new feature is marked implemented by this feedback entry.
+
+### 14.2 New requirements added to the permanent register
+
+These identifiers extend the existing register; do not create a competing master or renumber 001–090.
+
+| ID | Requirement / decision | Status and relationship to prior requirements |
+|---|---|---|
+| 091 | Enlarge the initial integrated workspace to **26 square columns A–Z across X and 26 square rows 0–25 down Y**, with the existing 6 in × 6 in imperial or 25 cm × 25 cm metric cell pitch and corner size key. | **User confirmed** A–Z across / 0–25 down in response to the explicit shape question. Supersedes only the old A–P / 0–9 initial extent in 045/Section 3. Other stable-coordinate, growth, all-object, issue navigation and print/PDF requirements remain. Not implemented yet. |
+| 092 | Show the **Positions / key** catalog table column only in **Catalog / All categories** and **Connectors**. Hide it in sleeving, heat shrink, splices, tape and all other category-specific views. | Direct user request. Preserve the data and connector search behavior; change the relevant table presentation. Not implemented yet. |
+| 093 | Show an appropriate picture or technical illustration of the selected library item in the detail pane, including connector housings, a visible section of DR-25/sleeving, eyelets/ring terminals, butt splices and other catalog types. | Direct user request. Use permitted source images tied to the exact part where available. A family-level representative image must be explicitly labeled; missing images must remain explicit. Product recognition artwork is separate from verified electrical cavity mapping under 040. Not implemented yet. |
+| 094 | Clarify and progressively complete count-only connector records: explain the difference between documented position count, verified cavity labels and a verified physical face; begin the source-data follow-up with the reported **DTM04-12PD** case. | User question and remaining library-completeness work under 027/040. Verified code behavior is documented below. The pending-assignment screenshot alone is not a confirmed persistent lookup defect. Exact manufacturer drawings must substantiate any added cavity map. Open. |
+
+The new grid has 676 cells versus the previous 160, about 4.2 times the area at the same cell pitch. This is a workspace extension, not a change to connector scale, branch lengths, drawing origin, or the physical meaning of one grid cell. The old wider 16 × 10 starting shape remains readable history and is not struck through as completed.
+
+### 14.3 Connector warning — verified behavior and remaining gap
+
+The user's screenshot shows the **Cavity labels not verified** dialog for DTM04-12PD. The actual shipped catalog record documents 12 positions and Key D but does not contain a verified cavity-label list or physical face geometry.
+
+At the CatalogReview1.6 application commit:
+
+- **Yes** applies the selected housing metadata and resizes the connector to 12 logical schematic positions. It retains the unverified-label state. Existing labels can be retained during resizing; the operation does not certify those labels as the manufacturer's molded cavity markings.
+- **No** returns before applying the selected housing and refreshes the existing connector values.
+- While the modal is pending, the background preview can still reflect the old committed connector. Its blank manufacturer, one pin, and missing-record message are not proof that DTM04-12PD is missing from the catalog.
+- After successful application, the code is expected to recognize the exact catalog record and report that its documented physical face is unavailable. Persistent failure after application should be investigated as a separate reproducible bug.
+- A product photograph does not verify cavity labels, viewing direction, electrical assignment, mate compatibility, or physical pin geometry.
+
+Evidence:
+- [Housing assignment code](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/e3dabb1014065c4dd4e1e899754b6267f91e6690/src/app/ui/properties/ConnectorPanel.cpp)
+- [Preview availability messages](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/e3dabb1014065c4dd4e1e899754b6267f91e6690/src/app/ui/ConnectorPreview.cpp)
+- [Exact shipped connector catalog](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/e3dabb1014065c4dd4e1e899754b6267f91e6690/resources/catalog/te-connectors-2026-12.json)
+
+The separate library message **Catalog only. No unambiguous selector entry is available for this record** means that a documented record is browseable but not currently mapped into an existing assignable-part selector. Keep that distinction visible. Do not claim the entire shield/drain placement workflow (068) complete merely because the SolderSleeve records are present.
+
+### 14.4 Bounded next revision — CatalogReview1.7
+
+Proceed from the accepted CatalogReview1.6 baseline. This is a focused library and presentation follow-up, plus the explicitly requested workspace enlargement. Preserve the seven passed behaviors. The broader library-first, stabilization-next, incremental-features sequence in 089 remains controlling.
+
+1. **Grid (091):** Implement A–Z / 0–25 as the initial minimum extent in schematic and layout workspaces. Expand existing smaller test drawings without moving their objects or changing their origin or existing cell addresses. Do not shrink larger/custom extents. Keep square cells, metric/imperial pitch, readable edge labels, corner key, automatic growth, problem references, and matching PDF coordinates. Existing growth beyond the initial extent must continue, including later alphabetic/numeric addresses. Zoom-to-fit must show the useful expanded workspace without rescaling the actual model.
+2. **Category presentation (092):** Limit Positions / key to Catalog and Connectors. Verify category switching and reopening the window do not restore that irrelevant column elsewhere or damage the user's column-width settings.
+3. **Item images (093):** Add a readable preview above the selected item's technical details. Prefer an exact manufacturer product image or drawing with a visible source link and asset provenance. Use a clearly labeled family representative only where an exact image is unavailable and the representative is appropriate. Show a clear unavailable state instead of an unrelated item. Keep the preview useful for all existing categories; retain aspect ratio and avoid stretching/cropping away identifying features. Bundle permitted assets for offline use. Do not introduce runtime image fetching or an online service for this revision. Report exact-image, representative-image and unavailable coverage honestly. Keep technical details and source hyperlinks accessible.
+4. **Connector clarity and data (094):** Make the dialog understandable in plain language, for example "12 positions documented; physical cavity map not yet available." Use descriptive actions such as "Use schematic positions" and "Cancel", preserving the current uncertainty flag and undo/connection handling. Prevent a pending housing selection from appearing to have a settled missing-catalog result. Verify the post-acceptance exact part/manufacturer/count state. Find and review the exact manufacturer drawing for DTM04-12PD; add only cavity labels, keying and view geometry that the evidence actually establishes. If source evidence remains insufficient, keep the gap explicit and report it rather than suppressing the warning or inferring a map from a related part.
+5. **Acceptance and preservation:** Use focused checks for the changed behavior and the repository's required build/test gates. Recheck the accepted search/key cases, 151-record baseline identities, tape availability, duplicate import counts, save/reopen and Restore Defaults. New verified data/assets may extend coverage, but do not silently replace exact identities, introduce demo records, or reset the accepted writable library. A version-number change is not a reason for users to reimport their packs or rebuild their folder system.
+6. **Documentation and delivery:** Update this canonical Master by preserving every prior entry, recording implementation and manual acceptance separately, and striking only completed work with evidence. Preserve all deferred device/group/preset, base-function, online update, supplier, formboard and other ideas without starting them in this revision. Package under the numeric name **CatalogReview1.7**, report changed files, data/image coverage, source gaps, tests and actual downloadable artifact. Put **DONE** clearly on screen only after implementation, required verification, packaging and the completion report; identify any blocker or incomplete source work explicitly.
+
+No application code or catalog data is changed by this documentation entry.
