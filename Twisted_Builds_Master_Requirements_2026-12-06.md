@@ -2361,3 +2361,10 @@ Codex's committed report states 21/21 CTest suites on each platform, 63/63 total
 Deliver the 1.11 package and retain the same three focused checks from 36.4: multiline/font suggestions, sizing/sidebar behavior, and preservation. Preserve the user's actual library and project; use a saved test copy and keep 1.10 available as fallback.
 
 After the bounded checks, the primary assignment remains **real-parts library completion** under 33.4 and 36.5. Preserve every earlier requirement and suggestion. No additional software feature assignment, application change, public issue comment or acceptance mark was made as part of correcting the monitor.
+
+
+### 37.5 First recorded monitor check and delivery-location qualification
+
+The new task's first recorded run **completed at December 8, 2026, 7:23:44 AM Eastern**. Its result says the branch, Master, Issue #2, successful CI and available artifact still match the known CatalogReview1.11 baseline, with no new completion or actionable blocker. Its run ID matches the latest-result run ID, and the result was created after that run started. The next scheduled occurrence returned by the service is **8:23:48 AM Eastern**. These are verified recorded task states, not a promise of exact future timing.
+
+**Delivery qualification to 37.2:** creation initially returned this originating conversation, but the subsequent task readback and first run's chat reference point to a **separate scheduled-task conversation**. The service labels delivery status **unknown**. Therefore the assistant can confirm an active monitor and a completed first check, but cannot guarantee that automated updates will be inserted as replies into this exact original chat or that a notification was delivered/read. The task card is provided as the entry point to the monitor. Preserve this distinction in future explanations; do not equate recorded execution with in-thread delivery.
