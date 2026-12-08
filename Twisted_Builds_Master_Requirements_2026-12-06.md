@@ -3320,3 +3320,22 @@ All pending; these are the next manual checks, not current pass claims:
 Earlier passed download/startup/grid/navigation/text and generic Undo/Redo results stay recorded. This focused checklist replaces the next manual testing assignment for affected 1.13 flows; it does not erase historical CR113/CR112 outcomes or declare broader library completion.
 
 **Current status of this entry:** screenshots and exact 1.13 source reviewed; correction scope and Codex handoff prepared. This documentation update does not implement 1.14, execute native Windows tests, modify the user's profile/project, dispatch a build or provide a new executable.
+
+
+### 39.26 User did not perform the earlier 1.13 backup/update steps — 1.14 dependency clarification
+
+**Recorded:** December 8, 2026 (America/New_York). The user quotes the earlier Section 39.24 guidance (manual backup, dedicated Pro8 review/apply/save, and recorded future requirements) and clarifies: **"I did not do these will that affect 1.14?"**
+
+**Answer and controlling sequence:** completing the manual 1.13 library update is **not a prerequisite** for Codex to implement or build CatalogReview1.14. Section 39.25 already requires testing an existing earlier library, deliberate cumulative update, preservation of custom/locked records and post-save discovery/assignment. The 1.14 correction must support that starting state; it must not depend on the user first repairing/updating the library through 1.13.
+
+- Record the earlier quoted manual backup and Pro8 review/apply/save steps as **not performed per this clarification**, rather than assuming successful preparation. A separate backup has not been confirmed. This does not retract the earlier explicit CR113-01 "1. done" report about opening the correct application/test copy.
+- **CR113-02 remains unperformed/unconfirmed.** The prior zero-result 4-1437284-3 screenshot is an observed discovery limitation before a confirmed deliberate Pro8 update, not proof of a failed post-update import, pin assignment, BOM or reopen. The unapplied update can explain the missing new record in an existing older library. The user's serialized profile has not been inspected, so do not claim the only possible cause.
+- Preserve the independent source-confirmed **All Missing omits the cumulative pack** defect, **CR113-S01** direct connector search defect, no-cover occupancy bug and the requested label-workflow corrections. This clarification does not remove their evidence or require restarting/replacing the 39.25 handoff.
+- Continue the **pause of affected 1.13 manual tests** established in 39.25. Do not instruct the user to repeat the older update/check sequence merely to begin 1.14 development.
+- A library/project backup remains preparation **before making later changes to the user's actual saved library/project or conducting the 1.14 review on that data**. It is not a build dependency and does not require changing the current library now. Codex verification uses isolated temporary profiles and project copies.
+- User Names, L shortcut, package insertion and ordinary-housing separation were already recorded in the canonical Master by the assistant. Their recording required no action by the user. Their current/future implementation boundaries remain as specified in 39.24–39.25.
+- The existing 1.14 Codex handoff remains valid; no full replacement message or interim 1.13 import is needed. Carry this clarified starting state into the existing-profile tests. When an actual 1.14 package is delivered, perform backup preparation and the focused CR114 checks in order.
+
+**Verification at this clarification:** the GitHub feature branch was still at documentation commit **bb843a3236c81a9ca6400a890c5dc86310552f11** before this append. The current [LibraryStore.cpp](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/bb843a3236c81a9ca6400a890c5dc86310552f11/src/app/LibraryStore.cpp) was re-read: the cumulative Pro8 data is bundled into new-profile initialization while an existing readable library is returned without a general Pro8 merge. This is consistent with preserving an older unupdated profile. No new application build or local Codex execution status is inferred from the documentation-only branch state.
+
+**Status:** clarification recorded; 1.14 implementation/delivery and its human acceptance remain pending. No local backup, library import, project modification or new application test was performed by this documentation update. All prior history is preserved.
