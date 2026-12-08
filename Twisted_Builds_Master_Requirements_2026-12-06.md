@@ -2727,3 +2727,61 @@ Finish with the exact changed files/commit, verified relationships, unresolved f
 ```
 
 **Status:** Support report prepared/unsent; Pro8 B/C library evidence task specified/not yet implemented or accepted. This entry is documentation only, with no new application version, catalog change, security clearance or completed user acceptance. The library's wider gaps remain open.
+
+
+### 39.12 Successful 1.11 re-download — new comparison evidence and unchanged library assignment
+
+**Recorded:** December 8, 2026 (America/New_York). The user reports: **"i went back up and redownloaded 1.11 and it worked, so it looks to be a single 1.12 problem"**, and asks whether the previous Codex handoff should be copied or updated. Record this as **user-reported successful fresh CatalogReview1.11 download**, compared with the previously documented Chrome block of CatalogReview1.12. It is not a new application launch or acceptance-test result. The assistant has not independently identified or hashed the newly downloaded 1.11 file, checked its exact delivery URL, or verified the browser settings at the time of this new attempt.
+
+**Interpretation:** This comparison makes a general inability to download the application's files less likely and supports focusing the unresolved issue on the 1.12 download, package or delivery/classification. It does not establish an application-code defect, malware, a false positive, signing as the cause, or equality between Chrome's blocked bytes and the local package verified in 39.9. Keep those distinctions explicit. The assistant re-read the branch Master, latest commits and Issue #2; no newer diagnostic or replacement/security-resolution report was present. Section 39.9 remains the latest completed diagnostic.
+
+**Handoff decision:** Use the updated continuation message below. If the previous 39.11 library instructions have already reached Codex, this is additional context for that same task; do not restart or duplicate it. The Pro8 B/C mating-header evidence/data batch remains the next development assignment. This observation does not create another scan, build, packaging or UI assignment. **CR112-01–03 remain blocked/pending**, and the real-parts library stays the primary priority.
+
+**Support-report addendum (prepared, not sent):** "I also freshly re-downloaded CatalogReview1.11 successfully from the earlier download. The observed download block is currently limited to my CatalogReview1.12 attempts." Retain the full neutral evidence and limitations in 39.11.1. No external support submission or binary upload is performed by this documentation update.
+
+**Updated Codex continuation:**
+
+```text
+Continue the existing library assignment; preserve any work already completed.
+
+Read the latest canonical Master Requirements on feature/catalog-stage-2a:
+Twisted_Builds_Master_Requirements_2026-12-06.md
+Sections 39.11 and 39.12 contain the current instructions and new evidence.
+
+NEW USER RESULT
+The user freshly re-downloaded CatalogReview1.11 successfully.
+CatalogReview1.12 was blocked by Chrome. This appears specific
+to the 1.12 download or its delivery/classification; the exact
+cause remains unconfirmed. This is a download result, not a new
+application test or proof of a false positive.
+
+The completed 1.12 package diagnostic and its limitations remain
+valid. Keep CR112-01–03 blocked/pending. Add the comparison to any
+prepared support report. Do not submit a report on the user's
+behalf without authorization.
+
+CONTINUE THE LIBRARY WORK
+Complete the Section 39.11 evidence/data batch for:
+- TE 1473416-1 — EMU PRO 8 connector B.
+- TE 4-1437290-0 — EMU PRO 8 connector C.
+
+Use exact primary manufacturer documentation for mating headers,
+including key, positions, locking variant and orientation.
+Preserve connector A's existing verified relationships.
+Produce a small catalog-data patch, source evidence table and
+applicable data-validation results. Leave unverified fields Unknown.
+
+Do not repeat the completed scans, rebuild/repackage to get past
+the warning, launch the blocked package, or add another UI revision.
+
+Preserve the current Pro8-S54 project, active user library and all
+requirement history. Append findings and outstanding gaps to the
+Master; strike through only work completed with evidence.
+
+Report the changed files/commit, verified relationships, remaining
+unknowns and checks performed. Mark the bounded library batch
+DONE only when it is finished; the wider library and download
+issue remain open.
+```
+
+**Status:** New user comparison recorded; preceding requirements, diagnostic results and prepared support report preserved. No new application/catalog change, completed library batch, safe-download verdict or 1.12 acceptance is claimed.
