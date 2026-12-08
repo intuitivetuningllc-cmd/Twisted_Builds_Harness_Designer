@@ -2928,3 +2928,98 @@ Use DONE only for the completed bounded data/evidence batch.
 - **Failed attempts/unknowns:** Local TE document downloads returned HTTP 403 for 411-78017, 114-78011/114-78014 and original housing drawings. Read current TE-hosted specs via exact product-page document links; visually inspected original TE/Tyco instruction and manufacturer drawing mirrors. Current B4/P contact drawings, P2 plug drawing, 114-78013 and additional 411-78119 technical contents not verified. Precise source URLs, revisions, locators, discrepancies and mirror SHA-256 values are in the evidence report. Confirm latest exact drawing limits (including historical -3 OD conflict), B-specific restrictions, 0.35 mm², and −5 sealed assembly qualification with TE. No universal flat fit envelope; current model must report Unknown rather than pretending it can apply piecewise or cavity rules.
 
 **Preservation and outstanding gates:** Active `library-catalog-review-1.6.json` and previous file hashes unchanged from earlier checkpoint (`df1f1b95c98df5739213f5ed8832404be4e8dc7fc042eb438339eb72c7b99bcb`, `f779087b32a1caf5ae284b91154cbfc8071e2bbe24c632157cc1dad5e50b80d3`). Live Pro8-S54 project neither opened nor changed. No import into active profile, no starter reset, no new executable, no broader UI or boot recommendations. Future scratch-library gate: actual import preview, explicit conflict decisions, selection/Cancel, save/reopen, BOM one piece per plug and no loose seal, CSV reimport, locked/user custom preservation and previous mate acceptance. 6473423-1 remains unresolved. The 1.12 Chrome block, prepared but unsent support report and CR112-01–03 remain open; no rerun of security scans or launch/repackage of blocked application. Wider real-parts library completion and all deferred requirements remain open. **Bounded batch data/evidence complete only, not the wider catalog or the pending user acceptance tests.**
+
+
+### 39.17 Independent review of the Pro8 A/B/C termination data checkpoint
+
+**Recorded:** December 8, 2026 (America/New_York), after the user reports **"codex is done"**. Reviewed [commit 727620e36455972f0cf71394fb3e528f23287637](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/commit/727620e36455972f0cf71394fb3e528f23287637), the [completion report](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/issues/2#issuecomment-7525433341), cumulative pack, evidence report, Python validator, added Qt tests and relevant importer/selector/fit code.
+
+- ~~Independently review the bounded termination-accessory data preparation.~~ Twelve distinct records are present: three enriched housings, five prior headers and four new accessories. Every previous A/B/C field and existing detail value is retained, prior source arrays are exact prefixes, and the five previous header objects are unchanged as parsed JSON. All eight previous housing/header links survive. All nested source indexes are valid. The twelve housing/accessory associations are reciprocal; no fabricated cavity maps or loose seals are added. Six conditional crimp rows remain separate and no flat wire/insulation fit envelope is introduced. The 6473423-1 key conflict and the -5 qualification gap remain explicit. No blocking structural error was found within this review.
+- ~~Cross-check the new hardware/application claims against primary documents.~~ The original Tyco/AMP **411-78017 rev O p1** was independently viewed from the [manufacturer-document mirror](https://www.corsa-technic.com/item_docs/411-78017_O.pdf): all three exact housings, all three contacts and the exact plug are listed. Its downloaded PDF hash matches the recorded research copy. Official TE **114-78011 A1 p2** confirms the five -3/-4 application rows, including the strict lower OD boundary for the 1.25-mm² row. Official TE **114-78014 A2 English p5** confirms the -5 0.3-mm² AVSS row; it does not establish the broader 0.35-mm² product-page value. Official TE **108-78140 A9 pp1–2/21** confirms the drawing-precedence provision, general wire conditions and product list omitting -5. This omission supports retaining Unknown qualification; it does not by itself prove incompatibility. The housing drawings and latest contact/plug drawings were not independently re-inspected in this review; their reported findings/remaining gaps retain the attribution and limits in 39.16.
+- ~~Check preservation of the requirements history.~~ The entire 364,189-character Master from the preceding documentation commit is an exact prefix of the 370,928-character Master at 727620e. Its 39.16 addition preserves all previous sections. The commit changes only this Master, the new evidence report/cumulative pack/static validator and the catalog Qt test. The accepted bundled starter records remain unchanged.
+- **Test boundary:** Codex reports four static-validator passes using the two existing generated schemas. This review inspected the validator and independently checked structural/preservation properties; it did not rerun those local schema-based commands. The added Qt tests have not compiled or executed. A read-only Actions query for 727620e returned zero runs. The stated 151-to-160 count is a simulated baseline result, not the active user's library count. Active-file hashes are Codex-reported; this assistant did not access the local Windows library or project.
+
+**Existing runtime limitation, retained for acceptance:** [PartFit.cpp](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/727620e36455972f0cf71394fb3e528f23287637/src/core/calc/PartFit.cpp) returns Unknown for missing fit ranges, but its issue collector reports the TooSmall/TooLarge outcomes. Therefore a quiet Problems panel is not proof of compatibility. The contact picker can label housing-listed hardware "made for" the housing without evaluating the stored conditional application bands; -5's description does carry its qualification warning. Keep this presentation/qualification limitation open. Do not start a general UI revision or claim the program now evaluates cavity-specific wire conditions.
+
+**Status:** Bounded research/data preparation reviewed. Actual importer execution, tested persistence/BOM behavior and manual acceptance remain open. Sections 39.15's research assignment and 39.16's preparation are now followed by the validation task below; historical text remains intact. The library completion priority, unresolved source gaps, deferred boot/UI work and the separate Chrome/CR112 block all remain recorded.
+
+
+### 39.18 Next library gate — execute the prepared Pro8 catalog tests
+
+**Controlling next scope:** Validate the two prepared Pro8 data packs through the real C++ importer and existing core save/load/BOM paths before preparing another expansion batch. This resolves an explicit unexecuted library gate from 39.13–39.17. It is not another interface revision or a new downloadable application.
+
+**Execution route:** Prefer an available clean Qt 6.8.3 test environment. The current feature-branch CI workflow always builds the full matrix and stages/launches/uploads a Windows app, so do not dispatch it unchanged for this task. If a hosted toolchain is needed, add an explicitly selected `catalog_validation_only` boolean input (default false) and isolated Ubuntu 24.04 core-test job to the **existing registered `.github/workflows/ci.yml` on feature/catalog-stage-2a only**. Gate the entire ordinary build matrix off for that explicit mode; retain normal workflow behavior otherwise. Use read-only repository permissions and upload text/JUnit test evidence only. Check for another active same-branch run before dispatch because existing concurrency can cancel it. Verify the resulting commit, enabled job and skipped ordinary matrix.
+
+A new feature-only manual workflow is not the planned route: [GitHub's official manual-run documentation](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow) requires the workflow to exist on the default branch and permits running registered workflows with an explicit branch ref. Existing CI workflow 441362236 already exists on main with workflow_dispatch. No main/upstream change is needed or authorized by this validation task. If the scoped dispatch is unavailable, report the precise blocker or use a clean toolchain; do not silently fall back to full application packaging.
+
+**Focused coverage:**
+
+1. Build and run `tst_catalogcsv`, `tst_partfit`, `tst_bom` and `tst_tbhfile` using the existing release preset. Confirm both `pro8BcMatingHeaderUpdatePack` and `pro8AbcCumulativeTerminationPack` actually execute. Do not confuse suite counts with individual test-case counts.
+2. Exercise the real importer for a fresh baseline and the prior-pack-then-cumulative sequence. Compare full resulting records, all previous mates/aliases/sources and the unresolved header key. Test default conflict retention, deliberate replacements, duplicate handling and version-only header conflicts. Prove unrelated baseline data, a user-created record and a locked/customized housing remain intact.
+3. Use only in-memory libraries and temporary test projects/files. Verify assigned new contact/plug identities and used-record evidence survive actual save/reopen. Verify one explicitly installed 4-1437284-3 cavity plug contributes one BOM piece, not its procurement package quantity, and preassembled housing seals add no invented loose-seal lines.
+4. Invoke the actual fit evaluators for projected new contacts. Missing flat ranges and unresolved qualifications must not become an unrestricted Fits result; preserve the -5 qualification gap and conditional evidence after CSV/project round trips. No new fit engine is requested.
+5. Reuse existing coverage where sufficient. Add focused assertions only for concrete gaps above; fix failures attributable to this data/import/persistence path without weakening tests. Record unsupported behavior as a remaining gap instead of inventing fit data or expanding into unrelated UI/features.
+
+**Preservation and completion boundary:** No active-library import/reset, no live Pro8-S54 project changes, no replacement of the accepted starter catalog, no version bump or Windows package, no launch or bypass of the blocked 1.12 download, and no repeat security diagnostic. A passing core-test job will not establish manual selector/Cancel acceptance, physical sealing qualification, Windows download clearance or full catalog completion. Stop after this bounded validation and report evidence; return to further source-backed catalog coverage afterward.
+
+**Codex handoff:**
+
+```text
+Continue completing the real-parts library.
+
+Read the latest canonical Master Requirements on feature/catalog-stage-2a:
+Twisted_Builds_Master_Requirements_2026-12-06.md
+Sections 39.17–39.18 record the independent review and next task.
+
+Preserve termination-data commit 727620e36455972f0cf71394fb3e528f23287637
+and both prepared Pro8 packs. The research/data batch is reviewed.
+The next task is actual library import/persistence validation.
+
+Use a clean Qt 6.8.3 environment. If hosted CI is needed, add an
+explicit catalog_validation_only mode to the existing registered
+ci.yml on this feature branch. Default false; ordinary matrix must
+be skipped when true. Run only an isolated Linux core-test job with
+read-only repository permissions and text/JUnit evidence. Check
+existing runs before dispatch; verify the exact head SHA and job list.
+Do not add a new workflow requiring a main-branch change or dispatch
+the existing full packaging matrix as a fallback.
+
+Build/run tst_catalogcsv, tst_partfit, tst_bom and tst_tbhfile.
+Confirm both Pro8-specific catalog tests actually execute.
+Use in-memory libraries and temporary files only.
+
+Verify fresh and sequential cumulative imports, complete record
+equality, preserved mates/aliases/sources, explicit conflict decisions,
+duplicates, locked/custom data and unrelated baseline records.
+Keep the version-only header conflicts distinguishable from real
+data differences. Keep 6473423-1's key conflict unresolved.
+
+Add only the missing focused checks:
+- Save/reopen a small temporary harness with the new contact/plug
+  assignments; preserve exact identities and used-record evidence.
+- One installed 4-1437284-3 produces one BOM plug, not 50,000.
+- Preassembled housing seals create no separate loose-seal BOM line.
+- Actual fit evaluation remains Unknown when conditional evidence
+  cannot be evaluated; do not turn missing ranges into Fits.
+- The -5 sealed-qualification gap and conditional data survive
+  export/reimport and applicable project serialization.
+
+Fix concrete failures within this library validation scope, then
+rerun the affected checks. Do not weaken checks to obtain a pass.
+No new fit engine, UI work, boot feature, catalog expansion or
+application release belongs in this task.
+
+Preserve the active library, Pro8-S54 project and bundled baseline.
+Do not launch/repackage/bypass the blocked 1.12 Windows download.
+Its download problem and CR112 acceptance remain separate and open.
+
+Append exact commands, commit/run links, results, corrections and
+remaining gaps to the Master. Preserve all history and only strike
+through completed work with evidence.
+
+Finish with the actual test results and limitations. A test-only
+Linux pass is not manual Windows acceptance or a new release.
+Use DONE only for this bounded library validation task.
+```
+
+**Status:** Validation task specified, not yet executed. All broader requirements and pending acceptance remain open.
