@@ -1,5 +1,8 @@
 # Twisted Builds Harness Designer — Master Requirements and RapidHarness Review
 
+> **Current checkpoint — CatalogReview1.11 user feedback, December 8, 2026 (America/New_York):** **Section 38** records user passes for the tested text/font and Undo/Redo portions, with the rest of CR111 acceptance kept separate. It prepares a bounded **CatalogReview1.12** correction: move clear heat-shrink selection to Lengths, keep measurements on Fit details, and clarify the actual length warning and Apply/Back behavior. The requested circumference warning is an open, separate fit requirement; the shown error checks fixed label length. Real-parts library completion under 33.4/36.5 remains the next primary work. Earlier checkpoints remain history.
+
+
 > **Current checkpoint — CatalogReview1.11 delivery and monitoring correction, December 8, 2026 (America/New_York):** Section 36 records completed developer work and Section 37 independently reviews the published build/artifact evidence. **CR111-01–03 remain awaiting user acceptance.** The earlier 1.4 monitor had been paused; a new hourly **Twisted Builds updates** task is active for this conversation. After the bounded checks, the primary work is real-parts library completion under 33.4/36.5. Earlier checkpoints remain history.
 
 
@@ -2368,3 +2371,118 @@ After the bounded checks, the primary assignment remains **real-parts library co
 The new task's first recorded run **completed at December 8, 2026, 7:23:44 AM Eastern**. Its result says the branch, Master, Issue #2, successful CI and available artifact still match the known CatalogReview1.11 baseline, with no new completion or actionable blocker. Its run ID matches the latest-result run ID, and the result was created after that run started. The next scheduled occurrence returned by the service is **8:23:48 AM Eastern**. These are verified recorded task states, not a promise of exact future timing.
 
 **Delivery qualification to 37.2:** creation initially returned this originating conversation, but the subsequent task readback and first run's chat reference point to a **separate scheduled-task conversation**. The service labels delivery status **unknown**. Therefore the assistant can confirm an active monitor and a completed first check, but cannot guarantee that automated updates will be inserted as replies into this exact original chat or that a notification was delivered/read. The task card is provided as the entry point to the monitor. Preserve this distinction in future explanations; do not equate recorded execution with in-thread delivery.
+
+
+## 38. CatalogReview1.11 — user results and bounded label-dialog corrections
+
+**Recorded:** December 8, 2026 (America/New_York). The user's four screenshots identify **CatalogReview1.11** and the existing **Ecu Master Pro8-S54 PnP.tbh** project. The latest reviewed application remains **08a3fc1d31e43f381107f163f72480e39428c2b2**; branch documentation head before this update is **126fd1a5f987a96b09812e60ebbbef0e45b49089**. This section adds actual user feedback and prepares a bounded **CatalogReview1.12** handoff. It does not claim that 1.12 has been implemented or that every 1.11 acceptance check passed.
+
+### 38.1 Acceptance recorded without changing the earlier checklist
+
+| Existing check | Latest evidence and remaining scope |
+|---|---|
+| **CR111-01 — Font controls and multiline suggestion** | ~~Working label text and font controls in the user's tested workflow.~~ The user reports **“yes the text and font works”**; screenshots show the three hard lines **This / is the / area**, Arial, different point sizes and separate width/height estimates. Preserve this scoped pass. Do not infer independent user checks of every keyboard, glyph, display-scale or export case. |
+| **CR111-02 — Sizing and sidebar** | The user requests the clear heat-shrink selector on **Lengths**, retaining extra measurements on **Fit details**, and asks for clearer sizing/error presentation. These corrections remain open. The screenshot confirms that **Label length mode is Manual finished length** during the reported error. |
+| **CR111-03 — Preservation** | ~~Undo/Redo works in the user's tested workflow.~~ The user explicitly reports this pass. This message does not establish new save/reopen, Cancel, PDF or CSV acceptance results. Keep earlier developer evidence separately. |
+
+The user's numbered observations 1–4 are not a replacement numbering scheme for CR111-01–03. Section 36's developer verification and Section 37's earlier pending-user state remain historical records; this section supplies the newer partial user acceptance.
+
+### 38.2 What the circled warning actually checks
+
+Source inspection at the 1.11 application SHA confirms that `calculateLabelSizing` compares the effective **printed text length along the harness** with the fixed **finished label length**. It does not compare message height with harness circumference.
+
+The screenshot at Arial **15 pt** shows:
+
+| Field | Displayed value |
+|---|---:|
+| Printed text length | 0.497917 in |
+| Manual finished label length | 0.497884114583 in |
+| Estimated text-block height in wrap direction | 0.7 in |
+
+The displayed width exceeds the fixed label length by approximately **0.000033 in (0.00084 mm)**. These are display-derived estimates, not physical measurements. The source guard is `label + 1e-8 < printedMm`, with values in millimeters. That epsilon is a numerical comparison guard, not an established manufacturing allowance. The manual label stays fixed when the font changes, as required by 34.2/35.3. This is consistent with the shown warning; it does not establish a circumference failure or a broken font calculation.
+
+Selecting **Label length mode → Automatic** lets the accepted label multiplier follow the current effective printed length. Manual mode must continue retaining the user's fixed value. Do not silently change that mode, shrink the font, round saved dimensions or introduce an arbitrary tolerance to hide the boundary.
+
+The current height-related stock check compares estimated block height only with a source-backed **printableWidthMm**, if present. The dialog explicitly says axial fit does not establish circumference or overlap. No label-height-versus-harness-circumference evaluator exists in this inspected sizing path.
+
+Primary implementation references:
+
+- [Protection.cpp — sizing and separate fit calculations](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/08a3fc1d31e43f381107f163f72480e39428c2b2/src/core/calc/Protection.cpp).
+- [LabelSizingDialog.cpp — controls, validation, stock checks and apply transaction](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/08a3fc1d31e43f381107f163f72480e39428c2b2/src/app/ui/LabelSizingDialog.cpp).
+
+### 38.3 Meaning of the current confirmation
+
+The **Apply explicit size selection** prompt currently appears on every OK after valid length/branch checks and syntactically valid fit measurements. Its generic mention of unknown or incompatible fit does **not** mean a particular fit failure has been detected.
+
+- **Yes:** applies the draft text, font/size, printed-length source, finished lengths/modes, factors, measurements and chosen cover in one undoable document operation, then closes the dialog. Changed project defaults and validated dependent automatic labels are included only when those defaults were changed; that impact is appended to the prompt. Applying to the project document is not the same as an explicit File → Save action.
+- **No:** does not commit this dialog's draft and keeps the sizing dialog open with the edits available.
+- **Cancel/Escape on the main sizing dialog:** discards its draft. A sidebar edit already committed before opening this dialog remains outside that cancellation scope.
+
+Accepting the dialog does not prove tubing fit or resolve an unknown/incompatible fit result. In the screenshots the sidebar still reads **Cover: None**, while a candidate appears inside the open dialog; that is consistent with an unapplied draft. Do not present it as evidence of a missing library record.
+
+### 38.4 CatalogReview1.12 — only the requested dialog follow-up
+
+Read this section together with 33.4 and 35–36, preserve local work, and use the actual current source. Complete these limited changes before returning to library completion.
+
+**A. Move the existing clear-cover choice to the first tab.**
+
+Place **Clear heat-shrink part** on **Lengths**, next to the related cover sizing controls, with the selected exact manufacturer/part identity and a compact current fit result. Keep the full additional measurements on **Fit details**: radial label build/overlap, maximum OD over the label, minimum OD at cover ends, maximum OD the tubing must pass, and expected temperature. Retain detailed fit/source information there.
+
+Move the existing control and identity binding; do not create independent selections on the two tabs. Retain the current cover or the existing **No cover — keep unassigned** entry as appropriate, and retain the sidebar's existing None/reattach behavior. Do not automatically assign the first catalog candidate, change cover lengths/modes or apply a selection merely because the dialog was opened. Keep the sidebar Cover length editor removed.
+
+The second screenshot visibly clips the starts of Fit details field labels and shows horizontal scrolling. The source uses a scrollable form with a long part-selection string; its exact runtime width cause has not been reproduced here. While relocating the control, make field captions and selections readable at the supported dialog/window sizes. Permit normal vertical scrolling, wrap explanations, and avoid a long choice forcing the form horizontally off-screen. Do not claim a diagnosed Qt defect or start a general layout redesign.
+
+**B. Name the actual failed dimension and show a useful remedy.**
+
+For the existing axial/manual-label case use plain wording such as:
+
+> The text is longer than the fixed label length. Choose Automatic, increase the label length, or reduce the font size.
+
+Show required text length and available fixed label length with units and enough precision to explain near-equal values. Keep the length comparison, known stock-width limitation, cover diameter/installation fit and unknown-data status distinct. A known stock-width failure should name the selected stock's printable width; an unknown dimension should say what cannot yet be checked. Never describe this axial failure as insufficient harness circumference.
+
+Retain exact internal values and independent font/measured printed input, automatic/manual label and cover modes, both accepted 1.25 defaults, actual stock constraints, branch clearance and source-based cut-length calculations. Any numerical-policy change would need a separate justified requirement; improving this wording does not authorize silently loosening a fit check.
+
+**C. Make the confirmation understandable without changing the transaction.**
+
+Use a title such as **Apply label and cover settings?** and action buttons **Apply settings** / **Back to edit**. Explain that the draft text/font, finished lengths and selected cover will be applied to the project. State the actual cover selection, including no cover where applicable.
+
+Show specific unresolved fit reasons only when the present draft has them; do not generically imply that all selections are incompatible. Preserve warnings for a documented incompatibility, missing evidence, font substitution, changed measurement basis and affected automatic labels when project defaults change. Length arithmetic passing must not become a physical-fit guarantee. Preserve the existing explicit manual-apply behavior and warning status; no new automatic part substitution, silent acceptance, blanket blocking rule or removal of existing checks is requested.
+
+Back to edit must retain the draft and leave the document unchanged. Main Cancel/Escape must discard only the dialog's draft. Applying remains a single document Undo/Redo step.
+
+### 38.5 Preserve the requested circumference wording as an open requirement
+
+Under **062/064/065**, retain the user's desired message for an actual supported wrap-height failure:
+
+> The harness does not have enough usable circumference for this message height. Reduce the font size or use fewer lines.
+
+This is a **separate open requirement**, not a replacement for the existing length error and not completed by the first-tab move. A future implementation must compare the full text-block height with supported usable wrap capacity at the label's actual location, accounting for the local construction, relevant printable stock area and an explicit margin/overlap policy. Use documented or traceable inputs and distinguish measured versus estimated geometry. Missing inputs must produce **Wrap fit cannot yet be checked**, not an invented pass/failure. Do not infer this limit from bare wire diameter, screen preview size, font point size or clear-tubing diameter alone.
+
+Sections 35/36 previously deferred circumference/overlap rules. Preserve that history and this newly clarified wording. Building a new wrap-fit system remains outside the bounded 1.12 dialog correction; primary library work under 33.4/36.5 takes precedence afterward. Printer workflows, boot recommendation UI and other broad features remain recorded and deferred.
+
+### 38.6 Focused verification, delivery and next primary work
+
+Use isolated fixtures and preserve the live Pro8-S54 project, the current real-parts library, custom records and existing assignments. No library reset, starter reimport or project reconstruction is authorized.
+
+Meaningful verification for the changed behavior:
+
+- The same clear-cover record appears on Lengths, survives changing tabs/refresh, and applies correctly; unassigned/current choices remain intact. Additional measurement fields remain readable on Fit details.
+- Reproduce the screenshot's manual-length/font-growth boundary and a normal larger mismatch. Both identify axial length. Choosing Automatic recomputes using the existing factors; manual values stay fixed. Unknown or known stock/cover limits retain their correct distinct status.
+- The confirmation reflects the actual draft and cover fit, including no-cover, unknown, known pass and known incompatibility cases where supported by isolated fixtures. Back to edit and Cancel preserve their separate behavior; accepted edits retain the existing single Undo/Redo operation and saved metadata.
+
+Run required repository build/test/package gates and inspect the changed native controls in the actual final Windows package. Package as **CatalogReview1.12**, retain 1.11 as a fallback, and report exact application SHA, downloadable package, test evidence and remaining gaps. Distinguish developer verification from later user acceptance. No main/upstream merge or production release is included.
+
+Keep the next user check limited to the new behavior, with stable IDs **CR112-01 — cover choice and readable tabs**, **CR112-02 — accurate length warning**, and **CR112-03 — clear Apply/Back behavior**. Preserve the 1.11 text/font and Undo/Redo passes; do not ask the user to rerun unrelated completed catalog, grid, startup or pinout tests.
+
+After this small correction, the next primary assignment is **real-parts library completion** under 33.4/36.5: exact missing manufacturer records and dimensions, verified cavity maps/pinouts, documented mates/headers, contacts/seals/plugs and compatible boot/accessory data, including the established catalog-only gaps. Do not convert this into another general software-feature cycle. Every requirement and suggestion remains in the Master; only actually completed scope is struck through.
+
+### 38.7 Screenshot evidence register
+
+| Uploaded evidence | ChatGPT file ID | Observation |
+|---|---|---|
+| image(20261208-125444).png | libfile_1789e3acfb448191bf637ada631a4b08 | Arial 12, three lines, independent text width/height, manual label and automatic cover. |
+| image(20261208-125624).png | libfile_2a79acc12d94819191c14a30140ab621 | Fit details contains the clear-cover choice; field starts are clipped. |
+| font err.png | libfile_2beb9ccd1f7881919035c6c93632eeba | Arial 15; fixed manual label slightly shorter than printed text; circled axial warning. |
+| image(20261208-130628).png | libfile_7a26f5dbc2b481919d2d84020c6f9340 | Arial 14; generic explicit-size confirmation with Yes/No. |
+
+These screenshots and source review are not a new independent native runtime test by this assistant. This update records requirements and prepares the Codex handoff; the application code is unchanged by this documentation commit.
