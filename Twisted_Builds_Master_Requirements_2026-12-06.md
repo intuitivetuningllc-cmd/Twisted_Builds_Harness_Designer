@@ -3100,3 +3100,84 @@ Use DONE only for this bounded library validation task.
 **Interim review path:** Replace the query with the intended exact number (A 4-1437290-1, B 1473416-1, or C 4-1437290-0) and explicitly select its dropdown result. The small arrow beside Part number opens the existing housing/header list. Any documented-positions prompt remains a separate data qualification, not a search failure. Continue unaffected checks on the test project; leave CR113-S01 open.
 
 **Priority/status:** This is necessary library-selection integration under existing requirements 025/028/042 and the search consistency decisions in 29.3/31/33, not a new unrelated feature. The code has been inspected and the defect recorded; no fix, build, runtime retest or release is claimed in this turn. Consolidate this finding with the remaining user review results for the next bounded correction, then resume the wider real-parts library work. Preserve all original requirements, evidence and completion history.
+
+
+### 39.24 User review progress, backup clarification and named connector packages
+
+**Recorded:** December 8, 2026 (America/New_York). User reports **"1. done"**, asks which Update Library option to use after seeing the backup-location message, and requests additions to the Master: a **User Names** column, **L** to open Parts Library, an **Add package to Schematic** checkbox on a package's connector A row, and ordinary manufacturer connectors that remain selectable without ECU-specific pin functions. User explicitly wants PRO 8 and PRO 16 application packages distinguishable. This append preserves all prior history and refines existing requirements rather than replacing them.
+
+#### 39.24.1 Acceptance evidence and immediate next step
+
+- ~~CR113-01 — Open the correct application and project copy.~~ **PASS — user-reported "1. done".** The supplied screenshots show CatalogReview1.13 running. The reported completion is recorded as human acceptance; no independent inspection of the user's saved project copy is claimed.
+- **CR113-02 remains in progress.** The screenshot shows the blue-information-icon **Offline library storage** dialog, followed by the Update Library menu. This is not evidence of a backup error, a separately copied backup, an applied update, or a completed Cancel/persistence test.
+- The main catalog screenshot shows query **pro8** returning exactly three existing housings: **4-1437290-1**, **1473416-1**, **4-1437290-0**, with the expected 34/26/34 positions and key 2/3/1 display. This confirms that particular main-library query/result presentation. It does not close the connector-sidebar search defect **CR113-S01**, the termination/mate evidence checks, or the remaining acceptance steps.
+- **CR113-03–06 and any unresolved CR112 checks retain their existing status.** Do not infer completion from "1. done" or from the presence of the three housings.
+
+**Correction/clarification to 39.22's backup wording:** Parts Library > Update Library > **Library storage and backup location...** displays the paths; it does **not** create a new separate manual backup. The active file and the previous automatic snapshot are distinct from a user-maintained backup folder. The previous snapshot is updated when a changed library is saved; it should not be treated as an indefinitely preserved rollback copy.
+
+The screenshot identifies the profile folder as:
+
+```text
+%APPDATA%\Twisted Builds Development\Harness Designer Boot Library
+```
+
+Its active file is **library-catalog-review-1.6.json** and its previous snapshot is **library-catalog-review-1.6.previous.json**. The 1.6 filename is deliberately retained by CatalogReview1.13 for the accepted shared development profile; it is not the running application version.
+
+**User procedure:** save the project and close the application normally, open that folder in File Explorer, and **copy** the active JSON and the previous JSON if present into a separate dated backup folder. Do not move, rename or replace the active files. Keep the test project separately from disposable extracted application folders. Then reopen CatalogReview1.13 and choose **Update Library > Review Pro8 connector and termination update** — the third menu item from the bottom, immediately above **Import an offline pack or CSV...** in the supplied screenshot.
+
+Continue CR113-02: cancel the preview once and confirm no change; reopen and compare existing/incoming records. New rows are selected by default; select an existing replacement only after reviewing the differences and retaining intended custom values. Locked entries remain protected. Apply only intended rows, then **OK in the main Parts Library** to persist. Do not use Restore Defaults or apply an obsolete B/C-only pack. A 151-row existing profile before deliberate review is not proof of update failure; existing libraries are intentionally not merged automatically.
+
+**Exact-version reference:** [CatalogReview1.13 checklist](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/e80855ddba2363f0dd0b4b6f1a4f82fc787f2d2b/docs/CATALOG_REVIEW_1_13.md). This explanation corrects the earlier potentially ambiguous instruction to "back up ... through" the location menu; it does not claim that a backup has been made on the user's machine.
+
+#### 39.24.2 User Names and searchable application identity — open
+
+Extends **025/033/034**, Section 4.2 and the connector search correction in 39.23.
+
+- Add the visible column title **User Names** to catalog/connector results. Use readable application/device/role names while keeping the exact manufacturer, part number and key visible. For the documented PRO 8 example, preferred presentation is **ECUMaster EMU PRO 8 — Connector A**, **ECUMaster EMU PRO 8 — Connector B**, and **ECUMaster EMU PRO 8 — Connector C**. These express the user's requested "Ecu Master Pro A Pro 8"/B/etc. distinction in a consistent display format.
+- Make the User Names terms searchable through the shared catalog matcher and eligible in-context connector picker, including normalized PRO8 / PRO 8 queries. This complements CR113-S01; adding a display column alone does not repair the current Part number-field matcher.
+- A User Name is a human-readable application label/reference, not a replacement manufacturer identity. One real housing may serve multiple applications. Retain ordinary hardware selection and use contextual application/package references or multiple aliases rather than globally converting a shared part into one ECU-specific item.
+- Preserve the distinction between curated public application names and private client-created names. Do not publish private aliases/design data by default. Existing user edits, catalog references, sources and project snapshots must survive updates and save/reopen.
+- **PRO 8 and PRO 16 must have distinct explicit package identities and visible names.** No PRO 16 hardware grouping, cavity/function mapping or source revision has been verified by this update. Research the exact device's own documentation before adding a selectable complete PRO 16 preset. Do not copy the PRO 8 mapping and merely relabel it.
+
+#### 39.24.3 L opens Parts Library — recorded future interaction
+
+New shortcut clarification, subordinate to the library-first scope in **089**. Preserve existing requirement IDs.
+
+- With the schematic/layout canvas or normal application navigation focused, pressing **L** opens Parts Library. If the library is already open, focus that instance.
+- Leave ordinary typing unchanged in part-number/search fields, names, notes, multiline label text, table-cell editors and other editable controls. Do not intercept L from an active modal dialog.
+- Check existing shortcut conflicts before implementation. Opening/focusing the library must preserve the active project, selection and unsaved work; it does not itself insert parts or commit catalog changes.
+- **Status: recorded/open; not implemented or tested in CatalogReview1.13.**
+
+#### 39.24.4 Add package to Schematic — refine future device preset 043
+
+Extends **043** and Section 4.4's already-approved future EMU PRO 8 preset, with preservation requirements **049/051/052/073/083**. The user's requested table order is:
+
+**Positions / key → Add package to Schematic → User Names**
+
+- On the defined device package's **Connector A / primary entry**, provide an explicit, initially unchecked **Add package to Schematic** checkbox/action that starts placement of that package. The user must be able to identify the device model/revision and exact package members. Searching or simply selecting a catalog row must not insert anything.
+- Package membership is explicitly defined; it is not inferred from all current search results, a shared part number, cavity count or a User Name string. The documented **EMU PRO 8** housing group is **A: 4-1437290-1 (34 positions), B: 1473416-1 (26), C: 4-1437290-0 (34)**.
+- Place the members as distinct connector instances grouped by a stable package-instance reference, with clear A/B/C roles and usable placement spacing. A deliberate second ECU package is allowed and gets separate instance identities/project reference labels. Refiltering, reopening the library, redisplaying a checked row or refreshing data must not accidentally insert another copy.
+- Apply verified device pinout labels/functions only to explicitly chosen application/preset instances. Retain source-revision **Base Function** separately from editable **Circuit / User Label** and **Wired to**, as already required by 043. Manufacturer physical cavity identifiers, device pin references and display-row positions must remain separate; do not invent a physical cavity map or infer one from device labels.
+- Use the exact device/manual revision as the basis of the mapping. The existing source lead for PRO 8 is [ECUMaster EMU PRO 8 Pinout v1.0](https://ecumaster.com/files/EMU_PRO/EMU_PRO_8_Pinout_v1.0.pdf). Existing documented examples remain recorded, but a complete executable preset requires a checked mapping for every included position. Unresolved functions remain explicit; they are not guessed.
+- Do not automatically create wires or net connections merely by inserting the package, and do not alter unrelated existing connectors/wires or their assigned functions.
+- Canceling placement leaves the schematic unchanged. A committed package placement is one undoable operation; Redo and save/reopen retain exact housings, roles, labels/functions and group relationships. Actual placed quantities appear once in the BOM; the package wrapper does not create duplicate housing quantities.
+- **Status: approved requirement recorded/open and deferred until library completion/current stabilization under 089.** This turn requests a Master addition, not immediate implementation of the package UI or a new application build.
+
+#### 39.24.5 Ordinary connectors remain independent — explicit acceptance rule
+
+Clarifies the existing bare-housing rule in Section 4.4 / **043**, rather than introducing a conflicting global-label design.
+
+- Searching **4-1437290-1** must offer the ordinary exact manufacturer housing. Selecting the ordinary item inserts a normal **34-position connector without ECUMaster Base Functions or ECU circuit names**. Keep its established manufacturer/cavity or logical-position identifiers; do not remove ordinary pin numbering.
+- The user also requests discovery using **amp seal 1.0** and **34 pos**. Preserve these as desired search inputs; the real record retains its canonical family **AMP SUPERSEAL 1.0**. Handle the user's shorthand through an appropriate search alias/normalization without conflating different manufacturer families or changing documented identity. Count queries should search actual structured cavity counts, keep keyed variants distinct, and let the user choose an exact result. These additional query forms are requirements, not asserted current passes.
+- Ordinary hardware and device-specific presentations must be clearly distinguishable and selectable separately, even when they reference the same real housing. An application alias may help find that housing; it must not silently turn ordinary insertion into a device preset.
+- Exact suffixes, keys, manufacturer identities and variant distinctions remain intact. A 34-position count alone does not identify a unique housing or establish compatibility.
+- Preserve existing warnings where only a logical position count is documented. Ordinary insertion does not newly certify physical pin markings. Device functions are attached only through the explicit verified application/preset path and must never overwrite the shared manufacturer's housing record.
+- Use one underlying manufacturer-part identity, with separate application/instance data, so catalog updates and BOM grouping do not duplicate hardware merely because different User Names or packages reference it. Conversely, never merge different exact hardware variants.
+
+**Future focused acceptance:** an exact-number/count/family query permits plain housing placement with no ECU function assignments; an explicit PRO 8 package choice places A/B/C with its verified functions; PRO 16 is separately identified and only enabled with its own verified mapping; opening/typing/refiltering does not place parts; L does not disrupt text entry; cancellation, one-step Undo/Redo and save/reopen preserve package and plain-housing distinctions.
+
+#### 39.24.6 Priority and implementation boundary
+
+The active task remains **complete and validate the real-parts library**, including the existing connector-selection search defect **CR113-S01** and the remaining 1.13 acceptance/data gaps. These names, shortcut and package decisions are captured so they are not lost; they do not supersede the user's explicit library-first instruction or close any broader requirement.
+
+This update changes the canonical Master only. No application code, library pack, running user profile, project, workflow, release or preset implementation is changed or claimed tested by this documentation update. Prior completion marks, failed attempts, superseded guidance, source gaps and deferred requirements remain preserved.
