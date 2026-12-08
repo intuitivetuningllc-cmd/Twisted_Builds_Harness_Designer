@@ -1071,7 +1071,9 @@ void ConnectorPanel::applyHousing(Connector edited, const ConnectorPart &housing
 
 void ConnectorPanel::refreshHousings()
 {
-    filterHousings({});
+    const auto *current=m_document->model()->find<Connector>(m_id);
+    const bool inQuery=current&&m_partNumber->hasFocus()&&m_partNumber->text()!=current->partNumber;
+    filterHousings(inQuery?m_partNumber->text():QString());
 }
 
 void ConnectorPanel::filterHousings(const QString &query)

@@ -23,6 +23,7 @@
 #include "ui/theme/Theme.h"
 
 #include <QApplication>
+#include <QComboBox>
 #include <QLabel>
 #include <QDialog>
 #include <QDialogButtonBox>
@@ -637,6 +638,15 @@ private slots:
             if(!editor||!buttons){dialog->reject();return;}
             draftChecked=model->harness().accessories.empty()&&document.undoStack()->count()==undoBase;
             editor->setPlainText(u"ECU"_s);
+            // Windows offscreen deliberately has no usable font coverage.
+            // This test exercises creation/placement, not glyph metrics; the
+            // native tst_bootlibrary suite exercises actual font suggestions.
+            QComboBox *source=nullptr;
+            QLineEdit *printed=nullptr;
+            for(auto *combo:dialog->findChildren<QComboBox *>())if(combo->accessibleName()==u"Printed length source"_s)source=combo;
+            for(auto *line:dialog->findChildren<QLineEdit *>())if(line->accessibleName()==u"Printed text length"_s)printed=line;
+            if(!source||!printed){draftChecked=false;dialog->reject();return;}
+            source->setCurrentIndex(1);printed->setText(u"32"_s);
             auto *ok=buttons->button(QDialogButtonBox::Ok);
             if(!ok->isEnabled()){draftChecked=false;dialog->reject();return;}
             QTimer::singleShot(0,dialog,[]{if(auto *box=qobject_cast<QMessageBox *>(QApplication::activeModalWidget())){

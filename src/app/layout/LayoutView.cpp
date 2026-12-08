@@ -259,6 +259,7 @@ QString LayoutView::addAccessory(const QString &segmentId, double offsetMm, Acce
     if (!model->find<LayoutSegment>(segmentId))
         return {};
     if (kind == AccessoryKind::Label) {
+        beginTextEdit(); // preserve the current zoom/overview during the modal draft
         const QString id = addLabelAndCover(m_document, segmentId, offsetMm, this);
         if (!id.isEmpty()) {
             Selection selection;
@@ -310,6 +311,7 @@ void LayoutView::editAccessoryText(const QString &accessoryId)
     const LayoutAccessory *accessory = m_document->model()->find<LayoutAccessory>(accessoryId);
     if (!item || !accessory || accessory->kind != AccessoryKind::Label)
         return;
+    beginTextEdit();
     sizeLabelAndCover(m_document, accessoryId, this);
     setFocus(Qt::OtherFocusReason);
 }

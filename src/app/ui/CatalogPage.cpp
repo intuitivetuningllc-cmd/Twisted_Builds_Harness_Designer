@@ -893,14 +893,17 @@ void CatalogPage::reviewPreview(const Library &current, cat::Preview preview, co
         // even if the newer pack has never been installed. Review, don't
         // preselect it merely because its approved definition changed.
         const auto pn = row.incoming.value(u"partNumber").toString();
-        if (version == u"te-pro8-abc-termination-2026-12.1"
-            && (pn == u"4-1437290-1" || pn == u"1473416-1" || pn == u"4-1437290-0")) {
+        if (version == u"te-pro8-abc-termination-2026-12.1") {
             const auto olderPackInstalled=[&](const QString &oldVersion){
                 return current.catalogVersions.contains(oldVersion)||std::any_of(current.catalogParts.begin(),current.catalogParts.end(),[&](const auto &part){
                     return part.value(u"packVersion").toString()==oldVersion;
                 });
             };
-            previouslyInstalled |= olderPackInstalled(u"te-connectors-2026-12.2"_s)||olderPackInstalled(u"te-pro8-bc-mates-2026-12.1"_s);
+            const bool originalHousing=pn==u"4-1437290-1"||pn==u"1473416-1"||pn==u"4-1437290-0";
+            const bool priorBcIdentity=pn==u"1473416-1"||pn==u"4-1437290-0"||pn==u"6473423-1"||pn==u"6473418-2"
+                ||pn==u"6437288-1"||pn==u"2-6437285-5"||pn==u"2-6447232-3";
+            previouslyInstalled |= (originalHousing&&olderPackInstalled(u"te-connectors-2026-12.2"_s))
+                ||(priorBcIdentity&&olderPackInstalled(u"te-pro8-bc-mates-2026-12.1"_s));
         }
         if (row.change == cat::Change::Add || row.change == cat::Change::Conflict)
             choice->setCheckState(row.change == cat::Change::Add && (!missingOnly || !previouslyInstalled) ? Qt::Checked : Qt::Unchecked);

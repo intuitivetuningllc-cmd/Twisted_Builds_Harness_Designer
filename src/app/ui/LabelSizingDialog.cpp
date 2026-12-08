@@ -492,7 +492,10 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
                     stockIssues<<Tr::tr("Printed text exceeds documented printable length %1.").arg(precise(*n,units));
                     stockFailure=Tr::tr("TEXT EXCEEDS THIS LABEL'S PRINTABLE LENGTH\nRequired %1; available %2. Change stock, text or font.").arg(precise(*s.printedMm,units),precise(*n,units));
                 }
-                if(suggestion.usable&&suggestion.sizeMm.width()>*n)stockIssues<<Tr::tr("Font estimate exceeds printable length %1.").arg(precise(*n,units));
+                if(suggestion.usable&&suggestion.sizeMm.width()>*n){
+                    stockIssues<<Tr::tr("Font estimate exceeds printable length %1.").arg(precise(*n,units));
+                    if(stockFailure.isEmpty())stockFailure=Tr::tr("FONT ESTIMATE EXCEEDS THIS LABEL'S PRINTABLE LENGTH\nEstimated %1; available %2. Review stock, text or font.").arg(precise(suggestion.sizeMm.width(),units),precise(*n,units));
+                }
             }else stockIssues<<Tr::tr("Printable capacity unknown; verify stock.");
             if(const auto n=number(*stock,u"printableWidthMm");documented&&n&&*n>0){
                 stockText+=Tr::tr("Documented printable width %1 (wrap direction). ").arg(precise(*n,units));
@@ -556,11 +559,26 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
                 const auto reason=fit(*record,a);
                 const auto unknown=QCoreApplication::translate("tbh::calc::Protection","Unknown:");
                 const auto undocumented=QCoreApplication::translate("tbh::calc::Protection","Not documented as clear tubing");
-                if(!reason.isEmpty()&&!reason.startsWith(unknown)&&reason!=undocumented)
-                    error=reason.toUpper()+Tr::tr("\nReview the selected cover and its measurements in Fit details, or choose another cover.");
+                if(!reason.isEmpty()&&!reason.startsWith(unknown)&&reason!=undocumented){
+                    const auto local=calc::labelUnderlay(a,stack);
+                    const auto info=a.extra.value(u"labelSizing").toObject();
+                    QString dimensions;
+                    if(reason==QCoreApplication::translate("tbh::calc::Protection","Expanded ID too small")){
+                        const double required=std::max(local.maximumMm.value_or(0)*(1+h.settings.sleevingDiameterMarginPercent/100),number(info,u"clearanceMm").value_or(0));
+                        dimensions=Tr::tr("Required expanded ID %1; documented %2. ").arg(precise(required,units),precise(record->value(u"expandedMm").toDouble(),units));
+                    }else if(reason==QCoreApplication::translate("tbh::calc::Protection","Recovered ID too large for reliable grip")&&local.minimumMm){
+                        dimensions=Tr::tr("Recovered ID %1; minimum local OD %2. ").arg(precise(record->value(u"recoveredMm").toDouble(),units),precise(*local.minimumMm,units));
+                    }else if(reason==QCoreApplication::translate("tbh::calc::Protection","Outside documented application diameter range")){
+                        dimensions=Tr::tr("Local OD %1 to %2; documented bounds %3 to %4. ")
+                            .arg(local.minimumMm?precise(*local.minimumMm,units):Tr::tr("unknown"),local.maximumMm?precise(*local.maximumMm,units):Tr::tr("unknown"),
+                                 number(*record,u"applicationMinMm")?precise(*number(*record,u"applicationMinMm"),units):Tr::tr("unknown"),
+                                 number(*record,u"applicationMaxMm")?precise(*number(*record,u"applicationMaxMm"),units):Tr::tr("unknown"));
+                    }
+                    error=reason.toUpper()+u'\n'+dimensions+Tr::tr("Review measurements in Fit details or choose another cover.");
+                }
             }
         }
-        validation->setText(error.isEmpty()?Tr::tr("Centered finished lengths fit within the branch. Stock/cover and wrap fit: see Fit details."):error);
+        validation->setText(error.isEmpty()?Tr::tr("Centered finished lengths fit within the branch. Review stock/cover capacity and unknown wrap fit in Fit details."):error);
         detail=fitText;
         if(calculated){
             const auto local=calc::labelUnderlay(a,stack);

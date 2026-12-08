@@ -2053,12 +2053,24 @@ private slots:
                     auto *pickerDialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!pickerDialog)return;
                     auto *picker=named<CatalogPicker>(*pickerDialog,u"Label stock choices"_s);
                     auto *box=pickerDialog->findChild<QDialogButtonBox *>();
+                    if(picker)if(auto *query=named<QLineEdit>(*picker,u"Search catalog choices"_s))
+                        query->setText(id==stockRef?u"5273550001"_s:u"TEST-NARROW"_s);
                     if(picker&&box&&selectChoice(*picker,id)){chosen=true;box->button(QDialogButtonBox::Ok)->click();}else pickerDialog->reject();
                 });stock->click();return chosen;
             };
             check(chooseStock(catalogReference(narrow))&&warning->text().contains(u"TEXT HEIGHT EXCEEDS THIS LABEL'S PRINTABLE WIDTH"_s),"draft stock changes capacity warning");
             check(chooseStock(stockRef)&&stock->text().contains(u"5273550001"_s)&&!stockInfo->text().contains(u"TEST-NARROW"_s),"exact replacement stock used for fit");
-            parts->setCurrentIndex(parts->findData(coverRef));check(ok->isEnabled(),"real cover at midpoint");
+            auto *browseCover=named<QPushButton>(*d,u"Browse clear protection catalog"_s);
+            bool coverChosen=false;
+            if(browseCover){
+                QTimer::singleShot(0,d,[&]{
+                    auto *pd=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!pd)return;
+                    auto *picker=named<CatalogPicker>(*pd,u"Clear protection choices"_s);auto *box=pd->findChild<QDialogButtonBox *>();
+                    if(picker)if(auto *query=named<QLineEdit>(*picker,u"Search catalog choices"_s))query->setText(u"rt 375"_s);
+                    if(picker&&box&&selectChoice(*picker,coverRef)){coverChosen=true;box->button(QDialogButtonBox::Ok)->click();}else pd->reject();
+                });browseCover->click();
+            }
+            check(coverChosen&&parts->currentData().toString()==coverRef&&ok->isEnabled(),"searchable exact cover at midpoint");
             check(doc.model()->harness().accessories.empty()&&doc.undoStack()->count()==undoBefore,"no creation before Apply");
             bool backChecked=false;
             QTimer::singleShot(0,d,[&]{if(auto *box=qobject_cast<QMessageBox *>(QApplication::activeModalWidget())){
@@ -2082,6 +2094,36 @@ private slots:
         int labels=0;for(const auto &p:bom::buildBom(copy.model()->harness(),copy.model()->library()).parts)
             if(p.category==bom::PartCategory::Label&&p.partNumber==a.partNumber)labels+=p.quantity;
         QCOMPARE(labels,1);
+        AccessoryPanel existing(&copy);existing.setAccessory(a.id);
+        QPushButton *editButton=nullptr;for(auto *b:existing.findChildren<QPushButton *>())if(b->text().startsWith(u"Size Label / Clear Cover"_s))editButton=b;
+        QVERIFY(editButton);bool retained=false;
+        QTimer::singleShot(0,&existing,[&]{
+            auto *d=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!d)return;
+            auto *stock=named<QPushButton>(*d,u"Label Type"_s);auto *parts=named<QComboBox>(*d,u"Clear heat-shrink part"_s);
+            auto *distance=named<QLineEdit>(*d,u"Distance"_s);auto *warning=named<QLabel>(*d,u"Label sizing validation"_s);
+            auto *tabs=d->findChild<QTabWidget *>();auto *scroll=tabs?qobject_cast<QScrollArea *>(tabs->widget(0)):nullptr;
+            auto *buttons=d->findChild<QDialogButtonBox *>();
+            if(!stock||!parts||!distance||!warning||!scroll||!buttons){d->reject();return;}
+            QTest::qWait(30);const auto room=d->screen()->availableGeometry();
+            retained=stock->text().contains(u"5273550001"_s)&&parts->currentData().toString()==coverRef;
+            if(room.width()>=1000&&room.height()>=650)retained &= scroll->verticalScrollBar()->maximum()==0&&scroll->horizontalScrollBar()->maximum()==0;
+            if(const auto out=qEnvironmentVariable("TBH_CATALOG_SCREENSHOT_DIR");!out.isEmpty()){
+                const auto tag=qEnvironmentVariable("TBH_LABEL_DISPLAY_TAG",u"default"_s);
+                retained &= d->grab().save(QDir(out).filePath(u"label-existing-first-open-1.14-%1.png"_s.arg(tag)));
+            }
+            parts->setCurrentIndex(parts->findData(QString()));distance->setText(QLocale().toString(branch.lengthMm-24,'g',15));
+            auto *ok=buttons->button(QDialogButtonBox::Ok);retained &= ok->isEnabled()&&warning->text().contains(u"Centered finished lengths fit"_s);
+            if(!retained){d->reject();return;}
+            QTimer::singleShot(0,d,[]{if(auto *box=qobject_cast<QMessageBox *>(QApplication::activeModalWidget())){
+                if(auto *apply=box->findChild<QPushButton *>(u"applyLabelSettings"_s))apply->click();else box->reject();}});ok->click();
+            if(d->isVisible())d->reject();
+        });
+        editButton->click();QVERIFY(retained);
+        const auto noCover=copy.model()->harness().accessories.front();
+        QCOMPARE(noCover.offsetMm,branch.lengthMm-24);QVERIFY(noCover.coverSleevingId.isEmpty());QCOMPARE(noCover.coverLengthMm,0.0);
+        const auto labelOnlyBom=bom::buildBom(copy.model()->harness(),copy.model()->library());
+        QVERIFY(std::none_of(labelOnlyBom.sleeving.begin(),labelOnlyBom.sleeving.end(),[&](const auto &line){return line.sleevingId==coverRef;}));
+        copy.undoStack()->undo();QCOMPARE(copy.model()->harness().accessories.front(),a);
     }
 
     void connectorPartNumberAliasSearch()
@@ -2111,7 +2153,12 @@ private slots:
         const auto keyed=type(u"DTM04-08PB"_s);QVERIFY(!keyed.isEmpty()&&keyed.front()==u"DTM04-08PB");
         QVERIFY(keyed.contains(u"DTM04-08PA"_s));
         QTest::keyClick(pn,Qt::Key_Escape);
+        type(u"pro8"_s);
+        auto *browse=named<QToolButton>(panel,u"Show library housings"_s);QVERIFY(browse);
+        pn->completer()->popup()->hide();browse->setFocus();QCoreApplication::processEvents();
+        QCOMPARE(*doc.model()->find<Connector>(first.id),first);QCOMPARE(doc.undoStack()->count(),0);
         // Refresh catalog data and exercise an actual popup row selection.
+        type(u"pro8"_s);
         doc.model()->setUserLibrary(library);
         const auto results=type(u"pro8"_s);QVERIFY(results.contains(expected.at(1)));
         auto *popup=pn->completer()->popup();QVERIFY(popup->isVisible());
