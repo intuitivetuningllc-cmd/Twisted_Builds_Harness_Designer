@@ -1465,6 +1465,10 @@ private slots:
         label.offsetMm=150;label.partNumber=u"LBL-LINES"_s;label.notes=u"keep notes"_s;
         for(const auto &p:lib.catalogParts)if(p.value(u"partNumber").toString()==u"NB17592001")label.coverSleevingId=catalogReference(p);
         QVERIFY(!label.coverSleevingId.isEmpty());
+        // Actual drawing/PDF fixture: spread scene positions without changing
+        // any physical segment lengths, so the tag is not stacked at the origin.
+        for(size_t i=0;i<h.layoutNodes.size();++i)
+            h.layoutNodes[i].position=QPointF(500+qreal(i%3)*1500,500+qreal(i/3)*1500);
         h.accessories={label};doc.model()->reset(h);
         AccessoryPanel panel(&doc);panel.setAccessory(label.id);panel.resize(360,550);panel.show();panel.activateWindow();
         QVERIFY(QTest::qWaitForWindowExposed(&panel));
@@ -1569,7 +1573,7 @@ private slots:
             source->setCurrentIndex(1);printed->setText(u"32"_s);size->setValue(15);
             valid &= printed->text()==u"32"&&finished->text().startsWith(u"40 "_s)&&cover->text().startsWith(u"50 "_s);
             source->setCurrentIndex(0);const auto suggestion=suggestLabelText(exact,font->currentData().toString(),size->value());
-            valid &= suggestion.usable&&std::abs(QLocale().toDouble(printed->text())-suggestion.sizeMm.width())<1e-7&&stock->text().contains(u"wrap"_s,Qt::CaseInsensitive);
+            valid &= suggestion.usable&&std::abs(QLocale().toDouble(printed->text())-suggestion.sizeMm.width())<0.0001&&stock->text().contains(u"wrap"_s,Qt::CaseInsensitive);
             source->setCurrentIndex(1);valid &= printed->text()==u"32";
             source->setCurrentIndex(0);
             checked=valid&&ok->isEnabled();
@@ -1697,7 +1701,14 @@ private slots:
                 auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());
                 if(!dialog)return;
                 auto *edit=named<LabelTextEdit>(*dialog,u"Label text"_s);
-                if(edit){edit->setPlainText(three);dialog->resize(850,720);QTest::qWait(30);checked=dialog->grab().save(QDir(out).filePath(u"multiline-label-sizing-1.11.png"_s));}
+                if(edit){
+                    edit->setPlainText(three);
+                    if(auto *pt=named<QDoubleSpinBox>(*dialog,u"Size (pt)"_s))pt->setValue(12);
+                    dialog->resize(850,720);QTest::qWait(30);
+                    checked=dialog->grab().save(QDir(out).filePath(u"multiline-label-sizing-1.11.png"_s));
+                    dialog->resize(650,600);QTest::qWait(30);
+                    checked &= dialog->grab().save(QDir(out).filePath(u"multiline-label-resized-1.11.png"_s));
+                }
                 dialog->reject();
             });
             checked=false;sizeButton->click();QVERIFY(checked);

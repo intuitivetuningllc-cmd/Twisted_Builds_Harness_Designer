@@ -20,7 +20,7 @@
 #include <QFont>
 #include <QFontDatabase>
 #include <QJsonArray>
-#include <QPixmap>
+#include <QPainter>
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -46,6 +46,39 @@ public:
 protected:
     QString textFromValue(double value) const override { return locale().toString(value,'g',8); }
 };
+// The preview scales its complete image to the actual available widget
+// rectangle on every paint. A fixed-size pixmap in a QLabel can clip its
+// left/right ends when the dialog or form field is narrower.
+class LetteringPreview : public QWidget {
+public:
+    explicit LetteringPreview(QWidget *parent) : QWidget(parent) {
+        setMinimumSize(140,100);
+        setMaximumHeight(125);
+        setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Preferred);
+    }
+    QSize sizeHint() const override { return QSize(260,110); }
+    void setImage(const QImage &image) { m_image=image;update(); }
+protected:
+    void paintEvent(QPaintEvent *) override {
+        QPainter painter(this);
+        painter.fillRect(rect(),palette().base());
+        if(m_image.isNull())return;
+        const QRect room=rect().adjusted(4,4,-4,-4);
+        if(room.isEmpty())return;
+        const QSize fitted=m_image.size().scaled(room.size(),Qt::KeepAspectRatio);
+        QRect target(QPoint(),fitted);target.moveCenter(room.center());
+        painter.setRenderHint(QPainter::SmoothPixmapTransform);
+        painter.drawImage(target,m_image);
+    }
+private:
+    QImage m_image;
+};
+QString shownLength(double mm,Units units,bool symbol=true)
+{
+    // Only presentation is rounded. All saved and calculated values remain doubles.
+    const auto text=QLocale().toString(mmToUnits(mm,units),'g',6);
+    return symbol?text+u' '+unitsSymbol(units):text;
+}
 QString precise(double mm,Units units,bool symbol=true)
 {
     const auto text=QLocale().toString(mmToUnits(mm,units),'g',12);
@@ -105,11 +138,8 @@ void sizeLabelAndCover(Document *document,const QString &accessoryId,QWidget *pa
     };
     auto *wording=new LabelTextEdit(&dialog);
     wording->setLabelTextIfDifferent(original.text);
-    auto *preview=new QLabel(&dialog);
+    auto *preview=new LetteringPreview(&dialog);
     preview->setAccessibleName(Tr::tr("Scaled lettering preview"));
-    preview->setAlignment(Qt::AlignCenter);
-    preview->setMinimumSize(260,100);
-    preview->setMaximumHeight(125);
     auto *wordingRow=new QHBoxLayout;
     wordingRow->addWidget(wording,1);wordingRow->addWidget(preview,1);
     lengthsForm->addRow(Tr::tr("Text / preview"),wordingRow);
@@ -207,9 +237,9 @@ void sizeLabelAndCover(Document *document,const QString &accessoryId,QWidget *pa
         return combo;
     };
     auto *labelMode=mode(Tr::tr("Label length mode"),originalState.labelAutomatic);
-    auto *manualLabel=field(lengthsForm,Tr::tr("Manual finished label length"),originalState.labelMm);
+    auto *manualLabel=field(lengthsForm,Tr::tr("Manual finished label length"),originalState.labelAutomatic?std::nullopt:originalState.labelMm);
     auto *coverMode=mode(Tr::tr("Cover length mode"),originalState.coverAutomatic);
-    auto *manualCover=field(lengthsForm,Tr::tr("Manual finished cover length"),originalState.coverMm);
+    auto *manualCover=field(lengthsForm,Tr::tr("Manual finished cover length"),originalState.coverAutomatic?std::nullopt:originalState.coverMm);
     if(originalState.legacyLabel||originalState.legacyCover){
         auto *legacy=new QLabel(Tr::tr("Older saved lengths have no known sizing mode and are retained as Manual. Choose Automatic deliberately to recalculate."),&dialog);
         legacy->setWordWrap(true); lengthsForm->addRow(legacy);
@@ -311,10 +341,10 @@ void sizeLabelAndCover(Document *document,const QString &accessoryId,QWidget *pa
         if(text!=measuredText||family!=measuredFamily||points!=measuredPoints){
             measuredText=text;measuredFamily=family;measuredPoints=points;
             suggestion=suggestLabelText(text,family,points);
-            preview->setPixmap(QPixmap::fromImage(suggestion.preview).scaled(300,115,Qt::KeepAspectRatio,Qt::SmoothTransformation));
+            preview->setImage(suggestion.preview);
         }
         const auto showSuggestion=[&](QLabel *label,double amount){
-            label->setText(suggestion.usable?precise(amount,units):Tr::tr("Unavailable"));
+            label->setText(suggestion.usable?shownLength(amount,units):Tr::tr("Unavailable"));
         };
         showSuggestion(suggestWidth,suggestion.sizeMm.width());
         showSuggestion(suggestHeight,suggestion.sizeMm.height());
@@ -340,7 +370,7 @@ void sizeLabelAndCover(Document *document,const QString &accessoryId,QWidget *pa
         {
             const QSignalBlocker blocker(printed);
             printed->setReadOnly(source->currentIndex()==0);
-            const QString shown=source->currentIndex()==0?(suggestion.usable?precise(suggestion.sizeMm.width(),units,false):QString()):manualText;
+            const QString shown=source->currentIndex()==0?(suggestion.usable?shownLength(suggestion.sizeMm.width(),units,false):QString()):manualText;
             if(printed->text()!=shown)printed->setText(shown);
         }
         for(const auto &[check,spin,project]:{std::tuple{labelDefault,labelFactor,projectLabel},std::tuple{coverDefault,coverFactor,projectCover}}){
@@ -352,7 +382,7 @@ void sizeLabelAndCover(Document *document,const QString &accessoryId,QWidget *pa
         const auto s=state();
         QString error;
         calculated=calc::calculateLabelSizing(s,defaults(),&error);
-        const auto show=[&](QLabel *label,double value){label->setText(calculated?precise(value,units):QStringLiteral("—"));};
+        const auto show=[&](QLabel *label,double value){label->setText(calculated?shownLength(value,units):QStringLiteral("—"));};
         show(finishedLabel,calculated?calculated->labelMm:0);show(finishedCover,calculated?calculated->coverMm:0);
         show(labelEnd,calculated?calculated->labelEndMm:0);show(coverEnd,calculated?calculated->coverEndMm:0);
         const bool branchFits=calculated&&calc::labelSizingFitsBranch(*calculated,original.offsetMm,segment.lengthMm);

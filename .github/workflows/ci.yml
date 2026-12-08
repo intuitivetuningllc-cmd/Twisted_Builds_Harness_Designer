@@ -155,7 +155,7 @@ jobs:
           $evidence = Join-Path $env:RUNNER_TEMP "catalog-verification"
           if (-not (Test-Path (Join-Path $evidence "representative-dr25.png"))) { throw "Catalog rendering verification screenshots missing." }
           if (-not (Test-Path (Join-Path $evidence "enlarged-dtm04-4p.png"))) { throw "Enlarged pinout verification screenshot missing." }
-          foreach ($rendered in @('search-tesa-1.10.png','backshell-1.10.png','label-sizing-1.10.png','multiline-label-sizing-1.11.png','multiline-layout-tag-1.11.png','multiline-label-1.11.pdf','label-scale-verification.txt')) {
+          foreach ($rendered in @('search-tesa-1.10.png','backshell-1.10.png','label-sizing-1.10.png','multiline-label-sizing-1.11.png','multiline-label-resized-1.11.png','multiline-layout-tag-1.11.png','multiline-label-1.11.pdf','label-scale-verification.txt')) {
             if (-not (Test-Path (Join-Path $evidence $rendered))) { throw "Missing native GUI verification: $rendered" }
           }
           $previewName = (Select-String -Path build/release/CMakeCache.txt -Pattern '^TBH_PREVIEW_NAME:INTERNAL=(.+)$').Matches[0].Groups[1].Value
