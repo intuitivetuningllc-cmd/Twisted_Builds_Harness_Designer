@@ -61,6 +61,8 @@
 #include <QGraphicsScene>
 #include <QPushButton>
 #include <QSettings>
+#include <QScrollArea>
+#include <QScrollBar>
 #include <QSet>
 #include <QStandardPaths>
 #include <QTableWidget>
@@ -1262,7 +1264,7 @@ private slots:
             connect(&deadline,&QTimer::timeout,&panel,[&]{if(auto *m=qobject_cast<QDialog *>(QApplication::activeModalWidget()))m->reject();});
             connect(&driver,&QTimer::timeout,&panel,[&]{
                 if(auto *message=qobject_cast<QMessageBox *>(QApplication::activeModalWidget())){
-                    if(message->button(QMessageBox::Yes))message->button(QMessageBox::Yes)->click();else message->reject();
+                    if(message->findChild<QPushButton *>(u"applyLabelSettings"_s))message->findChild<QPushButton *>(u"applyLabelSettings"_s)->click();else message->reject();
                     return;
                 }
                 auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());
@@ -1341,7 +1343,7 @@ private slots:
                 checked=valid&&ok->isEnabled();
                 driver.stop();
                 if(accept&&checked){QTimer confirm;confirm.setInterval(10);
-                    connect(&confirm,&QTimer::timeout,&panel,[&]{if(auto *m=qobject_cast<QMessageBox *>(QApplication::activeModalWidget()))if(auto *yes=m->button(QMessageBox::Yes))yes->click();});
+                    connect(&confirm,&QTimer::timeout,&panel,[&]{if(auto *m=qobject_cast<QMessageBox *>(QApplication::activeModalWidget()))if(auto *yes=m->findChild<QPushButton *>(u"applyLabelSettings"_s))yes->click();});
                     confirm.start();ok->click();confirm.stop();
                 }else dialog->reject();
             });
@@ -1414,6 +1416,200 @@ private slots:
         const auto sidebarState=calc::labelSizingState(*defaultsReopened.model()->find<LayoutAccessory>(label.id));
         QVERIFY(sidebarState.coverAutomatic&&sidebarState.labelAutomatic);
         QCOMPARE(sidebarState.coverMm,std::optional(54.0));
+    }
+
+    void labelSizingBoundedCorrections()
+    {
+        auto library=libraryStore::defaultLibrary();
+        QString coverRef,stockRef;
+        for(const auto &part:library.catalogParts){
+            if(part.value(u"partNumber").toString()==u"NB17592001")coverRef=catalogReference(part);
+            if(part.value(u"partNumber").toString()==u"0173830001")stockRef=catalogReference(part);
+        }
+        QVERIFY(!coverRef.isEmpty()&&!stockRef.isEmpty());
+        Document doc;doc.model()->setUserLibrary(library);
+        auto h=testing::sample();h.info.units=Units::Inches;
+        h.wires.clear(); // isolated measured fit: no derived underlay to disagree
+        LayoutAccessory fresh;fresh.id=u"cr112-label"_s;fresh.kind=AccessoryKind::Label;fresh.segmentId=u"seg1"_s;
+        fresh.offsetMm=150;fresh.text=u"This\nis the\narea"_s;fresh.partNumber=u"0173830001"_s;fresh.extra[u"catalogRef"]=stockRef;
+        h.accessories={fresh};doc.model()->reset(h);
+        const auto before=doc.model()->harness();
+        const int undoBefore=doc.undoStack()->count();
+        AccessoryPanel panel(&doc);panel.setAccessory(fresh.id);
+        QPushButton *sizeButton=nullptr;
+        for(auto *b:panel.findChildren<QPushButton *>())if(b->text().startsWith(u"Size Label / Clear Cover"))sizeButton=b;
+        QVERIFY(sizeButton&&!named<QLineEdit>(panel,u"Cover length"_s));
+        bool checked=false;double expectedWidth=0;
+        const QString screenshotDir=qEnvironmentVariable("TBH_CATALOG_SCREENSHOT_DIR");
+        QTimer::singleShot(0,&panel,[&]{
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            if(!dialog)return;
+            auto *tabs=dialog->findChild<QTabWidget *>();
+            auto *parts=named<QComboBox>(*dialog,u"Clear heat-shrink part"_s);
+            auto *source=named<QComboBox>(*dialog,u"Printed length source"_s);
+            auto *lm=named<QComboBox>(*dialog,u"Label length mode"_s);
+            auto *cm=named<QComboBox>(*dialog,u"Cover length mode"_s);
+            auto *font=named<QComboBox>(*dialog,u"Font"_s);
+            auto *points=named<QDoubleSpinBox>(*dialog,u"Size (pt)"_s);
+            auto *manual=named<QLineEdit>(*dialog,u"Manual finished label length"_s);
+            auto *finished=named<QLabel>(*dialog,u"Finished label length"_s);
+            auto *finishedCover=named<QLabel>(*dialog,u"Finished cover length"_s);
+            auto *warning=named<QLabel>(*dialog,u"Label sizing validation"_s);
+            auto *badge=named<QLabel>(*dialog,u"Independent cover fit status"_s);
+            auto *stock=named<QLabel>(*dialog,u"Label stock capacity"_s);
+            auto *max=named<QLineEdit>(*dialog,u"Measured maximum OD over label"_s);
+            auto *min=named<QLineEdit>(*dialog,u"Measured minimum OD at cover ends"_s);
+            auto *clearance=named<QLineEdit>(*dialog,u"Maximum OD tube must pass"_s);
+            auto *temp=named<QLineEdit>(*dialog,u"Expected service temperature"_s);
+            auto *build=named<QLineEdit>(*dialog,u"Maximum radial label build including overlap"_s);
+            auto *ok=dialog->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok);
+            if(!tabs||!parts||!source||!lm||!cm||!font||!points||!manual||!finished||!finishedCover||!warning||!badge||!stock||!max||!min||!clearance||!temp||!build){dialog->reject();return;}
+            auto *lengthScroll=qobject_cast<QScrollArea *>(tabs->widget(0));
+            auto *fitScroll=qobject_cast<QScrollArea *>(tabs->widget(1));
+            if(!lengthScroll||!fitScroll){dialog->reject();return;}
+            bool valid=lengthScroll->isAncestorOf(parts)&&fitScroll->isAncestorOf(max)&&fitScroll->isAncestorOf(min)&&fitScroll->isAncestorOf(clearance)&&fitScroll->isAncestorOf(temp)&&fitScroll->isAncestorOf(build);
+            valid &= tabs->currentIndex()==0&&source->currentIndex()==0&&lm->currentIndex()==0&&cm->currentIndex()==0&&parts->currentData().toString().isEmpty();
+            valid &= parts->findData(coverRef)>=0&&badge->text().contains(u"no cover fit check applies"_s);
+            const auto number=[](QLabel *v){return QLocale().toDouble(v->text().section(u' ',0,0));};
+            const auto checkAutomatic=[&]{
+                const auto measured=suggestLabelText(fresh.text,font->currentData().toString(),points->value());
+                expectedWidth=measured.sizeMm.width();
+                return measured.usable&&std::abs(number(finished)-expectedWidth/25.4*1.25)<1e-5
+                    &&std::abs(number(finishedCover)-expectedWidth/25.4*1.25*1.25)<1e-5;
+            };
+            valid &= checkAutomatic();const double initial=expectedWidth;
+            points->setValue(15);valid &= checkAutomatic()&&expectedWidth>initial;
+            // Screenshot-like near boundary: 0.00084 mm (~0.000033 in) below
+            // current font-derived width, then a substantial mismatch.
+            lm->setCurrentIndex(1);
+            manual->setText(QLocale().toString((expectedWidth-0.00084)/25.4,'g',17));
+            valid &= !ok->isEnabled()&&warning->text().contains(u"The text is longer than the fixed label length"_s)
+                &&warning->text().contains(u"Required text length:"_s)&&warning->text().contains(u"available fixed label length:"_s)
+                &&warning->text().contains(u"along the harness"_s)&&!warning->text().contains(u"circumference"_s);
+            const QString nearWarning=warning->text();
+            manual->setText(QLocale().toString(expectedWidth/25.4/2,'g',17));
+            valid &= !ok->isEnabled()&&warning->text()!=nearWarning&&warning->text().contains(u"fixed label length"_s);
+            manual->setText(QLocale().toString((expectedWidth-0.00084)/25.4,'g',17));
+            if(!screenshotDir.isEmpty()){
+                lengthScroll->ensureWidgetVisible(warning);QTest::qWait(30);
+                valid &= dialog->grab().save(QDir(screenshotDir).filePath(u"label-axial-warning-1.12.png"_s));
+            }
+            lm->setCurrentIndex(0);valid &= ok->isEnabled()&&checkAutomatic();
+            // A confirmation has its own nested event loop. Back retains all
+            // draft state and does not push a command.
+            const auto confirm=[&](const QString &expectedCover,const QString &reason,bool apply,const QString &image=QString()){
+                if(!ok->isEnabled())return false;
+                bool observed=false;
+                QTimer driver;driver.setSingleShot(true);
+                connect(&driver,&QTimer::timeout,dialog,[&]{
+                    auto *box=qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+                    if(!box)return;
+                    auto *yes=box->findChild<QPushButton *>(u"applyLabelSettings"_s);
+                    auto *back=box->findChild<QPushButton *>(u"backToLabelEdit"_s);
+                    observed=yes&&back&&box->windowTitle()==u"Apply label and cover settings?"&&yes->text()==u"Apply settings"&&back->text()==u"Back to edit"
+                        &&box->informativeText().contains(expectedCover)&&box->informativeText().contains(reason)
+                        &&!box->informativeText().contains(u"Unknown or incompatible fits remain"_s);
+                    if(!image.isEmpty()&&observed){QTest::qWait(20);observed &= box->grab().save(QDir(screenshotDir).filePath(image));}
+                    if(yes&&back)(apply&&observed?yes:back)->click();else box->reject();
+                });
+                driver.start(0);ok->click();driver.stop();
+                if(!apply)observed &= dialog->isVisible()&&doc.model()->harness()==before&&doc.undoStack()->count()==undoBefore;
+                return observed;
+            };
+            valid &= confirm(u"None (unassigned)"_s,u"no cover fit check applies"_s,false);
+            parts->setCurrentIndex(parts->findData(coverRef));
+            valid &= parts->currentData().toString()==coverRef&&badge->text().contains(u"NB17592001"_s)&&badge->text().contains(u"Unknown"_s);
+            valid &= confirm(u"TE Connectivity NB17592001"_s,u"Unknown:"_s,false);
+            // Both supported sizes fit horizontally. Tab changes and live
+            // measurements must retain exact selected identity.
+            dialog->resize(650,600);tabs->setCurrentIndex(1);QCoreApplication::processEvents();
+            valid &= fitScroll->horizontalScrollBar()->maximum()==0&&max->isVisible()&&parts->currentData().toString()==coverRef;
+            const auto inches=[](double mm){return QLocale().toString(mm/25.4,'g',17);};
+            max->setText(inches(12));min->setText(inches(10));clearance->setText(inches(13));temp->setText(u"25"_s);
+            valid &= parts->currentData().toString()==coverRef;
+            if(!screenshotDir.isEmpty()){
+                fitScroll->verticalScrollBar()->setValue(0);QTest::qWait(30);
+                valid &= dialog->grab().save(QDir(screenshotDir).filePath(u"label-fit-details-1.12.png"_s));
+            }
+            tabs->setCurrentIndex(0);lengthScroll->ensureWidgetVisible(parts);QCoreApplication::processEvents();
+            valid &= lengthScroll->horizontalScrollBar()->maximum()==0&&parts->currentData().toString()==coverRef
+                &&badge->text().contains(u"Documented checks pass"_s);
+            if(!screenshotDir.isEmpty()){
+                QTest::qWait(30);valid &= dialog->grab().save(QDir(screenshotDir).filePath(u"label-cover-lengths-1.12.png"_s));
+            }
+            valid &= confirm(u"TE Connectivity NB17592001"_s,u"Documented checks pass"_s,false);
+            clearance->setText(inches(25));
+            valid &= badge->text().contains(u"Expanded ID too small"_s);
+            valid &= confirm(u"TE Connectivity NB17592001"_s,u"Expanded ID too small"_s,false,
+                screenshotDir.isEmpty()?QString():u"label-apply-back-1.12.png"_s);
+            clearance->setText(inches(13));
+            checked=valid&&ok->isEnabled();
+            if(checked)checked &= confirm(u"TE Connectivity NB17592001"_s,u"Documented checks pass"_s,true);
+            if(dialog->isVisible()){checked=false;dialog->reject();}
+        });
+        sizeButton->click();QVERIFY(checked);
+        const auto applied=*doc.model()->find<LayoutAccessory>(fresh.id);
+        const auto state=calc::labelSizingState(applied);
+        QVERIFY(state.labelAutomatic&&state.coverAutomatic&&state.printedMm);
+        QCOMPARE(applied.coverSleevingId,coverRef);
+        QCOMPARE(*state.printedMm,expectedWidth);
+        QCOMPARE(applied.coverLengthMm,expectedWidth*1.25*1.25);
+        QCOMPARE(doc.undoStack()->count(),undoBefore+1);
+        doc.undoStack()->undo();QCOMPARE(doc.model()->harness(),before);
+        doc.undoStack()->redo();QCOMPARE(*doc.model()->find<LayoutAccessory>(fresh.id),applied);
+        QTemporaryDir tempDir;QVERIFY(tempDir.isValid());QString error;
+        auto path=tempDir.filePath(u"cr112.tbh"_s);
+        QVERIFY2(doc.saveAs(path,&error),qPrintable(error));
+        Document reopened;reopened.model()->setUserLibrary({});
+        QVERIFY2(reopened.open(path,&error),qPrintable(error));
+        QCOMPARE(*reopened.model()->find<LayoutAccessory>(fresh.id),applied);
+        AccessoryPanel again(&reopened);again.setAccessory(fresh.id);
+        QPushButton *againButton=nullptr;
+        for(auto *b:again.findChildren<QPushButton *>())if(b->text().startsWith(u"Size Label / Clear Cover"))againButton=b;
+        QVERIFY(againButton);
+        bool retained=false;
+        QTimer::singleShot(0,&again,[&]{
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            if(!dialog)return;
+            auto *parts=named<QComboBox>(*dialog,u"Clear heat-shrink part"_s);
+            auto *lm=named<QComboBox>(*dialog,u"Label length mode"_s);
+            auto *cm=named<QComboBox>(*dialog,u"Cover length mode"_s);
+            auto *source=named<QComboBox>(*dialog,u"Printed length source"_s);
+            auto *points=named<QDoubleSpinBox>(*dialog,u"Size (pt)"_s);
+            auto *cover=named<QLabel>(*dialog,u"Finished cover length"_s);
+            if(parts&&lm&&cm&&source&&points&&cover){
+                retained=parts->currentData().toString()==coverRef&&lm->currentIndex()==0&&cm->currentIndex()==0&&source->currentIndex()==0&&points->value()==15;
+                const auto old=cover->text();points->setValue(16);retained &= cover->text()!=old&&parts->currentData().toString()==coverRef;
+            }
+            dialog->reject();
+        });
+        againButton->click();QVERIFY(retained);
+        QCOMPARE(*reopened.model()->find<LayoutAccessory>(fresh.id),applied);
+
+        // Synthetic test-only stock to exercise the known-width path; no
+        // manufacturer capacity is invented in the shipped catalog.
+        QJsonObject fixture{{u"schemaVersion"_s,1},{u"category"_s,u"labels-markers"_s},{u"type"_s,u"marker"_s},
+            {u"manufacturer"_s,u"Test fixture"_s},{u"partNumber"_s,u"TEST-STOCK"_s},{u"verification"_s,u"reviewed"_s},
+            {u"printableLengthMm"_s,100},{u"printableWidthMm"_s,1}};
+        library.catalogParts.push_back(fixture);
+        Document stockDoc;stockDoc.model()->setUserLibrary(library);
+        auto stockHarness=h;stockHarness.accessories.front().partNumber=u"TEST-STOCK"_s;
+        stockHarness.accessories.front().extra[u"catalogRef"]=catalogReference(fixture);
+        stockDoc.model()->reset(stockHarness);
+        AccessoryPanel stockPanel(&stockDoc);stockPanel.setAccessory(fresh.id);
+        QPushButton *stockButton=nullptr;
+        for(auto *b:stockPanel.findChildren<QPushButton *>())if(b->text().startsWith(u"Size Label / Clear Cover"))stockButton=b;
+        QVERIFY(stockButton);
+        bool distinct=false;
+        QTimer::singleShot(0,&stockPanel,[&]{
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog)return;
+            auto *stock=named<QLabel>(*dialog,u"Label stock capacity"_s);
+            auto *warning=named<QLabel>(*dialog,u"Label sizing validation"_s);
+            distinct=stock&&warning&&stock->text().contains(u"exceeds documented printable width"_s)&&stock->text().contains(u"TEST-STOCK"_s)
+                &&warning->text().contains(u"Centered finished lengths fit"_s);
+            dialog->reject();
+        });
+        stockButton->click();QVERIFY(distinct);
     }
 
     void labelFontHardLines()
@@ -1536,7 +1732,7 @@ private slots:
         QTimer driver;driver.setInterval(10);
         connect(&driver,&QTimer::timeout,&panel,[&]{
             if(auto *message=qobject_cast<QMessageBox *>(QApplication::activeModalWidget())){
-                if(auto *yes=message->button(QMessageBox::Yes))yes->click();else message->reject();
+                if(auto *yes=message->findChild<QPushButton *>(u"applyLabelSettings"_s))yes->click();else message->reject();
                 return;
             }
             auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());
@@ -1584,7 +1780,7 @@ private slots:
             QTimer confirm;confirm.setInterval(10);
             connect(&confirm,&QTimer::timeout,&panel,[&]{
                 if(auto *m=qobject_cast<QMessageBox *>(QApplication::activeModalWidget()))
-                    if(auto *yes=m->button(QMessageBox::Yes))yes->click();
+                    if(auto *yes=m->findChild<QPushButton *>(u"applyLabelSettings"_s))yes->click();
             });
             confirm.start();ok->click();confirm.stop();
             if(dialog->isVisible()){checked=false;dialog->reject();}

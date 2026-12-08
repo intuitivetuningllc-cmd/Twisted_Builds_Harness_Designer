@@ -4,6 +4,7 @@
 
 #include <QCoreApplication>
 #include <QJsonArray>
+#include <QStringList>
 
 #include <algorithm>
 #include <cmath>
@@ -329,6 +330,9 @@ LabelSizingState labelSizingState(const LayoutAccessory &accessory)
     // Actual installed length takes precedence over old/desired metadata.
     state.coverMm=accessory.coverLengthMm>0 && std::isfinite(accessory.coverLengthMm)
         ?std::optional(accessory.coverLengthMm):positiveValue(info,u"coverMm");
+    // A legacy cover explicitly detached in Properties still has a fixed
+    // length to preserve. It is not a new unsized label.
+    if(!state.coverMm)state.coverMm=positiveValue(accessory.extra,u"detachedCoverLengthMm");
     state.labelFactor=factorValue(info,u"labelMultiplier");
     state.coverFactor=factorValue(info,u"coverMultiplier");
     const auto lm=info.value(u"labelMode").toString(), cm=info.value(u"coverMode").toString();
@@ -339,10 +343,16 @@ LabelSizingState labelSizingState(const LayoutAccessory &accessory)
     return state;
 }
 
-std::optional<LabelSizingLengths> calculateLabelSizing(const LabelSizingState &state,LabelSizingFactors defaults,QString *error)
+std::optional<LabelSizingLengths> calculateLabelSizing(const LabelSizingState &state,LabelSizingFactors defaults,QString *error,
+                                                       LabelSizingFailure *failure)
 {
     if(error)error->clear();
-    const auto fail=[&](const QString &message)->std::optional<LabelSizingLengths>{if(error)*error=message;return {};};
+    if(failure)*failure=LabelSizingFailure::None;
+    const auto fail=[&](const QString &message,LabelSizingFailure code=LabelSizingFailure::InvalidInput)->std::optional<LabelSizingLengths>{
+        if(error)*error=message;
+        if(failure)*failure=code;
+        return {};
+    };
     const auto valid=[](double n){return std::isfinite(n)&&n>0;};
     if(!state.printedMm||!valid(*state.printedMm))return fail(Tr::tr("Enter a positive physical printed text length."));
     const double lf=state.labelFactor.value_or(defaults.label), cf=state.coverFactor.value_or(defaults.cover);
@@ -350,7 +360,9 @@ std::optional<LabelSizingLengths> calculateLabelSizing(const LabelSizingState &s
         return fail(Tr::tr("Multipliers must be finite and at least 1.0."));
     const double label=state.labelAutomatic?*state.printedMm*lf:state.labelMm.value_or(0);
     if(!valid(label))return fail(Tr::tr("Enter a positive manual finished label length."));
-    if(label+1e-8<*state.printedMm)return fail(Tr::tr("Finished label is shorter than the printed text. Increase the manual length or choose Automatic."));
+    if(label+1e-8<*state.printedMm)return fail(
+        Tr::tr("The text is longer than the fixed label length. Choose Automatic, increase the label length, or reduce the font size."),
+        LabelSizingFailure::TextExceedsLabel);
     const double cover=state.coverAutomatic?label*cf:state.coverMm.value_or(0);
     if(!valid(cover))return fail(Tr::tr("Enter a positive manual finished cover length."));
     if(cover+1e-8<label)return fail(Tr::tr("Finished cover is shorter than the finished label. Increase the manual cover or choose Automatic."));
@@ -423,10 +435,16 @@ QString clearCoverFit(const QJsonObject &record, const LocalDiameter &underlay, 
     if (temperatureC && ((record.value(u"serviceMinC").isDouble() && *temperatureC < record.value(u"serviceMinC").toDouble())
         || (record.value(u"serviceMaxC").isDouble() && *temperatureC > record.value(u"serviceMaxC").toDouble())))
         return Tr::tr("Outside documented temperature range");
-    if ((verification != u"source-backed" && verification != u"reviewed") || expanded.toDouble() <= 0 || recovered.toDouble() <= 0
-        || !underlay.minimumMm || !underlay.maximumMm || underlay.estimated || !clearanceMm || !temperatureC
-        || !record.value(u"serviceMinC").isDouble() || !record.value(u"serviceMaxC").isDouble())
-        return Tr::tr("Unknown: verify diameters, clearance, service temperature and sources");
+    QStringList missing;
+    if(verification!=u"source-backed"&&verification!=u"reviewed")missing<<Tr::tr("source verification missing or unresolved");
+    if(expanded.toDouble()<=0)missing<<Tr::tr("expanded ID missing");
+    if(recovered.toDouble()<=0)missing<<Tr::tr("recovered ID missing");
+    if(!underlay.minimumMm||!underlay.maximumMm)missing<<Tr::tr("local OD range unknown");
+    else if(underlay.estimated)missing<<Tr::tr("local OD range estimated or discrepant");
+    if(!clearanceMm)missing<<Tr::tr("installation clearance not entered");
+    if(!temperatureC)missing<<Tr::tr("expected service temperature not entered");
+    if(!record.value(u"serviceMinC").isDouble()||!record.value(u"serviceMaxC").isDouble())missing<<Tr::tr("documented service temperature range incomplete");
+    if(!missing.isEmpty())return Tr::tr("Unknown: %1").arg(missing.join(QStringLiteral("; ")));
     return {}; // documented inputs pass these checks, not installation approval
 }
 

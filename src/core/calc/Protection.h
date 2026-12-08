@@ -74,6 +74,7 @@ struct LabelSizingState {
     bool labelAutomatic = true, coverAutomatic = true;
     bool legacyLabel = false, legacyCover = false;
 };
+enum class LabelSizingFailure { None, InvalidInput, TextExceedsLabel };
 struct LabelSizingLengths {
     double labelMm = 0, coverMm = 0, labelEndMm = 0, coverEndMm = 0;
 };
@@ -81,7 +82,8 @@ LabelSizingFactors labelSizingDefaults(const Settings &settings);
 Settings withLabelSizingDefaults(Settings settings, LabelSizingFactors factors);
 LabelSizingState labelSizingState(const LayoutAccessory &accessory);
 std::optional<LabelSizingLengths> calculateLabelSizing(const LabelSizingState &state, LabelSizingFactors defaults,
-                                                       QString *error = nullptr);
+                                                       QString *error = nullptr,
+                                                       LabelSizingFailure *failure = nullptr);
 bool labelSizingFitsBranch(const LabelSizingLengths &lengths, double centerMm, double branchLengthMm);
 void storeLabelSizing(LayoutAccessory &accessory, const LabelSizingState &state, const LabelSizingLengths &lengths);
 // Clear tubing selection requires explicit exact-part dimensions, service range and clearance.

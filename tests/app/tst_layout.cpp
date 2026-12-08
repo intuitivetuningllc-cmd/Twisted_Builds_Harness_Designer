@@ -626,6 +626,9 @@ private slots:
         // s2 runs (300, 0) to (600, 0), 450 mm: (400, 0) is a third along: 150 mm.
         const QString id = view.addAccessoryAt(u"s2"_s, QPointF(400, 0), AccessoryKind::Label);
         QCOMPARE(model->find<LayoutAccessory>(id)->offsetMm, 150.0);
+        const auto created=calc::labelSizingState(*model->find<LayoutAccessory>(id));
+        QVERIFY(created.labelAutomatic&&created.coverAutomatic&&!created.labelMm&&!created.coverMm);
+        QVERIFY(!model->find<LayoutAccessory>(id)->extra.contains(u"labelSizing"));
         QVERIFY(selection.selection().accessories.contains(id));
         // Its explicit multiline text editor opens at once.
         auto *dialog = view.findChild<QDialog *>();

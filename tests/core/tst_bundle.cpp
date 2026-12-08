@@ -108,6 +108,23 @@ private slots:
         storeLabelSizing(label,state,*lengths);
         QCOMPARE(label.coverLengthMm,0.0);
         QCOMPARE(labelSizingState(label).coverMm,std::optional(lengths->coverMm));
+        // A detached pre-sizing legacy cover retains its fixed dimension.
+        LayoutAccessory detached;
+        detached.extra[u"detachedCoverLengthMm"]=42.123456789;
+        const auto detachedState=labelSizingState(detached);
+        QVERIFY(detachedState.labelAutomatic&&!detachedState.coverAutomatic&&detachedState.legacyCover);
+        QCOMPARE(detachedState.coverMm,std::optional(42.123456789));
+        // Screenshot-like difference 0.000033 in = 0.0008382 mm
+        // is far above the existing 1e-8 mm numerical guard.
+        state={};state.printedMm=0.497917*25.4;state.labelMm=0.497884114583*25.4;state.labelAutomatic=false;
+        LabelSizingFailure failure;
+        QVERIFY(!calculateLabelSizing(state,{},&error,&failure));
+        QCOMPARE(failure,LabelSizingFailure::TextExceedsLabel);
+        QVERIFY(error.contains(u"Choose Automatic"_s));
+        state.labelAutomatic=true;
+        lengths=calculateLabelSizing(state,{},&error,&failure);
+        QVERIFY(lengths);QCOMPARE(failure,LabelSizingFailure::None);
+        QCOMPARE(lengths->labelMm,*state.printedMm*1.25);
     }
 
     void localLabelAndCoverFit()

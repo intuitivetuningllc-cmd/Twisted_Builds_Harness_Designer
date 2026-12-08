@@ -824,3 +824,12 @@ sizing/axial correction; sized labels retain desired `coverMm`.
 No harness schema migration or catalog/library path change. Older previews
 may ignore the font/measurement metadata or flatten wording if edited there;
 keep separate backup copies before falling back.
+
+### CatalogReview1.12 label dialog (schema unchanged)
+
+First-time sizing without a saved fixed length retains Automatic defaults;
+explicit automatic/manual modes and existing legacy lengths are unchanged.
+Previously unsized, explicitly detached legacy covers use the existing
+`extra.detachedCoverLengthMm` as a retained fixed length in the sizing
+state, not a new unsized cover. No new required fields, length conversion,
+numerical tolerance, library or file-format version change.
