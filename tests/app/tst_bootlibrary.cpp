@@ -1513,14 +1513,26 @@ private slots:
                     if(!box)return;
                     auto *yes=box->findChild<QPushButton *>(u"applyLabelSettings"_s);
                     auto *back=box->findChild<QPushButton *>(u"backToLabelEdit"_s);
-                    observed=yes&&back&&box->windowTitle()==u"Apply label and cover settings?"&&yes->text()==u"Apply settings"&&back->text()==u"Back to edit"
+                    // QMessageBox ignores the window title on macOS by design.
+                    // Assert the visible question text on every platform.
+                    // https://doc.qt.io/qt-6/qmessagebox.html#setWindowTitle
+                    observed=yes&&back&&box->text()==u"Apply label and cover settings?"&&yes->text()==u"Apply settings"&&back->text()==u"Back to edit"
                         &&box->informativeText().contains(expectedCover)&&box->informativeText().contains(reason)
                         &&!box->informativeText().contains(u"Unknown or incompatible fits remain"_s);
+#ifndef Q_OS_MACOS
+                    observed &= box->windowTitle()==u"Apply label and cover settings?";
+#endif
+                    if(!observed)qWarning()<<"Confirmation content mismatch:"<<box->windowTitle()<<box->text()<<box->informativeText()
+                        <<(yes?yes->text():QStringLiteral("missing Apply"))<<(back?back->text():QStringLiteral("missing Back"));
                     if(!image.isEmpty()&&observed){QTest::qWait(20);observed &= box->grab().save(QDir(screenshotDir).filePath(image));}
                     if(yes&&back)(apply&&observed?yes:back)->click();else box->reject();
                 });
                 driver.start(0);ok->click();driver.stop();
-                if(!apply)observed &= dialog->isVisible()&&doc.model()->harness()==before&&doc.undoStack()->count()==undoBefore;
+                if(!apply){
+                    const bool retained=dialog->isVisible()&&doc.model()->harness()==before&&doc.undoStack()->count()==undoBefore;
+                    if(!retained)qWarning()<<"Back draft/document mismatch:"<<dialog->isVisible()<<doc.undoStack()->count()<<undoBefore;
+                    observed &= retained;
+                }
                 return observed;
             };
             check(confirm(u"None (unassigned)"_s,u"no cover fit check applies"_s,false),"unassigned confirmation and Back");
