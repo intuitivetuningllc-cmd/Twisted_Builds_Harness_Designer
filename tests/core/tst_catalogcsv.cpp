@@ -309,6 +309,129 @@ private slots:
         QCOMPARE(record(cat::apply(locked,lockedPreview,replace),b),record(locked,b));
     }
 
+    void pro8AbcCumulativeTerminationPack()
+    {
+        // Data-only regression: the normal Qt test build must exercise the
+        // actual importer, not just the standalone JSON/schema validator.
+        Library baseline;
+        for (const auto &path : {
+                 QFINDTESTDATA("../../resources/catalog/nomex-2026-12.json"),
+                 QFINDTESTDATA("../../resources/catalog/te-components-2026-12.json"),
+                 QFINDTESTDATA("../../resources/catalog/te-connectors-2026-12.json"),
+                 QFINDTESTDATA("../../resources/catalog/tesa-tape-2026-12.json"),
+                 QFINDTESTDATA("../../resources/catalog/hardware-2026-12.json"),
+                 QFINDTESTDATA("../../resources/catalog/reviewed-starter-2026-12.json")}) {
+            QFile file(path);
+            QVERIFY(file.open(QIODevice::ReadOnly));
+            const auto preview = cat::previewPack(file.readAll(), baseline);
+            QVERIFY2(preview.error.isEmpty(), qPrintable(preview.error));
+            for (const auto &row : preview.rows) QVERIFY(row.change == cat::Change::Add);
+            baseline = cat::apply(baseline, preview);
+        }
+        QCOMPARE(baseline.catalogParts.size(), size_t(151));
+        QFile oldPack(QFINDTESTDATA("../../resources/catalog/updates/te-pro8-bc-mates-2026-12.json"));
+        QFile newPack(QFINDTESTDATA("../../resources/catalog/updates/te-pro8-abc-termination-2026-12.json"));
+        QVERIFY(oldPack.open(QIODevice::ReadOnly));
+        QVERIFY(newPack.open(QIODevice::ReadOnly));
+        const auto oldPreview = cat::previewPack(oldPack.readAll(), baseline);
+        QVERIFY2(oldPreview.error.isEmpty(), qPrintable(oldPreview.error));
+        QList<int> oldConflicts;
+        for (const auto &row : oldPreview.rows)
+            if (row.change == cat::Change::Conflict) oldConflicts.append(row.line);
+        QCOMPARE(oldConflicts.size(), qsizetype(2));
+        const auto enriched = cat::apply(baseline, oldPreview, oldConflicts);
+        QCOMPARE(enriched.catalogParts.size(), size_t(156));
+        const QByteArray data = newPack.readAll();
+        const auto freshPreview = cat::previewPack(data, baseline);
+        const auto sequentialPreview = cat::previewPack(data, enriched);
+        const auto conflicts = [](const cat::Preview &preview) {
+            QList<int> lines;
+            for (const auto &row : preview.rows)
+                if (row.change == cat::Change::Conflict) lines.append(row.line);
+            return lines;
+        };
+        for (const auto *preview : {&freshPreview, &sequentialPreview}) {
+            QVERIFY2(preview->error.isEmpty(), qPrintable(preview->error));
+            QCOMPARE(preview->rows.size(), size_t(12));
+            QCOMPARE(preview->packVersion, u"te-pro8-abc-termination-2026-12.1"_s);
+            for (const auto &row : preview->rows) {
+                QVERIFY2(cat::recordError(row.incoming).isEmpty(), qPrintable(cat::recordError(row.incoming)));
+                QVERIFY(row.change == cat::Change::Conflict || row.change == cat::Change::Add);
+            }
+        }
+        QCOMPARE(conflicts(freshPreview).size(), qsizetype(3));
+        QCOMPARE(conflicts(sequentialPreview).size(), qsizetype(8)); // includes 5 unchanged headers with new packVersion
+        auto fresh = cat::apply(baseline, freshPreview, conflicts(freshPreview));
+        auto sequential = cat::apply(enriched, sequentialPreview, conflicts(sequentialPreview));
+        QCOMPARE(fresh.catalogParts.size(), size_t(160));
+        QCOMPARE(sequential.catalogParts.size(), size_t(160));
+        const auto record = [](const Library &lib, const QString &pn) {
+            for (const auto &p : lib.catalogParts)
+                if (p.value(u"manufacturer").toString() == u"TE Connectivity"
+                    && p.value(u"partNumber").toString() == pn) return p;
+            return QJsonObject{};
+        };
+        for (const auto &part : fresh.catalogParts) {
+            const auto *peer = catalogPartByReference(sequential, catalogReference(part));
+            QVERIFY(peer);
+            QCOMPARE(*peer, part);
+        }
+        const QStringList housings{u"4-1437290-1"_s, u"1473416-1"_s, u"4-1437290-0"_s};
+        const QStringList contacts{u"3-1447221-3"_s, u"3-1447221-4"_s, u"3-1447221-5"_s};
+        const auto plug = u"4-1437284-3"_s;
+        addCatalogSelectorParts(sequential);
+        for (const auto &pn : housings) {
+            const auto before = record(enriched, pn);
+            const auto after = record(sequential, pn);
+            QCOMPARE(after.value(u"compatibleMates"), before.value(u"compatibleMates"));
+            QCOMPARE(after.value(u"applicationAliases"), before.value(u"applicationAliases"));
+            const auto beforeSources = before.value(u"sources").toArray();
+            const auto afterSources = after.value(u"sources").toArray();
+            QVERIFY(afterSources.size() > beforeSources.size());
+            for (qsizetype i = 0; i < beforeSources.size(); ++i) QCOMPARE(afterSources.at(i), beforeSources.at(i));
+            const auto *housing = sequential.connectorPart(pn);
+            QVERIFY(housing);
+            QCOMPARE(housing->terminals, contacts);
+            QCOMPARE(housing->plugs, QStringList{plug});
+            QVERIFY(housing->seals.isEmpty());
+            QCOMPARE(compatibleConnectorAccessories(sequential, after, u"contact").size(), size_t(3));
+            QCOMPARE(compatibleConnectorAccessories(sequential, after, u"cavity-plug").size(), size_t(1));
+        }
+        for (const auto &pn : contacts) {
+            const auto *contact = sequential.pinPart(PinPartKind::Terminal, pn);
+            QVERIFY(contact);
+            // Never project a false unconditional fit envelope from the bands.
+            QVERIFY(!contact->wireMin && !contact->wireMax && !contact->insulationMinMm && !contact->insulationMaxMm);
+        }
+        QVERIFY(sequential.pinPart(PinPartKind::Plug, plug));
+        const auto dispute = record(sequential, u"6473423-1"_s);
+        QCOMPARE(dispute.value(u"verification").toString(), u"conflict"_s);
+        QVERIFY(!dispute.contains(u"keyCode"));
+        const auto keep = cat::apply(enriched, sequentialPreview);
+        for (const auto &pn : housings) QCOMPARE(record(keep, pn), record(enriched, pn));
+        auto locked = enriched;
+        for (auto &part : locked.catalogParts)
+            if (part.value(u"partNumber").toString() == housings.at(1)) {
+                part[u"locked"] = true;
+                part[u"notes"] = u"User-specific notes"_s;
+            }
+        const auto lockedPreview = cat::previewPack(data, locked);
+        QVERIFY2(lockedPreview.error.isEmpty(), qPrintable(lockedPreview.error));
+        for (const auto &row : lockedPreview.rows)
+            if (row.incoming.value(u"partNumber").toString() == housings.at(1)) QVERIFY(row.change == cat::Change::Locked);
+        QCOMPARE(record(cat::apply(locked, lockedPreview, conflicts(sequentialPreview)), housings.at(1)),
+                 record(locked, housings.at(1)));
+        const auto csv = cat::exportCsv(fresh);
+        const auto csvPreview = cat::previewCsv(csv, {});
+        QVERIFY2(csvPreview.error.isEmpty(), qPrintable(csvPreview.error));
+        const auto restored = cat::apply({}, csvPreview);
+        QVERIFY(restored.catalogParts == fresh.catalogParts);
+        QCOMPARE(cat::exportCsv(restored), csv);
+        const auto repeat = cat::previewPack(data, fresh);
+        QVERIFY2(repeat.error.isEmpty(), qPrintable(repeat.error));
+        for (const auto &row : repeat.rows) QVERIFY(row.change == cat::Change::Duplicate);
+    }
+
     void selectorRecordsUseSourceIdentityAndKeepEvidence();
 };
 
