@@ -128,6 +128,11 @@ void sizeLabelAndCover(Document *document,const QString &accessoryId,QWidget *pa
     };
     auto *lengthsForm=tab(Tr::tr("Lengths"));
     auto *fitForm=tab(Tr::tr("Fit details"));
+    // Measurements are stacked above their fields so even the longest
+    // caption has its own full-width row at the supported narrow size.
+    // Wrapped side-by-side QLabel captions can otherwise be vertically
+    // clipped by the form's input-row height.
+    fitForm->setRowWrapPolicy(QFormLayout::WrapAllRows);
     const auto field=[&](QFormLayout *form,const QString &caption,std::optional<double> value){
         auto *edit=new QLineEdit(value?precise(*value,units,false):QString(),&dialog);
         edit->setAccessibleName(caption);
@@ -304,11 +309,6 @@ void sizeLabelAndCover(Document *document,const QString &accessoryId,QWidget *pa
     temperature->setAccessibleName(Tr::tr("Expected service temperature"));
     fitForm->addRow(Tr::tr("Expected service temperature (°C)"),temperature);
     auto *fitSummary=new QLabel(&dialog);fitSummary->setAccessibleName(Tr::tr("Cover fit and cut details"));fitSummary->setWordWrap(true);fitForm->addRow(fitSummary);
-    // Captions may wrap instead of pushing the form beyond its viewport.
-    for(auto *form:{lengthsForm,fitForm,defaultsForm})
-        for(int row=0;row<form->rowCount();++row)
-            if(auto *item=form->itemAt(row,QFormLayout::LabelRole))
-                if(auto *caption=qobject_cast<QLabel *>(item->widget()))caption->setWordWrap(true);
     auto *buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel,&dialog);
     outer->addWidget(buttons);
     QObject::connect(buttons,&QDialogButtonBox::rejected,&dialog,&QDialog::reject);
@@ -523,6 +523,8 @@ void sizeLabelAndCover(Document *document,const QString &accessoryId,QWidget *pa
         if(labelMode->currentIndex()==1&&calculated){
             manualLabelBasis=calculated->labelMm;
             manualLabel->setText(precise(*manualLabelBasis,units,false));
+        }else if(labelMode->currentIndex()==0){
+            manualLabel->clear();
         }
         refresh();
     });
@@ -530,6 +532,8 @@ void sizeLabelAndCover(Document *document,const QString &accessoryId,QWidget *pa
         if(coverMode->currentIndex()==1&&calculated){
             manualCoverBasis=calculated->coverMm;
             manualCover->setText(precise(*manualCoverBasis,units,false));
+        }else if(coverMode->currentIndex()==0){
+            manualCover->clear();
         }
         refresh();
     });

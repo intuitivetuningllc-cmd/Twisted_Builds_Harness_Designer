@@ -44,6 +44,8 @@
 #include <QJsonDocument>
 #include <QHeaderView>
 #include <QFont>
+#include <QFontMetrics>
+#include <QFormLayout>
 #include <QFontDatabase>
 #include <QClipboard>
 #include <QPainter>
@@ -1494,7 +1496,7 @@ private slots:
                 lengthScroll->ensureWidgetVisible(warning);QTest::qWait(30);
                 valid &= dialog->grab().save(QDir(screenshotDir).filePath(u"label-axial-warning-1.12.png"_s));
             }
-            lm->setCurrentIndex(0);valid &= ok->isEnabled()&&checkAutomatic();
+            lm->setCurrentIndex(0);valid &= ok->isEnabled()&&manual->text().isEmpty()&&checkAutomatic();
             // A confirmation has its own nested event loop. Back retains all
             // draft state and does not push a command.
             const auto confirm=[&](const QString &expectedCover,const QString &reason,bool apply,const QString &image=QString()){
@@ -1524,6 +1526,15 @@ private slots:
             // measurements must retain exact selected identity.
             dialog->resize(650,600);tabs->setCurrentIndex(1);QCoreApplication::processEvents();
             valid &= fitScroll->horizontalScrollBar()->maximum()==0&&max->isVisible()&&parts->currentData().toString()==coverRef;
+            // Verify complete caption geometry as well as absence of horizontal
+            // scrolling; inspecting first Windows screenshots caught clipped
+            // second lines in side-by-side wrapped captions.
+            auto *form=qobject_cast<QFormLayout *>(fitScroll->widget()->layout());
+            valid &= form!=nullptr;
+            if(form)for(auto *field:{build,max,min,clearance,temp}){
+                auto *caption=qobject_cast<QLabel *>(form->labelForField(field));
+                valid &= caption&&caption->height()>=caption->fontMetrics().height()&&caption->width()>=caption->fontMetrics().horizontalAdvance(caption->text());
+            }
             const auto inches=[](double mm){return QLocale().toString(mm/25.4,'g',17);};
             max->setText(inches(12));min->setText(inches(10));clearance->setText(inches(13));temp->setText(u"25"_s);
             valid &= parts->currentData().toString()==coverRef;
@@ -1581,7 +1592,7 @@ private slots:
                 retained=parts->currentData().toString()==coverRef&&lm->currentIndex()==0&&cm->currentIndex()==0&&source->currentIndex()==0&&points->value()==15;
                 const auto old=cover->text();points->setValue(16);retained &= cover->text()!=old&&parts->currentData().toString()==coverRef;
             }
-            dialog->reject();
+            dialog->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Cancel)->click();
         });
         againButton->click();QVERIFY(retained);
         QCOMPARE(*reopened.model()->find<LayoutAccessory>(fresh.id),applied);
