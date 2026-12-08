@@ -1,5 +1,8 @@
 # Twisted Builds Harness Designer — Master Requirements and RapidHarness Review
 
+> **Latest clarification — Automatic length default, December 8, 2026 (America/New_York):** **Section 38.8 supplements the CatalogReview1.12 handoff.** New label sizing starts in Automatic; retain automatic clear-cover sizing and both 1.25 defaults, independent measured input and deliberate saved manual overrides. Preserve the first-tab selector and message corrections in 38.4. The next primary work remains real-parts library completion. Earlier checkpoints remain history.
+
+
 > **Current checkpoint — CatalogReview1.11 user feedback, December 8, 2026 (America/New_York):** **Section 38** records user passes for the tested text/font and Undo/Redo portions, with the rest of CR111 acceptance kept separate. It prepares a bounded **CatalogReview1.12** correction: move clear heat-shrink selection to Lengths, keep measurements on Fit details, and clarify the actual length warning and Apply/Back behavior. The requested circumference warning is an open, separate fit requirement; the shown error checks fixed label length. Real-parts library completion under 33.4/36.5 remains the next primary work. Earlier checkpoints remain history.
 
 
@@ -2486,3 +2489,23 @@ After this small correction, the next primary assignment is **real-parts library
 | image(20261208-130628).png | libfile_7a26f5dbc2b481919d2d84020c6f9340 | Arial 14; generic explicit-size confirmation with Yes/No. |
 
 These screenshots and source review are not a new independent native runtime test by this assistant. This update records requirements and prepares the Codex handoff; the application code is unchanged by this documentation commit.
+
+
+### 38.8 User clarification — Automatic is the default length mode
+
+**Recorded:** December 8, 2026 (America/New_York), after the Section 38 handoff. The user explicitly requests **“Have length mode default to automatic”** and asks for updated Codex instructions.
+
+This supplements the same **CatalogReview1.12** assignment, particularly 38.4B. Preserve the prior instruction as history. The intended starting workflow is:
+
+- **Label length mode defaults to Automatic for new labels and first-time sizing without a saved fixed-length intent.** The user should not have to select Automatic to obtain the normal text-based sizing behavior.
+- Retain the existing **Automatic** starting mode for clear-cover length. Label length follows the effective printed text length multiplied by the label factor, default **1.25**; automatic cover length follows the effective finished label length multiplied by the cover factor, default **1.25**.
+- With **Font suggestion** as the printed-length source, changing the text, hard line breaks, font family or point size recalculates the draft text estimate and dependent automatic lengths. With measured/manual printed input, Automatic means deriving finished lengths from that chosen physical input; changing the font must not overwrite the measurement.
+- Keep **Manual finished length** available as an explicit override for either finished length. A deliberate saved Manual choice remains Manual, and a saved Automatic choice remains Automatic after Apply, save/reopen and another sizing edit. Merely populating a calculated length must never convert automatic intent into manual intent.
+- Respect existing saved values and the earlier protection of legacy lengths with no recorded mode. Do not bulk-convert old fixed/measured dimensions or reset the user's existing project as a side effect of changing the default. Selecting Automatic for an existing retained/manual value explicitly opts that label into recalculation.
+- Opening or canceling the dialog does not commit recalculation. Apply/Back, Cancel, Undo/Redo, selected cover, fit status and exact stored values retain the behavior in 38.4.
+
+**Source review and evidence boundary:** At application commit **08a3fc1d31e43f381107f163f72480e39428c2b2**, `labelSizingState` already supplies automatic mode for a genuinely unsized label, and the dialog initializes its mode from that state. Explicit manual modes and old stored dimensions without known modes are retained. The screenshots alone do not establish which path caused the displayed Manual state. This clarification does not prove a new defaulting defect. Codex should trace new-label/first-sizing/apply/reopen paths, reuse the existing mechanism and correct only demonstrated inconsistencies; do not rebuild the calculation or repeat completed work unnecessarily.
+
+Extend **CR112-02** to **Automatic default and accurate length warning**, retaining its ID. Focused checks should establish that a fresh label opens in Automatic, font changes update both automatic results using the accepted factors, and Apply/save/reopen retains automatic intent. Exercise an explicit manual override and a legacy saved fixed length to confirm they remain deliberate/preserved. Measured printed input and finished-length mode must stay independent. Retain the near-equal manual-length warning check from 38.6.
+
+All other Section 38 scope remains in force: clear heat-shrink choice on Lengths, additional measurements on Fit details, readable captions, clear confirmation, existing user passes and separate deferred circumference requirement. After this bounded update, **real-parts library completion remains the primary assignment** under 33.4/36.5. This is a requirement/handoff update, not application implementation or new user acceptance.
