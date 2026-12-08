@@ -1,5 +1,7 @@
 # Twisted Builds Harness Designer — Master Requirements and RapidHarness Review
 
+> **Current checkpoint — CatalogReview1.12 download blocked, December 8, 2026 (America/New_York):** The user reports Chrome **“Dangerous download blocked”** for the final Windows ZIP. **Section 39.7** records the observed delivery blocker and its unresolved cause. **CR112-01–03 are blocked/pending**, with earlier functional/build results preserved. The archive remains available on GitHub; successful tests and matching package identity do not establish malware clearance. The earlier ready-for-checks checkpoint is retained as history and is superseded by this download status. Real-parts library completion remains the primary development priority.
+
 > **Current checkpoint — CatalogReview1.12 ready for user checks, December 8, 2026 (America/New_York):** **Section 39** records developer completion; **39.6** independently verifies the final successful build, 21/21 suites per platform and available Windows download for application **650ef9d**. **CR112-01–03 await user acceptance.** Prior 1.11 text/font and Undo/Redo passes are retained. After the bounded checks, the primary task is real-parts library completion under 39.5. Earlier checkpoints remain history.
 
 
@@ -2572,3 +2574,18 @@ The assistant independently read the canonical Master, [final Issue #2 completio
 Provide the exact final download and the same three focused checks in 39.4: **CR112-01 cover choice/readable tabs**, **CR112-02 Automatic default/accurate length warning**, **CR112-03 clear Apply/Back behavior**. Use a test copy and retain the current library. A fresh label is needed to verify the default; an existing deliberate/legacy Manual label remains Manual by design. No library reset/reimport or unrelated retest is requested.
 
 After these bounded checks, the next primary assignment stays **real-parts library completion** under 33.4/36.5/39.5. This entry adds delivery-review evidence; it is not application code, a new feature assignment or an acceptance pass.
+
+
+### 39.7 Chrome download block — delivery investigation open
+
+**Recorded:** December 8, 2026 (America/New_York). The user reports **“its not letting me download the file”** and supplies a Chrome screenshot showing **“Dangerous download blocked”** for `CatalogReview1.12-windows-x64-650ef9daf8f7e786bacc197d624cdbebee5bf367 (2).zip`. This records an actual browser security block; the detailed cause and affected binary, if any, have not yet been provided. Do not infer malware presence, a false positive, missing signing, or a reputation-only warning from this screenshot alone.
+
+**Verified delivery facts:** The [final run's Windows artifact](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/48078437221/artifacts/16175489950) remains available and unexpired, with **32,887,169 bytes**, application SHA **650ef9daf8f7e786bacc197d624cdbebee5bf367**, and metadata SHA-256 **1d9f93d6cfce8547bae4532862d3598548cf09995d08c73622d5b37335b53c51**. The [latest Issue #2 report](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/issues/2#issuecomment-7519877341) remains the 1.12 final report, with no later replacement/security-resolution report found at this review. Its tests, package checks and developer launch results are retained; they are not antivirus clearance.
+
+A read-only review of the exact workflow and Windows job log found no explicit antivirus scan, Authenticode check or signing operation. The packaged executable's actual signature status remains unverified. The assistant has not inspected the user's local security history, scanned the local package, or executed it during this investigation.
+
+**Next evidence:** Expand this exact blocked entry in Chrome Downloads and capture the complete reason. If Windows Security also recorded a matching event, record the detection name and affected file from Protection history. The developer-reported existing local ZIP/extracted directory in 39.3 may be used for a non-executing identity/signature/active-antivirus diagnostic after verifying it is the same build. Record scanner availability, definition currency, exact outcome and any limitations; a clean scan by itself does not explain or overrule Chrome's block. Do not disable protections, add exclusions, restore a quarantined item, change download route to bypass the block, or repackage to evade it. No external binary upload is authorized by this report.
+
+**Status and scope:** **CR112-01, CR112-02 and CR112-03 remain blocked/pending user acceptance**, not failed application tests or completed user passes. The earlier instruction to download/extract/run is paused for this blocked package pending investigation. No application fix, replacement ZIP, safe-download verdict or new version is claimed. Preserve prior acceptance and all requirement history. This is a bounded delivery issue; real-parts library completion under 33.4/36.5/39.5 remains the primary development assignment.
+
+Reference guidance: [Chrome download blocks](https://support.google.com/chrome/answer/6261569?hl=en) and [Windows Security Protection history](https://support.microsoft.com/en-us/windows/security/windows-security/protection-history-in-the-windows-security-app).
