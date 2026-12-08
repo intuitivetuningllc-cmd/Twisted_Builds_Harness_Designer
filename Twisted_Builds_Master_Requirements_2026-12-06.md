@@ -3407,3 +3407,89 @@ The hosted display driver rejected 2048×1280 and additional 2560×1440 physical
 
 **Status:** independently verified review artifact ready for user checks; no new application changes, new CI dispatch, external issue message or broader feature expansion in this handoff.
 
+
+
+### 39.29 CatalogReview1.14 user acceptance, wrap-height evidence and next bounded correction
+
+**Recorded:** December 8, 2026 (America/New_York). The user tested **CatalogReview1.14**, reported checks 1/3/6 passed, reported connector identities without ECU signal assignments, requested directly searchable Protection layer choices, reported RT-375 appearing absent, and demonstrated uppercase axial-length warnings without a circumference-height warning. The reviewed application remains **70ffc2eef9f4852749e25cf354ecf9737fafa6b1**. This entry records findings and a proposed **CatalogReview1.15** correction handoff; it does not claim that build exists.
+
+#### 39.29.1 Acceptance ledger — preserve passed work and distinguish remaining requirements
+
+| Check | Updated user acceptance | Evidence / remaining scope |
+|---|---|---|
+| CR114-01 | **Passed, user reported** | Screens show 9 added, 0 changed, 151 skipped, 0 rejected in the pending library; 160 displayed records; exact 4-1437284-3 found in Catalog and Contacts, Seals & Plugs. The user's overall pass is recorded; the screenshots alone do not independently demonstrate every BOM/reopen substep. |
+| CR114-02 | **Partial; signal preset requirement remains open** | User reports connector label works but pin signal assignments are absent. Ordinary hardware selection deliberately has no ECU functions; a named device preset is a separate outstanding library requirement. Do not claim all search/Escape/preservation subchecks were individually confirmed. |
+| CR114-03 | **Passed, user reported** | Direct Add Label workflow accepted. |
+| CR114-04 | **Open corrections** | Direct Protection layer search requested; RT-375 appears missing; label height versus circumference is unexplained. Literal Label Type dropdown acceptance is still not established merely by the other passed checks. |
+| CR114-05 | **Partial** | Uppercase axial branch-overrun warning confirmed. Wrap-height/circumference warning is missing because a harness-wrap evaluator has not been implemented. |
+| CR114-06 | **Passed, user reported** | Apply/Back/Cancel and persistence workflow accepted at the checklist level; retain this result. |
+
+Do not restart all 1.14 manual checks. Retest changed protection/label paths after the next correction and use focused automated regression for adjacent accepted behavior. Earlier 1.13 test results, failed attempts and unconfirmed backup history remain intact.
+
+**Correction to the broad completed wording in 39.27:** the protection control has a searchable **Browse** picker, but the inline dropdown is not directly searchable. Its visible catalog choices omit family names. This user's requirement is not fully satisfied by the existing Browse action. Keep prior implementation evidence while recording this narrower acceptance gap.
+
+#### 39.29.2 Reproducible geometry from the screenshots
+
+At 74 pt the screenshot shows five hard text lines, **text height (wrap direction) 5.74306 in**, **suggested axial text length 4.51202 in**, **finished label length 5.64003 in**, and **finished clear-cover length 7.05004 in**. The branch is **15 in** long; the dialog center distance is **12.937007874 in**. The layout sidebar shows **Bundle: diameter 0.25 in**.
+
+For a genuinely circular surface with diameter D = 0.25 in:
+
+- C = pi D = **0.7853981634 in** = **19.94911335 mm**.
+- H / C = 5.74306 / 0.7853981634 = **7.31229110 circumferences**.
+- H - C = **4.9576618366 in**.
+- D = H / pi = **1.828072775 in** would be required for that height alone at unchanged installed dimensions, with zero margins. This is a geometry comparison, not a proposed harness/stock size.
+- The earlier 44 pt example has height **3.41667 in**, or **4.35023936 circumferences**, although its short axial label/cover lengths (about 0.424832 / 0.53104 in) fit the branch.
+
+Axial arithmetic remains independent:
+
+- L_label = 1.25 x 4.51202 = approximately **5.64003 in**.
+- L_cover = 1.25 x L_label = approximately **7.05004 in**.
+- Available centered length = 2 min(12.937007874, 15 - 12.937007874) = **4.125984252 in**.
+- The screenshot's more precise required label length is **5.64002821181 in**; label end is approximately **15.75702198 in**, overrun **0.75702198 in**. The corresponding cover end is approximately **16.46202551 in**, overrun **1.46202551 in**.
+- The 1.25 multipliers add **axial** label margin and cover overhang. They do not add circumference. Small last-digit differences follow from using rounded displayed width instead of internal precision.
+- A printed legend overlapping itself across 7.31 turns is not a fully readable single wrap. An intentional unprinted overlap tail is distinct from overlapping the printed message.
+
+**Input limitation established from source:** LayoutPanels.cpp displays calc::bundleDiameter(), which estimates the wire bundle from sum of wire OD squared / packing factor, before primary sleeving and additional protection. Thus the displayed 0.25 in is not a measured final local surface under the label. The supplied dimensioned illustration explicitly assumes a circular 0.25 in surface and does not certify the user's completed harness or physical stock. A heat-shrink printable tube's unshrunk printable area and installed/shrunk dimensions require the appropriate stock data; do not assume an adhesive flat-wrap construction.
+
+Source: [LayoutPanels.cpp](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/70ffc2eef9f4852749e25cf354ecf9737fafa6b1/src/app/ui/properties/LayoutPanels.cpp), [Bundle.cpp](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/70ffc2eef9f4852749e25cf354ecf9737fafa6b1/src/core/calc/Bundle.cpp), and the user's 44 pt / 74 pt screenshots.
+
+#### 39.29.3 Confirmed source findings: missing wrap evaluator and RT-375 discoverability
+
+[LabelSizingDialog.cpp](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/70ffc2eef9f4852749e25cf354ecf9737fafa6b1/src/app/ui/LabelSizingDialog.cpp) checks axial lengths, placement, exact stock printable dimensions when supplied, and clear-cover fit. It has no harness-circumference validator. The requested height warning is therefore an unfinished calculation requirement, not just a capitalization defect. Section 38.5 already records it. This latest request promotes the **bounded local wrap-capacity check and warning** out of the earlier deferral for the next correction; broader printer/3D wrap tooling remains outside scope.
+
+RT-375 findings:
+
+- The inline Protection layer is a noneditable QComboBox. Browse uses the common searchable catalog picker.
+- Catalog choice display returns manufacturer + part number, hiding family in a tooltip. RT-375 can appear as **TE Connectivity NB17592001 — review fit**.
+- [Bundled te-components data](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/70ffc2eef9f4852749e25cf354ecf9737fafa6b1/resources/catalog/te-components-2026-12.json) still contains NB17592001, family RAYCHEM RT-375, type shrink-tubing, optical clear, expanded ID 19.05 mm. It satisfies the catalog selector eligibility and sleeve projection.
+- A failed/unknown fit affects ordering/status, not candidate inclusion. Do not claim it disappeared because it was too large.
+- The shortened visible identity and eligibility rule also existed in 1.13. No new 1.14 deletion/exclusion regression is established by this code comparison.
+- [HarnessModel.cpp](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/70ffc2eef9f4852749e25cf354ecf9737fafa6b1/src/core/model/HarnessModel.cpp) uses effective project library records with project-pinned snapshots overriding matching user-library records. Different embedded type/optical/dimension data is a possible cause of library-visible/dialog-absent behavior; the user's serialized project/profile has not been inspected, so this remains a hypothesis.
+- Existing Browse should find 375 / RT375 / RT-375 / Raychem / NB17592001 for an eligible record. This is a diagnostic option, not satisfaction of the new direct-search requirement.
+- Preserve None/current/custom/legacy selections and explicit part identity. Do not use Restore Defaults, erase pinned snapshots or silently replace the assigned tube.
+
+#### 39.29.4 Exact material findings — library constraints, independent of geometry
+
+Primary TE pages were checked on this date. Retain qualifiers and distinguish expanded minimum/recovered maximum from exact measured installed dimensions.
+
+| Part | Verified published data | Consequence for the displayed nominal 6.35 mm branch |
+|---|---|---|
+| [0173830001](https://www.te.com/en/product-0173830001.html), TMS-SCE-1K-1/8-2.0-S2-4 | Heat-shrink printable marker tube; expanded ID minimum 3.18 mm; compatible cable diameter 1.11–2.66 mm; product length 12.7 mm; prescored stock. | 6.35 mm is outside the published cable range. The selected marker must not be represented as suitable merely because a calculated text/label length exists. Product length is not automatically documented printable capacity. |
+| [NB17592001](https://www.te.com/en/product-NB17592001.html), RT-375-3/4-X-STK | Clear RT-375; expanded ID minimum 19.05 mm; recovered ID maximum 9.5 mm. | Published dimensions do not establish a grip on the nominal 6.35 mm surface. This concerns this exact size, not all RT-375 tubing. Visibility and suitability are separate. |
+| [ES97544001](https://www.te.com/en/product-ES97544001.html), RNF-100-1/4-CL-C-SP | Clear RNF-100; expanded ID minimum 6.35 mm; recovered ID maximum 3.17 mm. | Expanded minimum equals nominal bare bundle diameter before label build; installation clearance over the built label has not been established. Do not auto-recommend from that nominal equality. |
+| [NB16112001](https://www.te.com/en/product-NB16112001.html), RT-375-3/8-X-STK | Clear RT-375; expanded ID minimum 9.5 mm; recovered ID maximum 4.74 mm. | Source-verified candidate for a smaller-size library expansion, not a fit approval or automatic substitution. Check actual local diameter, label build, pass-over path and service conditions. |
+
+The current reviewed-starter record already stores the 0173830001 expanded/recovered/application range and stock length. Make these available to the appropriate fit checks; do not fabricate printable width, shrink transforms or an unlimited cut length. Continue exact RT-375 size coverage and correctly sized label stock as library work, preserving documented unknowns and source links.
+
+#### 39.29.5 Next bounded Codex correction — proposed CatalogReview1.15
+
+1. **Protection search and identity.** Reuse common catalog search directly in Protection layer. Show manufacturer, family, exact P/N and documented nominal size. Queries 375, RT375, RT-375, Raychem and NB17592001 must find the same eligible records as Browse. Filtering does not change selection. Preserve None, exact existing/custom/legacy identities, source conflicts and explicit review. Diagnose profile/project snapshot eligibility without resetting user data.
+2. **Local wrap geometry.** Use an applicable measured local substrate circumference, or measured OD under an explicit round-surface model; otherwise reuse the supported local protection-stack estimate with its provenance. Evaluate the actual label footprint, using the limiting local circumference through that interval. Exclude the label's own build and outer cover from substrate capacity. Existing clear-cover OD inputs retain their present meaning. Do not reuse labelUnderlay() unchanged, because it includes over-label build and the longer cover interval.
+3. **Meaningful estimated/unknown states.** The bare bundle estimate alone is not measured final substrate capacity. If it is the only available basis, show a clearly qualified geometric comparison when the message exceeds it, while retaining Unknown for unestablished protected-surface/stock fit. Unknown primary-layer thickness is not zero. A calculated assembled bundle remains an estimate even if all wire ODs are documented. Use explicit known circumferential margins/unprintable zones without double-counting overlap; the axial 1.25 factors are not wrap margins. Keep stock printable dimensions/shrink behavior separate from circular surface geometry.
+4. **Warnings beneath Font/Size.** For supported dimensions: **THE HARNESS DOES NOT HAVE ENOUGH CIRCUMFERENCE FOR THIS MESSAGE HEIGHT.** Show required height, available/estimated circumference, units, basis and a practical remedy (smaller font/fewer lines). Use explicitly estimated wording where appropriate. No missing-data pass. Axial overrun, wrap-height conflict, stock capacity and cover fit remain separately visible; a first length failure must not hide the height result. Known failures must not be marked compatible; preserve deliberate draft/review behavior for Unknown.
+5. **Exact stock fit.** Check documented label application range, installation diameter and stock construction/capacity separately. Surface the selected 0173830001 incompatibility with a supported 6.35 mm substrate. An arbitrary requested finished length cannot enlarge fixed physical stock. If the relevant stock dimensional meaning/printable area is not documented, report that specific Unknown instead of inventing a value.
+6. **Preserve accepted behavior.** Direct Add Label, Arial 12 defaults, hard Enter line breaks, Automatic defaults with preserved legacy Manual values, independent measured/font-suggested length, existing multipliers, first-tab materials, compact normal-screen layout, None semantics, Back/Cancel, one-step Undo/Redo, saved exact selections and BOM remain. No silent font reduction, relocation, part swap, user-library reset or overwriting project data.
+7. **Regression evidence.** Prove 44 pt equivalent H=3.41667 in on a known round 0.25 in substrate fails wrap while axial placement fits. Prove H=5.74306 in with the recorded 74 pt geometry shows both conflicts. Include supported short-fit and missing/estimated/variable-layer cases, stock type/range, units, search aliases, legacy/pinned identity, save/reopen and Undo/Redo. Use meaningful native Windows UI evidence for the label flow and mandatory repository gates for the exact final application commit. Deliver exact commit/run/artifact and a short focused user checklist. Do not repeat passed user checks as if they were never completed.
+8. **Scope boundary and next library task.** EMU PRO 8 signal assignments remain an explicit device-preset library requirement. Searching pro8 currently locates related hardware. Generic A housing 4-1437290-1, B 1473416-1 and C 4-1437290-0 must retain ordinary pin identifiers and no forced ECU functions. Do not inject a preset into all same-P/N housings. The screenshot also includes pending PCB header 6473423-1 with a 26-position warning; it is not proof of selecting the desired ECU housing/preset, and its key conflict remains open. Full User Names/L/package insertion/PRO16/boot workflow remains in the previously recorded future scope. After this correction return to source-backed library completion, including documented PRO 8 pin-function preset data and practical exact RT-375/label size coverage.
+
+**Status:** user results and screenshots reviewed, exact 1.14 source inspected, primary part specifications checked, arithmetic independently verified, and a dimensioned explanation plus next Codex instructions prepared. This append is documentation only. No application code changed, no new CI dispatched, no live project/profile modified, and no 1.15 executable is claimed.
