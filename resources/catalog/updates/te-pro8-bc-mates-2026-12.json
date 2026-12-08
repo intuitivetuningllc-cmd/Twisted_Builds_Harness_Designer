@@ -1,0 +1,864 @@
+{
+  "catalogPackVersion": "te-pro8-bc-mates-2026-12.1",
+  "catalogParts": [
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "1473416-1",
+      "family": "AMP SUPERSEAL 1.0",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-1473416-1.html",
+      "sources": [
+        {
+          "title": "TE Connectivity 1473416-1",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-1473416-1.html",
+          "locator": "Product features"
+        },
+        {
+          "title": "ECUMaster EMU PRO 8 Pinout v1.0",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://ecumaster.com/files/EMU_PRO/EMU_PRO_8_Pinout_v1.0.pdf",
+          "locator": "Page 1 connector part numbers; connector B pin table",
+          "revision": "1.0",
+          "fields": [
+            "partNumber",
+            "cavityCount",
+            "applicationAliases",
+            "details"
+          ]
+        },
+        {
+          "title": "TE SUPERSEAL 1.0 Connectors for Industrial & Commercial Transportation",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "documentNumber": "ict-superseal1p0-cat-a4-1-1773985-2-en",
+          "revision": "12-2025",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=9",
+          "locator": "Page 9, potting headers and plugs, 26-position rows for 1473416-1; 60-position compound header rows",
+          "fields": [
+            "compatibleMates",
+            "keyCode",
+            "details"
+          ],
+          "applicableVariants": [
+            "1473416-1",
+            "6473423-1",
+            "6473418-2",
+            "6473427-1"
+          ],
+          "lastTechnicalReview": "2026-12-08"
+        },
+        {
+          "title": "TE customer drawing - SUPER SEAL connector plug housing 26-position single",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "documentNumber": "1473416",
+          "revision": "P",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=1473416&DocType=Customer+Drawing&PartCntxt=1473416-1",
+          "alternateUrls": [
+            "https://datasheet.octopart.com/1473416-1-TE-Connectivity-datasheet-37984558.pdf#page=2"
+          ],
+          "locator": "Sheet 1 of 1, Table 1, 1473416-1 mating cap rows (PDF page 2 of mirrored document)",
+          "fields": [
+            "compatibleMates",
+            "details"
+          ],
+          "applicableVariants": [
+            "1473416-1",
+            "6473423-1",
+            "6473418-2",
+            "6473427-1",
+            "1473423-1",
+            "1473418-2",
+            "1473427-1"
+          ],
+          "lastTechnicalReview": "2026-12-08",
+          "notes": "TE document link identified on exact product page; direct local download returned HTTP 403. Original TE title block and Table 1 visually verified in the alternate mirrored PDF, not a distributor compatibility assertion."
+        },
+        {
+          "title": "TE Connectivity 6473427-1",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-6473427-1.html",
+          "locator": "Product features: 60 positions, right-angle PCB orientation, 4 rows",
+          "fields": [
+            "details"
+          ],
+          "applicableVariants": [
+            "6473427-1"
+          ],
+          "lastTechnicalReview": "2026-12-08"
+        },
+        {
+          "title": "TE Automotive Terminals & Connectors catalog",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/automotive/jpn/180525_AutomotiveConnector_web.pdf#page=96",
+          "locator": "Page 96, model-number table, 26-position horizontal upper-lock key 3 row 6473423-1 / 1473416-1",
+          "fields": [
+            "compatibleMates",
+            "details"
+          ],
+          "applicableVariants": [
+            "6473423-1",
+            "1473416-1"
+          ],
+          "lastTechnicalReview": "2026-12-08",
+          "notes": "Second manufacturer catalog explicitly lists key 3 and exact pair; exact header product page says code 4. Do not resolve without TE confirmation."
+        }
+      ],
+      "manufacturerAliases": [
+        "AMP"
+      ],
+      "contacts": "female",
+      "description": "26-position female-terminal housing, code 3",
+      "cavityCount": 26,
+      "keyCode": "3",
+      "applicationAliases": [
+        "ECUMaster EMU PRO 8",
+        "EMU PRO 8 connector B"
+      ],
+      "details": {
+        "deviceReference": "ECUMaster EMU PRO 8 connector B",
+        "deviceKeying": "3 top, 2 bottom",
+        "compoundHeaderEvidence": [
+          {
+            "partNumber": "6473427-1",
+            "totalPositions": 60,
+            "housingPositions": 26,
+            "otherHousing": "4-1437290-1",
+            "otherPositions": 34,
+            "keying": "26-position code 3; 34-position code 2",
+            "locking": "Upper",
+            "pcbMountOrientation": "Right angle",
+            "sourceIndex": 2,
+            "drawingSourceIndex": 3,
+            "notes": "Compound 26+34 header; not a single-housing choice. Not added to compatibleMates.",
+            "productSourceIndex": 4
+          }
+        ],
+        "drawingEraMateEvidence": {
+          "sourceIndex": 3,
+          "partNumbers": [
+            "1473423-1",
+            "1473418-2",
+            "1473427-1"
+          ],
+          "notes": "Drawing explicitly lists these older 26/60-position cap assemblies. Current exact product pages unavailable; current lifecycle and full attributes unknown, not added as selectable records."
+        }
+      },
+      "notes": "ECUMaster device pin references are not claimed to be molded housing cavity labels. Device preset and exact physical arrangement remain unverified/deferred.",
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "6473423-1",
+          "kind": "header",
+          "sourceIndex": 3,
+          "notes": "26 positions, 4 rows, upper locking, right angle board header. TE's matching table says key 3 and the housing drawing explicitly names this mate; exact header product page instead says key 4. Header key unresolved; verify with TE before purchasing or installation."
+        },
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "6473418-2",
+          "kind": "header",
+          "sourceIndex": 2,
+          "notes": "26 positions, 4 rows, upper locking, vertical board header. TE matching table key 3; exact product page confirms orientation."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "4-1437290-0",
+      "family": "AMP SUPERSEAL 1.0",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-4-1437290-0.html",
+      "sources": [
+        {
+          "title": "TE Connectivity 4-1437290-0",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-4-1437290-0.html",
+          "locator": "Product features"
+        },
+        {
+          "title": "ECUMaster EMU PRO 8 Pinout v1.0",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://ecumaster.com/files/EMU_PRO/EMU_PRO_8_Pinout_v1.0.pdf",
+          "locator": "Page 1 connector part numbers; connector C pin table",
+          "revision": "1.0",
+          "fields": [
+            "partNumber",
+            "cavityCount",
+            "applicationAliases",
+            "details"
+          ]
+        },
+        {
+          "title": "TE SUPERSEAL 1.0 Connectors for Industrial & Commercial Transportation",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "documentNumber": "ict-superseal1p0-cat-a4-1-1773985-2-en",
+          "revision": "12-2025",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=9",
+          "locator": "Page 9, potting headers and plugs, 34-position rows for 4-1437290-0; 60-position compound header rows",
+          "fields": [
+            "compatibleMates",
+            "keyCode",
+            "details"
+          ],
+          "applicableVariants": [
+            "4-1437290-0",
+            "6437288-1",
+            "2-6437285-5",
+            "2-6447232-3",
+            "6437288-3",
+            "6437288-5"
+          ],
+          "lastTechnicalReview": "2026-12-08"
+        },
+        {
+          "title": "TE customer drawing - SUPER SEAL connector plug housing 34-position double",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "documentNumber": "2-1437285-3",
+          "revision": "P",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=2-1437285-3&DocType=Customer+Drawing&PartCntxt=4-1437290-0",
+          "alternateUrls": [
+            "https://datasheet.octopart.com/2-1437285-3-TE-Connectivity-datasheet-37988398.pdf#page=4"
+          ],
+          "locator": "Sheet 3 of 4, Table 1, 4-1437290-0 mating cap rows (PDF page 4 of mirrored document)",
+          "fields": [
+            "compatibleMates",
+            "details"
+          ],
+          "applicableVariants": [
+            "4-1437290-0",
+            "6437288-1",
+            "2-6437285-5",
+            "2-6447232-3",
+            "6437288-3",
+            "6437288-5",
+            "1437288-1",
+            "2-1437285-5",
+            "2-1447232-3",
+            "1437288-3",
+            "1437288-5"
+          ],
+          "lastTechnicalReview": "2026-12-08",
+          "notes": "TE document link identified on exact product page; direct local download returned HTTP 403. Original TE title block and Table 1 visually verified in the alternate mirrored PDF, not a distributor compatibility assertion."
+        },
+        {
+          "title": "TE Automotive Terminals & Connectors catalog",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/automotive/jpn/180525_AutomotiveConnector_web.pdf#page=96",
+          "locator": "Page 96, model-number table, 60-position lower-lock row 6437288-5 with 4-1437290-0 and 3-1437290-7",
+          "fields": [
+            "details"
+          ],
+          "lastTechnicalReview": "2026-12-08",
+          "notes": "Corroborates the exact C housing in the 60-position lower-lock row; current 12-2025 potting table prints a disputed abbreviated housing number there."
+        },
+        {
+          "title": "TE Connectivity 6437288-3",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-6437288-3.html",
+          "locator": "Product features: 60 positions, right-angle PCB orientation, 4 rows",
+          "fields": [
+            "details"
+          ],
+          "applicableVariants": [
+            "6437288-3"
+          ],
+          "lastTechnicalReview": "2026-12-08"
+        },
+        {
+          "title": "TE Connectivity 6437288-5",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-6437288-5.html",
+          "locator": "Product features: 60 positions, right-angle PCB orientation, 4 rows",
+          "fields": [
+            "details"
+          ],
+          "applicableVariants": [
+            "6437288-5"
+          ],
+          "lastTechnicalReview": "2026-12-08"
+        }
+      ],
+      "manufacturerAliases": [
+        "AMP"
+      ],
+      "contacts": "female",
+      "description": "34-position female-terminal housing, code 1",
+      "cavityCount": 34,
+      "keyCode": "1",
+      "applicationAliases": [
+        "ECUMaster EMU PRO 8",
+        "EMU PRO 8 connector C"
+      ],
+      "details": {
+        "deviceReference": "ECUMaster EMU PRO 8 connector C",
+        "deviceKeying": "2 top, 1 bottom",
+        "compoundHeaderEvidence": [
+          {
+            "partNumber": "6437288-3",
+            "totalPositions": 60,
+            "housingPositions": 34,
+            "otherHousing": "3-1437290-7",
+            "otherPositions": 26,
+            "keying": "Code 1",
+            "locking": "Upper",
+            "pcbMountOrientation": "Right angle",
+            "sourceIndex": 2,
+            "drawingSourceIndex": 3,
+            "notes": "Compound 26+34 header; not a single-housing choice.",
+            "productSourceIndex": 5
+          },
+          {
+            "partNumber": "6437288-5",
+            "totalPositions": 60,
+            "housingPositions": 34,
+            "otherHousing": "3-1437290-7",
+            "otherPositions": 26,
+            "keying": "Code 1",
+            "locking": "Lower",
+            "pcbMountOrientation": "Right angle",
+            "sourceIndex": 4,
+            "drawingSourceIndex": 3,
+            "notes": "Compound header. 12-2025 table prints 4-143790-0; exact C relationship corroborated in the TE housing drawing and 2018 automotive catalog. Not added to compatibleMates.",
+            "productSourceIndex": 6
+          }
+        ],
+        "drawingEraMateEvidence": {
+          "sourceIndex": 3,
+          "partNumbers": [
+            "1437288-1",
+            "2-1437285-5",
+            "2-1447232-3",
+            "1437288-3",
+            "1437288-5"
+          ],
+          "notes": "Drawing explicitly lists these older 34/60-position cap assemblies. Current exact product pages for single headers unavailable; lifecycle and complete attributes unknown, not added as selectable records."
+        }
+      },
+      "notes": "ECUMaster device pin references are not claimed to be molded housing cavity labels. Device preset and exact physical arrangement remain unverified/deferred.",
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "6437288-1",
+          "kind": "header",
+          "sourceIndex": 2,
+          "notes": "34 positions, 4 rows, upper locking, right angle board header. TE matching table key 1; exact product page confirms orientation."
+        },
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "2-6437285-5",
+          "kind": "header",
+          "sourceIndex": 2,
+          "notes": "34 positions, 4 rows, lower locking, right angle board header. TE matching table key 1; exact product page confirms orientation."
+        },
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "2-6447232-3",
+          "kind": "header",
+          "sourceIndex": 2,
+          "notes": "34 positions, 4 rows, upper locking, vertical board header. TE matching table key 1; exact product page confirms orientation."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "header",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "6473423-1",
+      "family": "AMP SUPERSEAL 1.0",
+      "verification": "conflict",
+      "productUrl": "https://www.te.com/en/product-6473423-1.html",
+      "manufacturerAliases": [
+        "AMP"
+      ],
+      "description": "26-position upper-locking right angle PCB pin header (key code conflict)",
+      "contacts": "male",
+      "cavityCount": 26,
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "1473416-1",
+          "kind": "connector",
+          "sourceIndex": 2,
+          "notes": "26 positions, 4 rows, upper locking, right angle board header. TE's matching table says key 3 and the housing drawing explicitly names this mate; exact header product page instead says key 4. Header key unresolved; verify with TE before purchasing or installation. Exact housing 1473416-1."
+        }
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity 6473423-1",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-6473423-1.html",
+          "locator": "Product features: configuration, contacts and PCB mount orientation; body keying code 4 (conflicts with matching table code 3)",
+          "fields": [
+            "cavityCount",
+            "contacts",
+            "details"
+          ],
+          "applicableVariants": [
+            "6473423-1"
+          ],
+          "lastTechnicalReview": "2026-12-08",
+          "status": "conflict",
+          "notes": "Exact product page lists header keying code 4. Current matching table and exact housing drawing name 1473416-1; do not resolve key code by suffix."
+        },
+        {
+          "title": "TE SUPERSEAL 1.0 Connectors for Industrial & Commercial Transportation",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "documentNumber": "ict-superseal1p0-cat-a4-1-1773985-2-en",
+          "revision": "12-2025",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=9",
+          "locator": "Page 9, potting headers and plugs, 26-position row 6473423-1 / 1473416-1",
+          "fields": [
+            "compatibleMates",
+            "details"
+          ],
+          "applicableVariants": [
+            "1473416-1",
+            "6473423-1"
+          ],
+          "lastTechnicalReview": "2026-12-08"
+        },
+        {
+          "title": "TE customer drawing - SUPER SEAL connector plug housing 26-position single",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "documentNumber": "1473416",
+          "revision": "P",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=1473416&DocType=Customer+Drawing&PartCntxt=1473416-1",
+          "alternateUrls": [
+            "https://datasheet.octopart.com/1473416-1-TE-Connectivity-datasheet-37984558.pdf#page=2"
+          ],
+          "locator": "Sheet 1 of 1, Table 1, 1473416-1 mating cap rows (PDF page 2 of mirrored document)",
+          "fields": [
+            "compatibleMates"
+          ],
+          "applicableVariants": [
+            "1473416-1",
+            "6473423-1"
+          ],
+          "lastTechnicalReview": "2026-12-08",
+          "notes": "TE document link identified on exact product page; direct local download returned HTTP 403. Original TE title block and Table 1 visually verified in the alternate mirrored PDF, not a distributor compatibility assertion."
+        },
+        {
+          "title": "TE Automotive Terminals & Connectors catalog",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/automotive/jpn/180525_AutomotiveConnector_web.pdf#page=96",
+          "locator": "Page 96, model-number table, 26-position horizontal upper-lock key 3 row 6473423-1 / 1473416-1",
+          "fields": [
+            "compatibleMates",
+            "details"
+          ],
+          "applicableVariants": [
+            "6473423-1",
+            "1473416-1"
+          ],
+          "lastTechnicalReview": "2026-12-08",
+          "notes": "Second manufacturer catalog explicitly lists key 3 and exact pair; exact header product page says code 4. Do not resolve without TE confirmation."
+        }
+      ],
+      "details": {
+        "rowCount": 4,
+        "pcbMountOrientation": "Right angle",
+        "lockingVariant": "Upper",
+        "pcbTermination": "Through hole solder",
+        "matingContact": "Pin",
+        "keyCodeEvidence": {
+          "matchingTable": "3",
+          "productPage": "4",
+          "resolved": "Unknown",
+          "notes": "Exact mate explicitly documented in housing drawing. Confirm header code with TE before purchase/installation."
+        }
+      },
+      "notes": "Documented position count only; no complete manufacturer cavity map or verified pin markings. PCB header is not a loose crimp-contact set. Actual ECU-installed header and physical installation fit are not established. Manufacturer key-code conflict remains open; no keyCode value stored."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "header",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "6473418-2",
+      "family": "AMP SUPERSEAL 1.0",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-6473418-2.html",
+      "manufacturerAliases": [
+        "AMP"
+      ],
+      "description": "26-position upper-locking vertical PCB pin header, code 3",
+      "contacts": "male",
+      "cavityCount": 26,
+      "keyCode": "3",
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "1473416-1",
+          "kind": "connector",
+          "sourceIndex": 1,
+          "notes": "26 positions, 4 rows, upper locking, vertical board header. TE matching table key 3; exact product page confirms orientation. Exact housing 1473416-1."
+        }
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity 6473418-2",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-6473418-2.html",
+          "locator": "Product features: configuration, contacts and PCB mount orientation",
+          "fields": [
+            "cavityCount",
+            "contacts",
+            "details"
+          ],
+          "applicableVariants": [
+            "6473418-2"
+          ],
+          "lastTechnicalReview": "2026-12-08"
+        },
+        {
+          "title": "TE SUPERSEAL 1.0 Connectors for Industrial & Commercial Transportation",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "documentNumber": "ict-superseal1p0-cat-a4-1-1773985-2-en",
+          "revision": "12-2025",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=9",
+          "locator": "Page 9, potting headers and plugs, 26-position row 6473418-2 / 1473416-1",
+          "fields": [
+            "compatibleMates",
+            "details",
+            "keyCode"
+          ],
+          "applicableVariants": [
+            "1473416-1",
+            "6473418-2"
+          ],
+          "lastTechnicalReview": "2026-12-08"
+        },
+        {
+          "title": "TE customer drawing - SUPER SEAL connector plug housing 26-position single",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "documentNumber": "1473416",
+          "revision": "P",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=1473416&DocType=Customer+Drawing&PartCntxt=1473416-1",
+          "alternateUrls": [
+            "https://datasheet.octopart.com/1473416-1-TE-Connectivity-datasheet-37984558.pdf#page=2"
+          ],
+          "locator": "Sheet 1 of 1, Table 1, 1473416-1 mating cap rows (PDF page 2 of mirrored document)",
+          "fields": [
+            "compatibleMates"
+          ],
+          "applicableVariants": [
+            "1473416-1",
+            "6473418-2"
+          ],
+          "lastTechnicalReview": "2026-12-08",
+          "notes": "TE document link identified on exact product page; direct local download returned HTTP 403. Original TE title block and Table 1 visually verified in the alternate mirrored PDF, not a distributor compatibility assertion."
+        }
+      ],
+      "details": {
+        "rowCount": 4,
+        "pcbMountOrientation": "Vertical",
+        "lockingVariant": "Upper",
+        "pcbTermination": "Through hole solder",
+        "matingContact": "Pin"
+      },
+      "notes": "Documented position count only; no complete manufacturer cavity map or verified pin markings. PCB header is not a loose crimp-contact set. Actual ECU-installed header and physical installation fit are not established."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "header",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "6437288-1",
+      "family": "AMP SUPERSEAL 1.0",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-6437288-1.html",
+      "manufacturerAliases": [
+        "AMP"
+      ],
+      "description": "34-position upper-locking right angle PCB pin header, code 1",
+      "contacts": "male",
+      "cavityCount": 34,
+      "keyCode": "1",
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "4-1437290-0",
+          "kind": "connector",
+          "sourceIndex": 1,
+          "notes": "34 positions, 4 rows, upper locking, right angle board header. TE matching table key 1; exact product page confirms orientation. Exact housing 4-1437290-0."
+        }
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity 6437288-1",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-6437288-1.html",
+          "locator": "Product features: configuration, contacts and PCB mount orientation",
+          "fields": [
+            "cavityCount",
+            "contacts",
+            "details"
+          ],
+          "applicableVariants": [
+            "6437288-1"
+          ],
+          "lastTechnicalReview": "2026-12-08"
+        },
+        {
+          "title": "TE SUPERSEAL 1.0 Connectors for Industrial & Commercial Transportation",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "documentNumber": "ict-superseal1p0-cat-a4-1-1773985-2-en",
+          "revision": "12-2025",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=9",
+          "locator": "Page 9, potting headers and plugs, 34-position row 6437288-1 / 4-1437290-0",
+          "fields": [
+            "compatibleMates",
+            "details",
+            "keyCode"
+          ],
+          "applicableVariants": [
+            "4-1437290-0",
+            "6437288-1"
+          ],
+          "lastTechnicalReview": "2026-12-08"
+        },
+        {
+          "title": "TE customer drawing - SUPER SEAL connector plug housing 34-position double",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "documentNumber": "2-1437285-3",
+          "revision": "P",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=2-1437285-3&DocType=Customer+Drawing&PartCntxt=4-1437290-0",
+          "alternateUrls": [
+            "https://datasheet.octopart.com/2-1437285-3-TE-Connectivity-datasheet-37988398.pdf#page=4"
+          ],
+          "locator": "Sheet 3 of 4, Table 1, 4-1437290-0 mating cap rows (PDF page 4 of mirrored document)",
+          "fields": [
+            "compatibleMates"
+          ],
+          "applicableVariants": [
+            "4-1437290-0",
+            "6437288-1"
+          ],
+          "lastTechnicalReview": "2026-12-08",
+          "notes": "TE document link identified on exact product page; direct local download returned HTTP 403. Original TE title block and Table 1 visually verified in the alternate mirrored PDF, not a distributor compatibility assertion."
+        }
+      ],
+      "details": {
+        "rowCount": 4,
+        "pcbMountOrientation": "Right angle",
+        "lockingVariant": "Upper",
+        "pcbTermination": "Through hole solder",
+        "matingContact": "Pin"
+      },
+      "notes": "Documented position count only; no complete manufacturer cavity map or verified pin markings. PCB header is not a loose crimp-contact set. Actual ECU-installed header and physical installation fit are not established."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "header",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2-6437285-5",
+      "family": "AMP SUPERSEAL 1.0",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-2-6437285-5.html",
+      "manufacturerAliases": [
+        "AMP"
+      ],
+      "description": "34-position lower-locking right angle PCB pin header, code 1",
+      "contacts": "male",
+      "cavityCount": 34,
+      "keyCode": "1",
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "4-1437290-0",
+          "kind": "connector",
+          "sourceIndex": 1,
+          "notes": "34 positions, 4 rows, lower locking, right angle board header. TE matching table key 1; exact product page confirms orientation. Exact housing 4-1437290-0."
+        }
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity 2-6437285-5",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-2-6437285-5.html",
+          "locator": "Product features: configuration, contacts and PCB mount orientation",
+          "fields": [
+            "cavityCount",
+            "contacts",
+            "details"
+          ],
+          "applicableVariants": [
+            "2-6437285-5"
+          ],
+          "lastTechnicalReview": "2026-12-08"
+        },
+        {
+          "title": "TE SUPERSEAL 1.0 Connectors for Industrial & Commercial Transportation",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "documentNumber": "ict-superseal1p0-cat-a4-1-1773985-2-en",
+          "revision": "12-2025",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=9",
+          "locator": "Page 9, potting headers and plugs, 34-position row 2-6437285-5 / 4-1437290-0",
+          "fields": [
+            "compatibleMates",
+            "details",
+            "keyCode"
+          ],
+          "applicableVariants": [
+            "4-1437290-0",
+            "2-6437285-5"
+          ],
+          "lastTechnicalReview": "2026-12-08"
+        },
+        {
+          "title": "TE customer drawing - SUPER SEAL connector plug housing 34-position double",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "documentNumber": "2-1437285-3",
+          "revision": "P",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=2-1437285-3&DocType=Customer+Drawing&PartCntxt=4-1437290-0",
+          "alternateUrls": [
+            "https://datasheet.octopart.com/2-1437285-3-TE-Connectivity-datasheet-37988398.pdf#page=4"
+          ],
+          "locator": "Sheet 3 of 4, Table 1, 4-1437290-0 mating cap rows (PDF page 4 of mirrored document)",
+          "fields": [
+            "compatibleMates"
+          ],
+          "applicableVariants": [
+            "4-1437290-0",
+            "2-6437285-5"
+          ],
+          "lastTechnicalReview": "2026-12-08",
+          "notes": "TE document link identified on exact product page; direct local download returned HTTP 403. Original TE title block and Table 1 visually verified in the alternate mirrored PDF, not a distributor compatibility assertion."
+        }
+      ],
+      "details": {
+        "rowCount": 4,
+        "pcbMountOrientation": "Right angle",
+        "lockingVariant": "Lower",
+        "pcbTermination": "Through hole solder",
+        "matingContact": "Pin"
+      },
+      "notes": "Documented position count only; no complete manufacturer cavity map or verified pin markings. PCB header is not a loose crimp-contact set. Actual ECU-installed header and physical installation fit are not established."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "header",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2-6447232-3",
+      "family": "AMP SUPERSEAL 1.0",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-2-6447232-3.html",
+      "manufacturerAliases": [
+        "AMP"
+      ],
+      "description": "34-position upper-locking vertical PCB pin header, code 1",
+      "contacts": "male",
+      "cavityCount": 34,
+      "keyCode": "1",
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "4-1437290-0",
+          "kind": "connector",
+          "sourceIndex": 1,
+          "notes": "34 positions, 4 rows, upper locking, vertical board header. TE matching table key 1; exact product page confirms orientation. Exact housing 4-1437290-0."
+        }
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity 2-6447232-3",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-2-6447232-3.html",
+          "locator": "Product features: configuration, contacts and PCB mount orientation",
+          "fields": [
+            "cavityCount",
+            "contacts",
+            "details"
+          ],
+          "applicableVariants": [
+            "2-6447232-3"
+          ],
+          "lastTechnicalReview": "2026-12-08"
+        },
+        {
+          "title": "TE SUPERSEAL 1.0 Connectors for Industrial & Commercial Transportation",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "documentNumber": "ict-superseal1p0-cat-a4-1-1773985-2-en",
+          "revision": "12-2025",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=9",
+          "locator": "Page 9, potting headers and plugs, 34-position row 2-6447232-3 / 4-1437290-0",
+          "fields": [
+            "compatibleMates",
+            "details",
+            "keyCode"
+          ],
+          "applicableVariants": [
+            "4-1437290-0",
+            "2-6447232-3"
+          ],
+          "lastTechnicalReview": "2026-12-08"
+        },
+        {
+          "title": "TE customer drawing - SUPER SEAL connector plug housing 34-position double",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "documentNumber": "2-1437285-3",
+          "revision": "P",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=2-1437285-3&DocType=Customer+Drawing&PartCntxt=4-1437290-0",
+          "alternateUrls": [
+            "https://datasheet.octopart.com/2-1437285-3-TE-Connectivity-datasheet-37988398.pdf#page=4"
+          ],
+          "locator": "Sheet 3 of 4, Table 1, 4-1437290-0 mating cap rows (PDF page 4 of mirrored document)",
+          "fields": [
+            "compatibleMates"
+          ],
+          "applicableVariants": [
+            "4-1437290-0",
+            "2-6447232-3"
+          ],
+          "lastTechnicalReview": "2026-12-08",
+          "notes": "TE document link identified on exact product page; direct local download returned HTTP 403. Original TE title block and Table 1 visually verified in the alternate mirrored PDF, not a distributor compatibility assertion."
+        }
+      ],
+      "details": {
+        "rowCount": 4,
+        "pcbMountOrientation": "Vertical",
+        "lockingVariant": "Upper",
+        "pcbTermination": "Through hole solder",
+        "matingContact": "Pin"
+      },
+      "notes": "Documented position count only; no complete manufacturer cavity map or verified pin markings. PCB header is not a loose crimp-contact set. Actual ECU-installed header and physical installation fit are not established."
+    }
+  ]
+}

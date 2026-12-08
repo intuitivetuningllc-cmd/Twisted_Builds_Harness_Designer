@@ -237,6 +237,78 @@ private slots:
         QCOMPARE(cat::exportCsv(restored), csv);
     }
 
+    void pro8BcMatingHeaderUpdatePack()
+    {
+        // A separate offline update: no automatic change to the accepted
+        // starter catalog, existing housing records or user's library.
+        QFile baselineFile(QFINDTESTDATA("../../resources/catalog/te-connectors-2026-12.json"));
+        QFile updateFile(QFINDTESTDATA("../../resources/catalog/updates/te-pro8-bc-mates-2026-12.json"));
+        QVERIFY(baselineFile.open(QIODevice::ReadOnly));
+        QVERIFY(updateFile.open(QIODevice::ReadOnly));
+        const auto baselinePreview=cat::previewPack(baselineFile.readAll(),{});
+        QVERIFY2(baselinePreview.error.isEmpty(),qPrintable(baselinePreview.error));
+        const Library baseline=cat::apply({},baselinePreview);
+        const QByteArray data=updateFile.readAll();
+        const auto preview=cat::previewPack(data,baseline);
+        QVERIFY2(preview.error.isEmpty(),qPrintable(preview.error));
+        QCOMPARE(preview.packVersion,u"te-pro8-bc-mates-2026-12.1"_s);
+        QCOMPARE(preview.rows.size(),size_t(7));
+        const auto record=[](const Library &lib,const QString &pn){
+            for(const auto &p:lib.catalogParts)
+                if(p.value(u"manufacturer").toString()==u"TE Connectivity" && p.value(u"partNumber").toString()==pn)return p;
+            return QJsonObject{};
+        };
+        const auto b=u"1473416-1"_s,c=u"4-1437290-0"_s,a=u"4-1437290-1"_s;
+        QList<int> replace;
+        QSet<QString> additions;
+        for(const auto &row:preview.rows){
+            QVERIFY2(cat::recordError(row.incoming).isEmpty(),qPrintable(cat::recordError(row.incoming)));
+            const auto pn=row.incoming.value(u"partNumber").toString();
+            if(pn==b||pn==c){QVERIFY(row.change==cat::Change::Conflict); replace.append(row.line);}
+            else{QVERIFY2(row.change==cat::Change::Add,qPrintable(row.message));additions.insert(pn);}
+        }
+        QCOMPARE(replace.size(),qsizetype(2));
+        QCOMPARE(additions,(QSet<QString>{u"6473423-1"_s,u"6473418-2"_s,u"6437288-1"_s,u"2-6437285-5"_s,u"2-6447232-3"_s}));
+        const auto keep=cat::apply(baseline,preview);
+        QCOMPARE(record(keep,b),record(baseline,b));
+        QCOMPARE(record(keep,c),record(baseline,c));
+        const auto updated=cat::apply(baseline,preview,replace);
+        QCOMPARE(updated.catalogParts.size(),baseline.catalogParts.size()+size_t(5));
+        for(const auto &pn:{a,u"6437288-2"_s,u"2-6437285-6"_s,u"2-6447232-4"_s})
+            QCOMPARE(record(updated,pn),record(baseline,pn));
+        for(const auto &housing:{b,c}){
+            const auto p=record(updated,housing);
+            QCOMPARE(p.value(u"applicationAliases"),record(baseline,housing).value(u"applicationAliases"));
+            QCOMPARE(p.value(u"details").toObject().value(u"deviceReference"),record(baseline,housing).value(u"details").toObject().value(u"deviceReference"));
+            const auto mates=p.value(u"compatibleMates").toArray();
+            QCOMPARE(mates.size(),housing==b?qsizetype(2):qsizetype(3));
+            for(const auto &value:mates){
+                const auto header=record(updated,value.toObject().value(u"partNumber").toString());
+                QCOMPARE(header.value(u"type").toString(),u"header"_s);
+                QCOMPARE(header.value(u"cavityCount"),p.value(u"cavityCount"));
+                QCOMPARE(header.value(u"compatibleMates").toArray().at(0).toObject().value(u"partNumber").toString(),housing);
+                QVERIFY(!header.contains(u"cavities")&&!header.contains(u"physicalFaces"));
+            }
+            QVERIFY(!p.contains(u"cavities")&&!p.contains(u"physicalFaces"));
+        }
+        const auto disputed=record(updated,u"6473423-1"_s);
+        QCOMPARE(disputed.value(u"verification").toString(),u"conflict"_s);
+        QVERIFY(!disputed.contains(u"keyCode"));
+        const auto repeated=cat::previewPack(data,updated);
+        QVERIFY2(repeated.error.isEmpty(),qPrintable(repeated.error));
+        for(const auto &row:repeated.rows)QVERIFY(row.change==cat::Change::Duplicate);
+        const auto csv=cat::exportCsv(updated);
+        const auto restored=cat::apply({},cat::previewCsv(csv,{}));
+        QCOMPARE(cat::exportCsv(restored),csv);
+        QVERIFY(restored.catalogParts==updated.catalogParts);
+        auto locked=baseline;
+        for(auto &p:locked.catalogParts)if(p.value(u"partNumber").toString()==b){p[u"locked"]=true;p[u"notes"]=u"User-specific retained notes"_s;}
+        auto lockedPreview=cat::previewPack(data,locked);
+        QVERIFY2(lockedPreview.error.isEmpty(),qPrintable(lockedPreview.error));
+        for(const auto &row:lockedPreview.rows)if(row.incoming.value(u"partNumber").toString()==b)QVERIFY(row.change==cat::Change::Locked);
+        QCOMPARE(record(cat::apply(locked,lockedPreview,replace),b),record(locked,b));
+    }
+
     void selectorRecordsUseSourceIdentityAndKeepEvidence();
 };
 
