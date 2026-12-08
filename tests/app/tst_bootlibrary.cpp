@@ -1469,9 +1469,14 @@ private slots:
             auto *lengthScroll=qobject_cast<QScrollArea *>(tabs->widget(0));
             auto *fitScroll=qobject_cast<QScrollArea *>(tabs->widget(1));
             if(!lengthScroll||!fitScroll){dialog->reject();return;}
-            bool valid=lengthScroll->isAncestorOf(parts)&&fitScroll->isAncestorOf(max)&&fitScroll->isAncestorOf(min)&&fitScroll->isAncestorOf(clearance)&&fitScroll->isAncestorOf(temp)&&fitScroll->isAncestorOf(build);
-            valid &= tabs->currentIndex()==0&&source->currentIndex()==0&&lm->currentIndex()==0&&cm->currentIndex()==0&&parts->currentData().toString().isEmpty();
-            valid &= parts->findData(coverRef)>=0&&badge->text().contains(u"no cover fit check applies"_s);
+            bool valid=true;
+            const auto check=[&](bool result,const char *step){
+                if(!result)qWarning()<<"CR112 dialog check failed:"<<step;
+                valid &= result;
+            };
+            check(lengthScroll->isAncestorOf(parts)&&fitScroll->isAncestorOf(max)&&fitScroll->isAncestorOf(min)&&fitScroll->isAncestorOf(clearance)&&fitScroll->isAncestorOf(temp)&&fitScroll->isAncestorOf(build),"tab ownership");
+            check(tabs->currentIndex()==0&&source->currentIndex()==0&&lm->currentIndex()==0&&cm->currentIndex()==0&&parts->currentData().toString().isEmpty(),"fresh modes");
+            check(parts->findData(coverRef)>=0&&badge->text().contains(u"no cover fit check applies"_s),"unassigned cover");
             const auto number=[](QLabel *v){return QLocale().toDouble(v->text().section(u' ',0,0));};
             const auto checkAutomatic=[&]{
                 const auto measured=suggestLabelText(fresh.text,font->currentData().toString(),points->value());
@@ -1479,24 +1484,24 @@ private slots:
                 return measured.usable&&std::abs(number(finished)-expectedWidth/25.4*1.25)<1e-5
                     &&std::abs(number(finishedCover)-expectedWidth/25.4*1.25*1.25)<1e-5;
             };
-            valid &= checkAutomatic();const double initial=expectedWidth;
-            points->setValue(15);valid &= checkAutomatic()&&expectedWidth>initial;
+            check(checkAutomatic(),"initial font calculation");const double initial=expectedWidth;
+            points->setValue(15);check(checkAutomatic()&&expectedWidth>initial,"updated font calculation");
             // Screenshot-like near boundary: 0.00084 mm (~0.000033 in) below
             // current font-derived width, then a substantial mismatch.
             lm->setCurrentIndex(1);
             manual->setText(QLocale().toString((expectedWidth-0.00084)/25.4,'g',17));
-            valid &= !ok->isEnabled()&&warning->text().contains(u"The text is longer than the fixed label length"_s)
+            check(!ok->isEnabled()&&warning->text().contains(u"The text is longer than the fixed label length"_s)
                 &&warning->text().contains(u"Required text length:"_s)&&warning->text().contains(u"available fixed label length:"_s)
-                &&warning->text().contains(u"along the harness"_s)&&!warning->text().contains(u"circumference"_s);
+                &&warning->text().contains(u"along the harness"_s)&&!warning->text().contains(u"circumference"_s),"near-equal axial warning");
             const QString nearWarning=warning->text();
             manual->setText(QLocale().toString(expectedWidth/25.4/2,'g',17));
-            valid &= !ok->isEnabled()&&warning->text()!=nearWarning&&warning->text().contains(u"fixed label length"_s);
+            check(!ok->isEnabled()&&warning->text()!=nearWarning&&warning->text().contains(u"fixed label length"_s),"short manual length warning");
             manual->setText(QLocale().toString((expectedWidth-0.00084)/25.4,'g',17));
             if(!screenshotDir.isEmpty()){
                 lengthScroll->ensureWidgetVisible(warning);QTest::qWait(30);
                 valid &= dialog->grab().save(QDir(screenshotDir).filePath(u"label-axial-warning-1.12.png"_s));
             }
-            lm->setCurrentIndex(0);valid &= ok->isEnabled()&&manual->text().isEmpty()&&checkAutomatic();
+            lm->setCurrentIndex(0);check(ok->isEnabled()&&manual->text().isEmpty()&&checkAutomatic(),"return to Automatic");
             // A confirmation has its own nested event loop. Back retains all
             // draft state and does not push a command.
             const auto confirm=[&](const QString &expectedCover,const QString &reason,bool apply,const QString &image=QString()){
@@ -1518,44 +1523,54 @@ private slots:
                 if(!apply)observed &= dialog->isVisible()&&doc.model()->harness()==before&&doc.undoStack()->count()==undoBefore;
                 return observed;
             };
-            valid &= confirm(u"None (unassigned)"_s,u"no cover fit check applies"_s,false);
+            check(confirm(u"None (unassigned)"_s,u"no cover fit check applies"_s,false),"unassigned confirmation and Back");
             parts->setCurrentIndex(parts->findData(coverRef));
-            valid &= parts->currentData().toString()==coverRef&&badge->text().contains(u"NB17592001"_s)&&badge->text().contains(u"Unknown"_s);
-            valid &= confirm(u"TE Connectivity NB17592001"_s,u"Unknown:"_s,false);
+            check(parts->currentData().toString()==coverRef&&badge->text().contains(u"NB17592001"_s)&&badge->text().contains(u"Unknown"_s),"exact selection and unknown fit");
+            check(confirm(u"TE Connectivity NB17592001"_s,u"Unknown:"_s,false),"unknown confirmation and Back");
             // Both supported sizes fit horizontally. Tab changes and live
             // measurements must retain exact selected identity.
-            dialog->resize(650,600);tabs->setCurrentIndex(1);QCoreApplication::processEvents();
-            valid &= fitScroll->horizontalScrollBar()->maximum()==0&&max->isVisible()&&parts->currentData().toString()==coverRef;
+            dialog->resize(650,600);tabs->setCurrentIndex(1);QTest::qWait(30);
+            check(fitScroll->horizontalScrollBar()->maximum()==0&&max->isVisible()&&parts->currentData().toString()==coverRef,"Fit details at narrow size");
             // Verify complete caption geometry as well as absence of horizontal
             // scrolling; inspecting first Windows screenshots caught clipped
             // second lines in side-by-side wrapped captions.
             auto *form=qobject_cast<QFormLayout *>(fitScroll->widget()->layout());
-            valid &= form!=nullptr;
+            check(form!=nullptr,"Fit details form");
             if(form)for(auto *field:{build,max,min,clearance,temp}){
                 auto *caption=qobject_cast<QLabel *>(form->labelForField(field));
-                valid &= caption&&caption->height()>=caption->fontMetrics().height()&&caption->width()>=caption->fontMetrics().horizontalAdvance(caption->text());
+                // Use the actual QLabel's layout metrics (including rounding,
+                // mnemonics and style margins), rather than a separate font
+                // advance/height estimate that varies by platform style.
+                const bool fits=caption&&caption->width()>=caption->sizeHint().width()
+                    &&caption->height()>=caption->sizeHint().height();
+                if(!fits&&caption)qWarning()<<caption->text()<<caption->size()<<caption->sizeHint();
+                check(fits,"unclipped Fit details caption");
             }
             const auto inches=[](double mm){return QLocale().toString(mm/25.4,'g',17);};
             max->setText(inches(12));min->setText(inches(10));clearance->setText(inches(13));temp->setText(u"25"_s);
-            valid &= parts->currentData().toString()==coverRef;
+            check(parts->currentData().toString()==coverRef,"measurements retain exact cover");
             if(!screenshotDir.isEmpty()){
                 fitScroll->verticalScrollBar()->setValue(0);QTest::qWait(30);
                 valid &= dialog->grab().save(QDir(screenshotDir).filePath(u"label-fit-details-1.12.png"_s));
             }
-            tabs->setCurrentIndex(0);lengthScroll->ensureWidgetVisible(parts);QCoreApplication::processEvents();
-            valid &= lengthScroll->horizontalScrollBar()->maximum()==0&&parts->currentData().toString()==coverRef
-                &&badge->text().contains(u"Documented checks pass"_s);
+            tabs->setCurrentIndex(0);lengthScroll->ensureWidgetVisible(parts);QTest::qWait(30);
+            check(lengthScroll->horizontalScrollBar()->maximum()==0&&parts->currentData().toString()==coverRef
+                &&badge->text().contains(u"Documented checks pass"_s),"Lengths at narrow size and documented fit");
             if(!screenshotDir.isEmpty()){
                 QTest::qWait(30);valid &= dialog->grab().save(QDir(screenshotDir).filePath(u"label-cover-lengths-1.12.png"_s));
             }
-            valid &= confirm(u"TE Connectivity NB17592001"_s,u"Documented checks pass"_s,false);
+            check(confirm(u"TE Connectivity NB17592001"_s,u"Documented checks pass"_s,false),"documented fit confirmation and Back");
             clearance->setText(inches(25));
-            valid &= badge->text().contains(u"Expanded ID too small"_s);
-            valid &= confirm(u"TE Connectivity NB17592001"_s,u"Expanded ID too small"_s,false,
-                screenshotDir.isEmpty()?QString():u"label-apply-back-1.12.png"_s);
+            check(badge->text().contains(u"Expanded ID too small"_s),"incompatible cover fit");
+            check(confirm(u"TE Connectivity NB17592001"_s,u"Expanded ID too small"_s,false,
+                screenshotDir.isEmpty()?QString():u"label-apply-back-1.12.png"_s),"incompatible confirmation and Back");
             clearance->setText(inches(13));
             checked=valid&&ok->isEnabled();
-            if(checked)checked &= confirm(u"TE Connectivity NB17592001"_s,u"Documented checks pass"_s,true);
+            if(checked){
+                checked=confirm(u"TE Connectivity NB17592001"_s,u"Documented checks pass"_s,true);
+                if(!checked)qWarning()<<"CR112 dialog check failed: Apply settings confirmation";
+            }
+            if(!ok->isEnabled())qWarning()<<"CR112 dialog check failed: final lengths or fit inputs invalid"<<warning->text()<<badge->text();
             if(dialog->isVisible()){checked=false;dialog->reject();}
         });
         sizeButton->click();QVERIFY(checked);
