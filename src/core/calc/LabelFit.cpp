@@ -122,12 +122,15 @@ LabelTextDimensions labelTextDimensions(const QJsonObject &info)
     LabelTextDimensions t;
     t.printWidthMm=value(info,u"printWidthMm");
     if(!t.printWidthMm&&info.value(u"labelFitVersion").toInt()!=1)t.printWidthMm=value(info,u"legendMm");
-    t.printHeightMm=value(info,u"measuredPrintHeightMm");
+    const bool measuredBasis=info.value(u"measurementBasisReviewed").toBool(true);
+    if(measuredBasis)t.printHeightMm=value(info,u"measuredPrintHeightMm");
     if(!t.printHeightMm)t.printHeightMm=value(info,u"suggestedHeightMm");
     t.printWidthEstimated=info.value(u"printedSource").toString()!=u"measured";
-    t.printHeightEstimated=!value(info,u"measuredPrintHeightMm");
-    t.installedWidthMm=value(info,u"installedTextWidthMm");
-    t.installedHeightMm=value(info,u"installedTextHeightMm");
+    t.printHeightEstimated=!measuredBasis||!value(info,u"measuredPrintHeightMm");
+    if(measuredBasis){
+        t.installedWidthMm=value(info,u"installedTextWidthMm");
+        t.installedHeightMm=value(info,u"installedTextHeightMm");
+    }
     // No transformation from print dimensions or nominal shrink ratio.
     return t;
 }
@@ -261,6 +264,7 @@ const QJsonObject *recommendedClearCover(const Library &library,const LabelGeome
 const QJsonObject *recommendedClearCover(const Library &library,const LayoutAccessory &label,
                                         const ProtectionStack &stack,double ll,double target,double branchLength)
 {
+    if(!(ll>0)||target+1e-8<ll)return nullptr;
     const auto info=label.extra.value(u"labelSizing").toObject();
     const QJsonObject *best=nullptr;
     bool bestRt=false;

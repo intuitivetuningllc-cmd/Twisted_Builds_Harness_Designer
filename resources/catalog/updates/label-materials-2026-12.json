@@ -564,7 +564,7 @@
           "authority": "manufacturer",
           "title": "DYMO RHINO 5200 product sheet 11-0066",
           "url": "https://download.dymo.com/dymo/Sell%20Sheets/Rhino_5200_Product_Sheet_US.pdf",
-          "locator": "Page 2, heat shrink tube exact part/width/color table",
+          "locator": "Page 2, heat shrink tube exact part/width/color table and cartridge length",
           "publicationDate": "2011"
         }
       ],
@@ -576,9 +576,11 @@
         "installedGlyphTransform": "Unknown",
         "installedWallThickness": "Unknown",
         "printerCompatibilityQualifier": "24 mm is outside RHINO 5200 supported widths; exact compatible printer unresolved",
-        "applicationRangeBasis": "Unknown; do not use XTL ranges"
+        "applicationRangeBasis": "Unknown; do not use XTL ranges",
+        "stockLengthBasis": "DYMO RHINO 5200 product sheet 11-0066, page 2: heat-shrink cartridge length 1.5 m; not piece or installed length"
       },
-      "notes": "Identity, width and color confirmed. Exact RHINO cable OD range, installed wall, material/TDS applicability, printer profile and recovery dimensions unresolved. No XTL substitution."
+      "notes": "Identity, width and color confirmed. Exact RHINO cable OD range, installed wall, material/TDS applicability, printer profile and recovery dimensions unresolved. No XTL substitution.",
+      "lengthMm": 1500
     },
     {
       "schemaVersion": 1,
@@ -599,7 +601,7 @@
           "authority": "manufacturer",
           "title": "DYMO RHINO 5200 product sheet 11-0066",
           "url": "https://download.dymo.com/dymo/Sell%20Sheets/Rhino_5200_Product_Sheet_US.pdf",
-          "locator": "Page 2, heat shrink tube exact part/width/color table",
+          "locator": "Page 2, heat shrink tube exact part/width/color table and cartridge length",
           "publicationDate": "2011"
         }
       ],
@@ -611,9 +613,11 @@
         "installedGlyphTransform": "Unknown",
         "installedWallThickness": "Unknown",
         "printerCompatibilityQualifier": "24 mm is outside RHINO 5200 supported widths; exact compatible printer unresolved",
-        "applicationRangeBasis": "Unknown; do not use XTL ranges"
+        "applicationRangeBasis": "Unknown; do not use XTL ranges",
+        "stockLengthBasis": "DYMO RHINO 5200 product sheet 11-0066, page 2: heat-shrink cartridge length 1.5 m; not piece or installed length"
       },
-      "notes": "Identity, width and color confirmed. Exact RHINO cable OD range, installed wall, material/TDS applicability, printer profile and recovery dimensions unresolved. No XTL substitution."
+      "notes": "Identity, width and color confirmed. Exact RHINO cable OD range, installed wall, material/TDS applicability, printer profile and recovery dimensions unresolved. No XTL substitution.",
+      "lengthMm": 1500
     },
     {
       "schemaVersion": 1,
@@ -659,28 +663,34 @@
           "authority": "manufacturer",
           "title": "TE RT-375 Standard Sizes customer drawing",
           "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=RT-375_STANDARD_SIZES&DocType=Customer+Drawing&PartCntxt=NB15964001",
-          "locator": "Standard sizes and longitudinal change, full recovery",
+          "locator": "Sheet 1 product dimensions; sheet 2 longitudinal full-recovery change, standard cutting tolerance table",
           "revision": "A",
           "publicationDate": "2021-10-14",
-          "notes": "Drawing evidence recorded in canonical Master 39.30.3; direct drawing retrieval failed in this development session; exact product page independently rechecked."
+          "notes": "Direct link initially unavailable; exact manufacturer drawing successfully re-opened through the product page Documents link. Rev A dated 2021-10-14.",
+          "status": "reachable",
+          "lastTechnicalReview": "2026-12-08"
         },
         {
           "kind": "datasheet",
           "authority": "manufacturer",
           "title": "TE RT-375 tubing",
           "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=rt-375-tubing&DocType=Data+Sheet&PartCntxt=NB15964001",
-          "locator": "Size selection and temperature rating",
-          "publicationDate": "2024-07"
+          "locator": "Pages 1-2 temperature, size selection, standard sizes; 07/24",
+          "publicationDate": "2024-07",
+          "status": "reachable",
+          "lastTechnicalReview": "2026-12-08"
         },
         {
           "kind": "application",
           "authority": "manufacturer",
           "title": "TE 114-120022 application specification",
           "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=114-120022&DocType=Specification+Or+Standard&PartCntxt=NB15964001",
-          "locator": "Size selection: largest size that will shrink snugly",
+          "locator": "Page 3 sections 2.1, 2.3, 3.1(a,c); applicable RT-375, largest snug fit, axial change depends on recovery",
           "documentNumber": "114-120022",
           "revision": "A",
-          "publicationDate": "2023-03"
+          "publicationDate": "2023-03",
+          "status": "reachable",
+          "lastTechnicalReview": "2026-12-08"
         }
       ],
       "details": {
@@ -694,7 +704,46 @@
         "packagingMethod": "spool",
         "recoveryTemperatureC": 150,
         "installationTemperatureBasis": "minimum shrink temperature",
-        "aliasBasis": "User shorthand SH RT-375, not a TE ordering code"
+        "aliasBasis": "User shorthand SH RT-375, not a TE ordering code",
+        "manufacturerSuppliedCutToleranceBandsMm": [
+          {
+            "fromMm": 0,
+            "toMm": 9.9,
+            "toleranceMm": 0.5
+          },
+          {
+            "fromMm": 10,
+            "toMm": 24.9,
+            "toleranceMm": 1
+          },
+          {
+            "fromMm": 25,
+            "toMm": 54.9,
+            "toleranceMm": 1.5
+          },
+          {
+            "fromMm": 55,
+            "toMm": 99.9,
+            "toleranceMm": 3
+          },
+          {
+            "fromMm": 100,
+            "toMm": 149.9,
+            "toleranceMm": 4
+          },
+          {
+            "fromMm": 150,
+            "toMm": 499.9,
+            "toleranceMm": 5
+          },
+          {
+            "fromMm": 500,
+            "toMm": 1200,
+            "toleranceMm": 12.5
+          }
+        ],
+        "cutToleranceBasis": "Customer drawing Rev A sheet 2 for manufacturer-supplied cut lengths; verify applicability, not a universal bench cutting tolerance",
+        "recommendedPrimaryInsulationMaxC": 135
       },
       "notes": "Expanded minimum/recovered maximum are guaranteed bounds, not actual installed geometry. No inferred partly recovered wall, glyph scaling or universally applicable shrink allowance."
     },
@@ -742,28 +791,34 @@
           "authority": "manufacturer",
           "title": "TE RT-375 Standard Sizes customer drawing",
           "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=RT-375_STANDARD_SIZES&DocType=Customer+Drawing&PartCntxt=NB16104001",
-          "locator": "Standard sizes and longitudinal change, full recovery",
+          "locator": "Sheet 1 product dimensions; sheet 2 longitudinal full-recovery change, standard cutting tolerance table",
           "revision": "A",
           "publicationDate": "2021-10-14",
-          "notes": "Drawing evidence recorded in canonical Master 39.30.3; direct drawing retrieval failed in this development session; exact product page independently rechecked."
+          "notes": "Direct link initially unavailable; exact manufacturer drawing successfully re-opened through the product page Documents link. Rev A dated 2021-10-14.",
+          "status": "reachable",
+          "lastTechnicalReview": "2026-12-08"
         },
         {
           "kind": "datasheet",
           "authority": "manufacturer",
           "title": "TE RT-375 tubing",
           "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=rt-375-tubing&DocType=Data+Sheet&PartCntxt=NB16104001",
-          "locator": "Size selection and temperature rating",
-          "publicationDate": "2024-07"
+          "locator": "Pages 1-2 temperature, size selection, standard sizes; 07/24",
+          "publicationDate": "2024-07",
+          "status": "reachable",
+          "lastTechnicalReview": "2026-12-08"
         },
         {
           "kind": "application",
           "authority": "manufacturer",
           "title": "TE 114-120022 application specification",
           "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=114-120022&DocType=Specification+Or+Standard&PartCntxt=NB16104001",
-          "locator": "Size selection: largest size that will shrink snugly",
+          "locator": "Page 3 sections 2.1, 2.3, 3.1(a,c); applicable RT-375, largest snug fit, axial change depends on recovery",
           "documentNumber": "114-120022",
           "revision": "A",
-          "publicationDate": "2023-03"
+          "publicationDate": "2023-03",
+          "status": "reachable",
+          "lastTechnicalReview": "2026-12-08"
         }
       ],
       "details": {
@@ -777,7 +832,46 @@
         "packagingMethod": "spool",
         "recoveryTemperatureC": 150,
         "installationTemperatureBasis": "minimum shrink temperature",
-        "aliasBasis": "User shorthand SH RT-375, not a TE ordering code"
+        "aliasBasis": "User shorthand SH RT-375, not a TE ordering code",
+        "manufacturerSuppliedCutToleranceBandsMm": [
+          {
+            "fromMm": 0,
+            "toMm": 9.9,
+            "toleranceMm": 0.5
+          },
+          {
+            "fromMm": 10,
+            "toMm": 24.9,
+            "toleranceMm": 1
+          },
+          {
+            "fromMm": 25,
+            "toMm": 54.9,
+            "toleranceMm": 1.5
+          },
+          {
+            "fromMm": 55,
+            "toMm": 99.9,
+            "toleranceMm": 3
+          },
+          {
+            "fromMm": 100,
+            "toMm": 149.9,
+            "toleranceMm": 4
+          },
+          {
+            "fromMm": 150,
+            "toMm": 499.9,
+            "toleranceMm": 5
+          },
+          {
+            "fromMm": 500,
+            "toMm": 1200,
+            "toleranceMm": 12.5
+          }
+        ],
+        "cutToleranceBasis": "Customer drawing Rev A sheet 2 for manufacturer-supplied cut lengths; verify applicability, not a universal bench cutting tolerance",
+        "recommendedPrimaryInsulationMaxC": 135
       },
       "notes": "Expanded minimum/recovered maximum are guaranteed bounds, not actual installed geometry. No inferred partly recovered wall, glyph scaling or universally applicable shrink allowance."
     },
@@ -825,28 +919,34 @@
           "authority": "manufacturer",
           "title": "TE RT-375 Standard Sizes customer drawing",
           "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=RT-375_STANDARD_SIZES&DocType=Customer+Drawing&PartCntxt=NB15944001",
-          "locator": "Standard sizes and longitudinal change, full recovery",
+          "locator": "Sheet 1 product dimensions; sheet 2 longitudinal full-recovery change, standard cutting tolerance table",
           "revision": "A",
           "publicationDate": "2021-10-14",
-          "notes": "Drawing evidence recorded in canonical Master 39.30.3; direct drawing retrieval failed in this development session; exact product page independently rechecked."
+          "notes": "Direct link initially unavailable; exact manufacturer drawing successfully re-opened through the product page Documents link. Rev A dated 2021-10-14.",
+          "status": "reachable",
+          "lastTechnicalReview": "2026-12-08"
         },
         {
           "kind": "datasheet",
           "authority": "manufacturer",
           "title": "TE RT-375 tubing",
           "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=rt-375-tubing&DocType=Data+Sheet&PartCntxt=NB15944001",
-          "locator": "Size selection and temperature rating",
-          "publicationDate": "2024-07"
+          "locator": "Pages 1-2 temperature, size selection, standard sizes; 07/24",
+          "publicationDate": "2024-07",
+          "status": "reachable",
+          "lastTechnicalReview": "2026-12-08"
         },
         {
           "kind": "application",
           "authority": "manufacturer",
           "title": "TE 114-120022 application specification",
           "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=114-120022&DocType=Specification+Or+Standard&PartCntxt=NB15944001",
-          "locator": "Size selection: largest size that will shrink snugly",
+          "locator": "Page 3 sections 2.1, 2.3, 3.1(a,c); applicable RT-375, largest snug fit, axial change depends on recovery",
           "documentNumber": "114-120022",
           "revision": "A",
-          "publicationDate": "2023-03"
+          "publicationDate": "2023-03",
+          "status": "reachable",
+          "lastTechnicalReview": "2026-12-08"
         }
       ],
       "details": {
@@ -860,7 +960,46 @@
         "packagingMethod": "spool",
         "recoveryTemperatureC": 150,
         "installationTemperatureBasis": "minimum shrink temperature",
-        "aliasBasis": "User shorthand SH RT-375, not a TE ordering code"
+        "aliasBasis": "User shorthand SH RT-375, not a TE ordering code",
+        "manufacturerSuppliedCutToleranceBandsMm": [
+          {
+            "fromMm": 0,
+            "toMm": 9.9,
+            "toleranceMm": 0.5
+          },
+          {
+            "fromMm": 10,
+            "toMm": 24.9,
+            "toleranceMm": 1
+          },
+          {
+            "fromMm": 25,
+            "toMm": 54.9,
+            "toleranceMm": 1.5
+          },
+          {
+            "fromMm": 55,
+            "toMm": 99.9,
+            "toleranceMm": 3
+          },
+          {
+            "fromMm": 100,
+            "toMm": 149.9,
+            "toleranceMm": 4
+          },
+          {
+            "fromMm": 150,
+            "toMm": 499.9,
+            "toleranceMm": 5
+          },
+          {
+            "fromMm": 500,
+            "toMm": 1200,
+            "toleranceMm": 12.5
+          }
+        ],
+        "cutToleranceBasis": "Customer drawing Rev A sheet 2 for manufacturer-supplied cut lengths; verify applicability, not a universal bench cutting tolerance",
+        "recommendedPrimaryInsulationMaxC": 135
       },
       "notes": "Expanded minimum/recovered maximum are guaranteed bounds, not actual installed geometry. No inferred partly recovered wall, glyph scaling or universally applicable shrink allowance."
     },
@@ -908,28 +1047,34 @@
           "authority": "manufacturer",
           "title": "TE RT-375 Standard Sizes customer drawing",
           "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=RT-375_STANDARD_SIZES&DocType=Customer+Drawing&PartCntxt=NB16112001",
-          "locator": "Standard sizes and longitudinal change, full recovery",
+          "locator": "Sheet 1 product dimensions; sheet 2 longitudinal full-recovery change, standard cutting tolerance table",
           "revision": "A",
           "publicationDate": "2021-10-14",
-          "notes": "Drawing evidence recorded in canonical Master 39.30.3; direct drawing retrieval failed in this development session; exact product page independently rechecked."
+          "notes": "Direct link initially unavailable; exact manufacturer drawing successfully re-opened through the product page Documents link. Rev A dated 2021-10-14.",
+          "status": "reachable",
+          "lastTechnicalReview": "2026-12-08"
         },
         {
           "kind": "datasheet",
           "authority": "manufacturer",
           "title": "TE RT-375 tubing",
           "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=rt-375-tubing&DocType=Data+Sheet&PartCntxt=NB16112001",
-          "locator": "Size selection and temperature rating",
-          "publicationDate": "2024-07"
+          "locator": "Pages 1-2 temperature, size selection, standard sizes; 07/24",
+          "publicationDate": "2024-07",
+          "status": "reachable",
+          "lastTechnicalReview": "2026-12-08"
         },
         {
           "kind": "application",
           "authority": "manufacturer",
           "title": "TE 114-120022 application specification",
           "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=114-120022&DocType=Specification+Or+Standard&PartCntxt=NB16112001",
-          "locator": "Size selection: largest size that will shrink snugly",
+          "locator": "Page 3 sections 2.1, 2.3, 3.1(a,c); applicable RT-375, largest snug fit, axial change depends on recovery",
           "documentNumber": "114-120022",
           "revision": "A",
-          "publicationDate": "2023-03"
+          "publicationDate": "2023-03",
+          "status": "reachable",
+          "lastTechnicalReview": "2026-12-08"
         }
       ],
       "details": {
@@ -943,7 +1088,46 @@
         "packagingMethod": "stick",
         "recoveryTemperatureC": 150,
         "installationTemperatureBasis": "minimum shrink temperature",
-        "aliasBasis": "User shorthand SH RT-375, not a TE ordering code"
+        "aliasBasis": "User shorthand SH RT-375, not a TE ordering code",
+        "manufacturerSuppliedCutToleranceBandsMm": [
+          {
+            "fromMm": 0,
+            "toMm": 9.9,
+            "toleranceMm": 0.5
+          },
+          {
+            "fromMm": 10,
+            "toMm": 24.9,
+            "toleranceMm": 1
+          },
+          {
+            "fromMm": 25,
+            "toMm": 54.9,
+            "toleranceMm": 1.5
+          },
+          {
+            "fromMm": 55,
+            "toMm": 99.9,
+            "toleranceMm": 3
+          },
+          {
+            "fromMm": 100,
+            "toMm": 149.9,
+            "toleranceMm": 4
+          },
+          {
+            "fromMm": 150,
+            "toMm": 499.9,
+            "toleranceMm": 5
+          },
+          {
+            "fromMm": 500,
+            "toMm": 1200,
+            "toleranceMm": 12.5
+          }
+        ],
+        "cutToleranceBasis": "Customer drawing Rev A sheet 2 for manufacturer-supplied cut lengths; verify applicability, not a universal bench cutting tolerance",
+        "recommendedPrimaryInsulationMaxC": 135
       },
       "notes": "Expanded minimum/recovered maximum are guaranteed bounds, not actual installed geometry. No inferred partly recovered wall, glyph scaling or universally applicable shrink allowance.",
       "lengthMm": 1220

@@ -846,8 +846,8 @@ edge. Invalid routes retain the last center and need explicit review. A
 project may store `defaultEdgeGapMm` in `settings.extra.labelSizingDefaults`;
 absence derives the starting gap from intended placement.
 
-An explicitly applied `extra.labelSizing.labelFitVersion` = 1 preserves
-independent `printWidthMm`, `measuredPrintHeightMm`, font-estimated
+An explicitly applied `extra.labelSizing.labelFitVersion` = 1 is opt-in. The
+`measurementBasisReviewed` flag confirms measurements still apply after text/font changes. Independent `printWidthMm`, `measuredPrintHeightMm`, font-estimated
 `suggestedHeightMm`, `installedTextWidthMm` and `installedTextHeightMm`.
 `legendMm` remains the effective axial sizing basis (installed W when
 explicitly measured, otherwise planning print W); no shrink-ratio glyph

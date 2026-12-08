@@ -8,6 +8,7 @@
 #include "bom/BuildSheets.h"
 #include "calc/WireLength.h"
 #include "calc/Protection.h"
+#include "calc/LabelFit.h"
 #include "model/Library.h"
 #include "layout/LayoutScene.h"
 #include "model/Queries.h"
@@ -552,10 +553,25 @@ std::vector<TableBlock> protectionBlocks(const Harness &harness, const Library &
             }
             layout.endLayout();
         }
-        add(block, Tr::tr("Finished label"), formatLength(a.extra.value(u"labelSizing").toObject().value(u"labelMm").toDouble(), harness.info.units));
+        const auto sizing=a.extra.value(u"labelSizing").toObject();
+        add(block, Tr::tr("Finished label"), formatLength(sizing.value(u"labelMm").toDouble(), harness.info.units));
+        if(auto anchor=calc::storedLabelAnchor(a)){
+            const auto connector=std::find_if(harness.connectors.begin(),harness.connectors.end(),[&](const auto &c){return c.id==anchor->connectorId;});
+            add(block,Tr::tr("Connector reference"),connector!=harness.connectors.end()?connector->label:anchor->connectorId);
+            add(block,Tr::tr("Nearest label edge"),formatLength(anchor->gapMm,harness.info.units));
+            add(block,Tr::tr("Datum"),anchor->datumOffsetMm!=0?Tr::tr("Measured offset from layout endpoint %1").arg(formatLength(anchor->datumOffsetMm,harness.info.units)):Tr::tr("Layout endpoint; physical wire-exit reference unverified"));
+        }
         if (!a.coverSleevingId.isEmpty()) {
-            add(block, Tr::tr("Finished cover"), formatLength(a.coverLengthMm, harness.info.units));
+            const bool reviewed=sizing.value(u"labelFitVersion").toInt()==1;
+            add(block, reviewed?Tr::tr("Cover target coverage"):Tr::tr("Finished cover"), formatLength(a.coverLengthMm, harness.info.units));
             add(block, Tr::tr("Cover cut before waste"), formatLength(calc::labelCoverCutLength(a, library), harness.info.units));
+            if(reviewed)if(const auto *r=catalogPartByReference(library,a.coverSleevingId)){
+                const auto bounds=calc::labelCoverLengths(*r,a.coverLengthMm,sizing);
+                if(bounds.installedMinimumMm&&bounds.installedMaximumMm)
+                    add(block,bounds.conditional?Tr::tr("Conditional installed range"):Tr::tr("Reviewed installed range"),
+                        formatLength(*bounds.installedMinimumMm,harness.info.units)+QStringLiteral(" - ")+formatLength(*bounds.installedMaximumMm,harness.info.units));
+                else add(block,Tr::tr("Installed length range"),Tr::tr("Unknown; verify recovery and placement."));
+            }
             evidence(block, a.coverSleevingId);
         }
         blocks.push_back(std::move(block));

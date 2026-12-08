@@ -367,7 +367,7 @@ LabelSizingState labelSizingState(const LayoutAccessory &accessory)
 }
 
 std::optional<LabelSizingLengths> calculateLabelSizing(const LabelSizingState &state,LabelSizingFactors defaults,QString *error,
-                                                       LabelSizingFailure *failure)
+                                                       LabelSizingFailure *failure,bool coverSelected)
 {
     if(error)error->clear();
     if(failure)*failure=LabelSizingFailure::None;
@@ -386,9 +386,11 @@ std::optional<LabelSizingLengths> calculateLabelSizing(const LabelSizingState &s
     if(label+1e-8<*state.printedMm)return fail(
         Tr::tr("The text is longer than the fixed label length. Choose Automatic, increase the label length, or reduce the font size."),
         LabelSizingFailure::TextExceedsLabel);
-    const double cover=state.coverAutomatic?label*cf:state.coverMm.value_or(0);
-    if(!valid(cover))return fail(Tr::tr("Enter a positive manual finished cover length."));
-    if(cover+1e-8<label)return fail(Tr::tr("Finished cover is shorter than the finished label. Increase the manual cover or choose Automatic."));
+    double cover=state.coverAutomatic?label*cf:state.coverMm.value_or(0);
+    if(coverSelected){
+        if(!valid(cover))return fail(Tr::tr("Enter a positive manual finished cover length."));
+        if(cover+1e-8<label)return fail(Tr::tr("Finished cover is shorter than the finished label. Increase the manual cover or choose Automatic."));
+    }else if(!valid(cover))cover=0; // an unattached override is not an installed requirement
     return LabelSizingLengths{label,cover,std::max(0.0,(label-*state.printedMm)/2),std::max(0.0,(cover-label)/2)};
 }
 

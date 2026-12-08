@@ -34,11 +34,12 @@ def validate(schema_path):
             assert r["manufacturer"]=="DYMO" and r["widthMm"]==width and r["color"]==color
             assert not {"expandedMm","recoveredMm","wallMm","printableWidthMm"} & r.keys()
             assert (r.get("applicationMinMm"), r.get("applicationMaxMm")) == (limits or (None,None))
-            if width==24: assert "printers" not in r and "serviceMaxC" not in r
+            if width==24: assert "printers" not in r and "serviceMaxC" not in r and r["lengthMm"]==1500
     for pn,expanded,recovered,form in (("NB15964001",6.35,3.17,"spool"),("NB16104001",9.5,4.74,"spool"),("NB15944001",12.7,6.35,"spool"),("NB16112001",9.5,4.74,"stick")):
         r=by[pn]
         assert (r["expandedMm"],r["recoveredMm"],r["optical"],r["details"]["packagingMethod"]) == (expanded,recovered,"clear",form)
         assert r["axialChange"] == -10 and r["details"]["selectionRule"] == "largest-snug"
+        assert len(r["details"]["manufacturerSuppliedCutToleranceBandsMm"])==7
     print("PASS: 14 new exact source-backed records, 160 prior records unchanged; schema, DYMO ranges/unknowns, RT-375 bounds and form verified.")
 if __name__=="__main__":
     validate(Path(sys.argv[1]))

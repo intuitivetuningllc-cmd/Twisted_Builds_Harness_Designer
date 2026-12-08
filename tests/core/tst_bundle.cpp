@@ -95,6 +95,8 @@ private slots:
         state=labelSizingState(label);QVERIFY(!state.labelAutomatic&&!state.coverAutomatic);
         QCOMPARE(state.labelMm,std::optional(60.0));QCOMPARE(state.coverMm,std::optional(95.0));
         state.coverMm=59;QVERIFY(!calculateLabelSizing(state,{}));
+        const auto labelOnly=calculateLabelSizing(state,{},nullptr,nullptr,false);
+        QVERIFY(labelOnly);QCOMPARE(labelOnly->labelMm,60.0);QCOMPARE(labelOnly->coverMm,59.0);
         state.coverMm=95;state.printedMm=61;QVERIFY(!calculateLabelSizing(state,{}));
         Settings updated=withLabelSizingDefaults(settings,{1.5,1.2});
         QCOMPARE(labelSizingDefaults(updated),(LabelSizingFactors{1.5,1.2}));
@@ -157,6 +159,9 @@ private slots:
         info[u"measuredPrintHeightMm"]=145.873724;
         text=labelTextDimensions(info);QCOMPARE(labelCircumferenceCheck(text,g).state,LabelFitState::Fails);
         QCOMPARE(markerPrintHeightCheck(marker,text).state,LabelFitState::Fails);
+        info[u"measurementBasisReviewed"]=false;
+        QCOMPARE(labelCircumferenceCheck(labelTextDimensions(info),g).state,LabelFitState::Unknown);
+        info[u"measurementBasisReviewed"]=true;
         QCOMPARE(markerDiameterCheck(marker,g).state,LabelFitState::Fits);
         QJsonObject prescored{{u"verification"_s,u"source-backed"_s},{u"lengthMm"_s,12.7}};
         text.printWidthMm=32;text.printWidthEstimated=false;

@@ -2048,6 +2048,9 @@ private slots:
             text->setPlainText(u"ABC\nDEF"_s);source->setCurrentIndex(1);printed->setText(u"32"_s);
             distance->setText(QLocale().toString(branch.lengthMm-24,'g',15)); // 40 label fits; 50 cover overhangs
             check(ok->isEnabled()&&warning->text().contains(u"Centered finished label fits"_s)&&cover->text().contains(u"suggested"_s),"None permits label-only near end");
+            cm->setCurrentIndex(1);mc->setText(u"10"_s);
+            check(ok->isEnabled(),"None does not impose a manual cover requirement");
+            cm->setCurrentIndex(0);
             parts->setCurrentIndex(parts->findData(coverRef));emit parts->activated(parts->currentIndex());
             check(!ok->isEnabled()&&warning->text().contains(u"CLEAR COVER EXTENDS PAST THE END"_s),"actual selected cover overrun");
             parts->setCurrentIndex(parts->findData(QString()));emit parts->activated(parts->currentIndex());
@@ -2133,6 +2136,66 @@ private slots:
         copy.undoStack()->undo();QCOMPARE(copy.model()->harness().accessories.front(),a);
     }
 
+    void labelMaterialsExistingProfile()
+    {
+        auto old=libraryStore::defaultLibrary();
+        QJsonObject custom;
+        for(const auto &r:old.catalogParts)if(r.value(u"partNumber").toString()==u"18057")custom=r;
+        QVERIFY(!custom.isEmpty());
+        std::erase_if(old.catalogParts,[](const auto &r){return r.value(u"packVersion").toString()==u"label-materials-2026-12.1";});
+        old.catalogVersions.removeAll(u"label-materials-2026-12.1"_s);
+        QCOMPARE(old.catalogParts.size(),size_t(160));
+        // A preexisting exact imported marker with local reviewed notes must
+        // never be substituted in the missing-only action.
+        custom.remove(u"packVersion");custom[u"locked"]=true;custom[u"notes"]=u"My installed marker evidence"_s;
+        old.catalogParts.push_back(custom);
+        QString error;QVERIFY2(libraryStore::saveUserLibrary(old,&error),qPrintable(error));
+        LibraryDialog dialog(libraryStore::loadUserLibrary(&error));
+        auto *page=dialog.findChild<CatalogPage *>();QVERIFY(page);
+        QAction *action=nullptr;
+        for(auto *b:page->findChildren<QPushButton *>())if(b->menu())for(auto *a:b->menu()->actions())
+            if(a->text()==u"Review missing DYMO and TE label materials")action=a;
+        QVERIFY(action);
+        bool reviewed=false,applied=false;int phase=0;
+        QTimer driver,deadline;
+        connect(&deadline,&QTimer::timeout,&dialog,[]{if(auto *m=qobject_cast<QDialog *>(QApplication::activeModalWidget()))m->reject();});
+        connect(&driver,&QTimer::timeout,&dialog,[&]{
+            if(auto *m=qobject_cast<QMessageBox *>(QApplication::activeModalWidget())){
+                applied=m->text().contains(u"13 record(s) added, 0 changed"_s);m->accept();return;
+            }
+            auto *d=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!d)return;
+            auto *rows=named<QTableWidget>(*d,u"Import decisions"_s);auto *buttons=d->findChild<QDialogButtonBox *>();
+            if(!rows||!buttons||phase>1)return;
+            reviewed=rows->rowCount()==13;
+            for(int i=0;i<rows->rowCount();++i)
+                reviewed &= rows->item(i,0)->checkState()==Qt::Checked&&!rows->item(i,3)->text().contains(u"18057"_s);
+            ++phase;QTimer::singleShot(0,buttons->button(phase==1?QDialogButtonBox::Cancel:QDialogButtonBox::Apply),&QPushButton::click);
+        });
+        driver.start(10);deadline.start(5000);action->trigger();
+        QVERIFY(reviewed&&phase==1&&dialog.library()==old);
+        action->trigger();driver.stop();deadline.stop();
+        QVERIFY(reviewed&&applied&&phase==2);
+        QVERIFY(libraryStore::loadUserLibrary(&error)==old);
+        dialog.accept();QVERIFY2(libraryStore::saveUserLibrary(dialog.library(),&error),qPrintable(error));
+        auto saved=libraryStore::loadUserLibrary(&error);QCOMPARE(saved.catalogParts.size(),size_t(174));
+        QVERIFY(std::find(saved.catalogParts.begin(),saved.catalogParts.end(),custom)!=saved.catalogParts.end());
+        for(const auto &r:old.catalogParts)QVERIFY(std::find(saved.catalogParts.begin(),saved.catalogParts.end(),r)!=saved.catalogParts.end());
+        std::erase_if(saved.catalogParts,[](const auto &r){return r.value(u"partNumber").toString()==u"1805444";});
+        QVERIFY2(libraryStore::saveUserLibrary(saved,&error),qPrintable(error));
+        LibraryDialog reopened(libraryStore::loadUserLibrary(&error));page=reopened.findChild<CatalogPage *>();QVERIFY(page);
+        action=nullptr;for(auto *b:page->findChildren<QPushButton *>())if(b->menu())for(auto *a:b->menu()->actions())
+            if(a->text()==u"Review missing DYMO and TE label materials")action=a;
+        QVERIFY(action);bool unchecked=false;
+        QTimer::singleShot(0,&reopened,[&]{
+            auto *d=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!d)return;
+            auto *rows=named<QTableWidget>(*d,u"Import decisions"_s);
+            unchecked=rows&&rows->rowCount()==1&&rows->item(0,0)->checkState()==Qt::Unchecked&&rows->item(0,3)->text().contains(u"1805444"_s);
+            d->reject();
+        });action->trigger();QVERIFY(unchecked&&reopened.library()==saved);
+        QVERIFY(libraryStore::loadUserLibrary(&error)==saved);
+        QVERIFY(QFile::remove(libraryStore::userLibraryPath()));
+    }
+
     void labelMaterialSearchAndConnectorGap()
     {
         auto library=libraryStore::defaultLibrary();
@@ -2160,7 +2223,7 @@ private slots:
         h.layoutNodes={testing::node(u"na"_s,LayoutNodeType::Connector,a.id),testing::node(u"nb"_s,LayoutNodeType::Connector,b.id)};
         h.layoutSegments={testing::segment(u"seg"_s,u"na"_s,u"nb"_s,200)};
         doc.model()->reset(h);
-        SegmentPanel panel(&doc);panel.setSegment(u"seg"_s);panel.show();
+        SegmentPanel panel(&doc);panel.setSegment(u"seg"_s);panel.resize(500,650);panel.show();QVERIFY(QTest::qWaitForWindowExposed(&panel));
         auto *add=named<QPushButton>(panel,u"Add Label"_s);QVERIFY(add);
         bool checked=false;
         QTimer::singleShot(0,&panel,[&]{
@@ -2171,11 +2234,12 @@ private slots:
             auto *gap=named<QLineEdit>(*d,u"Distance"_s),*printed=named<QLineEdit>(*d,u"Printed text length"_s);
             auto *buttons=d->findChild<QDialogButtonBox *>();auto *ok=buttons?buttons->button(QDialogButtonBox::Ok):nullptr;
             if(!stock||!cover||!stock->isEditable()||!cover->isEditable()||!from||!source||!text||!warning||!gap||!printed||!ok){d->reject();return;}
+            QTest::qWait(30);
             bool valid=true;
             const auto check=[&](bool yes,const char *why){if(!yes){valid=false;qWarning()<<"CR115"<<why<<warning->text();}};
             auto *tabs=d->findChild<QTabWidget *>();
             const auto search=[&](QComboBox *combo,const QString &query,const QString &wanted,bool select){
-                auto *line=combo->lineEdit();auto *c=combo->completer();
+                auto *line=combo->lineEdit();auto *c=line?line->completer():nullptr;if(!c)return false;
                 line->setFocus();line->selectAll();QTest::keyClicks(line,query);QCoreApplication::processEvents();
                 QModelIndex index;for(int i=0;i<c->completionModel()->rowCount();++i){
                     const auto at=c->completionModel()->index(i,0);if(at.data(Qt::UserRole).toString()==wanted)index=at;
