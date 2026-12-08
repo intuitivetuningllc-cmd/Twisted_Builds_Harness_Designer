@@ -1,5 +1,8 @@
 # Twisted Builds Harness Designer — Master Requirements and RapidHarness Review
 
+> **Current checkpoint — CatalogReview1.12 ready for user checks, December 8, 2026 (America/New_York):** **Section 39** records developer completion; **39.6** independently verifies the final successful build, 21/21 suites per platform and available Windows download for application **650ef9d**. **CR112-01–03 await user acceptance.** Prior 1.11 text/font and Undo/Redo passes are retained. After the bounded checks, the primary task is real-parts library completion under 39.5. Earlier checkpoints remain history.
+
+
 > **Latest clarification — Automatic length default, December 8, 2026 (America/New_York):** **Section 38.8 supplements the CatalogReview1.12 handoff.** New label sizing starts in Automatic; retain automatic clear-cover sizing and both 1.25 defaults, independent measured input and deliberate saved manual overrides. Preserve the first-tab selector and message corrections in 38.4. The next primary work remains real-parts library completion. Earlier checkpoints remain history.
 
 
@@ -2552,3 +2555,20 @@ These developer checks passed; no additional user passes are assumed. Actual pri
 ### 39.5 Next primary work: real-parts library completion
 
 Return to Sections 33.4 and 36.5, not a new unrelated software-feature cycle. Preserve the accepted 151-record/143 assignable baseline and eight catalog-only gaps as previously recorded. Prioritize exact manufacturer records/dimensions, source-verified cavity maps and pinouts (including DTM04-12PD and count-only headers), documented mates/headers, contacts/seals/plugs and compatible boots/accessories, missing or conflicting specification evidence. No invented data or silent substitution. Keep all deferred feature, print-production, general UI and wrap-fit plans unstruck; no further implementation authorized by the bounded 1.12 correction.
+
+
+### 39.6 Delivery review after the user's completion update
+
+**Recorded:** December 8, 2026 (America/New_York). The user reports **“codex is done.”** This is developer-completion notification; **CR112-01–03 remain pending user acceptance**. Preserve the earlier scoped 1.11 text/font and Undo/Redo passes.
+
+The assistant independently read the canonical Master, [final Issue #2 completion report](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/issues/2#issuecomment-7519877341), packaged checklist, current branch commits, final workflow/job records, decoded job logs and artifact metadata:
+
+- The final application/build is **650ef9daf8f7e786bacc197d624cdbebee5bf367**, **CatalogReview1.12**. Documentation successor **0c14d01e347c0a42e5ef6c3c9f4740d4f505d199** records Section 39.
+- [Workflow 48078437221](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/48078437221) is completed/success on that exact application SHA. The actual Windows, Linux and macOS job logs each say **100% tests passed out of 21**. Windows additionally reports 10 passed/0 failed/0 skipped focused native slots and 3 passed/0 failed/0 skipped scale-follow-up slots.
+- [Windows portable artifact 16175489950](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/48078437221/artifacts/16175489950) is available and unexpired at review: **32,887,169 bytes**, metadata SHA-256 **1d9f93d6cfce8547bae4532862d3598548cf09995d08c73622d5b37335b53c51**. Its workflow SHA matches the completed build, and the upload log reports the same digest. The optional templates artifact is also available and associated with that SHA.
+- The complete Master at requirements commit **d824ee658295a905c8a3a30f6ebc120f4cb93999** is an exact prefix of the Codex-updated Master reviewed here; prior text/history was retained.
+- Codex's final archive extraction, native screenshot/launch checks and live-profile preservation remain explicitly attributed to the developer evidence in 39.1–39.3. This delivery review did not rerun the Windows executable or independently redownload/hash the archive.
+
+Provide the exact final download and the same three focused checks in 39.4: **CR112-01 cover choice/readable tabs**, **CR112-02 Automatic default/accurate length warning**, **CR112-03 clear Apply/Back behavior**. Use a test copy and retain the current library. A fresh label is needed to verify the default; an existing deliberate/legacy Manual label remains Manual by design. No library reset/reimport or unrelated retest is requested.
+
+After these bounded checks, the next primary assignment stays **real-parts library completion** under 33.4/36.5/39.5. This entry adds delivery-review evidence; it is not application code, a new feature assignment or an acceptance pass.
