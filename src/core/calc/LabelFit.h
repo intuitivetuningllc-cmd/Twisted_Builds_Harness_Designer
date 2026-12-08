@@ -22,7 +22,7 @@ struct LabelFitCheck {
 struct LabelGeometry {
     LocalDiameter substrate; // round estimate/measurement under label, excludes marker
     std::optional<double> usablePerimeterMm;
-    bool perimeterEstimated = false;
+    bool perimeterEstimated = false, perimeterUpperBound = false;
     std::optional<double> overMarkerMaximumMm, installationMaximumMm;
     std::optional<double> endAContactMm, endBContactMm;
     bool envelopeEstimated = false;
@@ -56,6 +56,10 @@ const QJsonObject *recommendedMarker(const Library &library, const LabelGeometry
                                     const LabelTextDimensions &text, const QString &preferredColor = {});
 const QJsonObject *recommendedClearCover(const Library &library, const LabelGeometry &geometry,
                                         const QJsonObject &info, double targetMm);
+
+const QJsonObject *recommendedClearCover(const Library &library, const LayoutAccessory &label,
+                                        const ProtectionStack &stack, double labelLengthMm, double targetMm,
+                                        double branchLengthMm);
 
 struct LabelAnchor {
     QString connectorId, nodeId;

@@ -10,6 +10,7 @@
 
 #include <QCoreApplication>
 #include <QSet>
+#include <QStringList>
 
 #include <algorithm>
 #include <cmath>
@@ -573,7 +574,8 @@ std::vector<Problem> findProblems(const Harness &harness, const Library &library
             if(auto anchor=storedLabelAnchor(a)){
                 const auto center=labelAnchorCenter(harness,*segment,*anchor,ll);
                 if(!center||std::abs(*center-a.offsetMm)>1e-6)reasons<<Tr::tr("Saved connector datum or route needs review; retained last placed position.");
-                if(lc>ll&&anchor->gapMm-(lc-ll)/2<0)reasons<<Tr::tr("Cover may intrude past connector datum.");
+                if(anchor->gapMm<info.value(u"datumKeepoutMm").toDouble()) reasons<<Tr::tr("Label enters measured connector keep-out.");
+                if(lc>ll&&anchor->gapMm-(lc-ll)/2<info.value(u"datumKeepoutMm").toDouble())reasons<<Tr::tr("Cover may intrude into connector keep-out.");
             }
             LabelSizingLengths occupation;occupation.labelMm=ll;occupation.coverMm=lc;
             if(!labelSizingFitsBranch(occupation,a.offsetMm,segment->lengthMm,!a.coverSleevingId.isEmpty()))

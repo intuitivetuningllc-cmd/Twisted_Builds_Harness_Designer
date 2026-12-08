@@ -718,6 +718,16 @@ std::optional<int> searchRelevance(const QJsonObject &record, const QString &que
     if (matchesTerms(identityText))
         return 7;
     QStringList strong{make, family, part, record.value(u"userLabel").toString()};
+    if(record.value(u"category").toString()==u"labels-markers"||record.value(u"category").toString()==u"heat-shrink"){
+        const auto details=record.value(u"details").toObject();
+        strong<<record.value(u"description").toString()<<record.value(u"color").toString()
+              <<details.value(u"nominalSize").toString()<<details.value(u"teDescription").toString();
+        if(details.value(u"nominalStockWidthMm").isDouble())
+            strong<<QString::number(details.value(u"nominalStockWidthMm").toDouble())+QStringLiteral(" mm");
+        // User shorthand (not an ordering code): apply to all exact family
+        // records, including older/pinned snapshots without the alias.
+        if(compact(family).contains(u"rt375"))strong<<QStringLiteral("SH RT-375");
+    }
     for (const auto key : {QStringView(u"applicationAliases"), QStringView(u"manufacturerAliases")}) {
         for (const auto &alias : record.value(key).toArray())
             strong << alias.toString();

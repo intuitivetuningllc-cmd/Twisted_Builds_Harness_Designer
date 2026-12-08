@@ -75,6 +75,9 @@ LabelGeometry labelGeometry(const LayoutAccessory &label,const ProtectionStack &
     else if(g.substrate.minimumMm){
         g.usablePerimeterMm=std::numbers::pi * *g.substrate.minimumMm;
         g.perimeterEstimated=g.substrate.estimated;
+        if(auto reserve=value(info,u"installedReservedPerimeterMm",true))
+            g.usablePerimeterMm=std::max(0.0,*g.usablePerimeterMm-*reserve);
+        else g.perimeterUpperBound=true; // full circumference is only the upper bound on usable area
     }
     if(auto wall=value(info,u"radialBuildMm",true);wall&&g.substrate.maximumMm){
         g.overMarkerMaximumMm=*g.substrate.maximumMm+2 * *wall;
@@ -109,7 +112,7 @@ LabelGeometry labelGeometry(const LayoutAccessory &label,const ProtectionStack &
         if(auto aMeasured=value(info,u"measuredEndAOdMm"))g.endAContactMm=aMeasured;
         if(auto bMeasured=value(info,u"measuredEndBOdMm"))g.endBContactMm=bMeasured;
         if((value(info,u"measuredMinimumOdMm")||(value(info,u"measuredEndAOdMm")&&value(info,u"measuredEndBOdMm")))
-            &&value(info,u"measuredCoveredOdMm"))g.envelopeEstimated=false;
+            &&value(info,u"measuredCoveredOdMm")&&value(info,u"clearanceMm"))g.envelopeEstimated=false;
     }
     return g;
 }
@@ -131,7 +134,7 @@ LabelTextDimensions labelTextDimensions(const QJsonObject &info)
 
 LabelFitCheck labelCircumferenceCheck(const LabelTextDimensions &text,const LabelGeometry &g)
 {
-    return limit(text.installedHeightMm,g.usablePerimeterMm,g.perimeterEstimated);
+    return limit(text.installedHeightMm,g.usablePerimeterMm,g.perimeterEstimated,g.perimeterUpperBound);
 }
 LabelFitCheck markerPrintHeightCheck(const QJsonObject &r,const LabelTextDimensions &t)
 {
@@ -195,6 +198,8 @@ QString labelClearCoverFit(const QJsonObject &r,const LabelGeometry &g,const QJs
     const auto e=value(r,u"expandedMm"),rec=value(r,u"recoveredMm");
     const auto c=value(info,u"diametricalSlideAllowanceMm"),grip=value(info,u"diametricalGripAllowanceMm");
     const auto temp=info.value(u"temperatureC");
+    if(const auto actual=value(info,u"measuredActualExpandedIdMm");actual&&g.installationMaximumMm&&!g.envelopeEstimated&&*actual<*g.installationMaximumMm)
+        return Tr::tr("CLEAR COVER DOES NOT FIT THE ASSEMBLY.");
     if(temp.isDouble()&&((r.value(u"serviceMinC").isDouble()&&temp.toDouble()<r.value(u"serviceMinC").toDouble())||
         (r.value(u"serviceMaxC").isDouble()&&temp.toDouble()>r.value(u"serviceMaxC").toDouble())))
         return Tr::tr("Outside documented service temperature range");
@@ -253,6 +258,34 @@ const QJsonObject *recommendedClearCover(const Library &library,const LabelGeome
     return best;
 }
 
+const QJsonObject *recommendedClearCover(const Library &library,const LayoutAccessory &label,
+                                        const ProtectionStack &stack,double ll,double target,double branchLength)
+{
+    const auto info=label.extra.value(u"labelSizing").toObject();
+    const QJsonObject *best=nullptr;
+    bool bestRt=false;
+    for(const auto &r:library.catalogParts){
+        if(r.value(u"type").toString()!=u"shrink-tubing"||!library.sleeving(catalogReference(r)))continue;
+        const auto lengths=labelCoverLengths(r,target,info);
+        if(lengths.stockTooShort||lengths.insufficientCut||!lengths.installedMaximumMm)continue;
+        LabelSizingLengths extent;extent.labelMm=ll;extent.coverMm=*lengths.installedMaximumMm;
+        if(!labelSizingFitsBranch(extent,label.offsetMm,branchLength,true))continue;
+        const auto g=labelGeometry(label,stack,ll,*lengths.installedMaximumMm);
+        auto candidateInfo=info;
+        if(catalogReference(r)!=label.coverSleevingId)candidateInfo.remove(u"measuredActualExpandedIdMm");
+        if(!labelClearCoverFit(r,g,candidateInfo).isEmpty())continue;
+        const auto anchor=storedLabelAnchor(label);
+        if(anchor&&anchor->gapMm-(*lengths.installedMaximumMm-ll)/2<info.value(u"datumKeepoutMm").toDouble())continue;
+        const bool rt=r.value(u"family").toString().contains(u"RT-375",Qt::CaseInsensitive);
+        if(!best||(rt&&!bestRt)||(rt==bestRt&&
+             (rt?r.value(u"expandedMm").toDouble()>best->value(u"expandedMm").toDouble()
+                :r.value(u"expandedMm").toDouble()<best->value(u"expandedMm").toDouble()))){
+            best=&r;bestRt=rt;
+        }
+    }
+    return best;
+}
+
 std::vector<LabelAnchor> labelAnchors(const Harness &h,const LayoutSegment &s)
 {
     std::vector<LabelAnchor> result;
@@ -298,7 +331,7 @@ void storeLabelAnchor(LayoutAccessory &label,const std::optional<LabelAnchor> &a
     QJsonArray route;for(const auto &id:a->route)route.append(id);
     label.extra[u"labelAnchor"]=QJsonObject{{QStringLiteral("mode"),QStringLiteral("connector-edge")},
        {QStringLiteral("connectorId"),a->connectorId},{QStringLiteral("nodeId"),a->nodeId},
-       {QStringLiteral("datum"),QStringLiteral("layout-endpoint")},{QStringLiteral("datumOffsetMm"),a->datumOffsetMm},
+       {QStringLiteral("datum"),a->datumOffsetMm!=0?QStringLiteral("measured-wire-exit-offset"):QStringLiteral("layout-endpoint")},{QStringLiteral("datumOffsetMm"),a->datumOffsetMm},
        {QStringLiteral("fromNodeB"),a->fromNodeB},{QStringLiteral("gapMm"),a->gapMm},{QStringLiteral("route"),route}};
 }
 std::optional<double> labelAnchorCenter(const Harness &h,const LayoutSegment &s,const LabelAnchor &a,double ll)

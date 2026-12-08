@@ -840,7 +840,7 @@ numerical tolerance, library or file-format version change.
 The existing schema remains backward compatible. The `offsetMm` on a label is
 always its entered segment center offset from node A; old files retain it
 unchanged. Optional `extra.labelAnchor` contains `mode` = `connector-edge`,
-`connectorId`, `nodeId`, `datum` = `layout-endpoint`, `datumOffsetMm`, the ordered
+`connectorId`, `nodeId`, `datum` = `layout-endpoint` or `measured-wire-exit-offset`, `datumOffsetMm`, the ordered
 prefix `route` segment IDs, `fromNodeB` and `gapMm` to the nearest finished label
 edge. Invalid routes retain the last center and need explicit review. A
 project may store `defaultEdgeGapMm` in `settings.extra.labelSizingDefaults`;
@@ -860,7 +860,7 @@ measurements. Optional `measuredSubstrateOdMm` (uniform round), `measuredPerimet
 (maximum OD on actual pass-over path), `installationPath`, `temperatureC`,
 `diametricalSlideAllowanceMm`, `diametricalGripAllowanceMm`,
 `installationProcessReviewed` describe distinct measured/supported geometry.
-Absent measurements are Unknown. `coverRecoveryBasis` distinguishes unknown,
+Optional `installedReservedPerimeterMm` (round circumference only), `datumKeepoutMm` and `measuredActualExpandedIdMm` record separately measured unusable perimeter, connector obstruction length, and the actual selected tube expanded ID. Absent measurements are Unknown. `coverRecoveryBasis` distinguishes unknown,
 full-recovery bound applicable and measured/trimmed; `coverCutToleranceMm`
 and `coverCutOverrideMm` are optional raw-cut inputs before waste. The assigned
 cover length is still the requested finished coverage; conditional installed

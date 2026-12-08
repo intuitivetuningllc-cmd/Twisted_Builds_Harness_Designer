@@ -128,10 +128,14 @@ public:
         lineEdit()->setPlaceholderText(Tr::tr("Search maker, family, color, size or P/N"));
         search->setCompletionMode(QCompleter::UnfilteredPopupCompletion);
         search->setCaseSensitivity(Qt::CaseInsensitive);
-        setCompleter(search);
+        // Attach directly to the line edit, not QComboBox's internal
+        // completion-to-model-index adapter: the filtered completer has its
+        // own model and exact ID roles, not combo model row numbers.
+        setCompleter(nullptr);
+        lineEdit()->setCompleter(search);
         lineEdit()->installEventFilter(this);
         connect(lineEdit(),&QLineEdit::textEdited,this,[this](const QString &query){
-            refill(query);search->setCompletionPrefix(QString());search->complete();
+            refill(query);search->popup()->setMinimumWidth(std::min(search->popup()->sizeHintForColumn(0)+36,700));search->setCompletionPrefix(QString());search->complete();
         });
         connect(this,qOverload<int>(&QComboBox::activated),this,[this](int index){
             if(index>=0)select(itemData(index).toString());
@@ -153,7 +157,7 @@ public:
     void select(const QString &id){
         if(findData(id)<0){restore();return;}
         const bool changed=selected!=id;
-        selected=id;restore();refill({});
+        selected=id;restore();
         if(changed&&onChosen)onChosen(selected);
     }
     QString assignedId() const{return selected;}
@@ -176,6 +180,9 @@ protected:
     bool eventFilter(QObject *object,QEvent *e) override{
         if(object==lineEdit()&&e->type()==QEvent::KeyPress){
             auto *key=static_cast<QKeyEvent *>(e);
+            if((key->key()==Qt::Key_Return||key->key()==Qt::Key_Enter)&&!search->popup()->isVisible()){
+                restore();return true; // unselected query never presses dialog OK
+            }
             if(key->key()==Qt::Key_Escape&&lineEdit()->text()!=assignedLabel()){
                 search->popup()->hide();restore();return true;
             }
@@ -363,12 +370,12 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
     lengthsForm->addRow(Tr::tr("From connector"),placementRow);
     bool initializeGap=creating&&anchorIndex!=0;
     std::optional<double> placementCenter=original.offsetMm;
-    const auto savedGap=savedAnchor?std::optional(savedAnchor->gapMm):std::nullopt;
+    auto gapBasis=savedAnchor?std::optional(savedAnchor->gapMm):std::nullopt;
     const auto readAnchor=[&]()->std::optional<calc::LabelAnchor>{
         const int index=fromConnector->currentData().toInt();
         if(index<0||size_t(index)>=anchors.size())return {};
         auto a=anchors[size_t(index)];
-        if(const auto gap=valueOf(distance,savedGap))a.gapMm=*gap;
+        if(const auto gap=valueOf(distance,gapBasis))a.gapMm=*gap;
         else a.gapMm=-1;
         return a;
     };
@@ -529,11 +536,13 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
     auto *installedHeight=field(fitForm,Tr::tr("Measured installed text height"),number(existing,u"installedTextHeightMm"));
     auto *substrateOd=field(fitForm,Tr::tr("Measured uniform round substrate OD beneath marker"),number(existing,u"measuredSubstrateOdMm"));
     auto *perimeter=field(fitForm,Tr::tr("Measured limiting usable substrate perimeter (not OD)"),number(existing,u"measuredPerimeterMm"));
+    auto *reserved=field(fitForm,Tr::tr("Installed unusable/overlap perimeter (round OD basis; blank unknown)"),number(existing,u"installedReservedPerimeterMm"));
     auto *protrusion=field(fitForm,Tr::tr("Measured local knot or protrusion envelope OD"),number(existing,u"localProtrusionOdMm"));
     auto *build=field(fitForm,Tr::tr("Maximum radial label build including overlap"),number(existing,u"radialBuildMm"));
     auto *maximum=field(fitForm,Tr::tr("Measured maximum OD over label"),number(existing,u"measuredCoveredOdMm"));
     auto *minimum=field(fitForm,Tr::tr("Measured minimum OD at cover ends"),number(existing,u"measuredMinimumOdMm"));
     auto *clearance=field(fitForm,Tr::tr("Maximum OD tube must pass"),number(existing,u"clearanceMm"));
+    auto *actualExpanded=field(fitForm,Tr::tr("Measured actual expanded ID of selected clear tube"),number(existing,u"measuredActualExpandedIdMm"));
     auto *endA=field(fitForm,Tr::tr("Measured minimum OD at cover end A"),number(existing,u"measuredEndAOdMm"));
     auto *endB=field(fitForm,Tr::tr("Measured minimum OD at cover end B"),number(existing,u"measuredEndBOdMm"));
     auto *installPath=new QComboBox(&dialog);
@@ -557,6 +566,7 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
     auto *cutTol=field(fitForm,Tr::tr("Raw cut length tolerance (+/-) before waste"),number(existing,u"coverCutToleranceMm"));
     auto *cutOverride=field(fitForm,Tr::tr("Raw cover cut length override"),number(existing,u"coverCutOverrideMm"));
     auto *datumOffset=field(fitForm,Tr::tr("Physical datum to layout endpoint offset"),savedAnchor?std::optional(savedAnchor->datumOffsetMm):std::nullopt);
+    auto *keepout=field(fitForm,Tr::tr("Measured connector/boot/backshell keep-out length from datum"),number(existing,u"datumKeepoutMm"));
     auto *defaultGap=field(defaultsForm,Tr::tr("Default connector edge gap (blank = clicked position)"),number(h.settings.extra.value(u"labelSizingDefaults").toObject(),u"defaultEdgeGapMm"));
     const auto originalTemperature=number(existing,u"temperatureC");
     const QString temperatureText=originalTemperature?QLocale().toString(*originalTemperature,'g',12):QString();
@@ -594,10 +604,10 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
             std::pair{slide,QStringView(u"diametricalSlideAllowanceMm")},std::pair{grip,QStringView(u"diametricalGripAllowanceMm")},
             std::pair{cutTol,QStringView(u"coverCutToleranceMm")},std::pair{cutOverride,QStringView(u"coverCutOverrideMm")},
             std::pair{printBand,QStringView(u"measuredPrintableHeightMm")},std::pair{printBandWidth,QStringView(u"measuredPrintableWidthMm")},
-            std::pair{rawMarker,QStringView(u"rawMarkerCutMm")}}){
+            std::pair{rawMarker,QStringView(u"rawMarkerCutMm")},std::pair{keepout,QStringView(u"datumKeepoutMm")},std::pair{reserved,QStringView(u"installedReservedPerimeterMm")},std::pair{actualExpanded,QStringView(u"measuredActualExpandedIdMm")}}){
             if(edit->text().trimmed().isEmpty()){info.remove(key);continue;}
             const auto v=valueOf(edit,number(existing,key));
-            if(!v||*v<0||(*v==0&&key!=u"radialBuildMm"&&key!=u"coverCutToleranceMm")){
+            if(!v||*v<0||(*v==0&&key!=u"radialBuildMm"&&key!=u"coverCutToleranceMm"&&key!=u"datumKeepoutMm"&&key!=u"installedReservedPerimeterMm")){
                 fitError=Tr::tr("Invalid fit measurement: %1. Enter a valid nonnegative build or positive diameter, or clear it if unknown.").arg(edit->accessibleName());
                 return false;
             }
@@ -721,9 +731,9 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
             anchor->datumOffsetMm=valueOf(datumOffset,savedAnchor?std::optional(savedAnchor->datumOffsetMm):std::nullopt).value_or(0);
             if(calculated&&initializeGap){
                 const auto defaultValue=valueOf(defaultGap,number(h.settings.extra.value(u"labelSizingDefaults").toObject(),u"defaultEdgeGapMm"));
-                if(const auto gap=defaultValue?defaultValue:calc::labelAnchorGap(h,segment,*anchor,placementCenter.value_or(original.offsetMm),calculated->labelMm)){
-                    anchor->gapMm=*gap;
-                    const QSignalBlocker block(distance);distance->setText(precise(*gap,units,false));
+                if(const auto gap=(creating&&defaultValue)?defaultValue:calc::labelAnchorGap(h,segment,*anchor,placementCenter.value_or(original.offsetMm),calculated->labelMm)){
+                    anchor->gapMm=*gap;gapBasis=*gap;
+                    gapBasis=*gap;const QSignalBlocker block(distance);distance->setText(precise(*gap,units,false));
                 }
                 initializeGap=false;
             }
@@ -797,6 +807,8 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
                 Tr::tr("Exact printable axial length unknown."),Tr::tr("Review pre-recovery print width."));
             displayCheck(calc::markerDiameterCheck(*marker,g),Tr::tr("SELECTED LABEL DOES NOT FIT THIS HARNESS DIAMETER."),
                 Tr::tr("Exact label cable range or substrate OD unknown."),Tr::tr("Choose suitable stock or measure the completed underlay."));
+            if(auto capacity=number(*marker,u"lengthMm"))
+                stockIssues<<Tr::tr("Published raw stock length %1; not an installed length or exact printable band.").arg(precise(*capacity,units));
             if(auto raw=number(info,u"rawMarkerCutMm"))
                 if(auto capacity=number(*marker,u"lengthMm");capacity&&*raw>*capacity){
                     warnings<<Tr::tr("LABEL CUT LENGTH EXCEEDS PHYSICAL STOCK. Required %1; available %2.").arg(precise(*raw,units),precise(*capacity,units));
@@ -806,20 +818,35 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
         if(coverSelected){
             if(bounds.insufficientCut||bounds.stockTooShort){warnings<<Tr::tr("CLEAR COVER CUT LENGTH OR STOCK CAPACITY IS INSUFFICIENT.");hardFailure=true;}
             const auto reason=selectedFitText(a);
+            if(reason.contains(QStringLiteral("CLEAR COVER DOES NOT FIT THE ASSEMBLY"),Qt::CaseInsensitive)){
+                warnings<<reason+Tr::tr(" Required path OD %1; measured tube ID %2.").arg(precise(g.installationMaximumMm.value_or(0),units),precise(number(info,u"measuredActualExpandedIdMm").value_or(0),units));hardFailure=true;
+            }
             if(reason.contains(Tr::tr("Outside guaranteed sizing window"),Qt::CaseInsensitive)||reason.contains(Tr::tr("Outside documented service temperature"),Qt::CaseInsensitive))
                 warnings<<Tr::tr("CLEAR COVER: %1. Review actual dimensions and process.").arg(reason);
             if(!bounds.installedMaximumMm)stockIssues<<Tr::tr("Installed coverage length bounds unknown; target only, verify actual cut and intrusion.");
             if(bounds.conditional)stockIssues<<Tr::tr("Full-recovery length bounds are conditional; confirm applicability or measured/trimmed coverage.");
         }
         if(!fitValid)warnings<<fitError;
-        if(anchor&&coverSelected&&calculated){
-            const double edgeGap=anchor->gapMm-(occupiedCover-calculated->labelMm)/2;
-            if(edgeGap<0){warnings<<Tr::tr("CLEAR COVER INTRUDES PAST CONNECTOR DATUM");hardFailure=true;}
+        if(anchor&&calculated){
+            const auto keep=number(info,u"datumKeepoutMm");
+            if(keep&&anchor->gapMm<*keep){
+                warnings<<Tr::tr("LABEL INTRUDES INTO CONNECTOR KEEP-OUT. Gap %1; required %2.").arg(precise(anchor->gapMm,units),precise(*keep,units));hardFailure=true;
+            }
+            if(coverSelected){
+                const double edgeGap=anchor->gapMm-(occupiedCover-calculated->labelMm)/2;
+                if(edgeGap<keep.value_or(0)){
+                    warnings<<Tr::tr("CLEAR COVER INTRUDES INTO CONNECTOR KEEP-OUT. Edge gap %1; required %2.").arg(precise(edgeGap,units),precise(keep.value_or(0),units));hardFailure=true;
+                }
+            }
+            if(const auto *c=model->find<Connector>(anchor->connectorId);c&&(!c->backshellPartNumber.isEmpty()||!c->strainReliefPartNumber.isEmpty())&&!keep)
+                stockIssues<<Tr::tr("Measure connector/backshell/boot keep-out from the chosen datum; no physical intrusion clearance is established.");
         }
         if(warnings.isEmpty())validation->setText(coverSelected?Tr::tr("Centered finished lengths fit within the branch. Fit details show print and installation limits."):
             Tr::tr("Centered finished label fits within the branch. None selected: cover length suggested only. Review wrap/stock in Fit details."));
         else validation->setText(warnings.join(u'\n'));
         const auto dim=[&](std::optional<double> n){return n?precise(*n,units):Tr::tr("unknown");};
+        if(calculated&&wrap.state==calc::LabelFitState::Unknown)
+            validation->setText(validation->text()+Tr::tr("\nInstalled wrap fit unknown: enter installed text height and local usable perimeter."));
         stockInfo->setText(stockIdentity()+u'\n'+Tr::tr("Pre-recovery print W %1 / H %2; installed text W %3 / H %4. Substrate usable perimeter %5 (%6). %7")
             .arg(dim(textDimensions.printWidthMm),dim(textDimensions.printHeightMm),dim(textDimensions.installedWidthMm),dim(textDimensions.installedHeightMm),
                  dim(g.usablePerimeterMm),g.perimeterEstimated?Tr::tr("round packing/layer estimate"):Tr::tr("measured or unknown"),stockIssues.join(u' ')));
@@ -832,22 +859,24 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
         // Diameter-based marker recommendation is explicitly qualified; an
         // unknown print band or glyph transform cannot imply fully verified fit.
         const auto *rec=calculated&&fitValid?calc::recommendedMarker(library,g,textDimensions,marker?marker->value(u"color").toString():QString()):nullptr;
+        if(rec&&catalogReference(*rec)==stockRef&&hardFailure)rec=nullptr;
         suggestedStock=rec?catalogReference(*rec):QString();
-        recLabel->setText(rec?Tr::tr("%1 (%2 OD; print/installed fit requires review)").arg(materialDisplay(*rec),g.substrate.estimated?Tr::tr("estimated"):Tr::tr("measured")):
-            Tr::tr("Unavailable: verify local OD, cable range and text capacity."));
+        recLabel->setText(Tr::tr("Current: %1. ").arg(stockNumber.isEmpty()?Tr::tr("None"):stockNumber)
+            +(rec?Tr::tr("%1 (%2 OD %3-%4; print/installed fit review)").arg(materialDisplay(*rec),g.substrate.estimated?Tr::tr("estimated"):Tr::tr("measured"),dim(g.substrate.minimumMm),dim(g.substrate.maximumMm)):
+            (g.substrate.minimumMm?Tr::tr("No documented candidate for current diameter/text; review measurements."):Tr::tr("Unavailable: measure local substrate OD."))));
         stock->markRecommendation(suggestedStock);useLabel->setEnabled(rec&&suggestedStock!=stockRef);
         const bool markerBasisMatches=marker&&!hardFailure&&(!rec||suggestedStock==stockRef);
-        const auto *recommended=calculated&&fitValid&&markerBasisMatches?calc::recommendedClearCover(library,g,info,calculated->coverMm):nullptr;
-        if(recommended){
-            auto candidate=a;candidate.coverSleevingId=catalogReference(*recommended);
-            const auto b=coverBounds(candidate,recommended,calculated->coverMm);
-            const auto cg=geometry(candidate,calculated->labelMm,b.installedMaximumMm.value_or(calculated->coverMm));
-            auto l=*calculated;l.coverMm=b.installedMaximumMm.value_or(calculated->coverMm);
-            if(!calc::labelClearCoverFit(*recommended,cg,info).isEmpty()||!offset||!calc::labelSizingFitsBranch(l,*offset,segment.lengthMm,true))recommended=nullptr;
-        }
+        if(calculated&&anchor)calc::storeLabelAnchor(a,anchor);
+        const auto *recommended=calculated&&fitValid&&markerBasisMatches&&offset
+            ?calc::recommendedClearCover(library,a,stack,calculated->labelMm,calculated->coverMm,segment.lengthMm):nullptr;
         suggestedCover=recommended?catalogReference(*recommended):QString();
-        recCover->setText(recommended?Tr::tr("%1 (%2; verify recovery/process)").arg(materialDisplay(*recommended),g.envelopeEstimated?Tr::tr("estimated"):Tr::tr("measured bounds")):
-            markerBasisMatches?Tr::tr("Unavailable: marker build, path OD, both end ODs, allowances and temperature needed."):Tr::tr("Choose/review recommended marker build first."));
+        const QString currentCover=selectedRecord?selectedRecord->value(u"partNumber").toString():a.coverSleevingId;
+        const bool inputComplete=g.installationMaximumMm&&g.endAContactMm&&g.endBContactMm&&number(info,u"diametricalSlideAllowanceMm")&&number(info,u"diametricalGripAllowanceMm")&&number(info,u"temperatureC")&&processReviewed->isChecked();
+        recCover->setText(Tr::tr("Current: %1. ").arg(currentCover.isEmpty()?Tr::tr("None"):currentCover)+
+            (recommended?Tr::tr("%1 (%2; path %3, ends %4/%5%6)").arg(materialDisplay(*recommended),g.envelopeEstimated?Tr::tr("estimated"):Tr::tr("measured"),dim(g.installationMaximumMm),dim(g.endAContactMm),dim(g.endBContactMm),
+                coverBounds(a,recommended,calculated->coverMm).conditional?Tr::tr("; recovery conditional"):QString()):
+            !markerBasisMatches?Tr::tr("Select/review marker size and installed build first."):
+            inputComplete?Tr::tr("No candidate passes sizing/length bounds; review fit."):Tr::tr("Unavailable: complete build, path/end OD, allowance and process inputs.")));
         parts->markRecommendation(suggestedCover);useCover->setEnabled(recommended&&suggestedCover!=a.coverSleevingId);
         buttons->button(QDialogButtonBox::Ok)->setEnabled(branchFits&&fitValid&&!hardFailure);
         updating=false;
@@ -864,7 +893,7 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
         if(source->currentIndex()==1)manualText=printed->text();
         refresh();
     });
-    for(auto *edit:{manualLabel,manualCover,distance,build,maximum,minimum,clearance,temperature,printHeight,installedWidth,installedHeight,substrateOd,perimeter,protrusion,endA,endB,slide,grip,cutTol,cutOverride,datumOffset,defaultGap,printBand,printBandWidth,printerProfile,rawMarker})QObject::connect(edit,&QLineEdit::textChanged,&dialog,refresh);
+    for(auto *edit:{manualLabel,manualCover,distance,build,maximum,minimum,clearance,temperature,printHeight,installedWidth,installedHeight,substrateOd,perimeter,protrusion,endA,endB,slide,grip,cutTol,cutOverride,datumOffset,defaultGap,printBand,printBandWidth,printerProfile,rawMarker,keepout,reserved,actualExpanded})QObject::connect(edit,&QLineEdit::textChanged,&dialog,refresh);
     for(auto *spin:{labelFactor,coverFactor,projectLabel,projectCover})QObject::connect(spin,&QDoubleSpinBox::valueChanged,&dialog,refresh);
     for(auto *check:{labelDefault,coverDefault})QObject::connect(check,&QCheckBox::toggled,&dialog,refresh);
     QObject::connect(labelMode,&QComboBox::currentIndexChanged,&dialog,[&]{
@@ -891,7 +920,7 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
         if(auto anchor=readAnchor()){
             if(calculated){
                 if(const auto gap=calc::labelAnchorGap(h,segment,*anchor,center,calculated->labelMm)){
-                    const QSignalBlocker block(distance);distance->setText(precise(*gap,units,false));
+                    gapBasis=*gap;const QSignalBlocker block(distance);distance->setText(precise(*gap,units,false));
                 }
             }else initializeGap=true;
         }else{initializeGap=false;const QSignalBlocker block(distance);distance->setText(precise(center,units,false));}
@@ -900,7 +929,15 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
     QObject::connect(installPath,&QComboBox::currentIndexChanged,&dialog,refresh);
     QObject::connect(recoveryBasis,&QComboBox::currentIndexChanged,&dialog,refresh);
     QObject::connect(processReviewed,&QCheckBox::toggled,&dialog,refresh);
-    parts->onChosen=[&](const QString &){refresh();};
+    QString confirmedCover=original.coverSleevingId;
+    parts->onChosen=[&](const QString &choice){
+        if(!choice.isEmpty()&&choice!=confirmedCover){
+            // A physical ID measurement is tied to the exact tube identity.
+            const QSignalBlocker blocker(actualExpanded);actualExpanded->clear();
+            confirmedCover=choice;
+        }
+        refresh();
+    };
     stock->onChosen=[&](const QString &choice){
         const QString before=stockRef;
         if(choice==QStringLiteral("@none")){stockNumber.clear();stockRef.clear();}

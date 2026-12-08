@@ -158,6 +158,10 @@ private slots:
         text=labelTextDimensions(info);QCOMPARE(labelCircumferenceCheck(text,g).state,LabelFitState::Fails);
         QCOMPARE(markerPrintHeightCheck(marker,text).state,LabelFitState::Fails);
         QCOMPARE(markerDiameterCheck(marker,g).state,LabelFitState::Fits);
+        QJsonObject prescored{{u"verification"_s,u"source-backed"_s},{u"lengthMm"_s,12.7}};
+        text.printWidthMm=32;text.printWidthEstimated=false;
+        QCOMPARE(markerPrintWidthCheck(prescored,text).state,LabelFitState::Fails);
+        // A measured circumference is not an inferred circular pass-over OD.
         info[u"measuredPerimeterMm"]=15;info.remove(u"measuredSubstrateOdMm");
         label.extra[u"labelSizing"]=info;g=labelGeometry(label,stack,20,30);
         QCOMPARE(g.usablePerimeterMm,std::optional(15.0));QCOMPARE(g.installationMaximumMm,std::optional(8.5));
@@ -221,6 +225,16 @@ private slots:
             // Invalid stored prefix cannot silently switch to another route.
             saved->route.push_back(u"missing"_s);QVERIFY(!labelAnchorCenter(h,s,*saved,40));
         }
+        auto remote=sample();const auto s2=remote.layoutSegments[1];
+        auto remoteAnchors=labelAnchors(remote,s2);
+        const auto anchor=std::find_if(remoteAnchors.begin(),remoteAnchors.end(),[](const auto &a){return a.connectorId==u"ecu";});
+        QVERIFY(anchor!=remoteAnchors.end());QCOMPARE(anchor->route,std::vector<QString>{u"seg1"_s});
+        auto converted=*anchor;
+        const auto gap=labelAnchorGap(remote,s2,converted,50,40);QVERIFY(gap);QCOMPARE(*gap,330.0);
+        converted.gapMm=*gap;QCOMPARE(labelAnchorCenter(remote,s2,converted,40),std::optional(50.0));
+        QCOMPARE(labelAnchorCenter(remote,s2,converted,50),std::optional(55.0));
+        std::erase_if(remote.layoutSegments,[](const auto &x){return x.id==u"seg1";});
+        QVERIFY(!labelAnchorCenter(remote,s2,converted,40));
     }
 
     void localLabelAndCoverFit()

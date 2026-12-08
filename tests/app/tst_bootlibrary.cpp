@@ -1268,7 +1268,7 @@ private slots:
         LayoutAccessory label;label.id=u"size-label"_s;label.kind=AccessoryKind::Label;label.segmentId=u"seg1"_s;
         label.offsetMm=150;label.text=u"Club racing Conn"_s;label.notes=u"Keep"_s;
         for(const auto &p:library.catalogParts){
-            if(p.value(u"partNumber").toString()==u"0173830001"){label.partNumber=u"0173830001"_s;label.extra[u"catalogRef"]=catalogReference(p);}
+            if(p.value(u"partNumber").toString()==u"18057"){label.partNumber=u"18057"_s;label.extra[u"catalogRef"]=catalogReference(p);}
             if(p.value(u"partNumber").toString()==u"NB17592001")label.coverSleevingId=catalogReference(p);
         }
         QVERIFY(!label.coverSleevingId.isEmpty()&&!label.partNumber.isEmpty());
@@ -2182,17 +2182,21 @@ private slots:
                 }
                 if(!index.isValid()){c->popup()->hide();return false;}
                 if(select){
-                    const auto *unused=c->popup();Q_UNUSED(unused);
-                    c->popup()->scrollTo(index);QCoreApplication::processEvents();
-                    const auto rect=c->popup()->visualRect(index);
-                    if(c->popup()->isVisible()&&!rect.isEmpty())QTest::mouseClick(c->popup()->viewport(),Qt::LeftButton,Qt::NoModifier,rect.center());
-                    else emit c->activated(index);
+                    auto *popup=c->popup();
+                    if(!popup->isVisible())return false;
+                    // The popup model is the actual completion model. Use
+                    // its visual row, not a combo index or direct signal.
+                    popup->scrollTo(index);QCoreApplication::processEvents();
+                    const auto rect=popup->visualRect(index);
+                    if(rect.isEmpty())return false;
+                    QTest::mouseClick(popup->viewport(),Qt::LeftButton,Qt::NoModifier,rect.center());
                     QCoreApplication::processEvents();
+                    if(combo->currentData().toString()!=wanted)qWarning()<<"Material selection result"<<combo->currentData()<<combo->currentText()<<wanted;
                     return combo->currentData().toString()==wanted;
                 }
                 c->popup()->hide();QTest::keyClick(line,Qt::Key_Escape);QCoreApplication::processEvents();return true;
             };
-            for(const auto &q:{u"clear"_s,u"375"_s,u"RT375"_s,u"RT-375"_s,u"Raychem"_s,u"3/8"_s,u"SH RT-375"_s})
+            for(const auto &q:{u"clear"_s,u"375"_s,u"RT375"_s,u"RT-375"_s,u"Raychem"_s,u"3/8"_s,u"RT375 3/8"_s,u"SH RT-375"_s})
                 check(search(cover,q,coverRef,false),"eligible direct cover alias");
             check(search(cover,u"RNF"_s,ref(u"ES97544001"),false),"RNF family");
             check(search(cover,u"1/4"_s,ref(u"NB15964001"),false)&&search(cover,u"1/2"_s,ref(u"NB15944001"),false),"fraction sizes");
@@ -2200,6 +2204,8 @@ private slots:
             check(search(stock,u"yellow"_s,ref(u"18058"),false),"DYMO yellow distinct");
             check(search(stock,u"18057"_s,markerRef,true),"exact material popup selection");
             check(cover->currentData().toString().isEmpty(),"typing cover queries does not assign");
+            check(search(cover,u"NB16104001"_s,coverRef,true),"exact cover popup selection");
+            cover->setCurrentIndex(cover->findData(QString()));emit cover->activated(cover->currentIndex());
             text->setPlainText(u"ABC\nD"_s);source->setCurrentIndex(1);printed->setText(u"8"_s);
             from->setCurrentIndex(1);gap->setText(u"20"_s);
             const auto put=[&](QString caption,QString value){auto *edit=named<QLineEdit>(*d,caption);if(!edit){valid=false;return;}edit->setText(value);};
