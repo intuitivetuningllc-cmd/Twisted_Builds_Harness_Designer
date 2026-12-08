@@ -6,6 +6,10 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
+      catalog_validation_only:
+        description: 'Run only the isolated Pro8 catalog/core validation (no application packaging)'
+        type: boolean
+        default: false
       macos_runner:
         description: 'Standard macOS 15 runner (Intel fallback if ARM queue is unavailable)'
         type: choice
@@ -22,7 +26,39 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  catalog-validation:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.catalog_validation_only }}
+    name: Pro8 catalog validation (core only)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          arch: linux_gcc_64
+          cache: true
+      - uses: lukka/get-cmake@latest
+      - name: Configure and build only the four core tests
+        run: |
+          cmake --preset release -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR"
+          cmake --build --preset release --target tst_catalogcsv tst_partfit tst_bom tst_tbhfile
+      - name: Execute Pro8 importer, project, fit and BOM tests
+        run: |
+          set -o pipefail
+          mkdir -p catalog-validation-evidence
+          git rev-parse HEAD > catalog-validation-evidence/BUILD-COMMIT.txt
+          ctest --preset release -R '^(tst_catalogcsv|tst_partfit|tst_bom|tst_tbhfile)$' --verbose --output-junit "$PWD/catalog-validation-evidence/core-tests.xml" | tee catalog-validation-evidence/core-tests.txt
+          grep -q 'PASS.*pro8BcMatingHeaderUpdatePack' catalog-validation-evidence/core-tests.txt
+          grep -q 'PASS.*pro8AbcCumulativeTerminationPack' catalog-validation-evidence/core-tests.txt
+      - name: Upload core test evidence only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pro8-catalog-validation-${{ github.sha }}
+          path: catalog-validation-evidence/
+          if-no-files-found: warn
   build:
+    if: ${{ !inputs.catalog_validation_only }}
     name: ${{ matrix.name }}
     strategy:
       fail-fast: false

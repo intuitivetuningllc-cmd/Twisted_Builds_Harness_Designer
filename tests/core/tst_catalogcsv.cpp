@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "io/CatalogCsv.h"
 #include "io/HarnessJson.h"
+#include "io/TbhFile.h"
 #include "io/PartsCsv.h"
 #include "bom/Bom.h"
 #include "calc/Bundle.h"
+#include "calc/PartFit.h"
 #include "model/HarnessModel.h"
 #include "model/Library.h"
 #include "model/ConnectorCatalog.h"
@@ -11,6 +13,7 @@
 #include <QFile>
 #include <QJsonDocument>
 #include <QSet>
+#include <QTemporaryDir>
 #include <QTest>
 
 using namespace Qt::StringLiterals;
@@ -402,6 +405,10 @@ private slots:
             QVERIFY(contact);
             // Never project a false unconditional fit envelope from the bands.
             QVERIFY(!contact->wireMin && !contact->wireMax && !contact->insulationMinMm && !contact->insulationMaxMm);
+            for (double area : {0.3, 0.35, 0.5, 0.75, 1.25})
+                QCOMPARE(calc::wireSizeFit(*contact, Gauge{area, GaugeSystem::Mm2}), calc::Fit::Unknown);
+            for (double od : {1.4, 1.6, 1.9, 2.2})
+                QCOMPARE(calc::insulationFit(*contact, od), calc::Fit::Unknown);
         }
         QVERIFY(sequential.pinPart(PinPartKind::Plug, plug));
         const auto dispute = record(sequential, u"6473423-1"_s);
@@ -410,6 +417,10 @@ private slots:
         const auto keep = cat::apply(enriched, sequentialPreview);
         for (const auto &pn : housings) QCOMPARE(record(keep, pn), record(enriched, pn));
         auto locked = enriched;
+        const QJsonObject custom{{u"schemaVersion"_s, 1}, {u"category"_s, u"contacts-seals-plugs"_s},
+            {u"type"_s, u"contact"_s}, {u"manufacturer"_s, u"Test-only custom"_s},
+            {u"partNumber"_s, u"CUSTOM-KEEP"_s}, {u"description"_s, u"Custom retained"_s}};
+        locked.catalogParts.push_back(custom);
         for (auto &part : locked.catalogParts)
             if (part.value(u"partNumber").toString() == housings.at(1)) {
                 part[u"locked"] = true;
@@ -419,8 +430,21 @@ private slots:
         QVERIFY2(lockedPreview.error.isEmpty(), qPrintable(lockedPreview.error));
         for (const auto &row : lockedPreview.rows)
             if (row.incoming.value(u"partNumber").toString() == housings.at(1)) QVERIFY(row.change == cat::Change::Locked);
-        QCOMPARE(record(cat::apply(locked, lockedPreview, conflicts(sequentialPreview)), housings.at(1)),
+        const auto retained = cat::apply(locked, lockedPreview, conflicts(sequentialPreview));
+        QCOMPARE(record(retained, housings.at(1)),
                  record(locked, housings.at(1)));
+        const auto *keptCustom = catalogPartByReference(retained, catalogReference(custom));
+        QVERIFY(keptCustom);
+        QCOMPARE(*keptCustom, custom);
+        for (const auto &row : sequentialPreview.rows) {
+            if (row.incoming.value(u"type").toString() != u"header") continue;
+            auto earlier = row.existing;
+            auto current = row.incoming;
+            QCOMPARE(row.change, cat::Change::Conflict);
+            QVERIFY(earlier.value(u"packVersion") != current.value(u"packVersion"));
+            earlier.remove(u"packVersion"); current.remove(u"packVersion");
+            QCOMPARE(earlier, current);
+        }
         const auto csv = cat::exportCsv(fresh);
         const auto csvPreview = cat::previewCsv(csv, {});
         QVERIFY2(csvPreview.error.isEmpty(), qPrintable(csvPreview.error));
@@ -430,6 +454,64 @@ private slots:
         const auto repeat = cat::previewPack(data, fresh);
         QVERIFY2(repeat.error.isEmpty(), qPrintable(repeat.error));
         for (const auto &row : repeat.rows) QVERIFY(row.change == cat::Change::Duplicate);
+
+        // A deliberately tiny temporary harness, not the user's Pro8 project.
+        // A wire between two logical pins consumes two contacts; one explicitly
+        // plugged unused cavity consumes one plug, not the bag of 50,000.
+        Harness sample;
+        Connector housing;
+        housing.id = u"test-housing"_s; housing.label = u"Test A"_s;
+        housing.manufacturer = u"TE Connectivity"_s; housing.partNumber = housings.front();
+        const auto housingRecord = record(fresh, housing.partNumber);
+        housing.extra[u"catalogRef"] = catalogReference(housingRecord);
+        housing.gender = Gender::Female;
+        for (int i = 1; i <= 34; ++i) {
+            Pin pin;
+            pin.id = u"p%1"_s.arg(i); pin.label = QString::number(i);
+            housing.pins.push_back(pin);
+        }
+        housing.pins[0].terminalPartNumber = contacts.at(0);
+        housing.pins[1].terminalPartNumber = contacts.at(2);
+        housing.pins[2].isCavityPlug = true;
+        housing.pins[2].plugPartNumber = plug;
+        sample.connectors = {housing};
+        Wire wire;
+        wire.id = u"test-wire"_s; wire.name = u"Test wire"_s;
+        wire.endA = PinRef{housing.id, housing.pins[0].id}; wire.endB = PinRef{housing.id, housing.pins[1].id};
+        wire.gauge = Gauge{0.3, GaugeSystem::Mm2}; wire.baseColor = u"Red"_s; wire.lengthOverrideMm = 100;
+        sample.wires = {wire};
+        sample.library = usedLibraryEntries(sample, sequential);
+        for (const auto &pn : {housing.partNumber, contacts.at(0), contacts.at(2), plug}) {
+            QVERIFY(!record(sample.library, pn).isEmpty());
+            QCOMPARE(record(sample.library, pn), record(sequential, pn));
+        }
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const auto path = dir.filePath(u"pro8-validation.tbh"_s);
+        QString error;
+        QVERIFY2(writeTbhFile(path, sample, &error), qPrintable(error));
+        const auto reopened = readTbhFile(path, &error);
+        QVERIFY2(reopened, qPrintable(error));
+        QCOMPARE(reopened->connectors, sample.connectors);
+        QCOMPARE(reopened->wires, sample.wires);
+        QVERIFY(reopened->library.catalogParts == sample.library.catalogParts);
+        HarnessModel model;
+        model.reset(*reopened);
+        const auto result = bom::buildBom(model.harness(), model.library());
+        int plugs = 0, terminals = 0, seals = 0;
+        for (const auto &part : result.parts) {
+            if (part.category == bom::PartCategory::CavityPlug) {
+                QCOMPARE(part.partNumber, plug); plugs += part.quantity;
+            }
+            if (part.category == bom::PartCategory::Terminal) {
+                QVERIFY(part.partNumber == contacts.at(0) || part.partNumber == contacts.at(2));
+                terminals += part.quantity;
+            }
+            if (part.category == bom::PartCategory::Seal) seals += part.quantity;
+        }
+        QCOMPARE(plugs, 1); QCOMPARE(terminals, 2); QCOMPARE(seals, 0);
+        QCOMPARE(calc::wireSizeFit(*model.library().pinPart(PinPartKind::Terminal, contacts.at(2)), wire.gauge), calc::Fit::Unknown);
+        QCOMPARE(record(reopened->library, contacts.at(2)).value(u"details"), record(fresh, contacts.at(2)).value(u"details"));
     }
 
     void selectorRecordsUseSourceIdentityAndKeepEvidence();
