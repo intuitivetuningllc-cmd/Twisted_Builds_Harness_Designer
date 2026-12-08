@@ -1,5 +1,8 @@
 # Twisted Builds Harness Designer — Master Requirements and RapidHarness Review
 
+> **Current checkpoint — CatalogReview1.11 delivery and monitoring correction, December 8, 2026 (America/New_York):** Section 36 records completed developer work and Section 37 independently reviews the published build/artifact evidence. **CR111-01–03 remain awaiting user acceptance.** The earlier 1.4 monitor had been paused; a new hourly **Twisted Builds updates** task is active for this conversation. After the bounded checks, the primary work is real-parts library completion under 33.4/36.5. Earlier checkpoints remain history.
+
+
 > **Current checkpoint — multiline label correction, December 7, 2026 (America/New_York):** **Section 35 controls the revised CatalogReview1.11 handoff** and supersedes only Section 34.3's single-line restriction. Enter in label Text creates a new line; font-based sizing uses the widest line and separate full block height. Retain Arial 12 pt defaults, both 1.25 factors, measured/manual modes and removal of the duplicate sidebar Cover length editor. After this bounded update and its checks, return to real-parts library completion under Section 33.4. Earlier checkpoints remain history; this is a requirements update, not implementation evidence.
 
 
@@ -2318,3 +2321,43 @@ No new user acceptance marked passed. Font geometry is not a printer calibration
 ### 36.5 Next primary work: real-parts library completion
 
 The bounded 1.11 software update and its developer verification are complete. As directed in Section 33.4, the next primary work is **completing the real-parts library**, not another software-refinement cycle. Retain the 151-record/143 assignable baseline and eight prior catalog-only gaps without calling the library complete. Prioritize exact manufacturer drawings and cavity labels/maps (including unresolved DTM04-12PD and count-only headers), verified mate/header/contact/seal/plug and boot/accessory compatibility and documented dimensions/specifications; resolve or flag disputed/missing fields from primary sources. Preserve all existing assignments/source revisions and user custom records; do not invent data or silently substitute parts. Any software changes during library work must be narrowly necessary to import, classify, search, select, preserve or use those real records. Keep section 32 recommendation interface, printer integration and broader manufacturing features deferred and unstruck.
+
+
+## 37. CatalogReview1.11 notification gap, monitoring correction and delivery review
+
+**Recorded:** December 8, 2026 (America/New_York). The user reports Codex is done and asks why no update appeared after more than an hour. This section preserves Section 33.5's earlier history and records the actual current scheduling state and correction.
+
+### 37.1 Cause of the missing update
+
+A private inspection of the available scheduled tasks found **no active Twisted Builds monitor for the current work**. The only earlier software task was **CatalogReview1.4 readiness**, paused in another conversation. Its last recorded run completed on December 6 at 11:30:34 AM Eastern; that run's stored result includes a 1.4 readiness report and says readiness monitoring was disabled, as its one-version task instruction specified. Recorded output does not establish notification delivery/read status.
+
+Thus the current 1.11 completion was not being watched by an active task. The previous reply recorded the ten-minute scheduling limit but did not verify or establish ongoing monitoring for the subsequent revisions. This was a setup/continuity gap; do not describe it as an unexplained failed 1.11 notification or imply a monitor was running when none was active.
+
+### 37.2 Corrected ongoing monitoring
+
+A new **Twisted Builds updates** task was created successfully and verified active, attached to this originating conversation. Its schedule is **hourly**, timezone **America/New_York**, with a condition-watch prompt. The scheduler returned an initial scheduled check of **December 8, 2026, 7:23:48 AM Eastern**; this is a scheduled occurrence, not proof of execution or delivery.
+
+The task reads this repository's feature/catalog-stage-2a branch, Issue #2, current canonical Master, CI and artifacts. It reports meaningful new completion reports, corrected packages or serious actionable blockers with evidence and direct links. It stays enabled across subsequent approved revisions and suppresses duplicate/no-change reports. CatalogReview1.11 at app commit 08a3fc1d31e43f381107f163f72480e39428c2b2 is its already-reported starting baseline, with CR111-01–03 still awaiting user acceptance.
+
+The monitor is read-only and does not control the private local Codex session, post GitHub comments, edit code, run builds, merge or publish. GitHub completion evidence must be available to be detected. It reports access blockers explicitly. The older paused 1.4 task was left as history.
+
+Ten-minute recurring polling remains unsupported by the available scheduling service; the highest supported frequency is once per hour. Do not promise ten-minute checks, exact delivery latency or bypass this limit with duplicate tasks.
+
+### 37.3 Current delivery review
+
+The current canonical Master had already gained Section 36 and documentation commit **913be43af4b693519c0ae024641fa157a910075d**. This review read that section and independently fetched the following GitHub resources:
+
+- [Final completion report](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/issues/2#issuecomment-7500474572), posted **December 7, 2026, 7:16:31 PM Eastern**.
+- [Final CI run 47950459977](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/47950459977), completed successfully at app/build SHA **08a3fc1d31e43f381107f163f72480e39428c2b2**. Windows, Linux and macOS jobs and their build/test steps are successful.
+- [Windows x64 portable package](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/47950459977/artifacts/16119016347), metadata confirms it is unexpired, associated with that exact application SHA, 32,786,297 bytes, SHA-256 79fea63c5abece171c621b4ca47cb3eb5369a4893d5b3ee0b0743e05f3aa7a02.
+- [Templates and AI instructions](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/47950459977/artifacts/16119570024), also unexpired and associated with the same build.
+
+Codex's committed report states 21/21 CTest suites on each platform, 63/63 total, plus native Windows, physical font scaling, package and PDF checks. Those detailed checks were **reported by Codex**, not rerun in this notification review. This turn verified published completion/CI/job/artifact evidence and did not execute the user's Windows application or independently redownload the archive.
+
+### 37.4 User acceptance and next priority
+
+**CR111-01, CR111-02 and CR111-03 remain pending.** The user's statement that Codex is done is a development-completion update, not a user pass of the new controls.
+
+Deliver the 1.11 package and retain the same three focused checks from 36.4: multiline/font suggestions, sizing/sidebar behavior, and preservation. Preserve the user's actual library and project; use a saved test copy and keep 1.10 available as fallback.
+
+After the bounded checks, the primary assignment remains **real-parts library completion** under 33.4 and 36.5. Preserve every earlier requirement and suggestion. No additional software feature assignment, application change, public issue comment or acceptance mark was made as part of correcting the monitor.
