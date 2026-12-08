@@ -10,6 +10,7 @@
 #include <QFile>
 #include <QJsonDocument>
 #include <QSaveFile>
+#include <QSet>
 #include <algorithm>
 #include <QStandardPaths>
 
@@ -58,6 +59,39 @@ Library defaultLibrary(QString *warning)
         }
         library = next;
     }
+    // Only a newly constructed baseline receives the reviewed cumulative pack
+    // automatically. Never run this replacement against loadUserLibrary's
+    // existing user records. The three known original housing identities are
+    // replaced in memory; all other records must be additions.
+    QFile update(bundledPro8UpdatePath());
+    const auto rejectUpdate = [&](const QString &reason) {
+        if (warning) *warning = Tr::tr("Bundled Pro8 update validation failed: %1").arg(reason);
+        return Library{};
+    };
+    if (!update.open(QIODevice::ReadOnly)) return rejectUpdate(update.errorString());
+    const auto preview = io::catalog::previewPack(update.readAll(), library);
+    if (!preview.error.isEmpty()) return rejectUpdate(preview.error);
+    QSet<QString> expectedHousingNumbers{QStringLiteral("4-1437290-1"), QStringLiteral("1473416-1"),
+                                          QStringLiteral("4-1437290-0")};
+    QList<int> replacements;
+    int additions = 0;
+    for (const auto &row : preview.rows) {
+        if (row.change == io::catalog::Change::Add) ++additions;
+        else if (row.change == io::catalog::Change::Conflict
+                 && row.incoming.value(u"category").toString() == u"connectors"
+                 && row.incoming.value(u"manufacturer").toString() == u"TE Connectivity"
+                 && row.incoming.value(u"type").toString() == u"connector"
+                 && expectedHousingNumbers.remove(row.incoming.value(u"partNumber").toString()))
+            replacements.append(row.line);
+        else return rejectUpdate(Tr::tr("Unexpected record or conflict."));
+    }
+    if (!expectedHousingNumbers.isEmpty() || additions != 9 || replacements.size() != 3
+        || preview.packVersion != u"te-pro8-abc-termination-2026-12.1")
+        return rejectUpdate(Tr::tr("Unexpected update identity, version or record count."));
+    const auto revised = io::catalog::apply(library, preview, replacements);
+    if (revised.catalogParts.size() != library.catalogParts.size() + size_t(additions))
+        return rejectUpdate(Tr::tr("The update could not be applied."));
+    library = revised;
     return library;
 }
 
@@ -66,6 +100,11 @@ QStringList bundledCatalogPaths()
     return {QStringLiteral(":/catalog/nomex-2026-12.json"), QStringLiteral(":/catalog/te-components-2026-12.json"),
             QStringLiteral(":/catalog/te-connectors-2026-12.json"), QStringLiteral(":/catalog/tesa-tape-2026-12.json"),
             QStringLiteral(":/catalog/hardware-2026-12.json"), QStringLiteral(":/catalog/reviewed-starter-2026-12.json")};
+}
+
+QString bundledPro8UpdatePath()
+{
+    return QStringLiteral(":/catalog/updates/te-pro8-abc-termination-2026-12.json");
 }
 
 Library loadUserLibrary(QString *warning)

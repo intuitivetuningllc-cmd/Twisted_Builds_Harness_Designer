@@ -304,6 +304,16 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     packs->addAction(tr("Review missing starter components"), this, [openPack, bundledPaths] {
         openPack(bundledPaths[5]);
     });
+    packs->addAction(tr("Review Pro8 connector and termination update"), this, [this] {
+        QFile file(libraryStore::bundledPro8UpdatePath());
+        if (!file.open(QIODevice::ReadOnly)) {
+            QMessageBox::warning(this, tr("Library update failed"), file.errorString());
+            return;
+        }
+        // This cumulative pack includes changed housings, not just missing
+        // identities. Use the normal explicit import/conflict preview.
+        reviewImport(file.readAll(), true, false, false);
+    });
     packs->addAction(tr("Import an offline pack or CSV…"), this, &CatalogPage::importFile);
     packs->addSeparator();
     packs->addAction(tr("Library storage and backup location…"), this, [this] {
@@ -873,7 +883,15 @@ void CatalogPage::reviewPreview(const Library &current, cat::Preview preview, co
         table->setItem(index, 1, new QTableWidgetItem(missingOnly ? version : legacy ? QString() : QString::number(row.line)));
         table->setItem(index, 2, new QTableWidgetItem(changeLabel(row.change)));
         table->setItem(index, 3, new QTableWidgetItem(partLabel(row.incoming)));
-        table->setItem(index, 4, new QTableWidgetItem(row.message));
+        QString message = row.message;
+        if (row.change == cat::Change::Conflict) {
+            auto before = row.existing;
+            auto after = row.incoming;
+            before.remove(u"packVersion");
+            after.remove(u"packVersion");
+            if (before == after) message = tr("Only pack version differs; existing record may be kept.");
+        }
+        table->setItem(index, 4, new QTableWidgetItem(message));
     }
     for (const auto &problem : legacyProblems) {
         const int index = table->rowCount();

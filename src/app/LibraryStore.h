@@ -11,6 +11,8 @@ QString userLibraryBackupPath();
 // Fresh profile defaults, including the reviewed-for-distribution manufacturer packs.
 Library defaultLibrary(QString *warning = nullptr);
 QStringList bundledCatalogPaths();
+// Cumulative, reviewed Pro8 update; separate from add-only starter packs.
+QString bundledPro8UpdatePath();
 // The user's library; the seed library if there is none yet. If the file exists but cannot
 // be read, returns the seed library and explains why in `warning` (the file is left alone).
 // CatalogReview1.7 retains the accepted CatalogReview1.6 profile and initializes only when absent.

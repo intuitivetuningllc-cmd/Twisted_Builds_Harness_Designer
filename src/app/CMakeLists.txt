@@ -66,6 +66,7 @@ qt_add_resources(tbh_app_lib "default_library"
           "${PROJECT_SOURCE_DIR}/resources/catalog/tesa-tape-2026-12.json"
           "${PROJECT_SOURCE_DIR}/resources/catalog/hardware-2026-12.json"
           "${PROJECT_SOURCE_DIR}/resources/catalog/reviewed-starter-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/updates/te-pro8-abc-termination-2026-12.json"
           "${PROJECT_SOURCE_DIR}/resources/icons/twisted-harness-designer.png")
 target_link_libraries(tbh_app_lib PUBLIC tbh_core Qt6::Widgets)
 tbh_set_warnings(tbh_app_lib)
