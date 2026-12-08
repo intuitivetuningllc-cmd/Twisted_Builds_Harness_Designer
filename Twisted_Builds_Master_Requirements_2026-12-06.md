@@ -3493,3 +3493,123 @@ The current reviewed-starter record already stores the 0173830001 expanded/recov
 8. **Scope boundary and next library task.** EMU PRO 8 signal assignments remain an explicit device-preset library requirement. Searching pro8 currently locates related hardware. Generic A housing 4-1437290-1, B 1473416-1 and C 4-1437290-0 must retain ordinary pin identifiers and no forced ECU functions. Do not inject a preset into all same-P/N housings. The screenshot also includes pending PCB header 6473423-1 with a 26-position warning; it is not proof of selecting the desired ECU housing/preset, and its key conflict remains open. Full User Names/L/package insertion/PRO16/boot workflow remains in the previously recorded future scope. After this correction return to source-backed library completion, including documented PRO 8 pin-function preset data and practical exact RT-375/label size coverage.
 
 **Status:** user results and screenshots reviewed, exact 1.14 source inspected, primary part specifications checked, arithmetic independently verified, and a dimensioned explanation plus next Codex instructions prepared. This append is documentation only. No application code changed, no new CI dispatched, no live project/profile modified, and no 1.15 executable is claimed.
+
+
+### 39.30 Label orientation, construction sizing, connector datum and DYMO/TE recommendations
+
+**Recorded:** December 8, 2026 (America/New_York). The user supplied an axial-label harness photo and white/yellow DYMO RHINO screenshots. They clarified that Enter creates two or three lines parallel to the wire, required wire/tape/lacing/sleeving in sizing, requested distance measured from a connector, visible CLEAR/RT-375 identity, explicit recommended label/cover sizes, and both DYMO and TE printable-marker choices. They requested a revised Codex handoff.
+
+**Baseline and scope decision:** the reviewed application remains CatalogReview1.14 at **70ffc2eef9f4852749e25cf354ecf9737fafa6b1**. Preserve the user-reported CR114-01/03/06 passes, partial CR114-02/05 and open CR114-04 from §39.29. This entry refines §35.2 and §39.29; it promotes practical DYMO/RT-375 catalog coverage, connector-reference placement and explicit recommendations into the proposed 1.15 patch. Earlier broader deferrals are superseded only for this bounded scope. Library completion remains the primary project objective. No new application build is asserted by this documentation.
+
+#### 39.30.1 Orientation and dimensional-state clarification
+
+- Every hard text line reads along the harness. Enter adds another parallel row across the label's short dimension. Preserve explicit blank lines, Arial 12 for new planning labels and no automatic rotation/reflow.
+- In any stated dimensional state, axial text width W is the maximum individual hard-line width; text height H includes all lines and line spacing. An added shorter line can increase H without increasing W.
+- The supplied DYMO products are printable heat-shrink tubes. TE TMS-SCE is also printable marker tubing. Pre-recovery font/printer dimensions and installed dimensions must be identified separately in both axes.
+- Check print-time dimensions against the exact media/printer printable band and stock length. Check installed text height against the local installed usable perimeter using measured installed text or an applicable source-supported transformation/bound. Do not infer glyph scaling or axial shrinkage from a nominal 3:1 tubing ratio.
+- If a verified stock width bounds the printable band, exceeding that stock width is independently a definite media-capacity failure even if exact printable-band width is unknown.
+- **Clarification/supersession of §39.29's test wording:** the 5.74306 in versus pi x 0.25 in comparison remains valid for unchanged/known installed dimensions. The 1.14 font estimate alone is not proof of an exact post-recovery text height. Fixtures asserting an installed circumference failure must explicitly use installed H and D. Where the transformation is absent, retain Unknown for installed fit while showing any independently established print/stock failure.
+- Known installed circular D=0.25 in gives C=0.7853981634 in. Known installed H=5.74306 in exceeds that by 4.9576618366 in. The same numerical print-layout height is 145.873724 mm, much larger than a verified 6–24 mm stock-width upper bound. These are separate comparisons.
+- Preview scale is only presentation. An arbitrary desktop Arial preview does not establish a specific DYMO printer's font or multiline capability. An optional applicable printer profile or measured print dimensions can resolve the relevant limits without building a new printing subsystem.
+
+#### 39.30.2 Source-backed DYMO RHINO white/yellow catalog additions
+
+The manufacturer-hosted [DYMO Rhino 5200 product sheet, page 2](https://download.dymo.com/dymo/Sell%20Sheets/Rhino_5200_Product_Sheet_US.pdf) identifies all ten requested records. Preserve nominal width separately from circular ID, cable application range and printable height.
+
+| Nominal stock width | Black on white | Black on yellow | Exact-SKU published cable OD range |
+|---|---|---|---|
+| 6 mm | 18051 | 18052 | 1.18–2.33 mm |
+| 9 mm | 18053 | 18054 | 1.73–3.73 mm |
+| 12 mm | 18055 | 18056 | 2.97–5.13 mm |
+| 19 mm | 18057 | 18058 | 4.64–8.70 mm |
+| 24 mm | 1805443 | 1805444 | Unresolved in the verified exact-SKU primary evidence |
+
+The first eight cable ranges come from a [DYMO-authored ©2006 RHINO brochure, page 2](https://www.melchioni-ready.com/media/c4/0f/4e/1766456759/DYMO_datasheet_18432_10150800.pdf?ts=1772104614), visually checked for manufacturer attribution and exact codes. The [DYMO-produced RHINO 5200 brochure](https://www.dymorhino.com/user/Rhino-5200-brochure.pdf) corroborates them using legacy S-codes. Retain source date/revision; do not erase this qualifier.
+
+The [DYMO technical data sheet, revision 2011-11-29](https://download.dymo.com/dymo/technical-data-sheets/heat-shrink-tube-technical-data-sheet.pdf) covers 18051–18058, identifies polyolefin and 3:1, and gives maximum total thickness 0.5 mm without establishing installed single-wall thickness. Do not treat this as a fixed radial layer or extrapolate unspecified properties to 24 mm. Exact usable printable band, installed wall and text/axial recovery transforms remain unresolved where not documented.
+
+The 24 mm SKUs can be added with confirmed identity/width/color while their unresolved fields remain explicit. Conflicting reseller/general DYMO/XTL cable ranges are not exact RHINO proof. The 5200 product sheet explicitly excludes 24 mm from that printer's compatible widths even though the stock is listed. Printer support belongs to the printer/media relationship.
+
+Preserve a distinct library family for **DYMO RHINO printable heat-shrink** and do not conflate it with adhesive DYMO tape. User demand is for both white and yellow choices alongside TE marker tubing.
+
+#### 39.30.3 Practical RT-375 CLEAR choices and manufacturer selection rule
+
+| Readable choice | Exact TE spool identity | Expanded ID minimum | Fully recovered ID maximum |
+|---|---|---|---|
+| TE / Raychem RT-375 — CLEAR — 1/4 in | [NB15964001, RT-375-1/4-X-SP](https://www.te.com/en/product-NB15964001.html) | 6.35 mm | 3.17 mm |
+| TE / Raychem RT-375 — CLEAR — 3/8 in | [NB16104001, RT-375-3/8-X-SP](https://www.te.com/en/product-NB16104001.html) | 9.50 mm | 4.74 mm |
+| TE / Raychem RT-375 — CLEAR — 1/2 in | [NB15944001, RT-375-1/2-X-SP](https://www.te.com/en/product-NB15944001.html) | 12.70 mm | 6.35 mm |
+
+Retain existing NB17592001 RT-375-3/4-X-STK and separately documented NB16112001 RT-375-3/8-X-STK identities. Spool and stick records are distinct. The user's SH RT-375 shorthand may be accommodated in search without inventing a TE ordering code; a supplier alias requires its source.
+
+The [current RT-375 Standard Sizes customer drawing, Rev A, 2021-10-14](https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=RT-375_STANDARD_SIZES&DocType=Customer+Drawing&PartCntxt=NB15944001) establishes these min/max dimensions, recovered wall 0.30 ±0.15 mm for the three sizes above, standard clear color and longitudinal full-recovery change 0 to -10%. That wall is not exact partially recovered installed wall.
+
+The [July 2024 RT-375 datasheet](https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=rt-375-tubing&DocType=Data+Sheet&PartCntxt=NB15944001) and [application specification 114-120022 Rev A, March 2023](https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=114-120022&DocType=Specification+Or+Standard&PartCntxt=NB15944001) call for the **largest size that will shrink snugly**, after establishing installation fit. Do not turn current smallest-expanded-ID sorting into the recommendation algorithm. No universal 20/80 rule was established by these sources. The customer drawing takes precedence over conflicting older material; preserve the older recovered-wall tolerance as superseded evidence, not a merged dimension.
+
+For a hypothetical actual 6.35 mm bare surface, 1/4 expanded minimum equals that diameter, leaving no demonstrated marker/slide allowance; 1/2 recovered maximum equals it, establishing no assured snugness. The 3/8 size is a meaningful candidate. The user's sidebar 0.25 in remains a bundle estimate before layers, so none of these statements constitutes a final part recommendation for their assembly.
+
+#### 39.30.4 Construction and sizing calculations
+
+Reuse the existing local interval model, with these explicit corrections established from the 1.14 source:
+
+- Preserve purchased-cable jacket accounting in Bundle.cpp; its conductors are not additional bundle objects.
+- A packing-model diameter remains estimated even when all wire ODs are documented.
+- Protection.cpp applies legacy primary sleeving first; support the actual construction order without duplicating the sleeve or silently reordering saved projects.
+- Existing tape overlap radial build can be reused with its assumptions. Start/end anchor turns currently affect quantity without a corresponding local radial interval; account for supported local build or accept a measurement.
+- Lacing/ties currently do not supply the necessary radial model. Their cord/knot envelope must be documented, measured or explicitly estimated; selecting a catalog part alone is insufficient.
+- Existing labelUnderlay() includes marker build and the cover footprint. It cannot be reused unchanged for text capacity beneath the marker.
+
+For applicable concentric installed layers at position x:
+D_out(x) = D_in(x) + 2*t_installed(x).
+Tape t includes local ply count and overlap; the supported uniform helical estimate n=ceil(1/(1-o)) gives two plies for o=0.5. Local anchors, compression and stretch need their appropriate supported basis. A completed-assembly measurement replaces the modeled layers already included in it, avoiding double-counting.
+
+Separate four dimensions:
+1. Limiting substrate perimeter under the actual label footprint, excluding marker/cover. C=pi*D only for supported round geometry. Evaluate stock/printer band in print state and the installed perimeter in installed state, with any applicable supported transform and documented margins. Do not take min(pre-recovery printable band, installed perimeter) as a common-state capacity.
+2. Maximum over-marker envelope, including its installed build; D_over=D_substrate+2*t_marker only where applicable.
+3. Maximum pass-over envelope on the actual insertion path, with installation sequence determining whether connectors/boots must be passed.
+4. Minimum relevant diameter in both clear-cover end-contact zones, which may differ from the over-marker envelope.
+
+Lacing high spots affect clearance and must not increase credited printable circumference. Measured nonround perimeter and a pass-over diameter/envelope are not interchangeable. Missing installed wall is Unknown rather than zero; fully recovered wall is not automatically applicable at a larger installed diameter.
+
+For a candidate clear tube:
+E_min >= D_installation,max + c
+R_max <= D_end-contact,min - r
+where c/r are documented diametrical installation/recovery allowances, not invented hidden constants. Equality without allowance does not prove slide clearance or snug recovery. Failing these conservative tests can mean the published minimum expanded/maximum recovered bounds are insufficient to guarantee fit; show Outside guaranteed sizing window / measurement needed in that case. Reserve Does not fit for measured geometry or applicable hard limits that establish a failure. After qualification, use the family's documented ranking rule. Retain applicable service/installation-process checks; single-wall clear tubing dimensional contact does not establish an adhesive moisture seal.
+
+For supported installed text/perimeter uncertainty bounds, H_upper<=U_lower supports conservative geometric fit; H_lower>U_upper establishes failure; otherwise retain qualified uncertainty. A cover=None selection must still undergo applicable text and stock checks.
+
+Finished installed label/cover lengths, unshrunk print/stock dimensions, cut length, cutting tolerance and waste remain distinct. Preserve the existing 1.25 axial policies and saved manual lengths through explicit reviewed recalculation. RT-375 maximum axial contraction gives L_cut_min=L_finished/0.90 before negative cut tolerance/waste. Thus 1.000 in required installed coverage needs 1.111... in before tolerance; multiplying by 1.10 would leave only 0.990 in after 10% contraction. This is a bound under applicable recovery conditions, not an exact installation prediction. With 0 to -10% change, a cut L_finished/0.90 yields an installed interval [L_finished, L_finished/0.90] before cut tolerance. The upper occupied-length/overhang bound governs connector/boot/branch intrusion and the lower bound governs required coverage. Verify the bound's applicability to constrained recovery; measured or explicitly trimmed installed length can resolve uncertainty. Do not check placement using the minimum target as an exact occupied length.
+
+#### 39.30.5 Connector-referenced placement
+
+**Design decision:** new-label distance is from the selected connector wire-exit datum to the **nearest label edge**, measured along the physical harness route. This keeps the gap stable when label length changes. The user has not supplied a universal numeric gap; allow a project preference and otherwise derive an initial gap from the intended clicked location.
+
+Display From connector and Distance to nearest label edge. Store stable connector ID, datum kind/offset, placement mode, selected route/direction and gap. If only the layout endpoint is available, identify that limitation without calling an icon center a verified wire-exit face.
+
+With segment length S, gap g and finished label length Ll:
+- Connector at A: node-A center offset = g + Ll/2.
+- Connector at B: node-A center offset = S - g - Ll/2.
+- Include any nonzero datum-to-layout-node distance explicitly.
+- For centered cover length Lc>=Ll, nearest cover edge gap = g - (Lc-Ll)/2. Check connector/boot/backshell intrusion separately.
+
+Use entered segment lengths and a persisted valid path for remote connector references. No screen-distance calculation or silent shortest-path switching. Invalid/disconnected references preserve the last position and request review; labels/covers must remain on valid continuous intervals.
+
+Legacy labels retain their exact saved center offsets. Never reinterpret an existing node-A center distance as a connector edge gap. Explicit conversion derives a matching g without moving the label; subsequent anchored length changes preserve g and recalculate the center. Preserve migration, Undo/Redo and save/reopen behavior.
+
+#### 39.30.6 First-tab choices, recommendations and warnings
+
+Make both Label Type and Protection layer directly searchable using common matcher/Browse identities. Visible choices must show manufacturer, family, color, size and exact SKU. Support clear/RT375/375/RNF/Raychem/DYMO, sizes, white/yellow and exact IDs. Keep current, None, legacy and custom values; typing does not assign a part.
+
+Use separate, visible **Recommended label** and **Recommended clear protection** rows beneath the material controls, with the exact candidate and its sizing basis. Mark the qualifying item (Recommended), visibly qualify model estimates, provide Use Recommended, and show the missing measurement when qualification cannot be established. Recompute label/cover as a related pair without silently changing current assignments. CLEAR and RT-375 belong in the visible text, not only a tooltip.
+
+**Product distinction:** TE TMS-SCE and DYMO RHINO are separate printable-marker choices. TE RT-375 and TE RNF-100 are separate clear-cover families. RNF is not a separate manufacturer. No cover remains a valid selection.
+
+Keep separate uppercase failures directly beneath Font/Size: installed circumference height, print-band capacity, axial overrun, stock diameter and cover fit. Show required/available dimensions, units and their measured/estimated state. One failure must not hide another. Existing explicit draft/review behavior applies to Unknown; no silent font reduction, relocation, material replacement or library/profile reset.
+
+#### 39.30.7 Validation and handoff status
+
+The revised Codex text replaces the preceding proposed 1.15 handoff while preserving that prior revision. It requires meaningful checks for axial multiline orientation, print-versus-installed states, known/estimated/unknown layer math, knot/overlap intervals, measured overrides, cable counting, all ten DYMO identities, exact RT-375 dimensions and ranking, cut-length bounds, connector A/B symmetry/legacy migration, clear-cover overhang and stable route references. Retest affected behavior and adjacent accepted workflows; do not reset all previous user passes.
+
+Mandatory repository gates and native Windows evidence must apply to the actual final application commit. Delivery must identify real commit/run/artifact, SHA-256 and remaining unknowns. No completion or tested-platform claims without evidence. Continue afterward with broader real-parts library coverage and verified device presets; generic housing insertion remains independent of ECU functions.
+
+**Current status:** manufacturer sources and 1.14 behavior reviewed; revised mathematical requirements and Codex instructions prepared; orientation/datum schematic produced and visually checked. This Master append is documentation only. Application implementation, new CI/build, user library/profile mutations and 1.15 user acceptance remain pending.
