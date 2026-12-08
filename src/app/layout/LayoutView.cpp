@@ -3,6 +3,7 @@
 #include "ui/ProtectionDialog.h"
 #include "ui/ConnectorPreview.h"
 #include "ui/LabelText.h"
+#include "ui/LabelSizingDialog.h"
 
 #include "Document.h"
 #include "SelectionModel.h"
@@ -257,6 +258,15 @@ QString LayoutView::addAccessory(const QString &segmentId, double offsetMm, Acce
     HarnessModel *model = m_document->model();
     if (!model->find<LayoutSegment>(segmentId))
         return {};
+    if (kind == AccessoryKind::Label) {
+        const QString id = addLabelAndCover(m_document, segmentId, offsetMm, this);
+        if (!id.isEmpty()) {
+            Selection selection;
+            selection.accessories.insert(id);
+            m_selection->setSelection(selection);
+        }
+        return id;
+    }
     LayoutAccessory accessory;
     accessory.id = newId();
     accessory.kind = kind;
@@ -276,8 +286,6 @@ QString LayoutView::addAccessory(const QString &segmentId, double offsetMm, Acce
     Selection selection;
     selection.accessories.insert(id);
     m_selection->setSelection(selection);
-    if (kind == AccessoryKind::Label)
-        editAccessoryText(id);
     return id;
 }
 
@@ -302,34 +310,8 @@ void LayoutView::editAccessoryText(const QString &accessoryId)
     const LayoutAccessory *accessory = m_document->model()->find<LayoutAccessory>(accessoryId);
     if (!item || !accessory || accessory->kind != AccessoryKind::Label)
         return;
-    beginTextEdit();
-    // A single-line inline QLineEdit would flatten an existing multiline label.
-    // Keep the label-add/edit path nonblocking, with an explicit text transaction.
-    auto *dialog = new QDialog(this);
-    dialog->setAttribute(Qt::WA_DeleteOnClose);
-    dialog->setWindowTitle(tr("Edit label text"));
-    auto *layout = new QVBoxLayout(dialog);
-    auto *editor = new LabelTextEdit(dialog);
-    editor->setLabelTextIfDifferent(accessory->text);
-    layout->addWidget(editor);
-    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, dialog);
-    layout->addWidget(buttons);
-    connect(buttons, &QDialogButtonBox::rejected, dialog, &QDialog::reject);
-    connect(buttons, &QDialogButtonBox::accepted, dialog, [this, dialog, editor, accessoryId] {
-        auto *model = m_document->model();
-        const auto *current = model->find<LayoutAccessory>(accessoryId);
-        if (current && current->kind == AccessoryKind::Label && current->text != editor->labelText()) {
-            auto updated = *current;
-            updated.text = editor->labelText();
-            m_document->undoStack()->push(new UpdateEntityCommand<LayoutAccessory>(model, updated, tr("Edit label text")));
-        }
-        dialog->accept();
-    });
-    connect(m_document->model(), &HarnessModel::harnessReset, dialog, &QDialog::reject);
-    connect(dialog, &QDialog::finished, this, [this] { setFocus(Qt::OtherFocusReason); });
-    dialog->resize(440, 155);
-    dialog->open();
-    editor->setFocus();editor->selectAll();
+    sizeLabelAndCover(m_document, accessoryId, this);
+    setFocus(Qt::OtherFocusReason);
 }
 
 void LayoutView::selectAll()
@@ -980,7 +962,7 @@ void LayoutView::contextMenuEvent(QContextMenuEvent *event)
             const auto *accessory = static_cast<LayoutAccessoryItem *>(item);
             const QString id = accessory->id();
             if (accessory->accessory().kind == AccessoryKind::Label)
-                menu.addAction(tr("Edit Label Text"), this, [this, id] { editAccessoryText(id); });
+                menu.addAction(tr("Edit Label…"), this, [this, id] { editAccessoryText(id); });
             menu.addAction(tr("Delete"), this, [this, id] {
                 m_document->undoStack()->push(removeLayoutItems(m_document->model(), {}, {}, {}, {id}).release());
             });

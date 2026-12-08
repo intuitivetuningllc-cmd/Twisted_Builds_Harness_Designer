@@ -74,6 +74,9 @@ private slots:
         QCOMPARE(lengths->labelEndMm,4.0);QCOMPARE(lengths->coverEndMm,5.0);
         QVERIFY(labelSizingFitsBranch(*lengths,25,100));
         QVERIFY(!labelSizingFitsBranch(*lengths,24,100));
+        // 40-mm finished label, 50-mm suggested cover: 24 mm from the
+        // branch start is sufficient only when no cover is installed.
+        QVERIFY(labelSizingFitsBranch(*lengths,24,100,false));
         storeLabelSizing(label,state,*lengths);
         QCOMPARE(label.coverLengthMm,50.0);
         state=labelSizingState(label);

@@ -94,13 +94,15 @@ signals:
     void displayChangeRequested(const QString &connectorId, bool collapsed, int maxVisibleRows);
 
 private:
+    bool eventFilter(QObject *watched, QEvent *event) override;
     void commitInfo();
-    void commitInfoFromFields(bool explicitPick);
+    void commitInfoFromFields(bool explicitPick, bool manual = false);
     // Uses library housing `housing` for this connector: part number, maker, description,
     // contacts, and pins from its cavities (asks before wires would be lost). One undo step.
     // `edited` carries the other fields as typed.
     void applyHousing(Connector edited, const ConnectorPart &housing);
     void refreshHousings();
+    void filterHousings(const QString &query);
     void refreshPreview();
     void chooseBackshell();
     void openPatternDialog();

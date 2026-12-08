@@ -369,10 +369,11 @@ std::optional<LabelSizingLengths> calculateLabelSizing(const LabelSizingState &s
     return LabelSizingLengths{label,cover,std::max(0.0,(label-*state.printedMm)/2),std::max(0.0,(cover-label)/2)};
 }
 
-bool labelSizingFitsBranch(const LabelSizingLengths &lengths,double centerMm,double branchLengthMm)
+bool labelSizingFitsBranch(const LabelSizingLengths &lengths,double centerMm,double branchLengthMm,bool coverSelected)
 {
-    return std::isfinite(centerMm)&&std::isfinite(branchLengthMm)&&centerMm-lengths.coverMm/2>=-1e-8
-        && centerMm+lengths.coverMm/2<=branchLengthMm+1e-8;
+    const double occupied = coverSelected ? std::max(lengths.labelMm,lengths.coverMm) : lengths.labelMm;
+    return std::isfinite(centerMm)&&std::isfinite(branchLengthMm)&&std::isfinite(occupied)&&occupied>0
+        &&centerMm-occupied/2>=-1e-8 && centerMm+occupied/2<=branchLengthMm+1e-8;
 }
 
 void storeLabelSizing(LayoutAccessory &accessory,const LabelSizingState &state,const LabelSizingLengths &lengths)

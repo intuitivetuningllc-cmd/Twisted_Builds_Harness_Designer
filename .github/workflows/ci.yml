@@ -133,7 +133,7 @@ jobs:
           if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw "CTest executable not found: $exe" }
           $log = Join-Path $env:RUNNER_TEMP 'catalog-render-verification.txt'
           $env:TBH_FONT_METRICS_FILE = Join-Path $env:RUNNER_TEMP 'label-font-metrics-100.txt'
-          $test = Start-Process -FilePath $exe -ArgumentList 'catalogImagesAndCategoryHeaderPersistence', 'existingCatalogSelectionCoverage', 'selectionsHeadersLabelsTiesRoundTrip', 'catalogPickerExactIdentityAndBackshell', 'labelSizingActualDialogRoundTrip', 'labelSizingBoundedCorrections', 'labelFontHardLines', 'multilineLabelEditorAndOutputs', 'pro8BundledUpdateExplicitReview', '-o', ('"' + $log + ',txt"') -WorkingDirectory (Split-Path -Parent $exe) -WindowStyle Hidden -PassThru
+          $test = Start-Process -FilePath $exe -ArgumentList 'catalogImagesAndCategoryHeaderPersistence', 'existingCatalogSelectionCoverage', 'selectionsHeadersLabelsTiesRoundTrip', 'catalogPickerExactIdentityAndBackshell', 'labelSizingActualDialogRoundTrip', 'labelSizingBoundedCorrections', 'labelFontHardLines', 'multilineLabelEditorAndOutputs', 'pro8BundledUpdateExplicitReview', 'pro8AllMissingPlugSearchAndAssignment', 'connectorPartNumberAliasSearch', 'labelCreationUnifiedDraftAndInitialVisibility', '-o', ('"' + $log + ',txt"') -WorkingDirectory (Split-Path -Parent $exe) -WindowStyle Hidden -PassThru
           $null = $test.Handle
           if (-not $test.WaitForExit(60000)) { Stop-Process -Id $test.Id; throw 'Native catalog rendering test timed out.' }
           if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log }
@@ -149,6 +149,7 @@ jobs:
           if ($test.ExitCode -ne 0 -or (Get-FileHash -LiteralPath $baselineMetrics).Hash -ne (Get-FileHash -LiteralPath $env:TBH_FONT_METRICS_FILE).Hash) { throw 'Physical label dimensions changed with display scaling.' }
           Remove-Item Env:QT_SCALE_FACTOR
           "Identical Arial-family width and height at 100% and 150% scale: $(Get-Content -LiteralPath $baselineMetrics)" | Set-Content -LiteralPath (Join-Path $env:TBH_CATALOG_SCREENSHOT_DIR 'label-scale-verification.txt')
+          & .github/scripts/verify-label-displays.ps1 -Exe $exe -Evidence $env:TBH_CATALOG_SCREENSHOT_DIR
       - name: Stage portable Windows app
         if: runner.os == 'Windows'
         shell: pwsh
@@ -190,6 +191,7 @@ jobs:
           Copy-Item docs/CATALOG_REVIEW_1_11.md $catalogDir
           Copy-Item docs/CATALOG_REVIEW_1_12.md $catalogDir
           Copy-Item docs/CATALOG_REVIEW_1_13.md $catalogDir
+          Copy-Item docs/CATALOG_REVIEW_1_14.md $catalogDir
           Copy-Item docs/PRO8_BC_MATING_HEADERS_2026-12-08.md $catalogDir
           Copy-Item docs/PRO8_ABC_TERMINATION_2026-12-08.md $catalogDir
           $updates = Join-Path $catalogDir 'updates'

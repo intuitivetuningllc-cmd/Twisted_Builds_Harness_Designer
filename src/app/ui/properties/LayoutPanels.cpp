@@ -71,7 +71,16 @@ SegmentPanel::SegmentPanel(Document *document, QWidget *parent)
     lengthRow->addWidget(m_units);
     auto *form = new QFormLayout;
     form->addRow(tr("Length:"), lengthRow);
-    form->addRow(tr("&Label:"), m_label);
+    auto *addLabel = new QPushButton(tr("Add Label…"), this);
+    addLabel->setAccessibleName(tr("Add Label"));
+    form->addRow(addLabel);
+    connect(addLabel, &QPushButton::clicked, this, [this] {
+        if (const auto *branch = m_document->model()->find<LayoutSegment>(m_id)) {
+            const QString id = branch->id;
+            const double center = branch->lengthMm / 2;
+            addLabelAndCover(m_document, id, center, this);
+        }
+    });
     QFont bold = m_bundle->font();
     bold.setBold(true);
     m_bundle->setFont(bold);
@@ -110,6 +119,10 @@ SegmentPanel::SegmentPanel(Document *document, QWidget *parent)
     layout->addLayout(form);
     layout->addWidget(sleeving);
     layout->addWidget(layers);
+    auto *branchName = new QFormLayout;
+    m_label->setAccessibleName(tr("Branch name"));
+    branchName->addRow(tr("Branch name:"), m_label);
+    layout->addLayout(branchName);
     layout->addWidget(m_wireCount);
     layout->addWidget(m_wires, 1);
 

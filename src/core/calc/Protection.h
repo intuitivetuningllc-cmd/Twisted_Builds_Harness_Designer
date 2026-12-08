@@ -84,7 +84,7 @@ LabelSizingState labelSizingState(const LayoutAccessory &accessory);
 std::optional<LabelSizingLengths> calculateLabelSizing(const LabelSizingState &state, LabelSizingFactors defaults,
                                                        QString *error = nullptr,
                                                        LabelSizingFailure *failure = nullptr);
-bool labelSizingFitsBranch(const LabelSizingLengths &lengths, double centerMm, double branchLengthMm);
+bool labelSizingFitsBranch(const LabelSizingLengths &lengths, double centerMm, double branchLengthMm, bool coverSelected = true);
 void storeLabelSizing(LayoutAccessory &accessory, const LabelSizingState &state, const LabelSizingLengths &lengths);
 // Clear tubing selection requires explicit exact-part dimensions, service range and clearance.
 QString clearCoverFit(const QJsonObject &record, const LocalDiameter &underlay, std::optional<double> clearanceMm,

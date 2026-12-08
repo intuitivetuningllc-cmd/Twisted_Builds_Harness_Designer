@@ -9,6 +9,7 @@
 #include "model/Queries.h"
 #include "model/ConnectorCatalog.h"
 #include "model/Library.h"
+#include "io/CatalogCsv.h"
 #include "ui/CatalogPicker.h"
 #include "ui/ConnectorEdits.h"
 #include "ui/ConnectorPreview.h"
@@ -28,6 +29,7 @@
 #include <QToolButton>
 #include <QGuiApplication>
 #include <QKeyEvent>
+#include <QInputDialog>
 #include <QStyledItemDelegate>
 #include <QComboBox>
 #include <QFormLayout>
@@ -667,9 +669,12 @@ ConnectorPanel::ConnectorPanel(Document *document, QWidget *parent)
     displayRow->addWidget(m_visibleRows, 1);
 
     m_partNumber->setCompleter(m_housings);
+    m_housings->setCompletionMode(QCompleter::UnfilteredPopupCompletion);
+    m_partNumber->installEventFilter(this);
+    m_housings->popup()->installEventFilter(this);
     m_partNumber->setAccessibleName(tr("Connector part number"));
-    m_partNumber->setToolTip(tr("Type or pick a connector or header from the parts library to fill the maker, "
-                                "description and pins. Any other part number is kept as typed."));
+    m_partNumber->setToolTip(tr("Search maker, family, part number or application aliases, then select an exact result. "
+                                "Use Custom to enter a manual part number. An unselected search changes nothing."));
     auto *browse = new QToolButton(this);
     browse->setArrowType(Qt::DownArrow);
     browse->setToolTip(tr("Show connector housings and headers in the parts library"));
@@ -677,13 +682,49 @@ ConnectorPanel::ConnectorPanel(Document *document, QWidget *parent)
     auto *partNumberRow = new QHBoxLayout;
     partNumberRow->addWidget(m_partNumber, 1);
     partNumberRow->addWidget(browse);
+    auto *manual = new QToolButton(this);
+    manual->setText(tr("Custom…"));
+    manual->setAccessibleName(tr("Enter custom connector part number"));
+    partNumberRow->addWidget(manual);
+    connect(manual, &QToolButton::clicked, this, [this] {
+        const auto *current = m_document->model()->find<Connector>(m_id);
+        if (!current) return;
+        bool ok = false;
+        const auto pn = QInputDialog::getText(this, tr("Custom connector part number"),
+            tr("Manual part number (no library pin assignment):"), QLineEdit::Normal, current->partNumber, &ok);
+        if (!ok) { refresh(); return; }
+        m_partNumber->setText(pn);
+        commitInfoFromFields(false, true);
+        refresh();
+    });
     connect(browse, &QToolButton::clicked, this, [this] {
         m_partNumber->setFocus();
+        filterHousings({});
         showCompletions(m_housings, QString());
     });
-    connect(m_housings, qOverload<const QString &>(&QCompleter::activated), this, [this](const QString &pn) {
+    connect(m_partNumber, &QLineEdit::textEdited, this, [this](const QString &query) {
+        filterHousings(query);
+        showCompletions(m_housings, QString());
+    });
+    connect(m_housings, qOverload<const QModelIndex &>(&QCompleter::activated), this, [this](const QModelIndex &choice) {
+        const auto pn = choice.data(Qt::UserRole).toString();
+        const auto ref = choice.data(Qt::UserRole + 1).toString();
+        const auto *housing = m_document->model()->library().connectorPart(pn);
+        if (!housing || housing->extra.value(u"catalogRef").toString() != ref) { refresh(); return; }
         m_partNumber->setText(pn);
         commitInfoFromFields(true);
+        refresh();
+    });
+    connect(m_partNumber, &QLineEdit::editingFinished, this, [this] {
+        // Qt may finish the line edit immediately before emitting activated on
+        // a clicked popup result. Restore only after that explicit selection.
+        QTimer::singleShot(0, this, [this] {
+            if (!m_pendingHousing.isEmpty() || m_housings->popup()->isVisible()) return;
+            if (const auto *current = m_document->model()->find<Connector>(m_id)) {
+                const QSignalBlocker block(m_partNumber);
+                m_partNumber->setText(current->partNumber);
+            }
+        });
     });
     connect(document->model(), &HarnessModel::libraryChanged, this, &ConnectorPanel::refreshHousings);
     connect(document->model(), &HarnessModel::harnessReset, this, &ConnectorPanel::refreshHousings);
@@ -769,7 +810,7 @@ ConnectorPanel::ConnectorPanel(Document *document, QWidget *parent)
     layout->addWidget(m_table, 1);
     layout->addWidget(m_wiredMessage);
 
-    for (QLineEdit *edit : {m_label, m_partNumber, m_manufacturer, m_description, m_backshell, m_strainRelief})
+    for (QLineEdit *edit : {m_label, m_manufacturer, m_description, m_backshell, m_strainRelief})
         connect(edit, &QLineEdit::editingFinished, this, &ConnectorPanel::commitInfo);
     connect(m_gender, &QComboBox::activated, this, &ConnectorPanel::commitInfo);
     connect(m_factory, &QCheckBox::clicked, this, &ConnectorPanel::commitInfo);
@@ -829,6 +870,17 @@ void ConnectorPanel::refresh()
     m_collapsed->setChecked(p && p->collapsed);
     m_visibleRows->setValue(p ? p->maxVisibleRows : 0);
     refreshPreview();
+}
+
+bool ConnectorPanel::eventFilter(QObject *watched, QEvent *event)
+{
+    if ((watched == m_partNumber || watched == m_housings->popup()) && event->type() == QEvent::KeyPress
+        && static_cast<QKeyEvent *>(event)->key() == Qt::Key_Escape) {
+        m_housings->popup()->hide();
+        refresh();
+        return true;
+    }
+    return QWidget::eventFilter(watched, event);
 }
 
 void ConnectorPanel::refreshPreview()
@@ -917,7 +969,7 @@ void ConnectorPanel::commitInfo()
     commitInfoFromFields(false);
 }
 
-void ConnectorPanel::commitInfoFromFields(bool explicitPick)
+void ConnectorPanel::commitInfoFromFields(bool explicitPick, bool manual)
 {
     if (!m_pendingHousing.isEmpty()) return;
     const Connector *current = m_document->model()->find<Connector>(m_id);
@@ -925,7 +977,7 @@ void ConnectorPanel::commitInfoFromFields(bool explicitPick)
         return;
     Connector updated = *current;
     updated.label = m_label->text();
-    updated.partNumber = m_partNumber->text();
+    updated.partNumber = explicitPick || manual ? m_partNumber->text() : current->partNumber;
     updated.manufacturer = m_manufacturer->text();
     updated.backshellPartNumber = m_backshell->text().trimmed();
     if(updated.backshellPartNumber!=current->backshellPartNumber) updated.extra.remove(u"backshellCatalogRef");
@@ -934,14 +986,14 @@ void ConnectorPanel::commitInfoFromFields(bool explicitPick)
     updated.gender = Gender(m_gender->currentData().toInt());
     updated.factory = m_factory->isChecked();
     updated.notes = m_notes->toPlainText();
-    if (const ConnectorPart *housing = m_document->model()->library().connectorPart(updated.partNumber)) {
+    if (const ConnectorPart *housing = explicitPick ? m_document->model()->library().connectorPart(updated.partNumber) : nullptr) {
         if (updated.partNumber.trimmed() != current->partNumber.trimmed()
             || (explicitPick && housing->extra.value(u"catalogRef") != current->extra.value(u"catalogRef"))) {
             applyHousing(updated, *housing);
             return;
         }
     }
-    if (updated.partNumber.trimmed() != current->partNumber.trimmed() || updated.manufacturer != current->manufacturer) {
+    if (manual || updated.partNumber.trimmed() != current->partNumber.trimmed() || updated.manufacturer != current->manufacturer) {
         updated.extra.remove(u"catalogRef");
         updated.extra.remove(u"catalogType");
     }
@@ -1019,15 +1071,40 @@ void ConnectorPanel::applyHousing(Connector edited, const ConnectorPart &housing
 
 void ConnectorPanel::refreshHousings()
 {
+    filterHousings({});
+}
+
+void ConnectorPanel::filterHousings(const QString &query)
+{
     auto *items = static_cast<QStandardItemModel *>(m_housings->model());
     items->clear();
-    for (const ConnectorPart &housing : m_document->model()->library().connectorParts) {
+    const auto &library = m_document->model()->library();
+    std::vector<std::pair<int, const ConnectorPart *>> results;
+    for (const auto &housing : library.connectorParts) {
+        const auto ref = housing.extra.value(u"catalogRef").toString();
+        const auto *record = catalogPartByReference(library, ref);
+        const QJsonObject fallback{{u"partNumber"_s, housing.partNumber}, {u"manufacturer"_s, housing.manufacturer},
+            {u"family"_s, housing.family}, {u"description"_s, housing.description}};
+        if (const auto score = io::catalog::searchRelevance(record ? *record : fallback, query)) results.emplace_back(*score, &housing);
+    }
+    std::stable_sort(results.begin(), results.end(), [](const auto &a, const auto &b) { return a.first < b.first; });
+    for (const auto &[score, entry] : results) {
+        Q_UNUSED(score);
+        const auto &housing = *entry;
         QString text = housing.partNumber;
         const QString detail = QStringList{housing.family, housing.description}
                                    .filter(QRegularExpression(u"\\S"_s))
                                    .join(u", "_s);
         if (!detail.isEmpty())
             text += u" — "_s + detail;
+        if (!housing.manufacturer.isEmpty()) text += u" — "_s + housing.manufacturer;
+        if (const auto *record = catalogPartByReference(library, housing.extra.value(u"catalogRef").toString())) {
+            QStringList aliases;
+            for (const auto &value : record->value(u"applicationAliases").toArray()) aliases << value.toString();
+            if (!aliases.isEmpty()) text += u" — "_s + aliases.join(u", "_s);
+            const auto key = record->value(u"keyCode").toString();
+            if (!key.isEmpty()) text += tr(" — Key %1").arg(key);
+        }
         if (housing.extra.value(u"catalogType").toString() == u"header")
             text += tr(" — Board header");
         if (housing.extra.value(u"cavityLabelsUnverified").toBool())
@@ -1036,6 +1113,7 @@ void ConnectorPanel::refreshHousings()
             text = tr("%1 (approx.)").arg(text);
         auto *item = new QStandardItem(text);
         item->setData(housing.partNumber, Qt::UserRole);
+        item->setData(housing.extra.value(u"catalogRef").toString(), Qt::UserRole + 1);
         items->appendRow(item);
     }
 }

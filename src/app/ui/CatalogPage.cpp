@@ -284,7 +284,11 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     auto *packs = new QMenu(bundled);
     auto openPack = [this](const QString &path) { reviewMissingPacks({path}); };
     const auto bundledPaths = libraryStore::bundledCatalogPaths();
-    packs->addAction(tr("Review All Missing Library Updates"), this, [this, bundledPaths] { reviewMissingPacks(bundledPaths); });
+    packs->addAction(tr("Review All Missing Library Updates"), this, [this, bundledPaths] {
+        auto paths = bundledPaths;
+        paths.append(libraryStore::bundledPro8UpdatePath());
+        reviewMissingPacks(paths);
+    });
     packs->addSeparator();
     packs->addAction(tr("Review missing Nomex sleeving records"), this, [openPack, bundledPaths] {
         openPack(bundledPaths[0]);
@@ -758,7 +762,15 @@ void CatalogPage::reviewMissingPacks(const QStringList &paths)
 {
     const auto current = m_read();
     if (!current) return;
-    cat::Preview combined;
+    // Compose the approved current catalog before filtering/previewing. The
+    // cumulative Pro8 records explicitly supersede three starter housings;
+    // never feed two competing definitions for one missing identity to import.
+    QString error;
+    const auto authoritative = libraryStore::defaultLibrary(&error);
+    if (!error.isEmpty()) {
+        QMessageBox::warning(this, tr("Library update failed"), error);
+        return;
+    }
     QSet<QString> identities;
     for (const auto &path : paths) {
         QFile file(path);
@@ -766,27 +778,27 @@ void CatalogPage::reviewMissingPacks(const QStringList &paths)
             QMessageBox::warning(this, tr("Library update failed"), tr("%1: %2").arg(path, file.errorString()));
             return;
         }
-        const auto pack = cat::previewPack(file.readAll(), *current);
+        const auto pack = cat::previewPack(file.readAll(), {});
         if (!pack.error.isEmpty()) {
             QMessageBox::warning(this, tr("Library update failed"), tr("%1: %2").arg(path, pack.error));
             return;
         }
-        for (auto row : pack.rows) {
+        for (const auto &row : pack.rows) {
             if (row.change != cat::Change::Add) {
-                if (row.change == cat::Change::Invalid) ++combined.rejected;
-                else ++combined.skipped;
-                continue;
-            }
-            const auto id = cat::identity(row.incoming);
-            if (identities.contains(id)) {
-                QMessageBox::warning(this, tr("Library update failed"), tr("Bundled packs contain duplicate missing identities. No changes were applied."));
+                QMessageBox::warning(this, tr("Library update failed"), tr("Invalid bundled catalog entry. No changes were applied."));
                 return;
             }
-            identities.insert(id);
-            row.line = int(combined.rows.size()) + 1;
-            combined.rows.push_back(std::move(row));
+            identities.insert(cat::identity(row.incoming));
         }
     }
+    Library candidates;
+    for (const auto &part : authoritative.catalogParts)
+        if (identities.remove(cat::identity(part))) candidates.catalogParts.push_back(part);
+    if (!identities.isEmpty()) {
+        QMessageBox::warning(this, tr("Library update failed"), tr("A bundled identity is missing from the approved current catalog. No changes were applied."));
+        return;
+    }
+    auto combined = cat::previewCsv(cat::exportCsv(candidates), *current);
     reviewPreview(*current, std::move(combined), {}, true, false);
 }
 
@@ -874,9 +886,22 @@ void CatalogPage::reviewPreview(const Library &current, cat::Preview preview, co
         table->insertRow(index);
         auto *choice = new QTableWidgetItem;
         const QString version = row.incoming.value(u"packVersion").toString();
-        const bool previouslyInstalled = current.catalogVersions.contains(version) || std::any_of(current.catalogParts.begin(), current.catalogParts.end(), [&](const auto &p) {
+        bool previouslyInstalled = current.catalogVersions.contains(version) || std::any_of(current.catalogParts.begin(), current.catalogParts.end(), [&](const auto &p) {
             return !version.isEmpty() && p.value(u"packVersion").toString() == version;
         });
+        // A deliberate deletion of a superseded housing is still a deletion,
+        // even if the newer pack has never been installed. Review, don't
+        // preselect it merely because its approved definition changed.
+        const auto pn = row.incoming.value(u"partNumber").toString();
+        if (version == u"te-pro8-abc-termination-2026-12.1"
+            && (pn == u"4-1437290-1" || pn == u"1473416-1" || pn == u"4-1437290-0")) {
+            const auto olderPackInstalled=[&](const QString &oldVersion){
+                return current.catalogVersions.contains(oldVersion)||std::any_of(current.catalogParts.begin(),current.catalogParts.end(),[&](const auto &part){
+                    return part.value(u"packVersion").toString()==oldVersion;
+                });
+            };
+            previouslyInstalled |= olderPackInstalled(u"te-connectors-2026-12.2"_s)||olderPackInstalled(u"te-pro8-bc-mates-2026-12.1"_s);
+        }
         if (row.change == cat::Change::Add || row.change == cat::Change::Conflict)
             choice->setCheckState(row.change == cat::Change::Add && (!missingOnly || !previouslyInstalled) ? Qt::Checked : Qt::Unchecked);
         table->setItem(index, 0, choice);

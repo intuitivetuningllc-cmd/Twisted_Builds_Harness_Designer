@@ -26,6 +26,7 @@
 #include <QLabel>
 #include <QDialog>
 #include <QDialogButtonBox>
+#include <QMessageBox>
 #include <QListWidget>
 #include <QPushButton>
 #include <QSignalSpy>
@@ -624,19 +625,34 @@ private slots:
         const int undoBase = document.undoStack()->count();
 
         // s2 runs (300, 0) to (600, 0), 450 mm: (400, 0) is a third along: 150 mm.
+        QTimer::singleShot(0,&view,[]{if(auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget()))dialog->reject();});
+        QVERIFY(view.addAccessoryAt(u"s2"_s,QPointF(400,0),AccessoryKind::Label).isEmpty());
+        QCOMPARE(document.undoStack()->count(),undoBase);
+        bool draftChecked=false;
+        QTimer::singleShot(0,&view,[&]{
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            if(!dialog)return;
+            auto *editor=dialog->findChild<LabelTextEdit *>();
+            auto *buttons=dialog->findChild<QDialogButtonBox *>();
+            if(!editor||!buttons){dialog->reject();return;}
+            draftChecked=model->harness().accessories.empty()&&document.undoStack()->count()==undoBase;
+            editor->setPlainText(u"ECU"_s);
+            auto *ok=buttons->button(QDialogButtonBox::Ok);
+            if(!ok->isEnabled()){draftChecked=false;dialog->reject();return;}
+            QTimer::singleShot(0,dialog,[]{if(auto *box=qobject_cast<QMessageBox *>(QApplication::activeModalWidget())){
+                if(auto *apply=box->findChild<QPushButton *>(u"applyLabelSettings"_s))apply->click();else box->reject();
+            }});
+            ok->click();
+            if(dialog->isVisible())dialog->reject();
+        });
         const QString id = view.addAccessoryAt(u"s2"_s, QPointF(400, 0), AccessoryKind::Label);
+        QVERIFY(draftChecked&&!id.isEmpty());
         QCOMPARE(model->find<LayoutAccessory>(id)->offsetMm, 150.0);
         const auto created=calc::labelSizingState(*model->find<LayoutAccessory>(id));
-        QVERIFY(created.labelAutomatic&&created.coverAutomatic&&!created.labelMm&&!created.coverMm);
-        QVERIFY(!model->find<LayoutAccessory>(id)->extra.contains(u"labelSizing"));
+        QVERIFY(created.labelAutomatic&&created.coverAutomatic&&created.labelMm&&created.coverMm);
+        QVERIFY(model->find<LayoutAccessory>(id)->extra.contains(u"labelSizing"));
         QVERIFY(selection.selection().accessories.contains(id));
-        // Its explicit multiline text editor opens at once.
-        auto *dialog = view.findChild<QDialog *>();
-        QVERIFY(dialog);
-        auto *editor = dialog->findChild<LabelTextEdit *>();
-        QVERIFY(editor);
-        editor->setPlainText(u"ECU"_s);
-        dialog->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok)->click();
+        QCOMPARE(document.undoStack()->count(),undoBase+1);
         view.activateWindow();view.setFocus();
         QCoreApplication::processEvents();
         QCOMPARE(model->find<LayoutAccessory>(id)->text, u"ECU"_s);
@@ -653,7 +669,7 @@ private slots:
         QVERIFY2(std::abs(model->find<LayoutAccessory>(id)->offsetMm - 300.0) < 1.0,
             qPrintable(QStringLiteral("Accessory offset %1, view scale %2").arg(model->find<LayoutAccessory>(id)->offsetMm).arg(view.transform().m11())));
         QVERIFY(std::abs(view.layoutScene()->accessoryItem(id)->pos().y()) < 1e-6);
-        QCOMPARE(document.undoStack()->count(), undoBase + 3); // add, text, move
+        QCOMPARE(document.undoStack()->count(), undoBase + 2); // complete creation, move
         document.undoStack()->undo();
         QCOMPARE(model->find<LayoutAccessory>(id)->offsetMm, 150.0);
 

@@ -17,6 +17,7 @@
 #include <QAbstractItemView>
 #include <QClipboard>
 #include <QCompleter>
+#include <QInputDialog>
 #include <QGuiApplication>
 #include <QLabel>
 #include <QLineEdit>
@@ -44,6 +45,16 @@ Cable cable(const QString &id, const QString &label, std::vector<QString> wires)
     c.label = label;
     c.wireIds = std::move(wires);
     return c;
+}
+
+bool chooseHousingField(QLineEdit *field,const QString &pn)
+{
+    auto *completer=field->completer();
+    for(int row=0;row<completer->model()->rowCount();++row){
+        const auto index=completer->model()->index(row,0);
+        if(index.data(Qt::UserRole).toString()==pn){emit completer->activated(index);return true;}
+    }
+    return false;
 }
 
 } // namespace
@@ -393,13 +404,15 @@ private slots:
         const auto connector = [&] { return *doc.model()->find<Connector>(u"c1"_s); };
         const int undoBase = doc.undoStack()->count();
 
-        partNumber->setText(u"dt06-4s"_s); // not exact: kept as typed, nothing filled
-        emit partNumber->editingFinished();
+        QToolButton *custom=nullptr;
+        for(auto *b:panel.findChildren<QToolButton *>())if(b->accessibleName()==u"Enter custom connector part number"_s)custom=b;
+        QVERIFY(custom);
+        QTimer::singleShot(0,&panel,[]{if(auto *d=qobject_cast<QInputDialog *>(QApplication::activeModalWidget())){d->setTextValue(u"dt06-4s"_s);d->accept();}});
+        custom->click(); // explicit manual entry; never coerced to a catalog identity
         QCOMPARE(connector().partNumber, u"dt06-4s"_s);
         QCOMPARE(connector().pins.size(), size_t(2));
 
-        partNumber->setText(u"DT06-4S"_s);
-        emit partNumber->editingFinished();
+        QVERIFY(chooseHousingField(partNumber,u"DT06-4S"_s));
         QCOMPARE(connector().partNumber, u"DT06-4S"_s);
         QCOMPARE(connector().manufacturer, u"TE Deutsch"_s);
         QCOMPARE(connector().description, u"Deutsch DT, 4-way plug"_s);
@@ -430,8 +443,7 @@ private slots:
                     box->reject();
             }
         });
-        partNumber->setText(u"DT06-2S"_s);
-        emit partNumber->editingFinished();
+        QVERIFY(chooseHousingField(partNumber,u"DT06-2S"_s));
         QCOMPARE(connector().partNumber, u"DT06-4S"_s);
         QCOMPARE(connector().pins.size(), size_t(4));
         QCOMPARE(partNumber->text(), u"DT06-4S"_s); // the field shows the connector again
@@ -444,8 +456,7 @@ private slots:
         const QString out = qEnvironmentVariable("TBH_SCREENSHOT_DIR");
         if (!out.isEmpty()) {
             doc.model()->setUserLibrary(libraryStore::defaultLibrary());
-            partNumber->setText(u"DT06-4S"_s);
-            emit partNumber->editingFinished();
+            QVERIFY(chooseHousingField(partNumber,u"DT06-4S"_s));
             panel.resize(420, 700);
             panel.show();
             QVERIFY(QTest::qWaitForWindowExposed(&panel));
