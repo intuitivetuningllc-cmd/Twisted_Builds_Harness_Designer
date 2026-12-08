@@ -2806,3 +2806,112 @@ All are four-row PCB pin headers, not loose crimp contacts. A's existing exact r
 ~~Prepare a small reviewable catalog-data patch and run applicable static validation.~~ New independent offline [pack](resources/catalog/updates/te-pro8-bc-mates-2026-12.json) `te-pro8-bc-mates-2026-12.1` supplies two enriched housing records plus five exact new header records, reciprocal simple references, source indexes/revisions, explicit disputed header metadata and separate compound/legacy evidence in Type details JSON. The accepted bundled 151-record baseline is unchanged; no automatic migration/replacement, no pack applied to the active user library. Existing Import CSV / Pack preview should present two existing-record conflicts requiring deliberate review and five adds for an unchanged baseline; do not replace custom/locked records merely to obtain new data. No app version/build change. [Data validation script](tests/catalog/validate_pro8_bc_pack.py) ran against the existing 1.11 and 1.12 app-generated master schemas (identical SHA-256), both passed: strict JSON, schema v1 types/tokens, source identities/URLs/indexes, exact bidirectional relationship/count/key/lock/orientation validation, no shared selector collisions, no invented labels/maps, and simulated 151→156 with all other records unchanged. `tests/core/tst_catalogcsv.cpp` adds focused real Qt preview/apply/duplicate/locked/CSV round-trip regression for the next normal test build; Qt/CMake/MSVC unavailable locally and this test was not executed here. No hosted build dispatched for this data-only assignment. Diff check passed. Live active library and backup file SHA-256 unchanged from 39.9; live Pro8-S54 project not accessed. Keep user acceptance and actual app import behavior distinct from static validation.
 
 **Status:** Bounded data/evidence batch prepared and checked; exact header-field conflict and other documented gaps remain open, as do the 1.12 download block and CR112-01–03. Wider real-parts library completion under 33.4/36.5/39.5 remains primary, with all previous history and deferred UI/boot work retained. No new official release, main/upstream change, application execution or user-library modification.
+
+
+### 39.14 Independent review of the completed Pro8 B/C data preparation
+
+**Recorded:** December 8, 2026 (America/New_York), after the user reports **"its done"**. Reviewed [commit 307396384f0d80124d604a4bad837fc9cf6c33d9](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/commit/307396384f0d80124d604a4bad837fc9cf6c33d9), [Issue #2 completion report](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/issues/2#issuecomment-7524111917), the seven-record JSON update, evidence document, Python static validator and added Qt regression. This is **completed bounded research/data preparation**; actual application import and user acceptance remain pending.
+
+**Independent data checks:** Seven unique update identities; two existing housing records and five new headers. Programmatic comparison confirms every original B/C field remains unchanged, with original sources preserved as prefixes and existing detail fields retained; additional evidence/relationships are appended. Mate links are reciprocal with valid source indexes, no physical cavity maps/labels are added, A is absent from the update and remains unchanged. The bundled TE pack blob is identical before and after the commit. The entire previous Master is an exact prefix of the new Master. The commit changes six files with additions only. No blocking structural defect was found within this review's scope.
+
+**Primary-source cross-check:** The assistant independently read the [official TE SUPERSEAL 1.0 catalog, revision 12-2025, printed/PDF page 9](https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=9) and each exact product page. The five housing/header pairs are explicit catalog rows, rather than an inference from counts or suffixes. The product pages support their stated PCB orientations. Four pairs have consistent reviewed evidence; one retains a real key conflict:
+
+| Housing | Documented header | Reviewed status |
+|---|---|---|
+| B 1473416-1 | [6473418-2](https://www.te.com/en/product-6473418-2.html) | 26 positions, key 3, upper lock, vertical; consistent reviewed evidence. |
+| B 1473416-1 | [6473423-1](https://www.te.com/en/product-6473423-1.html) | 26 positions, upper lock, right angle; catalog key 3 versus exact product-page key 4. Documentary pairing retained with explicit conflict; no unqualified fit recommendation. |
+| C 4-1437290-0 | [6437288-1](https://www.te.com/en/product-6437288-1.html) | 34 positions, catalog key 1, upper lock, right angle. |
+| C 4-1437290-0 | [2-6437285-5](https://www.te.com/en/product-2-6437285-5.html) | 34 positions, catalog key 1, lower lock, right angle. |
+| C 4-1437290-0 | [2-6447232-3](https://www.te.com/en/product-2-6447232-3.html) | 34 positions, catalog key 1, upper lock, vertical. |
+
+The conflict record correctly uses `verification: conflict`, omits `keyCode`, retains both competing values and supplies warning notes in both mate directions. Compound and legacy identities remain separate evidence. This review independently confirms the current catalog/product-page evidence; Codex's reported visual inspection of original housing drawings remains attributed to Codex rather than claimed as an additional independent drawing inspection here.
+
+**Validation boundary:** Codex reports both schema-based static runs passed. The assistant inspected that validator and independently checked record preservation, identities, reciprocal mate links and source-index bounds; it did not rerun the complete Python schema validator against the developer's local generated schema files. The added Qt importer/locked-record/CSV round-trip regression is meaningful but **not executed**. A read-only Actions query for this commit returned zero workflow runs at review. No application test, live import or new executable is implied. The simulated baseline would be 151 to 156 records after the specified changes, but the user's active library count has not changed or been rechecked by this assistant. Do not import into the user's working library as part of this review.
+
+**Open presentation limitation:** Read-only code review notes that existing Mating options labels show manufacturer/P/N while the full catalog record carries conflict details. Keep the 6473423-1 conflict visible in reports and review requirements; do not call its selector behavior or physical fit verified. This records a limitation for the future acceptance gate and does not start another UI revision.
+
+**Status:** Bounded data preparation reviewed; broader library completion remains open. The download-support report is prepared/unsent. The fresh successful 1.11 download comparison and 1.12 diagnostic limits remain recorded; the Chrome block and CR112-01–03 remain unresolved/pending.
+
+
+### 39.15 Next library batch — Pro8 A/B/C contacts, cavity plugs and seal arrangement
+
+**Controlling next scope:** Continue the real-parts library priority under 33.4/36.5/39.5 with the termination accessories for the same three existing housings: **4-1437290-1 (A), 1473416-1 (B), 4-1437290-0 (C)**. The current [hardware pack](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/307396384f0d80124d604a4bad837fc9cf6c33d9/resources/catalog/hardware-2026-12.json) contains only two DEUTSCH contacts and one DEUTSCH cavity plug, with DTM04-4P/DTM06-4S compatibility, plus clamps. The Pro8 mate update deliberately added no contacts/seals/plugs. This is a known data gap, not a new software-feature assignment.
+
+**Exact primary-source research leads:** [TE SUPERSEAL 1.0 catalog, revision 12-2025, contacts page 11 and sealing plugs page 12](https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=11): contacts **3-1447221-3**, **3-1447221-4**, **3-1447221-5**, and cavity plug **4-1437284-3**. These are candidate identities requiring exact housing and application-document verification; no new compatibility assignment is claimed by this handoff. Preserve conductor-size-dependent insulation ranges and resolve product/catalog differences explicitly, especially small-wire contact eligibility. Determine seal architecture from the exact housing/drawing/application evidence; an empty seal category does not justify inventing a separate seal or a per-wire BOM quantity.
+
+**Preservation requirement:** Any subsequent full B/C record must build on the enriched records in `resources/catalog/updates/te-pro8-bc-mates-2026-12.json`, preserving all new mates, source indexes, conflict evidence and application aliases. A later pack built only from the old baseline could overwrite the newly prepared header data. Document dependencies/import order or use a cumulative reviewable candidate pack, then validate sequential updates. Preserve A's existing header relationships and user custom/locked values. Retain the earlier candidate pack/evidence history. No automatic live import, library reset or project modification.
+
+**Scope boundary:** Exact contacts, cavity plug and seal arrangement for these three housing numbers. Broader lever/flange-family expansion, SUPERSEAL 1.5 substitutions, tooling features, boot recommendations, UI refinements, physical pinout artwork and device presets remain deferred. The separate 6473423-1 key dispute stays open unless new exact evidence resolves it; it does not block research on other termination records. Static checks and prepared Qt tests remain distinguished from actual app acceptance.
+
+**Codex handoff:**
+
+```text
+Continue the real-parts library completion work.
+
+Read the latest canonical Master Requirements on feature/catalog-stage-2a:
+Twisted_Builds_Master_Requirements_2026-12-06.md
+Sections 39.13–39.15 record the completed B/C header data batch,
+independent review and this next assignment.
+
+Preserve commit 307396384f0d80124d604a4bad837fc9cf6c33d9.
+The B/C mating-header evidence/data preparation is complete.
+Actual application import acceptance is still pending.
+Keep 6473423-1's documented key-code conflict unresolved.
+
+NEXT BATCH: Pro8 A/B/C termination accessories
+Housing A: TE 4-1437290-1
+Housing B: TE 1473416-1
+Housing C: TE 4-1437290-0
+
+Research these exact candidates:
+- Contacts: 3-1447221-3, 3-1447221-4, 3-1447221-5.
+- Cavity sealing plug: 4-1437284-3.
+- The actual seal arrangement of each of the three housings.
+
+These are research leads, not assumed compatible parts. Use
+primary TE drawings and applicable application specifications.
+Start from the SUPERSEAL 1.0 catalog revision 12-2025, pages 11–12,
+and follow its exact product/document references.
+
+Establish which candidate is documented for each housing.
+Record exact P/N, barrel variant, conductor size, insulation-OD
+limits, finish/material and supply form where verified, with
+source revision and precise page/table/note.
+
+Preserve separate conductor-size/insulation-OD bands. Do not turn
+piecewise permitted combinations into one unrestricted range.
+Resolve differences between catalog and product-page values
+explicitly, especially the smaller-wire 3-1447221-5.
+
+Determine whether seals are integral/preassembled or separately
+orderable. Do not invent a loose seal or a per-wire seal BOM item.
+Keep unavailable evidence Unknown.
+
+Prepare a reviewable offline data update and evidence table.
+Build on the enriched B/C records in the completed update pack,
+not just the old bundled baseline. Preserve A's existing mates,
+all five B/C mate relationships, source indexes, application
+aliases, and the 6473423-1 conflict. Document update order or
+provide a cumulative candidate pack so a later full-record
+replacement cannot erase earlier verified information.
+
+Run applicable static data/preservation checks. Keep the added,
+unexecuted Qt import regression explicitly pending; do not call
+real import/selection or user acceptance passed.
+
+Preserve the active user library and Pro8-S54 project. Keep new
+UI, boot recommendations and unrelated software work deferred.
+No new executable is required for this data batch. The 1.12
+download issue and CR112-01–03 remain open; do not rerun its
+completed diagnostic or use a repackage to bypass the block.
+
+Append findings, failed source attempts, conflicts, validation
+and remaining gaps to the Master. Never erase requirements;
+strike through only work actually completed with evidence.
+
+Finish with the changed files/commit, verified compatibility
+matrix, unresolved values, tests actually run, and tests pending.
+Use DONE only for the completed bounded data/evidence batch.
+```
+
+**Status:** Next data batch specified; candidates not yet researched/implemented/accepted. No new application version or download is required by this assignment. Preserve all prior requirements, completion evidence, failed attempts and unresolved work.
