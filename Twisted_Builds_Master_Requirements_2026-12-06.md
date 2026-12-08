@@ -3181,3 +3181,142 @@ Clarifies the existing bare-housing rule in Section 4.4 / **043**, rather than i
 The active task remains **complete and validate the real-parts library**, including the existing connector-selection search defect **CR113-S01** and the remaining 1.13 acceptance/data gaps. These names, shortcut and package decisions are captured so they are not lost; they do not supersede the user's explicit library-first instruction or close any broader requirement.
 
 This update changes the canonical Master only. No application code, library pack, running user profile, project, workflow, release or preset implementation is changed or claimed tested by this documentation update. Prior completion marks, failed attempts, superseded guidance, source gaps and deferred requirements remain preserved.
+
+
+### 39.25 CatalogReview1.13 review findings and bounded CatalogReview1.14 handoff
+
+**Recorded:** December 8, 2026 (America/New_York). The user reports **"4. didnt work"**, provides an exact cavity-plug search with no matches, and requests a simpler label creation/editor workflow, adjacent Automatic/Manual override controls, first-tab Label Type and clear Protection layer choices, an initially readable dialog without scrolling/resizing, and an uppercase failure warning immediately under Font/Size. They ask whether to continue testing 1.13 or make corrections and retest in 1.14.
+
+**Decision:** pause the affected remaining 1.13 manual acceptance checks and prepare one consolidated **CatalogReview1.14** correction. Repeating an interaction now being changed is not the next useful test. Preserve completed acceptance and carry unresolved items into the new focused checklist. Run the existing automated regression gates for the changed build; the user should retest affected end-to-end workflows, not every unrelated historical feature.
+
+This is a bounded extension authorized by the current user feedback. The real-parts library remains the primary objective under 089 / Sections 33.4, 36.5 and 39.5. The immediate software work below makes existing catalog data selectable and label stock/clear protection usable. The User Names column, L shortcut, package insertion, PRO 16 research, boot recommendations, printing/routing expansion and a new wrap-circumference evaluator remain recorded under their existing future scopes.
+
+#### 39.25.1 Observations and acceptance status
+
+- **CR113-01 remains PASS**, based on the user's earlier report. The latest screenshots also show a project named CatalogReview1.13_Test.tbh.
+- **CR113-04 is user-reported unsuccessful, blocked at plug discovery.** The screenshot shows CatalogReview1.13, All categories, Any verification, exact query **4-1437284-3**, **0 matches**, and **No matching parts**. This also leaves the corresponding CR113-03 lookup unresolved. It does not demonstrate a failure in actual pin assignment, one-piece BOM counting or reopen, because those downstream steps were not shown.
+- The screenshots do not establish which update action was used, which rows were selected/applied, whether the outer Parts Library was accepted, or the current profile's serialized contents. Do not blame the user or assert a specific profile/update cause without reproducing it.
+- **CR113-02 remains unconfirmed** for backup, Cancel, deliberate update and persistence. Do not mark it complete from the later no-results screenshot.
+- **CR113-05 requires the changes below.** The screenshot visibly has the clear-cover selector on Lengths and both displayed length modes set to Automatic. Those observations do not complete the whole acceptance check. Existing text/font functionality and earlier user passes remain recorded.
+- **CR113-06 remains pending for the changed combined workflow.** Earlier generic Undo/Redo passes remain valid; the new creation transaction needs its own focused check.
+- The earlier connector Part number-field search defect **CR113-S01** remains open and belongs in this consolidated correction.
+
+**Screenshot evidence:** image(20261208-184440).png (missing plug); label 1.png (circled branch-name control); image(20261208-184903).png / image(20261208-184925).png (Add Label Here and preliminary text editor); Size warning.png (full sizing form, No cover selected and branch-end error). Preserve the uploads as user evidence; do not infer unshown actions from their order.
+
+#### 39.25.2 Source-confirmed update coverage gap and plug workflow
+
+The exact **4-1437284-3** record is present in the 1.13 [cumulative Pro8 pack](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/e80855ddba2363f0dd0b4b6f1a4f82fc787f2d2b/resources/catalog/updates/te-pro8-abc-termination-2026-12.json): TE Connectivity, contacts-seals-plugs, cavity-plug, AMP SUPERSEAL 1.0, source-backed, with the three A/B/C housing references. Its procurement package quantity is separate from one installed plug.
+
+At exact application commit **e80855ddba2363f0dd0b4b6f1a4f82fc787f2d2b**:
+
+- [CatalogPage.cpp](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/e80855ddba2363f0dd0b4b6f1a4f82fc787f2d2b/src/app/ui/CatalogPage.cpp) builds **Review All Missing Library Updates** from libraryStore::bundledCatalogPaths().
+- [LibraryStore.cpp](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/e80855ddba2363f0dd0b4b6f1a4f82fc787f2d2b/src/app/LibraryStore.cpp) returns only the six older baseline packs from that function. The cumulative Pro8 update has a separate bundledPro8UpdatePath(), used only by the dedicated Pro8 action. **All Missing therefore omits the new Pro8 records.** This is a confirmed menu-coverage defect, but its causal role in this user's specific result remains unproven.
+- Existing readable profiles are deliberately retained without a general Pro8 startup merge. Fresh defaultLibrary() applies three approved housing replacements and nine additions to its new in-memory baseline.
+- reviewMissingPacks() previews Add rows and rejects duplicate missing identities. Blindly adding the cumulative JSON to the six old paths is insufficient: a missing A/B/C housing can appear in both the old and new pack. The correction must compose the approved candidate identities before the add-only preview, selecting the approved cumulative definition for explicitly superseded identities.
+- The existing model projects cavity-plug into PinPartKind::Plug; the connector table already has Plug P/N and the BOM counts a plugged cavity once. Existing core tests cover the plug's model/BOM path. Existing native pro8BundledUpdateExplicitReview covers the dedicated preview and save behavior, but does not prove the exact post-update catalog-search-to-Plug-P/N interaction reported here.
+
+**Required 1.14 correction and investigation:**
+
+1. Reproduce on an isolated prior-profile copy, trace the selected update action, exact plug preview row, apply result, outer-library save, reload, catalog search and actual Plug P/N selector. Record the real cause(s) found; do not assume that an added JSON record or a fresh profile demonstrates existing-profile success.
+2. Include current approved cumulative additions in **Review All Missing Library Updates**. Deduplicate using the exact catalog identity contract and explicit supersession, retaining current cumulative A/B/C definitions for missing rows. Do not choose an arbitrary first duplicate or erase enriched data.
+3. Keep All Missing **add-only** for existing records. Preserve the separate Pro8 replacement/difference review, unchecked existing conflicts, locked/custom data and intentional-deletion protections. No general automatic startup merge, Restore Defaults, or replacement of the user's active profile.
+4. Verify exact **4-1437284-3** in the main catalog and Contacts, Seals & Plugs after the update is intentionally applied and saved. Verify selection for an unwired cavity on a normal non-factory A/B/C connector, one installed BOM piece, no invented loose seals, Undo/Redo and save/reopen.
+5. Cover an already-current library (no-op), missing/deleted A/B/C (no duplicate error or obsolete restoration), preserved locked/custom records, and the reviewed update's Cancel/no-save path.
+6. Implement **CR113-S01 / 39.23** in the same bounded library integration pass: direct connector Part number typing uses the shared matcher on eligible exact catalog identities, with query/display/assigned identity separated. Main-library search alone is not acceptance. Preserve manual custom entry, distinct keys/suffixes, cancellation and existing wiring.
+
+#### 39.25.3 Add Label opens the complete editor directly
+
+**Observed distinction:** the circled **Label: optional, e.g. Trunk** control is a branch/segment name. [LayoutPanels.cpp](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/e80855ddba2363f0dd0b4b6f1a4f82fc787f2d2b/src/app/ui/properties/LayoutPanels.cpp) binds it to LayoutSegment.label; a printed/material label is a different LayoutAccessory of kind Label.
+
+- Replace that prominent segment-properties row with **Add Label...** as requested. Preserve existing branch-name values and their round-trip behavior; if their editor is retained, call it **Branch name** in an appropriate secondary location. Do not clear hidden names when other segment fields are edited and do not convert branch-name strings into physical label objects.
+- Both the new sidebar **Add Label...** button and right-click **Add Label Here** must open the complete label editor immediately. Remove the mandatory preliminary small **Edit label text** dialog from the add path; the user should not need to create an incomplete label, then click Size Label / Clear Cover to finish it.
+- Reuse one create/edit label form and calculation path. Existing-label editing should also have direct access to the complete form without a forced preliminary text screen.
+- Right-click addition retains the clicked branch position. For the sidebar action, use the selected branch's midpoint as the initial draft position (implementation choice because no click position is supplied), and expose **Distance** in the complete editor so placement can be adjusted there.
+- A new label is a draft until the user applies it. Cancel/Escape must leave no blank accessory, no BOM quantity, no changed library record and no extra document Undo entry. Applying creates the full label, exact stock/cover, text/font, dimensions and position in one undoable operation. Existing-label Cancel leaves the original object unchanged.
+- Preserve **Apply settings / Back to edit** behavior already specified in 38.4, including review of actual unresolved fit/default impacts. Removing the preliminary text dialog does not silently remove the existing final apply semantics. Back keeps the draft; main Cancel discards it.
+- Preserve multiline Enter/keypad Enter behavior through the existing LabelTextEdit, text/font defaults (Arial 12 for new labels), explicit line breaks, actual font-based width/height suggestions, and manual measured printed length.
+- Other accessories such as cable ties must retain their separate creation behavior.
+
+**Implementation evidence:** [src/app/layout/LayoutView.cpp](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/e80855ddba2363f0dd0b4b6f1a4f82fc787f2d2b/src/app/layout/LayoutView.cpp) currently commits AddEntityCommand before opening editAccessoryText, and accepting text creates a second UpdateEntityCommand. Simply swapping the called dialog would retain canceled blank labels and split Undo. [LabelSizingDialog.cpp](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/e80855ddba2363f0dd0b4b6f1a4f82fc787f2d2b/src/app/ui/LabelSizingDialog.cpp) currently requires an existing accessory ID; refactor the editing/commit boundary to support a draft rather than temporarily committing an object to satisfy that interface.
+
+#### 39.25.4 Compact first-tab controls and exact stock selection
+
+Keep the first tab **Lengths** and the second tab **Fit details**. On Lengths:
+
+- Keep multiline text/preview and Font/Size together near the top.
+- Put each independent finished-length mode on one horizontal row: **Automatic/Manual dropdown → Manual override → numeric field + units**. The words **Manual override** are the caption between the dropdown and input, not a second competing on/off mode. Disable the associated numeric input while Automatic is active; retain existing Manual/legacy values according to the accepted behavior.
+- Use the two freed rows for **Label Type** (existing catalog label/marker stock) and, directly below it, **Protection layer** (documented eligible clear heat-shrink options, with explicit **None** and retention of the current exact selection). These replace/reposition the existing stock/clear-cover choices, not duplicate independent selections on different screens.
+- Search/filter the exact stock choices using existing catalog semantics. Do not auto-select the first material when the editor opens. Retain supported custom/current assignments and Unknown status; a display name is not a replacement for an exact manufacturer/catalog reference.
+- Stock selection must update the **draft** part number/catalog reference, printable-capacity checks, final assignment and BOM identity together. The current original.partNumber/original.catalogRef lookup inside refresh cannot remain the validation basis after a different draft Label Type is chosen.
+- Keep printed-length source independent from the two finished-length modes. Retain both accepted **1.25** defaults, per-label/project-default behavior, exact internal values, computed finished lengths and margins. Changing a desired length does not change a fixed/precut stock's physical or printable dimensions.
+- Keep additional OD, radial build/overlap, installation-clearance, temperature and detailed source/fit measurements on **Fit details**.
+- Keep the separate sidebar Cover length editor removed. Material/length creation should be achievable in the complete editor.
+
+**Initial visibility requirement supersedes the earlier permission for routine vertical scrolling in 38.4/39.2:** all essential Lengths-tab controls, selected materials, sizing results, current warning and action buttons should be visible when the form first opens on the user's normal desktop, without scrolling the outer form or manually making the window larger. Compact/reflow the layout and repeated explanations; fit it within the available monitor work area. Do not make text tiny, clip captions, or put buttons behind the taskbar. Native Windows checks must include normal and high-DPI scaling (100% and 150%) at documented display/work-area sizes, including a typical 1920x1080 desktop and the user's shown 2048x1280-size view. On genuinely smaller/constrained screens retain an accessible fallback rather than placing controls offscreen. Scrolling inside the multiline text editor for unusually long text is separate from scrolling the entire form.
+
+#### 39.25.5 Visible, truthful warning and no-cover occupancy correction
+
+Place the primary live sizing status **immediately below the Font / Size controls**. Update it when text, font, manual/automatic values, selected stock, selected cover or distance changes.
+
+For an actual failed size/placement requirement, use an **UPPERCASE failure headline**, followed by a short explanation of the actual constraint, useful required/available values with units, and an actionable remedy. Informational or missing-data status stays distinguishable from a failure. Do not uppercase the customer's printed label text.
+
+Examples (use only for the corresponding condition):
+
+- **TEXT IS LONGER THAN THE FIXED LABEL LENGTH** — choose Automatic, increase the manual label length or reduce the text/font.
+- **LABEL EXTENDS PAST THE END OF THIS BRANCH** — move the label or reduce its finished length.
+- **CLEAR COVER EXTENDS PAST THE END OF THIS BRANCH** — with a real cover selected, move the label or shorten the selected cover's finished length.
+- **TEXT HEIGHT EXCEEDS THIS LABEL'S PRINTABLE WIDTH** — only when supported by the exact selected stock's documented printable-width limit.
+
+Preserve exact comparisons, meaningful precision, existing applicability/override rules and independent source-based fit status. Missing data is not a demonstrated incompatibility and must not become a new blanket block.
+
+**Additional source-confirmed defect in the screenshot:** the displayed selection is **No cover — keep unassigned**, but the form blocks on the calculated cover's branch interval. LabelSizingDialog::refresh, apply and changed-project-default validation call labelSizingFitsBranch without accounting for cover selection. [Protection.cpp](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/e80855ddba2363f0dd0b4b6f1a4f82fc787f2d2b/src/core/calc/Protection.cpp) uses lengths.coverMm/2 unconditionally; storeLabelSizing otherwise correctly distinguishes None and sets actual coverLengthMm to zero.
+
+The screenshot's rounded displayed values illustrate the issue, not exact manufacturing dimensions:
+
+| Quantity | Display-based calculation |
+|---|---|
+| Branch length | 15 in |
+| Label center/distance | 13.81 in |
+| Finished label length | 1.95736 in |
+| Calculated cover length | 2.4467 in |
+| Label far end | 13.81 + 1.95736 / 2 = approximately 14.78868 in — within the branch |
+| Hypothetical cover far end | 13.81 + 2.4467 / 2 = approximately 15.03335 in — about 0.03335 in beyond the branch |
+
+**Required correction:** when no cover is selected, branch occupancy checks use the actual label interval. When a cover is selected, use the actual applicable cover interval and its own constraints. Make refresh, apply, changed-default validation and affected calculation/model callers consistent. Retained suggested cover metadata is not installed material and must not block a valid label-only placement or add tubing to the BOM. Selecting/clearing cover must recalculate immediately. Keep real label and selected-cover branch checks; do not solve this by suppressing all validation or moving/shrinking the user's design automatically.
+
+**Circumference remains a distinct open requirement under 38.5.** The current error is along the branch, not proof of insufficient usable wrap circumference. The displayed estimated text-block height (2.425 in) and nearby bundle diameter do not by themselves establish the usable stock/wrap/overlap policy. Preserve **Wrap fit cannot yet be checked** where inputs/evaluator are missing. Relocating/capitalizing warnings does not complete that future evaluator.
+
+#### 39.25.6 Codex implementation and delivery handoff
+
+Continue on the user's fork **intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer**, branch **feature/catalog-stage-2a**, using the actual current branch and canonical **Twisted_Builds_Master_Requirements_2026-12-06.md**. Read **39.23–39.25** and their referenced preservation requirements before editing. Fetch current documentation while preserving local work. The reviewed application baseline is **CatalogReview1.13 / e80855ddba2363f0dd0b4b6f1a4f82fc787f2d2b**. Do not treat the later documentation commits as a new application build.
+
+**Complete the bounded corrections above as CatalogReview1.14**, including the plug/update path, direct connector search, unified label editor, exact material choices, compact mode rows, default window visibility, uppercase near-font failure status and no-cover occupancy fix. Preserve user data and existing confirmed behavior. Use isolated temporary profiles/project copies for tests; do not reset the active library, silently import records or rewrite the production Pro8-S54 project. No unrelated package/boot/print/routing feature is part of this build.
+
+**Meaningful verification gates:**
+
+- Exercise the actual update/menu/catalog/search/Plug-P-N UI on a previous-library fixture. Keep core importer/BOM coverage and add the missing end-to-end assertions. Test All Missing cumulative precedence, deliberate deletion, all-current no-op, locked/custom records, dedicated conflict review, cancellation, save and reopen.
+- Exercise the actual connector field for pro8/PRO 8, exact part numbers and multi-term aliases. Selection must store exact eligible identity. An unselected query/Escape must preserve the committed connector/wires; plain housing selection must not inject ECU functions.
+- Change tests that currently expect immediate Add Label object creation/preliminary text dialog. Both entry points open the full editor; Cancel leaves no object/BOM/Undo entry; Apply creates one complete object; one Undo removes it and Redo restores it. Existing-label Cancel and legacy/manual data remain intact.
+- Verify exact selected draft stock/cover, None transitions, first-tab location, multiline Enter, Arial/12 new-label defaults, independent Automatic/Manual controls, 1.25 factors, measured printed input, stock-capacity warning basis, project-default effects and save/reopen.
+- Test the no-cover-near-end case where the label fits but the hypothetical cover does not; then select a real cover and verify the applicable warning. Also test a label itself exceeding the branch with None, and clearing a selected cover. Assert BOM quantities reflect installed materials only.
+- Native Windows first-open visual verification must prove the essential controls/results/warning/buttons are visible at the documented normal/high-DPI configurations, without using ensureWidgetVisible or manual enlargement to make the default layout appear to pass. Test warning text placement and uppercase failure state, with normal Unknown information distinct.
+- Run the existing required cross-platform CI/regression gates for the final application commit. Distinguish automated suites, actual native visual inspection, package checks and user acceptance. Stop optional repetitions once the concrete risks and gates are resolved.
+- Produce the actual portable **CatalogReview1.14 Windows x64 ZIP**, verify its application title/commit, required runtime files, resource/catalog contents and integrity, and provide its direct GitHub run/artifact links. Preserve prior approved builds. This is a substantive correction build, not an attempt to evade a browser warning; any newly observed block is reported honestly.
+- Append exact changed files, decisions, test commands/results, source commit/run/artifact links and limitations to the Master. Keep source-data gaps and untested acceptance open. Finish with **DONE** only when this bounded implementation and actual review deliverable are complete; elapsed work time or a documentation-only response is not delivery.
+
+#### 39.25.7 Focused user retest after the actual 1.14 build is available
+
+All pending; these are the next manual checks, not current pass claims:
+
+| Check | User-visible acceptance |
+|---|---|
+| CR114-01 — Update, find and assign the plug | On a test copy/profile, review the intended update, save and reopen; find 4-1437284-3 in Catalog and Contacts, Seals & Plugs; assign one unused-cavity plug and see one BOM piece. Retain custom/locked data. |
+| CR114-02 — Connector selection search | Typing pro8/PRO 8 in connector Part number offers the correct distinct A/B/C choices; selecting stores the exact part. Cancel preserves the connector. Ordinary housing insertion has no ECU-specific functions. |
+| CR114-03 — Add Label directly | Segment Add Label and right-click Add Label Here open the full editor directly. A canceled new label leaves nothing behind; existing branch names survive. |
+| CR114-04 — Materials, controls and visibility | Label Type and clear Protection layer choices are on Lengths, Manual override is beside each mode, new labels default Automatic, and essential first-tab values/buttons are visible without initial outer scrolling/resizing. Enter makes a new text line. |
+| CR114-05 — Correct visible warnings | Failures appear in uppercase directly under Font/Size and identify the actual failed dimension. A valid label-only placement with None is not blocked by a hypothetical cover; selected-cover/actual-label overruns still warn. |
+| CR114-06 — Apply, Back, Cancel and persistence | Apply creates/updates the complete label as one Undo/Redo change; Back retains the draft; Cancel discards it; stock/cover/text/font/modes/position and quantities survive save/reopen. |
+
+Earlier passed download/startup/grid/navigation/text and generic Undo/Redo results stay recorded. This focused checklist replaces the next manual testing assignment for affected 1.13 flows; it does not erase historical CR113/CR112 outcomes or declare broader library completion.
+
+**Current status of this entry:** screenshots and exact 1.13 source reviewed; correction scope and Codex handoff prepared. This documentation update does not implement 1.14, execute native Windows tests, modify the user's profile/project, dispatch a build or provide a new executable.
