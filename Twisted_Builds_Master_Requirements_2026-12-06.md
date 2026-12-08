@@ -3023,3 +3023,16 @@ Use DONE only for this bounded library validation task.
 ```
 
 **Status:** Validation task specified, not yet executed. All broader requirements and pending acceptance remain open.
+
+
+### 39.19 User requests the corrected Windows software for testing
+
+**Recorded:** December 8, 2026 (America/New_York). The user explicitly asks: **"please send me the corrected software so i can check"**. A runnable corrected Windows review package is now the requested delivery outcome. The preceding data-only completion and test-only handoff do not by themselves fulfill this request.
+
+**Live delivery check:** Feature branch HEAD remains documentation commit b8455a25d354297f8f3b21d6ce9926d718601251. Latest completed application run remains [48078437221](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/48078437221), CatalogReview1.12 at 650ef9daf8f7e786bacc197d624cdbebee5bf367. The latest Issue #2 completion remains the offline Pro8 batch at 727620e. No subsequent application build or execution of the new Pro8 validation task was found. Existing Windows artifact 16175489950 is the same previously blocked package; it is not a corrected replacement. The Pro8 candidate data has not been integrated into that executable's bundled library.
+
+**Delivery requirement:** Complete the pending focused library validation from 39.18, then prepare an actual Windows review deliverable for the implemented corrections and validated catalog update. State exactly which application changes and catalog data are included and how existing libraries receive the reviewed changes. Preserve the active user library, custom/locked records and Pro8-S54 project. Any project checks use test copies. Keep the library-completion priority; no unrelated UI or feature expansion is requested.
+
+**Distribution boundary:** The actual Chrome block in 39.7–39.12 remains unresolved. Do not resend the same bytes as a repaired download, rename/repackage to evade the warning, disable protections, or infer security clearance from functional tests. A genuinely updated build must identify its substantive changes and its actual validation/security limitations. No corrected download or successful user download is claimed until supported by evidence. Existing non-binary support evidence is already prepared; no external message or binary submission was sent in this turn.
+
+**Status:** Corrected Windows software requested; deliverable not yet available. This updates the intended outcome beyond 39.18's test-only stopping point without marking the pending tests, blocked-download investigation or user acceptance complete. All prior instructions and history remain preserved.
