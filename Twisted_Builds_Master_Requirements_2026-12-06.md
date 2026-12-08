@@ -2647,3 +2647,83 @@ The assistant independently read the current Master, branch commit list and [new
 **Reported findings retained with their limits:** local ZIP identity and all 135 extracted files match; both requested Defender scans have correlated completion events and no package-related detection; main EXE NotSigned and 28 DLL signatures Valid. Effective-exclusion verification was denied and the records do not establish per-file scan coverage. The assistant reviewed the published diagnostic, not the underlying local JSON files or a fresh scan. Unsigned status does not establish the reason for Chrome's verdict; the blocked bytes and named threat remain unavailable.
 
 **Status:** **Local diagnostic reported complete; Chrome download issue unresolved.** CR112-01–03 remain blocked/pending. No safe-download verdict, repaired package, new application version or user acceptance is implied. The next useful delivery step is review of the recorded warning and package evidence by the relevant download-security provider; no external review request or binary submission has been sent by this assistant. Preserve earlier history and the real-parts library priority; no repeat CI/build/identical scan is requested without new evidence of a specific gap.
+
+
+### 39.11 Next actions — delivery review request and Pro8 B/C library evidence batch
+
+**Recorded:** December 8, 2026 (America/New_York), in response to the user's **"What is next"**. The branch, Master and Issue #2 were reviewed again: Section 39.9 / comment 7522052795 is still the latest diagnostic result; no replacement package or security-resolution report was found. The local diagnostic is complete with its stated limits. **Chrome's block remains unresolved and CR112-01–03 remain blocked/pending.** Do not repeat the same build/scan or wait for the literal word DONE in the local interface.
+
+#### 39.11.1 Prepared support report — not submitted
+
+The Chrome Downloads screenshot identifies the source as `chatgpt.com`, so OpenAI Support is a reasonable first contact to investigate the actual ChatGPT download/delivery chain. That displayed source is not proof that OpenAI caused the verdict or that the blocked bytes match the verified local ZIP. Official contact instructions are to use the chat bubble at the bottom right of [help.openai.com](https://help.openai.com/en/articles/6614161-how-can-i-contact-support). Provide the warning screenshot and the non-binary evidence below; account details may be supplied privately if support requests them. No support case has been opened by the assistant and no binary has been uploaded.
+
+Chrome also offers **More > Help > Report an issue** for sending the same warning evidence to Google. This is general feedback, not a dedicated or guaranteed file-unblocking appeal; Google says an individual response is unlikely. [Official Chrome feedback instructions](https://support.google.com/chrome/answer/95315?hl=en). The [Chromium security FAQ](https://chromium.googlesource.com/chromium/src/+/HEAD/docs/security/faq.md#how-can-i-appeal-a-safe-browsing-warning) describes site-owner review through Search Console and no separate malware-warning appeal form/process. Owning this application repository does not grant control of `chatgpt.com` or `github.com` in Search Console. Do not present the phishing-URL error form as a dedicated Windows-binary appeal.
+
+**Ready-to-send support draft (prepared only):**
+
+```text
+Subject: Chrome blocks a CatalogReview1.12 ZIP offered through ChatGPT
+
+On December 8, 2026, in the morning Eastern time, Chrome on Windows blocked three attempts to download my Twisted Builds Harness Designer build from a link in ChatGPT. The download history says: "Chrome blocked this download because the file is dangerous." It displays the source as https://chatgpt.com. Chrome Standard protection is enabled.
+
+Filename:
+CatalogReview1.12-windows-x64-650ef9daf8f7e786bacc197d624cdbebee5bf367.zip
+
+Intended GitHub artifact:
+https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/48078437221/artifacts/16175489950
+
+A developer checked an existing local copy: 32,887,169 bytes, SHA-256:
+1d9f93d6cfce8547bae4532862d3598548cf09995d08c73622d5b37335b53c51
+
+The local ZIP and extracted files matched the intended artifact. Two Defender scans completed with no related detection, but complete per-file scan coverage could not be established. The main EXE is unsigned. These findings do not establish why Chrome blocked the download or identify the blocked bytes.
+
+Detailed diagnostic:
+https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/issues/2#issuecomment-7522052795
+
+Please investigate the actual download delivery chain from ChatGPT and advise the appropriate security-classification review route. No specific threat name was shown. I am not asserting a false positive. I can provide the warning screenshot; no executable is attached.
+```
+
+Keep the existing protection and preserved evidence in place. Submission of a support message is a separate external action; this entry prepares it and does not claim it was sent or that a review will unblock the package. No alternate route, renamed/repacked archive, external binary upload or launch of the blocked package is instructed.
+
+#### 39.11.2 Next development task — two existing Pro8 connector mate gaps
+
+This is a bounded continuation of the authorized real-parts library priority in 33.4/36.5/39.5. Research and a reviewable catalog-data patch do not require the blocked Windows package. The assistant read Section 25.4 and the active [TE connector pack at documentation commit 1ddea99a777eec50142e83b88c67a1191195b5bd](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/1ddea99a777eec50142e83b88c67a1191195b5bd/resources/catalog/te-connectors-2026-12.json). The following are confirmed gaps in the stored records, not newly established manufacturer compatibility:
+
+| Existing exact record | Recorded application / attributes | Bounded evidence gap |
+|---|---|---|
+| TE Connectivity **1473416-1** | EMU PRO 8 connector B; 26 positions; key code 3 | No `compatibleMates` list is recorded. Establish exact documented mating headers. |
+| TE Connectivity **4-1437290-0** | EMU PRO 8 connector C; 34 positions; key code 1 | No `compatibleMates` list is recorded. Establish exact documented mating headers. |
+
+Connector A **4-1437290-1** already has three documented header relationships; preserve them. No new mate part numbers, physical cavity maps or compatibility claims have been verified by this next-step assignment. Use the existing primary-source leads: [TE 1473416-1](https://www.te.com/en/product-1473416-1.html), [TE 4-1437290-0](https://www.te.com/en/product-4-1437290-0.html), [TE SUPERSEAL 1.0 matching table](https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=9), and [ECUMaster EMU PRO 8 pinout v1.0](https://ecumaster.com/files/EMU_PRO/EMU_PRO_8_Pinout_v1.0.pdf). These are research inputs, not an assertion that they already establish B/C mates. Preserve device references separately from manufacturer cavity markings.
+
+The DTM04-12PD drawing gap remains open. Section 25.4 explicitly records prior access failures and directs against repeating the same blocked-source loop without a new exact source lead, so it is not the next blind search assignment. The boot-selection/recommendation interface and other retained software ideas remain deferred. Preserve the active library, user's current Pro8-S54 project, prior accepted behavior and all existing requirements.
+
+**Codex handoff:**
+
+```text
+Continue with the real-parts library completion priority.
+
+Read the current canonical Master Requirements on feature/catalog-stage-2a:
+Twisted_Builds_Master_Requirements_2026-12-06.md
+See Sections 25.4, 33.4, 36.5, 39.5 and the new Section 39.11. Preserve local work and all requirement history.
+
+The CatalogReview1.12 package diagnostic in Section 39.9 is finished. Chrome's download block remains unresolved and CR112-01–03 remain blocked/pending. Do not repeat the same diagnostic, launch the blocked package, reset the library, change the live Pro8-S54 project, or produce another executable simply to get past the warning.
+
+NEXT BOUNDED TASK: complete the missing mating-header evidence for these existing Pro8 connector records:
+- TE Connectivity 1473416-1 — EMU PRO 8 connector B.
+- TE Connectivity 4-1437290-0 — EMU PRO 8 connector C.
+
+Check current records and prior research first. Both records currently lack a documented compatibleMates list. Preserve the already documented connector A (4-1437290-1) relationships.
+
+Use exact primary TE documentation to establish each mating header and its position count, key code, locking variant and orientation. Record the source URL, document title/revision where available, and the exact page/table/row supporting each relationship. Preserve ECUMaster application aliases, and keep device pin references distinct from molded housing cavity markings. Do not infer mates from a matching cavity count, similar suffix or another key's records.
+
+Prepare a small, reviewable catalog-data patch using the existing schema and an evidence table. Add or amend only fields/records supported by the evidence; retain Unknown for unresolved values. Check JSON/schema integrity, source indexes, exact identities and relationship references with the existing applicable data checks. This task can proceed without running the blocked Windows package or changing the active user library.
+
+Do not repeat the blocked DTM04-12PD drawing search unless there is a new exact source lead. Keep boot-recommendation UI, label/UI refinements, presets and unrelated software development deferred.
+
+Append findings, source limitations, validation and remaining gaps to the Master. Never delete earlier requirements or suggestions; strike through only work actually completed with evidence. Distinguish a prepared data patch from verified application behavior and user acceptance.
+
+Finish with the exact changed files/commit, verified relationships, unresolved fields, checks performed, and "DONE — Pro8 B/C library evidence batch" only if that bounded task is finished. Do not claim the whole library or the download issue is complete.
+```
+
+**Status:** Support report prepared/unsent; Pro8 B/C library evidence task specified/not yet implemented or accepted. This entry is documentation only, with no new application version, catalog change, security clearance or completed user acceptance. The library's wider gaps remain open.
