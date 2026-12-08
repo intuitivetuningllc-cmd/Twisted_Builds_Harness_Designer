@@ -3,6 +3,7 @@
 #include "ui/LabelText.h"
 #include "Document.h"
 #include "calc/Protection.h"
+#include "calc/LabelFit.h"
 #include "calc/WireLength.h"
 #include "commands/EntityCommands.h"
 #include "commands/HarnessCommands.h"
@@ -14,6 +15,11 @@
 
 #include <QCheckBox>
 #include <QComboBox>
+#include <QCompleter>
+#include <QStandardItemModel>
+#include <QAbstractItemView>
+#include <QTimer>
+#include <QKeyEvent>
 #include <QCoreApplication>
 #include <QDialog>
 #include <QDialogButtonBox>
@@ -39,6 +45,8 @@
 #include <algorithm>
 #include <cmath>
 #include <memory>
+#include <limits>
+#include <functional>
 #include <tuple>
 
 namespace tbh::app {
@@ -56,11 +64,11 @@ protected:
 class LetteringPreview : public QWidget {
 public:
     explicit LetteringPreview(QWidget *parent) : QWidget(parent) {
-        setMinimumSize(140,60);
-        setMaximumHeight(74);
+        setMinimumSize(140,48);
+        setMaximumHeight(58);
         setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Preferred);
     }
-    QSize sizeHint() const override { return QSize(260,68); }
+    QSize sizeHint() const override { return QSize(260,54); }
     void setImage(const QImage &image) { m_image=image;update(); }
 protected:
     void paintEvent(QPaintEvent *) override {
@@ -93,6 +101,117 @@ std::optional<double> number(const QJsonObject &object,QStringView key)
     const auto value=object.value(key);
     return value.isDouble()&&std::isfinite(value.toDouble())?std::optional(value.toDouble()):std::nullopt;
 }
+QString materialDisplay(const QJsonObject &r)
+{
+    const auto detail=r.value(u"details").toObject();
+    QString size=detail.value(u"nominalSize").toString();
+    if(size.isEmpty()&&detail.value(u"nominalStockWidthMm").isDouble())
+        size=QString::number(detail.value(u"nominalStockWidthMm").toDouble())+QStringLiteral(" mm");
+    if(size.isEmpty()&&r.value(u"expandedMm").isDouble())
+        size=Tr::tr("%1 mm expanded").arg(r.value(u"expandedMm").toDouble());
+    if(size.isEmpty())size=r.value(u"description").toString();
+    const QString color=r.value(u"color").toString();
+    QStringList fields{r.value(u"manufacturer").toString(),r.value(u"family").toString(),
+        color.compare(u"clear",Qt::CaseInsensitive)==0?QStringLiteral("CLEAR"):color,size,r.value(u"partNumber").toString()};
+    fields.removeAll(QString());
+    return fields.join(QStringLiteral(" - "));
+}
+
+class MaterialCombo : public QComboBox {
+public:
+    explicit MaterialCombo(QWidget *parent):QComboBox(parent),items(new QStandardItemModel(this)),
+        search(new QCompleter(items,this))
+    {
+        setEditable(true);setInsertPolicy(NoInsert);
+        setSizeAdjustPolicy(AdjustToMinimumContentsLengthWithIcon);setMinimumContentsLength(14);
+        setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Fixed);
+        lineEdit()->setPlaceholderText(Tr::tr("Search maker, family, color, size or P/N"));
+        search->setCompletionMode(QCompleter::UnfilteredPopupCompletion);
+        search->setCaseSensitivity(Qt::CaseInsensitive);
+        setCompleter(search);
+        lineEdit()->installEventFilter(this);
+        connect(lineEdit(),&QLineEdit::textEdited,this,[this](const QString &query){
+            refill(query);search->setCompletionPrefix(QString());search->complete();
+        });
+        connect(this,qOverload<int>(&QComboBox::activated),this,[this](int index){
+            if(index>=0)select(itemData(index).toString());
+        });
+        connect(search,qOverload<const QModelIndex &>(&QCompleter::activated),this,[this](const QModelIndex &index){
+            select(index.data(Qt::UserRole).toString());
+        });
+        connect(lineEdit(),&QLineEdit::editingFinished,this,[this]{
+            QTimer::singleShot(0,this,[this]{if(!search->popup()->isVisible())restore();});
+        });
+    }
+    void setChoices(std::vector<CatalogChoice> list,const QString &initial)
+    {
+        choices=std::move(list);selected=initial;
+        const QSignalBlocker block(this);
+        clear();for(const auto &c:choices)addItem(c.label,c.id);
+        restore();refill({});
+    }
+    void select(const QString &id){
+        if(findData(id)<0){restore();return;}
+        const bool changed=selected!=id;
+        selected=id;restore();refill({});
+        if(changed&&onChosen)onChosen(selected);
+    }
+    QString assignedId() const{return selected;}
+    QString assignedLabel() const{
+        const int i=findData(selected);return i<0?QString():itemText(i);
+    }
+    void markRecommendation(const QString &id){
+        if(id==recommended)return;
+        recommended=id;
+        const QSignalBlocker block(this);
+        for(int i=0;i<count();++i){
+            const auto &c=choices[size_t(i)];
+            setItemText(i,c.label+(c.id==recommended&&!recommended.isEmpty()?Tr::tr(" (Recommended)"):QString()));
+        }
+        if(!lineEdit()->hasFocus())restore();
+    }
+    std::vector<CatalogChoice> choices;
+    std::function<void(const QString &)> onChosen;
+protected:
+    bool eventFilter(QObject *object,QEvent *e) override{
+        if(object==lineEdit()&&e->type()==QEvent::KeyPress){
+            auto *key=static_cast<QKeyEvent *>(e);
+            if(key->key()==Qt::Key_Escape&&lineEdit()->text()!=assignedLabel()){
+                search->popup()->hide();restore();return true;
+            }
+        }
+        return QComboBox::eventFilter(object,e);
+    }
+    bool event(QEvent *e) override{
+        if(e->type()==QEvent::KeyPress){
+            auto *key=static_cast<QKeyEvent *>(e);
+            if(key->key()==Qt::Key_Escape&&lineEdit()->text()!=assignedLabel()){
+                search->popup()->hide();restore();return true;
+            }
+        }
+        return QComboBox::event(e);
+    }
+private:
+    void restore(){
+        const QSignalBlocker block(this);
+        setCurrentIndex(findData(selected));lineEdit()->setText(assignedLabel());
+        setToolTip(Tr::tr("Current assignment: %1. Type to search, then select an exact row.").arg(assignedLabel()));
+    }
+    void refill(const QString &query){
+        std::vector<std::pair<int,const CatalogChoice *>> matched;
+        for(const auto &c:choices)if(auto score=io::catalog::searchRelevance(c.record,query))matched.emplace_back(*score,&c);
+        std::stable_sort(matched.begin(),matched.end(),[](auto a,auto b){return a.first<b.first;});
+        items->clear();
+        for(auto [score,c]:matched){
+            Q_UNUSED(score);
+            auto *item=new QStandardItem(c->label+(c->id==recommended&&!recommended.isEmpty()?Tr::tr(" (Recommended)"):QString()));
+            item->setData(c->id,Qt::UserRole);items->appendRow(item);
+        }
+    }
+    QString selected,recommended;
+    QStandardItemModel *items;
+    QCompleter *search;
+};
 }
 
 static bool editLabelDraft(Document *document, const LayoutAccessory &original, bool creating, QWidget *parent)
@@ -110,7 +229,7 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
     const auto originalDefaults=calc::labelSizingDefaults(h.settings);
     const auto usage=calc::wiresBySegment(h,calc::LayoutGraph(h));
     const auto stack=calc::evaluateProtection(segment,library,calc::bundleDiameter(h,library,usage.value(segment.id)),
-                                              h.settings.sleevingDiameterMarginPercent);
+                                              h.settings.sleevingDiameterMarginPercent,true);
     QDialog dialog(parent);
     dialog.setWindowTitle(creating?Tr::tr("Add Label"):Tr::tr("Size label and clear cover"));
     QObject::connect(model,&HarnessModel::harnessReset,&dialog,&QDialog::reject);
@@ -122,8 +241,8 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
         scroll->setWidgetResizable(true);
         auto *content=new QWidget(scroll);
         auto *form=new QFormLayout(content);
-        form->setContentsMargins(8,8,8,8);
-        form->setVerticalSpacing(3);
+        form->setContentsMargins(6,4,6,4);
+        form->setVerticalSpacing(2);
         form->setRowWrapPolicy(QFormLayout::WrapLongRows);
         form->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
         scroll->setWidget(content);
@@ -150,7 +269,7 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
         return parsed&&std::isfinite(*parsed)?parsed:std::nullopt;
     };
     auto *wording=new LabelTextEdit(&dialog);
-    wording->setMinimumHeight(60);wording->setMaximumHeight(74);
+    wording->setMinimumHeight(48);wording->setMaximumHeight(58);
     wording->setLabelTextIfDifferent(original.text);
     auto *preview=new LetteringPreview(&dialog);
     preview->setAccessibleName(Tr::tr("Scaled lettering preview"));
@@ -192,8 +311,8 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
     auto *suggestHeight=new QLabel(&dialog);suggestHeight->setAccessibleName(Tr::tr("Suggested text block height"));
     auto *suggested=new QHBoxLayout;
     suggested->setSpacing(8);
-    suggested->addWidget(suggestWidth,1);suggested->addWidget(new QLabel(Tr::tr("Text height (wrap direction)"),&dialog));suggested->addWidget(suggestHeight,1);
-    lengthsForm->addRow(Tr::tr("Suggested text length"),suggested);
+    suggested->addWidget(suggestWidth,1);suggested->addWidget(new QLabel(Tr::tr("Print-layout H"),&dialog));suggested->addWidget(suggestHeight,1);
+    lengthsForm->addRow(Tr::tr("Print-layout W (estimate)"),suggested);
     auto *source=new QComboBox(&dialog);
     source->setAccessibleName(Tr::tr("Printed length source"));
     source->addItems({Tr::tr("Font suggestion"),Tr::tr("Measured / manual length")});
@@ -201,7 +320,8 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
     const bool newUnsized=!originalState.printedMm&&!originalState.labelMm&&!originalState.coverMm;
     source->setCurrentIndex(followsFont||newUnsized?0:1);
     const auto savedManual=number(existing,u"manualLegendMm");
-    const auto originalManual=savedManual?savedManual:(!followsFont?originalState.printedMm:std::nullopt);
+    const auto storedPrintWidth=number(existing,u"printWidthMm");
+    const auto originalManual=savedManual?savedManual:(!followsFont?(storedPrintWidth?storedPrintWidth:originalState.printedMm):std::nullopt);
     QString manualText=originalManual?precise(*originalManual,units,false):QString();
     auto *printed=new QLineEdit(originalState.printedMm?precise(*originalState.printedMm,units,false):QString(),&dialog);
     printed->setAccessibleName(Tr::tr("Printed text length"));
@@ -210,7 +330,48 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
     printedRow->addWidget(source,1);printedRow->addWidget(printed,1);printedRow->addWidget(new QLabel(unitsSymbol(units),&dialog));
     lengthsForm->addRow(Tr::tr("Printed length source"),printedRow);
     if(source->currentIndex()==1)printed->setText(manualText);
-    auto *distance=field(lengthsForm,Tr::tr("Distance"),original.offsetMm);
+    const auto savedAnchor=calc::storedLabelAnchor(original);
+    auto anchors=calc::labelAnchors(h,segment);
+    auto *fromConnector=new QComboBox(&dialog);
+    fromConnector->setAccessibleName(Tr::tr("From connector"));
+    fromConnector->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    fromConnector->setMinimumContentsLength(12);
+    fromConnector->addItem(Tr::tr("Segment center offset (legacy/custom)"),-1);
+    int anchorIndex=0;
+    const auto sameRoute=[](const calc::LabelAnchor &a,const calc::LabelAnchor &b){
+        return a.connectorId==b.connectorId&&a.nodeId==b.nodeId&&a.route==b.route&&a.fromNodeB==b.fromNodeB;
+    };
+    if(savedAnchor&&std::none_of(anchors.begin(),anchors.end(),[&](const auto &a){return sameRoute(a,*savedAnchor);}))
+        anchors.push_back(*savedAnchor);
+    double nearest=std::numeric_limits<double>::infinity();
+    for(size_t i=0;i<anchors.size();++i){
+        auto &a=anchors[i];
+        const auto *c=model->find<Connector>(a.connectorId);
+        if(savedAnchor&&sameRoute(a,*savedAnchor)){a=*savedAnchor;anchorIndex=int(i)+1;}
+        const auto gap=calc::labelAnchorGap(h,segment,a,original.offsetMm,0.000001);
+        QString name=c?(c->label.isEmpty()?c->partNumber:c->label):a.connectorId;
+        fromConnector->addItem(Tr::tr("%1 - layout endpoint, via %2").arg(name,a.fromNodeB?Tr::tr("B"):Tr::tr("A")),int(i));
+        if(creating&&gap&&*gap<nearest){nearest=*gap;anchorIndex=int(i)+1;}
+    }
+    fromConnector->setCurrentIndex(anchorIndex);
+    auto *distance=new QLineEdit(precise(savedAnchor?savedAnchor->gapMm:original.offsetMm,units,false),&dialog);
+    distance->setAccessibleName(Tr::tr("Distance"));
+    auto *distanceCaption=new QLabel(anchorIndex?Tr::tr("Nearest edge gap"):Tr::tr("Center offset"),&dialog);
+    auto *placementRow=new QHBoxLayout;
+    placementRow->setSpacing(5);placementRow->addWidget(fromConnector,2);placementRow->addWidget(distanceCaption);
+    placementRow->addWidget(distance,1);placementRow->addWidget(new QLabel(unitsSymbol(units),&dialog));
+    lengthsForm->addRow(Tr::tr("From connector"),placementRow);
+    bool initializeGap=creating&&anchorIndex!=0;
+    std::optional<double> placementCenter=original.offsetMm;
+    const auto savedGap=savedAnchor?std::optional(savedAnchor->gapMm):std::nullopt;
+    const auto readAnchor=[&]()->std::optional<calc::LabelAnchor>{
+        const int index=fromConnector->currentData().toInt();
+        if(index<0||size_t(index)>=anchors.size())return {};
+        auto a=anchors[size_t(index)];
+        if(const auto gap=valueOf(distance,savedGap))a.gapMm=*gap;
+        else a.gapMm=-1;
+        return a;
+    };
     QWidget::setTabOrder(wording,fontFamily);
     QWidget::setTabOrder(fontFamily,fontPoints);
     QWidget::setTabOrder(fontPoints,source);
@@ -274,34 +435,53 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
     const auto [coverMode,manualCover]=mode(Tr::tr("Cover length mode"),originalState.coverAutomatic,Tr::tr("Manual finished cover length"),originalState.coverMm);
     const auto coverIdentity=[&](const QString &id){
         if(id.isEmpty())return Tr::tr("None (unassigned)");
-        if(const auto *record=catalogPartByReference(library,id))
-            return Tr::tr("%1 %2").arg(record->value(u"manufacturer").toString(),record->value(u"partNumber").toString());
+        if(const auto *record=catalogPartByReference(library,id))return materialDisplay(*record);
         if(const auto *cover=library.sleeving(id))return cover->family+u' '+cover->sizeLabel;
         return id;
     };
     QString stockNumber=original.partNumber,stockRef=original.extra.value(u"catalogRef").toString();
     const auto stockIdentity=[&]{
         if(const auto *record=catalogPartByReference(library,stockRef);record&&record->value(u"partNumber").toString()==stockNumber)
-            return record->value(u"manufacturer").toString()+u' '+stockNumber;
+            return materialDisplay(*record);
         return stockNumber.isEmpty()?Tr::tr("None (unassigned)"):Tr::tr("Current/custom: %1").arg(stockNumber);
     };
-    auto *stockChoice=new QPushButton(stockIdentity(),&dialog);
-    stockChoice->setAccessibleName(Tr::tr("Label Type"));
-    stockChoice->setAutoDefault(false);
-    stockChoice->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Fixed);
-    lengthsForm->addRow(Tr::tr("Label Type"),stockChoice);
-    auto *parts=new QComboBox(&dialog);parts->setAccessibleName(Tr::tr("Clear heat-shrink part"));
-    parts->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
-    parts->setMinimumContentsLength(14);
-    parts->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Fixed);
-    const QString keep=Tr::tr("Keep existing — %1").arg(coverIdentity(original.coverSleevingId));
-    parts->addItem(Tr::tr("None — no cover"),QString());
-    if(!original.coverSleevingId.isEmpty())parts->addItem(keep,original.coverSleevingId);
-    parts->setCurrentIndex(std::max(0,parts->findData(original.coverSleevingId)));
-    auto *coverBrowse=new QPushButton(Tr::tr("Browse…"),&dialog);
+    auto *stock=new MaterialCombo(&dialog);stock->setAccessibleName(Tr::tr("Label Type"));
+    std::vector<CatalogChoice> markerChoices{{QStringLiteral("@none"),Tr::tr("None (unassigned)"),QJsonObject{{QStringLiteral("partNumber"),Tr::tr("None")}}}};
+    QString initialStock=stockNumber.isEmpty()?QStringLiteral("@none"):stockRef;
+    for(const auto *record:catalogAccessoryParts(library,AccessoryKind::Label))
+        markerChoices.push_back({catalogReference(*record),materialDisplay(*record),*record});
+    if(!stockNumber.isEmpty()&&std::none_of(markerChoices.begin(),markerChoices.end(),[&](const auto &c){return c.id==initialStock;})){
+        initialStock=QStringLiteral("@current");
+        markerChoices.push_back({initialStock,stockIdentity(),QJsonObject{{QStringLiteral("partNumber"),stockNumber}}});
+    }
+    stock->setChoices(std::move(markerChoices),initialStock);
+    auto *stockChoice=new QPushButton(Tr::tr("Browse..."),&dialog);
+    stockChoice->setAccessibleName(Tr::tr("Browse label stock catalog"));stockChoice->setAutoDefault(false);
+    auto *stockRow=new QHBoxLayout;stockRow->setSpacing(5);stockRow->addWidget(stock,1);stockRow->addWidget(stockChoice);
+    lengthsForm->addRow(Tr::tr("Label Type"),stockRow);
+    auto *parts=new MaterialCombo(&dialog);parts->setAccessibleName(Tr::tr("Clear heat-shrink part"));
+    std::vector<CatalogChoice> coverChoices{{QString(),Tr::tr("None - no cover"),QJsonObject{{QStringLiteral("partNumber"),Tr::tr("None")}}}};
+    for(const auto &record:library.catalogParts)
+        if(record.value(u"type").toString()==u"shrink-tubing"&&record.value(u"optical").toString()==u"clear"&&library.sleeving(catalogReference(record)))
+            coverChoices.push_back({catalogReference(record),materialDisplay(record),record});
+    if(!original.coverSleevingId.isEmpty()&&std::none_of(coverChoices.begin(),coverChoices.end(),[&](const auto &c){return c.id==original.coverSleevingId;}))
+        coverChoices.push_back({original.coverSleevingId,Tr::tr("Keep existing - %1").arg(coverIdentity(original.coverSleevingId)),QJsonObject{{QStringLiteral("partNumber"),coverIdentity(original.coverSleevingId)}}});
+    parts->setChoices(std::move(coverChoices),original.coverSleevingId);
+    auto *coverBrowse=new QPushButton(Tr::tr("Browse..."),&dialog);
     coverBrowse->setAutoDefault(false);coverBrowse->setAccessibleName(Tr::tr("Browse clear protection catalog"));
-    auto *coverRow=new QHBoxLayout;coverRow->setSpacing(6);coverRow->addWidget(parts,1);coverRow->addWidget(coverBrowse);
+    auto *coverRow=new QHBoxLayout;coverRow->setSpacing(5);coverRow->addWidget(parts,1);coverRow->addWidget(coverBrowse);
     lengthsForm->addRow(Tr::tr("Protection layer"),coverRow);
+    auto *recLabel=new QLabel(&dialog);recLabel->setWordWrap(true);recLabel->setAccessibleName(Tr::tr("Recommended label"));
+    auto *recCover=new QLabel(&dialog);recCover->setWordWrap(true);recCover->setAccessibleName(Tr::tr("Recommended clear protection"));
+    auto *useLabel=new QPushButton(Tr::tr("Use Recommended"),&dialog);useLabel->setAutoDefault(false);
+    useLabel->setAccessibleName(Tr::tr("Use recommended label"));
+    auto *useCover=new QPushButton(Tr::tr("Use Recommended"),&dialog);useCover->setAutoDefault(false);
+    useCover->setAccessibleName(Tr::tr("Use recommended clear protection"));
+    const auto recRow=[&](const QString &name,QLabel *label,QPushButton *button){
+        auto *row=new QHBoxLayout;row->setSpacing(4);row->addWidget(label,1);row->addWidget(button);lengthsForm->addRow(name,row);
+    };
+    recRow(Tr::tr("Recommended label"),recLabel,useLabel);recRow(Tr::tr("Recommended clear"),recCover,useCover);
+    QString suggestedStock,suggestedCover;
     auto *fitBadge=new QLabel(&dialog);fitBadge->setAccessibleName(Tr::tr("Independent cover fit status"));
     fitBadge->setWordWrap(true);fitForm->addRow(fitBadge);
     if(originalState.legacyLabel||originalState.legacyCover){
@@ -338,10 +518,46 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
 
     auto *fitHelp=new QLabel(Tr::tr("Fit is independent of the length arithmetic. Missing measurements or source data remain Unknown; no part is automatically substituted."),&dialog);
     fitHelp->setWordWrap(true);fitForm->addRow(fitHelp);
+    auto *printHeight=field(fitForm,Tr::tr("Measured pre-recovery printed height"),number(existing,u"measuredPrintHeightMm"));
+    auto *printBand=field(fitForm,Tr::tr("Measured printable height of this printer/media"),number(existing,u"measuredPrintableHeightMm"));
+    auto *printBandWidth=field(fitForm,Tr::tr("Measured printable axial width of this printer/media"),number(existing,u"measuredPrintableWidthMm"));
+    auto *printerProfile=new QLineEdit(existing.value(u"printerProfile").toString(),&dialog);
+    printerProfile->setAccessibleName(Tr::tr("Printer and media measurement reference"));
+    fitForm->addRow(Tr::tr("Printer and media measurement reference"),printerProfile);
+    auto *rawMarker=field(fitForm,Tr::tr("Measured pre-recovery label stock cut length"),number(existing,u"rawMarkerCutMm"));
+    auto *installedWidth=field(fitForm,Tr::tr("Measured installed text width"),number(existing,u"installedTextWidthMm"));
+    auto *installedHeight=field(fitForm,Tr::tr("Measured installed text height"),number(existing,u"installedTextHeightMm"));
+    auto *substrateOd=field(fitForm,Tr::tr("Measured uniform round substrate OD beneath marker"),number(existing,u"measuredSubstrateOdMm"));
+    auto *perimeter=field(fitForm,Tr::tr("Measured limiting usable substrate perimeter (not OD)"),number(existing,u"measuredPerimeterMm"));
+    auto *protrusion=field(fitForm,Tr::tr("Measured local knot or protrusion envelope OD"),number(existing,u"localProtrusionOdMm"));
     auto *build=field(fitForm,Tr::tr("Maximum radial label build including overlap"),number(existing,u"radialBuildMm"));
     auto *maximum=field(fitForm,Tr::tr("Measured maximum OD over label"),number(existing,u"measuredCoveredOdMm"));
     auto *minimum=field(fitForm,Tr::tr("Measured minimum OD at cover ends"),number(existing,u"measuredMinimumOdMm"));
     auto *clearance=field(fitForm,Tr::tr("Maximum OD tube must pass"),number(existing,u"clearanceMm"));
+    auto *endA=field(fitForm,Tr::tr("Measured minimum OD at cover end A"),number(existing,u"measuredEndAOdMm"));
+    auto *endB=field(fitForm,Tr::tr("Measured minimum OD at cover end B"),number(existing,u"measuredEndBOdMm"));
+    auto *installPath=new QComboBox(&dialog);
+    installPath->setAccessibleName(Tr::tr("Installation path"));
+    installPath->addItem(Tr::tr("Unknown / measure entire pass-over path"),QStringLiteral("unknown"));
+    installPath->addItem(Tr::tr("Installed locally before obstructions (no connector pass-over)"),QStringLiteral("local-only"));
+    installPath->setCurrentIndex(std::max(0,installPath->findData(existing.value(u"installationPath").toString())));
+    fitForm->addRow(Tr::tr("Installation sequence"),installPath);
+    auto *slide=field(fitForm,Tr::tr("Documented diametrical slide allowance"),number(existing,u"diametricalSlideAllowanceMm"));
+    auto *grip=field(fitForm,Tr::tr("Documented diametrical grip allowance"),number(existing,u"diametricalGripAllowanceMm"));
+    auto *processReviewed=new QCheckBox(Tr::tr("Installation process reviewed for this exact material and assembly"),&dialog);
+    processReviewed->setChecked(existing.value(u"installationProcessReviewed").toBool());
+    fitForm->addRow(processReviewed);
+    auto *recoveryBasis=new QComboBox(&dialog);
+    recoveryBasis->setAccessibleName(Tr::tr("Cover recovery length basis"));
+    recoveryBasis->addItem(Tr::tr("Unknown - full-recovery bound conditional"),QStringLiteral("unknown"));
+    recoveryBasis->addItem(Tr::tr("Documented full-recovery bound applicable"),QStringLiteral("full-recovery"));
+    recoveryBasis->addItem(Tr::tr("Measured / trimmed finished coverage"),QStringLiteral("trimmed"));
+    recoveryBasis->setCurrentIndex(std::max(0,recoveryBasis->findData(existing.value(u"coverRecoveryBasis").toString())));
+    fitForm->addRow(Tr::tr("Cover recovery length basis"),recoveryBasis);
+    auto *cutTol=field(fitForm,Tr::tr("Raw cut length tolerance (+/-) before waste"),number(existing,u"coverCutToleranceMm"));
+    auto *cutOverride=field(fitForm,Tr::tr("Raw cover cut length override"),number(existing,u"coverCutOverrideMm"));
+    auto *datumOffset=field(fitForm,Tr::tr("Physical datum to layout endpoint offset"),savedAnchor?std::optional(savedAnchor->datumOffsetMm):std::nullopt);
+    auto *defaultGap=field(defaultsForm,Tr::tr("Default connector edge gap (blank = clicked position)"),number(h.settings.extra.value(u"labelSizingDefaults").toObject(),u"defaultEdgeGapMm"));
     const auto originalTemperature=number(existing,u"temperatureC");
     const QString temperatureText=originalTemperature?QLocale().toString(*originalTemperature,'g',12):QString();
     auto *temperature=new QLineEdit(temperatureText,&dialog);
@@ -357,6 +573,8 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
         auto s=originalState;
         s.printedMm=source->currentIndex()==0
             ? (suggestion.usable?std::optional(suggestion.sizeMm.width()):std::nullopt) : manualValue();
+        if(const auto installed=valueOf(installedWidth,number(existing,u"installedTextWidthMm"));installed&&*installed>0)
+            s.printedMm=*installed; // axial planning uses installed W when explicitly known
         s.labelMm=valueOf(manualLabel,manualLabelBasis);
         s.coverMm=valueOf(manualCover,manualCoverBasis);
         s.labelAutomatic=labelMode->currentIndex()==0;s.coverAutomatic=coverMode->currentIndex()==0;
@@ -368,10 +586,18 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
     const auto fitDraft=[&](LayoutAccessory &a)->bool{
         auto info=a.extra.value(u"labelSizing").toObject();
         for(const auto &[edit,key]:{std::pair{build,QStringView(u"radialBuildMm")},std::pair{maximum,QStringView(u"measuredCoveredOdMm")},
-            std::pair{minimum,QStringView(u"measuredMinimumOdMm")},std::pair{clearance,QStringView(u"clearanceMm")}}){
+            std::pair{minimum,QStringView(u"measuredMinimumOdMm")},std::pair{clearance,QStringView(u"clearanceMm")},
+            std::pair{printHeight,QStringView(u"measuredPrintHeightMm")},std::pair{installedWidth,QStringView(u"installedTextWidthMm")},
+            std::pair{installedHeight,QStringView(u"installedTextHeightMm")},std::pair{substrateOd,QStringView(u"measuredSubstrateOdMm")},
+            std::pair{perimeter,QStringView(u"measuredPerimeterMm")},std::pair{protrusion,QStringView(u"localProtrusionOdMm")},
+            std::pair{endA,QStringView(u"measuredEndAOdMm")},std::pair{endB,QStringView(u"measuredEndBOdMm")},
+            std::pair{slide,QStringView(u"diametricalSlideAllowanceMm")},std::pair{grip,QStringView(u"diametricalGripAllowanceMm")},
+            std::pair{cutTol,QStringView(u"coverCutToleranceMm")},std::pair{cutOverride,QStringView(u"coverCutOverrideMm")},
+            std::pair{printBand,QStringView(u"measuredPrintableHeightMm")},std::pair{printBandWidth,QStringView(u"measuredPrintableWidthMm")},
+            std::pair{rawMarker,QStringView(u"rawMarkerCutMm")}}){
             if(edit->text().trimmed().isEmpty()){info.remove(key);continue;}
             const auto v=valueOf(edit,number(existing,key));
-            if(!v||*v<0||(*v==0&&key!=u"radialBuildMm")){
+            if(!v||*v<0||(*v==0&&key!=u"radialBuildMm"&&key!=u"coverCutToleranceMm")){
                 fitError=Tr::tr("Invalid fit measurement: %1. Enter a valid nonnegative build or positive diameter, or clear it if unknown.").arg(edit->accessibleName());
                 return false;
             }
@@ -387,20 +613,41 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
             if((!ok&&!(originalTemperature&&temperature->text()==temperatureText))||!std::isfinite(value)){fitError=Tr::tr("Enter a valid service temperature or leave unknown.");return false;}
             info[u"temperatureC"]=value;
         }
+        info[u"labelFitVersion"]=1;
+        info[u"printerProfile"]=printerProfile->text().trimmed();
+        info[u"installationPath"]=installPath->currentData().toString();
+        info[u"installationProcessReviewed"]=processReviewed->isChecked();
+        info[u"coverRecoveryBasis"]=recoveryBasis->currentData().toString();
+        info[u"printedSource"]=source->currentIndex()==0?QStringLiteral("font"):QStringLiteral("measured");
+        if(const auto w=source->currentIndex()==0?(suggestion.usable?std::optional(suggestion.sizeMm.width()):std::nullopt):manualValue())
+            info[u"printWidthMm"]=*w;
+        else info.remove(u"printWidthMm");
+        if(suggestion.usable)info[u"suggestedHeightMm"]=suggestion.sizeMm.height();else info.remove(u"suggestedHeightMm");
         a.extra[u"labelSizing"]=info;
+        for(auto *edit:{datumOffset,defaultGap}){
+            if(!edit->text().trimmed().isEmpty()){
+                const auto n=parseLength(edit->text(),units);
+                if(!n||!std::isfinite(*n)||*n<0){fitError=Tr::tr("Datum offset and default gap must be nonnegative lengths.");return false;}
+            }
+        }
         fitError.clear();return true;
     };
-    const auto fit=[&](const QJsonObject &record,const LayoutAccessory &a){
-        const auto info=a.extra.value(u"labelSizing").toObject();
-        return calc::clearCoverFit(record,calc::labelUnderlay(a,stack),number(info,u"clearanceMm"),number(info,u"temperatureC"),h.settings.sleevingDiameterMarginPercent);
+    const auto coverBounds=[&](const LayoutAccessory &a,const QJsonObject *record,double target){
+        return calc::labelCoverLengths(record?*record:QJsonObject{},target,a.extra.value(u"labelSizing").toObject());
+    };
+    const auto geometry=[&](const LayoutAccessory &a,double ll,double lc){
+        return calc::labelGeometry(a,stack,ll,lc);
     };
     const auto selectedFitText=[&](const LayoutAccessory &a){
         if(a.coverSleevingId.isEmpty())return Tr::tr("No cover selected; no cover fit check applies.");
         if(const auto *record=catalogPartByReference(library,a.coverSleevingId)){
-            const auto reason=fit(*record,a);
-            return reason.isEmpty()?Tr::tr("Documented checks pass; verify installation independently."):reason;
+            const auto info=a.extra.value(u"labelSizing").toObject();
+            const auto bounds=coverBounds(a,record,a.coverLengthMm);
+            const auto g=geometry(a,info.value(u"labelMm").toDouble(),bounds.installedMaximumMm.value_or(a.coverLengthMm));
+            const auto reason=calc::labelClearCoverFit(*record,g,info);
+            return reason.isEmpty()?(g.envelopeEstimated?Tr::tr("Estimated conservative geometry passes; verify measurements and installation."):Tr::tr("Documented sizing checks pass; verify installation independently.")):reason;
         }
-        return Tr::tr("Unknown — selected cover has no exact professional record.");
+        return Tr::tr("Unknown - selected cover has no exact professional record.");
     };
     std::optional<calc::LabelSizingLengths> calculated;
     QStringList stockIssues;
@@ -469,146 +716,140 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
         const auto show=[&](QLabel *label,double value){label->setText(calculated?shownLength(value,units):QStringLiteral("—"));};
         show(finishedLabel,calculated?calculated->labelMm:0);show(finishedCover,calculated?calculated->coverMm:0);
         show(labelEnd,calculated?calculated->labelEndMm:0);show(coverEnd,calculated?calculated->coverEndMm:0);
-        const auto offset=valueOf(distance,original.offsetMm);
-        const bool coverSelected=!parts->currentData().toString().isEmpty();
+        auto anchor=readAnchor();
+        if(anchor){
+            anchor->datumOffsetMm=valueOf(datumOffset,savedAnchor?std::optional(savedAnchor->datumOffsetMm):std::nullopt).value_or(0);
+            if(calculated&&initializeGap){
+                const auto defaultValue=valueOf(defaultGap,number(h.settings.extra.value(u"labelSizingDefaults").toObject(),u"defaultEdgeGapMm"));
+                if(const auto gap=defaultValue?defaultValue:calc::labelAnchorGap(h,segment,*anchor,placementCenter.value_or(original.offsetMm),calculated->labelMm)){
+                    anchor->gapMm=*gap;
+                    const QSignalBlocker block(distance);distance->setText(precise(*gap,units,false));
+                }
+                initializeGap=false;
+            }
+            placementCenter=calculated?calc::labelAnchorCenter(h,segment,*anchor,calculated->labelMm):std::optional(original.offsetMm);
+        }else placementCenter=valueOf(distance,original.offsetMm);
+        distanceCaption->setText(anchor?Tr::tr("Nearest edge gap"):Tr::tr("Center offset"));
+        const auto offset=placementCenter;
+        const bool coverSelected=!parts->assignedId().isEmpty();
         if(calculated&&!coverSelected){
             finishedCover->setText(finishedCover->text()+Tr::tr(" (suggested)"));
             coverEnd->setToolTip(Tr::tr("Suggested overhang only. No protective material is installed."));
         }else coverEnd->setToolTip(QString());
-        const bool branchFits=calculated&&offset&&calc::labelSizingFitsBranch(*calculated,*offset,segment.lengthMm,coverSelected);
-        if(calculated&&!branchFits){
-            if(!offset||*offset<0||*offset>segment.lengthMm)error=Tr::tr("INVALID DISTANCE — enter a distance from 0 to %1.").arg(precise(segment.lengthMm,units));
-            else{
-                const bool labelOnlyFits=calc::labelSizingFitsBranch(*calculated,*offset,segment.lengthMm,false);
-                const bool coverFailure=coverSelected&&labelOnlyFits;
-                const double occupied=coverFailure?calculated->coverMm:calculated->labelMm;
-                error=(coverFailure?Tr::tr("CLEAR COVER EXTENDS PAST THE END OF THIS BRANCH"):Tr::tr("LABEL EXTENDS PAST THE END OF THIS BRANCH"))+
-                    Tr::tr("\nRequired length %1; available centered length %2. Change Distance or shorten the finished length.")
-                    .arg(precise(occupied,units),precise(2*std::min(*offset,segment.lengthMm-*offset),units));
-            }
-        }
-        const auto *stock=catalogPartByReference(library,stockRef);
-        QString stockText=Tr::tr("Desired length is not a change to physical stock. ");
-        QString stockFailure;
-        stockIssues.clear();
-        if(stock&&stock->value(u"partNumber").toString()==stockNumber&&stock->value(u"category").toString()==u"labels-markers"){
-            stockText+=Tr::tr("Stock %1 %2. ").arg(stock->value(u"manufacturer").toString(),stockNumber);
-            if(const auto n=number(*stock,u"lengthMm"))stockText+=Tr::tr("Stored overall/segment length %1 (not printable capacity). ").arg(precise(*n,units));
-            const QString evidence=stock->value(u"verification").toString();
-            const bool documented=evidence==u"source-backed"||evidence==u"reviewed";
-            if(const auto n=number(*stock,u"printableLengthMm");documented&&n&&*n>0){
-                stockText+=Tr::tr("Documented printable length %1. ").arg(precise(*n,units));
-                if(s.printedMm&&*s.printedMm>*n){
-                    stockIssues<<Tr::tr("Printed text exceeds documented printable length %1.").arg(precise(*n,units));
-                    stockFailure=Tr::tr("TEXT EXCEEDS THIS LABEL'S PRINTABLE LENGTH\nRequired %1; available %2. Change stock, text or font.").arg(precise(*s.printedMm,units),precise(*n,units));
-                }
-                if(suggestion.usable&&suggestion.sizeMm.width()>*n){
-                    stockIssues<<Tr::tr("Font estimate exceeds printable length %1.").arg(precise(*n,units));
-                    if(stockFailure.isEmpty())stockFailure=Tr::tr("FONT ESTIMATE EXCEEDS THIS LABEL'S PRINTABLE LENGTH\nEstimated %1; available %2. Review stock, text or font.").arg(precise(suggestion.sizeMm.width(),units),precise(*n,units));
-                }
-            }else stockIssues<<Tr::tr("Printable capacity unknown; verify stock.");
-            if(const auto n=number(*stock,u"printableWidthMm");documented&&n&&*n>0){
-                stockText+=Tr::tr("Documented printable width %1 (wrap direction). ").arg(precise(*n,units));
-                if(suggestion.usable&&suggestion.sizeMm.height()>*n){
-                    stockIssues<<Tr::tr("Estimated text block height %1 exceeds documented printable width %2 of %3.").arg(precise(suggestion.sizeMm.height(),units),precise(*n,units),stockNumber);
-                    stockFailure=Tr::tr("TEXT HEIGHT EXCEEDS THIS LABEL'S PRINTABLE WIDTH\nEstimated height %1; available %2. Change stock, text or font.").arg(precise(suggestion.sizeMm.height(),units),precise(*n,units));
-                }
-            }else stockIssues<<Tr::tr("Printable wrap-direction capacity unknown.");
-        }else stockIssues<<Tr::tr("Exact stock or printable capacity unknown.");
-        if(!stockIssues.isEmpty())stockText+=stockIssues.join(u' ')+u' ';
-        stockText+=Tr::tr("Wrap fit cannot yet be checked. Axial fit does not establish wrap circumference, overlap or printer fit.");
-        stockInfo->setText(stockText);
         LayoutAccessory a=original;
-        a.text=text;
-        a.offsetMm=offset.value_or(original.offsetMm);
-        assignStock(a);
-        a.coverSleevingId=parts->currentData().toString();
+        a.text=text;a.offsetMm=offset.value_or(original.offsetMm);assignStock(a);a.coverSleevingId=parts->assignedId();
         if(calculated)calc::storeLabelSizing(a,s,*calculated);
         const bool fitValid=fitDraft(a);
-        std::vector<const QJsonObject *> options;
-        for(const auto &record:library.catalogParts) if(record.value(u"type").toString()==u"shrink-tubing"&&record.value(u"optical").toString()==u"clear"&&library.sleeving(catalogReference(record))) options.push_back(&record);
-        const auto selected=parts->currentData().toString();
-        const auto fitted=[&](const QJsonObject &record){
-            if(!calculated||!fitValid)return Tr::tr("Unknown — enter sizing and fit inputs");
-            auto candidate=a;candidate.coverSleevingId=catalogReference(record);candidate.coverLengthMm=calculated->coverMm;
-            return fit(record,candidate);
-        };
-        std::stable_sort(options.begin(),options.end(),[&](const auto *lhs,const auto *rhs){
-            const bool l=fitted(*lhs).isEmpty(),r=fitted(*rhs).isEmpty();
-            return l!=r?l:lhs->value(u"expandedMm").toDouble()<rhs->value(u"expandedMm").toDouble();
-        });
-        {
-            const QSignalBlocker blocker(parts);
-            parts->clear();parts->addItem(Tr::tr("None — no cover"),QString());
-            if(!original.coverSleevingId.isEmpty()){
-                parts->addItem(keep,original.coverSleevingId);
-                parts->setItemData(parts->count()-1,keep,Qt::ToolTipRole);
+        const auto info=a.extra.value(u"labelSizing").toObject();
+        const auto *selectedRecord=catalogPartByReference(library,a.coverSleevingId);
+        const auto bounds=coverBounds(a,selectedRecord,calculated?calculated->coverMm:0);
+        const double occupiedCover=coverSelected?bounds.installedMaximumMm.value_or(calculated?calculated->coverMm:0):0;
+        auto occupied=calculated.value_or(calc::LabelSizingLengths{});
+        if(coverSelected)occupied.coverMm=occupiedCover;
+        const bool branchFits=calculated&&offset&&calc::labelSizingFitsBranch(occupied,*offset,segment.lengthMm,coverSelected);
+        QStringList warnings;
+        if(!error.isEmpty())warnings<<error;
+        if(calculated&&!branchFits){
+            if(!offset||*offset<0||*offset>segment.lengthMm)warnings<<Tr::tr("INVALID DISTANCE OR CONNECTOR PATH - review saved route, datum and gap. Position is not moved until Apply.");
+            else{
+                const bool labelOnlyFits=calc::labelSizingFitsBranch(occupied,*offset,segment.lengthMm,false);
+                const bool coverFailure=coverSelected&&labelOnlyFits;
+                warnings<<(coverFailure?Tr::tr("CLEAR COVER EXTENDS PAST THE END OF THIS BRANCH"):Tr::tr("LABEL EXTENDS PAST THE END OF THIS BRANCH"))+
+                    Tr::tr("\nRequired length %1; available centered length %2. Review gap or length.").arg(precise(coverFailure?occupied.coverMm:occupied.labelMm,units),precise(2*std::min(*offset,segment.lengthMm-*offset),units));
             }
-            for(const auto *record:options){
-                const auto ref=catalogReference(*record);
-                if(ref==original.coverSleevingId)continue;
-                const auto reason=fitted(*record);
-                const QString identity=coverIdentity(ref);
-                parts->addItem(Tr::tr("%1 — %2").arg(identity,reason.isEmpty()?Tr::tr("checks pass"):Tr::tr("review fit")),ref);
-                parts->setItemData(parts->count()-1,Tr::tr("%1 (%2) — %3").arg(identity,record->value(u"family").toString(),
-                    reason.isEmpty()?Tr::tr("Documented checks pass"):reason),Qt::ToolTipRole);
-            }
-            parts->setCurrentIndex(std::max(0,parts->findData(selected)));
         }
-        a.coverSleevingId=parts->currentData().toString();
-        QString detail,fitText;
-        if(!fitValid)fitText=fitError;
-        else if(!calculated&&!a.coverSleevingId.isEmpty())fitText=Tr::tr("Unknown — enter valid lengths.");
-        else fitText=selectedFitText(a);
-        parts->setToolTip(coverIdentity(a.coverSleevingId)+QStringLiteral(" — ")+fitText);
-        fitBadge->setText(Tr::tr("Cover: %1\nFit: %2 (see Fit details).").arg(coverIdentity(a.coverSleevingId),fitText));
-        if(error.isEmpty()&&!fitValid)error=fitError;
-        if(error.isEmpty()&&!stockFailure.isEmpty())error=stockFailure;
-        if(error.isEmpty()&&coverSelected&&fitValid&&calculated){
-            if(const auto *record=catalogPartByReference(library,a.coverSleevingId)){
-                const auto reason=fit(*record,a);
-                const auto unknown=QCoreApplication::translate("tbh::calc::Protection","Unknown:");
-                const auto undocumented=QCoreApplication::translate("tbh::calc::Protection","Not documented as clear tubing");
-                if(!reason.isEmpty()&&!reason.startsWith(unknown)&&reason!=undocumented){
-                    const auto local=calc::labelUnderlay(a,stack);
-                    const auto info=a.extra.value(u"labelSizing").toObject();
-                    QString dimensions;
-                    if(reason==QCoreApplication::translate("tbh::calc::Protection","Expanded ID too small")){
-                        const double required=std::max(local.maximumMm.value_or(0)*(1+h.settings.sleevingDiameterMarginPercent/100),number(info,u"clearanceMm").value_or(0));
-                        dimensions=Tr::tr("Required expanded ID %1; documented %2. ").arg(precise(required,units),precise(record->value(u"expandedMm").toDouble(),units));
-                    }else if(reason==QCoreApplication::translate("tbh::calc::Protection","Recovered ID too large for reliable grip")&&local.minimumMm){
-                        dimensions=Tr::tr("Recovered ID %1; minimum local OD %2. ").arg(precise(record->value(u"recoveredMm").toDouble(),units),precise(*local.minimumMm,units));
-                    }else if(reason==QCoreApplication::translate("tbh::calc::Protection","Outside documented application diameter range")){
-                        dimensions=Tr::tr("Local OD %1 to %2; documented bounds %3 to %4. ")
-                            .arg(local.minimumMm?precise(*local.minimumMm,units):Tr::tr("unknown"),local.maximumMm?precise(*local.maximumMm,units):Tr::tr("unknown"),
-                                 number(*record,u"applicationMinMm")?precise(*number(*record,u"applicationMinMm"),units):Tr::tr("unknown"),
-                                 number(*record,u"applicationMaxMm")?precise(*number(*record,u"applicationMaxMm"),units):Tr::tr("unknown"));
-                    }
-                    error=reason.toUpper()+u'\n'+dimensions+Tr::tr("Review measurements in Fit details or choose another cover.");
+        const auto g=geometry(a,calculated?calculated->labelMm:s.labelMm.value_or(0),coverSelected?occupiedCover:(calculated?calculated->coverMm:0));
+        const auto textDimensions=calc::labelTextDimensions(info);
+        stockIssues.clear();
+        bool hardFailure=false;
+        const auto displayCheck=[&](const calc::LabelFitCheck &check,const QString &headline,const QString &missing,const QString &remedy){
+            if(check.requiredMm&&check.availableMm&&*check.requiredMm>*check.availableMm){
+                const bool estimated=check.state==calc::LabelFitState::Estimated;
+                warnings<<(estimated?Tr::tr("ESTIMATED: "):QString())+headline+
+                    Tr::tr("\nRequired %1; available %2. %3").arg(precise(*check.requiredMm,units),precise(*check.availableMm,units),remedy);
+                if(check.state==calc::LabelFitState::Fails)hardFailure=true;
+            }else if(check.state==calc::LabelFitState::Unknown)stockIssues<<missing;
+        };
+        const auto wrap=calc::labelCircumferenceCheck(textDimensions,g);
+        displayCheck(wrap,Tr::tr("THE HARNESS DOES NOT HAVE ENOUGH CIRCUMFERENCE FOR THIS MESSAGE HEIGHT."),
+            Tr::tr("Wrap fit cannot yet be checked: measured installed text height and usable substrate perimeter required."),
+            Tr::tr("Reduce font size or lines; verify installed geometry."));
+        const auto *marker=catalogPartByReference(library,stockRef);
+        if(marker&&marker->value(u"partNumber").toString()==stockNumber){
+            auto media=*marker;
+            // Applicable measured printer band is separate from the installed perimeter.
+            if(!info.value(u"printerProfile").toString().isEmpty()){
+                if(auto band=number(info,u"measuredPrintableHeightMm")){
+                    if(auto upper=number(media,u"printableWidthMm"))*band=std::min(*band,*upper);
+                    if(media.value(u"details").toObject().value(u"nominalStockWidthMm").isDouble())
+                        if(auto upper=number(media,u"widthMm"))*band=std::min(*band,*upper);
+                    media[u"printableWidthMm"]=*band;
+                }
+                if(auto band=number(info,u"measuredPrintableWidthMm")){
+                    if(auto upper=number(media,u"printableLengthMm"))*band=std::min(*band,*upper);
+                    if(auto upper=number(media,u"lengthMm"))*band=std::min(*band,*upper);
+                    media[u"printableLengthMm"]=*band;
                 }
             }
+            displayCheck(calc::markerPrintHeightCheck(media,textDimensions),Tr::tr("TEXT EXCEEDS THE PRINTABLE HEIGHT OF THIS LABEL."),
+                Tr::tr("Exact printer/media printable band unknown."),Tr::tr("Review print-layout height and stock width."));
+            displayCheck(calc::markerPrintWidthCheck(media,textDimensions),Tr::tr("TEXT EXCEEDS THIS LABEL'S PRINTABLE LENGTH"),
+                Tr::tr("Exact printable axial length unknown."),Tr::tr("Review pre-recovery print width."));
+            displayCheck(calc::markerDiameterCheck(*marker,g),Tr::tr("SELECTED LABEL DOES NOT FIT THIS HARNESS DIAMETER."),
+                Tr::tr("Exact label cable range or substrate OD unknown."),Tr::tr("Choose suitable stock or measure the completed underlay."));
+            if(auto raw=number(info,u"rawMarkerCutMm"))
+                if(auto capacity=number(*marker,u"lengthMm");capacity&&*raw>*capacity){
+                    warnings<<Tr::tr("LABEL CUT LENGTH EXCEEDS PHYSICAL STOCK. Required %1; available %2.").arg(precise(*raw,units),precise(*capacity,units));
+                    hardFailure=true;
+                }
+        }else stockIssues<<Tr::tr("Exact stock and print capacity unknown.");
+        if(coverSelected){
+            if(bounds.insufficientCut||bounds.stockTooShort){warnings<<Tr::tr("CLEAR COVER CUT LENGTH OR STOCK CAPACITY IS INSUFFICIENT.");hardFailure=true;}
+            const auto reason=selectedFitText(a);
+            if(reason.contains(Tr::tr("Outside guaranteed sizing window"),Qt::CaseInsensitive)||reason.contains(Tr::tr("Outside documented service temperature"),Qt::CaseInsensitive))
+                warnings<<Tr::tr("CLEAR COVER: %1. Review actual dimensions and process.").arg(reason);
+            if(!bounds.installedMaximumMm)stockIssues<<Tr::tr("Installed coverage length bounds unknown; target only, verify actual cut and intrusion.");
+            if(bounds.conditional)stockIssues<<Tr::tr("Full-recovery length bounds are conditional; confirm applicability or measured/trimmed coverage.");
         }
-        validation->setText(error.isEmpty()?(coverSelected
-            ?Tr::tr("Centered finished lengths fit within the branch. Review stock/cover capacity and unknown wrap fit in Fit details.")
-            :Tr::tr("Centered finished label fits within the branch. None selected: cover length is suggested only. Review stock and unknown wrap fit in Fit details.")):error);
-        detail=fitText;
-        if(calculated){
-            const auto local=calc::labelUnderlay(a,stack);
-            detail+=Tr::tr("\nLocal OD %1 to %2.").arg(local.minimumMm?precise(*local.minimumMm,units):Tr::tr("unknown"),local.maximumMm?precise(*local.maximumMm,units):Tr::tr("unknown"));
-            if(!a.coverSleevingId.isEmpty()){
-                detail+=Tr::tr(" Finished cover %1; cut before waste %2.").arg(precise(calculated->coverMm,units),precise(calc::labelCoverCutLength(a,library),units));
-                const auto *sleeving=library.sleeving(a.coverSleevingId);
-                if(!sleeving||!sleeving->extra.value(u"axialChange").isDouble())detail+=Tr::tr(" Axial change is not documented; cut currently equals installed length.");
-                else detail+=Tr::tr(" Includes documented axial change.");
-            }
+        if(!fitValid)warnings<<fitError;
+        if(anchor&&coverSelected&&calculated){
+            const double edgeGap=anchor->gapMm-(occupiedCover-calculated->labelMm)/2;
+            if(edgeGap<0){warnings<<Tr::tr("CLEAR COVER INTRUDES PAST CONNECTOR DATUM");hardFailure=true;}
         }
-        if(const auto *record=catalogPartByReference(library,a.coverSleevingId)){
-            const auto dim=[&](QStringView key){return number(*record,key)?precise(*number(*record,key),units):Tr::tr("unknown");};
-            detail+=Tr::tr("\nExpanded ID %1; recovered ID %2. Material %3; adhesive %4; verification %5.").arg(dim(u"expandedMm"),dim(u"recoveredMm"),record->value(u"material").toString(),record->value(u"adhesive").toString(Tr::tr("unknown")),record->value(u"verification").toString());
+        if(warnings.isEmpty())validation->setText(coverSelected?Tr::tr("Centered finished lengths fit within the branch. Fit details show print and installation limits."):
+            Tr::tr("Centered finished label fits within the branch. None selected: cover length suggested only. Review wrap/stock in Fit details."));
+        else validation->setText(warnings.join(u'\n'));
+        const auto dim=[&](std::optional<double> n){return n?precise(*n,units):Tr::tr("unknown");};
+        stockInfo->setText(stockIdentity()+u'\n'+Tr::tr("Pre-recovery print W %1 / H %2; installed text W %3 / H %4. Substrate usable perimeter %5 (%6). %7")
+            .arg(dim(textDimensions.printWidthMm),dim(textDimensions.printHeightMm),dim(textDimensions.installedWidthMm),dim(textDimensions.installedHeightMm),
+                 dim(g.usablePerimeterMm),g.perimeterEstimated?Tr::tr("round packing/layer estimate"):Tr::tr("measured or unknown"),stockIssues.join(u' ')));
+        fitBadge->setText(Tr::tr("Current cover: %1. %2").arg(coverIdentity(a.coverSleevingId),selectedFitText(a)));
+        fitSummary->setText(Tr::tr("Substrate OD %1 to %2; over-marker max %3; installation-path max %4; contact A %5, B %6. %7")
+            .arg(dim(g.substrate.minimumMm),dim(g.substrate.maximumMm),dim(g.overMarkerMaximumMm),dim(g.installationMaximumMm),
+                dim(g.endAContactMm),dim(g.endBContactMm),g.envelopeEstimated?Tr::tr("Estimated assembly; measure before manufacture."):QString())
+            +(coverSelected?Tr::tr("\nTarget coverage %1; raw cut before waste %2; conditional installed range %3 to %4.")
+              .arg(precise(bounds.targetMm,units),precise(bounds.minimumCutMm,units),dim(bounds.installedMinimumMm),dim(bounds.installedMaximumMm)):QString()));
+        // Diameter-based marker recommendation is explicitly qualified; an
+        // unknown print band or glyph transform cannot imply fully verified fit.
+        const auto *rec=calculated&&fitValid?calc::recommendedMarker(library,g,textDimensions,marker?marker->value(u"color").toString():QString()):nullptr;
+        suggestedStock=rec?catalogReference(*rec):QString();
+        recLabel->setText(rec?Tr::tr("%1 (%2 OD; print/installed fit requires review)").arg(materialDisplay(*rec),g.substrate.estimated?Tr::tr("estimated"):Tr::tr("measured")):
+            Tr::tr("Unavailable: verify local OD, cable range and text capacity."));
+        stock->markRecommendation(suggestedStock);useLabel->setEnabled(rec&&suggestedStock!=stockRef);
+        const bool markerBasisMatches=marker&&!hardFailure&&(!rec||suggestedStock==stockRef);
+        const auto *recommended=calculated&&fitValid&&markerBasisMatches?calc::recommendedClearCover(library,g,info,calculated->coverMm):nullptr;
+        if(recommended){
+            auto candidate=a;candidate.coverSleevingId=catalogReference(*recommended);
+            const auto b=coverBounds(candidate,recommended,calculated->coverMm);
+            const auto cg=geometry(candidate,calculated->labelMm,b.installedMaximumMm.value_or(calculated->coverMm));
+            auto l=*calculated;l.coverMm=b.installedMaximumMm.value_or(calculated->coverMm);
+            if(!calc::labelClearCoverFit(*recommended,cg,info).isEmpty()||!offset||!calc::labelSizingFitsBranch(l,*offset,segment.lengthMm,true))recommended=nullptr;
         }
-        if(options.empty())detail+=Tr::tr("\nNo documented clear tubing choices; existing cover retained.");
-        fitSummary->setText(detail);
-        buttons->button(QDialogButtonBox::Ok)->setEnabled(branchFits&&fitValid);
+        suggestedCover=recommended?catalogReference(*recommended):QString();
+        recCover->setText(recommended?Tr::tr("%1 (%2; verify recovery/process)").arg(materialDisplay(*recommended),g.envelopeEstimated?Tr::tr("estimated"):Tr::tr("measured bounds")):
+            markerBasisMatches?Tr::tr("Unavailable: marker build, path OD, both end ODs, allowances and temperature needed."):Tr::tr("Choose/review recommended marker build first."));
+        parts->markRecommendation(suggestedCover);useCover->setEnabled(recommended&&suggestedCover!=a.coverSleevingId);
+        buttons->button(QDialogButtonBox::Ok)->setEnabled(branchFits&&fitValid&&!hardFailure);
         updating=false;
     };
     QObject::connect(wording,&QPlainTextEdit::textChanged,&dialog,refresh);
@@ -623,7 +864,7 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
         if(source->currentIndex()==1)manualText=printed->text();
         refresh();
     });
-    for(auto *edit:{manualLabel,manualCover,distance,build,maximum,minimum,clearance,temperature})QObject::connect(edit,&QLineEdit::textChanged,&dialog,refresh);
+    for(auto *edit:{manualLabel,manualCover,distance,build,maximum,minimum,clearance,temperature,printHeight,installedWidth,installedHeight,substrateOd,perimeter,protrusion,endA,endB,slide,grip,cutTol,cutOverride,datumOffset,defaultGap,printBand,printBandWidth,printerProfile,rawMarker})QObject::connect(edit,&QLineEdit::textChanged,&dialog,refresh);
     for(auto *spin:{labelFactor,coverFactor,projectLabel,projectCover})QObject::connect(spin,&QDoubleSpinBox::valueChanged,&dialog,refresh);
     for(auto *check:{labelDefault,coverDefault})QObject::connect(check,&QCheckBox::toggled,&dialog,refresh);
     QObject::connect(labelMode,&QComboBox::currentIndexChanged,&dialog,[&]{
@@ -644,50 +885,68 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
         }
         refresh();
     });
-    QObject::connect(parts,&QComboBox::currentIndexChanged,&dialog,refresh);
-    QObject::connect(stockChoice,&QPushButton::clicked,&dialog,[&]{
-        std::vector<CatalogChoice> choices{{QStringLiteral("@none"),Tr::tr("None (unassigned)"),QJsonObject{{QStringLiteral("partNumber"),Tr::tr("None")}}}};
-        QString initial=stockNumber.isEmpty()?QStringLiteral("@none"):stockRef;
-        for(const auto *record:catalogAccessoryParts(library,AccessoryKind::Label))
-            choices.push_back({catalogReference(*record),catalogChoiceLabel(*record),*record});
-        if(!stockNumber.isEmpty()&&std::none_of(choices.begin(),choices.end(),[&](const auto &choice){return choice.id==initial;})){
-            initial=QStringLiteral("@current");
-            choices.push_back({initial,stockIdentity(),QJsonObject{{QStringLiteral("partNumber"),stockNumber}}});
+    QObject::connect(distance,&QLineEdit::textEdited,&dialog,[&]{initializeGap=false;});
+    QObject::connect(fromConnector,&QComboBox::currentIndexChanged,&dialog,[&]{
+        const auto center=placementCenter.value_or(original.offsetMm);
+        if(auto anchor=readAnchor()){
+            if(calculated){
+                if(const auto gap=calc::labelAnchorGap(h,segment,*anchor,center,calculated->labelMm)){
+                    const QSignalBlocker block(distance);distance->setText(precise(*gap,units,false));
+                }
+            }else initializeGap=true;
+        }else{initializeGap=false;const QSignalBlocker block(distance);distance->setText(precise(center,units,false));}
+        refresh();
+    });
+    QObject::connect(installPath,&QComboBox::currentIndexChanged,&dialog,refresh);
+    QObject::connect(recoveryBasis,&QComboBox::currentIndexChanged,&dialog,refresh);
+    QObject::connect(processReviewed,&QCheckBox::toggled,&dialog,refresh);
+    parts->onChosen=[&](const QString &){refresh();};
+    stock->onChosen=[&](const QString &choice){
+        const QString before=stockRef;
+        if(choice==QStringLiteral("@none")){stockNumber.clear();stockRef.clear();}
+        else if(choice==QStringLiteral("@current")){stockNumber=original.partNumber;stockRef=original.extra.value(u"catalogRef").toString();}
+        else if(const auto *r=catalogPartByReference(library,choice)){stockRef=choice;stockNumber=r->value(u"partNumber").toString();}
+        if(before!=stockRef){
+            // Installed marker build/shape and print layout belong to the
+            // exact material; never transfer a measurement silently.
+            const QSignalBlocker b1(build),b2(maximum),b3(printHeight),b4(installedWidth),b5(installedHeight),b6(printBand),b7(printBandWidth),b8(printerProfile),b9(rawMarker);
+            build->clear();maximum->clear();printHeight->clear();installedWidth->clear();installedHeight->clear();printBand->clear();printBandWidth->clear();printerProfile->clear();rawMarker->clear();
         }
+        refresh();
+    };
+    QObject::connect(useLabel,&QPushButton::clicked,&dialog,[&]{if(!suggestedStock.isEmpty())stock->select(suggestedStock);});
+    QObject::connect(useCover,&QPushButton::clicked,&dialog,[&]{if(!suggestedCover.isEmpty())parts->select(suggestedCover);});
+    QObject::connect(stockChoice,&QPushButton::clicked,&dialog,[&]{
         const auto chosen=chooseCatalogPart(&dialog,Tr::tr("Choose Label Type"),Tr::tr("Choose exact label stock; sizing remains a separate check."),
-            Tr::tr("Label stock choices"),Tr::tr("Label stock documentation"),std::move(choices),initial,
-            [](const CatalogChoice &choice){return catalogChoiceLabel(choice.record).toHtmlEscaped()+catalogSourceLinks(choice.record);});
-        if(!chosen||*chosen==QStringLiteral("@current"))return;
-        if(*chosen==QStringLiteral("@none")){stockNumber.clear();stockRef.clear();}
-        else if(const auto *record=catalogPartByReference(library,*chosen)){stockRef=*chosen;stockNumber=record->value(u"partNumber").toString();}
-        stockChoice->setText(stockIdentity());stockChoice->setToolTip(stockIdentity());refresh();
+            Tr::tr("Label stock choices"),Tr::tr("Label stock documentation"),stock->choices,stock->assignedId(),
+            [](const CatalogChoice &choice){return choice.label.toHtmlEscaped()+catalogSourceLinks(choice.record);});
+        if(chosen)stock->select(*chosen);
     });
     QObject::connect(coverBrowse,&QPushButton::clicked,&dialog,[&]{
-        std::vector<CatalogChoice> choices{{QStringLiteral("@none"),Tr::tr("None — no cover"),QJsonObject{{QStringLiteral("partNumber"),Tr::tr("None")}}}};
-        const auto initial=parts->currentData().toString();
-        for(int i=0;i<parts->count();++i){
-            const auto id=parts->itemData(i).toString();if(id.isEmpty())continue;
-            const auto *record=catalogPartByReference(library,id);
-            choices.push_back({id,parts->itemText(i),record?*record:QJsonObject{{QStringLiteral("partNumber"),coverIdentity(id)}}});
-        }
+        auto choices=parts->choices;
+        for(auto &choice:choices)if(choice.id.isEmpty())choice.id=QStringLiteral("@none");
         const auto chosen=chooseCatalogPart(&dialog,Tr::tr("Choose protection layer"),Tr::tr("Choose clear heat-shrink or None; review fit separately."),
-            Tr::tr("Clear protection choices"),Tr::tr("Clear protection documentation"),std::move(choices),initial.isEmpty()?QStringLiteral("@none"):initial,
+            Tr::tr("Clear protection choices"),Tr::tr("Clear protection documentation"),std::move(choices),parts->assignedId().isEmpty()?QStringLiteral("@none"):parts->assignedId(),
             [](const CatalogChoice &choice){return choice.label.toHtmlEscaped()+catalogSourceLinks(choice.record);});
-        if(chosen)parts->setCurrentIndex(parts->findData(*chosen==QStringLiteral("@none")?QString():*chosen));
+        if(chosen)parts->select(*chosen==QStringLiteral("@none")?QString():*chosen);
     });
     refresh();
     QObject::connect(buttons,&QDialogButtonBox::accepted,&dialog,[&]{
         const auto s=state();const auto factors=defaults();
         const auto lengths=calc::calculateLabelSizing(s,factors);
-        const auto offset=valueOf(distance,original.offsetMm);
-        if(!lengths||!offset||!calc::labelSizingFitsBranch(*lengths,*offset,segment.lengthMm,!parts->currentData().toString().isEmpty()))return;
+        const auto offset=placementCenter;
+        if(!lengths||!offset||!buttons->button(QDialogButtonBox::Ok)->isEnabled())return;
         LayoutAccessory edited=original;
         edited.text=wording->labelText();
         edited.offsetMm=*offset;
         assignStock(edited);
-        edited.coverSleevingId=parts->currentData().toString();
+        edited.coverSleevingId=parts->assignedId();
         calc::storeLabelSizing(edited,s,*lengths);
         if(!fitDraft(edited))return;
+        if(auto anchor=readAnchor()){
+            anchor->datumOffsetMm=valueOf(datumOffset,savedAnchor?std::optional(savedAnchor->datumOffsetMm):std::nullopt).value_or(0);
+            calc::storeLabelAnchor(edited,anchor);
+        }else calc::storeLabelAnchor(edited,{});
         auto sizing=edited.extra.value(u"labelSizing").toObject();
         sizing[u"legendText"]=edited.text;
         sizing[u"fontFamily"]=fontFamily->currentData().toString();
@@ -706,7 +965,14 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
         if(const auto v=manualValue())sizing[u"manualLegendMm"]=*v;else sizing.remove(u"manualLegendMm");
         edited.extra[u"labelSizing"]=sizing;
         edited.extra.remove(u"detachedCoverLengthMm");
+        auto settings=calc::withLabelSizingDefaults(model->harness().settings,factors);
+        auto projectSizing=settings.extra.value(u"labelSizingDefaults").toObject();
+        if(auto gap=valueOf(defaultGap,number(h.settings.extra.value(u"labelSizingDefaults").toObject(),u"defaultEdgeGapMm"));gap&&*gap>=0)
+            projectSizing[u"defaultEdgeGapMm"]=*gap;
+        else projectSizing.remove(u"defaultEdgeGapMm");
+        settings.extra[u"labelSizingDefaults"]=projectSizing;
         const bool changeDefaults=factors!=originalDefaults;
+        const bool changeSettings=changeDefaults||projectSizing.value(u"defaultEdgeGapMm")!=h.settings.extra.value(u"labelSizingDefaults").toObject().value(u"defaultEdgeGapMm");
         std::vector<LayoutAccessory> others;
         if(changeDefaults)for(const auto &other:model->harness().accessories){
             if(other.kind!=AccessoryKind::Label||other.id==original.id)continue;
@@ -718,12 +984,19 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
             QString why;
             const auto next=calc::calculateLabelSizing(otherState,factors,&why);
             const auto *otherBranch=model->find<LayoutSegment>(other.segmentId);
-            if(!next||!otherBranch||!calc::labelSizingFitsBranch(*next,other.offsetMm,otherBranch->lengthMm,!other.coverSleevingId.isEmpty())
+            auto otherCenter=std::optional(other.offsetMm);
+            if(next&&otherBranch)if(auto anchor=calc::storedLabelAnchor(other))otherCenter=calc::labelAnchorCenter(h,*otherBranch,*anchor,next->labelMm);
+            auto occupancy=next.value_or(calc::LabelSizingLengths{});
+            if(next&&!other.coverSleevingId.isEmpty()&&info.value(u"labelFitVersion").toInt()==1){
+                const auto *r=catalogPartByReference(library,other.coverSleevingId);
+                if(r)occupancy.coverMm=calc::labelCoverLengths(*r,next->coverMm,info).installedMaximumMm.value_or(next->coverMm);
+            }
+            if(!next||!otherBranch||!otherCenter||!calc::labelSizingFitsBranch(occupancy,*otherCenter,otherBranch->lengthMm,!other.coverSleevingId.isEmpty())
                 ||(info.value(u"legendText").isString()&&info.value(u"legendText").toString()!=other.text)){
                 QMessageBox::warning(&dialog,Tr::tr("Review project defaults"),Tr::tr("Cannot apply new defaults: label %1 needs review of its measurement, manual lengths or branch clearance. %2").arg(other.text,why));
                 return;
             }
-            LayoutAccessory update=other;auto saved=info;
+            LayoutAccessory update=other;auto saved=info;update.offsetMm=*otherCenter;
             if(labelDepends)saved[u"labelMm"]=next->labelMm;
             if(coverDepends){saved[u"coverMm"]=next->coverMm;if(!update.coverSleevingId.isEmpty())update.coverLengthMm=next->coverMm;}
             update.extra[u"labelSizing"]=saved;
@@ -732,12 +1005,17 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
         QString confirmation=Tr::tr("Apply the draft text/font, finished lengths, distance and selected materials to this project.");
         confirmation+=Tr::tr("\n\nLabel stock: %1").arg(stockIdentity());
         confirmation+=Tr::tr("\n\nCover: %1\nCover fit: %2").arg(coverIdentity(edited.coverSleevingId),selectedFitText(edited));
+        if(!edited.coverSleevingId.isEmpty()){
+            const auto b=coverBounds(edited,catalogPartByReference(library,edited.coverSleevingId),edited.coverLengthMm);
+            confirmation+=Tr::tr("\nTarget finished coverage %1; planned raw cut before waste %2.").arg(precise(b.targetMm,units),precise(b.minimumCutMm,units));
+            if(b.installedMinimumMm&&b.installedMaximumMm)confirmation+=Tr::tr("\n%1 installed interval %2 to %3.").arg(b.conditional?Tr::tr("Conditional"):Tr::tr("Reviewed"),precise(*b.installedMinimumMm,units),precise(*b.installedMaximumMm,units));
+        }
         if(!stockIssues.isEmpty())confirmation+=Tr::tr("\n\nStock review: %1").arg(stockIssues.join(u' '));
         if(staleBasis)
             confirmation+=Tr::tr("\n\nThe saved measurement basis differs. Confirm the reviewed text, font and effective lettering length.");
         if(source->currentIndex()==0 && fontFamily->currentData().toString().compare(suggestion.resolvedFamily,Qt::CaseInsensitive)!=0)
             confirmation+=Tr::tr("\nThe requested font resolves to %1; confirm using this substitute estimate.").arg(suggestion.resolvedFamily);
-        if(changeDefaults)confirmation+=Tr::tr("\n\nUpdate project defaults and recalculate %1 other explicitly automatic label(s)? Manual and legacy lengths are retained.").arg(others.size());
+        if(changeSettings)confirmation+=Tr::tr("\n\nUpdate project defaults and recalculate %1 other explicitly automatic label(s)? Manual and legacy lengths are retained.").arg(others.size());
         QMessageBox confirm(QMessageBox::Question,Tr::tr("Apply label and cover settings?"),
             Tr::tr("Apply label and cover settings?"),QMessageBox::NoButton,&dialog);
         confirm.setTextFormat(Qt::PlainText);
@@ -751,7 +1029,7 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
         confirm.exec();
         if(confirm.clickedButton()!=apply)return;
         UndoBatch batch(document->undoStack(),creating?Tr::tr("Add label"):Tr::tr("Size label and clear cover"));
-        if(changeDefaults)batch.push(std::make_unique<SetHarnessSettingsCommand>(model,calc::withLabelSizingDefaults(model->harness().settings,factors)));
+        if(changeSettings)batch.push(std::make_unique<SetHarnessSettingsCommand>(model,settings));
         for(const auto &other:others)batch.push(std::make_unique<UpdateEntityCommand<LayoutAccessory>>(model,other,Tr::tr("Recalculate automatic label")));
         if(creating)batch.push(std::make_unique<AddEntityCommand<LayoutAccessory>>(model,edited,Placements{},Tr::tr("Add label")));
         else if(edited!=original)batch.push(std::make_unique<UpdateEntityCommand<LayoutAccessory>>(model,edited,Tr::tr("Size label and clear cover")));
@@ -762,7 +1040,7 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
     const QRect room=(parent?parent->screen():dialog.screen())->availableGeometry();
     const int width=std::min(1020,room.width()-32);
     dialog.setMinimumWidth(std::min(600,width));
-    dialog.resize(width,std::min(690,room.height()-50));
+    dialog.resize(width,std::min(810,room.height()-42));
     dialog.move(room.center()-QPoint(dialog.width()/2,dialog.height()/2));
     return dialog.exec()==QDialog::Accepted;
 }

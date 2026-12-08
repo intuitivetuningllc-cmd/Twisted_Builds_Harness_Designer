@@ -51,7 +51,7 @@ struct ProtectionStack {
 };
 
 ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &library,
-                                   const BundleDiameter &bundle, double marginPercent);
+                                   const BundleDiameter &bundle, double marginPercent, bool localLabelModel = false);
 
 // Inclusive endpoints, conservative min/max across every intersecting interval.
 struct LocalDiameter {

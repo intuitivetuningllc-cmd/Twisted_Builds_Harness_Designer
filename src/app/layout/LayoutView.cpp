@@ -4,6 +4,7 @@
 #include "ui/ConnectorPreview.h"
 #include "ui/LabelText.h"
 #include "ui/LabelSizingDialog.h"
+#include "calc/LabelFit.h"
 
 #include "Document.h"
 #include "SelectionModel.h"
@@ -591,6 +592,12 @@ void LayoutView::mouseReleaseEvent(QMouseEvent *event)
         LayoutAccessory updated = *current;
         // Along the entered length; a segment without a length has no distance to keep.
         updated.offsetMm = segment->lengthMm > 0 ? std::round(*m_accessoryDrop * segment->lengthMm * 10) / 10 : 0;
+        if(updated.offsetMm!=current->offsetMm)if(auto anchor=calc::storedLabelAnchor(updated)){
+            if(auto length=calc::labelSizingState(updated).labelMm)
+                if(auto gap=calc::labelAnchorGap(model->harness(),*segment,*anchor,updated.offsetMm,*length);gap&&*gap>=0){
+                    anchor->gapMm=*gap;calc::storeLabelAnchor(updated,anchor);
+                }
+        }
         if (updated != *current)
             m_document->undoStack()->push(new UpdateEntityCommand<LayoutAccessory>(
                 model, updated, updated.kind == AccessoryKind::Label ? tr("Move label") : tr("Move tie")));

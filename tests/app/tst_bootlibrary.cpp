@@ -24,6 +24,7 @@
 #include "bom/Bom.h"
 #include "bom/BomCsv.h"
 #include "calc/Protection.h"
+#include "calc/LabelFit.h"
 #include "calc/WireLength.h"
 #include "print/PdfExport.h"
 
@@ -347,7 +348,7 @@ private slots:
         QCOMPARE(table->item(0, 2)->text(), u"NB17592001"_s);
         page->restrictToCategory(u"heat-shrink"_s);
         search->setText(u"RT375"_s);
-        QCOMPARE(table->rowCount(), 1);
+        QCOMPARE(table->rowCount(), 5);
         QCOMPARE(table->item(0, 2)->text(), u"NB17592001"_s);
 
         // Simulate an existing 1.3 library with an override and deliberate deletions.
@@ -507,7 +508,7 @@ private slots:
             QVERIFY(different);
         }
         QCOMPARE(exact, 1);
-        QCOMPARE(representative, 159);
+        QCOMPARE(representative, 173);
         QCOMPARE(unavailable, 0);
         QJsonObject unknown{{u"category"_s,u"mounting-hardware"_s},{u"type"_s,u"hardware"_s}};
         const auto missing = catalogIllustration(unknown);
@@ -1315,7 +1316,7 @@ private slots:
                     printed->setText(u"-"_s);valid &= !ok->isEnabled();
                     printed->setText(u"32"_s);
                     valid &= number(finished)==40&&number(cover)==50&&number(end)==5;
-                    valid &= stock->text().contains(u"Printable capacity unknown"_s)&&fit->text().contains(u"Unknown"_s,Qt::CaseInsensitive);
+                    valid &= stock->text().contains(u"unknown"_s,Qt::CaseInsensitive)&&fit->text().contains(u"Unknown"_s,Qt::CaseInsensitive);
                     if(const auto out=qEnvironmentVariable("TBH_CATALOG_SCREENSHOT_DIR");!out.isEmpty()&&accept){
                         QTest::qWait(30);
                         valid &= dialog->grab().save(QDir(out).filePath(u"label-sizing-1.10.png"_s));
@@ -1553,9 +1554,9 @@ private slots:
                 return observed;
             };
             check(confirm(u"None (unassigned)"_s,u"no cover fit check applies"_s,false),"unassigned confirmation and Back");
-            parts->setCurrentIndex(parts->findData(coverRef));
+            parts->setCurrentIndex(parts->findData(coverRef));emit parts->activated(parts->currentIndex());
             check(parts->currentData().toString()==coverRef&&badge->text().contains(u"NB17592001"_s)&&badge->text().contains(u"Unknown"_s),"exact selection and unknown fit");
-            check(confirm(u"TE Connectivity NB17592001"_s,u"Unknown:"_s,false),"unknown confirmation and Back");
+            check(confirm(u"NB17592001"_s,u"Unknown:"_s,false),"unknown confirmation and Back");
             // Both supported sizes fit horizontally. Tab changes and live
             // measurements must retain exact selected identity.
             dialog->resize(650,600);tabs->setCurrentIndex(1);QTest::qWait(30);
@@ -1577,6 +1578,11 @@ private slots:
             }
             const auto inches=[](double mm){return QLocale().toString(mm/25.4,'g',17);};
             max->setText(inches(12));min->setText(inches(10));clearance->setText(inches(13));temp->setText(u"25"_s);
+            auto *slide=named<QLineEdit>(*dialog,u"Documented diametrical slide allowance"_s);
+            auto *grip=named<QLineEdit>(*dialog,u"Documented diametrical grip allowance"_s);
+            QCheckBox *process=nullptr;for(auto *c:dialog->findChildren<QCheckBox *>())if(c->text().startsWith(u"Installation process reviewed"_s))process=c;
+            if(!slide||!grip||!process){dialog->reject();return;}
+            slide->setText(inches(0.25));grip->setText(inches(0.25));process->setChecked(true);
             check(parts->currentData().toString()==coverRef,"measurements retain exact cover");
             if(!screenshotDir.isEmpty()){
                 fitScroll->verticalScrollBar()->setValue(0);QTest::qWait(30);
@@ -1584,19 +1590,19 @@ private slots:
             }
             tabs->setCurrentIndex(0);lengthScroll->ensureWidgetVisible(parts);QTest::qWait(30);
             check(lengthScroll->horizontalScrollBar()->maximum()==0&&parts->currentData().toString()==coverRef
-                &&badge->text().contains(u"Documented checks pass"_s),"Lengths at narrow size and documented fit");
+                &&badge->text().contains(u"Documented sizing checks pass"_s),"Lengths at narrow size and documented fit");
             if(!screenshotDir.isEmpty()){
                 QTest::qWait(30);valid &= dialog->grab().save(QDir(screenshotDir).filePath(u"label-cover-lengths-1.12.png"_s));
             }
-            check(confirm(u"TE Connectivity NB17592001"_s,u"Documented checks pass"_s,false),"documented fit confirmation and Back");
+            check(confirm(u"NB17592001"_s,u"Documented sizing checks pass"_s,false),"documented fit confirmation and Back");
             clearance->setText(inches(25));
-            check(badge->text().contains(u"Expanded ID too small"_s),"incompatible cover fit");
-            check(confirm(u"TE Connectivity NB17592001"_s,u"Expanded ID too small"_s,false,
+            check(badge->text().contains(u"Outside guaranteed sizing window"_s),"incompatible cover fit");
+            check(confirm(u"NB17592001"_s,u"Outside guaranteed sizing window"_s,false,
                 screenshotDir.isEmpty()?QString():u"label-apply-back-1.12.png"_s),"incompatible confirmation and Back");
             clearance->setText(inches(13));
             checked=valid&&ok->isEnabled();
             if(checked){
-                checked=confirm(u"TE Connectivity NB17592001"_s,u"Documented checks pass"_s,true);
+                checked=confirm(u"NB17592001"_s,u"Documented sizing checks pass"_s,true);
                 if(!checked)qWarning()<<"CR112 dialog check failed: Apply settings confirmation";
             }
             if(!ok->isEnabled())qWarning()<<"CR112 dialog check failed: final lengths or fit inputs invalid"<<warning->text()<<badge->text();
@@ -1660,8 +1666,8 @@ private slots:
             auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog)return;
             auto *stock=named<QLabel>(*dialog,u"Label stock capacity"_s);
             auto *warning=named<QLabel>(*dialog,u"Label sizing validation"_s);
-            distinct=stock&&warning&&stock->text().contains(u"exceeds documented printable width"_s)&&stock->text().contains(u"TEST-STOCK"_s)
-                &&warning->text().contains(u"TEXT HEIGHT EXCEEDS THIS LABEL'S PRINTABLE WIDTH"_s);
+            distinct=stock&&warning&&stock->text().contains(u"TEST-STOCK"_s)
+                &&warning->text().contains(u"TEXT EXCEEDS THE PRINTABLE HEIGHT OF THIS LABEL."_s);
             dialog->reject();
         });
         stockButton->click();QVERIFY(distinct);
@@ -2008,7 +2014,7 @@ private slots:
             auto *distance=named<QLineEdit>(*d,u"Distance"_s);auto *source=named<QComboBox>(*d,u"Printed length source"_s);
             auto *printed=named<QLineEdit>(*d,u"Printed text length"_s);auto *lm=named<QComboBox>(*d,u"Label length mode"_s);
             auto *cm=named<QComboBox>(*d,u"Cover length mode"_s);auto *ml=named<QLineEdit>(*d,u"Manual finished label length"_s);
-            auto *mc=named<QLineEdit>(*d,u"Manual finished cover length"_s);auto *stock=named<QPushButton>(*d,u"Label Type"_s);
+            auto *mc=named<QLineEdit>(*d,u"Manual finished cover length"_s);auto *stock=named<QComboBox>(*d,u"Label Type"_s);
             auto *parts=named<QComboBox>(*d,u"Clear heat-shrink part"_s);auto *stockInfo=named<QLabel>(*d,u"Label stock capacity"_s);
             auto *finished=named<QLabel>(*d,u"Finished label length"_s);auto *cover=named<QLabel>(*d,u"Finished cover length"_s);
             auto *margin=named<QLabel>(*d,u"Label margin per end"_s);auto *overhang=named<QLabel>(*d,u"Cover overhang per end"_s);
@@ -2036,14 +2042,15 @@ private slots:
             const auto out=qEnvironmentVariable("TBH_CATALOG_SCREENSHOT_DIR");
             if(!out.isEmpty()){
                 const auto suffix=qEnvironmentVariable("TBH_LABEL_DISPLAY_TAG",u"default"_s);
-                check(d->grab().save(QDir(out).filePath(u"label-first-open-1.14-%1.png"_s.arg(suffix))),"first-open screenshot");
+                check(d->grab().save(QDir(out).filePath(u"label-first-open-1.15-%1.png"_s.arg(suffix))),"first-open screenshot");
             }
+            auto *from=named<QComboBox>(*d,u"From connector"_s);if(!from){d->reject();return;}from->setCurrentIndex(0);
             text->setPlainText(u"ABC\nDEF"_s);source->setCurrentIndex(1);printed->setText(u"32"_s);
             distance->setText(QLocale().toString(branch.lengthMm-24,'g',15)); // 40 label fits; 50 cover overhangs
             check(ok->isEnabled()&&warning->text().contains(u"Centered finished label fits"_s)&&cover->text().contains(u"suggested"_s),"None permits label-only near end");
-            parts->setCurrentIndex(parts->findData(coverRef));
+            parts->setCurrentIndex(parts->findData(coverRef));emit parts->activated(parts->currentIndex());
             check(!ok->isEnabled()&&warning->text().contains(u"CLEAR COVER EXTENDS PAST THE END"_s),"actual selected cover overrun");
-            parts->setCurrentIndex(parts->findData(QString()));
+            parts->setCurrentIndex(parts->findData(QString()));emit parts->activated(parts->currentIndex());
             check(ok->isEnabled(),"cleared cover immediately restores valid label");
             distance->setText(QLocale().toString(branch.lengthMm-19,'g',15));
             check(!ok->isEnabled()&&warning->text().contains(u"LABEL EXTENDS PAST THE END"_s),"actual label overrun with None");
@@ -2056,10 +2063,10 @@ private slots:
                     if(picker)if(auto *query=named<QLineEdit>(*picker,u"Search catalog choices"_s))
                         query->setText(id==stockRef?u"5273550001"_s:u"TEST-NARROW"_s);
                     if(picker&&box&&selectChoice(*picker,id)){chosen=true;box->button(QDialogButtonBox::Ok)->click();}else pickerDialog->reject();
-                });stock->click();return chosen;
+                });auto *browse=named<QPushButton>(*d,u"Browse label stock catalog"_s);if(browse)browse->click();return chosen;
             };
-            check(chooseStock(catalogReference(narrow))&&warning->text().contains(u"TEXT HEIGHT EXCEEDS THIS LABEL'S PRINTABLE WIDTH"_s),"draft stock changes capacity warning");
-            check(chooseStock(stockRef)&&stock->text().contains(u"5273550001"_s)&&!stockInfo->text().contains(u"TEST-NARROW"_s),"exact replacement stock used for fit");
+            check(chooseStock(catalogReference(narrow))&&warning->text().contains(u"TEXT EXCEEDS THE PRINTABLE HEIGHT OF THIS LABEL."_s),"draft stock changes capacity warning");
+            check(chooseStock(stockRef)&&stock->currentText().contains(u"5273550001"_s)&&!stockInfo->text().contains(u"TEST-NARROW"_s),"exact replacement stock used for fit");
             auto *browseCover=named<QPushButton>(*d,u"Browse clear protection catalog"_s);
             bool coverChosen=false;
             if(browseCover){
@@ -2099,19 +2106,19 @@ private slots:
         QVERIFY(editButton);bool retained=false;
         QTimer::singleShot(0,&existing,[&]{
             auto *d=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!d)return;
-            auto *stock=named<QPushButton>(*d,u"Label Type"_s);auto *parts=named<QComboBox>(*d,u"Clear heat-shrink part"_s);
+            auto *stock=named<QComboBox>(*d,u"Label Type"_s);auto *parts=named<QComboBox>(*d,u"Clear heat-shrink part"_s);
             auto *distance=named<QLineEdit>(*d,u"Distance"_s);auto *warning=named<QLabel>(*d,u"Label sizing validation"_s);
             auto *tabs=d->findChild<QTabWidget *>();auto *scroll=tabs?qobject_cast<QScrollArea *>(tabs->widget(0)):nullptr;
             auto *buttons=d->findChild<QDialogButtonBox *>();
             if(!stock||!parts||!distance||!warning||!scroll||!buttons){d->reject();return;}
             QTest::qWait(30);const auto room=d->screen()->availableGeometry();
-            retained=stock->text().contains(u"5273550001"_s)&&parts->currentData().toString()==coverRef;
+            retained=stock->currentText().contains(u"5273550001"_s)&&parts->currentData().toString()==coverRef;
             if(room.width()>=1000&&room.height()>=650)retained &= scroll->verticalScrollBar()->maximum()==0&&scroll->horizontalScrollBar()->maximum()==0;
             if(const auto out=qEnvironmentVariable("TBH_CATALOG_SCREENSHOT_DIR");!out.isEmpty()){
                 const auto tag=qEnvironmentVariable("TBH_LABEL_DISPLAY_TAG",u"default"_s);
-                retained &= d->grab().save(QDir(out).filePath(u"label-existing-first-open-1.14-%1.png"_s.arg(tag)));
+                retained &= d->grab().save(QDir(out).filePath(u"label-existing-first-open-1.15-%1.png"_s.arg(tag)));
             }
-            parts->setCurrentIndex(parts->findData(QString()));distance->setText(QLocale().toString(branch.lengthMm-24,'g',15));
+            parts->setCurrentIndex(parts->findData(QString()));emit parts->activated(parts->currentIndex());distance->setText(QLocale().toString(branch.lengthMm-24,'g',15));
             auto *ok=buttons->button(QDialogButtonBox::Ok);retained &= ok->isEnabled()&&warning->text().contains(u"Centered finished label fits"_s);
             if(!retained){d->reject();return;}
             QTimer::singleShot(0,d,[]{if(auto *box=qobject_cast<QMessageBox *>(QApplication::activeModalWidget())){
@@ -2124,6 +2131,118 @@ private slots:
         const auto labelOnlyBom=bom::buildBom(copy.model()->harness(),copy.model()->library());
         QVERIFY(std::none_of(labelOnlyBom.sleeving.begin(),labelOnlyBom.sleeving.end(),[&](const auto &line){return line.sleevingId==coverRef;}));
         copy.undoStack()->undo();QCOMPARE(copy.model()->harness().accessories.front(),a);
+    }
+
+    void labelMaterialSearchAndConnectorGap()
+    {
+        auto library=libraryStore::defaultLibrary();
+        const auto ref=[&](QStringView number){
+            for(const auto &r:library.catalogParts)if(r.value(u"partNumber").toString()==number)return catalogReference(r);
+            return QString();
+        };
+        const auto markerRef=ref(u"18057"),coverRef=ref(u"NB16104001");
+        QVERIFY(!markerRef.isEmpty()&&!coverRef.isEmpty());
+        // Check external-schema round trip and the ten exact color/width records.
+        Library materials;
+        for(const auto &r:library.catalogParts)if(r.value(u"packVersion").toString()==u"label-materials-2026-12.1")materials.catalogParts.push_back(r);
+        QCOMPARE(materials.catalogParts.size(),size_t(14));
+        auto imported=io::catalog::apply({},io::catalog::previewCsv(io::catalog::exportCsv(materials),{}));
+        QCOMPARE(imported.catalogParts,materials.catalogParts);
+        for(const auto &r:materials.catalogParts){
+            if(r.value(u"manufacturer").toString()==u"DYMO"){
+                QVERIFY(r.value(u"widthMm").isDouble()&&!r.contains(u"expandedMm")&&!r.contains(u"wallMm"));
+                if(r.value(u"widthMm").toDouble()==24)QVERIFY(!r.contains(u"applicationMinMm")&&!r.contains(u"applicationMaxMm"));
+            }
+        }
+        Document doc;doc.model()->setUserLibrary(library);Harness h;
+        auto a=testing::connector(u"A"_s,1),b=testing::connector(u"B"_s,1);
+        h.info.units=Units::Millimeters;h.connectors={a,b};
+        h.layoutNodes={testing::node(u"na"_s,LayoutNodeType::Connector,a.id),testing::node(u"nb"_s,LayoutNodeType::Connector,b.id)};
+        h.layoutSegments={testing::segment(u"seg"_s,u"na"_s,u"nb"_s,200)};
+        doc.model()->reset(h);
+        SegmentPanel panel(&doc);panel.setSegment(u"seg"_s);panel.show();
+        auto *add=named<QPushButton>(panel,u"Add Label"_s);QVERIFY(add);
+        bool checked=false;
+        QTimer::singleShot(0,&panel,[&]{
+            auto *d=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!d)return;
+            auto *stock=named<QComboBox>(*d,u"Label Type"_s),*cover=named<QComboBox>(*d,u"Clear heat-shrink part"_s);
+            auto *from=named<QComboBox>(*d,u"From connector"_s),*source=named<QComboBox>(*d,u"Printed length source"_s);
+            auto *text=named<LabelTextEdit>(*d,u"Label text"_s);auto *warning=named<QLabel>(*d,u"Label sizing validation"_s);
+            auto *gap=named<QLineEdit>(*d,u"Distance"_s),*printed=named<QLineEdit>(*d,u"Printed text length"_s);
+            auto *buttons=d->findChild<QDialogButtonBox *>();auto *ok=buttons?buttons->button(QDialogButtonBox::Ok):nullptr;
+            if(!stock||!cover||!stock->isEditable()||!cover->isEditable()||!from||!source||!text||!warning||!gap||!printed||!ok){d->reject();return;}
+            bool valid=true;
+            const auto check=[&](bool yes,const char *why){if(!yes){valid=false;qWarning()<<"CR115"<<why<<warning->text();}};
+            auto *tabs=d->findChild<QTabWidget *>();
+            const auto search=[&](QComboBox *combo,const QString &query,const QString &wanted,bool select){
+                auto *line=combo->lineEdit();auto *c=combo->completer();
+                line->setFocus();line->selectAll();QTest::keyClicks(line,query);QCoreApplication::processEvents();
+                QModelIndex index;for(int i=0;i<c->completionModel()->rowCount();++i){
+                    const auto at=c->completionModel()->index(i,0);if(at.data(Qt::UserRole).toString()==wanted)index=at;
+                }
+                if(!index.isValid()){c->popup()->hide();return false;}
+                if(select){
+                    const auto *unused=c->popup();Q_UNUSED(unused);
+                    c->popup()->scrollTo(index);QCoreApplication::processEvents();
+                    const auto rect=c->popup()->visualRect(index);
+                    if(c->popup()->isVisible()&&!rect.isEmpty())QTest::mouseClick(c->popup()->viewport(),Qt::LeftButton,Qt::NoModifier,rect.center());
+                    else emit c->activated(index);
+                    QCoreApplication::processEvents();
+                    return combo->currentData().toString()==wanted;
+                }
+                c->popup()->hide();QTest::keyClick(line,Qt::Key_Escape);QCoreApplication::processEvents();return true;
+            };
+            for(const auto &q:{u"clear"_s,u"375"_s,u"RT375"_s,u"RT-375"_s,u"Raychem"_s,u"3/8"_s,u"SH RT-375"_s})
+                check(search(cover,q,coverRef,false),"eligible direct cover alias");
+            check(search(cover,u"RNF"_s,ref(u"ES97544001"),false),"RNF family");
+            check(search(cover,u"1/4"_s,ref(u"NB15964001"),false)&&search(cover,u"1/2"_s,ref(u"NB15944001"),false),"fraction sizes");
+            for(const auto &q:{u"DYMO"_s,u"white"_s,u"18057"_s})check(search(stock,q,markerRef,false),"DYMO white search");
+            check(search(stock,u"yellow"_s,ref(u"18058"),false),"DYMO yellow distinct");
+            check(search(stock,u"18057"_s,markerRef,true),"exact material popup selection");
+            check(cover->currentData().toString().isEmpty(),"typing cover queries does not assign");
+            text->setPlainText(u"ABC\nD"_s);source->setCurrentIndex(1);printed->setText(u"8"_s);
+            from->setCurrentIndex(1);gap->setText(u"20"_s);
+            const auto put=[&](QString caption,QString value){auto *edit=named<QLineEdit>(*d,caption);if(!edit){valid=false;return;}edit->setText(value);};
+            put(u"Measured uniform round substrate OD beneath marker"_s,u"6.35"_s);
+            put(u"Measured pre-recovery printed height"_s,u"145.873724"_s);
+            put(u"Measured installed text height"_s,u"145.873724"_s);
+            check(!ok->isEnabled()&&warning->text().contains(u"THE HARNESS DOES NOT HAVE ENOUGH CIRCUMFERENCE"_s)&&
+                warning->text().contains(u"TEXT EXCEEDS THE PRINTABLE HEIGHT"_s),"independent confirmed print and installed failure with None");
+            put(u"Measured installed text height"_s,QString());
+            check(warning->text().contains(u"TEXT EXCEEDS THE PRINTABLE HEIGHT"_s)&&!warning->text().contains(u"THE HARNESS DOES NOT HAVE ENOUGH CIRCUMFERENCE"_s),"unknown transform doesn't hide print failure");
+            put(u"Measured pre-recovery printed height"_s,u"3"_s);put(u"Measured installed text height"_s,u"3"_s);
+            put(u"Maximum radial label build including overlap"_s,u"0.25"_s);
+            put(u"Measured maximum OD over label"_s,u"6.85"_s);
+            put(u"Measured minimum OD at cover end A"_s,u"6.35"_s);put(u"Measured minimum OD at cover end B"_s,u"6.35"_s);
+            put(u"Maximum OD tube must pass"_s,u"7.2"_s);
+            put(u"Documented diametrical slide allowance"_s,u"0.2"_s);put(u"Documented diametrical grip allowance"_s,u"0.2"_s);
+            put(u"Expected service temperature"_s,u"25"_s);
+            for(auto *c:d->findChildren<QCheckBox *>())if(c->text().startsWith(u"Installation process reviewed"_s))c->setChecked(true);
+            printed->setText(u"12"_s);check(gap->text()==u"20"_s,"fixed nearest-edge gap after length change");
+            auto *recommend=named<QLabel>(*d,u"Recommended clear protection"_s);
+            auto *use=named<QPushButton>(*d,u"Use recommended clear protection"_s);
+            check(recommend&&recommend->text().contains(u"NB16104001"_s)&&use&&use->isEnabled(),"3/8 chosen by guaranteed sizing window");
+            if(use&&use->isEnabled())use->click();
+            check(cover->currentData().toString()==coverRef&&ok->isEnabled(),"explicit recommended cover");
+            check(doc.model()->harness().accessories.empty(),"draft only");
+            if(!valid||!ok->isEnabled()){d->reject();return;}
+            if(tabs)tabs->setCurrentIndex(0);
+            QTimer::singleShot(0,d,[]{if(auto *msg=qobject_cast<QMessageBox *>(QApplication::activeModalWidget())){
+                if(auto *apply=msg->findChild<QPushButton *>(u"applyLabelSettings"_s))apply->click();else msg->reject();
+            }});ok->click();checked=true;
+            if(d->isVisible())d->reject();
+        });
+        add->click();QVERIFY(checked);QCOMPARE(doc.model()->harness().accessories.size(),size_t(1));
+        auto label=doc.model()->harness().accessories.front();
+        QCOMPARE(label.partNumber,u"18057"_s);QCOMPARE(label.coverSleevingId,coverRef);
+        const auto anchor=calc::storedLabelAnchor(label);QVERIFY(anchor);QCOMPARE(anchor->gapMm,20.0);
+        QCOMPARE(label.offsetMm,anchor->fromNodeB?172.5:27.5);
+        QCOMPARE(doc.undoStack()->count(),1);doc.undoStack()->undo();QVERIFY(doc.model()->harness().accessories.empty());
+        doc.undoStack()->redo();QCOMPARE(doc.model()->harness().accessories.front(),label);
+        QTemporaryDir temp;QVERIFY(temp.isValid());QString error;auto path=temp.filePath(u"label-fit.tbh"_s);
+        QVERIFY2(doc.saveAs(path,&error),qPrintable(error));Document reopened;QVERIFY2(reopened.open(path,&error),qPrintable(error));
+        QCOMPARE(reopened.model()->harness().accessories.front(),label);
+        QCOMPARE(calc::labelCoverCutLength(label,reopened.model()->library()),label.coverLengthMm/0.9);
     }
 
     void connectorPartNumberAliasSearch()

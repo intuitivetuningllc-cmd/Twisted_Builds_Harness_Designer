@@ -637,6 +637,7 @@ private slots:
             auto *buttons=dialog->findChild<QDialogButtonBox *>();
             if(!editor||!buttons){dialog->reject();return;}
             draftChecked=model->harness().accessories.empty()&&document.undoStack()->count()==undoBase;
+            for(auto *combo:dialog->findChildren<QComboBox *>())if(combo->accessibleName()==u"From connector"_s)combo->setCurrentIndex(0);
             editor->setPlainText(u"ECU"_s);
             // Windows offscreen deliberately has no usable font coverage.
             // This test exercises creation/placement, not glyph metrics; the

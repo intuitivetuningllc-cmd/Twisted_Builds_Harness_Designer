@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "calc/Protection.h"
+#include "calc/LabelFit.h"
 #include "model/Library.h"
 
 #include <QCoreApplication>
@@ -103,7 +104,7 @@ std::optional<double> helicalWrapLength(double diameterMm, double widthMm, doubl
 }
 
 ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &library,
-                                   const BundleDiameter &bundle, double marginPercent)
+                                   const BundleDiameter &bundle, double marginPercent, bool localLabelModel)
 {
     ProtectionStack result;
     const double length = std::max(0.0, segment.lengthMm);
@@ -135,6 +136,15 @@ ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &
             fit.unverifiedPart = part->approximate && part->extra.value(u"verification").toString() != u"source-backed";
         }
         bounds.insert(bounds.end(), {fit.interval.startMm, fit.interval.endMm});
+        // Anchor turns are modeled as additional local plies over one tape
+        // width at the respective ends, an explicit conservative estimate.
+        if (localLabelModel && tape && tape->value(u"tapeWidthMm").toDouble()>0) {
+            const double width=std::min(fit.interval.lengthMm(),tape->value(u"tapeWidthMm").toDouble());
+            if ((layer.fromNodeB?layer.tapeEndTurns:layer.tapeStartTurns)>0)
+                bounds.push_back(fit.interval.startMm+width);
+            if ((layer.fromNodeB?layer.tapeStartTurns:layer.tapeEndTurns)>0)
+                bounds.push_back(fit.interval.endMm-width);
+        }
     }
     std::sort(bounds.begin(), bounds.end());
     bounds.erase(std::unique(bounds.begin(), bounds.end()), bounds.end());
@@ -145,7 +155,7 @@ ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &
         bare = addWall(bare, library.sleeving(segment.sleevingId));
     for (size_t j = 1; j < bounds.size(); ++j) {
         ProtectionSection section{{bounds[j - 1], bounds[j]}, bare, {}};
-        bool estimated = !bundle.estimatedWireIds.empty();
+        bool estimated = localLabelModel || !bundle.estimatedWireIds.empty();
         const double middle = std::midpoint(bounds[j - 1], bounds[j]);
         for (size_t i = 0; i < result.layers.size(); ++i) {
             auto &fit = result.layers[i];
@@ -181,14 +191,22 @@ ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &
                 }
                 // Conservative overlap build-up; actual compression/stretch is not modeled.
                 if (d && wrapped && thickness > 0 && !fit.unverifiedPart) {
-                    const double plies = std::ceil(1 / (1 - *layer.tapeOverlapPercent / 100));
+                    double plies = std::ceil(1 / (1 - *layer.tapeOverlapPercent / 100));
+                    if (localLabelModel) {
+                        if (middle < fit.interval.startMm + width)
+                            plies += std::ceil(layer.fromNodeB ? layer.tapeEndTurns : layer.tapeStartTurns);
+                        if (middle >= fit.interval.endMm - width)
+                            plies += std::ceil(layer.fromNodeB ? layer.tapeStartTurns : layer.tapeEndTurns);
+                    }
                     section.outerDiameterMm = *d + 2 * thickness * plies;
                     estimated = true;
                 } else {
                     section.outerDiameterMm.reset();
                 }
-            } else if (!layer.sleevingId.isEmpty())
+            } else if (!layer.sleevingId.isEmpty()) {
                 section.outerDiameterMm = addWall(section.outerDiameterMm, parts[i]);
+                if(localLabelModel)estimated=true;
+            }
             if (section.outerDiameterMm)
                 fit.maximumInstalledMm = std::max(fit.maximumInstalledMm.value_or(0), *section.outerDiameterMm);
             else
@@ -286,6 +304,11 @@ LocalDiameter localProtectionDiameter(const ProtectionStack &stack, double fromM
 
 double labelCoverCutLength(const LayoutAccessory &accessory, const Library &library)
 {
+    const auto info = accessory.extra.value(u"labelSizing").toObject();
+    if (info.value(u"labelFitVersion").toInt() == 1 && !accessory.coverSleevingId.isEmpty()) {
+        if (const auto *record = catalogPartByReference(library, accessory.coverSleevingId))
+            return labelCoverLengths(*record, accessory.coverLengthMm, info).minimumCutMm;
+    }
     // Older projects used assigned cover length directly in BOM; opt-in only.
     return accessory.extra.value(u"labelSizing").isObject()
         ? protectionCutLength(library.sleeving(accessory.coverSleevingId), accessory.coverLengthMm)

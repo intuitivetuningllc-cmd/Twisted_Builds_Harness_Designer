@@ -833,3 +833,37 @@ Previously unsized, explicitly detached legacy covers use the existing
 `extra.detachedCoverLengthMm` as a retained fixed length in the sizing
 state, not a new unsized cover. No new required fields, length conversion,
 numerical tolerance, library or file-format version change.
+
+
+### CatalogReview1.15 optional label fit/placement metadata
+
+The existing schema remains backward compatible. The `offsetMm` on a label is
+always its entered segment center offset from node A; old files retain it
+unchanged. Optional `extra.labelAnchor` contains `mode` = `connector-edge`,
+`connectorId`, `nodeId`, `datum` = `layout-endpoint`, `datumOffsetMm`, the ordered
+prefix `route` segment IDs, `fromNodeB` and `gapMm` to the nearest finished label
+edge. Invalid routes retain the last center and need explicit review. A
+project may store `defaultEdgeGapMm` in `settings.extra.labelSizingDefaults`;
+absence derives the starting gap from intended placement.
+
+An explicitly applied `extra.labelSizing.labelFitVersion` = 1 preserves
+independent `printWidthMm`, `measuredPrintHeightMm`, font-estimated
+`suggestedHeightMm`, `installedTextWidthMm` and `installedTextHeightMm`.
+`legendMm` remains the effective axial sizing basis (installed W when
+explicitly measured, otherwise planning print W); no shrink-ratio glyph
+transform is assumed. Optional `printerProfile`, `measuredPrintableHeightMm`,
+`measuredPrintableWidthMm`, `rawMarkerCutMm` describe pre-recovery stock
+measurements. Optional `measuredSubstrateOdMm` (uniform round), `measuredPerimeterMm`
+(limiting usable perimeter, not circular OD), `localProtrusionOdMm`,
+`radialBuildMm`, `measuredCoveredOdMm`, `measuredEndAOdMm`, `measuredEndBOdMm`,
+`measuredMinimumOdMm` (minimum of both end contact zones), `clearanceMm`
+(maximum OD on actual pass-over path), `installationPath`, `temperatureC`,
+`diametricalSlideAllowanceMm`, `diametricalGripAllowanceMm`,
+`installationProcessReviewed` describe distinct measured/supported geometry.
+Absent measurements are Unknown. `coverRecoveryBasis` distinguishes unknown,
+full-recovery bound applicable and measured/trimmed; `coverCutToleranceMm`
+and `coverCutOverrideMm` are optional raw-cut inputs before waste. The assigned
+cover length is still the requested finished coverage; conditional installed
+minimum/maximum and planned raw cut are calculated separately. Legacy
+quantities are not rewritten merely by opening a file. No new schema
+version/reset is required; previous unknown keys remain retained.

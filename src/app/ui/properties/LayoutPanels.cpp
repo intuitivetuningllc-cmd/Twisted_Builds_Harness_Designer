@@ -4,6 +4,7 @@
 #include "Document.h"
 #include "calc/Bundle.h"
 #include "calc/Protection.h"
+#include "calc/LabelFit.h"
 #include "calc/WireLength.h"
 #include "commands/EntityCommands.h"
 #include "model/Queries.h"
@@ -593,6 +594,12 @@ void AccessoryPanel::commit()
     if (const auto distance = parseLength(m_distance->text(), units);
         m_distance->text() != formatLength(current->offsetMm, units, false) && distance && segment && segment->lengthMm > 0)
         updated.offsetMm = std::clamp(*distance, 0.0, segment->lengthMm);
+    if(updated.offsetMm!=current->offsetMm&&segment)if(auto anchor=calc::storedLabelAnchor(updated)){
+        if(auto length=calc::labelSizingState(updated).labelMm)
+            if(auto gap=calc::labelAnchorGap(model->harness(),*segment,*anchor,updated.offsetMm,*length);gap&&*gap>=0){
+                anchor->gapMm=*gap;calc::storeLabelAnchor(updated,anchor);
+            }
+    }
     updated.notes = m_notes->toPlainText();
     if (updated != *current)
         m_document->undoStack()->push(new UpdateEntityCommand<LayoutAccessory>(

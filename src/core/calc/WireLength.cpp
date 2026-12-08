@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "calc/WireLength.h"
 #include "calc/Protection.h"
+#include "calc/LabelFit.h"
 
 #include "calc/Bundle.h"
 #include "calc/PartFit.h"
@@ -546,10 +547,49 @@ std::vector<Problem> findProblems(const Harness &harness, const Library &library
             }
             continue;
         }
-        if (a.kind != AccessoryKind::Label || !a.extra.value(u"labelSizing").isObject() || a.coverSleevingId.isEmpty()) continue;
+        if (a.kind != AccessoryKind::Label || !a.extra.value(u"labelSizing").isObject()) continue;
         const auto segment = std::find_if(harness.layoutSegments.begin(), harness.layoutSegments.end(), [&](const auto &s) { return s.id == a.segmentId; });
         if (segment == harness.layoutSegments.end()) continue;
         const auto info = a.extra.value(u"labelSizing").toObject();
+        if(info.value(u"labelFitVersion").toInt()==1){
+            QStringList reasons;
+            const double ll=info.value(u"labelMm").toDouble();
+            const auto *cover=catalogPartByReference(library,a.coverSleevingId);
+            const auto length=labelCoverLengths(cover?*cover:QJsonObject{},a.coverLengthMm,info);
+            const double lc=a.coverSleevingId.isEmpty()?0:length.installedMaximumMm.value_or(a.coverLengthMm);
+            const auto stack=evaluateProtection(*segment,library,bundleDiameter(harness,library,usage.value(segment->id)),harness.settings.sleevingDiameterMarginPercent,true);
+            const auto g=labelGeometry(a,stack,ll,lc);
+            const auto t=labelTextDimensions(info);
+            const auto warn=[&](const LabelFitCheck &check,const QString &message){
+                if(check.requiredMm&&check.availableMm&&*check.requiredMm>*check.availableMm)
+                    reasons<<(check.state==LabelFitState::Estimated?Tr::tr("Estimated: "):QString())+message;
+            };
+            warn(labelCircumferenceCheck(t,g),Tr::tr("Installed text height exceeds usable substrate circumference."));
+            if(const auto *stock=catalogPartByReference(library,a.extra.value(u"catalogRef").toString())){
+                warn(markerPrintHeightCheck(*stock,t),Tr::tr("Print-layout height exceeds label media capacity."));
+                warn(markerPrintWidthCheck(*stock,t),Tr::tr("Print-layout width exceeds label media capacity."));
+                warn(markerDiameterCheck(*stock,g),Tr::tr("Selected label outside documented cable range."));
+            }
+            if(auto anchor=storedLabelAnchor(a)){
+                const auto center=labelAnchorCenter(harness,*segment,*anchor,ll);
+                if(!center||std::abs(*center-a.offsetMm)>1e-6)reasons<<Tr::tr("Saved connector datum or route needs review; retained last placed position.");
+                if(lc>ll&&anchor->gapMm-(lc-ll)/2<0)reasons<<Tr::tr("Cover may intrude past connector datum.");
+            }
+            LabelSizingLengths occupation;occupation.labelMm=ll;occupation.coverMm=lc;
+            if(!labelSizingFitsBranch(occupation,a.offsetMm,segment->lengthMm,!a.coverSleevingId.isEmpty()))
+                reasons<<Tr::tr("Label or cover extent is outside branch.");
+            if(!a.coverSleevingId.isEmpty()){
+                const auto reason=cover?labelClearCoverFit(*cover,g,info):Tr::tr("Selected cover has no exact professional record.");
+                if(!reason.isEmpty())reasons<<reason;
+                if(length.conditional||!length.installedMaximumMm)reasons<<Tr::tr("Installed coverage bounds need review.");
+                if(length.insufficientCut||length.stockTooShort)reasons<<Tr::tr("Cover cut or stock length insufficient.");
+            }
+            if(info.value(u"legendText").isString()&&a.text!=info.value(u"legendText").toString())reasons<<Tr::tr("Printed legend changed; remeasure it.");
+            if(!reasons.isEmpty())problems.push_back({Problem::Kind::AccessoryReview,a.id,
+                Tr::tr("Label %1 on %2: %3 Review Size Label / Clear Cover.").arg(a.text,layoutBranchLabel(harness,*segment),reasons.join(u' '))});
+            continue;
+        }
+        if(a.coverSleevingId.isEmpty())continue;
         const auto number = [&](QStringView key) -> std::optional<double> {
             return info.value(key).isDouble() ? std::optional(info.value(key).toDouble()) : std::nullopt;
         };

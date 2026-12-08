@@ -2,6 +2,8 @@
 #include "SampleHarness.h"
 #include "calc/Bundle.h"
 #include "calc/Protection.h"
+#include "calc/LabelFit.h"
+#include <tuple>
 #include "calc/Highlight.h"
 #include "io/HarnessJson.h"
 #include "model/Library.h"
@@ -128,6 +130,97 @@ private slots:
         lengths=calculateLabelSizing(state,{},&error,&failure);
         QVERIFY(lengths);QCOMPARE(failure,LabelSizingFailure::None);
         QCOMPARE(lengths->labelMm,*state.printedMm*1.25);
+    }
+
+    void labelDimensionalStatesAndConstruction()
+    {
+        ProtectionStack stack;
+        stack.sections={{{0,100},6.35,{},false}};
+        LayoutAccessory label;label.offsetMm=50;
+        QJsonObject info{{u"measuredSubstrateOdMm"_s,6.35},{u"radialBuildMm"_s,0.35},
+             {u"localProtrusionOdMm"_s,8.0},{u"measuredEndAOdMm"_s,6.35},{u"measuredEndBOdMm"_s,6.0},
+             {u"clearanceMm"_s,8.5},{u"legendMm"_s,10},{u"suggestedHeightMm"_s,145.873724}};
+        label.extra[u"labelSizing"]=info;
+        auto g=labelGeometry(label,stack,20,30);
+        // 0.25 in diameter -> pi*0.25 = 0.7853981634 in. Knot
+        // affects the pass-over envelope, not the credited perimeter.
+        QVERIFY(std::abs(*g.usablePerimeterMm/25.4-0.7853981633974483)<1e-10);
+        QCOMPARE(g.overMarkerMaximumMm,std::optional(8.0));QCOMPARE(g.installationMaximumMm,std::optional(8.5));
+        QCOMPARE(g.endAContactMm,std::optional(6.35));QCOMPARE(g.endBContactMm,std::optional(6.0));
+        auto text=labelTextDimensions(info);
+        QCOMPARE(labelCircumferenceCheck(text,g).state,LabelFitState::Unknown);
+        QJsonObject marker{{u"verification"_s,u"source-backed"_s},{u"widthMm"_s,19},
+            {u"details"_s,QJsonObject{{u"nominalStockWidthMm"_s,19}}},{u"applicationMinMm"_s,4.64},{u"applicationMaxMm"_s,8.70}};
+        auto print=markerPrintHeightCheck(marker,text);
+        QCOMPARE(print.state,LabelFitState::Estimated);QVERIFY(*print.requiredMm>*print.availableMm);
+        info[u"installedTextHeightMm"]=5.74306*25.4;
+        info[u"measuredPrintHeightMm"]=145.873724;
+        text=labelTextDimensions(info);QCOMPARE(labelCircumferenceCheck(text,g).state,LabelFitState::Fails);
+        QCOMPARE(markerPrintHeightCheck(marker,text).state,LabelFitState::Fails);
+        QCOMPARE(markerDiameterCheck(marker,g).state,LabelFitState::Fits);
+        info[u"measuredPerimeterMm"]=15;info.remove(u"measuredSubstrateOdMm");
+        label.extra[u"labelSizing"]=info;g=labelGeometry(label,stack,20,30);
+        QCOMPARE(g.usablePerimeterMm,std::optional(15.0));QCOMPARE(g.installationMaximumMm,std::optional(8.5));
+        auto lib=library();lib.sleevings[0].extra[u"wallMm"]=0.5;
+        QJsonObject tape{{u"schemaVersion"_s,1},{u"manufacturer"_s,u"Test"_s},{u"category"_s,u"tape-wrap"_s},{u"type"_s,u"tape"_s},
+            {u"partNumber"_s,u"TAPE"_s},{u"verification"_s,u"source-backed"_s},{u"tapeWidthMm"_s,10},{u"tapeThicknessMm"_s,0.2}};
+        lib.catalogParts.push_back(tape);
+        auto branch=segment(u"branch"_s,u"a"_s,u"b"_s,100);branch.sleevingId=lib.sleevings[0].id;
+        ProtectionLayer layer;layer.id=u"tape"_s;layer.sleevingId=catalogReference(tape);layer.tapeOverlapPercent=50;layer.tapeStartTurns=1;
+        branch.protectionLayers={layer};BundleDiameter bundle{6,3,{}};
+        auto layers=evaluateProtection(branch,lib,bundle,0,true);
+        // 6+2*.5 sleeve =7; 50% wrap has 2 plies; 1 anchor turn
+        // adds one ply over first 10mm -> 8.2 versus 7.8 elsewhere.
+        auto anchor=localProtectionDiameter(layers,2,8),mid=localProtectionDiameter(layers,20,30);
+        QVERIFY(anchor.estimated&&mid.estimated);
+        QVERIFY(std::abs(*anchor.maximumMm-8.2)<1e-10);QVERIFY(std::abs(*mid.maximumMm-7.8)<1e-10);
+        lib.catalogParts[0].remove(u"tapeThicknessMm");layers=evaluateProtection(branch,lib,bundle,0,true);
+        QVERIFY(!localProtectionDiameter(layers,20,30).maximumMm);
+        label.offsetMm=25;label.extra[u"labelSizing"]=QJsonObject{{u"measuredSubstrateOdMm"_s,9}};
+        g=labelGeometry(label,layers,10,12);QCOMPARE(g.substrate.maximumMm,std::optional(9.0));QVERIFY(!g.overMarkerMaximumMm);
+    }
+
+    void labelCoverConservativeBoundsAndAnchor()
+    {
+        Library lib;
+        for(const auto &[pn,e,r]:{std::tuple{u"quarter"_s,6.35,3.17},std::tuple{u"three-eighth"_s,9.5,4.74},std::tuple{u"half"_s,12.7,6.35}}){
+            lib.catalogParts.push_back(QJsonObject{{u"manufacturer"_s,u"Test only"_s},{u"partNumber"_s,pn},
+                {u"category"_s,u"heat-shrink"_s},{u"type"_s,u"shrink-tubing"_s},{u"family"_s,u"RT-375"_s},
+                {u"verification"_s,u"source-backed"_s},{u"optical"_s,u"clear"_s},{u"expandedMm"_s,e},{u"recoveredMm"_s,r},
+                {u"serviceMinC"_s,-55},{u"serviceMaxC"_s,150},{u"axialChange"_s,-10}});
+        }
+        addCatalogSelectorParts(lib);
+        LabelGeometry g;g.overMarkerMaximumMm=7;g.installationMaximumMm=8;g.endAContactMm=7;g.endBContactMm=6.35;
+        QJsonObject info{{u"diametricalSlideAllowanceMm"_s,0.2},{u"diametricalGripAllowanceMm"_s,0.2},
+            {u"temperatureC"_s,25},{u"installationProcessReviewed"_s,true},{u"coverRecoveryBasis"_s,u"full-recovery"_s}};
+        auto *p=recommendedClearCover(lib,g,info,25.4);QVERIFY(p);QCOMPARE(p->value(u"partNumber").toString(),u"three-eighth"_s);
+        g.endBContactMm=7;p=recommendedClearCover(lib,g,info,25.4);QVERIFY(p);QCOMPARE(p->value(u"partNumber").toString(),u"half"_s);
+        g.installationMaximumMm=15;QVERIFY(!recommendedClearCover(lib,g,info,25.4));g.installationMaximumMm=8;
+        g.endBContactMm.reset();QVERIFY(!recommendedClearCover(lib,g,info,25.4));
+        auto lengths=labelCoverLengths(lib.catalogParts.front(),25.4,info);
+        QVERIFY(std::abs(lengths.minimumCutMm/25.4-1/0.9)<1e-12);
+        QVERIFY(lengths.installedMinimumMm&&std::abs(*lengths.installedMinimumMm-25.4)<1e-10);QVERIFY(*lengths.installedMaximumMm>25.4);
+        info[u"coverCutToleranceMm"]=0.25;lengths=labelCoverLengths(lib.catalogParts.front(),25.4,info);
+        QVERIFY(std::abs(lengths.minimumCutMm-(25.4/0.9+0.25))<1e-10);
+        QVERIFY(std::abs(*lengths.installedMaximumMm-(25.4/0.9+0.5))<1e-10);
+        info[u"coverCutOverrideMm"]=25.4*1.1;
+        QVERIFY(labelCoverLengths(lib.catalogParts.front(),25.4,info).insufficientCut);
+        auto fixed=lib.catalogParts.front();fixed[u"lengthMm"]=20;QVERIFY(labelCoverLengths(fixed,25.4,info).stockTooShort);
+        Harness h;h.connectors={connector(u"a"_s,1),connector(u"b"_s,1)};
+        h.layoutNodes={node(u"na"_s,LayoutNodeType::Connector,u"a"_s),node(u"nb"_s,LayoutNodeType::Connector,u"b"_s)};
+        h.layoutSegments={segment(u"segment"_s,u"na"_s,u"nb"_s,200)};
+        const auto s=h.layoutSegments.front();auto anchors=labelAnchors(h,s);QCOMPARE(anchors.size(),size_t(2));
+        for(auto &anchor:anchors){
+            anchor.gapMm=25;
+            QCOMPARE(labelAnchorCenter(h,s,anchor,40),std::optional(anchor.fromNodeB?155.0:45.0));
+            QCOMPARE(labelAnchorCenter(h,s,anchor,50),std::optional(anchor.fromNodeB?150.0:50.0));
+            QCOMPARE(labelAnchorGap(h,s,anchor,100,40),std::optional(80.0));
+            LayoutAccessory label;label.offsetMm=100;QVERIFY(!storedLabelAnchor(label));storeLabelAnchor(label,anchor);
+            auto saved=storedLabelAnchor(label);QVERIFY(saved);QCOMPARE(saved->gapMm,25.0);
+            QCOMPARE(saved->connectorId,anchor.connectorId);
+            // Invalid stored prefix cannot silently switch to another route.
+            saved->route.push_back(u"missing"_s);QVERIFY(!labelAnchorCenter(h,s,*saved,40));
+        }
     }
 
     void localLabelAndCoverFit()
