@@ -2040,7 +2040,7 @@ private slots:
             }
             text->setPlainText(u"ABC\nDEF"_s);source->setCurrentIndex(1);printed->setText(u"32"_s);
             distance->setText(QLocale().toString(branch.lengthMm-24,'g',15)); // 40 label fits; 50 cover overhangs
-            check(ok->isEnabled()&&warning->text().contains(u"Centered finished lengths fit"_s),"None permits label-only near end");
+            check(ok->isEnabled()&&warning->text().contains(u"Centered finished label fits"_s)&&cover->text().contains(u"suggested"_s),"None permits label-only near end");
             parts->setCurrentIndex(parts->findData(coverRef));
             check(!ok->isEnabled()&&warning->text().contains(u"CLEAR COVER EXTENDS PAST THE END"_s),"actual selected cover overrun");
             parts->setCurrentIndex(parts->findData(QString()));
@@ -2112,7 +2112,7 @@ private slots:
                 retained &= d->grab().save(QDir(out).filePath(u"label-existing-first-open-1.14-%1.png"_s.arg(tag)));
             }
             parts->setCurrentIndex(parts->findData(QString()));distance->setText(QLocale().toString(branch.lengthMm-24,'g',15));
-            auto *ok=buttons->button(QDialogButtonBox::Ok);retained &= ok->isEnabled()&&warning->text().contains(u"Centered finished lengths fit"_s);
+            auto *ok=buttons->button(QDialogButtonBox::Ok);retained &= ok->isEnabled()&&warning->text().contains(u"Centered finished label fits"_s);
             if(!retained){d->reject();return;}
             QTimer::singleShot(0,d,[]{if(auto *box=qobject_cast<QMessageBox *>(QApplication::activeModalWidget())){
                 if(auto *apply=box->findChild<QPushButton *>(u"applyLabelSettings"_s))apply->click();else box->reject();}});ok->click();

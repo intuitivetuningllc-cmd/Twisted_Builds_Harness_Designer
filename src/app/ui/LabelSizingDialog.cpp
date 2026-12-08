@@ -155,6 +155,7 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
     auto *preview=new LetteringPreview(&dialog);
     preview->setAccessibleName(Tr::tr("Scaled lettering preview"));
     auto *wordingRow=new QHBoxLayout;
+    wordingRow->setSpacing(6);
     wordingRow->addWidget(wording,1);wordingRow->addWidget(preview,1);
     lengthsForm->addRow(Tr::tr("Text / preview"),wordingRow);
     preview->setToolTip(Tr::tr("Hard lines only. Preview scaled to fit: length across, wrap-direction height down. Tabs use four-space stops."));
@@ -178,6 +179,7 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
     fontPoints->setDecimals(1);fontPoints->setRange(1,300);fontPoints->setSingleStep(1);
     fontPoints->setValue(std::isfinite(savedPoints)&&savedPoints>=1&&savedPoints<=300?savedPoints:12);
     auto *fontRow=new QHBoxLayout;
+    fontRow->setSpacing(6);
     fontRow->addWidget(fontFamily,1);fontRow->addWidget(new QLabel(Tr::tr("Size (pt)"),&dialog));fontRow->addWidget(fontPoints);
     lengthsForm->addRow(Tr::tr("Font"),fontRow);
     auto *validation=new QLabel(&dialog);validation->setAccessibleName(Tr::tr("Label sizing validation"));
@@ -189,6 +191,7 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
     auto *suggestWidth=new QLabel(&dialog);suggestWidth->setAccessibleName(Tr::tr("Suggested printed text length"));
     auto *suggestHeight=new QLabel(&dialog);suggestHeight->setAccessibleName(Tr::tr("Suggested text block height"));
     auto *suggested=new QHBoxLayout;
+    suggested->setSpacing(8);
     suggested->addWidget(suggestWidth,1);suggested->addWidget(new QLabel(Tr::tr("Text height (wrap direction)"),&dialog));suggested->addWidget(suggestHeight,1);
     lengthsForm->addRow(Tr::tr("Suggested text length"),suggested);
     auto *source=new QComboBox(&dialog);
@@ -203,6 +206,7 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
     auto *printed=new QLineEdit(originalState.printedMm?precise(*originalState.printedMm,units,false):QString(),&dialog);
     printed->setAccessibleName(Tr::tr("Printed text length"));
     auto *printedRow=new QHBoxLayout;
+    printedRow->setSpacing(6);
     printedRow->addWidget(source,1);printedRow->addWidget(printed,1);printedRow->addWidget(new QLabel(unitsSymbol(units),&dialog));
     lengthsForm->addRow(Tr::tr("Printed length source"),printedRow);
     if(source->currentIndex()==1)printed->setText(manualText);
@@ -245,6 +249,7 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
     coverDefault->setChecked(!originalState.coverFactor);
     const auto factorRow=[&](const QString &caption,QDoubleSpinBox *spin,QCheckBox *check){
         auto *row=new QHBoxLayout;
+        row->setSpacing(6);
         row->addWidget(spin,1);
         row->addWidget(check);
         lengthsForm->addRow(caption,row);
@@ -259,6 +264,7 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
         auto *edit=new QLineEdit(!automatic&&saved?precise(*saved,units,false):QString(),&dialog);
         edit->setAccessibleName(manualName);
         auto *row=new QHBoxLayout;
+        row->setSpacing(6);
         row->addWidget(combo,1);row->addWidget(new QLabel(Tr::tr("Manual override"),&dialog));
         row->addWidget(edit,1);row->addWidget(new QLabel(unitsSymbol(units),&dialog));
         lengthsForm->addRow(name,row);
@@ -294,7 +300,7 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
     parts->setCurrentIndex(std::max(0,parts->findData(original.coverSleevingId)));
     auto *coverBrowse=new QPushButton(Tr::tr("Browse…"),&dialog);
     coverBrowse->setAutoDefault(false);coverBrowse->setAccessibleName(Tr::tr("Browse clear protection catalog"));
-    auto *coverRow=new QHBoxLayout;coverRow->addWidget(parts,1);coverRow->addWidget(coverBrowse);
+    auto *coverRow=new QHBoxLayout;coverRow->setSpacing(6);coverRow->addWidget(parts,1);coverRow->addWidget(coverBrowse);
     lengthsForm->addRow(Tr::tr("Protection layer"),coverRow);
     auto *fitBadge=new QLabel(&dialog);fitBadge->setAccessibleName(Tr::tr("Independent cover fit status"));
     fitBadge->setWordWrap(true);fitForm->addRow(fitBadge);
@@ -312,7 +318,7 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
     auto *labelEnd=resultLabel(Tr::tr("Label margin per end"));
     auto *coverEnd=resultLabel(Tr::tr("Cover overhang per end"));
     const auto resultRow=[&](const QString &title,QLabel *length,const QString &marginTitle,QLabel *margin){
-        auto *row=new QHBoxLayout;row->addWidget(length,1);row->addWidget(new QLabel(marginTitle,&dialog));row->addWidget(margin,1);
+        auto *row=new QHBoxLayout;row->setSpacing(8);row->addWidget(length,1);row->addWidget(new QLabel(marginTitle,&dialog));row->addWidget(margin,1);
         lengthsForm->addRow(title,row);
     };
     resultRow(Tr::tr("Finished label length"),finishedLabel,Tr::tr("Margin / end"),labelEnd);
@@ -465,6 +471,10 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
         show(labelEnd,calculated?calculated->labelEndMm:0);show(coverEnd,calculated?calculated->coverEndMm:0);
         const auto offset=valueOf(distance,original.offsetMm);
         const bool coverSelected=!parts->currentData().toString().isEmpty();
+        if(calculated&&!coverSelected){
+            finishedCover->setText(finishedCover->text()+Tr::tr(" (suggested)"));
+            coverEnd->setToolTip(Tr::tr("Suggested overhang only. No protective material is installed."));
+        }else coverEnd->setToolTip(QString());
         const bool branchFits=calculated&&offset&&calc::labelSizingFitsBranch(*calculated,*offset,segment.lengthMm,coverSelected);
         if(calculated&&!branchFits){
             if(!offset||*offset<0||*offset>segment.lengthMm)error=Tr::tr("INVALID DISTANCE — enter a distance from 0 to %1.").arg(precise(segment.lengthMm,units));
@@ -578,7 +588,9 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
                 }
             }
         }
-        validation->setText(error.isEmpty()?Tr::tr("Centered finished lengths fit within the branch. Review stock/cover capacity and unknown wrap fit in Fit details."):error);
+        validation->setText(error.isEmpty()?(coverSelected
+            ?Tr::tr("Centered finished lengths fit within the branch. Review stock/cover capacity and unknown wrap fit in Fit details.")
+            :Tr::tr("Centered finished label fits within the branch. None selected: cover length is suggested only. Review stock and unknown wrap fit in Fit details.")):error);
         detail=fitText;
         if(calculated){
             const auto local=calc::labelUnderlay(a,stack);

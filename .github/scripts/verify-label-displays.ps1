@@ -62,6 +62,15 @@ try {
         }
     }
     if($tested -lt 2){
+        # Also attempt a larger ordinary mode to bracket the unavailable
+        # requested desktop; explicitly distinguish it from an exact match.
+        $ret=[TbhLabelDisplay]::TrySize(2560,1440)
+        Start-Sleep -Milliseconds 500
+        $actual=[TbhLabelDisplay]::Current()
+        "Additional larger mode 2560x1440: return=$ret, actual=$($actual.width)x$($actual.height)" | Tee-Object -FilePath $report -Append
+        if($ret -eq 0 -and $actual.width -eq 2560 -and $actual.height -eq 1440){
+            foreach($scale in @('1','1.5')){Test-FirstOpen "2560x1440-$scale" $scale $true}
+        }
         $null=[TbhLabelDisplay]::TrySize($initial.width,$initial.height)
         foreach($scale in @('1','1.5')){Test-FirstOpen "available-$scale" $scale $false}
         'One or more requested physical modes unavailable on this hosted display; actual available-resolution and constrained fallback evidence recorded, not a claimed target-mode pass.' | Tee-Object -FilePath $report -Append
