@@ -197,6 +197,7 @@ jobs:
           $updates = Join-Path $catalogDir 'updates'
           New-Item -ItemType Directory -Path $updates | Out-Null
           Copy-Item resources/catalog/updates/te-pro8-abc-termination-2026-12.json $updates
+          Copy-Item resources/catalog/updates/label-materials-2026-12.json $updates
           $evidence = Join-Path $env:RUNNER_TEMP "catalog-verification"
           if (-not (Test-Path (Join-Path $evidence "representative-dr25.png"))) { throw "Catalog rendering verification screenshots missing." }
           if (-not (Test-Path (Join-Path $evidence "enlarged-dtm04-4p.png"))) { throw "Enlarged pinout verification screenshot missing." }

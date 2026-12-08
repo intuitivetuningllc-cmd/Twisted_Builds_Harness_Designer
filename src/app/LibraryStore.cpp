@@ -92,7 +92,15 @@ Library defaultLibrary(QString *warning)
     if (revised.catalogParts.size() != library.catalogParts.size() + size_t(additions))
         return rejectUpdate(Tr::tr("The update could not be applied."));
     library = revised;
-    return library;
+    // New profiles only. Existing libraries see the pack in deliberate missing-only review.
+    QFile materials(bundledLabelMaterialsPath());
+    if (!materials.open(QIODevice::ReadOnly)) return rejectUpdate(materials.errorString());
+    const auto labelPreview = io::catalog::previewPack(materials.readAll(), library);
+    if (!labelPreview.error.isEmpty() || labelPreview.packVersion != u"label-materials-2026-12.1"
+        || labelPreview.rows.size() != 14 || std::any_of(labelPreview.rows.begin(), labelPreview.rows.end(),
+            [](const auto &row) { return row.change != io::catalog::Change::Add; }))
+        return rejectUpdate(Tr::tr("Unexpected label-material pack identity or conflict."));
+    return io::catalog::apply(library, labelPreview);
 }
 
 QStringList bundledCatalogPaths()
@@ -100,6 +108,11 @@ QStringList bundledCatalogPaths()
     return {QStringLiteral(":/catalog/nomex-2026-12.json"), QStringLiteral(":/catalog/te-components-2026-12.json"),
             QStringLiteral(":/catalog/te-connectors-2026-12.json"), QStringLiteral(":/catalog/tesa-tape-2026-12.json"),
             QStringLiteral(":/catalog/hardware-2026-12.json"), QStringLiteral(":/catalog/reviewed-starter-2026-12.json")};
+}
+
+QString bundledLabelMaterialsPath()
+{
+    return QStringLiteral(":/catalog/updates/label-materials-2026-12.json");
 }
 
 QString bundledPro8UpdatePath()

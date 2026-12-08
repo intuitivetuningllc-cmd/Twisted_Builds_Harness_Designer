@@ -1,0 +1,952 @@
+{
+  "catalogPackVersion": "label-materials-2026-12.1",
+  "catalogParts": [
+    {
+      "schemaVersion": 1,
+      "manufacturer": "DYMO",
+      "partNumber": "18051",
+      "category": "labels-markers",
+      "type": "continuous-label",
+      "family": "RHINO printable heat-shrink",
+      "description": "6 mm printable heat-shrink marker, black on white",
+      "color": "White",
+      "widthMm": 6,
+      "construction": "Printable heat-shrink tubing",
+      "verification": "source-backed",
+      "productUrl": "https://download.dymo.com/dymo/Sell%20Sheets/Rhino_5200_Product_Sheet_US.pdf",
+      "sources": [
+        {
+          "kind": "other",
+          "authority": "manufacturer",
+          "title": "DYMO RHINO 5200 product sheet 11-0066",
+          "url": "https://download.dymo.com/dymo/Sell%20Sheets/Rhino_5200_Product_Sheet_US.pdf",
+          "locator": "Page 2, heat shrink tube exact part/width/color table",
+          "publicationDate": "2011"
+        },
+        {
+          "kind": "other",
+          "authority": "manufacturer",
+          "title": "DYMO RHINO labels brochure",
+          "url": "https://www.melchioni-ready.com/media/c4/0f/4e/1766456759/DYMO_datasheet_18432_10150800.pdf?ts=1772104614",
+          "locator": "Page 2, heat shrink tube wire/cable exact SKU range and length",
+          "publicationDate": "2006"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "DYMO industrial heat shrinkable tubing TDS",
+          "url": "https://download.dymo.com/dymo/technical-data-sheets/heat-shrink-tube-technical-data-sheet.pdf",
+          "locator": "Page 1, exact part numbers and physical properties",
+          "publicationDate": "2011-11-29"
+        }
+      ],
+      "details": {
+        "nominalStockWidthMm": 6,
+        "widthBasis": "Nominal stock width: upper bound on print-state printable height, not circular ID",
+        "printColor": "Black",
+        "printState": "pre-recovery",
+        "installedGlyphTransform": "Unknown",
+        "installedWallThickness": "Unknown",
+        "printerCompatibilityQualifier": "Confirm exact printer/media and font/multiline profile",
+        "shrinkRatio": "3:1",
+        "maximumTotalThicknessMm": 0.5,
+        "thicknessBasis": "Maximum total thickness; NOT installed single wall",
+        "stockLengthBasis": "Legacy manufacturer brochure cartridge length",
+        "applicationRangeBasis": "Exact SKU in manufacturer-authored 2006 RHINO brochure; cable OD"
+      },
+      "applicationMinMm": 1.18,
+      "applicationMaxMm": 2.33,
+      "material": "Polyolefin",
+      "serviceMaxC": 125,
+      "temperatureQualifier": "Maximum operating temperature, DYMO TDS 2011-11-29",
+      "datasheetUrl": "https://download.dymo.com/dymo/technical-data-sheets/heat-shrink-tube-technical-data-sheet.pdf",
+      "applicationAliases": [
+        "S0718260"
+      ],
+      "lengthMm": 1500,
+      "printers": [
+        "RHINO 5200 (width supported; confirm actual print layout)"
+      ],
+      "notes": "Legacy exact-SKU cable OD range. Actual printer printable band, installed wall, glyph transform, and axial recovery are Unknown. Nominal 3:1 does not establish text scaling."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "DYMO",
+      "partNumber": "18052",
+      "category": "labels-markers",
+      "type": "continuous-label",
+      "family": "RHINO printable heat-shrink",
+      "description": "6 mm printable heat-shrink marker, black on yellow",
+      "color": "Yellow",
+      "widthMm": 6,
+      "construction": "Printable heat-shrink tubing",
+      "verification": "source-backed",
+      "productUrl": "https://download.dymo.com/dymo/Sell%20Sheets/Rhino_5200_Product_Sheet_US.pdf",
+      "sources": [
+        {
+          "kind": "other",
+          "authority": "manufacturer",
+          "title": "DYMO RHINO 5200 product sheet 11-0066",
+          "url": "https://download.dymo.com/dymo/Sell%20Sheets/Rhino_5200_Product_Sheet_US.pdf",
+          "locator": "Page 2, heat shrink tube exact part/width/color table",
+          "publicationDate": "2011"
+        },
+        {
+          "kind": "other",
+          "authority": "manufacturer",
+          "title": "DYMO RHINO labels brochure",
+          "url": "https://www.melchioni-ready.com/media/c4/0f/4e/1766456759/DYMO_datasheet_18432_10150800.pdf?ts=1772104614",
+          "locator": "Page 2, heat shrink tube wire/cable exact SKU range and length",
+          "publicationDate": "2006"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "DYMO industrial heat shrinkable tubing TDS",
+          "url": "https://download.dymo.com/dymo/technical-data-sheets/heat-shrink-tube-technical-data-sheet.pdf",
+          "locator": "Page 1, exact part numbers and physical properties",
+          "publicationDate": "2011-11-29"
+        }
+      ],
+      "details": {
+        "nominalStockWidthMm": 6,
+        "widthBasis": "Nominal stock width: upper bound on print-state printable height, not circular ID",
+        "printColor": "Black",
+        "printState": "pre-recovery",
+        "installedGlyphTransform": "Unknown",
+        "installedWallThickness": "Unknown",
+        "printerCompatibilityQualifier": "Confirm exact printer/media and font/multiline profile",
+        "shrinkRatio": "3:1",
+        "maximumTotalThicknessMm": 0.5,
+        "thicknessBasis": "Maximum total thickness; NOT installed single wall",
+        "stockLengthBasis": "Legacy manufacturer brochure cartridge length",
+        "applicationRangeBasis": "Exact SKU in manufacturer-authored 2006 RHINO brochure; cable OD"
+      },
+      "applicationMinMm": 1.18,
+      "applicationMaxMm": 2.33,
+      "material": "Polyolefin",
+      "serviceMaxC": 125,
+      "temperatureQualifier": "Maximum operating temperature, DYMO TDS 2011-11-29",
+      "datasheetUrl": "https://download.dymo.com/dymo/technical-data-sheets/heat-shrink-tube-technical-data-sheet.pdf",
+      "applicationAliases": [
+        "S0718270"
+      ],
+      "lengthMm": 1500,
+      "printers": [
+        "RHINO 5200 (width supported; confirm actual print layout)"
+      ],
+      "notes": "Legacy exact-SKU cable OD range. Actual printer printable band, installed wall, glyph transform, and axial recovery are Unknown. Nominal 3:1 does not establish text scaling."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "DYMO",
+      "partNumber": "18053",
+      "category": "labels-markers",
+      "type": "continuous-label",
+      "family": "RHINO printable heat-shrink",
+      "description": "9 mm printable heat-shrink marker, black on white",
+      "color": "White",
+      "widthMm": 9,
+      "construction": "Printable heat-shrink tubing",
+      "verification": "source-backed",
+      "productUrl": "https://download.dymo.com/dymo/Sell%20Sheets/Rhino_5200_Product_Sheet_US.pdf",
+      "sources": [
+        {
+          "kind": "other",
+          "authority": "manufacturer",
+          "title": "DYMO RHINO 5200 product sheet 11-0066",
+          "url": "https://download.dymo.com/dymo/Sell%20Sheets/Rhino_5200_Product_Sheet_US.pdf",
+          "locator": "Page 2, heat shrink tube exact part/width/color table",
+          "publicationDate": "2011"
+        },
+        {
+          "kind": "other",
+          "authority": "manufacturer",
+          "title": "DYMO RHINO labels brochure",
+          "url": "https://www.melchioni-ready.com/media/c4/0f/4e/1766456759/DYMO_datasheet_18432_10150800.pdf?ts=1772104614",
+          "locator": "Page 2, heat shrink tube wire/cable exact SKU range and length",
+          "publicationDate": "2006"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "DYMO industrial heat shrinkable tubing TDS",
+          "url": "https://download.dymo.com/dymo/technical-data-sheets/heat-shrink-tube-technical-data-sheet.pdf",
+          "locator": "Page 1, exact part numbers and physical properties",
+          "publicationDate": "2011-11-29"
+        }
+      ],
+      "details": {
+        "nominalStockWidthMm": 9,
+        "widthBasis": "Nominal stock width: upper bound on print-state printable height, not circular ID",
+        "printColor": "Black",
+        "printState": "pre-recovery",
+        "installedGlyphTransform": "Unknown",
+        "installedWallThickness": "Unknown",
+        "printerCompatibilityQualifier": "Confirm exact printer/media and font/multiline profile",
+        "shrinkRatio": "3:1",
+        "maximumTotalThicknessMm": 0.5,
+        "thicknessBasis": "Maximum total thickness; NOT installed single wall",
+        "stockLengthBasis": "Legacy manufacturer brochure cartridge length",
+        "applicationRangeBasis": "Exact SKU in manufacturer-authored 2006 RHINO brochure; cable OD"
+      },
+      "applicationMinMm": 1.73,
+      "applicationMaxMm": 3.73,
+      "material": "Polyolefin",
+      "serviceMaxC": 125,
+      "temperatureQualifier": "Maximum operating temperature, DYMO TDS 2011-11-29",
+      "datasheetUrl": "https://download.dymo.com/dymo/technical-data-sheets/heat-shrink-tube-technical-data-sheet.pdf",
+      "applicationAliases": [
+        "S0718280"
+      ],
+      "lengthMm": 1500,
+      "printers": [
+        "RHINO 5200 (width supported; confirm actual print layout)"
+      ],
+      "notes": "Legacy exact-SKU cable OD range. Actual printer printable band, installed wall, glyph transform, and axial recovery are Unknown. Nominal 3:1 does not establish text scaling."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "DYMO",
+      "partNumber": "18054",
+      "category": "labels-markers",
+      "type": "continuous-label",
+      "family": "RHINO printable heat-shrink",
+      "description": "9 mm printable heat-shrink marker, black on yellow",
+      "color": "Yellow",
+      "widthMm": 9,
+      "construction": "Printable heat-shrink tubing",
+      "verification": "source-backed",
+      "productUrl": "https://download.dymo.com/dymo/Sell%20Sheets/Rhino_5200_Product_Sheet_US.pdf",
+      "sources": [
+        {
+          "kind": "other",
+          "authority": "manufacturer",
+          "title": "DYMO RHINO 5200 product sheet 11-0066",
+          "url": "https://download.dymo.com/dymo/Sell%20Sheets/Rhino_5200_Product_Sheet_US.pdf",
+          "locator": "Page 2, heat shrink tube exact part/width/color table",
+          "publicationDate": "2011"
+        },
+        {
+          "kind": "other",
+          "authority": "manufacturer",
+          "title": "DYMO RHINO labels brochure",
+          "url": "https://www.melchioni-ready.com/media/c4/0f/4e/1766456759/DYMO_datasheet_18432_10150800.pdf?ts=1772104614",
+          "locator": "Page 2, heat shrink tube wire/cable exact SKU range and length",
+          "publicationDate": "2006"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "DYMO industrial heat shrinkable tubing TDS",
+          "url": "https://download.dymo.com/dymo/technical-data-sheets/heat-shrink-tube-technical-data-sheet.pdf",
+          "locator": "Page 1, exact part numbers and physical properties",
+          "publicationDate": "2011-11-29"
+        }
+      ],
+      "details": {
+        "nominalStockWidthMm": 9,
+        "widthBasis": "Nominal stock width: upper bound on print-state printable height, not circular ID",
+        "printColor": "Black",
+        "printState": "pre-recovery",
+        "installedGlyphTransform": "Unknown",
+        "installedWallThickness": "Unknown",
+        "printerCompatibilityQualifier": "Confirm exact printer/media and font/multiline profile",
+        "shrinkRatio": "3:1",
+        "maximumTotalThicknessMm": 0.5,
+        "thicknessBasis": "Maximum total thickness; NOT installed single wall",
+        "stockLengthBasis": "Legacy manufacturer brochure cartridge length",
+        "applicationRangeBasis": "Exact SKU in manufacturer-authored 2006 RHINO brochure; cable OD"
+      },
+      "applicationMinMm": 1.73,
+      "applicationMaxMm": 3.73,
+      "material": "Polyolefin",
+      "serviceMaxC": 125,
+      "temperatureQualifier": "Maximum operating temperature, DYMO TDS 2011-11-29",
+      "datasheetUrl": "https://download.dymo.com/dymo/technical-data-sheets/heat-shrink-tube-technical-data-sheet.pdf",
+      "applicationAliases": [
+        "S0718290"
+      ],
+      "lengthMm": 1500,
+      "printers": [
+        "RHINO 5200 (width supported; confirm actual print layout)"
+      ],
+      "notes": "Legacy exact-SKU cable OD range. Actual printer printable band, installed wall, glyph transform, and axial recovery are Unknown. Nominal 3:1 does not establish text scaling."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "DYMO",
+      "partNumber": "18055",
+      "category": "labels-markers",
+      "type": "continuous-label",
+      "family": "RHINO printable heat-shrink",
+      "description": "12 mm printable heat-shrink marker, black on white",
+      "color": "White",
+      "widthMm": 12,
+      "construction": "Printable heat-shrink tubing",
+      "verification": "source-backed",
+      "productUrl": "https://download.dymo.com/dymo/Sell%20Sheets/Rhino_5200_Product_Sheet_US.pdf",
+      "sources": [
+        {
+          "kind": "other",
+          "authority": "manufacturer",
+          "title": "DYMO RHINO 5200 product sheet 11-0066",
+          "url": "https://download.dymo.com/dymo/Sell%20Sheets/Rhino_5200_Product_Sheet_US.pdf",
+          "locator": "Page 2, heat shrink tube exact part/width/color table",
+          "publicationDate": "2011"
+        },
+        {
+          "kind": "other",
+          "authority": "manufacturer",
+          "title": "DYMO RHINO labels brochure",
+          "url": "https://www.melchioni-ready.com/media/c4/0f/4e/1766456759/DYMO_datasheet_18432_10150800.pdf?ts=1772104614",
+          "locator": "Page 2, heat shrink tube wire/cable exact SKU range and length",
+          "publicationDate": "2006"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "DYMO industrial heat shrinkable tubing TDS",
+          "url": "https://download.dymo.com/dymo/technical-data-sheets/heat-shrink-tube-technical-data-sheet.pdf",
+          "locator": "Page 1, exact part numbers and physical properties",
+          "publicationDate": "2011-11-29"
+        }
+      ],
+      "details": {
+        "nominalStockWidthMm": 12,
+        "widthBasis": "Nominal stock width: upper bound on print-state printable height, not circular ID",
+        "printColor": "Black",
+        "printState": "pre-recovery",
+        "installedGlyphTransform": "Unknown",
+        "installedWallThickness": "Unknown",
+        "printerCompatibilityQualifier": "Confirm exact printer/media and font/multiline profile",
+        "shrinkRatio": "3:1",
+        "maximumTotalThicknessMm": 0.5,
+        "thicknessBasis": "Maximum total thickness; NOT installed single wall",
+        "stockLengthBasis": "Legacy manufacturer brochure cartridge length",
+        "applicationRangeBasis": "Exact SKU in manufacturer-authored 2006 RHINO brochure; cable OD"
+      },
+      "applicationMinMm": 2.97,
+      "applicationMaxMm": 5.13,
+      "material": "Polyolefin",
+      "serviceMaxC": 125,
+      "temperatureQualifier": "Maximum operating temperature, DYMO TDS 2011-11-29",
+      "datasheetUrl": "https://download.dymo.com/dymo/technical-data-sheets/heat-shrink-tube-technical-data-sheet.pdf",
+      "applicationAliases": [
+        "S0718300"
+      ],
+      "lengthMm": 1500,
+      "printers": [
+        "RHINO 5200 (width supported; confirm actual print layout)"
+      ],
+      "notes": "Legacy exact-SKU cable OD range. Actual printer printable band, installed wall, glyph transform, and axial recovery are Unknown. Nominal 3:1 does not establish text scaling."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "DYMO",
+      "partNumber": "18056",
+      "category": "labels-markers",
+      "type": "continuous-label",
+      "family": "RHINO printable heat-shrink",
+      "description": "12 mm printable heat-shrink marker, black on yellow",
+      "color": "Yellow",
+      "widthMm": 12,
+      "construction": "Printable heat-shrink tubing",
+      "verification": "source-backed",
+      "productUrl": "https://download.dymo.com/dymo/Sell%20Sheets/Rhino_5200_Product_Sheet_US.pdf",
+      "sources": [
+        {
+          "kind": "other",
+          "authority": "manufacturer",
+          "title": "DYMO RHINO 5200 product sheet 11-0066",
+          "url": "https://download.dymo.com/dymo/Sell%20Sheets/Rhino_5200_Product_Sheet_US.pdf",
+          "locator": "Page 2, heat shrink tube exact part/width/color table",
+          "publicationDate": "2011"
+        },
+        {
+          "kind": "other",
+          "authority": "manufacturer",
+          "title": "DYMO RHINO labels brochure",
+          "url": "https://www.melchioni-ready.com/media/c4/0f/4e/1766456759/DYMO_datasheet_18432_10150800.pdf?ts=1772104614",
+          "locator": "Page 2, heat shrink tube wire/cable exact SKU range and length",
+          "publicationDate": "2006"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "DYMO industrial heat shrinkable tubing TDS",
+          "url": "https://download.dymo.com/dymo/technical-data-sheets/heat-shrink-tube-technical-data-sheet.pdf",
+          "locator": "Page 1, exact part numbers and physical properties",
+          "publicationDate": "2011-11-29"
+        }
+      ],
+      "details": {
+        "nominalStockWidthMm": 12,
+        "widthBasis": "Nominal stock width: upper bound on print-state printable height, not circular ID",
+        "printColor": "Black",
+        "printState": "pre-recovery",
+        "installedGlyphTransform": "Unknown",
+        "installedWallThickness": "Unknown",
+        "printerCompatibilityQualifier": "Confirm exact printer/media and font/multiline profile",
+        "shrinkRatio": "3:1",
+        "maximumTotalThicknessMm": 0.5,
+        "thicknessBasis": "Maximum total thickness; NOT installed single wall",
+        "stockLengthBasis": "Legacy manufacturer brochure cartridge length",
+        "applicationRangeBasis": "Exact SKU in manufacturer-authored 2006 RHINO brochure; cable OD"
+      },
+      "applicationMinMm": 2.97,
+      "applicationMaxMm": 5.13,
+      "material": "Polyolefin",
+      "serviceMaxC": 125,
+      "temperatureQualifier": "Maximum operating temperature, DYMO TDS 2011-11-29",
+      "datasheetUrl": "https://download.dymo.com/dymo/technical-data-sheets/heat-shrink-tube-technical-data-sheet.pdf",
+      "applicationAliases": [
+        "S0718310"
+      ],
+      "lengthMm": 1500,
+      "printers": [
+        "RHINO 5200 (width supported; confirm actual print layout)"
+      ],
+      "notes": "Legacy exact-SKU cable OD range. Actual printer printable band, installed wall, glyph transform, and axial recovery are Unknown. Nominal 3:1 does not establish text scaling."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "DYMO",
+      "partNumber": "18057",
+      "category": "labels-markers",
+      "type": "continuous-label",
+      "family": "RHINO printable heat-shrink",
+      "description": "19 mm printable heat-shrink marker, black on white",
+      "color": "White",
+      "widthMm": 19,
+      "construction": "Printable heat-shrink tubing",
+      "verification": "source-backed",
+      "productUrl": "https://download.dymo.com/dymo/Sell%20Sheets/Rhino_5200_Product_Sheet_US.pdf",
+      "sources": [
+        {
+          "kind": "other",
+          "authority": "manufacturer",
+          "title": "DYMO RHINO 5200 product sheet 11-0066",
+          "url": "https://download.dymo.com/dymo/Sell%20Sheets/Rhino_5200_Product_Sheet_US.pdf",
+          "locator": "Page 2, heat shrink tube exact part/width/color table",
+          "publicationDate": "2011"
+        },
+        {
+          "kind": "other",
+          "authority": "manufacturer",
+          "title": "DYMO RHINO labels brochure",
+          "url": "https://www.melchioni-ready.com/media/c4/0f/4e/1766456759/DYMO_datasheet_18432_10150800.pdf?ts=1772104614",
+          "locator": "Page 2, heat shrink tube wire/cable exact SKU range and length",
+          "publicationDate": "2006"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "DYMO industrial heat shrinkable tubing TDS",
+          "url": "https://download.dymo.com/dymo/technical-data-sheets/heat-shrink-tube-technical-data-sheet.pdf",
+          "locator": "Page 1, exact part numbers and physical properties",
+          "publicationDate": "2011-11-29"
+        }
+      ],
+      "details": {
+        "nominalStockWidthMm": 19,
+        "widthBasis": "Nominal stock width: upper bound on print-state printable height, not circular ID",
+        "printColor": "Black",
+        "printState": "pre-recovery",
+        "installedGlyphTransform": "Unknown",
+        "installedWallThickness": "Unknown",
+        "printerCompatibilityQualifier": "Confirm exact printer/media and font/multiline profile",
+        "shrinkRatio": "3:1",
+        "maximumTotalThicknessMm": 0.5,
+        "thicknessBasis": "Maximum total thickness; NOT installed single wall",
+        "stockLengthBasis": "Legacy manufacturer brochure cartridge length",
+        "applicationRangeBasis": "Exact SKU in manufacturer-authored 2006 RHINO brochure; cable OD"
+      },
+      "applicationMinMm": 4.64,
+      "applicationMaxMm": 8.7,
+      "material": "Polyolefin",
+      "serviceMaxC": 125,
+      "temperatureQualifier": "Maximum operating temperature, DYMO TDS 2011-11-29",
+      "datasheetUrl": "https://download.dymo.com/dymo/technical-data-sheets/heat-shrink-tube-technical-data-sheet.pdf",
+      "applicationAliases": [
+        "S0718330"
+      ],
+      "lengthMm": 1500,
+      "printers": [
+        "RHINO 5200 (width supported; confirm actual print layout)"
+      ],
+      "notes": "Legacy exact-SKU cable OD range. Actual printer printable band, installed wall, glyph transform, and axial recovery are Unknown. Nominal 3:1 does not establish text scaling."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "DYMO",
+      "partNumber": "18058",
+      "category": "labels-markers",
+      "type": "continuous-label",
+      "family": "RHINO printable heat-shrink",
+      "description": "19 mm printable heat-shrink marker, black on yellow",
+      "color": "Yellow",
+      "widthMm": 19,
+      "construction": "Printable heat-shrink tubing",
+      "verification": "source-backed",
+      "productUrl": "https://download.dymo.com/dymo/Sell%20Sheets/Rhino_5200_Product_Sheet_US.pdf",
+      "sources": [
+        {
+          "kind": "other",
+          "authority": "manufacturer",
+          "title": "DYMO RHINO 5200 product sheet 11-0066",
+          "url": "https://download.dymo.com/dymo/Sell%20Sheets/Rhino_5200_Product_Sheet_US.pdf",
+          "locator": "Page 2, heat shrink tube exact part/width/color table",
+          "publicationDate": "2011"
+        },
+        {
+          "kind": "other",
+          "authority": "manufacturer",
+          "title": "DYMO RHINO labels brochure",
+          "url": "https://www.melchioni-ready.com/media/c4/0f/4e/1766456759/DYMO_datasheet_18432_10150800.pdf?ts=1772104614",
+          "locator": "Page 2, heat shrink tube wire/cable exact SKU range and length",
+          "publicationDate": "2006"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "DYMO industrial heat shrinkable tubing TDS",
+          "url": "https://download.dymo.com/dymo/technical-data-sheets/heat-shrink-tube-technical-data-sheet.pdf",
+          "locator": "Page 1, exact part numbers and physical properties",
+          "publicationDate": "2011-11-29"
+        }
+      ],
+      "details": {
+        "nominalStockWidthMm": 19,
+        "widthBasis": "Nominal stock width: upper bound on print-state printable height, not circular ID",
+        "printColor": "Black",
+        "printState": "pre-recovery",
+        "installedGlyphTransform": "Unknown",
+        "installedWallThickness": "Unknown",
+        "printerCompatibilityQualifier": "Confirm exact printer/media and font/multiline profile",
+        "shrinkRatio": "3:1",
+        "maximumTotalThicknessMm": 0.5,
+        "thicknessBasis": "Maximum total thickness; NOT installed single wall",
+        "stockLengthBasis": "Legacy manufacturer brochure cartridge length",
+        "applicationRangeBasis": "Exact SKU in manufacturer-authored 2006 RHINO brochure; cable OD"
+      },
+      "applicationMinMm": 4.64,
+      "applicationMaxMm": 8.7,
+      "material": "Polyolefin",
+      "serviceMaxC": 125,
+      "temperatureQualifier": "Maximum operating temperature, DYMO TDS 2011-11-29",
+      "datasheetUrl": "https://download.dymo.com/dymo/technical-data-sheets/heat-shrink-tube-technical-data-sheet.pdf",
+      "applicationAliases": [
+        "S0718340"
+      ],
+      "lengthMm": 1500,
+      "printers": [
+        "RHINO 5200 (width supported; confirm actual print layout)"
+      ],
+      "notes": "Legacy exact-SKU cable OD range. Actual printer printable band, installed wall, glyph transform, and axial recovery are Unknown. Nominal 3:1 does not establish text scaling."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "DYMO",
+      "partNumber": "1805443",
+      "category": "labels-markers",
+      "type": "continuous-label",
+      "family": "RHINO printable heat-shrink",
+      "description": "24 mm printable heat-shrink marker, black on white",
+      "color": "White",
+      "widthMm": 24,
+      "construction": "Printable heat-shrink tubing",
+      "verification": "source-backed",
+      "productUrl": "https://download.dymo.com/dymo/Sell%20Sheets/Rhino_5200_Product_Sheet_US.pdf",
+      "sources": [
+        {
+          "kind": "other",
+          "authority": "manufacturer",
+          "title": "DYMO RHINO 5200 product sheet 11-0066",
+          "url": "https://download.dymo.com/dymo/Sell%20Sheets/Rhino_5200_Product_Sheet_US.pdf",
+          "locator": "Page 2, heat shrink tube exact part/width/color table",
+          "publicationDate": "2011"
+        }
+      ],
+      "details": {
+        "nominalStockWidthMm": 24,
+        "widthBasis": "Nominal stock width: upper bound on print-state printable height, not circular ID",
+        "printColor": "Black",
+        "printState": "pre-recovery",
+        "installedGlyphTransform": "Unknown",
+        "installedWallThickness": "Unknown",
+        "printerCompatibilityQualifier": "24 mm is outside RHINO 5200 supported widths; exact compatible printer unresolved",
+        "applicationRangeBasis": "Unknown; do not use XTL ranges"
+      },
+      "notes": "Identity, width and color confirmed. Exact RHINO cable OD range, installed wall, material/TDS applicability, printer profile and recovery dimensions unresolved. No XTL substitution."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "DYMO",
+      "partNumber": "1805444",
+      "category": "labels-markers",
+      "type": "continuous-label",
+      "family": "RHINO printable heat-shrink",
+      "description": "24 mm printable heat-shrink marker, black on yellow",
+      "color": "Yellow",
+      "widthMm": 24,
+      "construction": "Printable heat-shrink tubing",
+      "verification": "source-backed",
+      "productUrl": "https://download.dymo.com/dymo/Sell%20Sheets/Rhino_5200_Product_Sheet_US.pdf",
+      "sources": [
+        {
+          "kind": "other",
+          "authority": "manufacturer",
+          "title": "DYMO RHINO 5200 product sheet 11-0066",
+          "url": "https://download.dymo.com/dymo/Sell%20Sheets/Rhino_5200_Product_Sheet_US.pdf",
+          "locator": "Page 2, heat shrink tube exact part/width/color table",
+          "publicationDate": "2011"
+        }
+      ],
+      "details": {
+        "nominalStockWidthMm": 24,
+        "widthBasis": "Nominal stock width: upper bound on print-state printable height, not circular ID",
+        "printColor": "Black",
+        "printState": "pre-recovery",
+        "installedGlyphTransform": "Unknown",
+        "installedWallThickness": "Unknown",
+        "printerCompatibilityQualifier": "24 mm is outside RHINO 5200 supported widths; exact compatible printer unresolved",
+        "applicationRangeBasis": "Unknown; do not use XTL ranges"
+      },
+      "notes": "Identity, width and color confirmed. Exact RHINO cable OD range, installed wall, material/TDS applicability, printer profile and recovery dimensions unresolved. No XTL substitution."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "partNumber": "NB15964001",
+      "category": "heat-shrink",
+      "type": "shrink-tubing",
+      "family": "RAYCHEM RT-375",
+      "description": "CLEAR RT-375-1/4-X-SP, 1/4 in spool",
+      "color": "Clear",
+      "optical": "clear",
+      "material": "Crosslinked fluoropolymer",
+      "walls": 1,
+      "expandedMm": 6.35,
+      "recoveredMm": 3.17,
+      "wallMm": 0.3,
+      "axialChange": -10,
+      "serviceMinC": -55,
+      "serviceMaxC": 150,
+      "installationC": 125,
+      "temperatureQualifier": "Exact TE product operating range; recovery process separately required",
+      "verification": "source-backed",
+      "applicationAliases": [
+        "SH RT-375"
+      ],
+      "manufacturerAliases": [
+        "Raychem"
+      ],
+      "productUrl": "https://www.te.com/en/product-NB15964001.html",
+      "datasheetUrl": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=rt-375-tubing&DocType=Data+Sheet&PartCntxt=NB15964001",
+      "drawingNumber": "RT-375_STANDARD_SIZES",
+      "revision": "A",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity NB15964001",
+          "url": "https://www.te.com/en/product-NB15964001.html",
+          "locator": "Exact internal description, expanded ID minimum, recovered ID maximum and nominal recovered wall"
+        },
+        {
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "title": "TE RT-375 Standard Sizes customer drawing",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=RT-375_STANDARD_SIZES&DocType=Customer+Drawing&PartCntxt=NB15964001",
+          "locator": "Standard sizes and longitudinal change, full recovery",
+          "revision": "A",
+          "publicationDate": "2021-10-14",
+          "notes": "Drawing evidence recorded in canonical Master 39.30.3; direct drawing retrieval failed in this development session; exact product page independently rechecked."
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE RT-375 tubing",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=rt-375-tubing&DocType=Data+Sheet&PartCntxt=NB15964001",
+          "locator": "Size selection and temperature rating",
+          "publicationDate": "2024-07"
+        },
+        {
+          "kind": "application",
+          "authority": "manufacturer",
+          "title": "TE 114-120022 application specification",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=114-120022&DocType=Specification+Or+Standard&PartCntxt=NB15964001",
+          "locator": "Size selection: largest size that will shrink snugly",
+          "documentNumber": "114-120022",
+          "revision": "A",
+          "publicationDate": "2023-03"
+        }
+      ],
+      "details": {
+        "teDescription": "RT-375-1/4-X-SP",
+        "nominalSize": "1/4 in",
+        "shrinkRatio": "2:1",
+        "recoveredWallToleranceMm": 0.15,
+        "wallThicknessBasis": "nominal fully recovered",
+        "axialChangeBasis": "0 to -10% at full recovery; constrained applicability requires confirmation",
+        "selectionRule": "largest-snug",
+        "packagingMethod": "spool",
+        "recoveryTemperatureC": 150,
+        "installationTemperatureBasis": "minimum shrink temperature",
+        "aliasBasis": "User shorthand SH RT-375, not a TE ordering code"
+      },
+      "notes": "Expanded minimum/recovered maximum are guaranteed bounds, not actual installed geometry. No inferred partly recovered wall, glyph scaling or universally applicable shrink allowance."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "partNumber": "NB16104001",
+      "category": "heat-shrink",
+      "type": "shrink-tubing",
+      "family": "RAYCHEM RT-375",
+      "description": "CLEAR RT-375-3/8-X-SP, 3/8 in spool",
+      "color": "Clear",
+      "optical": "clear",
+      "material": "Crosslinked fluoropolymer",
+      "walls": 1,
+      "expandedMm": 9.5,
+      "recoveredMm": 4.74,
+      "wallMm": 0.3,
+      "axialChange": -10,
+      "serviceMinC": -55,
+      "serviceMaxC": 150,
+      "installationC": 125,
+      "temperatureQualifier": "Exact TE product operating range; recovery process separately required",
+      "verification": "source-backed",
+      "applicationAliases": [
+        "SH RT-375"
+      ],
+      "manufacturerAliases": [
+        "Raychem"
+      ],
+      "productUrl": "https://www.te.com/en/product-NB16104001.html",
+      "datasheetUrl": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=rt-375-tubing&DocType=Data+Sheet&PartCntxt=NB16104001",
+      "drawingNumber": "RT-375_STANDARD_SIZES",
+      "revision": "A",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity NB16104001",
+          "url": "https://www.te.com/en/product-NB16104001.html",
+          "locator": "Exact internal description, expanded ID minimum, recovered ID maximum and nominal recovered wall"
+        },
+        {
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "title": "TE RT-375 Standard Sizes customer drawing",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=RT-375_STANDARD_SIZES&DocType=Customer+Drawing&PartCntxt=NB16104001",
+          "locator": "Standard sizes and longitudinal change, full recovery",
+          "revision": "A",
+          "publicationDate": "2021-10-14",
+          "notes": "Drawing evidence recorded in canonical Master 39.30.3; direct drawing retrieval failed in this development session; exact product page independently rechecked."
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE RT-375 tubing",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=rt-375-tubing&DocType=Data+Sheet&PartCntxt=NB16104001",
+          "locator": "Size selection and temperature rating",
+          "publicationDate": "2024-07"
+        },
+        {
+          "kind": "application",
+          "authority": "manufacturer",
+          "title": "TE 114-120022 application specification",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=114-120022&DocType=Specification+Or+Standard&PartCntxt=NB16104001",
+          "locator": "Size selection: largest size that will shrink snugly",
+          "documentNumber": "114-120022",
+          "revision": "A",
+          "publicationDate": "2023-03"
+        }
+      ],
+      "details": {
+        "teDescription": "RT-375-3/8-X-SP",
+        "nominalSize": "3/8 in",
+        "shrinkRatio": "2:1",
+        "recoveredWallToleranceMm": 0.15,
+        "wallThicknessBasis": "nominal fully recovered",
+        "axialChangeBasis": "0 to -10% at full recovery; constrained applicability requires confirmation",
+        "selectionRule": "largest-snug",
+        "packagingMethod": "spool",
+        "recoveryTemperatureC": 150,
+        "installationTemperatureBasis": "minimum shrink temperature",
+        "aliasBasis": "User shorthand SH RT-375, not a TE ordering code"
+      },
+      "notes": "Expanded minimum/recovered maximum are guaranteed bounds, not actual installed geometry. No inferred partly recovered wall, glyph scaling or universally applicable shrink allowance."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "partNumber": "NB15944001",
+      "category": "heat-shrink",
+      "type": "shrink-tubing",
+      "family": "RAYCHEM RT-375",
+      "description": "CLEAR RT-375-1/2-X-SP, 1/2 in spool",
+      "color": "Clear",
+      "optical": "clear",
+      "material": "Crosslinked fluoropolymer",
+      "walls": 1,
+      "expandedMm": 12.7,
+      "recoveredMm": 6.35,
+      "wallMm": 0.3,
+      "axialChange": -10,
+      "serviceMinC": -55,
+      "serviceMaxC": 150,
+      "installationC": 125,
+      "temperatureQualifier": "Exact TE product operating range; recovery process separately required",
+      "verification": "source-backed",
+      "applicationAliases": [
+        "SH RT-375"
+      ],
+      "manufacturerAliases": [
+        "Raychem"
+      ],
+      "productUrl": "https://www.te.com/en/product-NB15944001.html",
+      "datasheetUrl": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=rt-375-tubing&DocType=Data+Sheet&PartCntxt=NB15944001",
+      "drawingNumber": "RT-375_STANDARD_SIZES",
+      "revision": "A",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity NB15944001",
+          "url": "https://www.te.com/en/product-NB15944001.html",
+          "locator": "Exact internal description, expanded ID minimum, recovered ID maximum and nominal recovered wall"
+        },
+        {
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "title": "TE RT-375 Standard Sizes customer drawing",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=RT-375_STANDARD_SIZES&DocType=Customer+Drawing&PartCntxt=NB15944001",
+          "locator": "Standard sizes and longitudinal change, full recovery",
+          "revision": "A",
+          "publicationDate": "2021-10-14",
+          "notes": "Drawing evidence recorded in canonical Master 39.30.3; direct drawing retrieval failed in this development session; exact product page independently rechecked."
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE RT-375 tubing",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=rt-375-tubing&DocType=Data+Sheet&PartCntxt=NB15944001",
+          "locator": "Size selection and temperature rating",
+          "publicationDate": "2024-07"
+        },
+        {
+          "kind": "application",
+          "authority": "manufacturer",
+          "title": "TE 114-120022 application specification",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=114-120022&DocType=Specification+Or+Standard&PartCntxt=NB15944001",
+          "locator": "Size selection: largest size that will shrink snugly",
+          "documentNumber": "114-120022",
+          "revision": "A",
+          "publicationDate": "2023-03"
+        }
+      ],
+      "details": {
+        "teDescription": "RT-375-1/2-X-SP",
+        "nominalSize": "1/2 in",
+        "shrinkRatio": "2:1",
+        "recoveredWallToleranceMm": 0.15,
+        "wallThicknessBasis": "nominal fully recovered",
+        "axialChangeBasis": "0 to -10% at full recovery; constrained applicability requires confirmation",
+        "selectionRule": "largest-snug",
+        "packagingMethod": "spool",
+        "recoveryTemperatureC": 150,
+        "installationTemperatureBasis": "minimum shrink temperature",
+        "aliasBasis": "User shorthand SH RT-375, not a TE ordering code"
+      },
+      "notes": "Expanded minimum/recovered maximum are guaranteed bounds, not actual installed geometry. No inferred partly recovered wall, glyph scaling or universally applicable shrink allowance."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "partNumber": "NB16112001",
+      "category": "heat-shrink",
+      "type": "shrink-tubing",
+      "family": "RAYCHEM RT-375",
+      "description": "CLEAR RT-375-3/8-X-STK, 3/8 in stick",
+      "color": "Clear",
+      "optical": "clear",
+      "material": "Crosslinked fluoropolymer",
+      "walls": 1,
+      "expandedMm": 9.5,
+      "recoveredMm": 4.74,
+      "wallMm": 0.3,
+      "axialChange": -10,
+      "serviceMinC": -55,
+      "serviceMaxC": 150,
+      "installationC": 125,
+      "temperatureQualifier": "Exact TE product operating range; recovery process separately required",
+      "verification": "source-backed",
+      "applicationAliases": [
+        "SH RT-375"
+      ],
+      "manufacturerAliases": [
+        "Raychem"
+      ],
+      "productUrl": "https://www.te.com/en/product-NB16112001.html",
+      "datasheetUrl": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=rt-375-tubing&DocType=Data+Sheet&PartCntxt=NB16112001",
+      "drawingNumber": "RT-375_STANDARD_SIZES",
+      "revision": "A",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity NB16112001",
+          "url": "https://www.te.com/en/product-NB16112001.html",
+          "locator": "Exact internal description, expanded ID minimum, recovered ID maximum and nominal recovered wall"
+        },
+        {
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "title": "TE RT-375 Standard Sizes customer drawing",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=RT-375_STANDARD_SIZES&DocType=Customer+Drawing&PartCntxt=NB16112001",
+          "locator": "Standard sizes and longitudinal change, full recovery",
+          "revision": "A",
+          "publicationDate": "2021-10-14",
+          "notes": "Drawing evidence recorded in canonical Master 39.30.3; direct drawing retrieval failed in this development session; exact product page independently rechecked."
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE RT-375 tubing",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=rt-375-tubing&DocType=Data+Sheet&PartCntxt=NB16112001",
+          "locator": "Size selection and temperature rating",
+          "publicationDate": "2024-07"
+        },
+        {
+          "kind": "application",
+          "authority": "manufacturer",
+          "title": "TE 114-120022 application specification",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=114-120022&DocType=Specification+Or+Standard&PartCntxt=NB16112001",
+          "locator": "Size selection: largest size that will shrink snugly",
+          "documentNumber": "114-120022",
+          "revision": "A",
+          "publicationDate": "2023-03"
+        }
+      ],
+      "details": {
+        "teDescription": "RT-375-3/8-X-STK",
+        "nominalSize": "3/8 in",
+        "shrinkRatio": "2:1",
+        "recoveredWallToleranceMm": 0.15,
+        "wallThicknessBasis": "nominal fully recovered",
+        "axialChangeBasis": "0 to -10% at full recovery; constrained applicability requires confirmation",
+        "selectionRule": "largest-snug",
+        "packagingMethod": "stick",
+        "recoveryTemperatureC": 150,
+        "installationTemperatureBasis": "minimum shrink temperature",
+        "aliasBasis": "User shorthand SH RT-375, not a TE ordering code"
+      },
+      "notes": "Expanded minimum/recovered maximum are guaranteed bounds, not actual installed geometry. No inferred partly recovered wall, glyph scaling or universally applicable shrink allowance.",
+      "lengthMm": 1220
+    }
+  ]
+}

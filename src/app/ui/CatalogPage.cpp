@@ -287,6 +287,7 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     packs->addAction(tr("Review All Missing Library Updates"), this, [this, bundledPaths] {
         auto paths = bundledPaths;
         paths.append(libraryStore::bundledPro8UpdatePath());
+        paths.append(libraryStore::bundledLabelMaterialsPath());
         reviewMissingPacks(paths);
     });
     packs->addSeparator();
@@ -307,6 +308,9 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     });
     packs->addAction(tr("Review missing starter components"), this, [openPack, bundledPaths] {
         openPack(bundledPaths[5]);
+    });
+    packs->addAction(tr("Review missing DYMO and TE label materials"), this, [openPack] {
+        openPack(libraryStore::bundledLabelMaterialsPath());
     });
     packs->addAction(tr("Review Pro8 connector and termination update"), this, [this] {
         QFile file(libraryStore::bundledPro8UpdatePath());
