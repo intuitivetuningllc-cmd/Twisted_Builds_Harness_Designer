@@ -23,6 +23,7 @@
 #include <QWheelEvent>
 #include <QKeySequence>
 #include <QPalette>
+#include <QPointer>
 #include <QCoreApplication>
 #include <QDialog>
 #include <QDialogButtonBox>
@@ -131,7 +132,7 @@ QString materialDisplay(const QJsonObject &r,Units units)
 class MaterialCombo : public QComboBox {
 public:
     explicit MaterialCombo(QWidget *parent):QComboBox(parent),query(new QLineEdit(parent)),
-        items(new QStandardItemModel(this)),search(new QCompleter(items,query)),normalPalette(palette())
+        items(new QStandardItemModel(this)),search(new QCompleter(items,query.data())),normalPalette(palette())
     {
         setEditable(false);
         setSizeAdjustPolicy(AdjustToMinimumContentsLengthWithIcon);setMinimumContentsLength(14);
@@ -146,25 +147,34 @@ public:
         // Windows emits that string after our index callback). Only the
         // stable-ID callback below may act on activation.
         search->setWidget(query);
+        popup=search->popup();
         query->installEventFilter(this);
-        search->popup()->installEventFilter(this);
-        connect(query,&QLineEdit::textEdited,this,[this](const QString &text){
+        popup->installEventFilter(this);
+        connect(query.data(),&QLineEdit::textEdited,this,[this](const QString &text){
             refill(text);
-            if(text.isEmpty()){search->popup()->hide();return;}
-            search->popup()->setMinimumWidth(std::min({search->popup()->sizeHintForColumn(0)+36,700,screen()->availableGeometry().width()-16}));
+            if(text.isEmpty()){popup->hide();return;}
+            popup->setMinimumWidth(std::min({popup->sizeHintForColumn(0)+36,700,screen()->availableGeometry().width()-16}));
             search->setCompletionPrefix(QString());search->complete();
         });
         connect(this,qOverload<int>(&QComboBox::activated),this,[this](int index){
             if(index>=0)select(itemData(index).toString());
         });
-        connect(search,qOverload<const QModelIndex &>(&QCompleter::activated),this,[this](const QModelIndex &index){
+        connect(search.data(),qOverload<const QModelIndex &>(&QCompleter::activated),this,[this](const QModelIndex &index){
             select(index.data(Qt::UserRole).toString());
         });
-        connect(query,&QLineEdit::editingFinished,this,[this]{
-            QTimer::singleShot(0,this,[this]{if(!search->popup()->isVisible()&&!query->hasFocus())resetQuery();});
+        connect(query.data(),&QLineEdit::editingFinished,this,[this]{
+            QTimer::singleShot(0,this,[this]{if(popup&&query&&!popup->isVisible()&&!query->hasFocus())resetQuery();});
         });
     }
-    QLineEdit *searchField() const{return query;}
+    ~MaterialCombo() override{
+        // The row layout reparents the sibling query. Its destruction order
+        // relative to this combo differs across platforms. Detach our event
+        // filters before the completer or its popup/model can disappear.
+        if(query){query->removeEventFilter(this);disconnect(query.data(),nullptr,this,nullptr);}
+        if(popup)popup->removeEventFilter(this);
+        if(search){disconnect(search.data(),nullptr,this,nullptr);delete search.data();}
+    }
+    QLineEdit *searchField() const{return query.data();}
     void setChoices(std::vector<CatalogChoice> list,const QString &initial)
     {
         choices=std::move(list);selected=initial;
@@ -205,25 +215,26 @@ public:
     std::function<void(const QString &)> onChosen;
 protected:
     bool eventFilter(QObject *object,QEvent *e) override{
-        if((object==query||object==search->popup())&&e->type()==QEvent::KeyPress){
+        if(!query||!search||!popup)return QObject::eventFilter(object,e);
+        if((object==query||object==popup)&&e->type()==QEvent::KeyPress){
             auto *key=static_cast<QKeyEvent *>(e);
-            if(key->key()==Qt::Key_Escape&&(!query->text().isEmpty()||search->popup()->isVisible())){
+            if(key->key()==Qt::Key_Escape&&(!query->text().isEmpty()||popup->isVisible())){
                 resetQuery();return true;
             }
-            if(object==query&&(key->key()==Qt::Key_Return||key->key()==Qt::Key_Enter)&&!search->popup()->isVisible()){
+            if(object==query&&(key->key()==Qt::Key_Return||key->key()==Qt::Key_Enter)&&!popup->isVisible()){
                 resetQuery();return true;
             }
         }
-        if(object==search->popup()&&e->type()==QEvent::Hide)
-            QTimer::singleShot(0,this,[this]{if(!query->hasFocus()&&!search->popup()->isVisible())resetQuery();});
-        if(object==query||object==search->popup())return QObject::eventFilter(object,e);
+        if(object==popup&&e->type()==QEvent::Hide)
+            QTimer::singleShot(0,this,[this]{if(query&&popup&&!query->hasFocus()&&!popup->isVisible())resetQuery();});
+        if(object==query||object==popup)return QObject::eventFilter(object,e);
         return QComboBox::eventFilter(object,e);
     }
     void keyPressEvent(QKeyEvent *e) override{
         // Closed dropdown keyboard navigation must not silently assign.
         // Text/paste on the assignment control instead enters the blank query.
         if(e->matches(QKeySequence::Paste)||(!e->text().isEmpty()&&e->text().front().isPrint()&&e->key()!=Qt::Key_Space)){
-            query->setFocus();QCoreApplication::sendEvent(query,e);return;
+            query->setFocus();QCoreApplication::sendEvent(query.data(),e);return;
         }
         if(e->key()==Qt::Key_Up||e->key()==Qt::Key_Down||e->key()==Qt::Key_Space||e->key()==Qt::Key_F4){showPopup();return;}
         QComboBox::keyPressEvent(e);
@@ -231,7 +242,8 @@ protected:
     void wheelEvent(QWheelEvent *e) override{e->ignore();}
 private:
     void resetQuery(){
-        search->popup()->hide();
+        if(!query||!popup)return;
+        popup->hide();
         query->clear();refill({});
     }
     void restore(){
@@ -258,9 +270,10 @@ private:
     }
     std::vector<CatalogChoice> choices;
     QString selected,recommended,recommendationText;
-    QLineEdit *query;
+    QPointer<QLineEdit> query;
     QStandardItemModel *items;
-    QCompleter *search;
+    QPointer<QCompleter> search;
+    QPointer<QAbstractItemView> popup;
     QPalette normalPalette;
 };
 }
