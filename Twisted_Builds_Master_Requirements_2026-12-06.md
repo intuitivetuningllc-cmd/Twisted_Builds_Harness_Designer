@@ -3826,3 +3826,80 @@ Keep these requirements queued for the next combined correction: ordinary clean 
 The existing CatalogReview1_16_Codex_Instructions.txt has been revised to this decision. Its previous version remains historical; it must no longer launch a missing-DYMO investigation. The measurement workbook is unchanged.
 
 **Status:** availability issue closed for the reported 1.15 case; prior instructions corrected; physical measurements prioritized. Selected-material warning recheck, physical data/calibration, search-entry/muted-placeholder correction and the remaining qualified recommendation acceptance are outstanding. This review changed documentation only; no application build, user project/library mutation, external message or issue comment was performed.
+
+
+### 39.35 CatalogReview1.15 — first A18054 measurements and RHINO 5200 font research
+
+**Recorded:** December 9, 2026 (America/New_York). Evidence: the user's numerical observations and attached 4391.jpg, showing four sizes of the word FAN on yellow tubing. This append preserves §§39.33–39.34 and supersedes their current-status statement that no physical observations have been received. The original nine-specimen plan remains a plan, not completed work.
+
+#### Current acceptance and units
+
+The user explicitly reports that the screenshot still does not show recommended sizing. **CR115-04 qualified label/clear recommendation acceptance remains open.** The prior clear/375 search pass is retained. Catalog availability does not establish a material assignment or a sizing pass. Keep the separate None-prefix typing defect and muted-but-operable unassigned-state request open; the earlier absent-DYMO diagnosis remains resolved after the outer library save correction.
+
+All measurements supplied in this report are **inches**. Use inches for this user's measurement tables and project-unit recommendation/fit displays. Keep manufacturer identifiers, original source units and stored precision; convert for display without changing the evidence. Do not infer physical screen resolution from an image size; the earlier 3200 × 2000 / 100% and 150% passes remain unchanged.
+
+#### Raw observations — preserve without reinterpretation
+
+Printer: user reports DYMO 5200. Stock/sample designation: **A18054**, exactly as written. The manufacturer's catalog code **18054** is black-on-yellow 9 mm RHINO heat-shrink tubing; the meaning of the leading A and the exact cartridge manufacturer/label have not been independently confirmed. This is a separate 9 mm observation, not a result for the originally planned 18052, 18056 or 18058 specimens.
+
+| Setting as reported | Printed font/character height, in | Height after shrinking, in |
+|---|---:|---:|
+| xxs | 0.0585 | 0.044 |
+| xs | 0.0765 | 0.052 |
+| s | 0.1305 | 0.065 |
+| 8 — setting identity unconfirmed | 0.256 | 0.118 |
+
+| Other reported measurement | Value, in |
+|---|---:|
+| Length of total piece before heat | 4.846 |
+| Length of total piece after heat | 4.761 |
+| Flat width before heat | 0.3455 |
+| “Average circumference after heat, get round after heat” | 0.136 |
+
+The final setting must remain the user's reported “8” until the LCD is checked; it may be B/BIG, but that is not established. Do not rename it 8 pt, Medium, Large or BIG from the measured height or handwriting. The image supports the word FAN and the relative size differences; it is not an independently calibrated dimensional measurement.
+
+The reported after-shrink dimension 0.136 must not silently become a diameter. Whether it was measured across the round tube or around its surface is unresolved. Whether the tube was shrunk empty or over a measured wire/bundle, and whether character heights were measured as straight spans or surface arcs, are also unresolved. Printer mode, actual selected width, styles, heat process, lot and instrument/uncertainty remain unreported.
+
+#### Arithmetic from the supplied readings
+
+These are calculated ratios for the reported observations, not validated installation coefficients.
+
+| Reported setting | After / before height | Observed height reduction |
+|---|---:|---:|
+| xxs | 0.752137 | 24.79% |
+| xs | 0.679739 | 32.03% |
+| s | 0.498084 | 50.19% |
+| 8 — unconfirmed | 0.460938 | 53.91% |
+
+Total piece shortening = 4.846 − 4.761 = **0.085 in**. Retained piece-length ratio = 4.761 / 4.846 = **0.98245976**, a **1.7540%** reduction. This is the sleeve's axial length change; no before/after axial ink width was supplied, so it does not establish an ink-width coefficient.
+
+For an ideal thin-walled flattened tube, the initial perimeter approximation is 2 × 0.3455 = **0.6910 in**, equivalent to a circular diameter of approximately **0.219952 in**. This is a geometry approximation, not a measured inner diameter; wall thickness and folds matter.
+
+Two unresolved interpretations of the final measurement:
+- If 0.136 in is the **diameter**, circumference = π × 0.136 ≈ **0.427257 in**.
+- If 0.136 in is the **circumference**, diameter = 0.136 / π ≈ **0.043290 in**.
+
+Do not use either scenario as an installed fit input until the user confirms its meaning. Caliper spans across curved lettering differ from surface-arc heights; no arc correction is applied to these raw values. The spread in observed height ratios must not be hidden by averaging them into one universal factor.
+
+#### Manufacturer documentation checked
+
+The official [RHINO 5200 guide, “Changing the Text Size,” printed page 9](https://download.dymo.com/dymo/user-guides/Rhino/R5200/R5200_UserGuide_en-US.pdf#page=11) confirms **Medium and Large** exist and that available choices depend on label width/type. No physical-height conversion table or exact per-width font matrix was located in the checked DYMO documents. This is a bounded research result, not a claim that none exists anywhere.
+
+The [official 5200 product sheet, page 2](https://download.dymo.com/dymo/Sell%20Sheets/Rhino_5200_Product_Sheet_US.pdf) establishes the 18054 identity above. The [DYMO-authored RHINO material brochure, page 2](https://www.melchioni-ready.com/media/c4/0f/4e/1766456759/DYMO_datasheet_18432_10150800.pdf?ts=1772104614) lists an application cable diameter of **1.73–3.73 mm**, converted to **0.06811–0.14685 in**, for 18054. This is an application diameter range, not text height, measured recovered tube diameter or an automatic recommendation for this sample.
+
+The [official heat-shrink technical data sheet](https://download.dymo.com/dymo/technical-data-sheets/heat-shrink-tube-technical-data-sheet.pdf) gives a nominal 3:1 material recovery ratio; it does not establish a universal installed character-height or sleeve-length factor.
+
+#### Calibration and next-step decision
+
+Accept the sample as useful initial evidence. Preserve the before-print readings as provisional measured heights of this particular word/settings combination, and the piece-length change as a separate observation. Do not infer native point sizes, Arial equivalence, multiline spacing, arbitrary text widths, installed usable perimeter, local build thickness or a clear-tubing recommendation.
+
+**Keep the next full 1.16 fit implementation/build on hold until the essential measurement ambiguities are resolved.** The next user work is a small clarification/check, not an immediate repeat of the entire nine-specimen plan:
+1. Confirm whether 0.136 was measured across or around the tube; identify whether shrinking was empty or around a substrate.
+2. Confirm how after-shrink character height was measured, especially straight span versus surface arc.
+3. Photograph/record the native size indicator for the largest sample, actual cartridge identity, width setting and label mode. Inspect supported sizes on the actual material; do not force a wider width setting while narrower material is loaded.
+
+After these answers, choose the smallest repeat or additional-size test needed to resolve a specific remaining uncertainty. Additional line-count tests are needed before predicting two- or three-line blocks from single-line FAN measurements. Any future profile must retain printer, stock identity, native settings, construction, measurement method, heat process, uncertainty and tested applicability. Keep known print/branch failures independent from unknown installed fit.
+
+The active Codex status file is revised to acknowledge this first sample and its unresolved inputs. Existing valid UI corrections can be retained if already implemented; this record does not authorize inventing coefficients or treating the old missing-DYMO symptom as active.
+
+**Status:** raw observations received and arithmetic checked; Medium/Large existence verified; precise physical-height mapping not found in checked documents; recommended sizing, installed calibration and noted UI corrections remain open. Documentation only; no application build or change to the user's active project/library was performed.
