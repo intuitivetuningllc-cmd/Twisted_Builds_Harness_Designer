@@ -2242,7 +2242,7 @@ private slots:
             const auto check=[&](bool yes,const char *why){if(!yes){valid=false;qWarning()<<"CR115"<<why<<warning->text();}};
             auto *tabs=d->findChild<QTabWidget *>();
             const auto search=[&](QComboBox *combo,const QString &query,const QString &wanted,bool select){
-                auto *line=combo==stock?stockQuery:coverQuery;auto *c=line->completer();if(!c||!line->text().isEmpty())return false;
+                auto *line=combo==stock?stockQuery:coverQuery;auto *c=line->findChild<QCompleter *>();if(!c||!line->text().isEmpty())return false;
                 QTest::mouseClick(line,Qt::LeftButton,Qt::NoModifier,line->rect().center());QTest::keyClicks(line,query);QCoreApplication::processEvents();
                 if(line->text()!=query)return false;
                 QModelIndex index;for(int i=0;i<c->completionModel()->rowCount();++i){
@@ -2383,7 +2383,8 @@ private slots:
                 int badges=0;for(int i=0;i<combo->count();++i)if(combo->itemText(i).contains(u"(Recommended)"_s)){++badges;if(combo->itemData(i).toString()!=id)return false;}
                 if(badges!=1||!query->text().isEmpty())return false;
                 QTest::mouseClick(query,Qt::LeftButton);QTest::keyClicks(query,pn);QCoreApplication::processEvents();
-                auto *model=query->completer()->completionModel();bool annotated=false;
+                auto *completer=query->findChild<QCompleter *>();if(!completer)return false;
+                auto *model=completer->completionModel();bool annotated=false;
                 for(int i=0;i<model->rowCount();++i){const auto row=model->index(i,0);if(row.data(Qt::UserRole).toString()==id&&row.data().toString().contains(u"(Recommended)"_s))annotated=true;}
                 QTest::keyClick(query,Qt::Key_Escape);QCoreApplication::processEvents();
                 return annotated&&query->text().isEmpty();

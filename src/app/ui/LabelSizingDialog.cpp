@@ -131,7 +131,7 @@ QString materialDisplay(const QJsonObject &r,Units units)
 class MaterialCombo : public QComboBox {
 public:
     explicit MaterialCombo(QWidget *parent):QComboBox(parent),query(new QLineEdit(parent)),
-        items(new QStandardItemModel(this)),search(new QCompleter(items,this)),normalPalette(palette())
+        items(new QStandardItemModel(this)),search(new QCompleter(items,query)),normalPalette(palette())
     {
         setEditable(false);
         setSizeAdjustPolicy(AdjustToMinimumContentsLengthWithIcon);setMinimumContentsLength(14);
@@ -141,7 +141,11 @@ public:
         query->setMinimumWidth(100);query->setMaximumWidth(190);
         search->setCompletionMode(QCompleter::UnfilteredPopupCompletion);
         search->setCaseSensitivity(Qt::CaseInsensitive);
-        query->setCompleter(search);
+        // Attach as a custom completion widget: QLineEdit::setCompleter
+        // also copies the completion's display string on activation (and
+        // Windows emits that string after our index callback). Only the
+        // stable-ID callback below may act on activation.
+        search->setWidget(query);
         query->installEventFilter(this);
         search->popup()->installEventFilter(this);
         connect(query,&QLineEdit::textEdited,this,[this](const QString &text){
