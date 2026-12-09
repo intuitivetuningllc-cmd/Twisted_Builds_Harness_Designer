@@ -3903,3 +3903,33 @@ After these answers, choose the smallest repeat or additional-size test needed t
 The active Codex status file is revised to acknowledge this first sample and its unresolved inputs. Existing valid UI corrections can be retained if already implemented; this record does not authorize inventing coefficients or treating the old missing-DYMO symptom as active.
 
 **Status:** raw observations received and arithmetic checked; Medium/Large existence verified; precise physical-height mapping not found in checked documents; recommended sizing, installed calibration and noted UI corrections remain open. Documentation only; no application build or change to the user's active project/library was performed.
+
+
+### 39.36 A18054 follow-up — diameter confirmed and native size display documented
+
+**Recorded:** December 9, 2026 (America/New_York), following the user's clarification and 4394.jpg. Preserve §39.35 as the original raw observation and uncertainty record; the corrections below supersede its unresolved diameter interpretation and request for proof of the displayed size indicator.
+
+#### Confirmed corrections
+
+- The user confirms **0.136 in was diameter**, not circumference. Record it as the reported round-tube diameter after shrinking. For a circular section, the corresponding circumference is π × 0.136 = **0.4272566 in**, approximately **0.4273 in**. The earlier alternative interpretation of 0.136 in as circumference is superseded. This is not automatically the completed substrate diameter beneath the marker.
+- The new RHINO 5200 photograph visibly shows an **8-shaped segmented size indicator**. Preserve the native display string **“8”** and the user's observation that it was the largest option available on the original label. Do not request another photograph to prove that same display or treat it as an 8-point size.
+- The user reports that installing **18058** exposes **XL, L, M, S, XS, XXS and 8**. This is a user-confirmed available-size observation for that cartridge/setup. No new dimensional readings for M, L or XL have been supplied.
+- The [official RHINO 5200 guide, printed page 9](https://download.dymo.com/dymo/user-guides/Rhino/R5200/R5200_UserGuide_en-US.pdf#page=11) documents BIG in addition to the six named sizes. The final “8”-shaped choice likely corresponds to BIG, but the checked guide does not explicitly map that LCD symbol. Preserve the possible mapping as an inference, separate from the confirmed raw display. The semantic name is no longer a reason to delay otherwise supported work.
+
+All existing numerical observations, inches preference and qualified-recommendation status remain as recorded. The original A18054 stock designation is preserved. The photograph shows printer state at the time of the photograph, not proof of every setting used for the earlier sample.
+
+#### Minimum remaining questions for the fit calculation
+
+The two immediate geometry questions are:
+1. Was the measured tube shrunk empty or over a wire/bundle? If constrained, what was the outside diameter and construction underneath the marker before installation?
+2. Were the after-shrink letter heights measured as straight spans across the visible curved face, or along the curved printed surface? Record whether the measurements were taken after cooling.
+
+Capture the original test setup once: exact cartridge label/manufacturer, General or other label mode, Normal/Narrow and Bold on/off. A brief settings record or existing cartridge photograph is sufficient. Do not repeatedly ask already resolved diameter/display questions. Do not infer the earlier sample's style merely from the current screen.
+
+#### Next coding decision
+
+Keep the next combined fit implementation handoff pending the two geometry answers and the test-setup record. Do not ask the user to reprint the whole pilot yet. The first data can remain a provisional per-sample record; none of its height ratios becomes a universal recovery coefficient.
+
+Known search-entry and muted-unassigned-control corrections remain ready to scope. Preserve valid completed UI work if it already exists. The confirmed “8” display can be supported as a native setting identifier without an invented point conversion. Keep the recommendation area visible with either an exact supported recommendation or the specific missing input; do not mark recommendation acceptance passed from material availability alone.
+
+The active Codex status instructions are updated to these corrections. No new application build, issue comment or mutation of the active user project/library is performed by this documentation update.
