@@ -34,6 +34,7 @@
 #include <QTextCursor>
 #include <QAbstractButton>
 #include <QComboBox>
+#include <QPalette>
 #include <QCompleter>
 #include <QInputDialog>
 #include <QListWidget>
@@ -2240,7 +2241,8 @@ private slots:
             auto *tabs=d->findChild<QTabWidget *>();
             const auto search=[&](QComboBox *combo,const QString &query,const QString &wanted,bool select){
                 auto *line=combo->lineEdit();auto *c=line?line->completer():nullptr;if(!c)return false;
-                line->setFocus();line->selectAll();QTest::keyClicks(line,query);QCoreApplication::processEvents();
+                QTest::mouseClick(line,Qt::LeftButton,Qt::NoModifier,line->rect().center());QTest::keyClicks(line,query);QCoreApplication::processEvents();
+                if(line->text()!=query)return false;
                 QModelIndex index;for(int i=0;i<c->completionModel()->rowCount();++i){
                     const auto at=c->completionModel()->index(i,0);if(at.data(Qt::UserRole).toString()==wanted)index=at;
                 }
@@ -2266,6 +2268,37 @@ private slots:
             check(search(cover,u"1/4"_s,ref(u"NB15964001"),false)&&search(cover,u"1/2"_s,ref(u"NB15944001"),false),"fraction sizes");
             for(const auto &q:{u"DYMO"_s,u"white"_s,u"18057"_s})check(search(stock,q,markerRef,false),"DYMO white search");
             check(search(stock,u"yellow"_s,ref(u"18058"),false),"DYMO yellow distinct");
+            auto *browseStock=named<QPushButton>(*d,u"Browse label stock catalog"_s);
+            auto *points=named<QDoubleSpinBox>(*d,u"Size (pt)"_s);
+            check(stock->lineEdit()->palette().color(QPalette::Text)==stock->palette().color(QPalette::Disabled,QPalette::Text)
+                &&cover->lineEdit()->palette().color(QPalette::Text)==cover->palette().color(QPalette::Disabled,QPalette::Text)
+                &&stock->isEnabled()&&cover->isEnabled()&&browseStock&&browseStock->isEnabled(),"muted but enabled None");
+            if(browseStock&&points){
+                // Browse and confirm the actual exact 18058 record, then use
+                // desktop points, not a native printer size.
+                bool chosen=false;
+                QTimer::singleShot(0,d,[&]{
+                    auto *pd=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!pd)return;
+                    auto *picker=named<CatalogPicker>(*pd,u"Label stock choices"_s);
+                    auto *box=pd->findChild<QDialogButtonBox *>();
+                    if(picker)if(auto *query=named<QLineEdit>(*picker,u"Search catalog choices"_s))query->setText(u"18058"_s);
+                    if(picker&&box&&selectChoice(*picker,ref(u"18058"))){chosen=true;box->button(QDialogButtonBox::Ok)->click();}else pd->reject();
+                });
+                browseStock->click();
+                text->setPlainText(u"ENGINE SPEED\nSIGNAL\nRETURN"_s);points->setValue(43);
+                check(chosen&&stock->currentData().toString()==ref(u"18058")
+                    &&warning->text().contains(u"ESTIMATED: TEXT EXCEEDS THE PRINTABLE HEIGHT"_s),"selected 18058 43-point three-line estimated print warning");
+                check(stock->lineEdit()->palette().color(QPalette::Text)==stock->palette().color(QPalette::Text),"assigned normal contrast");
+                points->setValue(12);
+                // Tab from the preceding Browse button into the cover editor.
+                browseStock->setFocus();QTest::keyClick(browseStock,Qt::Key_Tab);
+                check(cover->hasFocus()||cover->lineEdit()->hasFocus(),"Tab reaches protection field");
+                QTest::keyClicks(cover->lineEdit(),u"RT375"_s);
+                check(cover->lineEdit()->text()==u"RT375"&&cover->currentData().toString().isEmpty(),"Tab first typing clean and unassigned");
+                cover->lineEdit()->completer()->popup()->hide();
+                QTest::keyClick(cover->lineEdit(),Qt::Key_Escape);QCoreApplication::processEvents();
+                check(cover->currentText().contains(u"None"_s),"Escape restores no cover");
+            }else valid=false;
             check(search(stock,u"18057"_s,markerRef,true),"exact material popup selection");
             check(cover->currentData().toString().isEmpty(),"typing cover queries does not assign");
             check(search(cover,u"NB16104001"_s,coverRef,true),"exact cover popup selection");

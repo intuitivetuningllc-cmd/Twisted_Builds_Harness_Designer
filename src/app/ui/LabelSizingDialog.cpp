@@ -20,6 +20,8 @@
 #include <QAbstractItemView>
 #include <QTimer>
 #include <QKeyEvent>
+#include <QKeySequence>
+#include <QPalette>
 #include <QCoreApplication>
 #include <QDialog>
 #include <QDialogButtonBox>
@@ -101,18 +103,18 @@ std::optional<double> number(const QJsonObject &object,QStringView key)
     const auto value=object.value(key);
     return value.isDouble()&&std::isfinite(value.toDouble())?std::optional(value.toDouble()):std::nullopt;
 }
-QString materialDisplay(const QJsonObject &r)
+QString materialDisplay(const QJsonObject &r,Units units)
 {
     const auto detail=r.value(u"details").toObject();
     QString size=detail.value(u"nominalSize").toString();
     if(size.isEmpty()&&detail.value(u"nominalStockWidthMm").isDouble())
-        size=QString::number(detail.value(u"nominalStockWidthMm").toDouble())+QStringLiteral(" mm");
+        size=shownLength(detail.value(u"nominalStockWidthMm").toDouble(),units);
     if(!size.isEmpty()&&detail.value(u"packagingMethod").isString())
         size+=u' '+detail.value(u"packagingMethod").toString();
     if(size.isEmpty()&&!detail.value(u"teDescription").toString().isEmpty())
         size=detail.value(u"teDescription").toString();
     if(size.isEmpty()&&r.value(u"expandedMm").isDouble())
-        size=Tr::tr("%1 mm expanded").arg(r.value(u"expandedMm").toDouble());
+        size=Tr::tr("%1 expanded").arg(shownLength(r.value(u"expandedMm").toDouble(),units));
     if(size.isEmpty())size=r.value(u"description").toString();
     QString color=r.value(u"color").toString();
     if(!detail.value(u"printColor").toString().isEmpty())
@@ -141,6 +143,7 @@ public:
         lineEdit()->setCompleter(search);
         lineEdit()->installEventFilter(this);
         connect(lineEdit(),&QLineEdit::textEdited,this,[this](const QString &query){
+            editingQuery=true;updateTextPalette();
             refill(query);search->popup()->setMinimumWidth(std::min({search->popup()->sizeHintForColumn(0)+36,700,screen()->availableGeometry().width()-16}));search->setCompletionPrefix(QString());search->complete();
         });
         connect(this,qOverload<int>(&QComboBox::activated),this,[this](int index){
@@ -178,7 +181,7 @@ public:
             const auto &c=choices[size_t(i)];
             setItemText(i,c.label+(c.id==recommended&&!recommended.isEmpty()?Tr::tr(" (Recommended)"):QString()));
         }
-        if(!lineEdit()->hasFocus())restore();
+        if(!editingQuery)restore();
     }
     std::vector<CatalogChoice> choices;
     std::function<void(const QString &)> onChosen;
@@ -186,10 +189,18 @@ protected:
     bool eventFilter(QObject *object,QEvent *e) override{
         if(object==lineEdit()&&e->type()==QEvent::KeyPress){
             auto *key=static_cast<QKeyEvent *>(e);
+            // A committed identity is a display value, not a search prefix.
+            // Select it immediately before the first genuine edit, after any
+            // mouse click has positioned the cursor. Subsequent edits are normal.
+            if(!editingQuery && (key->matches(QKeySequence::Paste) ||
+                (!key->text().isEmpty() && key->text().front().isPrint() &&
+                 !(key->modifiers()&(Qt::ControlModifier|Qt::MetaModifier))) ||
+                key->key()==Qt::Key_Backspace || key->key()==Qt::Key_Delete))
+                lineEdit()->selectAll();
             if((key->key()==Qt::Key_Return||key->key()==Qt::Key_Enter)&&!search->popup()->isVisible()){
                 restore();return true; // unselected query never presses dialog OK
             }
-            if(key->key()==Qt::Key_Escape&&lineEdit()->text()!=assignedLabel()){
+            if(key->key()==Qt::Key_Escape&&editingQuery){
                 search->popup()->hide();restore();return true;
             }
         }
@@ -198,16 +209,23 @@ protected:
     bool event(QEvent *e) override{
         if(e->type()==QEvent::KeyPress){
             auto *key=static_cast<QKeyEvent *>(e);
-            if(key->key()==Qt::Key_Escape&&lineEdit()->text()!=assignedLabel()){
+            if(key->key()==Qt::Key_Escape&&editingQuery){
                 search->popup()->hide();restore();return true;
             }
         }
         return QComboBox::event(e);
     }
 private:
+    void updateTextPalette(){
+        auto p=palette();
+        if(!editingQuery&&(selected.isEmpty()||selected==u"@none"))
+            p.setColor(QPalette::Text,p.color(QPalette::Disabled,QPalette::Text));
+        lineEdit()->setPalette(p);
+    }
     void restore(){
+        editingQuery=false;
         const QSignalBlocker block(this);
-        setCurrentIndex(findData(selected));lineEdit()->setText(assignedLabel());
+        setCurrentIndex(findData(selected));lineEdit()->setText(assignedLabel());updateTextPalette();
         setToolTip(Tr::tr("Current assignment: %1. Type to search, then select an exact row.").arg(assignedLabel()));
     }
     void refill(const QString &query){
@@ -221,6 +239,7 @@ private:
             item->setData(c->id,Qt::UserRole);items->appendRow(item);
         }
     }
+    bool editingQuery=false;
     QString selected,recommended;
     QStandardItemModel *items;
     QCompleter *search;
@@ -449,21 +468,21 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
     const auto [coverMode,manualCover]=mode(Tr::tr("Cover length mode"),originalState.coverAutomatic,Tr::tr("Manual finished cover length"),originalState.coverMm);
     const auto coverIdentity=[&](const QString &id){
         if(id.isEmpty())return Tr::tr("None (unassigned)");
-        if(const auto *record=catalogPartByReference(library,id))return materialDisplay(*record);
+        if(const auto *record=catalogPartByReference(library,id))return materialDisplay(*record,units);
         if(const auto *cover=library.sleeving(id))return cover->family+u' '+cover->sizeLabel;
         return id;
     };
     QString stockNumber=original.partNumber,stockRef=original.extra.value(u"catalogRef").toString();
     const auto stockIdentity=[&]{
         if(const auto *record=catalogPartByReference(library,stockRef);record&&record->value(u"partNumber").toString()==stockNumber)
-            return materialDisplay(*record);
+            return materialDisplay(*record,units);
         return stockNumber.isEmpty()?Tr::tr("None (unassigned)"):Tr::tr("Current/custom: %1").arg(stockNumber);
     };
     auto *stock=new MaterialCombo(&dialog);stock->setAccessibleName(Tr::tr("Label Type"));
     std::vector<CatalogChoice> markerChoices{{QStringLiteral("@none"),Tr::tr("None (unassigned)"),QJsonObject{{QStringLiteral("partNumber"),Tr::tr("None")}}}};
     QString initialStock=stockNumber.isEmpty()?QStringLiteral("@none"):stockRef;
     for(const auto *record:catalogAccessoryParts(library,AccessoryKind::Label))
-        markerChoices.push_back({catalogReference(*record),materialDisplay(*record),*record});
+        markerChoices.push_back({catalogReference(*record),materialDisplay(*record,units),*record});
     if(!stockNumber.isEmpty()&&std::none_of(markerChoices.begin(),markerChoices.end(),[&](const auto &c){return c.id==initialStock;})){
         initialStock=QStringLiteral("@current");
         markerChoices.push_back({initialStock,stockIdentity(),QJsonObject{{QStringLiteral("partNumber"),stockNumber}}});
@@ -477,7 +496,7 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
     std::vector<CatalogChoice> coverChoices{{QString(),Tr::tr("None - no cover"),QJsonObject{{QStringLiteral("partNumber"),Tr::tr("None")}}}};
     for(const auto &record:library.catalogParts)
         if(record.value(u"type").toString()==u"shrink-tubing"&&record.value(u"optical").toString()==u"clear"&&library.sleeving(catalogReference(record)))
-            coverChoices.push_back({catalogReference(record),materialDisplay(record),record});
+            coverChoices.push_back({catalogReference(record),materialDisplay(record,units),record});
     if(!original.coverSleevingId.isEmpty()&&std::none_of(coverChoices.begin(),coverChoices.end(),[&](const auto &c){return c.id==original.coverSleevingId;}))
         coverChoices.push_back({original.coverSleevingId,Tr::tr("Keep existing - %1").arg(coverIdentity(original.coverSleevingId)),QJsonObject{{QStringLiteral("partNumber"),coverIdentity(original.coverSleevingId)}}});
     parts->setChoices(std::move(coverChoices),original.coverSleevingId);
@@ -485,6 +504,9 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
     coverBrowse->setAutoDefault(false);coverBrowse->setAccessibleName(Tr::tr("Browse clear protection catalog"));
     auto *coverRow=new QHBoxLayout;coverRow->setSpacing(5);coverRow->addWidget(parts,1);coverRow->addWidget(coverBrowse);
     lengthsForm->addRow(Tr::tr("Protection layer"),coverRow);
+    QWidget::setTabOrder(stock,stockChoice);
+    QWidget::setTabOrder(stockChoice,parts);
+    QWidget::setTabOrder(parts,coverBrowse);
     auto *recLabel=new QLabel(&dialog);recLabel->setWordWrap(true);recLabel->setAccessibleName(Tr::tr("Recommended label"));
     auto *recCover=new QLabel(&dialog);recCover->setWordWrap(true);recCover->setAccessibleName(Tr::tr("Recommended clear protection"));
     auto *useLabel=new QPushButton(Tr::tr("Use Recommended"),&dialog);useLabel->setAutoDefault(false);
@@ -886,7 +908,7 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
         if(rec&&catalogReference(*rec)==stockRef&&hardFailure)rec=nullptr;
         suggestedStock=rec?catalogReference(*rec):QString();
         recLabel->setText(Tr::tr("Current: %1. ").arg(stockNumber.isEmpty()?Tr::tr("None"):stockNumber)
-            +(rec?Tr::tr("%1 (%2 OD %3-%4; print/installed fit review)").arg(materialDisplay(*rec),g.substrate.estimated?Tr::tr("estimated"):Tr::tr("measured"),dim(g.substrate.minimumMm),dim(g.substrate.maximumMm)):
+            +(rec?Tr::tr("%1 (%2 OD %3-%4; print/installed fit review)").arg(materialDisplay(*rec,units),g.substrate.estimated?Tr::tr("estimated"):Tr::tr("measured"),dim(g.substrate.minimumMm),dim(g.substrate.maximumMm)):
             (g.substrate.minimumMm?Tr::tr("No documented candidate for current diameter/text; review measurements."):Tr::tr("Unavailable: measure local substrate OD."))));
         stock->markRecommendation(suggestedStock);useLabel->setEnabled(rec&&suggestedStock!=stockRef);
         const bool markerBasisMatches=marker&&!hardFailure&&(!rec||suggestedStock==stockRef);
@@ -897,7 +919,7 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
         const QString currentCover=selectedRecord?selectedRecord->value(u"partNumber").toString():a.coverSleevingId;
         const bool inputComplete=g.installationMaximumMm&&g.endAContactMm&&g.endBContactMm&&number(info,u"diametricalSlideAllowanceMm")&&number(info,u"diametricalGripAllowanceMm")&&number(info,u"temperatureC")&&processReviewed->isChecked();
         recCover->setText(Tr::tr("Current: %1. ").arg(currentCover.isEmpty()?Tr::tr("None"):currentCover)+
-            (recommended?Tr::tr("%1 (%2; path %3, ends %4/%5%6)").arg(materialDisplay(*recommended),g.envelopeEstimated?Tr::tr("estimated"):Tr::tr("measured"),dim(g.installationMaximumMm),dim(g.endAContactMm),dim(g.endBContactMm),
+            (recommended?Tr::tr("%1 (%2; path %3, ends %4/%5%6)").arg(materialDisplay(*recommended,units),g.envelopeEstimated?Tr::tr("estimated"):Tr::tr("measured"),dim(g.installationMaximumMm),dim(g.endAContactMm),dim(g.endBContactMm),
                 coverBounds(a,recommended,calculated->coverMm).conditional?Tr::tr("; recovery conditional"):QString()):
             !markerBasisMatches?Tr::tr("Select/review marker size and installed build first."):
             inputComplete?Tr::tr("No candidate passes sizing/length bounds; review fit."):Tr::tr("Unavailable: complete build, path/end OD, allowance and process inputs.")));
