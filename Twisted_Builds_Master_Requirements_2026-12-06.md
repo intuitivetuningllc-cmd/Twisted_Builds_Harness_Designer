@@ -4047,3 +4047,66 @@ Use the original 1.16 portable archive extracted into its own folder, and a sepa
 After these focused software checks, continue the **one installed 18058 pilot** in 39.38 on a measured finished branch with the actual wire, tape, lace and sleeving, then review that specimen before making more. The A18054 empty-sample readings, flattened/cooled ink measurement, Bold ON/Normal setting, 0.136 in diameter and unresolved native "8" display remain recorded unchanged. No repeat of those answered questions is required.
 
 **Status:** completion review done; original Windows artifact and focused acceptance steps provided. All new customer checks and installed physical calibration remain pending. No app-source edit, additional CI dispatch, public release, upstream/main merge, external comment, active project or active library mutation was made in this review.
+
+
+### 39.41 CatalogReview1.16 customer results — blank material search, Browse recommendations and test format
+
+**Recorded:** December 9, 2026 (America/New_York). The user supplied six CatalogReview1.16 screenshots and reported that Label Type still appends typing to the unassigned text, DYMO and clear searches now work, the printable-height warning appears to work, and Recommended is not shown beside the best applicable choice. The user now requests a blank Label Type entry and independently numbered **Test 1, Test 2, Test 3, ...** instructions.
+
+This append preserves Sections 39.33-39.40. The actual customer failure supersedes any implication in the earlier implementation/completion descriptions that first-entry behavior is established as working on the customer's system. Earlier CI results remain accurately recorded as automated results; they do not override the screenshot. No repeat of the same failed 1.16 typing test is needed before the correction.
+
+#### Observed results and limits
+
+| Observation | Current status and evidence |
+|---|---|
+| Label Type first typing | **FAILED in the customer's 1.16 application.** The editable field visibly contains **None (unassigned)das**. The exact event/focus ordering that defeated the attempted replacement has not been established. |
+| DYMO search/availability | **PASSED for the reported search/Browse behavior.** Query dy returns the ten white/yellow DYMO choices. The earlier absent-DYMO symptom remains resolved by saving the reviewed library with the outer OK; do not reopen that investigation or change X to autosave. |
+| Clear / RT-375 search/availability | **PASSED for the reported search/Browse behavior.** Query clea returns six clear choices, including RT-375 and RNF-100-CL. This does not establish dimensional suitability. |
+| Uppercase printable-height warning | **PASSED for the actual observed example:** selected DYMO 18056, multiline text, 24 desktop points, estimated height approximately 2.98889 in against the displayed 0.472441 in stock-width bound. The uppercase estimated printable-height warning is visible. |
+| Reducing the same example | At 3 desktop points the displayed height is approximately 0.377778 in and that uppercase stock-height warning is absent. This confirms the warning responds to the estimated print envelope in this example. |
+| Exact earlier 18058 / 43-point scenario | Not established by these screenshots. The last Browse screenshot highlights 18058, but the outer editor still shows None while the chooser is open. Highlighting is not proof that Browse OK or the outer editor OK was applied. Do not require a repeat merely to replace the useful 18056 result. |
+| Recommended beside the Browse result | **OPEN; source-level presentation gap confirmed.** Separately, the displayed current state has no qualified candidate because local substrate OD is unavailable. |
+| Installed circumference, constrained shrink and full clear-cover fit | **UNKNOWN / pending.** The print-height warning pass does not validate installed text transformation or physical fit. |
+| Other 1.16 acceptance paths | No new pass is inferred for Cancel, Undo/Redo, save/reopen, all keyboard-focus paths or a particular display scale from this message. Preserve prior explicitly reported passes with their original versions and scope. |
+
+Screenshot filenames retained as evidence: image(20261209-212849).png, image(20261209-212934).png, image(20261209-213006).png, image(20261209-213327).png, image(20261209-213350).png and image(20261209-213746).png.
+
+#### Source review and recommendation distinction
+
+Reviewed feature-branch head **87debb9513b615c1ca86faacebd5402fd46a34d0**; CMakeLists.txt still identifies CatalogReview1.16. Relevant application source is unchanged from built commit **4cb21375eab854d2bb0595a901eed32baa67abef**.
+
+In [LabelSizingDialog.cpp](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/4cb21375eab854d2bb0595a901eed32baa67abef/src/app/ui/LabelSizingDialog.cpp), MaterialCombo::restore writes the assigned display name into the editable field. An event filter attempts first-key selection/replacement. That mechanism remains insufficient for the observed customer path; a screenshot/source review alone cannot establish the failing native event sequence.
+
+The same class adds Recommended to combo item text and completion results, but leaves its choices collection unannotated. Both Browse callbacks pass those original choices to chooseCatalogPart. [CatalogPicker.cpp](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/4cb21375eab854d2bb0595a901eed32baa67abef/src/app/ui/CatalogPicker.cpp) displays choice.label directly, and [CatalogPicker.h](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/4cb21375eab854d2bb0595a901eed32baa67abef/src/app/ui/CatalogPicker.h) carries no recommended-ID argument. Therefore Browse currently cannot show that annotation even when the calculator has an eligible recommendation.
+
+The screenshots also explicitly say **Unavailable: measure local substrate OD**. The displayed wire-bundle estimate of **0.25 in** does not by itself establish the completed diameter beneath the marker, including applicable tape, lacing and sleeving. The sidebar has **Sleeving Size: Choose a size**; that is a possible contributor, not a proven unique cause without the project data. [LabelFit.cpp](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/4cb21375eab854d2bb0595a901eed32baa67abef/src/core/calc/LabelFit.cpp) uses the local protection stack or an explicit measured completed-substrate override. [Protection.cpp](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/4cb21375eab854d2bb0595a901eed32baa67abef/src/core/calc/Protection.cpp) returns unknown when the covered stack lacks an outer diameter. A genuine unavailable candidate must not be replaced with a badge on the first search result.
+
+#### Superseding blank-entry requirement
+
+The customer's explicit blank-entry request supersedes the previous requirement to put subdued None text into the editable material field.
+
+- The material search input must start genuinely empty when unassigned. A muted placeholder may explain search, but None (unassigned), None - no cover and a committed part name must not become a prefix to the query.
+- Keep the committed exact catalog identity separate from the editable query and visibly identify the currently selected material. Starting, clearing or abandoning a query must not silently clear a real assignment.
+- Apply the same interaction consistently to Label Type and Protection layer. Keep explicit None / No cover choices available for deliberate removal.
+- Ordinary mouse and Tab entry, typing and paste must work without select-all/delete. Escape or abandoning an unfinished search retains the prior assignment. Selecting an exact result remains deliberate; merely searching or highlighting must not commit a different part.
+- Preserve operable Browse/dropdown controls, readable selected identities, inches, the working DYMO/clear searches and existing draft/OK/Cancel behavior. Do not enlarge the first-open layout beyond available screen space merely to separate query and current identity.
+
+#### Recommended row presentation
+
+Propagate the current qualified recommended catalog ID and its qualification to **inline dropdown, autocomplete and Browse**. Show **Recommended** beside the exact applicable row, while preserving manufacturer, family, color, size and part number. Use the same candidate as the Recommended label / Recommended clear summary and Use Recommended action. Never derive identity from annotated display text, turn a search relevance score into a fit ranking or autoassign a material while searching.
+
+Use complete modeled stack geometry when available, identifying estimates; accept a measured completed-substrate override without double counting its included layers. Do not make an installed-font calibration a universal prerequisite for a diameter-qualified candidate. Retain known print-envelope failures and clear-cover passage/contact/allowance/process requirements. If no candidate is justified, show the specific missing input or failed bound beside the recommendation area and in Browse instead of a misleading Recommended tag. An estimate or diameter-qualified candidate must remain distinguishable from a complete installed-fit approval.
+
+#### Bounded next Codex work and validation
+
+Proceed with the blank-entry and recommendation-presentation correction now. Additional physical measurements are not required to correct these UI issues. The installed 18058 pilot in 39.38 remains a separate pending activity; empty A18054 observations must not be converted into general installed shrink factors.
+
+Use the next unused development preview, expected **CatalogReview1.17** after the reviewed 1.16 head. Preserve existing changes and the original application/profile compatibility. Reproduce or directly cover the actual first-open click/type and Tab/type flows without a test helper pre-clearing/selecting the field. Verify explicit identity retention, None/No cover, abandonment, Cancel and affected persistence. Add a controlled sufficient-geometry case proving the same recommended ID is annotated in Browse and inline, plus a missing-geometry case proving no arbitrary badge appears. Any test fixture geometry is synthetic validation data, not a measurement of the user's harness. Satisfy existing required build/CI gates; report packaged runtime evidence and any environment limits accurately.
+
+#### Customer test format — applies to subsequent handoffs
+
+Every requested customer observation must have a standalone heading **Test 1**, **Test 2**, **Test 3**, and so on, with a short action and an explicit expected result. Give each test one reportable result. Do not nest numbered steps under a test, refer to 3.3, or put a 1-12 procedure inside Test 1. Internal regression IDs may remain in developer records, but the customer-facing checklist must use this simpler format.
+
+Retest only the affected correction and concrete regression risks after the new build. Preserve the already reported search and warning passes; do not ask the user to restart a broad checklist or repeat the unchanged 1.16 failure.
+
+**Status:** customer results and revised requirements recorded; scoped Codex follow-up prepared. This review changes documentation only. No application source, new executable, CI dispatch, public release, upstream/main merge, external comment, active user project or active library has been changed.
