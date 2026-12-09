@@ -2291,8 +2291,12 @@ private slots:
                 check(stock->lineEdit()->palette().color(QPalette::Text)==stock->palette().color(QPalette::Text),"assigned normal contrast");
                 points->setValue(12);
                 // Tab from the preceding Browse button into the cover editor.
-                browseStock->setFocus();QTest::keyClick(browseStock,Qt::Key_Tab);
-                check(cover->hasFocus()||cover->lineEdit()->hasFocus(),"Tab reaches protection field");
+                d->activateWindow();browseStock->setFocus(Qt::TabFocusReason);QCoreApplication::processEvents();
+                QTest::keyClick(browseStock,Qt::Key_Tab);QCoreApplication::processEvents();
+                // Offscreen platforms may not report global active focus;
+                // the dialog's remembered focus widget is the tab target.
+                check(d->focusWidget()==cover||d->focusWidget()==cover->lineEdit()
+                    ||cover->hasFocus()||cover->lineEdit()->hasFocus(),"Tab reaches protection field");
                 QTest::keyClicks(cover->lineEdit(),u"RT375"_s);
                 check(cover->lineEdit()->text()==u"RT375"&&cover->currentData().toString().isEmpty(),"Tab first typing clean and unassigned");
                 cover->lineEdit()->completer()->popup()->hide();
