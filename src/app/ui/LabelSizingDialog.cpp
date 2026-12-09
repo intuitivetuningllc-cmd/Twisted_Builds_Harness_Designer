@@ -933,19 +933,24 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
         const bool selectedCandidateFailed=rec&&catalogReference(*rec)==stockRef&&hardFailure;
         if(selectedCandidateFailed)rec=nullptr;
         suggestedStock=rec?catalogReference(*rec):QString();
-        recLabel->setText(Tr::tr("Current: %1. ").arg(stockNumber.isEmpty()?Tr::tr("None"):stockNumber)
-            +(rec?Tr::tr("%1 (%2 OD %3-%4; print/installed fit review)").arg(materialDisplay(*rec,units),g.substrate.estimated?Tr::tr("estimated"):Tr::tr("measured"),dim(g.substrate.minimumMm),dim(g.substrate.maximumMm)):
+        const QString markerQualification=rec?Tr::tr("%1 (%2 OD %3-%4; print/installed fit review)").arg(materialDisplay(*rec,units),
+            g.substrate.estimated?Tr::tr("estimated"):Tr::tr("measured"),dim(g.substrate.minimumMm),dim(g.substrate.maximumMm)):
             (!fitValid?fitError:!calculated?Tr::tr("Unavailable: resolve label length inputs."):
              !g.substrate.minimumMm||!g.substrate.maximumMm?Tr::tr("Unavailable: measure local substrate OD or complete the modeled protection stack."):
              selectedCandidateFailed?Tr::tr("Selected candidate has a known failure; review the sizing warnings."):
-             Tr::tr("No documented candidate passes the local diameter and known print/installed text bounds."))));
-        stock->markRecommendation(suggestedStock,recLabel->text());useLabel->setEnabled(rec&&suggestedStock!=stockRef);
+             Tr::tr("No documented candidate passes the local diameter and known print/installed text bounds."));
+        // The separate assignment control already shows Current. Keep the
+        // first-open row compact; Browse and tooltip carry full qualification.
+        recLabel->setText(rec?Tr::tr("%1 %2 (%3 OD %4-%5; print/installed fit review)").arg(
+            rec->value(u"manufacturer").toString(),rec->value(u"partNumber").toString(),
+            g.substrate.estimated?Tr::tr("estimated"):Tr::tr("measured"),dim(g.substrate.minimumMm),dim(g.substrate.maximumMm)):markerQualification);
+        recLabel->setToolTip(markerQualification);
+        stock->markRecommendation(suggestedStock,markerQualification);useLabel->setEnabled(rec&&suggestedStock!=stockRef);
         const bool markerBasisMatches=marker&&!hardFailure&&(!rec||suggestedStock==stockRef);
         if(calculated&&anchor)calc::storeLabelAnchor(a,anchor);
         const auto *recommended=calculated&&fitValid&&markerBasisMatches&&offset
             ?calc::recommendedClearCover(library,a,stack,calculated->labelMm,calculated->coverMm,segment.lengthMm):nullptr;
         suggestedCover=recommended?catalogReference(*recommended):QString();
-        const QString currentCover=selectedRecord?selectedRecord->value(u"partNumber").toString():a.coverSleevingId;
         QStringList missingCover;
         if(!g.overMarkerMaximumMm)missingCover<<Tr::tr("installed marker build or over-marker OD");
         if(!g.installationMaximumMm)missingCover<<Tr::tr("insertion-path maximum OD");
@@ -953,20 +958,27 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
         if(!number(info,u"diametricalSlideAllowanceMm")||!number(info,u"diametricalGripAllowanceMm"))missingCover<<Tr::tr("slide/grip allowances");
         if(!number(info,u"temperatureC"))missingCover<<Tr::tr("service temperature");
         if(!processReviewed->isChecked())missingCover<<Tr::tr("installation process review");
-        QString coverRecommendation;
+        QString coverRecommendation,compactCover;
         if(recommended){
             const auto candidateBounds=coverBounds(a,recommended,calculated->coverMm);
             const auto candidateGeometry=geometry(a,calculated->labelMm,*candidateBounds.installedMaximumMm);
             coverRecommendation=Tr::tr("%1 (%2; path %3, ends %4/%5%6)").arg(materialDisplay(*recommended,units),
                 candidateGeometry.envelopeEstimated?Tr::tr("estimated"):Tr::tr("measured"),dim(candidateGeometry.installationMaximumMm),
                 dim(candidateGeometry.endAContactMm),dim(candidateGeometry.endBContactMm),candidateBounds.conditional?Tr::tr("; recovery conditional"):QString());
+            compactCover=Tr::tr("%1 (%2; path %3, ends %4/%5%6)").arg(recommended->value(u"partNumber").toString(),
+                candidateGeometry.envelopeEstimated?Tr::tr("estimated"):Tr::tr("measured"),dim(candidateGeometry.installationMaximumMm),
+                dim(candidateGeometry.endAContactMm),dim(candidateGeometry.endBContactMm),candidateBounds.conditional?Tr::tr("; conditional"):QString());
         }else if(!fitValid)coverRecommendation=fitError;
         else if(!calculated||!offset)coverRecommendation=Tr::tr("Unavailable: resolve coverage length and placement.");
         else if(!markerBasisMatches)coverRecommendation=Tr::tr("Select/review marker size and installed build first.");
-        else if(!missingCover.isEmpty())coverRecommendation=Tr::tr("Unavailable: %1.").arg(missingCover.join(QStringLiteral("; ")));
+        else if(!missingCover.isEmpty()){
+            coverRecommendation=Tr::tr("Unavailable: %1.").arg(missingCover.join(QStringLiteral("; ")));
+            if(missingCover.size()>1)compactCover=Tr::tr("Unavailable: %1 (+%2 inputs; see Browse).").arg(missingCover.front()).arg(missingCover.size()-1);
+        }
         else coverRecommendation=Tr::tr("No candidate passes expansion/recovery, contact, service or coverage/placement bounds.");
-        recCover->setText(Tr::tr("Current: %1. ").arg(currentCover.isEmpty()?Tr::tr("None"):currentCover)+coverRecommendation);
-        parts->markRecommendation(suggestedCover,recCover->text());useCover->setEnabled(recommended&&suggestedCover!=a.coverSleevingId);
+        recCover->setText(compactCover.isEmpty()?coverRecommendation:compactCover);
+        recCover->setToolTip(coverRecommendation);
+        parts->markRecommendation(suggestedCover,coverRecommendation);useCover->setEnabled(recommended&&suggestedCover!=a.coverSleevingId);
         buttons->button(QDialogButtonBox::Ok)->setEnabled(branchFits&&fitValid&&!hardFailure);
         updating=false;
     };
