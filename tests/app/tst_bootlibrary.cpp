@@ -2017,11 +2017,12 @@ private slots:
             auto *cm=named<QComboBox>(*d,u"Cover length mode"_s);auto *ml=named<QLineEdit>(*d,u"Manual finished label length"_s);
             auto *mc=named<QLineEdit>(*d,u"Manual finished cover length"_s);auto *stock=named<QComboBox>(*d,u"Label Type"_s);
             auto *parts=named<QComboBox>(*d,u"Clear heat-shrink part"_s);auto *stockInfo=named<QLabel>(*d,u"Label stock capacity"_s);
+            auto *stockQuery=named<QLineEdit>(*d,u"Search Label Type"_s),*coverQuery=named<QLineEdit>(*d,u"Search Protection layer"_s);
             auto *finished=named<QLabel>(*d,u"Finished label length"_s);auto *cover=named<QLabel>(*d,u"Finished cover length"_s);
             auto *margin=named<QLabel>(*d,u"Label margin per end"_s);auto *overhang=named<QLabel>(*d,u"Cover overhang per end"_s);
             auto *lf=named<QDoubleSpinBox>(*d,u"Label multiplier"_s);auto *cf=named<QDoubleSpinBox>(*d,u"Clear-cover multiplier"_s);
             auto *buttons=d->findChild<QDialogButtonBox *>();
-            if(!scroll||!text||!font||!size||!warning||!distance||!source||!printed||!lm||!cm||!ml||!mc||!stock||!parts||!stockInfo||!finished||!cover||!margin||!overhang||!lf||!cf||!buttons){d->reject();return;}
+            if(!scroll||!text||!font||!size||!warning||!distance||!source||!printed||!lm||!cm||!ml||!mc||!stock||!parts||!stockQuery||!coverQuery||!stockInfo||!finished||!cover||!margin||!overhang||!lf||!cf||!buttons){d->reject();return;}
             bool valid=true;const auto check=[&](bool condition,const char *what){if(!condition)qWarning()<<"CR114 label:"<<what;valid &= condition;};
             auto *ok=buttons->button(QDialogButtonBox::Ok);
             QTest::qWait(30); // initial layout, no scroll/resize/ensureWidgetVisible
@@ -2033,7 +2034,7 @@ private slots:
             check(buttons->isVisible()&&d->rect().contains(QRect(buttons->mapTo(d,QPoint()),buttons->size())),"accessible buttons");
             if(normal){
                 check(scroll->verticalScrollBar()->maximum()==0&&scroll->horizontalScrollBar()->maximum()==0,"no outer scroll on first open");
-                for(auto *widget:std::initializer_list<QWidget *>{text,font,size,warning,distance,source,printed,lm,cm,ml,mc,stock,parts,finished,cover,margin,overhang,lf,cf})
+                for(auto *widget:std::initializer_list<QWidget *>{text,font,size,warning,distance,source,printed,lm,cm,ml,mc,stockQuery,stock,coverQuery,parts,finished,cover,margin,overhang,lf,cf})
                     check(scroll->viewport()->rect().contains(QRect(widget->mapTo(scroll->viewport(),QPoint()),widget->size())),"essential first-tab control visible");
             }
             check(warning->mapToGlobal(QPoint()).y()>font->mapToGlobal(QPoint(0,font->height())).y()&&
@@ -2043,7 +2044,7 @@ private slots:
             const auto out=qEnvironmentVariable("TBH_CATALOG_SCREENSHOT_DIR");
             if(!out.isEmpty()){
                 const auto suffix=qEnvironmentVariable("TBH_LABEL_DISPLAY_TAG",u"default"_s);
-                check(d->grab().save(QDir(out).filePath(u"label-first-open-1.15-%1.png"_s.arg(suffix))),"first-open screenshot");
+                check(d->grab().save(QDir(out).filePath(u"label-first-open-1.17-%1.png"_s.arg(suffix))),"first-open screenshot");
             }
             auto *from=named<QComboBox>(*d,u"From connector"_s);if(!from){d->reject();return;}from->setCurrentIndex(0);
             text->setPlainText(u"ABC\nDEF"_s);source->setCurrentIndex(1);printed->setText(u"32"_s);
@@ -2120,7 +2121,7 @@ private slots:
             if(room.width()>=1000&&room.height()>=650)retained &= scroll->verticalScrollBar()->maximum()==0&&scroll->horizontalScrollBar()->maximum()==0;
             if(const auto out=qEnvironmentVariable("TBH_CATALOG_SCREENSHOT_DIR");!out.isEmpty()){
                 const auto tag=qEnvironmentVariable("TBH_LABEL_DISPLAY_TAG",u"default"_s);
-                retained &= d->grab().save(QDir(out).filePath(u"label-existing-first-open-1.15-%1.png"_s.arg(tag)));
+                retained &= d->grab().save(QDir(out).filePath(u"label-existing-first-open-1.17-%1.png"_s.arg(tag)));
             }
             parts->setCurrentIndex(parts->findData(QString()));emit parts->activated(parts->currentIndex());distance->setText(QLocale().toString(branch.lengthMm-24,'g',15));
             auto *ok=buttons->button(QDialogButtonBox::Ok);retained &= ok->isEnabled()&&warning->text().contains(u"Centered finished label fits"_s);
@@ -2234,13 +2235,14 @@ private slots:
             auto *text=named<LabelTextEdit>(*d,u"Label text"_s);auto *warning=named<QLabel>(*d,u"Label sizing validation"_s);
             auto *gap=named<QLineEdit>(*d,u"Distance"_s),*printed=named<QLineEdit>(*d,u"Printed text length"_s);
             auto *buttons=d->findChild<QDialogButtonBox *>();auto *ok=buttons?buttons->button(QDialogButtonBox::Ok):nullptr;
-            if(!stock||!cover||!stock->isEditable()||!cover->isEditable()||!from||!source||!text||!warning||!gap||!printed||!ok){d->reject();return;}
+            auto *stockQuery=named<QLineEdit>(*d,u"Search Label Type"_s),*coverQuery=named<QLineEdit>(*d,u"Search Protection layer"_s);
+            if(!stock||!cover||stock->isEditable()||cover->isEditable()||!stockQuery||!coverQuery||!from||!source||!text||!warning||!gap||!printed||!ok){d->reject();return;}
             QTest::qWait(30);
             bool valid=true;
             const auto check=[&](bool yes,const char *why){if(!yes){valid=false;qWarning()<<"CR115"<<why<<warning->text();}};
             auto *tabs=d->findChild<QTabWidget *>();
             const auto search=[&](QComboBox *combo,const QString &query,const QString &wanted,bool select){
-                auto *line=combo->lineEdit();auto *c=line?line->completer():nullptr;if(!c)return false;
+                auto *line=combo==stock?stockQuery:coverQuery;auto *c=line->completer();if(!c||!line->text().isEmpty())return false;
                 QTest::mouseClick(line,Qt::LeftButton,Qt::NoModifier,line->rect().center());QTest::keyClicks(line,query);QCoreApplication::processEvents();
                 if(line->text()!=query)return false;
                 QModelIndex index;for(int i=0;i<c->completionModel()->rowCount();++i){
@@ -2260,18 +2262,52 @@ private slots:
                     if(combo->currentData().toString()!=wanted)qWarning()<<"Material selection result"<<combo->currentData()<<combo->currentText()<<wanted;
                     return combo->currentData().toString()==wanted;
                 }
-                c->popup()->hide();QTest::keyClick(line,Qt::Key_Escape);QCoreApplication::processEvents();return true;
+                QTest::keyClick(line,Qt::Key_Escape);QCoreApplication::processEvents();return line->text().isEmpty();
             };
+            check(stockQuery->text().isEmpty()&&coverQuery->text().isEmpty()&&stock->currentText().contains(u"None"_s),"first-open queries genuinely blank; None separate");
+            QTest::mouseClick(stockQuery,Qt::LeftButton);QTest::keyClicks(stockQuery,u"das"_s);
+            check(stockQuery->text()==u"das"&&stock->currentData().toString()==u"@none","first-open customer mouse typing");
+            QTest::keyClick(stockQuery,Qt::Key_Escape);QCoreApplication::processEvents();
+            text->setPlainText(u"FAN"_s);
+            auto *browseStock=named<QPushButton>(*d,u"Browse label stock catalog"_s);
+            auto *browseCover=named<QPushButton>(*d,u"Browse clear protection catalog"_s);
+            const auto browseBadge=[&](QPushButton *button,const QString &pickerName,const QString &expected,const QString &reason){
+                bool correct=false;if(!button)return false;
+                QTimer::singleShot(0,d,[&]{
+                    auto *pd=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!pd)return;
+                    auto *picker=named<CatalogPicker>(*pd,pickerName);
+                    if(picker){
+                        auto *list=results(*picker);QStringList tagged;
+                        for(int i=0;list&&i<list->count();++i)if(list->item(i)->text().contains(u"(Recommended)"_s))tagged<<list->item(i)->data(Qt::UserRole).toString();
+                        bool explains=reason.isEmpty();
+                        for(auto *label:pd->findChildren<QLabel *>())if(label->text().contains(reason))explains=true;
+                        correct=explains&&(expected.isEmpty()?tagged.isEmpty():tagged==QStringList{expected});
+                    }
+                    pd->reject();
+                });button->click();return correct;
+            };
+            check(browseBadge(browseStock,u"Label stock choices"_s,{},u"local substrate OD"_s),"missing geometry Browse explains and no arbitrary badge");
+            check(browseBadge(browseCover,u"Clear protection choices"_s,{},u"marker size"_s),"missing clear geometry Browse explains");
+            // Tab from the enabled cover-length mode; disabled Manual is skipped.
+            auto *coverMode=named<QComboBox>(*d,u"Cover length mode"_s);
+            if(coverMode){
+                d->activateWindow();coverMode->setFocus(Qt::TabFocusReason);QCoreApplication::processEvents();
+                QTest::keyClick(coverMode,Qt::Key_Tab);QCoreApplication::processEvents();
+                check(d->focusWidget()==stockQuery||stockQuery->hasFocus(),"Tab reaches label search");
+                QTest::keyClicks(stockQuery,u"das"_s);
+                check(stockQuery->text()==u"das"&&stock->currentData().toString()==u"@none","customer first typing does not append None");
+                QTest::keyClick(stockQuery,Qt::Key_Escape);QCoreApplication::processEvents();
+                check(stockQuery->text().isEmpty(),"Escape clears unmatched query");
+            }else valid=false;
             for(const auto &q:{u"clear"_s,u"375"_s,u"RT375"_s,u"RT-375"_s,u"Raychem"_s,u"3/8"_s,u"RT375 3/8"_s,u"SH RT-375"_s})
                 check(search(cover,q,coverRef,false),"eligible direct cover alias");
             check(search(cover,u"RNF"_s,ref(u"ES97544001"),false),"RNF family");
             check(search(cover,u"1/4"_s,ref(u"NB15964001"),false)&&search(cover,u"1/2"_s,ref(u"NB15944001"),false),"fraction sizes");
             for(const auto &q:{u"DYMO"_s,u"white"_s,u"18057"_s})check(search(stock,q,markerRef,false),"DYMO white search");
             check(search(stock,u"yellow"_s,ref(u"18058"),false),"DYMO yellow distinct");
-            auto *browseStock=named<QPushButton>(*d,u"Browse label stock catalog"_s);
             auto *points=named<QDoubleSpinBox>(*d,u"Size (pt)"_s);
-            check(stock->lineEdit()->palette().color(QPalette::Text)==stock->palette().color(QPalette::Disabled,QPalette::Text)
-                &&cover->lineEdit()->palette().color(QPalette::Text)==cover->palette().color(QPalette::Disabled,QPalette::Text)
+            check(stock->palette().color(QPalette::ButtonText)==stock->palette().color(QPalette::Disabled,QPalette::ButtonText)
+                &&cover->palette().color(QPalette::ButtonText)==cover->palette().color(QPalette::Disabled,QPalette::ButtonText)
                 &&stock->isEnabled()&&cover->isEnabled()&&browseStock&&browseStock->isEnabled(),"muted but enabled None");
             if(browseStock&&points){
                 // Browse and confirm the actual exact 18058 record, then use
@@ -2288,22 +2324,36 @@ private slots:
                 text->setPlainText(u"ENGINE SPEED\nSIGNAL\nRETURN"_s);points->setValue(43);
                 check(chosen&&stock->currentData().toString()==ref(u"18058")
                     &&warning->text().contains(u"ESTIMATED: TEXT EXCEEDS THE PRINTABLE HEIGHT"_s),"selected 18058 43-point three-line estimated print warning");
-                check(stock->lineEdit()->palette().color(QPalette::Text)==stock->palette().color(QPalette::Text),"assigned normal contrast");
+                check(stock->palette().color(QPalette::ButtonText)==d->palette().color(QPalette::ButtonText),"assigned normal contrast");
                 points->setValue(12);
                 // Tab from the preceding Browse button into the cover editor.
                 d->activateWindow();browseStock->setFocus(Qt::TabFocusReason);QCoreApplication::processEvents();
                 QTest::keyClick(browseStock,Qt::Key_Tab);QCoreApplication::processEvents();
                 // Offscreen platforms may not report global active focus;
                 // the dialog's remembered focus widget is the tab target.
-                check(d->focusWidget()==cover||d->focusWidget()==cover->lineEdit()
-                    ||cover->hasFocus()||cover->lineEdit()->hasFocus(),"Tab reaches protection field");
-                QTest::keyClicks(cover->lineEdit(),u"RT375"_s);
-                check(cover->lineEdit()->text()==u"RT375"&&cover->currentData().toString().isEmpty(),"Tab first typing clean and unassigned");
-                cover->lineEdit()->completer()->popup()->hide();
-                QTest::keyClick(cover->lineEdit(),Qt::Key_Escape);QCoreApplication::processEvents();
-                check(cover->currentText().contains(u"None"_s),"Escape restores no cover");
+                check(d->focusWidget()==coverQuery||coverQuery->hasFocus(),"Tab reaches protection field");
+                QTest::keyClicks(coverQuery,u"RT375"_s);
+                check(coverQuery->text()==u"RT375"&&cover->currentData().toString().isEmpty(),"Tab first typing clean and unassigned");
+                QTest::keyClick(coverQuery,Qt::Key_Escape);QCoreApplication::processEvents();
+                check(cover->currentText().contains(u"None"_s)&&coverQuery->text().isEmpty(),"Escape restores blank query and no cover");
             }else valid=false;
             check(search(stock,u"18057"_s,markerRef,true),"exact material popup selection");
+            check(stockQuery->text().isEmpty()&&stock->currentData().toString()==markerRef,"explicit autocomplete selection resets only query");
+            QTest::mouseClick(stockQuery,Qt::LeftButton);
+            QApplication::clipboard()->setText(u"yellow"_s);QTest::keyClick(stockQuery,Qt::Key_V,Qt::ControlModifier);QCoreApplication::processEvents();
+            check(stockQuery->text()==u"yellow"&&stock->currentData().toString()==markerRef,"paste starts blank and retains assignment");
+            QTest::keyClick(stockQuery,Qt::Key_Escape);QCoreApplication::processEvents();
+            check(stockQuery->text().isEmpty()&&stock->currentData().toString()==markerRef,"live popup Escape retains assignment");
+            QTest::mouseClick(stockQuery,Qt::LeftButton);QTest::keyClicks(stockQuery,u"18058"_s);
+            for(int i=0;i<5;++i)QTest::keyClick(stockQuery,Qt::Key_Backspace);
+            check(stockQuery->text().isEmpty()&&stock->currentData().toString()==markerRef,"clearing query does not clear assignment");
+            QTest::keyClicks(stockQuery,u"DYMO"_s);
+            QTest::mouseClick(gap,Qt::LeftButton);QCoreApplication::processEvents();
+            check(stock->currentData().toString()==markerRef,"abandoning query retains assignment");
+            // Return to the query if the platform kept the completion popup open.
+            if(!stockQuery->text().isEmpty()){QTest::keyClick(stockQuery,Qt::Key_Escape);QCoreApplication::processEvents();}
+
+
             check(cover->currentData().toString().isEmpty(),"typing cover queries does not assign");
             check(search(cover,u"NB16104001"_s,coverRef,true),"exact cover popup selection");
             cover->setCurrentIndex(cover->findData(QString()));emit cover->activated(cover->currentIndex());
@@ -2329,6 +2379,20 @@ private slots:
             auto *recommend=named<QLabel>(*d,u"Recommended clear protection"_s);
             auto *use=named<QPushButton>(*d,u"Use recommended clear protection"_s);
             check(recommend&&recommend->text().contains(u"NB16104001"_s)&&use&&use->isEnabled(),"3/8 chosen by guaranteed sizing window");
+            const auto checkBadge=[&](QComboBox *combo,QLineEdit *query,const QString &id,const QString &pn){
+                int badges=0;for(int i=0;i<combo->count();++i)if(combo->itemText(i).contains(u"(Recommended)"_s)){++badges;if(combo->itemData(i).toString()!=id)return false;}
+                if(badges!=1||!query->text().isEmpty())return false;
+                QTest::mouseClick(query,Qt::LeftButton);QTest::keyClicks(query,pn);QCoreApplication::processEvents();
+                auto *model=query->completer()->completionModel();bool annotated=false;
+                for(int i=0;i<model->rowCount();++i){const auto row=model->index(i,0);if(row.data(Qt::UserRole).toString()==id&&row.data().toString().contains(u"(Recommended)"_s))annotated=true;}
+                QTest::keyClick(query,Qt::Key_Escape);QCoreApplication::processEvents();
+                return annotated&&query->text().isEmpty();
+            };
+            if(tabs)tabs->setCurrentIndex(0);
+            check(checkBadge(stock,stockQuery,markerRef,u"18057"_s)&&browseBadge(browseStock,u"Label stock choices"_s,markerRef,u"print/installed fit review"_s),"same qualified label ID in dropdown, autocomplete and Browse");
+            check(checkBadge(cover,coverQuery,coverRef,u"NB16104001"_s)&&browseBadge(browseCover,u"Clear protection choices"_s,coverRef,u"NB16104001"_s),"same qualified cover ID in dropdown, autocomplete and Browse");
+            check(stock->currentData().toString()==markerRef&&cover->currentData().toString().isEmpty(),"search and canceled Browse retain assignment");
+
             if(use&&use->isEnabled())use->click();
             check(cover->currentData().toString()==coverRef&&ok->isEnabled(),"explicit recommended cover");
             check(doc.model()->harness().accessories.empty(),"draft only");

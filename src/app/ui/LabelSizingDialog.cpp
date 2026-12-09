@@ -20,6 +20,7 @@
 #include <QAbstractItemView>
 #include <QTimer>
 #include <QKeyEvent>
+#include <QWheelEvent>
 #include <QKeySequence>
 #include <QPalette>
 #include <QCoreApplication>
@@ -125,26 +126,29 @@ QString materialDisplay(const QJsonObject &r,Units units)
     return fields.join(QStringLiteral(" - "));
 }
 
+// The editable query is a separate widget, never a QComboBox line edit.
+// Qt cannot copy the committed item text into it on focus, paste or activation.
 class MaterialCombo : public QComboBox {
 public:
-    explicit MaterialCombo(QWidget *parent):QComboBox(parent),items(new QStandardItemModel(this)),
-        search(new QCompleter(items,this))
+    explicit MaterialCombo(QWidget *parent):QComboBox(parent),query(new QLineEdit(parent)),
+        items(new QStandardItemModel(this)),search(new QCompleter(items,this)),normalPalette(palette())
     {
-        setEditable(true);setInsertPolicy(NoInsert);
+        setEditable(false);
         setSizeAdjustPolicy(AdjustToMinimumContentsLengthWithIcon);setMinimumContentsLength(14);
         setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Fixed);
-        lineEdit()->setPlaceholderText(Tr::tr("Search maker, family, color, size or P/N"));
+        query->setPlaceholderText(Tr::tr("Search materials"));
+        query->setClearButtonEnabled(true);
+        query->setMinimumWidth(100);query->setMaximumWidth(190);
         search->setCompletionMode(QCompleter::UnfilteredPopupCompletion);
         search->setCaseSensitivity(Qt::CaseInsensitive);
-        // Attach directly to the line edit, not QComboBox's internal
-        // completion-to-model-index adapter: the filtered completer has its
-        // own model and exact ID roles, not combo model row numbers.
-        setCompleter(nullptr);
-        lineEdit()->setCompleter(search);
-        lineEdit()->installEventFilter(this);
-        connect(lineEdit(),&QLineEdit::textEdited,this,[this](const QString &query){
-            editingQuery=true;updateTextPalette();
-            refill(query);search->popup()->setMinimumWidth(std::min({search->popup()->sizeHintForColumn(0)+36,700,screen()->availableGeometry().width()-16}));search->setCompletionPrefix(QString());search->complete();
+        query->setCompleter(search);
+        query->installEventFilter(this);
+        search->popup()->installEventFilter(this);
+        connect(query,&QLineEdit::textEdited,this,[this](const QString &text){
+            refill(text);
+            if(text.isEmpty()){search->popup()->hide();return;}
+            search->popup()->setMinimumWidth(std::min({search->popup()->sizeHintForColumn(0)+36,700,screen()->availableGeometry().width()-16}));
+            search->setCompletionPrefix(QString());search->complete();
         });
         connect(this,qOverload<int>(&QComboBox::activated),this,[this](int index){
             if(index>=0)select(itemData(index).toString());
@@ -152,97 +156,108 @@ public:
         connect(search,qOverload<const QModelIndex &>(&QCompleter::activated),this,[this](const QModelIndex &index){
             select(index.data(Qt::UserRole).toString());
         });
-        connect(lineEdit(),&QLineEdit::editingFinished,this,[this]{
-            QTimer::singleShot(0,this,[this]{if(!search->popup()->isVisible())restore();});
+        connect(query,&QLineEdit::editingFinished,this,[this]{
+            QTimer::singleShot(0,this,[this]{if(!search->popup()->isVisible()&&!query->hasFocus())resetQuery();});
         });
     }
+    QLineEdit *searchField() const{return query;}
     void setChoices(std::vector<CatalogChoice> list,const QString &initial)
     {
         choices=std::move(list);selected=initial;
         const QSignalBlocker block(this);
         clear();for(const auto &c:choices)addItem(c.label,c.id);
-        restore();refill({});
+        restore();resetQuery();
     }
     void select(const QString &id){
-        if(findData(id)<0){restore();return;}
+        if(findData(id)<0){restore();resetQuery();return;}
         const bool changed=selected!=id;
-        selected=id;restore();
+        selected=id;restore();resetQuery();
         if(changed&&onChosen)onChosen(selected);
     }
     QString assignedId() const{return selected;}
     QString assignedLabel() const{
         const int i=findData(selected);return i<0?QString():itemText(i);
     }
-    void markRecommendation(const QString &id){
-        if(id==recommended)return;
-        recommended=id;
-        const QSignalBlocker block(this);
-        for(int i=0;i<count();++i){
-            const auto &c=choices[size_t(i)];
-            setItemText(i,c.label+(c.id==recommended&&!recommended.isEmpty()?Tr::tr(" (Recommended)"):QString()));
-        }
-        if(!editingQuery)restore();
+    QString annotated(const CatalogChoice &c) const{
+        return c.label+(c.id==recommended&&!recommended.isEmpty()?Tr::tr(" (Recommended)"):QString());
     }
-    std::vector<CatalogChoice> choices;
+    std::vector<CatalogChoice> browseChoices() const{
+        auto result=choices;
+        for(auto &c:result)c.label=annotated(c);
+        return result;
+    }
+    void markRecommendation(const QString &id,const QString &qualification){
+        recommendationText=qualification;
+        query->setToolTip(qualification);
+        if(id!=recommended){
+            recommended=id;
+            const QSignalBlocker block(this);
+            for(int i=0;i<count();++i)setItemText(i,annotated(choices[size_t(i)]));
+            refill(query->text());
+        }
+        restore();
+    }
+    QString recommendation() const{return recommendationText;}
     std::function<void(const QString &)> onChosen;
 protected:
     bool eventFilter(QObject *object,QEvent *e) override{
-        if(object==lineEdit()&&e->type()==QEvent::KeyPress){
+        if((object==query||object==search->popup())&&e->type()==QEvent::KeyPress){
             auto *key=static_cast<QKeyEvent *>(e);
-            // A committed identity is a display value, not a search prefix.
-            // Select it immediately before the first genuine edit, after any
-            // mouse click has positioned the cursor. Subsequent edits are normal.
-            if(!editingQuery && (key->matches(QKeySequence::Paste) ||
-                (!key->text().isEmpty() && key->text().front().isPrint() &&
-                 !(key->modifiers()&(Qt::ControlModifier|Qt::MetaModifier))) ||
-                key->key()==Qt::Key_Backspace || key->key()==Qt::Key_Delete))
-                lineEdit()->selectAll();
-            if((key->key()==Qt::Key_Return||key->key()==Qt::Key_Enter)&&!search->popup()->isVisible()){
-                restore();return true; // unselected query never presses dialog OK
+            if(key->key()==Qt::Key_Escape&&(!query->text().isEmpty()||search->popup()->isVisible())){
+                resetQuery();return true;
             }
-            if(key->key()==Qt::Key_Escape&&editingQuery){
-                search->popup()->hide();restore();return true;
+            if(object==query&&(key->key()==Qt::Key_Return||key->key()==Qt::Key_Enter)&&!search->popup()->isVisible()){
+                resetQuery();return true;
             }
         }
+        if(object==search->popup()&&e->type()==QEvent::Hide)
+            QTimer::singleShot(0,this,[this]{if(!query->hasFocus()&&!search->popup()->isVisible())resetQuery();});
+        if(object==query||object==search->popup())return QObject::eventFilter(object,e);
         return QComboBox::eventFilter(object,e);
     }
-    bool event(QEvent *e) override{
-        if(e->type()==QEvent::KeyPress){
-            auto *key=static_cast<QKeyEvent *>(e);
-            if(key->key()==Qt::Key_Escape&&editingQuery){
-                search->popup()->hide();restore();return true;
-            }
+    void keyPressEvent(QKeyEvent *e) override{
+        // Closed dropdown keyboard navigation must not silently assign.
+        // Text/paste on the assignment control instead enters the blank query.
+        if(e->matches(QKeySequence::Paste)||(!e->text().isEmpty()&&e->text().front().isPrint()&&e->key()!=Qt::Key_Space)){
+            query->setFocus();QCoreApplication::sendEvent(query,e);return;
         }
-        return QComboBox::event(e);
+        if(e->key()==Qt::Key_Up||e->key()==Qt::Key_Down||e->key()==Qt::Key_Space||e->key()==Qt::Key_F4){showPopup();return;}
+        QComboBox::keyPressEvent(e);
     }
+    void wheelEvent(QWheelEvent *e) override{e->ignore();}
 private:
-    void updateTextPalette(){
-        auto p=palette();
-        if(!editingQuery&&(selected.isEmpty()||selected==u"@none"))
-            p.setColor(QPalette::Text,p.color(QPalette::Disabled,QPalette::Text));
-        lineEdit()->setPalette(p);
+    void resetQuery(){
+        search->popup()->hide();
+        query->clear();refill({});
     }
     void restore(){
-        editingQuery=false;
         const QSignalBlocker block(this);
-        setCurrentIndex(findData(selected));lineEdit()->setText(assignedLabel());updateTextPalette();
-        setToolTip(Tr::tr("Current assignment: %1. Type to search, then select an exact row.").arg(assignedLabel()));
+        setCurrentIndex(findData(selected));
+        auto p=normalPalette;
+        if(selected.isEmpty()||selected==u"@none"){
+            p.setColor(QPalette::ButtonText,p.color(QPalette::Disabled,QPalette::ButtonText));
+            p.setColor(QPalette::Text,p.color(QPalette::Disabled,QPalette::Text));
+        }
+        setPalette(p);
+        setToolTip(Tr::tr("Current assignment: %1.").arg(assignedLabel())+u' '+recommendationText);
     }
-    void refill(const QString &query){
+    void refill(const QString &text){
         std::vector<std::pair<int,const CatalogChoice *>> matched;
-        for(const auto &c:choices)if(auto score=io::catalog::searchRelevance(c.record,query))matched.emplace_back(*score,&c);
+        for(const auto &c:choices)if(auto score=io::catalog::searchRelevance(c.record,text))matched.emplace_back(*score,&c);
         std::stable_sort(matched.begin(),matched.end(),[](auto a,auto b){return a.first<b.first;});
         items->clear();
         for(auto [score,c]:matched){
             Q_UNUSED(score);
-            auto *item=new QStandardItem(c->label+(c->id==recommended&&!recommended.isEmpty()?Tr::tr(" (Recommended)"):QString()));
+            auto *item=new QStandardItem(annotated(*c));
             item->setData(c->id,Qt::UserRole);items->appendRow(item);
         }
     }
-    bool editingQuery=false;
-    QString selected,recommended;
+    std::vector<CatalogChoice> choices;
+    QString selected,recommended,recommendationText;
+    QLineEdit *query;
     QStandardItemModel *items;
     QCompleter *search;
+    QPalette normalPalette;
 };
 }
 
@@ -488,9 +503,10 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
         markerChoices.push_back({initialStock,stockIdentity(),QJsonObject{{QStringLiteral("partNumber"),stockNumber}}});
     }
     stock->setChoices(std::move(markerChoices),initialStock);
+    stock->searchField()->setAccessibleName(Tr::tr("Search Label Type"));
     auto *stockChoice=new QPushButton(Tr::tr("Browse..."),&dialog);
     stockChoice->setAccessibleName(Tr::tr("Browse label stock catalog"));stockChoice->setAutoDefault(false);
-    auto *stockRow=new QHBoxLayout;stockRow->setSpacing(5);stockRow->addWidget(stock,1);stockRow->addWidget(stockChoice);
+    auto *stockRow=new QHBoxLayout;stockRow->setSpacing(5);stockRow->addWidget(stock->searchField());stockRow->addWidget(stock,1);stockRow->addWidget(stockChoice);
     lengthsForm->addRow(Tr::tr("Label Type"),stockRow);
     auto *parts=new MaterialCombo(&dialog);parts->setAccessibleName(Tr::tr("Clear heat-shrink part"));
     std::vector<CatalogChoice> coverChoices{{QString(),Tr::tr("None - no cover"),QJsonObject{{QStringLiteral("partNumber"),Tr::tr("None")}}}};
@@ -500,12 +516,17 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
     if(!original.coverSleevingId.isEmpty()&&std::none_of(coverChoices.begin(),coverChoices.end(),[&](const auto &c){return c.id==original.coverSleevingId;}))
         coverChoices.push_back({original.coverSleevingId,Tr::tr("Keep existing - %1").arg(coverIdentity(original.coverSleevingId)),QJsonObject{{QStringLiteral("partNumber"),coverIdentity(original.coverSleevingId)}}});
     parts->setChoices(std::move(coverChoices),original.coverSleevingId);
+    parts->searchField()->setAccessibleName(Tr::tr("Search Protection layer"));
     auto *coverBrowse=new QPushButton(Tr::tr("Browse..."),&dialog);
     coverBrowse->setAutoDefault(false);coverBrowse->setAccessibleName(Tr::tr("Browse clear protection catalog"));
-    auto *coverRow=new QHBoxLayout;coverRow->setSpacing(5);coverRow->addWidget(parts,1);coverRow->addWidget(coverBrowse);
+    auto *coverRow=new QHBoxLayout;coverRow->setSpacing(5);coverRow->addWidget(parts->searchField());coverRow->addWidget(parts,1);coverRow->addWidget(coverBrowse);
     lengthsForm->addRow(Tr::tr("Protection layer"),coverRow);
+    QWidget::setTabOrder(coverMode,manualCover);
+    QWidget::setTabOrder(manualCover,stock->searchField());
+    QWidget::setTabOrder(stock->searchField(),stock);
     QWidget::setTabOrder(stock,stockChoice);
-    QWidget::setTabOrder(stockChoice,parts);
+    QWidget::setTabOrder(stockChoice,parts->searchField());
+    QWidget::setTabOrder(parts->searchField(),parts);
     QWidget::setTabOrder(parts,coverBrowse);
     auto *recLabel=new QLabel(&dialog);recLabel->setWordWrap(true);recLabel->setAccessibleName(Tr::tr("Recommended label"));
     auto *recCover=new QLabel(&dialog);recCover->setWordWrap(true);recCover->setAccessibleName(Tr::tr("Recommended clear protection"));
@@ -905,25 +926,43 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
         if(coverSelected&&cutTol->text().trimmed().isEmpty())
             fitSummary->setText(fitSummary->text()+Tr::tr("\nCut tolerance unknown; raw cut is a bound before negative tolerance."));
         const auto *rec=calculated&&fitValid?calc::recommendedMarker(library,g,textDimensions,marker?marker->value(u"color").toString():QString()):nullptr;
-        if(rec&&catalogReference(*rec)==stockRef&&hardFailure)rec=nullptr;
+        const bool selectedCandidateFailed=rec&&catalogReference(*rec)==stockRef&&hardFailure;
+        if(selectedCandidateFailed)rec=nullptr;
         suggestedStock=rec?catalogReference(*rec):QString();
         recLabel->setText(Tr::tr("Current: %1. ").arg(stockNumber.isEmpty()?Tr::tr("None"):stockNumber)
             +(rec?Tr::tr("%1 (%2 OD %3-%4; print/installed fit review)").arg(materialDisplay(*rec,units),g.substrate.estimated?Tr::tr("estimated"):Tr::tr("measured"),dim(g.substrate.minimumMm),dim(g.substrate.maximumMm)):
-            (g.substrate.minimumMm?Tr::tr("No documented candidate for current diameter/text; review measurements."):Tr::tr("Unavailable: measure local substrate OD."))));
-        stock->markRecommendation(suggestedStock);useLabel->setEnabled(rec&&suggestedStock!=stockRef);
+            (!fitValid?fitError:!calculated?Tr::tr("Unavailable: resolve label length inputs."):
+             !g.substrate.minimumMm||!g.substrate.maximumMm?Tr::tr("Unavailable: measure local substrate OD or complete the modeled protection stack."):
+             selectedCandidateFailed?Tr::tr("Selected candidate has a known failure; review the sizing warnings."):
+             Tr::tr("No documented candidate passes the local diameter and known print/installed text bounds."))));
+        stock->markRecommendation(suggestedStock,recLabel->text());useLabel->setEnabled(rec&&suggestedStock!=stockRef);
         const bool markerBasisMatches=marker&&!hardFailure&&(!rec||suggestedStock==stockRef);
         if(calculated&&anchor)calc::storeLabelAnchor(a,anchor);
         const auto *recommended=calculated&&fitValid&&markerBasisMatches&&offset
             ?calc::recommendedClearCover(library,a,stack,calculated->labelMm,calculated->coverMm,segment.lengthMm):nullptr;
         suggestedCover=recommended?catalogReference(*recommended):QString();
         const QString currentCover=selectedRecord?selectedRecord->value(u"partNumber").toString():a.coverSleevingId;
-        const bool inputComplete=g.installationMaximumMm&&g.endAContactMm&&g.endBContactMm&&number(info,u"diametricalSlideAllowanceMm")&&number(info,u"diametricalGripAllowanceMm")&&number(info,u"temperatureC")&&processReviewed->isChecked();
-        recCover->setText(Tr::tr("Current: %1. ").arg(currentCover.isEmpty()?Tr::tr("None"):currentCover)+
-            (recommended?Tr::tr("%1 (%2; path %3, ends %4/%5%6)").arg(materialDisplay(*recommended,units),g.envelopeEstimated?Tr::tr("estimated"):Tr::tr("measured"),dim(g.installationMaximumMm),dim(g.endAContactMm),dim(g.endBContactMm),
-                coverBounds(a,recommended,calculated->coverMm).conditional?Tr::tr("; recovery conditional"):QString()):
-            !markerBasisMatches?Tr::tr("Select/review marker size and installed build first."):
-            inputComplete?Tr::tr("No candidate passes sizing/length bounds; review fit."):Tr::tr("Unavailable: complete build, path/end OD, allowance and process inputs.")));
-        parts->markRecommendation(suggestedCover);useCover->setEnabled(recommended&&suggestedCover!=a.coverSleevingId);
+        QStringList missingCover;
+        if(!g.overMarkerMaximumMm)missingCover<<Tr::tr("installed marker build or over-marker OD");
+        if(!g.installationMaximumMm)missingCover<<Tr::tr("insertion-path maximum OD");
+        if(!g.endAContactMm||!g.endBContactMm)missingCover<<Tr::tr("both cover-end contact ODs");
+        if(!number(info,u"diametricalSlideAllowanceMm")||!number(info,u"diametricalGripAllowanceMm"))missingCover<<Tr::tr("slide/grip allowances");
+        if(!number(info,u"temperatureC"))missingCover<<Tr::tr("service temperature");
+        if(!processReviewed->isChecked())missingCover<<Tr::tr("installation process review");
+        QString coverRecommendation;
+        if(recommended){
+            const auto candidateBounds=coverBounds(a,recommended,calculated->coverMm);
+            const auto candidateGeometry=geometry(a,calculated->labelMm,*candidateBounds.installedMaximumMm);
+            coverRecommendation=Tr::tr("%1 (%2; path %3, ends %4/%5%6)").arg(materialDisplay(*recommended,units),
+                candidateGeometry.envelopeEstimated?Tr::tr("estimated"):Tr::tr("measured"),dim(candidateGeometry.installationMaximumMm),
+                dim(candidateGeometry.endAContactMm),dim(candidateGeometry.endBContactMm),candidateBounds.conditional?Tr::tr("; recovery conditional"):QString());
+        }else if(!fitValid)coverRecommendation=fitError;
+        else if(!calculated||!offset)coverRecommendation=Tr::tr("Unavailable: resolve coverage length and placement.");
+        else if(!markerBasisMatches)coverRecommendation=Tr::tr("Select/review marker size and installed build first.");
+        else if(!missingCover.isEmpty())coverRecommendation=Tr::tr("Unavailable: %1.").arg(missingCover.join(QStringLiteral("; ")));
+        else coverRecommendation=Tr::tr("No candidate passes expansion/recovery, contact, service or coverage/placement bounds.");
+        recCover->setText(Tr::tr("Current: %1. ").arg(currentCover.isEmpty()?Tr::tr("None"):currentCover)+coverRecommendation);
+        parts->markRecommendation(suggestedCover,recCover->text());useCover->setEnabled(recommended&&suggestedCover!=a.coverSleevingId);
         buttons->button(QDialogButtonBox::Ok)->setEnabled(branchFits&&fitValid&&!hardFailure);
         updating=false;
     };
@@ -1007,15 +1046,15 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
     QObject::connect(useLabel,&QPushButton::clicked,&dialog,[&]{if(!suggestedStock.isEmpty())stock->select(suggestedStock);});
     QObject::connect(useCover,&QPushButton::clicked,&dialog,[&]{if(!suggestedCover.isEmpty())parts->select(suggestedCover);});
     QObject::connect(stockChoice,&QPushButton::clicked,&dialog,[&]{
-        const auto chosen=chooseCatalogPart(&dialog,Tr::tr("Choose Label Type"),Tr::tr("Choose exact label stock; sizing remains a separate check."),
-            Tr::tr("Label stock choices"),Tr::tr("Label stock documentation"),stock->choices,stock->assignedId(),
+        const auto chosen=chooseCatalogPart(&dialog,Tr::tr("Choose Label Type"),Tr::tr("Choose exact label stock; sizing remains a separate check.")+u'\n'+stock->recommendation(),
+            Tr::tr("Label stock choices"),Tr::tr("Label stock documentation"),stock->browseChoices(),stock->assignedId(),
             [](const CatalogChoice &choice){return choice.label.toHtmlEscaped()+catalogSourceLinks(choice.record);});
         if(chosen)stock->select(*chosen);
     });
     QObject::connect(coverBrowse,&QPushButton::clicked,&dialog,[&]{
-        auto choices=parts->choices;
+        auto choices=parts->browseChoices();
         for(auto &choice:choices)if(choice.id.isEmpty())choice.id=QStringLiteral("@none");
-        const auto chosen=chooseCatalogPart(&dialog,Tr::tr("Choose protection layer"),Tr::tr("Choose clear heat-shrink or None; review fit separately."),
+        const auto chosen=chooseCatalogPart(&dialog,Tr::tr("Choose protection layer"),Tr::tr("Choose clear heat-shrink or None; review fit separately.")+u'\n'+parts->recommendation(),
             Tr::tr("Clear protection choices"),Tr::tr("Clear protection documentation"),std::move(choices),parts->assignedId().isEmpty()?QStringLiteral("@none"):parts->assignedId(),
             [](const CatalogChoice &choice){return choice.label.toHtmlEscaped()+catalogSourceLinks(choice.record);});
         if(chosen)parts->select(*chosen==QStringLiteral("@none")?QString():*chosen);

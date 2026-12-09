@@ -35,14 +35,14 @@ public static class TbhLabelDisplay {
 }
 '@
 $initial=[TbhLabelDisplay]::Current()
-$report=Join-Path $Evidence 'label-display-verification-1.15.txt'
+$report=Join-Path $Evidence 'label-display-verification-1.17.txt'
 "Initial physical mode: $($initial.width)x$($initial.height)" | Set-Content -LiteralPath $report
 $env:QT_QPA_PLATFORM='windows'
 function Test-FirstOpen([string]$tag,[string]$scale,[bool]$normal) {
     $env:QT_SCALE_FACTOR=$scale
     $env:TBH_LABEL_DISPLAY_TAG=$tag
     if($normal){$env:TBH_EXPECT_NORMAL_LABEL_VISIBILITY='1'}else{Remove-Item Env:TBH_EXPECT_NORMAL_LABEL_VISIBILITY -ErrorAction SilentlyContinue}
-    $log=Join-Path $Evidence "label-first-open-1.15-$tag.txt"
+    $log=Join-Path $Evidence "label-first-open-1.17-$tag.txt"
     $test=Start-Process -FilePath $Exe -ArgumentList 'labelCreationUnifiedDraftAndInitialVisibility','-o',('"'+$log+',txt"') -WorkingDirectory (Split-Path -Parent $Exe) -WindowStyle Hidden -PassThru
     $null=$test.Handle
     if(-not $test.WaitForExit(60000)){Stop-Process -Id $test.Id;throw "First-open test timed out: $tag"}

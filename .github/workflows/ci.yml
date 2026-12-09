@@ -193,6 +193,7 @@ jobs:
           Copy-Item docs/CATALOG_REVIEW_1_13.md $catalogDir
           Copy-Item docs/CATALOG_REVIEW_1_14.md $catalogDir
           Copy-Item docs/CATALOG_REVIEW_1_15.md $catalogDir
+          Copy-Item docs/CATALOG_REVIEW_1_17.md $catalogDir
           Copy-Item docs/PRO8_BC_MATING_HEADERS_2026-12-08.md $catalogDir
           Copy-Item docs/PRO8_ABC_TERMINATION_2026-12-08.md $catalogDir
           $updates = Join-Path $catalogDir 'updates'

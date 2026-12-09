@@ -203,7 +203,8 @@ ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &
                 } else {
                     section.outerDiameterMm.reset();
                 }
-            } else if (!layer.sleevingId.isEmpty()) {
+            } else if (!layer.sleevingId.isEmpty() || localLabelModel) {
+                // An explicit unfinished layer is not evidence of bare geometry.
                 section.outerDiameterMm = addWall(section.outerDiameterMm, parts[i]);
                 if(localLabelModel)estimated=true;
             }

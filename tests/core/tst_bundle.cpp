@@ -187,6 +187,15 @@ private slots:
         QVERIFY(!localProtectionDiameter(layers,20,30).maximumMm);
         label.offsetMm=25;label.extra[u"labelSizing"]=QJsonObject{{u"measuredSubstrateOdMm"_s,9}};
         g=labelGeometry(label,layers,10,12);QCOMPARE(g.substrate.maximumMm,std::optional(9.0));QVERIFY(!g.overMarkerMaximumMm);
+        // An explicitly unfinished protection layer cannot be treated as bare.
+        branch.protectionLayers={ProtectionLayer{}};
+        layers=evaluateProtection(branch,lib,bundle,0,true);
+        QVERIFY(!localProtectionDiameter(layers,20,30).maximumMm);
+        g=labelGeometry(label,layers,10,12);QCOMPARE(g.substrate.maximumMm,std::optional(9.0));QVERIFY(!g.substrate.estimated);
+        branch.protectionLayers.clear();layers=evaluateProtection(branch,lib,bundle,0,true);
+        label.extra[u"labelSizing"]=QJsonObject{};
+        g=labelGeometry(label,layers,10,12);QCOMPARE(g.substrate.maximumMm,std::optional(7.0));QVERIFY(g.substrate.estimated);
+
     }
 
     void labelCoverConservativeBoundsAndAnchor()
