@@ -3693,3 +3693,83 @@ For the explicitly synthetic regression only, a circular 0.25 in installed diame
 **Next work:** await only the focused CR115 results and resolve any demonstrated faults. Keep primary work on real-parts library completion and verified device presets. ECU pin signal presets, PRO16 packages, User Names/package insertion, L shortcut and boot recommendations retain their existing separate open scope. No new issue comments, release/main/upstream change, active library import or user project mutation was performed by this review. Original §39.31 limitations and older failed attempts remain preserved.
 
 **Status:** independent build/artifact review complete; CatalogReview1.15 ready for focused user checks, with all six CR115 human results pending.
+
+
+### 39.33 CatalogReview1.15 — human results, material-picker defects and RHINO 5200 calibration plan
+
+**Recorded:** December 9, 2026 (America/New_York), after the user's six numbered results and screenshots. This append supersedes the “all six human checks pending” status in §39.32 only to the extent stated below. Earlier requirements, automated evidence, failures and unresolved scope remain intact. The reviewed application is still CatalogReview1.15 at a244fd46ca68ab4dfb1682f7fbdd2aa6ca791157. This review changes documentation only; no corrected 1.16 executable has been built or installed by this chat.
+
+#### Human acceptance ledger
+
+| Check | Current result and scope |
+|---|---|
+| CR115-01 | **User reported passed.** Retain the catalog-update pass. This does not independently establish that every updated record reached the label picker in the current open project. |
+| CR115-02 | **Failed.** Empty-search Label Type Browse shows None and only the two TE TMS-SCE rows, with no DYMO. Direct typing appends to the actual text “None (unassigned).” The user requests muted/translucent unassigned styling comparable to inactive Use Recommended. |
+| CR115-03 | **Open / failed against the automatic-estimate expectation.** The user reports font-height/circumference behavior still is not working and offers paired physical measurements using their own printer/media. The known measured-input comparison has not been shown to fail by these screenshots. |
+| CR115-04 | **Blocked for sizing recommendations.** User separately confirms “clear” and “375” are searchable; preserve that specific pass. |
+| CR115-05 | **User reported passed:** connector-referenced label distance works. Do not require a new full acceptance run absent a relevant change. |
+| CR115-06 | **Display portion passed at 100% and 150% on the user's actual 3200 × 2000 monitor.** Unreported new-field persistence/Undo subchecks remain pending; carry forward earlier CR114 passes. |
+
+**Display correction:** the Windows Settings screenshot states 3200 × 2000 (Recommended), with 150% selected; the user explicitly reports both 100% and 150% passed. Earlier 2048 × 1280 references inferred from resized screen images must not identify the user's physical monitor. This corrects that assumption and resolves the user-monitor visibility question for the reported actions. It does not change which physical modes the prior CI host actually supported.
+
+Evidence is the user's written results plus image(20261209-124623).png, image(20261209-124757).png, image(20261209-125021).png, image(20261209-125110).png, image(20261209-130256).png and display 1.png. No actual saved user-library JSON or project .tbh was supplied for this independent review.
+
+#### Confirmed search defect and separate missing-material investigation
+
+Read-only source review confirmed that MaterialCombo::restore() writes its assigned display label into the editable QLineEdit, including literal “None (unassigned).” Ordinary clicking and typing can append to that text, matching the screenshot. The existing labelMaterialSearchAndConnectorGap helper calls selectAll() before keyClicks(), masking this first-entry interaction. The previous automated search result must not be treated as proof that the user's ordinary entry path works.
+
+Sources: [LabelSizingDialog.cpp](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/a244fd46ca68ab4dfb1682f7fbdd2aa6ca791157/src/app/ui/LabelSizingDialog.cpp) and [tst_bootlibrary.cpp](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/a244fd46ca68ab4dfb1682f7fbdd2aa6ca791157/tests/app/tst_bootlibrary.cpp).
+
+The missing DYMO Browse rows are a **separate unresolved cause**: that Browse query is empty and lists only None, white TE TMS-SCE 5273550001 and yellow TE TMS-SCE 0173830001. Static review confirms catalogAccessoryParts permits labels-markers / continuous-label and does not filter by diameter, print size or missing fit measurements. Inline and Browse use the same candidate list. Do not attribute absence to poor fit without evidence. [Candidate eligibility source](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/a244fd46ca68ab4dfb1682f7fbdd2aa6ca791157/src/core/model/Library.cpp).
+
+The next correction must trace exact DYMO IDs through saved user library, current window's in-memory user library, project-pinned records, effective library, eligible candidates and both picker views. Test the real existing-project path through reviewed update, Apply, outer library OK and Add Label without restarting, followed by save/relaunch. The current isolated import/save test and fresh-default picker test do not cover that complete path. Stale separate processes, absent records, duplicate identities or unusual project overrides remain hypotheses until reproduced. Use isolated/read-only copies; no Restore Defaults, silent full-catalog replacement or overwrite of custom/pinned data.
+
+**UI decision:** unassigned Label Type and Protection layer should use subdued placeholder/state styling; the field, arrow and Browse remain active. Actual material selections use normal readable contrast. Keep committed identity separate from the query; first click/type or Tab/type starts a clean query, Escape/abandoned search restores the assignment, and search/highlight alone never commits a part. None/No cover remains an explicit clearing choice. Do not clear an already edited query on every focus event. Preserve valid no-cover behavior and no cover BOM contribution.
+
+#### What the height screenshots do and do not establish
+
+The three-line 43 pt screenshot reports desktop print-layout H = 2.00417 in = **50.905918 mm**, with Label Type None. At 12 pt it reports H = 0.5625 in = **14.2875 mm**. With no selected marker record the material-height comparison cannot run. Independently, labelCircumferenceCheck requires reviewed installed text height; absent that measured basis it remains Unknown by design. [LabelFit.cpp](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/a244fd46ca68ab4dfb1682f7fbdd2aa6ca791157/src/core/calc/LabelFit.cpp).
+
+Once an exact 6, 12 or 19 mm DYMO record is available and selected, the 50.906 mm estimate exceeds even its nominal stock-width envelope. The independent estimated print-height failure must be prominent and uppercase even when installed fit is Unknown. A nominal-width envelope pass alone cannot establish the actual printable band.
+
+For illustration only, a circular 0.25 in surface has circumference π × 0.25 = 0.7853981634 in = 19.94911335 mm. The unchanged desktop height would span 2.5517885 such circumferences. This is not an installed measurement or proof of actual recovered text geometry: the screenshot's bundle diameter precedes the completed local stack, and the font estimate is a print-state value.
+
+Preserve separate branch-length, stock-print, installed-height and cover results; one Unknown must not suppress an independent failure. The user's original fully automatic installed-fit expectation remains open pending an applicable printer/recovery model or measurements. Do not substitute nominal tubing shrink ratio for a glyph transform.
+
+#### User equipment and verified limits
+
+The user owns a **DYMO RHINO 5200** and yellow heat-shrink cartridges **18052, 18056 and 18058**.
+
+| Exact cartridge | Nominal width | DYMO-published application cable OD |
+|---|---:|---:|
+| 18052 | 6 mm | 1.18–2.33 mm |
+| 18056 | 12 mm | 2.97–5.13 mm |
+| 18058 | 19 mm | 4.64–8.70 mm |
+
+Manufacturer identities and widths: [official 5200 product sheet, page 2](https://download.dymo.com/dymo/Sell%20Sheets/Rhino_5200_Product_Sheet_US.pdf). Application ranges: [DYMO-authored RHINO brochure, page 2](https://www.melchioni-ready.com/media/c4/0f/4e/1766456759/DYMO_datasheet_18432_10150800.pdf?ts=1772104614). [Official heat-shrink TDS](https://download.dymo.com/dymo/technical-data-sheets/heat-shrink-tube-technical-data-sheet.pdf) does not supply installed glyph transformations.
+
+The [5200 guide, printed pages 9–11](https://download.dymo.com/dymo/user-guides/Rhino/R5200/R5200_UserGuide_en-US.pdf) specifies at these widths a maximum 1 / 3 / 5 lines respectively, subject to available size/mode. Its native size settings are not documented as Arial point sizes. The 24 mm catalog material is not compatible with the 5200; keep material identity separate from printer compatibility.
+
+A genuinely measured completed round 6.35 mm substrate lies within the listed 18058 range, outside the listed 18052/18056 ranges. This is a conditional range comparison, not a recommendation based solely on the displayed wire-bundle estimate.
+
+#### Proposed physical calibration — no measurements received yet
+
+Start with **nine specimens**, three identical repetitions per cartridge/condition. Planned layouts are H8W1 (18052); H8W1 / SIGNAL (18056); H8W1 / SIGNAL / RETURN (18058), where slashes mean hard line breaks. Use a fixed supported native size, controlled style and measured representative substrate within each exact application's range. General mode is the proposed single-block test condition. Record actual settings rather than assuming the plan was followed.
+
+Record exact SKU/lot, printer settings, actual text, substrate construction, process, instruments and measurement uncertainty. Before installation, measure actual ink width W, ink-block height H and raw piece length L. After installation and cooling, measure installed W, H along the curved surface, installed piece L and OD over the marker. Record substrate OD before the marker separately, with perpendicular diameters and perimeter for nonround construction. The completed under-marker measurement includes applicable tape/sleeving/lacing; do not double count layers already measured.
+
+Installed H is an arc along the printed surface, not a straight chord from calipers or a front photograph. A narrow nonstretch paper strip can transfer the top/bottom block boundaries for measurement. Preserve unknown observations as blank/unknown. Clear tubing is a second controlled stage after baseline marker measurements, with exact cover identity and reheating process recorded separately.
+
+Use independent empirical ratios kW = Winstalled/Wprinted, kH = Hinstalled/Hprinted and kL = Linstalled/Lcut. These nine specimens can establish observed repeatability for three combinations only. Additional diameters/settings and a held-out text specimen are needed before generalizing. Do not claim arbitrary native-printer text metrics from one phrase, or a statistical guarantee from three repeats. Keep raw observations/provenance and per-SKU/settings/geometry/process applicability. No real coefficient is currently available.
+
+Preserve the existing conservative substrate-perimeter convention explicitly. Over-marker OD is a separate input for clear-cover sizing; passage obstructions and end-zone fit remain separate from readable perimeter. Missing wall thickness is not zero; measured final build replaces included modeled layers. Knots can increase passage envelope without increasing credited readable perimeter.
+
+#### Bounded next correction / handoff
+
+Prepare CatalogReview1.16 on the existing feature branch if the number remains available. Scope: clean searchable placeholders; reproduce/fix catalog-to-picker inconsistency for existing projects; independent print-height warnings; explicit supported RHINO 5200 context; compact versioned measurement/profile support with no fabricated production data; preserve RT-375 CLEAR/RNF search, connector-gap and existing data protections.
+
+A future applicable profile may show Estimated fit when its entire predicted height range fits the supported usable-perimeter range; an entirely excessive range gets an uppercase estimated warning; overlapping ranges require review; missing/out-of-domain data remains Unknown. Directly measured failures retain their definitive warning. Printer-layout calibration and installation calibration remain separate.
+
+The next handoff is CatalogReview1_16_Codex_Instructions.txt, accompanied by RHINO5200_Measurement_Worksheet.xlsx for the proposed specimens. Tests must reproduce ordinary click/type without test-only pre-clearing, the full existing-project library update path, independent stock warnings with Unknown installed fit, profile applicability, changed-field persistence and reported display modes. Preserve the passes above and focus the next human review on corrected failures and affected regressions.
+
+**Status:** 1.15 customer results reviewed; confirmed search-entry defect and unresolved DYMO candidate absence recorded; equipment/measurement plan verified; 1.16 correction instructions prepared. Application correction, physical observations/calibrated coefficients, blocked recommendation acceptance and unreported new-field persistence remain outstanding. No active user library/project mutation, issue comment, public release or upstream/main change was made by this review.
