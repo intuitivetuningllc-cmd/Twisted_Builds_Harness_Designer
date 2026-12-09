@@ -3947,3 +3947,49 @@ The active Codex status instructions are updated to these corrections. No new ap
 **Coding/measurement decision:** known material-search entry and muted-unassigned UI corrections can proceed independently. Keep final installed-fit coefficients and recommendation acceptance pending an applicable installed test. After clarifying which flattened dimension was measured, choose the smallest useful sample on a measured finished wire/bundle rather than automatically repeating the entire nine-specimen plan. Include the actual underlying tape, lace and sleeving in that local build measurement. Retain the user's supplied empty-sample values as raw experimental observations; they do not supply a universal shrink factor for every font, stock or installed diameter.
 
 The active Codex instructions are updated to remove the resolved empty-versus-substrate question. Documentation only; no application build or mutation of the user's active project/library is performed.
+
+
+### 39.38 A18054 measurement method resolved; scoped UI correction and installed pilot
+
+**Recorded:** December 9, 2026 (America/New_York). The user confirms the post-shrink numbers are the black-letter heights measured with the tube flat after cooling; the original stock designation is **A18054**, with **Bold ON** and **Normal font**. Preserve §§39.35–39.37 as history. This resolves their remaining flattened-ink-height and Bold/Normal questions.
+
+#### Confirmed first observation
+
+Printer: RHINO 5200. Text: FAN. Original designation: A18054, preserved exactly. Tube heated empty, then cooled and flattened for black-letter-height measurement. Bold ON / Normal. Original label mode, process, lot, instrument uncertainty and exact supplier identity remain unreported; these may stay unknown and do not justify another request to repeat answered questions. Do not silently normalize A18054 to an authenticated manufacturer record.
+
+| Native setting as recorded | Before ink height, in | Cooled flattened ink height, in | Observed after/before |
+|---|---:|---:|---:|
+| XXS | 0.0585 | 0.044 | 0.752137 |
+| XS | 0.0765 | 0.052 | 0.679739 |
+| S | 0.1305 | 0.065 | 0.498084 |
+| 8, as displayed | 0.256 | 0.118 | 0.460938 |
+
+No chord-to-arc correction is appropriate merely because these readings were made flat. Preserve them as observed ink heights on the cooled flattened empty sample. They are not a calibration of an installed, constrained sleeve. The observed total-piece length factor remains 4.761/4.846 = 0.98245976; it is not an ink-width factor. The 0.136 in round diameter and approximately 0.4273 in circular circumference remain as separately reported/calculated values. The semantic meaning of the photographed size symbol remains unresolved and does not block the UI scope.
+
+#### Source recheck and scope decision
+
+Read-only review of the current feature branch confirms **CatalogReview1.15** in CMakeLists.txt. Existing [LabelSizingDialog.cpp](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/feature/catalog-stage-2a/src/app/ui/LabelSizingDialog.cpp) already contains Fit details measurements for pre-recovery ink height, installed ink W/H, substrate OD/perimeter, over-marker build/OD and separate cover installation/end-contact inputs. It already displays Recommended label / Recommended clear rows and independent uppercase print, branch and installed-height failures. [LabelFit.cpp](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/feature/catalog-stage-2a/src/core/calc/LabelFit.cpp) deliberately avoids a nominal-shrink transformation of text.
+
+A marker candidate can be qualified by documented diameter range while printer/readability checks remain unresolved. Broad font calibration must not become a reason to suppress every useful diameter-based candidate. Clear-cover qualification has additional passage, end-contact, allowance, temperature/process and coverage requirements; the empty-tube text readings alone do not supply them.
+
+**Revised decision:** the original measurement-basis questions are resolved. The bounded next Codex task may now implement/build the confirmed material-search and muted-unassigned UI corrections, using the next unused preview name (currently 1.16). This supersedes the blanket hold for those corrections. Final automatic installed-text coefficients and broad fit/recommendation acceptance remain pending applicable installed observations. Do not rebuild existing fit fields, re-investigate the resolved absent-DYMO symptom, or hard-code the empty-sample ratios as universal coefficients.
+
+Scope: ordinary click/type and Tab/type starts a clean query for both material selectors; committed identity remains separate from query; Escape/abandon restores assignment; search/highlight alone never commits. Muted unassigned text must remain readable, searchable and operable. Keep existing recommendation rows, qualified candidates and actionable missing-input reasons. Preserve independent warnings and all established passes. Test actual first typing without test-helper selectAll/clear; verify affected selection persistence and Cancel/Undo paths, and satisfy existing required build/CI gates. Physical calibration is not a release blocker for this explicitly limited UI correction and must remain visibly pending.
+
+#### Small installed pilot — one specimen first
+
+Prepare a disposable straight representative branch with the intended wire, tape, lace and sleeving. Measure its completed local outside diameter before adding a marker; record both perpendicular diameters if it is oval and any knot/overlap ridge. Do not rely solely on the application's approximate bundle display.
+
+For a finished branch near 0.250 in, use the user's **18058** stock for the pilot if its actual identity/application is appropriate. DYMO's published 19 mm / 18058 cable-diameter range is **0.1827–0.3425 in** (4.64–8.70 mm). The published 9 mm / 18054 range is **0.0681–0.1469 in**; it does not cover a quarter-inch branch. Source: [DYMO 2015 Labelling Solutions Guide, printed pages 21–22](https://www.tme.eu/Document/3069aa9260d9429f2010c473504ca0ce/DYMO-EN.pdf#page=22). Nominal cassette width is not tube diameter. Keep exact actual stock markings with the sample; do not transfer A18054 ratios to 18058.
+
+Proposed controlled setup for the new pilot: RHINO 5200, General label mode, fixed native S, Normal, Bold ON. Print ENGINE SPEED / SIGNAL / RETURN as three explicit lines, every line running parallel to the wire. This is a new prescribed setup, not a claim about the earlier sample's unknown mode. Record any setting the printer actually changes or refuses.
+
+Before heating, measure whole cut length L, maximum ink width W along the tubing axis, and total three-line ink-block height H across the tubing. After installation and complete cooling, measure installed L, axial W, total surface-arc H, and OD over the marker. Use a thin nonstretch strip to transfer top/bottom ink boundaries for surface-height measurement; do not flatten the installed branch or substitute a frontal chord. Record normal heat procedure/tool setting, exact stock and photographs with scale. Keep clear cover off this first stage.
+
+Review that first specimen before making more. If the method is usable, one identical repeat on an equivalent section provides a limited repeatability check; it does not validate other fonts, widths, colors, diameters or materials. The original nine-specimen worksheet remains historical/uncompleted and is not an immediate requirement. Measure the two intended clear-cover contact zones and installation-path maximum for the subsequent clear-cover stage; select the exact RT-375 or RNF candidate from documented dimensions and record reheating separately.
+
+#### Next evidence and status
+
+The selected-material software recheck from §39.34 remains unreported: select exact 18058 using Browse/OK, then observe the independent warning for the existing three-line 43-desktop-point example. This is not a native-printer instruction and must not be marked passed without a result. Current DYMO availability, clear/375 search, connector-distance and actual 3200×2000 / 100% and 150% passes stay preserved.
+
+The current Codex handoff is revised to the bounded UI scope and the above pilot. Documentation has been updated; no application code, new build, external task submission, user project or active library has been changed by this review.
