@@ -4181,3 +4181,105 @@ Use the new portable build in its own folder and a copy of the project. Keep the
 Retain the already reported DYMO and clear/RT-375 search availability and selected 18056 printable-height warning increase/decrease passes. Do not request a full repeat of those unchanged checks. Test 5 can remain blocked by actual missing completed-build data; that is distinct from the old failure to propagate a calculated recommendation into Browse. Installed fit and the single installed 18058 pilot from 39.38 remain pending, separately from this UI acceptance.
 
 **Status:** independent completion review done; final original artifact and flat customer checklist provided. No new customer acceptance, physical-fit approval, broader catalog completion or security clearance is claimed. No application-source edit, CI redispatch, upstream/main merge, public release, external comment, active project or active library mutation was made by this review.
+
+
+### 39.44 CatalogReview1.17 customer results — sleeving first, optional tape/lace and usable sizing recommendations
+
+**Recorded:** December 9, 2026 (America/New_York), from the customer's nine reported outcomes and three screenshots of CatalogReview1.17. Preserve 39.43 and every earlier revision as history. This entry supersedes the pending customer-status table in 39.43 only for the outcomes explicitly reported below. It records the next correction scope; it is not an application implementation or a new build.
+
+#### Customer acceptance recorded
+
+| Customer check | Current status | Evidence / limit |
+|---|---|---|
+| Test 1 — blank Label Type search | **PASS — customer reported** | Keep the separate blank query and assignment controls. |
+| Test 2 — protection search via Tab | **PASS — customer reported** | Preserve clean entry and no assignment from searching. |
+| Test 3 — Escape / retain exact assignment | **PASS — customer reported** | Preserve existing behavior. |
+| Test 4 — unavailable recommendation explanation | **OPEN — workflow revision requested** | Customer wants the reason in CAPS, sleeving first, optional tape/lace, and useful sizing after the sleeve type is chosen. Adding tape did not resolve the shown unavailable result. Do not record a full recommendation pass. |
+| Test 5 — exact Recommended candidate in Browse | **BLOCKED / NOT TESTED** | Customer cannot check it yet because a usable recommendation has not been reached. This is not a failed identity-propagation test. |
+| Test 6 — explicit selection / save / reopen | **PASS — customer reported** | No new physical-fit approval inferred. |
+| Test 7 — Cancel preserves applied choice | **PASS — customer reported** | Retain. |
+| Test 8 — Undo / Redo | **PASS — customer reported** | Retain. |
+| Test 9 — editor access / visibility | **PASS — customer reported** | Scrolling within **Fit details is explicitly acceptable**. Do not redesign that secondary tab just to remove scrolling. No new exact-scale result is inferred; prior actual 3200 x 2000, 100% and 150% reports remain historical. |
+
+Continue using standalone **Test 1, Test 2, Test 3, ...** customer headings with one reportable outcome apiece. Do not repeat the seven accepted 1.17 checks solely to re-record them. Target new verification at changed behavior and any concrete regression risk.
+
+#### Evidence reviewed and diagnosis
+
+Reviewed application build **14a32b0f6ed6cc28ff291705fc6fe0b6c8fd9972** and current feature-branch head **9c6d7dba12a679dd3244b402ed955d101eade3ac**. The later commits are Master-only; the audited source and catalog match the shipped 1.17 application. This was a source/catalog and screenshot review, not execution of the customer's program or inspection of their complete private project/library.
+
+- Screenshot image(20261209-231355).png shows a 15 in branch and rounded bundle diameter 0.25 in. Nomex family is selected, Size remains Choose a size, and sidebar recommendation 170-03159 / Use Recommended Size already exists. Selecting a family is distinct from assigning its exact size.
+- Screenshot image(20261209-231532).png shows DR-25 5039274019 reported too small, no compatible family recommendation, and the action disabled.
+- Screenshot image(20261209-231928).png shows routed wires, primary DR-25 5039274019, then tesa 51036-00060-02 and 3M 7010350130 tape layers. The primary is too small; tape quantities and installed OD are unknown. The recorded tape order is outside the primary sleeve. Do not silently move these layers or claim that adding tape repairs an undersized sleeve.
+
+The shipped [reviewed starter catalog](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/14a32b0f6ed6cc28ff291705fc6fe0b6c8fd9972/resources/catalog/reviewed-starter-2026-12.json) contains one DR-25 size: 5039274019 / DR-25-1/4-0-SP, expanded ID 6.4 mm, recovered ID 3.2 mm, with no wallMm. The bundled-pack audit found no larger DR-25 candidate.
+
+[Bundle.cpp](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/14a32b0f6ed6cc28ff291705fc6fe0b6c8fd9972/src/core/calc/Bundle.cpp) requires expanded ID >= underlying OD x (1 + margin/100), checks recovered ID, and searches within the selected family. At the current default 10% margin, an illustrative exact 0.250 in bundle requires 0.275 in expanded ID. The shipped 6.4 mm ID is about 0.252 in and qualifies only up to 6.4 / 1.10 / 25.4 = **0.22906 in** under that rule. The screenshot's rounded diameter and the source default are not a measurement of the customer's exact saved OD or margin. The code/data nevertheless explain why this catalog has no larger candidate. The current fallback conflates no passing stocked size with missing fit data.
+
+[LayoutPanels.cpp](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/14a32b0f6ed6cc28ff291705fc6fe0b6c8fd9972/src/app/ui/properties/LayoutPanels.cpp) already refreshes the family recommendation on selection and applies the exact recommended ID only through the button. Its disabled state also covers already assigned and locked cases. Preserve explicit acceptance; clarify these distinct reasons.
+
+[Protection.cpp](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/14a32b0f6ed6cc28ff291705fc6fe0b6c8fd9972/src/core/calc/Protection.cpp) visits actual additional layers only. There is no formal requirement that tape and lace both exist. Its addWall function returns unknown for missing wall data and for restricted heat-shrink recovery when only fully recovered wall data are available. Adding tape outside an already unknown primary sleeve cannot establish the completed OD. An explicitly present unresolved layer must remain distinguishable from intentional absence; preserve the 1.17 correction.
+
+The current model fixes the primary sleeve beneath every additional protection layer. The current reorder controls cannot put tape below that primary. A promise to resize the primary after later underlay additions requires an explicit representation of that order, not inclusion of all tape in every sleeve's underlay.
+
+The existing Problems model has no persistent acknowledgment/checklist state. Installed lacing is also not yet a modeled protection assignment: the inspected accessory path supports ties, while the protection editor offers sleeve and tape. A lacing catalog record or zip tie is not an installed lacing layer. These are bounded additions needed for the new workflow, not existing features to claim completed.
+
+#### Controlling construction workflow and presentation
+
+The customer's newest instruction is controlling: **sleeving is the required first construction choice; tape and lacing are optional.** This supersedes any reading of earlier completed-stack/pilot language as requiring all three materials on every harness. Include each material only when it is actually used.
+
+- For label/clear construction recommendations with no assigned relevant sleeve, show the exact reason **NEED TO ADD SLEEVING FIRST**. This is not a global ban on drafting, saving, editing label text or retaining an existing project. A selected family without an exact size should expose the size recommendation/acceptance action; it must not masquerade as an installed sleeve.
+- Once a sleeve exists, do not demand tape, lace or an arbitrary dummy layer. Absent optional material contributes no thickness and no BOM quantity.
+- Do not show the missing-sleeve reason when a sleeve exists but is too small or its installed diameter is unknown. Use the actual reason.
+- Show actionable unavailable/failed-fit reasons in **CAPS**, consistently in the sizing summary, Browse explanation and Problems. Preserve exact part identifiers and user-entered label text. Use concise reasons with details available in Fit details; no capitalization change to the customer's printed text.
+- Selecting a sleeve type/family must promptly expose its appropriate recommendation and **Use Recommended Size** when a supported candidate exists. Show the exact size/part, relevant diameter in project inches and a short basis. Acceptance assigns that exact ID and is undoable. Searching, highlighting and choosing a family do not silently choose an arbitrary part.
+- Distinguish no compatible catalog size, missing dimensional data, already using the recommendation and a locked assignment. Do not disable the action with one generic explanation for all these states.
+
+#### Practical estimates and exact catalog correction
+
+The normal design workflow must be usable before a physical harness is built. Supply a documented modeled or bounded diameter estimate from routed wires and the actually selected construction where data support it. Show **Recommended size — estimated** / the applicable qualification separately from final installed-fit status. Measurement is an override and a way to resolve an unsupported construction; it is not a mandatory first step for every otherwise supported sleeve.
+
+This clarifies the earlier recommendation policy: an honestly identified dimensional planning recommendation can precede final installation checks. Unresolved installation-path/contact/process reviews stay visible in Problems/Fit details and must not be presented as a completed installed-fit pass. Known incompatibility, no justified geometry bound, or an actual unresolved installed layer must never be converted to zero thickness or a fabricated candidate just to activate the button. Preserve independent text/stock, axial length, wrap and physical-fit outcomes.
+
+Correct the immediate DR-25 catalog gap with exact, source-backed identities and an existing-profile update path. Manufacturer verification confirms **5039264026 = DR-25-3/8-0-SP**:
+- [TE product 5039264026](https://www.te.com/en/product-5039264026.html) lists expanded ID minimum 9.53 mm, recovered ID maximum 4.8 mm and nominal fully recovered wall 1.02 mm.
+- [TE product 5039274019](https://www.te.com/en/product-5039274019.html) identifies the current quarter-inch spool.
+- [TE DR-25 customer drawing C2](https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=DR-25&DocType=Customer+Drawing&PartCntxt=5039264026) is the design reference linked by TE. It uses 9.52 / 4.75 mm for the 3/8 size and 6.35 / 3.18 mm for the 1/4 size. Preserve source precision, limits, wall basis and provenance instead of silently mixing rounded product-page and drawing values.
+- [TE DR-25 catalog](https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=1654025_Sec3_DR-25&DocType=Catalog+Section&PartCntxt=5039264026) establishes that restricted recovery produces a thinner wall than full recovery. Fully recovered nominal wall is not the exact installed wall over an arbitrary bundle.
+- That catalog and [TE instruction 408-160187 Rev A](https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=408-160187&DocType=Specification+Or+Standard&PartCntxt=5039264026) prefer the largest usable size that recovers appropriately. The existing generic recommender picks the smallest passing size. Resolve and document the family-specific ranking/usable-range policy; the instruction's percentage range is based on as-supplied outside diameter, so do not copy it onto expanded inside diameter without establishing the dimensional basis.
+
+Adding a larger catalog row alone will not fix downstream label geometry: implement and test an explicit restricted-recovery estimate/bound with stated assumptions, or an appropriate supported geometry path. Do not label recovered-wall arithmetic as a manufacturer-specified installed OD. Do not claim the entire DR-25 family complete after one added size. Keep catalog replacements reviewable and preserve the customer's existing library; Restore Defaults is not the remedy.
+
+#### Nonblocking optional-material checklist
+
+After an actual new sleeve assignment, create branch/location-specific review items in Problems for each absent optional material, for example:
+
+- **NO TAPE ASSIGNED — REVIEW IF REQUIRED**
+- **NO LACING ASSIGNED — REVIEW IF REQUIRED**
+
+These are reminders, not construction errors and not recommendation/Save blockers. Offer a deliberate **Not required for this branch** decision and a way to revisit it. This is a workflow design decision implementing the customer's request for a final-check checklist.
+
+Persist the decisions through save/reopen and Undo/Redo. A new committed sleeve choice should bring the relevant optional review back once; mere search, highlighting, refresh, reopening or reselecting the same assignment must not generate duplicates. Each branch/material has one applicable reminder. Adding the material resolves absence, while missing dimensions or incomplete coverage remain separate meaningful diagnostics. Partial tape/lace coverage may be intentional; no whole-branch wrapping requirement is implied. Do not create fictitious layers or BOM items when the user records Not required.
+
+#### Later construction changes and sizing dependencies
+
+Adding, changing, removing or explicitly reordering tape/lace must recompute the affected local geometry and sleeve, label and clear-cover recommendations. Use actual intervals and inside-to-outside order.
+
+Provide a bounded way to represent optional layers beneath or outside the primary sleeve. Preserve old projects' current order on migration; moving an existing layer is deliberate. Material below a sleeve changes its underlay; material outside it affects only the relevant downstream geometry. Do not count every layer twice or assume that all tape belongs underneath.
+
+For lacing, implement a minimal genuine installed-lacing path with material/presence, affected interval and justified installed-build/envelope or measured local geometry. Distinguish a local knot/protrusion from a uniform wall. Do not substitute a tie, a purchased spool, or a fabricated conversion from cord dimensions. A full stitch/spool-consumption engine remains separately scoped; if the installed-lacing geometry path is not delivered, explicitly leave that portion outstanding rather than calling a checklist-only implementation complete.
+
+Keep automatic recalculation separate from silent reassignment. Preserve the established **Automatic / Manual / Locked** policy and explicit recommendation acceptance: refresh proposals and fit results; retain manual and locked assignments, showing changed-fit warnings. Respect branch locks. Apply each construction edit atomically for Undo/Redo.
+
+Refresh branch Properties, Problems and the sizing editor at the relevant committed change; do not let an open/reopened label editor retain stale stack inputs. The current label dialog snapshots the stack at open, so review the actual reachable update path.
+
+Preserve measured completed-OD overrides and their provenance. A relevant later layer change may make a measurement stale: mark its applicability for review rather than treating it as a fresh measurement or adding the same included layers twice. Do not invalidate unrelated printer/text measurements.
+
+#### Next implementation handoff and focused verification
+
+Proceed with the next unused development preview, expected **CatalogReview1.18**, on the existing feature branch. The scope above is ready for Codex now. **No new DYMO physical measurement is required before these changes.** The installed 18058 pilot in 39.38 and final installed-text calibration remain pending and independent. Preserve the recorded empty A18054 observations without creating universal shrink factors.
+
+Use real bundled Nomex/DR-25 data in regression cases, and explicitly identified synthetic geometry only where needed for controlled boundaries. Verify the no-sleeve CAPS reason, sleeve type to valid candidate to exact acceptance, optional omissions without blocking, reminder acknowledgment/reappearance without duplication, added inner versus outer tape, genuine lacing geometry changes, retained locks/manual selections, measurement applicability and shared Recommended identity in Browse. Include the current 0.25 in display/quarter-inch DR-25 failure case and a supported larger candidate, with the test's exact diameter and margin stated. Preserve genuine no-fit/unknown cases.
+
+Keep the customer handoff flat: Test 1, Test 2, ... with one outcome per test. The previous blocked Test 5 needs a usable sufficiently defined case in the new build; do not fabricate a user measurement or record its pass in advance. Existing required build/CI gates and relevant persistence/Undo verification still apply. Scrolling inside Fit details is accepted.
+
+**Status:** customer results and revised workflow recorded; source/catalog causes reviewed; next Codex scope prepared. No application source, build, CI dispatch, active project, active user library, upstream/main merge or external message was changed by this documentation review. The future implementation and its customer acceptance remain outstanding.
