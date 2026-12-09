@@ -3933,3 +3933,17 @@ Keep the next combined fit implementation handoff pending the two geometry answe
 Known search-entry and muted-unassigned-control corrections remain ready to scope. Preserve valid completed UI work if it already exists. The confirmed “8” display can be supported as a native setting identifier without an invented point conversion. Keep the recommendation area visible with either an exact supported recommendation or the specific missing input; do not mark recommendation acceptance passed from material availability alone.
 
 The active Codex status instructions are updated to these corrections. No new application build, issue comment or mutation of the active user project/library is performed by this documentation update.
+
+
+### 39.37 A18054 follow-up — empty shrinking confirmed; flattened measurement reported
+
+**Recorded:** December 9, 2026 (America/New_York), after §39.36. The user states: “It was shrink empty and i pressed the tubing flat to measure ‘true’ width.” Preserve prior records; the previously open empty-versus-substrate question is now resolved.
+
+- **Confirmed:** the sample was heated while empty, with no wire/bundle constraining it. Treat the readings as an observed unconstrained sample, not an installed-on-harness calibration. Empty shrinking does not establish that the product reached its manufacturer's fully recovered minimum size.
+- **Confirmed:** the user flattened the tubing for a width measurement. Preserve that method. The remaining narrow clarification is whether the reported post-shrink black-letter heights (0.044, 0.052, 0.065, 0.118 in) were measured in that flattened state, after cooling, or whether “true width” describes only the tube body's edge-to-edge measurement. Do not assume an arc/chord correction or reinterpret the separately confirmed 0.136 in round diameter.
+- The diameter/circumference correction and raw LCD-symbol record in §39.36 remain valid. Do not ask again whether the sample was empty, whether 0.136 was intended as diameter, or for proof of the native size display.
+- Original cartridge identity and print setup (mode, Normal/Narrow, Bold on/off) remain useful metadata. If the user does not remember a setting, record it as unknown; do not invent it or demand a whole repeated pilot solely to fill that metadata.
+
+**Coding/measurement decision:** known material-search entry and muted-unassigned UI corrections can proceed independently. Keep final installed-fit coefficients and recommendation acceptance pending an applicable installed test. After clarifying which flattened dimension was measured, choose the smallest useful sample on a measured finished wire/bundle rather than automatically repeating the entire nine-specimen plan. Include the actual underlying tape, lace and sleeving in that local build measurement. Retain the user's supplied empty-sample values as raw experimental observations; they do not supply a universal shrink factor for every font, stock or installed diameter.
+
+The active Codex instructions are updated to remove the resolved empty-versus-substrate question. Documentation only; no application build or mutation of the user's active project/library is performed.
