@@ -3773,3 +3773,56 @@ A future applicable profile may show Estimated fit when its entire predicted hei
 The next handoff is CatalogReview1_16_Codex_Instructions.txt, accompanied by RHINO5200_Measurement_Worksheet.xlsx for the proposed specimens. Tests must reproduce ordinary click/type without test-only pre-clearing, the full existing-project library update path, independent stock warnings with Unknown installed fit, profile applicability, changed-field persistence and reported display modes. Preserve the passes above and focus the next human review on corrected failures and affected regressions.
 
 **Status:** 1.15 customer results reviewed; confirmed search-entry defect and unresolved DYMO candidate absence recorded; equipment/measurement plan verified; 1.16 correction instructions prepared. Application correction, physical observations/calibrated coefficients, blocked recommendation acceptance and unreported new-field persistence remain outstanding. No active user library/project mutation, issue comment, public release or upstream/main change was made by this review.
+
+
+### 39.34 CatalogReview1.15 — DYMO availability resolved; measurements take priority
+
+**Recorded:** December 9, 2026 (America/New_York), following the user's correction and image(20261209-134559).png. This append preserves §39.33 as history and supersedes its absent-DYMO investigation and immediate full 1.16 implementation handoff.
+
+#### New evidence and corrected diagnosis
+
+The user reports that DYMO is now showing in label creation after recognizing that the earlier outer Parts Library was closed using X rather than confirmed with OK. The new screenshot is still CatalogReview1.15 and shows **13 choices: all ten DYMO records, the two TE TMS-SCE records and None**. No application update was needed to expose those entries.
+
+The selected row and the chooser's Selected status are still **None (unassigned)**. A tooltip over 18052 does not constitute selection. Therefore this screenshot proves current picker availability, not a committed material assignment, its fit results, or persistence across a later restart.
+
+Read-only verification of [MainWindow::editLibrary()](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/a244fd46ca68ab4dfb1682f7fbdd2aa6ca791157/src/app/ui/MainWindow.cpp) confirms that the save and current-model update occur only after the outer library returns Accepted. The user's explanation is consistent with a previously uncommitted library draft. The earlier wording “missing material choices” describes an observation; a missing-material implementation defect has not been established.
+
+~~Investigate absent DYMO entries and implement a library synchronization/eligibility correction for the reported symptom.~~ **Superseded:** availability is resolved in 1.15 after completing the save workflow. Do not request the user's library/project copies or spend another implementation cycle investigating this resolved symptom without new contradictory evidence. Preserve deliberate outer OK/Cancel semantics; do not introduce autosave on X.
+
+#### Acceptance correction
+
+| Check | Latest status |
+|---|---|
+| CR115-01 | User-reported library-update pass retained, with the saving-workflow correction documented. No independent later-restart persistence claim is added. |
+| CR115-02 | **DYMO availability resolved and visually confirmed.** The distinct confirmed None-prefix first-entry defect and muted-unassigned appearance request remain open. Do not mark the whole check passed. |
+| CR115-03 | Automatic installed-fit expectation remains open. Selected-material print-height warning needs the short recheck below; do not call it broken solely from earlier None-selected screenshots. |
+| CR115-04 | Prior clear/375 search pass retained; qualified size-recommendation acceptance still pending. |
+| CR115-05 | Connector-distance pass retained. |
+| CR115-06 | User-display passes at actual 3200 × 2000 / 100% and 150% retained; unreported new-field persistence checks remain pending. |
+
+The confirmed first-entry defect from §39.33 is unaffected by the library-save correction: the assigned display string becomes editable query text, and the existing test selects all before typing. Browse now provides a usable material-selection route while that separate correction remains queued.
+
+#### Revised sequencing decision
+
+**Measurements next; hold the full new 1.16 implementation/build handoff until the initial physical observations are reviewed.** This changes the earlier “send Codex now” recommendation because the principal material-availability obstacle has been resolved in the existing build. Preserve legitimate work already completed if Codex has already started; do not revert unrelated changes. Send only a brief scope correction to an already-running task to remove the resolved absent-DYMO investigation.
+
+Before printing the pilot, perform one short existing-build check:
+
+1. In the currently open Label Type chooser, explicitly select **DYMO RHINO black on yellow, 19 mm, 18058**.
+2. Accept that chooser with OK and return to the label editor.
+3. Keep the existing three-line **43 pt on-screen test** and inspect the independent printable-height warning. The previous estimated H was 2.00417 in = 50.905918 mm, exceeding the selected stock's nominal 19 mm envelope.
+4. Record/screenshot whether the uppercase estimated stock-height warning appears. The expected result is not yet a human pass. Installed circumference may still remain Unknown until applicable measurements exist.
+
+This revisits the warning check for a specific new reason: an exact material is now available to select, whereas the preceding tests had None. It is a software test only; 43 desktop points is not an instruction for a native RHINO 5200 font setting.
+
+Begin the unchanged nine-specimen pilot with the **three planned 18058 specimens** in RHINO5200_Measurement_Worksheet.xlsx. Review those readings and the surface-arc measurement method first, then complete the planned 18056 and 18052 sets. This changes the order of collection, not the printer/media assumptions or the specimen plan. No physical observations, measured coefficients or calibrated-fit pass have been received.
+
+Retain the original independent measurements: native printer settings and exact text; actual ink width/height and raw sleeve length before heating; installed axial ink width, surface-arc block height and piece length after cooling; completed substrate OD before the marker and OD over the installed marker. Include the actual under-marker construction and do not double count it. Clear-cover testing remains a separately recorded later stage. Three initial repetitions cannot establish general applicability to all fonts, messages or diameters.
+
+#### Remaining next-build scope
+
+Keep these requirements queued for the next combined correction: ordinary clean first-entry searches; muted but operable unassigned selectors; independent print/branch/installed/cover results; evidence-based native-printer/measurement support after observations are reviewed; preservation of RT-375 CLEAR/RNF identity, connector-edge placement, exact/pinned/custom records, no-cover BOM behavior and prior passes. Use the short selected-material recheck to decide whether an actual print-height warning change is needed. No new save-on-X or other unrelated UI feature is added.
+
+The existing CatalogReview1_16_Codex_Instructions.txt has been revised to this decision. Its previous version remains historical; it must no longer launch a missing-DYMO investigation. The measurement workbook is unchanged.
+
+**Status:** availability issue closed for the reported 1.15 case; prior instructions corrected; physical measurements prioritized. Selected-material warning recheck, physical data/calibration, search-entry/muted-placeholder correction and the remaining qualified recommendation acceptance are outstanding. This review changed documentation only; no application build, user project/library mutation, external message or issue comment was performed.
