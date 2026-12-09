@@ -3993,3 +3993,16 @@ Review that first specimen before making more. If the method is usable, one iden
 The selected-material software recheck from §39.34 remains unreported: select exact 18058 using Browse/OK, then observe the independent warning for the existing three-line 43-desktop-point example. This is not a native-printer instruction and must not be marked passed without a result. Current DYMO availability, clear/375 search, connector-distance and actual 3200×2000 / 100% and 150% passes stay preserved.
 
 The current Codex handoff is revised to the bounded UI scope and the above pilot. Documentation has been updated; no application code, new build, external task submission, user project or active library has been changed by this review.
+
+
+### 39.39 CatalogReview1.16 scoped material-selector correction
+
+Recorded December 9, 2026 (America/New_York). Application commit a437aad606ee75498882dc78f164f59aca6d84ad on feature/catalog-stage-2a. Section 39.38 supersedes the earlier broad build hold for this limited UI work. The existing independent fit calculations, catalog records, recommendation rows and no-cover semantics are retained; no physical calibration coefficients are added.
+
+- The first physical typing edit replaces the committed identity instead of appending; subsequent edits retain the query. Explicit selection, not search, updates the identity. Both shared material selectors use the same behavior.
+- Unassigned text uses the disabled-text palette color without disabling the field, dropdown or Browse. Editing and assigned identities use normal contrast. Material numeric stock widths and expanded dimensions use project units; canonical catalog size designations and exact part numbers remain intact.
+- Regression changes exercise real mouse typing without selectAll/clear, assigned and unassigned contrast, Tab typing, explicit Browse selection of 18058 and three-line desktop 43-point estimated print-height warning. Existing independent measured warnings, recommendation, one-step Undo/Redo and project reopen checks remain.
+- Confirmed empty A18054 observation (RHINO 5200, FAN, Bold ON, Normal, cooled flattened black ink, inches): XXS 0.0585 to 0.044; XS 0.0765 to 0.052; S 0.1305 to 0.065; displayed 8: 0.256 to 0.118. Piece length 4.846 to 4.761; initial flat tube width 0.3455; reported final round diameter 0.136. No point-size interpretation, arc correction, universal factor or text-width inference. Installed 18058 on a measured finished branch including wire, tape, lace and sleeving remains pending.
+- Local catalog material, Pro8 B/C and ABC termination validators passed; git diff --check passed. No local Qt/CMake/MSVC build environment available. Full feature-fork CI dispatched at https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/48397425759; results and verified archive pending. Do not interpret a dispatched job as a passing build.
+
+The resolved DYMO availability, outer-library OK/no autosave, clear/375 searches, connector-relative placement, prior display passes and existing project/library data are preserved. Installed-label calibration and broader recommendation acceptance remain pending.
