@@ -4663,3 +4663,14 @@ The downloaded Windows x64 preview from [CI run 48648718925](https://github.com/
 CI logs confirm 21/21 suites passed on each of Windows, Linux and macOS. The native Windows log records a pass for `dr25NominalCatalogRows`. The test checks all eleven nominal inch sizes in both result views and their exact TE identities after selection, using a saved and reloaded catalog. The separate Pro8-only job was skipped.
 
 Customer acceptance remains pending for the two §39.57 checks. With the eleven parts already installed in 1.20, open 1.21 using the existing library. Test 1 reads the sizes in the Family / nominal size column of general Catalog results. Test 2 checks that Heat Shrink catalog search for `5039294018` displays `3/16 in - DR-25` and selecting the row shows the same TE part and designation `DR-25-3/16-0-SP`.
+
+### 39.59 — CatalogReview1.21 customer acceptance (2026-12-10)
+
+The customer reported both §39.57 tests passed. These results close the pending checks recorded in §39.58.
+
+| Customer check | Result |
+|---|---|
+| Test 1 — DR-25 sizes in Parts Library → Catalog | Pass. The customer could read the nominal inch size beside the exact TE part number on all eleven DR-25 result rows before opening a row. |
+| Test 2 — Exact part in Heat Shrink catalog records | Pass. Searching `5039294018` showed `3/16 in - DR-25`. Selecting the row showed the same TE part and designation `DR-25-3/16-0-SP`. |
+
+~~§39.54 request to show nominal DR-25 sizes beside the TE part numbers in catalog results~~ completed and accepted in CatalogReview1.21.
