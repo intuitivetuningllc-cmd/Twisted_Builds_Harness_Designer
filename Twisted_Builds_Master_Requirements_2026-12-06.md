@@ -4608,3 +4608,13 @@ Results use the §39.53 customer numbering. The four screenshots show `CatalogRe
 | 11 | Pass from screenshot for the missing-measurement behavior | The ENGINE SPEED label uses DYMO 18056. The dialog reports estimated required diameter about 0.650 in and available about 0.202 in. The label row reports no candidate meeting diameter and text bounds. The clear-cover row identifies missing installed marker build or over-marker outside diameter and four further inputs. Both Use Recommended actions are disabled. The 1.95343 in suggested cover length is an axial estimate. Physical cover size remains undetermined. |
 
 Together with §39.54, all eleven customer check outcomes are accounted for. The fractional DR-25 catalog-row display requested in Test 2 remains open. A positive label/clear-cover recommendation with adequate part and installation data, and physical installed calibration, remain separate from this missing-input check. No repeat of these four checks is needed on this build.
+
+### 39.56 — CatalogReview1.21 handoff for readable DR-25 sizes in Parts Library (2026-12-10)
+
+Status: scoped for implementation on `feature/catalog-stage-2a`. Customer outcomes from §§39.54–39.55 stand.
+
+Show the nominal inch size alongside the exact TE part number on each of the eleven standard-reel DR-25 result rows. The size must be readable before a row is opened, in the general Catalog results and the Heat Shrink catalog-record results. Use the existing documented nominal designation for the record. Keep fractional spellings such as `3/16 in` and `3/8 in`, including for records saved by earlier catalog updates. The existing library with all eleven records should gain the display on opening the preview. Preserve exact-part search, selection, identities, saved assignments and fit calculations.
+
+Acceptance examples: `5039294018` shows `3/16 in`, `5039274019` shows `1/4 in`, and `5039264026` shows `3/8 in`. Verify all eleven against §39.52 and the source-backed catalog records. Keep stored dimensional values at their original precision.
+
+Delivery: run the targeted catalog checks and existing CI, publish the Windows x64 development preview through the existing workflow, and append the verified build, artifact and test results here. Provide two short customer checks, labeled Test 1 and Test 2: read the sizes directly from DR-25 catalog results, then search an exact TE number in the Heat Shrink catalog and verify the row and selected record agree. Positive label/clear-cover fit and installed DYMO calibration remain open as separate work.
