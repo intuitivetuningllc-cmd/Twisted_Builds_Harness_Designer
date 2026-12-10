@@ -4435,3 +4435,22 @@ All five new Windows customer results are pending. Earlier 1.17 passes (1, 2, 3,
 ### 39.49 CatalogReview1.19 customer observation on the S54 project copy
 
 December 10, 2026. On the 10 in branch from ECU Pro 8 Conn A to its first junction (32 wires, displayed bundle diameter 0.41 in), the DR-25 size menu shows only `5039274019` at approximately 0.25 in inside. Properties reports a missing assigned sleeve record `seed-hs2-1-2` and no compatible size. Use Recommended Size is disabled. The displayed size is smaller than the bundle. The 1.19 DR-25 update also contains a 3/8 in record, which is likewise smaller than this bundle. Follow up on larger documented DR-25 sizes and the unresolved assignment for this project. Tape and lacing are optional. The separate upper A–B check in `CatalogReview119_Tape_Test.tbh` is still pending customer verification.
+
+
+### 39.50 CatalogReview1.19 customer acceptance results and Properties panel overflow
+
+**December 10, 2026 (America/New_York).** Customer opened the actual four-connector `CatalogReview119_Tape_Test.tbh` fixture and reports all five checks passed. This supersedes the pending customer status in 39.48 and 39.49 for the controlled fixture only.
+
+| Check | Result |
+|---|---|
+| Test 1 | PASS. A–B recommended the smaller 1/4 in DR-25 `5039274019` with the tape-underlay estimate, while 3/8 in `5039264026` was assigned. |
+| Test 2 | PASS, customer confirmed applying recommended size. |
+| Test 3 | PASS, customer confirmed Undo and Redo. |
+| Test 4 | PASS, customer confirmed updating the tape underlay order. |
+| Test 5 | PASS. C–D reports MISSING UNDERLAY DIMENSIONAL DATA and disables the recommendation. |
+
+**New UI defect.** In both customer screenshots the right-hand Properties dock has a horizontal scrollbar, the sizing messages and Use Recommended Size button extend beyond its visible right edge, and the branch-layer summary contains a long catalog identifier. Investigate content minimum widths, wrapping/elision and the scroll-area sizing policy. Fit fields, buttons and readable warning/recommendation text within the available dock width. Display human-readable layer names and part numbers with full underlying identifiers available in details as needed. Keep vertical scrolling when genuinely required. Verify on the customer's previously reported 3200 × 2000 display at 150% and 100% scale, and when resizing the dock. Preserve the passing sizing behavior. Number future manual checks individually as Test 1, Test 2, etc.
+
+The larger DR-25 catalog coverage and missing legacy assignment in the S54 project (39.49), real-harness review, and installed DYMO calibration remain open.
+
+**Development model guidance (recommendation, not a changed account setting).** GPT-6.2 Sol High at Standard speed is the suggested daily default for both requirements/verification in ChatGPT Work and implementation in Codex. Medium is suitable for well-scoped routine work, Extra High for hard dimensional logic, cross-component debugging, migrations and independent reviews, and GPT-6.2 Astra for particularly difficult unresolved issues when available. Reasoning effort affects thinking budget, latency and usage; a lower effort can miss edge cases and higher effort cannot guarantee correctness. Preserve source verification, automated regression checks and customer acceptance regardless of model. [OpenAI Work and Codex](https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex) and [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning).
