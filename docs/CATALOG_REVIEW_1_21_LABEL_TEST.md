@@ -6,17 +6,11 @@ and open a copy. All inputs are preloaded.
 
 ## Where to click
 
-1. Select **Layout**. There is one 200 mm branch called **Label test branch**
-   between connector **A** (left) and **B** (right). The label is near A,
-   with a 20 mm nearest-edge gap. Zoom in on the branch if the workspace
-   overview is small.
-2. Double-click the existing two-line **ABC / D** label tag on that line.
-   This opens **Size label and clear cover**. Alternatively click the tag
-   once and choose **Size Label / Clear Cover...** in Properties. Do **not**
-   click Add Label.
-3. Use the **Lengths** tab. The label stock is already DYMO 18057, and the
-   protection layer starts None. The editor proposes DYMO 18057 and
-   TE Connectivity RAYCHEM RT-375 NB16104001 (clear, 3/8 in spool).
+If the window title says **Add Label**, cancel the open Browse chooser, then cancel **Add Label** to return to the layout.
+
+1. In **Layout**, find connector **A** at the left end of the 200 mm branch. Zoom in on the small rectangular tag hanging **below the branch near A**. Click the letters inside that tag. Selecting the branch line itself shows **Sleeving** and **Add Label** in Properties.
+2. With the tag selected, click **Size Label / Clear Cover...** in Properties. Double-clicking the tag also opens this editor.
+3. Check that the window title says **Size label and clear cover** and the text box already shows **ABC** on the first line and **D** on the second. Stay on **Lengths**. DYMO **18057** is already selected and the protection layer starts at **None**. The saved label contains the inputs for the clear-cover checks.
 
 [Actual application layout close-up](fixtures/catalog-review-1.21-label/positive-label-branch.png) |
 [Editor screenshot](fixtures/catalog-review-1.21-label/positive-label-editor.png)
