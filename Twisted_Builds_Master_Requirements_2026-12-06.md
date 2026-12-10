@@ -4595,3 +4595,16 @@ Customer test numbers follow §39.53 and the packaged guide. The screenshots sho
 **Requested catalog change.** On each DR-25 result row show the nominal size as an inch fraction alongside the TE numeric part number. A readable display such as `DR25-3/16` or `3/16 in` should let the user identify the size before opening details. Example: existing catalog record 5039294018 is 3/16 inch. Use the existing nominal designation for each of the eleven rows, retain the exact catalog identity, and keep a display alias distinct from a manufacturer part number. Scope is result readability. The screenshots give no reason to change the sizing formula.
 
 **Focused recheck.** Distributed the exact unmodified 34,162-byte synthetic project from the verified package (SHA-256 `924623a198466c741f7bae221e0865a344b451da2473dba40ed4cff2f085ddd7`). Identifiers are connectors A and B only, one 10-inch branch, 0.41-inch bundle, initially no sleeve or added layers. Check Tests 3 and 4 together, then Test 10 with a single full-length 80%-overlap under-sleeve tesa layer and zero extra turns at both ends. Test 11 uses the completed synthetic construction. No repeat of previously accepted checks is requested.
+
+### 39.55 — CatalogReview1.20 final customer recheck on the supplied A–B project (2026-12-10)
+
+Results use the §39.53 customer numbering. The four screenshots show `CatalogReview120_DR25_Test.tbh` running in CatalogReview1.20. This entry closes the pending outcomes from §39.54 for the tested scenarios.
+
+| Test | Result | Evidence |
+|---|---|---|
+| 3 | Pass from screenshot | On the 0.41-inch bare bundle, Size still reads “Choose a size”. DR-25 5039254029 (3/4 in) is proposed with a displayed 0.45 in required passage and Use Recommended Size is available. |
+| 4 | Pass per customer and screenshot | After acceptance, Size shows 5039254029 (0.75 in inside) and the panel reports that the recommended size is already assigned. |
+| 10 | Pass per customer for the sizing change | One full-length tesa 51036 PV2 underlayer is shown. Estimated underlay reads 0.51 in, required passage 0.56 in, and the accepted DR-25 is 5039244037 (1 in). The displayed tape SKU is 51036-01266-02, a different SKU from the 51036-00060-02 in the scripted instructions. The image shows the accepted state; overlap and end-turn fields are outside this view. |
+| 11 | Pass from screenshot for the missing-measurement behavior | The ENGINE SPEED label uses DYMO 18056. The dialog reports estimated required diameter about 0.650 in and available about 0.202 in. The label row reports no candidate meeting diameter and text bounds. The clear-cover row identifies missing installed marker build or over-marker outside diameter and four further inputs. Both Use Recommended actions are disabled. The 1.95343 in suggested cover length is an axial estimate. Physical cover size remains undetermined. |
+
+Together with §39.54, all eleven customer check outcomes are accounted for. The fractional DR-25 catalog-row display requested in Test 2 remains open. A positive label/clear-cover recommendation with adequate part and installation data, and physical installed calibration, remain separate from this missing-input check. No repeat of these four checks is needed on this build.
