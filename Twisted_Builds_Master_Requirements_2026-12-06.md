@@ -4573,3 +4573,25 @@ Use [the packaged guide](https://github.com/intuitivetuningllc-cmd/Twisted_Build
 | Test 11 (supplemental) | Label sizing identifies uncertainty in clear-cover fit when marker and insertion measurements are missing | 11 |
 
 All eleven customer results are pending at handoff. The five reported CatalogReview1.19 passes stand. The 1.20 model results are planning estimates. The real S54 branch and physically installed label and clear-cover combinations remain separate checks. For future task handoffs, identify which reasoning settings apply in ChatGPT and in Codex before the task starts.
+
+### 39.54 — CatalogReview1.20 customer results and DR-25 catalog display (2026-12-10)
+
+Customer test numbers follow §39.53 and the packaged guide. The screenshots show CatalogReview1.20 running the earlier `CatalogReview119_Tape_Test.tbh` project and the customer's S54 test copy. Neither set of branch screenshots shows the supplied `CatalogReview120_DR25_Test.tbh` project.
+
+| Test | Customer result and scope |
+|---|---|
+| 1 | Pass. Library update accepted. |
+| 2 | Pass for catalog coverage. All eleven TE DR-25 rows are visible among 26 broad search results. New display requirement below. |
+| 3 | Customer questioned 0.37 in. This was the assigned 3/8-inch sleeve 5039264026 on the 1.19 project's 7.87-inch, 0.16-inch-bundle A–B branch. Its recommendation line proposed 1/4-inch 5039274019. The 1.20 synthetic proposal before application remains pending. |
+| 4 | Customer reports the button applied 1/4 inch on the earlier test branch. On the S54 copy they also report using the button and the screenshot shows the 3/4-inch DR-25 5039254029 assigned on the 0.41-inch branch. Button behavior accepted in those cases. Exact supplied-file assignment remains to check with Test 3. |
+| 5 | Pass per customer for Properties layout. Individual scale settings were not restated in this report. |
+| 6 | Pass. S54 screenshot shows the restored approximate generic Heat shrink 2:1, 1/2 inch, before explicit DR-25 change. |
+| 7 | Pass per customer. S54 now shows the explicitly chosen DR-25 family and recommended 5039254029. |
+| 8 | Pass per customer for Undo. |
+| 9 | Pass. The tape is readable as tesa 51036 PV2, 51036-00060-02. The customer also saw the sleeve recommendation increase. |
+| 10 | The 1/2-inch proposal and assignment (5039304024) were on the earlier 0.16-inch test branch with two below-primary tesa layers, modeled underlay 0.28–0.30 in and required inside diameter 0.33 in. Exact 1.20 synthetic 3/4-to-1-inch case remains pending. No evidence here of a sizing regression. |
+| 11 | No result supplied. Pending customer check of clear-cover uncertainty. |
+
+**Requested catalog change.** On each DR-25 result row show the nominal size as an inch fraction alongside the TE numeric part number. A readable display such as `DR25-3/16` or `3/16 in` should let the user identify the size before opening details. Example: existing catalog record 5039294018 is 3/16 inch. Use the existing nominal designation for each of the eleven rows, retain the exact catalog identity, and keep a display alias distinct from a manufacturer part number. Scope is result readability. The screenshots give no reason to change the sizing formula.
+
+**Focused recheck.** Distributed the exact unmodified 34,162-byte synthetic project from the verified package (SHA-256 `924623a198466c741f7bae221e0865a344b451da2473dba40ed4cff2f085ddd7`). Identifiers are connectors A and B only, one 10-inch branch, 0.41-inch bundle, initially no sleeve or added layers. Check Tests 3 and 4 together, then Test 10 with a single full-length 80%-overlap under-sleeve tesa layer and zero extra turns at both ends. Test 11 uses the completed synthetic construction. No repeat of previously accepted checks is requested.
