@@ -67,6 +67,8 @@ SegmentPanel::SegmentPanel(Document *document, QWidget *parent)
     m_wires->setAccessibleName(tr("Wires through this segment"));
     m_family->setAccessibleName(tr("Sleeving type"));
     m_size->setAccessibleName(tr("Sleeving size"));
+    m_fit->setAccessibleName(tr("Assigned sleeve fit"));
+    m_recommendation->setAccessibleName(tr("Sleeving recommendation"));
     auto *lengthRow = new QHBoxLayout;
     lengthRow->addWidget(m_length, 1);
     lengthRow->addWidget(m_units);
@@ -311,7 +313,11 @@ void SegmentPanel::refresh()
             tr("MISSING SLEEVE DIMENSIONAL DATA ? %1").arg(family):tr("NO COMPATIBLE SIZE IN %1").arg(family));
         else {
             m_recommendedId=rec.sleeving->id;
-            QString text=tr("Recommended size ? estimated: %1 (underlay %2)").arg(rec.sleeving->sizeLabel,formatLength(*stack.primaryMaximumUnderlayMm,units));
+            const QString underlay = *stack.primaryMinimumUnderlayMm == *stack.primaryMaximumUnderlayMm
+                ? formatLength(*stack.primaryMaximumUnderlayMm,units)
+                : tr("%1 to %2").arg(formatLength(*stack.primaryMinimumUnderlayMm,units),
+                                     formatLength(*stack.primaryMaximumUnderlayMm,units));
+            QString text=tr("Recommended size ? estimated: %1 (underlay %2)").arg(rec.sleeving->sizeLabel,underlay);
             if(!rec.sleeving->extra.contains(u"applicationMinMm"))text+=tr("; needs %1 inside").arg(needed);
             if(s->sleevingId==m_recommendedId)text+=tr("\nRECOMMENDED SIZE ALREADY ASSIGNED");
             m_recommendation->setText(text);

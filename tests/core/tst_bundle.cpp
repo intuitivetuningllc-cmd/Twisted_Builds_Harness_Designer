@@ -137,7 +137,7 @@ private slots:
     void labelDimensionalStatesAndConstruction()
     {
         ProtectionStack stack;
-        stack.sections={{{0,100},6.35,{},false}};
+        stack.sections={{{0,100},6.35,{},false,6.35}};
         LayoutAccessory label;label.offsetMm=50;
         QJsonObject info{{u"measuredSubstrateOdMm"_s,6.35},{u"radialBuildMm"_s,0.35},
              {u"localProtrusionOdMm"_s,8.0},{u"measuredEndAOdMm"_s,6.35},{u"measuredEndBOdMm"_s,6.0},
@@ -183,6 +183,8 @@ private slots:
         auto anchor=localProtectionDiameter(layers,2,8),mid=localProtectionDiameter(layers,20,30);
         QVERIFY(anchor.estimated&&mid.estimated);
         QVERIFY(std::abs(*anchor.maximumMm-8.2)<1e-10);QVERIFY(std::abs(*mid.maximumMm-7.8)<1e-10);
+        QVERIFY(anchor.minimumMm&&std::abs(*anchor.minimumMm-8.2)<1e-10);
+        QVERIFY(mid.minimumMm&&std::abs(*mid.minimumMm-7.8)<1e-10);
         lib.catalogParts[0].remove(u"tapeThicknessMm");layers=evaluateProtection(branch,lib,bundle,0,true);
         QVERIFY(!localProtectionDiameter(layers,20,30).maximumMm);
         label.offsetMm=25;label.extra[u"labelSizing"]=QJsonObject{{u"measuredSubstrateOdMm"_s,9},{u"constructionBasis"_s,layers.constructionBasis}};
@@ -198,6 +200,90 @@ private slots:
         label.extra[u"labelSizing"]=QJsonObject{};
         g=labelGeometry(label,layers,10,12);QCOMPARE(g.substrate.maximumMm,std::optional(7.0));QVERIFY(g.substrate.estimated);
 
+    }
+
+    void tapePlyEnvelopesRespectCoverage()
+    {
+        auto lib=library();
+        const QJsonObject tape{{u"schemaVersion"_s,1},{u"manufacturer"_s,u"Test"_s},{u"category"_s,u"tape-wrap"_s},{u"type"_s,u"tape"_s},
+            {u"partNumber"_s,u"TAPE"_s},{u"verification"_s,u"source-backed"_s},{u"tapeWidthMm"_s,10},{u"tapeThicknessMm"_s,0.2}};
+        lib.catalogParts.push_back(tape);
+        auto branch=segment(u"wrap"_s,u"a"_s,u"b"_s,100);
+        ProtectionLayer layer;layer.id=u"tape"_s;layer.sleevingId=catalogReference(tape);
+        layer.extra[u"belowPrimarySleeve"]=true;branch.protectionLayers={layer};
+        const BundleDiameter bundle{4.0,1,{}};
+        const auto evaluate=[&]{return evaluateProtection(branch,lib,bundle,10,true);};
+        const auto near=[](std::optional<double> actual,double expected){return actual&&std::abs(*actual-expected)<1e-9;};
+        const auto rangeIs=[&](const ProtectionStack &stack,double a,double b,double lo,double hi){
+            const auto od=localProtectionDiameter(stack,a,b);
+            return od.estimated&&near(od.minimumMm,lo)&&near(od.maximumMm,hi);
+        };
+        // Integer ratios stay exact; a fractional ratio uses separate endpoints.
+        for(const auto &[overlap,low,high]:{std::tuple{0.0,4.4,4.4},std::tuple{50.0,4.8,4.8},
+                 std::tuple{80.0,6.0,6.0},std::tuple{20.0,4.4,4.8}}){
+            branch.protectionLayers[0].tapeOverlapPercent=overlap;
+            const auto stack=evaluate();
+            QVERIFY(rangeIs(stack,20,30,low,high));
+            QVERIFY(near(stack.primaryMinimumUnderlayMm,low));
+            QVERIFY(near(stack.primaryMaximumUnderlayMm,high));
+        }
+        auto &wrap=branch.protectionLayers[0];
+        wrap.offsetMm=20;wrap.lengthMm=60;wrap.fromNodeB=true;
+        wrap.tapeStartTurns=1.5;wrap.tapeEndTurns=0.5;
+        auto stack=evaluate();
+        // Measured-from B reverses the end bands: 0.5 turns at A,
+        // 1.5 at B. Fractional portions raise only the upper envelope.
+        QVERIFY(rangeIs(stack,21,29,4.4,5.2));
+        QVERIFY(rangeIs(stack,31,69,4.4,4.8));
+        QVERIFY(rangeIs(stack,71,79,4.8,5.6));
+        QVERIFY(rangeIs(stack,20,20,4.0,5.2)); // both sides of coverage boundary
+        QVERIFY(rangeIs(stack,30,30,4.4,5.2)); // both sides of anchor boundary
+        QVERIFY(rangeIs(stack,70,70,4.4,5.6));
+        QVERIFY(rangeIs(stack,80,80,4.0,5.6));
+        QVERIFY(near(stack.primaryMinimumUnderlayMm,4.0));
+        QVERIFY(near(stack.primaryMaximumUnderlayMm,5.6));
+
+        // Overlapping end bands (15 mm run, 10 mm bands). Independent
+        // envelopes, no assumption that the partial turns share a phase.
+        wrap.fromNodeB=false;wrap.lengthMm=15;
+        stack=evaluate();
+        QVERIFY(rangeIs(stack,21,24,4.8,5.6));
+        QVERIFY(rangeIs(stack,26,29,4.8,6.0));
+        QVERIFY(rangeIs(stack,31,34,4.4,5.2));
+        // A sub-width run or invalid clipped coverage cannot credit a
+        // steady-state minimum. Retain the available nominal upper estimate
+        // without substituting it for the unknown lower.
+        wrap.lengthMm=7;
+        stack=evaluate();
+        auto od=localProtectionDiameter(stack,21,26);
+        QVERIFY(!od.minimumMm&&near(od.maximumMm,6.0)&&od.estimated);
+        QVERIFY(!stack.primaryMinimumUnderlayMm&&near(stack.primaryMaximumUnderlayMm,6.0));
+        branch.sleevingId=u"pet-3"_s;
+        QCOMPARE(evaluate().primaryFit,SleevingFit::TooSmall); // known passage failure survives
+        branch.sleevingId=u"pet-9"_s;
+        QCOMPARE(evaluate().primaryFit,SleevingFit::Unknown);
+        branch.sleevingId.clear();
+
+        // A following sleeve cannot turn that unknown lower into its
+        // underlay or label contact/perimeter minimum.
+        lib.sleevings[2].extra[u"wallMm"]=0.5;
+        ProtectionLayer outer;outer.id=u"outer"_s;outer.sleevingId=u"pet-9"_s;
+        branch.protectionLayers.push_back(outer);
+        stack=evaluate();
+        QVERIFY(!stack.layers[1].minimumUnderlayMm&&near(stack.layers[1].maximumUnderlayMm,6.0));
+        QCOMPARE(stack.layers[1].fit,SleevingFit::Unknown);
+        QVERIFY(stack.layers[1].suggestedSleevingId.isEmpty());
+        od=localProtectionDiameter(stack,21,26);
+        QVERIFY(!od.minimumMm&&near(od.maximumMm,7.0));
+        LayoutAccessory label;label.offsetMm=23.5;
+        const auto geometry=labelGeometry(label,stack,3,5);
+        QVERIFY(!geometry.usablePerimeterMm&&!geometry.endAContactMm&&!geometry.endBContactMm);
+
+        branch.protectionLayers.pop_back();
+        branch.protectionLayers[0].offsetMm=90;branch.protectionLayers[0].lengthMm=20;
+        stack=evaluate();QVERIFY(!stack.layers[0].coverageFits);
+        od=localProtectionDiameter(stack,92,98);
+        QVERIFY(!od.minimumMm&&near(od.maximumMm,6.0));
     }
 
     void labelCoverConservativeBoundsAndAnchor()
@@ -256,7 +342,7 @@ private slots:
     void localLabelAndCoverFit()
     {
         ProtectionStack stack;
-        stack.sections = {{{0, 50}, 8.0, {}, false}, {{50, 100}, 10.0, {}, false}};
+        stack.sections = {{{0, 50}, 8.0, {}, false, 8.0}, {{50, 100}, 10.0, {}, false, 10.0}};
         LayoutAccessory label;
         label.offsetMm = 50;
         label.coverLengthMm = 31.25; // 20 mm legend -> 25 mm label -> 31.25 mm cover

@@ -35,12 +35,18 @@ bool hasInstallationConflict(const Sleeving &sleeving, const ProtectionLayer &la
            && (sleeving.innerDiameterMm <= 0 || sleeving.innerDiameterMm < *layer.installationClearanceMm);
 }
 
-SleevingFit intervalFit(const Sleeving &sleeving, double low, double high, double margin)
+SleevingFit intervalFit(const Sleeving &sleeving, std::optional<double> low, std::optional<double> high, double margin)
 {
-    const auto maximumFit = checkSleeving(sleeving, high, margin);
-    if (maximumFit != SleevingFit::Fits)
+    // A known failure at either endpoint remains meaningful, but passing
+    // only the available endpoint cannot establish fit of an unknown range.
+    const auto maximumFit = high ? checkSleeving(sleeving, *high, margin) : SleevingFit::Unknown;
+    if (maximumFit != SleevingFit::Fits && maximumFit != SleevingFit::Unknown)
         return maximumFit;
-    return checkSleeving(sleeving, low, margin);
+    const auto minimumFit = low ? checkSleeving(sleeving, *low, margin) : SleevingFit::Unknown;
+    if (minimumFit != SleevingFit::Fits && minimumFit != SleevingFit::Unknown)
+        return minimumFit;
+    return maximumFit == SleevingFit::Fits && minimumFit == SleevingFit::Fits
+        ? SleevingFit::Fits : SleevingFit::Unknown;
 }
 
 std::optional<double> addWall(std::optional<double> underlay, const Sleeving *sleeving)
@@ -200,13 +206,14 @@ ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &
     }
     std::sort(bounds.begin(), bounds.end());
     bounds.erase(std::unique(bounds.begin(), bounds.end()), bounds.end());
-    std::vector<bool> unknownUnderlay(result.layers.size(), false);
+    std::vector<bool> unknownMinimumUnderlay(result.layers.size(), false);
+    std::vector<bool> unknownMaximumUnderlay(result.layers.size(), false);
     std::vector<bool> unknownOuter(result.layers.size(), false);
     std::optional<double> bare = bundle.diameterMm > 0 ? std::optional(bundle.diameterMm) : std::nullopt;
     std::vector<size_t> order(segment.protectionLayers.size());
     std::iota(order.begin(),order.end(),size_t(0));
     std::stable_partition(order.begin(),order.end(),[&](size_t n){return belowPrimarySleeve(segment.protectionLayers[n]);});
-    bool primaryUnknown=false;
+    bool primaryMinimumUnknown=false, primaryMaximumUnknown=false;
     const auto *primary=library.sleeving(segment.sleevingId);
     for (size_t j = 1; j < bounds.size(); ++j) {
         ProtectionSection section{{bounds[j - 1], bounds[j]}, bare, {}};
@@ -214,18 +221,20 @@ ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &
         bool estimated = localLabelModel || !bundle.estimatedWireIds.empty();
         bool primaryApplied=false;
         const auto sleeveStatus=[&](const Sleeving *part){
-            if(!part||!section.outerDiameterMm||!section.minimumOuterDiameterMm)return;
-            const auto status=intervalFit(*part,*section.minimumOuterDiameterMm,*section.outerDiameterMm,marginPercent);
+            if(!part)return;
+            const auto status=intervalFit(*part,section.minimumOuterDiameterMm,section.outerDiameterMm,marginPercent);
             section.sleeveTooSmall|=status==SleevingFit::TooSmall;
             section.sleeveIncompatible|=status==SleevingFit::ShrinkTooLoose||status==SleevingFit::BelowApplicationRange;
         };
         const auto applyPrimary=[&]{
             if(primaryApplied)return;
             primaryApplied=true;
-            if(section.outerDiameterMm&&section.minimumOuterDiameterMm){
-                result.primaryMinimumUnderlayMm=std::min(result.primaryMinimumUnderlayMm.value_or(*section.minimumOuterDiameterMm),*section.minimumOuterDiameterMm);
-                result.primaryMaximumUnderlayMm=std::max(result.primaryMaximumUnderlayMm.value_or(*section.outerDiameterMm),*section.outerDiameterMm);
-            }else primaryUnknown=true;
+            if(const auto low=section.minimumOuterDiameterMm)
+                result.primaryMinimumUnderlayMm=std::min(result.primaryMinimumUnderlayMm.value_or(*low),*low);
+            else primaryMinimumUnknown=true;
+            if(const auto high=section.outerDiameterMm)
+                result.primaryMaximumUnderlayMm=std::max(result.primaryMaximumUnderlayMm.value_or(*high),*high);
+            else primaryMaximumUnknown=true;
             if(segment.sleevingId.isEmpty())return;
             section.sleeveAssigned=true;sleeveStatus(primary);
             section.outerDiameterMm=addWall(section.outerDiameterMm,primary);
@@ -246,12 +255,14 @@ ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &
                 estimated = false;
             }
             fit.estimatedUnderlay |= estimated;
-            if (const auto underlay = section.outerDiameterMm) {
-                fit.minimumUnderlayMm = std::min(fit.minimumUnderlayMm.value_or(section.minimumOuterDiameterMm.value_or(*underlay)), section.minimumOuterDiameterMm.value_or(*underlay));
-                fit.maximumUnderlayMm = std::max(fit.maximumUnderlayMm.value_or(*underlay), *underlay);
-            } else {
-                unknownUnderlay[i] = true;
-            }
+            if (const auto low = section.minimumOuterDiameterMm)
+                fit.minimumUnderlayMm = std::min(fit.minimumUnderlayMm.value_or(*low), *low);
+            else
+                unknownMinimumUnderlay[i] = true;
+            if (const auto high = section.outerDiameterMm)
+                fit.maximumUnderlayMm = std::max(fit.maximumUnderlayMm.value_or(*high), *high);
+            else
+                unknownMaximumUnderlay[i] = true;
             if(isInstalledLacing(layer)){
                 const double build=layer.extra.value(u"installedLacingPeakBuildMm").toDouble(-1);
                 // Entered diametrical peak addition, not inferred cord wall.
@@ -275,17 +286,40 @@ ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &
                     if (section.interval.endMm == fit.interval.endMm)
                         fit.calculatedCutLengthMm += std::numbers::pi * *d * (layer.fromNodeB ? layer.tapeStartTurns : layer.tapeEndTurns);
                 }
-                // Conservative overlap build-up; actual compression/stretch is not modeled.
-                if (d && wrapped && thickness > 0 && !fit.unverifiedPart) {
-                    double plies = std::ceil(1 / (1 - *layer.tapeOverlapPercent / 100));
+                // Ideal nominal wrap only: a fractional pitch ratio produces
+                // different local ply counts. Credit only whole plies to the
+                // lower estimate; the upper allows another partially present
+                // ply. These are not guaranteed installed/compressed ODs.
+                const double turnsA = layer.fromNodeB ? layer.tapeEndTurns : layer.tapeStartTurns;
+                const double turnsB = layer.fromNodeB ? layer.tapeStartTurns : layer.tapeEndTurns;
+                if (d && wrapped && std::isfinite(thickness) && thickness > 0 && !fit.unverifiedPart
+                    && std::isfinite(turnsA) && turnsA >= 0 && std::isfinite(turnsB) && turnsB >= 0) {
+                    const double ratio = 100.0 / (100.0 - *layer.tapeOverlapPercent);
+                    double lowerPlies = std::floor(ratio);
+                    double upperPlies = std::ceil(ratio);
                     if (localLabelModel) {
-                        if (middle < fit.interval.startMm + width)
-                            plies += std::ceil(layer.fromNodeB ? layer.tapeEndTurns : layer.tapeStartTurns);
-                        if (middle >= fit.interval.endMm - width)
-                            plies += std::ceil(layer.fromNodeB ? layer.tapeStartTurns : layer.tapeEndTurns);
+                        // The existing local model assigns extra turns to the
+                        // end bands (one tape width, clipped to the interval).
+                        // A partial turn can raise a peak, not a whole band
+                        // minimum. Sum independent envelopes if bands overlap;
+                        // do not assume fractional-turn phases coincide.
+                        const double band = std::min(fit.interval.lengthMm(), width);
+                        const auto addTurns = [&](double turns) {
+                            lowerPlies += std::floor(turns);
+                            upperPlies += std::ceil(turns);
+                        };
+                        if (middle < fit.interval.startMm + band)
+                            addTurns(turnsA);
+                        if (middle >= fit.interval.endMm - band)
+                            addTurns(turnsB);
                     }
-                    section.outerDiameterMm = *d + 2 * thickness * plies;
-                    if(section.minimumOuterDiameterMm)*section.minimumOuterDiameterMm+=2*thickness*plies;
+                    section.outerDiameterMm = *d + 2 * thickness * upperPlies;
+                    // The steady wrap model needs a supported covered span.
+                    // Clipped or sub-width runs cannot establish that minimum.
+                    if (!fit.coverageFits || fit.interval.lengthMm() < width)
+                        section.minimumOuterDiameterMm.reset();
+                    else if (section.minimumOuterDiameterMm)
+                        *section.minimumOuterDiameterMm += 2 * thickness * lowerPlies;
                     estimated = true;
                 } else {
                     section.outerDiameterMm.reset();section.minimumOuterDiameterMm.reset();
@@ -306,17 +340,18 @@ ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &
         section.estimated = estimated;
         result.sections.push_back(std::move(section));
     }
-    if(primaryUnknown){result.primaryMinimumUnderlayMm.reset();result.primaryMaximumUnderlayMm.reset();}
-    if(primary&&result.primaryMinimumUnderlayMm&&result.primaryMaximumUnderlayMm)
-        result.primaryFit=intervalFit(*primary,*result.primaryMinimumUnderlayMm,*result.primaryMaximumUnderlayMm,marginPercent);
+    if(primaryMinimumUnknown)result.primaryMinimumUnderlayMm.reset();
+    if(primaryMaximumUnknown)result.primaryMaximumUnderlayMm.reset();
+    if(primary)
+        result.primaryFit=intervalFit(*primary,result.primaryMinimumUnderlayMm,result.primaryMaximumUnderlayMm,marginPercent);
     for (size_t i = 0; i < result.layers.size(); ++i) {
         auto &fit = result.layers[i];
         const auto &layer = segment.protectionLayers[i];
         const Sleeving *part = parts[i];
-        if (unknownUnderlay[i]) {
+        if (unknownMinimumUnderlay[i])
             fit.minimumUnderlayMm.reset();
+        if (unknownMaximumUnderlay[i])
             fit.maximumUnderlayMm.reset();
-        }
         if (unknownOuter[i])
             fit.maximumInstalledMm.reset();
         if (layer.tapeOverlapPercent) {
@@ -327,15 +362,15 @@ ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &
                 : fit.tapeQuantityUnknown ? Tr::tr("Tape quantity unavailable: verify the exact tape width and enter a measured underlay OD or document inner layers.")
                 : Tr::tr("Ideal helical wrap estimate before waste. Check actual stretch, overlap and anchor turns before purchasing.");
         }
-        if (part && fit.maximumUnderlayMm)
-            fit.fit = intervalFit(*part, *fit.minimumUnderlayMm, *fit.maximumUnderlayMm, marginPercent);
+        if (part)
+            fit.fit = intervalFit(*part, fit.minimumUnderlayMm, fit.maximumUnderlayMm, marginPercent);
         if ((segment.protectionLocked || layer.sizing == ProtectionSizing::Locked) && layer.hasLockBaseline) {
             fit.lockChanged = (layer.lockedFit >= 0 && layer.lockedFit != int(fit.fit))
                 || layer.lockedUnderlayMm.has_value() != fit.maximumUnderlayMm.has_value()
                 || (layer.lockedUnderlayMm && fit.maximumUnderlayMm
                     && std::abs(*layer.lockedUnderlayMm - *fit.maximumUnderlayMm) > 1e-7)
-                || (layer.lockedMinimumUnderlayMm && fit.minimumUnderlayMm
-                    && std::abs(*layer.lockedMinimumUnderlayMm - *fit.minimumUnderlayMm) > 1e-7);
+                || (layer.lockedMinimumUnderlayMm && (!fit.minimumUnderlayMm
+                    || std::abs(*layer.lockedMinimumUnderlayMm - *fit.minimumUnderlayMm) > 1e-7));
         }
         if(isInstalledLacing(layer)){
             fit.sizingGuidance=fit.maximumInstalledMm?Tr::tr("INSTALLED LACING PEAK BUILD ESTIMATE; REVIEW LOCAL KNOT AND COVERAGE."):Tr::tr("MISSING LACING PEAK BUILD OR UNDERLAY DATA.");
@@ -347,7 +382,7 @@ ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &
             fit.sizingGuidance = Tr::tr("Set the branch length or edit the installed coverage.");
         else if (!part)
             fit.sizingGuidance = Tr::tr("Choose an available library part for this layer.");
-        else if (!fit.maximumUnderlayMm)
+        else if (!fit.maximumUnderlayMm || !fit.minimumUnderlayMm)
             fit.sizingGuidance = Tr::tr("Enter a measured underlying OD or document the wall thickness of the inner layers.");
         else if (fit.estimatedUnderlay && !(localLabelModel && part->extra.contains(u"catalogRef")))
             fit.sizingGuidance = Tr::tr("Enter a measured underlying OD or add documented wire and cable diameters.");
@@ -411,14 +446,23 @@ LocalDiameter localProtectionDiameter(const ProtectionStack &stack, double fromM
     if (fromMm > toMm || stack.sections.empty() || fromMm < stack.sections.front().interval.startMm
         || toMm > stack.sections.back().interval.endMm)
         return result;
+    bool minimumUnknown = false, maximumUnknown = false;
     for (const auto &section : stack.sections) {
+        // Include both neighboring sections at a coverage/anchor boundary.
+        // Neither an uncovered minimum nor a raised peak may be ignored.
         if (section.interval.endMm < fromMm || section.interval.startMm > toMm) continue;
-        if (!section.outerDiameterMm) return {};
-        const double low=section.minimumOuterDiameterMm.value_or(*section.outerDiameterMm);
-        result.minimumMm = std::min(result.minimumMm.value_or(low), low);
-        result.maximumMm = std::max(result.maximumMm.value_or(*section.outerDiameterMm), *section.outerDiameterMm);
+        if (const auto low = section.minimumOuterDiameterMm)
+            result.minimumMm = std::min(result.minimumMm.value_or(*low), *low);
+        else
+            minimumUnknown = true;
+        if (const auto high = section.outerDiameterMm)
+            result.maximumMm = std::max(result.maximumMm.value_or(*high), *high);
+        else
+            maximumUnknown = true;
         result.estimated |= section.estimated;
     }
+    if (minimumUnknown) result.minimumMm.reset();
+    if (maximumUnknown) result.maximumMm.reset();
     return result;
 }
 

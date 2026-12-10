@@ -532,7 +532,8 @@ std::vector<Problem> findProblems(const Harness &harness, const Library &library
             if (layer.cutLengthOverrideMm && f.cutLengthMm + 1e-7 < f.calculatedCutLengthMm)
                 reasons << Tr::tr("Manual cut length %1 is below the calculated %2.")
                                .arg(mm(f.cutLengthMm), mm(f.calculatedCutLengthMm));
-            if (f.estimatedUnderlay || f.installationUnconfirmed || !reasons.isEmpty())
+            if ((f.estimatedUnderlay || f.installationUnconfirmed || !reasons.isEmpty())
+                && !f.sizingGuidance.isEmpty() && !reasons.contains(f.sizingGuidance))
                 reasons << f.sizingGuidance;
             if (reasons.isEmpty())
                 continue;

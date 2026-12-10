@@ -43,7 +43,7 @@ struct ProtectionSection {
     std::optional<double> outerDiameterMm;
     std::vector<QString> layerIds;
     bool estimated = false;
-    std::optional<double> minimumOuterDiameterMm;
+    std::optional<double> minimumOuterDiameterMm; // independently modeled; absent is unknown, never the peak
     bool sleeveAssigned = false;
     bool sleeveTooSmall = false;
     bool sleeveIncompatible = false;

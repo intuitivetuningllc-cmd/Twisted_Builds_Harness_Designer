@@ -15,6 +15,7 @@
 #include "ui/CatalogPage.h"
 #include "ui/CatalogPicker.h"
 #include "ui/LabelText.h"
+#include "ui/Format.h"
 #include "layout/LayoutItems.h"
 #include "ui/CatalogIllustration.h"
 #include "ui/LibraryDialog.h"
@@ -2300,6 +2301,13 @@ private slots:
         });manage->click();
         const auto actualLace=*doc.model()->find<LayoutSegment>(branch.id);
         QCOMPARE(actualLace.protectionLayers.size(),size_t(1));QVERIFY(calc::isInstalledLacing(actualLace.protectionLayers.front()));
+        int laceGuidanceRows=0;
+        for(const auto &problem:calc::findProblems(doc.model()->harness(),doc.model()->library())){
+            if(problem.layerId!=actualLace.protectionLayers.front().id)continue;
+            ++laceGuidanceRows;
+            QCOMPARE(problem.message.count(u"INSTALLED LACING PEAK BUILD ESTIMATE; REVIEW LOCAL KNOT AND COVERAGE."_s),1);
+        }
+        QCOMPARE(laceGuidanceRows,1);
         auto laceStack=calc::evaluateProtection(actualLace,library,{6.35,1,{}},10,true);
         QVERIFY(calc::localProtectionDiameter(laceStack,40,60).maximumMm>od.maximumMm);
         doc.undoStack()->undo();QVERIFY(doc.model()->find<LayoutSegment>(branch.id)->protectionLayers.empty());
@@ -2321,6 +2329,108 @@ private slots:
         QVERIFY(calc::localProtectionDiameter(laced,40,60).maximumMm>calc::localProtectionDiameter(inner,40,60).maximumMm);
         QCOMPARE(calc::localProtectionDiameter(laced,40,60).minimumMm,calc::localProtectionDiameter(inner,40,60).minimumMm);
         QJsonObject info{{u"constructionBasis"_s,stack.constructionBasis}};QVERIFY(calc::constructionMeasurementsCurrent(info,stack));QVERIFY(!calc::constructionMeasurementsCurrent(info,laced));
+    }
+
+    void fractionalTapeUnderlayRecommendation()
+    {
+        // The only synthetic input is the exact circular 4 mm routed
+        // conductor OD. Tape and both DR-25 identities are actual bundled data.
+        auto library=libraryStore::defaultLibrary();addCatalogSelectorParts(library);
+        const auto ref=[&](QStringView pn){for(const auto &r:library.catalogParts)if(r.value(u"partNumber").toString()==pn)return catalogReference(r);return QString();};
+        const QString tapeId=ref(u"51036-00060-02"),quarterId=ref(u"5039274019"),largerId=ref(u"5039264026");
+        const auto *tape=calc::tapeRecord(library,tapeId);
+        const auto *quarter=library.sleeving(quarterId),*larger=library.sleeving(largerId);
+        QVERIFY(tape&&quarter&&larger);
+        QCOMPARE(tape->value(u"tapeThicknessMm").toDouble(),0.26);
+        QCOMPARE(quarter->innerDiameterMm,6.35);QCOMPARE(quarter->recoveredDiameterMm,std::optional(3.18));
+        QCOMPARE(larger->innerDiameterMm,9.52);QCOMPARE(larger->recoveredDiameterMm,std::optional(4.75));
+        QCOMPARE(quarter->family,larger->family);
+
+        library.wireTypes.push_back(WireType{u"fractional-fixture-od"_s,u"Synthetic exact 4 mm"_s,
+            {{Gauge{18,GaugeSystem::Awg},4.0}},false,{}});
+        Document doc;doc.model()->setUserLibrary(library);
+        Harness h;h.info.units=Units::Inches;h.settings.packingFactor=1;h.settings.sleevingDiameterMarginPercent=10;
+        const auto a=testing::connector(u"A"_s,1),b=testing::connector(u"B"_s,1);
+        h.connectors={a,b};h.layoutNodes={testing::node(u"na"_s,LayoutNodeType::Connector,a.id),testing::node(u"nb"_s,LayoutNodeType::Connector,b.id)};
+        auto branch=testing::segment(u"seg"_s,u"na"_s,u"nb"_s,200);
+        branch.sleevingId=largerId; // existing manual selection must not silently change
+        ProtectionLayer wrap;wrap.id=u"wrap"_s;wrap.sleevingId=tapeId;wrap.tapeOverlapPercent=20;
+        wrap.extra[u"belowPrimarySleeve"]=true;wrap.sizing=ProtectionSizing::Manual;
+        branch.protectionLayers={wrap};h.layoutSegments={branch};
+        auto wire=testing::wire(u"wire"_s,PinRef{a.id,a.pins.front().id},PinRef{b.id,b.pins.front().id});
+        wire.wireTypeId=u"fractional-fixture-od"_s;wire.gauge={18,GaugeSystem::Awg};h.wires={wire};
+        doc.model()->reset(h);
+        const auto &effective=doc.model()->library();
+        const auto usage=calc::wiresBySegment(doc.model()->harness(),calc::LayoutGraph(doc.model()->harness()));
+        const auto bundle=calc::bundleDiameter(doc.model()->harness(),effective,usage.value(branch.id));
+        QCOMPARE(bundle.diameterMm,4.0);QVERIFY(bundle.estimatedWireIds.empty());
+        const auto near=[](std::optional<double> value,double expected){return value&&std::abs(*value-expected)<1e-9;};
+        auto stack=calc::evaluateProtection(branch,effective,bundle,10,true);
+        QVERIFY(near(stack.primaryMinimumUnderlayMm,4.52));
+        QVERIFY(near(stack.primaryMaximumUnderlayMm,5.04));
+        QCOMPARE(stack.primaryFit,calc::SleevingFit::ShrinkTooLoose);
+        QCOMPARE(calc::sleeveRecommendationIssue(stack,40,60),u"ASSIGNED SLEEVE OUTSIDE USABLE RANGE"_s);
+        const auto rec=calc::recommendSleeving(effective,quarter->family,*stack.primaryMaximumUnderlayMm,10,stack.primaryMinimumUnderlayMm);
+        QVERIFY(rec.sleeving);QCOMPARE(rec.sleeving->id,quarterId);
+        QVERIFY(std::abs(rec.requiredInnerDiameterMm-5.544)<1e-9);
+        QCOMPARE(calc::checkSleeving(*larger,5.04,10),calc::SleevingFit::Fits);
+        QCOMPARE(calc::checkSleeving(*larger,4.52,10),calc::SleevingFit::ShrinkTooLoose);
+        // Both nominal endpoints, not a duplicated peak, are required in
+        // the older quantity/global geometry path as well (zero anchors).
+        const auto global=calc::evaluateProtection(branch,effective,bundle,10);
+        QVERIFY(near(global.primaryMinimumUnderlayMm,4.52)&&near(global.primaryMaximumUnderlayMm,5.04));
+
+        SegmentPanel panel(&doc);panel.setSegment(branch.id);panel.show();
+        auto *caption=named<QLabel>(panel,u"Sleeving recommendation"_s);
+        auto *fit=named<QLabel>(panel,u"Assigned sleeve fit"_s);
+        auto *size=named<QComboBox>(panel,u"Sleeving size"_s);
+        QPushButton *use=nullptr;for(auto *b:panel.findChildren<QPushButton *>())if(b->text()==u"Use Recommended Size")use=b;
+        QVERIFY(caption&&fit&&size&&use);
+        QVERIFY2(caption->text().contains(u"5039274019"_s)&&!caption->text().contains(u"5039264026"_s),qPrintable(caption->text()));
+        QVERIFY(caption->text().contains(formatLength(4.52,Units::Inches))&&caption->text().contains(formatLength(5.04,Units::Inches)));
+        QVERIFY(caption->text().contains(formatLength(5.544,Units::Inches)));
+        QVERIFY(fit->text().contains(u"RECOVERED ID TOO LARGE"_s));
+        QCOMPARE(size->currentData().toString(),largerId);
+        QVERIFY(use->isEnabled());QCOMPARE(doc.model()->find<LayoutSegment>(branch.id)->sleevingId,largerId);
+        use->click();
+        QCOMPARE(doc.model()->find<LayoutSegment>(branch.id)->sleevingId,quarterId);
+        QCOMPARE(doc.model()->find<LayoutSegment>(branch.id)->protectionLayers.front(),wrap);
+        QCOMPARE(size->currentData().toString(),quarterId);
+        QVERIFY(caption->text().contains(u"RECOMMENDED SIZE ALREADY ASSIGNED"_s));
+        doc.undoStack()->undo();QCOMPARE(doc.model()->find<LayoutSegment>(branch.id)->sleevingId,largerId);
+        doc.undoStack()->redo();QCOMPARE(doc.model()->find<LayoutSegment>(branch.id)->sleevingId,quarterId);
+
+        // The accepted quarter-inch tube carries both corrected endpoints
+        // into the existing annular planning model, and thus label perimeter
+        // and clear-cover end contact use the low, not the pass-over high.
+        const auto accepted=*doc.model()->find<LayoutSegment>(branch.id);
+        stack=calc::evaluateProtection(accepted,effective,bundle,10,true);
+        QCOMPARE(stack.primaryFit,calc::SleevingFit::Fits);
+        const auto nominal=[](double d){return std::sqrt(d*d+4*0.89*(3.18+0.89));};
+        const auto od=calc::localProtectionDiameter(stack,40,60);
+        QVERIFY(od.estimated&&near(od.minimumMm,nominal(4.52))&&near(od.maximumMm,nominal(5.04)));
+        LayoutAccessory label;label.offsetMm=50;
+        QJsonObject info{{u"constructionBasis"_s,stack.constructionBasis},{u"radialBuildMm"_s,0.2},
+            {u"installationPath"_s,u"local-only"_s}};
+        label.extra[u"labelSizing"]=info;
+        const auto geometry=calc::labelGeometry(label,stack,10,20);
+        QVERIFY(geometry.perimeterEstimated&&near(geometry.usablePerimeterMm,std::numbers::pi*nominal(4.52)));
+        QVERIFY(near(geometry.endAContactMm,nominal(4.52))&&near(geometry.endBContactMm,nominal(4.52)));
+        QVERIFY(near(geometry.installationMaximumMm,nominal(5.04)+0.4));
+
+        // Replacing a tape overlap changes the saved construction basis.
+        // No completed measurement is silently reused.
+        auto changed=accepted;changed.protectionLayers.front().tapeOverlapPercent=50;
+        const auto changedStack=calc::evaluateProtection(changed,effective,bundle,10,true);
+        QVERIFY(!calc::constructionMeasurementsCurrent(info,changedStack));
+        // Lock retains the intentionally selected, now-unsupported larger
+        // identity, while displaying the proposal and disabling acceptance.
+        changed=branch;changed.protectionLocked=true;
+        doc.undoStack()->push(new UpdateEntityCommand<LayoutSegment>(doc.model(),changed,u"Fixture lock"_s));
+        QCOMPARE(doc.model()->find<LayoutSegment>(branch.id)->sleevingId,largerId);
+        QVERIFY(!use->isEnabled());
+        QVERIFY(caption->text().contains(u"5039274019"_s)&&caption->text().contains(u"ASSIGNMENT LOCKED"_s));
+        doc.undoStack()->undo();QCOMPARE(doc.model()->find<LayoutSegment>(branch.id)->sleevingId,quarterId);
     }
 
     void labelMaterialSearchAndConnectorGap()
