@@ -4430,3 +4430,8 @@ In the 39.46 fixture (exact synthetic 4.00 mm underlay, 20% below-primary wrap, 
 | Test 5 | Select lower C–D. Its 10 mm tape patch is shorter than the 19 mm tape width. Expect **MISSING UNDERLAY DIMENSIONAL DATA** with Use Recommended Size disabled. |
 
 All five new Windows customer results are pending. Earlier 1.17 passes (1, 2, 3, 6, 7, 8 and 9), open 1.17 Test 4, and previously blocked 1.17 Test 5 stay recorded under their original version and numbers. The next real-project follow-up after the controlled checks is the sleeve-first workflow on a copy of the user's actual branch. Actual branch geometry determines its candidate. The 1/4-inch result above applies to the synthetic fixture. Installed DYMO calibration remains separate.
+
+
+### 39.49 CatalogReview1.19 customer observation on the S54 project copy
+
+December 10, 2026. On the 10 in branch from ECU Pro 8 Conn A to its first junction (32 wires, displayed bundle diameter 0.41 in), the DR-25 size menu shows only `5039274019` at approximately 0.25 in inside. Properties reports a missing assigned sleeve record `seed-hs2-1-2` and no compatible size. Use Recommended Size is disabled. The displayed size is smaller than the bundle. The 1.19 DR-25 update also contains a 3/8 in record, which is likewise smaller than this bundle. Follow up on larger documented DR-25 sizes and the unresolved assignment for this project. Tape and lacing are optional. The separate upper A–B check in `CatalogReview119_Tape_Test.tbh` is still pending customer verification.
