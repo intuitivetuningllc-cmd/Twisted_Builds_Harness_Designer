@@ -4551,3 +4551,25 @@ Undo that assignment. Expected: the original identity returns. Result: pending.
 Open Add Label on the synthetic completed construction without measured marker/insertion details. Expected: uncertain physical clear fit is not asserted as qualified. Result: pending.
 
 Previously accepted tests remain accepted; real-harness selection, actual customer's 3200×2000 DPI mode, downstream physical DYMO calibration and factory fit remain separate pending activities. This delivery implements and verifies the development preview; customer acceptance is not presumed.
+
+### 39.53 — CatalogReview1.20 independent package review and customer test numbering (2026-12-10)
+
+The latest application on `feature/catalog-stage-2a` at review was `5ac7b9aa7ad2cd3d7f46480e234da4251de912bf`. The only subsequent branch change at review was the master requirements report. [Windows package](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/48575364097/artifacts/16419921919) independently downloaded and checked: 33,734,648 bytes, SHA-256 `f942555983c00938e29e091c2db375434a05021c96b057bcf60a01ab749a8faa`, all 169 archive entries passed CRC, and both build markers matched. The archive contains the Windows executable, the one-branch test project and the customer guide. The [CI run](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/48575364097) passed 21/21 registered suites each on Windows, Linux and macOS. The separate Pro8-only job was skipped. Windows dock checks covered 100% and 150% at available hosted modes. Actual 3200 × 2000 remains a customer check.
+
+Use [the packaged guide](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/5ac7b9aa7ad2cd3d7f46480e234da4251de912bf/docs/CATALOG_REVIEW_1_20.md) numbering when recording customer results. This cross-reference preserves the earlier checklist and avoids assigning two meanings to a test number.
+
+| Customer test | Check | Equivalent test in §39.52 |
+|---|---|---|
+| Test 1 | Reviewed additions committed by main Parts Library OK | 1 |
+| Test 2 | All eleven DR-25 reel sizes searchable | 2 |
+| Test 3 | 0.41-inch synthetic A–B branch proposes 3/4-inch 5039254029 | 3 |
+| Test 4 | Use Recommended Size applies that identity | 4 |
+| Test 5 | Properties fits the narrow dock on the customer display at 100% and 150% | 6 |
+| Test 6 | S54 project copy resolves the original approximate 1/2-inch generic sleeve | 8 |
+| Test 7 | Explicit reassignment changes only the chosen unlocked assignment | 9 |
+| Test 8 | Undo restores original identity | 10 |
+| Test 9 | Taped branch shows readable material and part number | 7 |
+| Test 10 (supplemental) | Full 80% overlap underlay with zero extra end turns proposes 1-inch 5039244037 while the 3/4-inch assignment is retained until acceptance | 5 |
+| Test 11 (supplemental) | Label sizing identifies uncertainty in clear-cover fit when marker and insertion measurements are missing | 11 |
+
+All eleven customer results are pending at handoff. The five reported CatalogReview1.19 passes stand. The 1.20 model results are planning estimates. The real S54 branch and physically installed label and clear-cover combinations remain separate checks. For future task handoffs, identify which reasoning settings apply in ChatGPT and in Codex before the task starts.
