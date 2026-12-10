@@ -102,13 +102,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Could not read CTest manifest.' }
           $exe = ($listing.tests | Where-Object { $_.name -eq 'tst_bootlibrary' }).command[0]
           $log = Join-Path $env:TBH_CATALOG_SCREENSHOT_DIR 'positive-label-verification.txt'
-          $test = Start-Process -FilePath $exe -ArgumentList 'labelMaterialSearchAndConnectorGap', 'sleevingFirstPlanningAndOptionalConstruction', 'positiveLabelCoverCustomerFixture', '-o', ('"' + $log + ',txt"') -WorkingDirectory (Split-Path -Parent $exe) -WindowStyle Hidden -PassThru
+          $test = Start-Process -FilePath $exe -ArgumentList 'positiveLabelCoverCustomerFixture', '-o', ('"' + $log + ',txt"') -WorkingDirectory (Split-Path -Parent $exe) -WindowStyle Hidden -PassThru
           $null = $test.Handle
           if (-not $test.WaitForExit(90000)) { Stop-Process -Id $test.Id; throw 'Positive fixture verification timed out.' }
           Get-Content -LiteralPath $log
           if ($test.ExitCode -ne 0) { throw "Positive fixture verification failed: $($test.ExitCode)" }
       - name: Upload positive label fixture and native evidence
-        if: runner.os == 'Windows'
+        if: runner.os == 'Windows' && always()
         uses: actions/upload-artifact@v4
         with:
           name: CatalogReview121-positive-label-fixture

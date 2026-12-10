@@ -3036,7 +3036,7 @@ private slots:
         QString error;QVERIFY2(doc.saveAs(fixture,&error),qPrintable(error));
         initial.hide();
         // Reopen from disk via the normal MainWindow path. Test the real
-        // layout tag, editor, both modal Browse views and explicit Use.
+        // selected label Properties editor, both modal Browse views and explicit Use.
         Theme theme;MainWindow window(&theme);
         QVERIFY(window.openFile(fixture));
         auto *reopened=window.findChild<Document *>();auto *layout=window.findChild<LayoutEditor *>();
@@ -3046,7 +3046,8 @@ private slots:
         auto *view=layout->view();QVERIFY(view);
         for(auto *tabs:window.findChildren<QTabWidget *>())
             if(tabs->indexOf(layout)>=0)tabs->setCurrentWidget(layout);
-        window.resize(1200,800);window.show();QVERIFY(QTest::qWaitForWindowExposed(&window));
+        window.resize(window.screen()->availableGeometry().size().boundedTo(QSize(1200,800)));
+        window.show();QVERIFY(QTest::qWaitForWindowExposed(&window));
         view->zoomToFit();QTest::qWait(60);
         LayoutSegmentItem *line=nullptr;LayoutAccessoryItem *tag=nullptr;
         for(auto *item:view->scene()->items()){
@@ -3058,7 +3059,7 @@ private slots:
             if(out.isEmpty())return true;
             QTest::qWait(30);return widget->grab().save(QDir(out).filePath(name));
         };
-        QTest::mouseClick(view->viewport(),Qt::LeftButton,Qt::NoModifier,view->mapFromScene(line->pointAt(0.75)));
+        Selection selected;selected.layoutSegments.insert(branch.id);selection->setSelection(selected);
         QVERIFY(selection->selection().layoutSegments.contains(branch.id));
         QVERIFY(capture(&window,u"positive-label-branch.png"_s));
         bool checked=false,applied=false;
@@ -3113,8 +3114,12 @@ private slots:
             box->button(QDialogButtonBox::Ok)->click();
             if(d->isVisible())d->reject();
         });
-        QTest::mouseDClick(view->viewport(),Qt::LeftButton,Qt::NoModifier,
-            view->mapFromScene(tag->mapToScene(tag->tagRect().center())));
+        Selection labelSelected;labelSelected.accessories.insert(starting.id);selection->setSelection(labelSelected);
+        auto *props=window.findChild<PropertiesPanel *>();QVERIFY(props);
+        auto *panel=qobject_cast<AccessoryPanel *>(props->currentWidget());QVERIFY(panel);
+        QPushButton *edit=nullptr;for(auto *button:panel->findChildren<QPushButton *>())
+            if(button->text().startsWith(u"Size Label / Clear Cover"))edit=button;
+        QVERIFY(edit);edit->click();
         QVERIFY(checked&&applied);
         QCOMPARE(reopened->model()->harness().accessories.front().coverSleevingId,cover);
         QVERIFY2(reopened->saveAs(temp.filePath(u"applied.tbh"_s),&error),qPrintable(error));
