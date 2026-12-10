@@ -4468,3 +4468,86 @@ The larger DR-25 catalog coverage and missing legacy assignment in the S54 proje
 - Deliver final Windows x64 portable preview, cross-platform CI, exact artifact/SHA-256 and append-only Master evidence. Focus manual checks on newly changed behavior (Test 1, Test 2, etc., one outcome apiece). Keep Issue #2 open, stable/main/upstream and active customer data untouched.
 
 **Following milestones:** finish real-harness sleeve-first and label/clear recommendation acceptance (previous 1.17 Tests 4/5 remain open or blocked), optional-material workflow checks, applicable installed DYMO pilot, then resume catalog completeness categories and connector/preset work in their existing priority. Preserve deferred ECU packages, PRO16, User Names, L shortcut, verified pin functions, boot coverage, physical layout and PDF requirements. This entry is the proposed implementation handoff; no 1.20 executable is claimed.
+
+
+### 39.52 CatalogReview1.20 — DR-25 full standard size range, legacy recovery, responsive branch Properties (implementation and delivery)
+
+**December 10, 2026.** Completed on `feature/catalog-stage-2a` against §39.44–39.51. CatalogReview1.19 customer Tests 1–5 remain accepted (39.50); no S54 project, customer library, stable release, main, or upstream was opened for writing or replaced. [Issue #2](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/issues/2) verified OPEN. The following establishes automated preview behavior, not new physical measurements or installed fit.
+
+**Manufacturer sources and catalog coverage.** The existing 1/4 and 3/8 records and their previously reviewed replacement pack remain unchanged. New additive pack `dr25-expanded-2026-12.1` covers all nine other manufacturer-listed sizes, bringing the standard black DR-25 reel range to 11 exact part identities (184 total catalog records vs 175). TE product pages and linked DR-25 Customer Drawing C2 sheet 1, Catalog 1654025 p. 3-24, and installation instruction 408-160187 Rev A §4.1.1 are linked per exact PN in the new pack. Drawing expanded-ID minimum, recovered-ID maximum, and recovered-wall nominal are the sizing data, not rounded product-page values. Page values and separate family catalog nominal wall/tolerance evidence remain in details; 4-inch nominal wall is from the drawing, not its product page. Exact table:
+
+| Size (in) | TE manufacturer part number | Expanded ID minimum / recovered ID maximum (mm) | Drawing nominal recovered wall (mm) |
+|---|---|---:|---:|
+| 1/8 | [5039324007](https://www.te.com/en/product-5039324007.html) | 3.18 / 1.57 | 0.76 |
+| 3/16 | [5039294018](https://www.te.com/en/product-5039294018.html) | 4.75 / 2.39 | 0.83 |
+| 1/4 (preserved) | [5039274019](https://www.te.com/en/product-5039274019.html) | 6.35 / 3.18 | 0.89 |
+| 3/8 (preserved) | [5039264026](https://www.te.com/en/product-5039264026.html) | 9.52 / 4.75 | 1.02 |
+| 1/2 | [5039304024](https://www.te.com/en/product-5039304024.html) | 12.70 / 6.35 | 1.21 |
+| 3/4 | [5039254029](https://www.te.com/en/product-5039254029.html) | 19.05 / 9.52 | 1.45 |
+| 1 | [5039244037](https://www.te.com/en/product-5039244037.html) | 25.40 / 12.70 | 1.78 |
+| 1-1/2 | [5039234011](https://www.te.com/en/product-5039234011.html) | 38.10 / 19.05 | 2.41 |
+| 2 | [5039314011](https://www.te.com/en/product-5039314011.html) | 50.80 / 25.40 | 2.79 |
+| 3 | [5039364006](https://www.te.com/en/product-5039364006.html) | 76.20 / 38.10 | 3.18 |
+| 4 | [4017984001](https://www.te.com/en/product-4017984001.html) | 101.60 / 50.80 | 3.55 |
+
+New entries store reel purchase unit, -75 to +150 °C service, product-page minimum recovery / family full recovery 175 °C and family minimum shrink 150 °C as distinct temperature evidence. The earlier records are not edited; family evidence is documented here and in the preview guide. Drawing/rounding differences are retained separately rather than averaged. All 11 documented standard sizes are represented by exact SP identities, not a claim of present stock. Gaps: other package variants, verified reel lengths, actual as-supplied OD, actual installed/restricted wall, axial change, insertion path, physical calibration and stocked availability; none inferred. TE 55–90% instruction concerns as-supplied OD, so not imposed on expanded ID. No empty A18054 measurement has been made an installed-fit coefficient. Direct PDF download attempts returned HTTP 403; the official linked drawing and family catalog table text were accessed through the browser research tool instead. No unverified PDF layout or unverified maximum wall values are asserted.
+
+**Update and compatibility.** Fresh defaults include nine additions only; existing profile remains unchanged on startup. Parts Library > Update Library > Review missing DR-25 full size range (also included in Review All Missing Library Updates) > review > Apply > main OK. New pack selection and previously installed pack/deletion protection use existing review logic; original DR-25 size/dimensional review remains separate. Native regression tested Cancel, 9 additions/0 changes, no persistent change before main acceptance, preserved all old records including locked custom quarter-inch data. Independently compared exported 1.19 and 1.20 portable CSVs: all 175 old rows identical at cell level, nine new rows; archived previous two-record pack bytes identical.
+
+**Legacy seed.** Git object `0b0fa30:resources/default-library/library.json` contains exact native `seed-hs2-1-2`: approximate generic Heat shrink 2:1, 1/2 in, expanded 12.7 mm, recovered 6.35 mm. 1.20 resolves only that absent, referenced ID in the effective project library with provenance. Existing native user or project record takes precedence; no blanket seed repopulation, no manufacturer mapping, no invented wall or installed confirmation. Normal save embeds used metadata; no automatic project file write on open. Other unknown identities remain unresolved and still show the retained assignment, explicit family/size or Use Recommended reassignment, and the original ID in tooltip/Problems. Locked assignments cannot be changed. Actual regression opened a synthetic missing-seed project, verified exact generic and unresolved BOM rows (254 and 127 mm), locked branch unchanged, unknown reassignment only when deliberately selected, Undo/Redo, save/reopen, owner-defined native override precedence. Actual S54 was not available for runtime validation; customer copy remains the manual acceptance path.
+
+**Properties and sizing.** The active Properties page supplies the scroll area's size/minimum and height-for-width, avoiding hidden pages forcing width; branch form rows wrap, combo width is content-bounded with full selection tooltip, long action text is compact, fit/recommendation and summary wrap and vertical scroll remains available. Catalog layers show manufacturer, family and PN rather than the opaque reference; installed lace has readable material and manager rows resize to contents. Actual native screenshot shows readable tesa 51036 PV2 / 51036-00060-02, long lacing line, full fit messages and buttons; screenshots at 100% and 150% inspected. Unresolved primary warns and retains ID, legacy approximate warning and nonblocking Problems review.
+- 0.41-inch fixture is exactly 10.414 mm circular bare OD, one explicitly synthetic routed wire, packing factor 1, 10% passage margin, 10-inch branch, no tape/lace. Passage 11.4554 mm; largest source-backed DR-25 satisfying preserved passage and recovery checks is 3/4 inch PN 5039254029 (19.05 / 9.52 mm), not a claim about the real rounded S54 value. The 1/2 candidate also fits those ID checks; 1-inch recovered ID exceeds the lower 10.414 mm. Recommendation visible in actual Properties; deliberate Use commits exact identity.
+- In controlled synthetic full 80% overlap below-primary tesa 51036-00060-02 wrap (0.26 mm nominal, zero anchors), lower/upper modeled underlay 13.014 mm, passage 14.3154 mm, proposal becomes PN 5039244037 (1 inch). Before approval existing 3/4 identity remains; explicit approval changes it, with Undo/Redo. Manufacturer tape-preparation guidance remains. Actual dimensions are estimates. Label substrate envelope increases from the accepted construction, usable geometry is modeled, marker does not claim documented fit, clear installation maximum remains unknown without marker/path data and no arbitrary clear recommendation. No new physical calibration. Prior 1.19 fractional 20% 4.52–5.04 mm bounds, 5.544 mm passage, exact quarter-inch identity, 0%/50% and anchors/lacing peak/measurement provenance regressions retained. Historical 1.18 two-record sizing test is explicitly scoped to that two-record range; new full-range test covers additional candidates.
+
+**Build and delivery (verified, same source):** [source commit 5ac7b9aa7ad2cd3d7f46480e234da4251de912bf](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/commit/5ac7b9aa7ad2cd3d7f46480e234da4251de912bf), [full CI run 48575364097](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/48575364097) **SUCCESS**. Linux Ubuntu 24.04 21/21 (16.51 s), Windows Server 2022 x64 21/21 (49.88 s), macOS 15 Intel 21/21 (88.69 s). Native Windows selected path 20 passes including init/cleanup, zero failures/skips; fractionalTapeUnderlayRecommendation, sleevingFirstPlanningAndOptionalConstruction, dr25ExpandedReviewAndLegacy and propertiesDockFullDr25Range all PASS. Font metric comparison 100%/150% passed; package startup Untitled and S10 example both maximized, Restore Down/resize and unchanged file verified. Windows actual display modes:
+
+| Physical mode | Qt scale | Actual logical screen | Actual dock widths / viewport widths (logical px) | Horizontal scrollbar maximum |
+|---|---:|---|---|---:|
+| 1920×1080 | 1 | 1920×1080 | 450/436, 360/346, 420/406 | 0 |
+| 1920×1080 | 1.5 | 1280×720 | 450/436, 360/346, 420/406 | 0 |
+| 1024×768 | 1 | 1024×768 | 450/436, 360/346, 420/406 | 0 |
+| 1024×768 | 1.5 | 683×512 | 360/346 (host constrained) | 0 |
+
+The tests requested 540, 360, 420, 360; actual widths above, child horizontal bounds, wrapped-label height and button minimum width verified. Prior first-open label checks also passed in each mode; at constrained 683×512 logical vertical label scroll 43. Hosted driver rejected 2048×1280, 3200×2000 and 2560×1440 with return -2; do not claim exact 3200×2000 customer display pass. Customer native DPI/display acceptance remains open. The first workflow dispatch without explicit repository slug returned HTTP 403 (redirected repo name); dispatch specifying the original authorized repository succeeded. Initial raw job log retrieval requested allow-escape-sequences; retry succeeded. No compile/test failure on this final run.
+
+- [Windows x64 portable ZIP, artifact 16419921919](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/48575364097/artifacts/16419921919) — original GitHub ZIP 33,734,648 bytes, SHA-256 **f942555983c00938e29e091c2db375434a05021c96b057bcf60a01ab749a8faa**. Verified download digest and length versus GitHub metadata, all 169 entry CRCs, x64 PE machine, qwindows.dll, BUILD-COMMIT and BUILD-PREVIEW CatalogReview1.20. Contains `reviewed-catalog/verification/CatalogReview120_DR25_Test.tbh` (synthetic, full catalog snapshots, 0.41-inch exact fixture; no customer data), Properties screenshots and actual display logs, updated pack and guide.
+- [Catalog templates artifact 16418684652](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/48575364097/artifacts/16418684652) — 56,877 bytes, SHA-256 208616e1136f35ad85ac7121d9a07beaaf905a96f4afab84e5e4111b7d53914e, 43 entry CRCs PASS.
+- Local original ZIPs, native screenshots, logs and extracted fixture: `build/catalog-review-1.20-5ac7b9a/`. No repacking or release upload; stable remains unchanged.
+
+**Customer checks (on copies; report one result per test).**
+
+#### Test 1
+Review missing DR-25 full size range in existing Parts Library; Apply then main OK. Expected: nine additions if 1.19 pair installed, existing records unchanged. Result: pending.
+
+#### Test 2
+Search DR-25 in Parts Library. Expected: 11 exact standard reel size records, 1/8–4 inches. Result: pending.
+
+#### Test 3
+Open supplied synthetic project, select the 0.41-inch Layout branch and DR-25 sleeve type. Expected: estimated PN 5039254029 (3/4 inch) proposed without assignment. Result: pending.
+
+#### Test 4
+Click Use Recommended Size. Expected: exact 5039254029 assigned. Result: pending.
+
+#### Test 5
+Add full tesa 51036-00060-02 below-primary wrap, 80% overlap, zero anchors, on synthetic branch. Expected: 5039244037 proposed while 5039254029 remains assigned until accepted. Result: pending.
+
+#### Test 6
+Narrow Properties on a branch with long construction details at normal and high display scaling. Expected: visible controls and messages without horizontal scrolling (vertical scroll permitted). Result: pending.
+
+#### Test 7
+Inspect Branch Layer Manager on taped branch. Expected: readable tesa family/PN, not internal catalog hash. Result: pending.
+
+#### Test 8
+Open a copy of S54 and inspect seed-hs2-1-2. Expected: original approximate generic 1/2-inch heat shrink identity, not a guessed manufacturer mapping. Result: pending.
+
+#### Test 9
+Explicitly choose a documented sleeve for an unlocked unresolved/legacy assignment on a project copy. Expected: only the deliberate assignment is replaced. Result: pending.
+
+#### Test 10
+Undo that assignment. Expected: the original identity returns. Result: pending.
+
+#### Test 11
+Open Add Label on the synthetic completed construction without measured marker/insertion details. Expected: uncertain physical clear fit is not asserted as qualified. Result: pending.
+
+Previously accepted tests remain accepted; real-harness selection, actual customer's 3200×2000 DPI mode, downstream physical DYMO calibration and factory fit remain separate pending activities. This delivery implements and verifies the development preview; customer acceptance is not presumed.
