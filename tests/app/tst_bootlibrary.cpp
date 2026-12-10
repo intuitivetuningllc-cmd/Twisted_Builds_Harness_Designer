@@ -2975,8 +2975,8 @@ private slots:
         auto *dock=window.findChild<QDockWidget *>(u"problemsDock"_s);
         QVERIFY(doc&&layout&&selection&&problems&&props&&dock);
         for(auto *tabs:window.findChildren<QTabWidget *>())if(tabs->indexOf(layout)>=0)tabs->setCurrentWidget(layout);
-        window.resize(window.screen()->availableGeometry().size().boundedTo(QSize(1200,800)));
-        window.show();QVERIFY(QTest::qWaitForWindowExposed(&window));dock->show();
+        window.showMaximized();window.raise();window.activateWindow();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));dock->show();
         window.resizeDocks({dock},{185},Qt::Vertical);
         const auto selectBranch=[&]{Selection s;s.layoutSegments.insert(branch.id);selection->setSelection(s);};
         selectBranch();QCoreApplication::processEvents();
