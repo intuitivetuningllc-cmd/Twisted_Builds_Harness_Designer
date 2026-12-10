@@ -133,9 +133,9 @@ jobs:
           if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw "CTest executable not found: $exe" }
           $log = Join-Path $env:RUNNER_TEMP 'catalog-render-verification.txt'
           $env:TBH_FONT_METRICS_FILE = Join-Path $env:RUNNER_TEMP 'label-font-metrics-100.txt'
-          $test = Start-Process -FilePath $exe -ArgumentList 'catalogImagesAndCategoryHeaderPersistence', 'existingCatalogSelectionCoverage', 'selectionsHeadersLabelsTiesRoundTrip', 'catalogPickerExactIdentityAndBackshell', 'labelSizingActualDialogRoundTrip', 'labelSizingBoundedCorrections', 'labelFontHardLines', 'multilineLabelEditorAndOutputs', 'pro8BundledUpdateExplicitReview', 'pro8AllMissingPlugSearchAndAssignment', 'connectorPartNumberAliasSearch', 'labelCreationUnifiedDraftAndInitialVisibility', 'labelMaterialSearchAndConnectorGap', 'labelMaterialsExistingProfile', 'sleevingFirstPlanningAndOptionalConstruction', 'fractionalTapeUnderlayRecommendation', 'dr25ExpandedReviewAndLegacy', 'dr25NominalCatalogRows', 'propertiesDockFullDr25Range', '-o', ('"' + $log + ',txt"') -WorkingDirectory (Split-Path -Parent $exe) -WindowStyle Hidden -PassThru
+          $test = Start-Process -FilePath $exe -ArgumentList 'catalogImagesAndCategoryHeaderPersistence', 'existingCatalogSelectionCoverage', 'selectionsHeadersLabelsTiesRoundTrip', 'catalogPickerExactIdentityAndBackshell', 'labelSizingActualDialogRoundTrip', 'labelSizingBoundedCorrections', 'labelFontHardLines', 'multilineLabelEditorAndOutputs', 'pro8BundledUpdateExplicitReview', 'pro8AllMissingPlugSearchAndAssignment', 'connectorPartNumberAliasSearch', 'labelCreationUnifiedDraftAndInitialVisibility', 'labelMaterialSearchAndConnectorGap', 'labelMaterialsExistingProfile', 'sleevingFirstPlanningAndOptionalConstruction', 'fractionalTapeUnderlayRecommendation', 'dr25ExpandedReviewAndLegacy', 'dr25NominalCatalogRows', 'positiveLabelCoverCustomerFixture', 'propertiesDockFullDr25Range', '-o', ('"' + $log + ',txt"') -WorkingDirectory (Split-Path -Parent $exe) -WindowStyle Hidden -PassThru
           $null = $test.Handle
-          if (-not $test.WaitForExit(60000)) { Stop-Process -Id $test.Id; throw 'Native catalog rendering test timed out.' }
+          if (-not $test.WaitForExit(90000)) { Stop-Process -Id $test.Id; throw 'Native catalog rendering test timed out.' }
           if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log }
           if ($test.ExitCode -ne 0) { throw "Native catalog rendering verification failed: $($test.ExitCode)" }
           $baselineMetrics = $env:TBH_FONT_METRICS_FILE
@@ -207,6 +207,9 @@ jobs:
           Copy-Item resources/catalog/updates/dr25-2026-12.json $updates
           Copy-Item resources/catalog/updates/dr25-expanded-2026-12.json $updates
           $evidence = Join-Path $env:RUNNER_TEMP "catalog-verification"
+          foreach ($fixtureFile in @("CatalogReview121_Label_Test.tbh","positive-label-branch.png","positive-label-editor.png","positive-label-browse.png","positive-cover-browse.png","positive-cover-assigned.png","positive-cover-installation-review.png")) {
+            if (-not (Test-Path (Join-Path $evidence $fixtureFile))) { throw "Missing positive label verification: $fixtureFile" }
+          }
           if (-not (Test-Path (Join-Path $evidence "CatalogReview120_DR25_Test.tbh"))) { throw "Missing synthetic DR-25 test project." }
           if (-not (Test-Path (Join-Path $evidence "properties-1.20-native.png"))) { throw "Missing Properties dock evidence." }
           if (-not (Test-Path (Join-Path $evidence "representative-dr25.png"))) { throw "Catalog rendering verification screenshots missing." }

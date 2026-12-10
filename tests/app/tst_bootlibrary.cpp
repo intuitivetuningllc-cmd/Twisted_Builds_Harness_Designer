@@ -21,6 +21,7 @@
 #include "ui/LabelText.h"
 #include "ui/Format.h"
 #include "layout/LayoutItems.h"
+#include "layout/LayoutView.h"
 #include "ui/CatalogIllustration.h"
 #include "ui/LibraryDialog.h"
 #include "ui/MainWindow.h"
@@ -2925,6 +2926,204 @@ private slots:
         QVERIFY2(doc.saveAs(path,&error),qPrintable(error));Document reopened;QVERIFY2(reopened.open(path,&error),qPrintable(error));
         QCOMPARE(reopened.model()->harness().accessories.front(),label);
         QCOMPARE(calc::labelCoverCutLength(label,reopened.model()->library()),label.coverLengthMm/0.9);
+    }
+
+    void positiveLabelCoverCustomerFixture()
+    {
+        // Reuse the exact positive inputs from labelMaterialSearchAndConnectorGap
+        // and a real routed, sleeve-first construction as in
+        // sleevingFirstPlanningAndOptionalConstruction. Synthetic, not calibrated.
+        auto library=libraryStore::defaultLibrary();
+        addCatalogSelectorParts(library);
+        const auto ref=[&](QStringView pn){
+            for(const auto &r:library.catalogParts)
+                if(r.value(u"partNumber").toString()==pn)return catalogReference(r);
+            return QString();
+        };
+        const auto marker=ref(u"18057"),cover=ref(u"NB16104001"),sleeve=ref(u"5039264026");
+        QVERIFY(!marker.isEmpty()&&!cover.isEmpty()&&!sleeve.isEmpty());
+        const WireType wireType{u"synthetic-label-od"_s,u"Synthetic 5 mm circular bundle"_s,
+            {{Gauge{18,GaugeSystem::Awg},5.0}},false,{}};
+        library.wireTypes.push_back(wireType);
+        Harness h;h.info.units=Units::Millimeters;h.info.name=u"Label recommendation test"_s;
+        h.info.description=u"All measurements and process-review inputs are synthetic test assumptions, not actual installed fit."_s;
+        h.settings.packingFactor=1;h.settings.sleevingDiameterMarginPercent=10;
+        auto a=testing::connector(u"A"_s,1),b=testing::connector(u"B"_s,1);
+        h.connectors={a,b};
+        h.layoutNodes={testing::node(u"na"_s,LayoutNodeType::Connector,a.id),testing::node(u"nb"_s,LayoutNodeType::Connector,b.id)};
+        h.layoutNodes[0].position={20,100};h.layoutNodes[1].position={620,100};
+        auto branch=testing::segment(u"seg"_s,u"na"_s,u"nb"_s,200);
+        branch.label=u"Label test branch"_s;branch.sleevingId=sleeve;
+        h.layoutSegments={branch};
+        auto wire=testing::wire(u"wire"_s,PinRef{a.id,a.pins.front().id},PinRef{b.id,b.pins.front().id});
+        wire.wireTypeId=wireType.id;wire.gauge={18,GaugeSystem::Awg};h.wires={wire};
+        h.library.catalogParts=library.catalogParts;h.library.wireTypes={wireType};
+        Document doc;doc.model()->setUserLibrary(library);doc.model()->reset(h);
+        const auto stack=calc::evaluateProtection(branch,doc.model()->library(),
+            calc::bundleDiameter(h,doc.model()->library(),calc::wiresBySegment(h,calc::LayoutGraph(h)).value(branch.id)),10,true);
+        QVERIFY(stack.primaryFit==calc::SleevingFit::Fits);
+        SegmentPanel initial(&doc);initial.setSegment(branch.id);initial.resize(500,650);initial.show();
+        auto *add=named<QPushButton>(initial,u"Add Label"_s);QVERIFY(add);
+        bool created=false;
+        QTimer::singleShot(0,&initial,[&]{
+            auto *d=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!d)return;
+            auto *stock=named<QComboBox>(*d,u"Label Type"_s);
+            auto *source=named<QComboBox>(*d,u"Printed length source"_s);
+            auto *from=named<QComboBox>(*d,u"From connector"_s);
+            auto *text=named<LabelTextEdit>(*d,u"Label text"_s);
+            auto *printed=named<QLineEdit>(*d,u"Printed text length"_s);
+            auto *gap=named<QLineEdit>(*d,u"Distance"_s);
+            auto *box=d->findChild<QDialogButtonBox *>();
+            if(!stock||!source||!from||!text||!printed||!gap||!box){d->reject();return;}
+            // Ordinary Browse acceptance establishes the exact marker, not a
+            // spoofed recommendation. The cover intentionally starts None.
+            auto *browse=named<QPushButton>(*d,u"Browse label stock catalog"_s);
+            if(!browse){d->reject();return;}
+            bool selected=false;
+            QTimer::singleShot(0,d,[&]{
+                auto *pd=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!pd)return;
+                auto *picker=named<CatalogPicker>(*pd,u"Label stock choices"_s);
+                auto *buttons=pd->findChild<QDialogButtonBox *>();
+                if(picker&&buttons&&selectChoice(*picker,marker)){
+                    selected=true;buttons->button(QDialogButtonBox::Ok)->click();
+                }else pd->reject();
+            });
+            browse->click();
+            if(!selected||stock->currentData().toString()!=marker){d->reject();return;}
+            text->setPlainText(u"ABC\nD"_s);source->setCurrentIndex(1);printed->setText(u"12"_s);
+            from->setCurrentIndex(1);gap->setText(u"20"_s);
+            bool valid=true;
+            const auto put=[&](QString caption,QString value){
+                if(auto *edit=named<QLineEdit>(*d,caption))edit->setText(value);else valid=false;
+            };
+            put(u"Measured uniform round substrate OD beneath marker"_s,u"6.35"_s);
+            put(u"Measured pre-recovery printed height"_s,u"3"_s);
+            put(u"Measured installed text height"_s,u"3"_s);
+            put(u"Maximum radial label build including overlap"_s,u"0.25"_s);
+            put(u"Measured maximum OD over label"_s,u"6.85"_s);
+            put(u"Measured minimum OD at cover end A"_s,u"6.35"_s);
+            put(u"Measured minimum OD at cover end B"_s,u"6.35"_s);
+            put(u"Maximum OD tube must pass"_s,u"7.2"_s);
+            put(u"Documented diametrical slide allowance"_s,u"0.2"_s);
+            put(u"Documented diametrical grip allowance"_s,u"0.2"_s);
+            put(u"Expected service temperature"_s,u"25"_s);
+            put(u"Printer and media measurement reference"_s,u"Synthetic fixture inputs only; not installed measurements"_s);
+            for(auto *c:d->findChildren<QCheckBox *>())
+                if(c->text().startsWith(u"Installation process reviewed"_s))c->setChecked(true);
+            auto *rec=named<QLabel>(*d,u"Recommended clear protection"_s);
+            auto *markerRec=named<QLabel>(*d,u"Recommended label"_s);
+            auto *use=named<QPushButton>(*d,u"Use recommended clear protection"_s);
+            qInfo()<<"Fixture creation recommendations"<<(markerRec?markerRec->text():QString())<<(rec?rec->text():QString());
+            valid &= rec&&rec->text().contains(u"NB16104001"_s)&&markerRec&&markerRec->text().contains(u"18057"_s)&&use&&use->isEnabled();
+            if(!valid||!box->button(QDialogButtonBox::Ok)->isEnabled()){d->reject();return;}
+            QTimer::singleShot(0,d,[]{
+                if(auto *msg=qobject_cast<QMessageBox *>(QApplication::activeModalWidget())){
+                    if(auto *apply=msg->findChild<QPushButton *>(u"applyLabelSettings"_s))apply->click();else msg->reject();
+                }
+            });
+            box->button(QDialogButtonBox::Ok)->click();created=true;
+            if(d->isVisible())d->reject();
+        });
+        add->click();QVERIFY(created);
+        QCOMPARE(doc.model()->harness().accessories.size(),size_t(1));
+        const auto starting=doc.model()->harness().accessories.front();
+        QCOMPARE(starting.partNumber,u"18057"_s);QVERIFY(starting.coverSleevingId.isEmpty());
+        QTemporaryDir temp;QVERIFY(temp.isValid());
+        const auto out=qEnvironmentVariable("TBH_CATALOG_SCREENSHOT_DIR");
+        const auto folder=out.isEmpty()?temp.path():out;
+        QVERIFY(QDir().mkpath(folder));
+        const auto fixture=QDir(folder).filePath(u"CatalogReview121_Label_Test.tbh"_s);
+        QString error;QVERIFY2(doc.saveAs(fixture,&error),qPrintable(error));
+        initial.hide();
+        // Reopen from disk via the normal MainWindow path. Test the real
+        // layout tag, editor, both modal Browse views and explicit Use.
+        Theme theme;MainWindow window(&theme);
+        QVERIFY(window.openFile(fixture));
+        auto *reopened=window.findChild<Document *>();auto *layout=window.findChild<LayoutEditor *>();
+        auto *selection=window.findChild<SelectionModel *>();
+        QVERIFY(reopened&&layout&&selection);
+        QCOMPARE(reopened->model()->harness().accessories.front(),starting);
+        auto *view=layout->view();QVERIFY(view);
+        for(auto *tabs:window.findChildren<QTabWidget *>())
+            if(tabs->indexOf(layout)>=0)tabs->setCurrentWidget(layout);
+        window.resize(1200,800);window.show();QVERIFY(QTest::qWaitForWindowExposed(&window));
+        view->zoomToFit();QTest::qWait(60);
+        LayoutSegmentItem *line=nullptr;LayoutAccessoryItem *tag=nullptr;
+        for(auto *item:view->scene()->items()){
+            if(item->type()==LayoutSegmentItemType)line=static_cast<LayoutSegmentItem *>(item);
+            if(item->type()==LayoutAccessoryItemType)tag=static_cast<LayoutAccessoryItem *>(item);
+        }
+        QVERIFY(line&&tag);
+        const auto capture=[&](QWidget *widget,const QString &name){
+            if(out.isEmpty())return true;
+            QTest::qWait(30);return widget->grab().save(QDir(out).filePath(name));
+        };
+        QTest::mouseClick(view->viewport(),Qt::LeftButton,Qt::NoModifier,view->mapFromScene(line->pointAt(0.75)));
+        QVERIFY(selection->selection().layoutSegments.contains(branch.id));
+        QVERIFY(capture(&window,u"positive-label-branch.png"_s));
+        bool checked=false,applied=false;
+        QTimer::singleShot(0,&window,[&]{
+            auto *d=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!d)return;
+            auto *stock=named<QComboBox>(*d,u"Label Type"_s);
+            auto *parts=named<QComboBox>(*d,u"Clear heat-shrink part"_s);
+            auto *rec=named<QLabel>(*d,u"Recommended clear protection"_s);
+            auto *markerRec=named<QLabel>(*d,u"Recommended label"_s);
+            auto *use=named<QPushButton>(*d,u"Use recommended clear protection"_s);
+            auto *box=d->findChild<QDialogButtonBox *>();
+            if(!stock||!parts||!rec||!markerRec||!use||!box){d->reject();return;}
+            qInfo()<<"Reopened editor label"<<markerRec->text()<<"clear"<<rec->text();
+            bool valid=markerRec->text().contains(u"18057"_s)&&rec->text().contains(u"NB16104001"_s)
+                &&stock->currentData().toString()==marker&&parts->currentData().toString().isEmpty()&&use->isEnabled();
+            valid &= capture(d,u"positive-label-editor.png"_s);
+            const auto badge=[&](QString buttonName,QString pickerName,QString expected,QString file){
+                auto *button=named<QPushButton>(*d,buttonName);if(!button)return false;
+                bool found=false;
+                QTimer::singleShot(0,d,[&]{
+                    auto *pd=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!pd)return;
+                    if(auto *picker=named<CatalogPicker>(*pd,pickerName)){
+                        auto *list=results(*picker);QStringList tagged;
+                        for(int i=0;list&&i<list->count();++i){
+                            auto *row=list->item(i);
+                            if(row->text().contains(u"(Recommended)"_s)){
+                                tagged<<row->data(Qt::UserRole).toString();list->scrollToItem(row);
+                                qInfo()<<"Browse recommendation"<<row->text();
+                            }
+                        }
+                        found=tagged==QStringList{expected}&&capture(pd,file);
+                    }
+                    pd->reject();
+                });
+                button->click();return found;
+            };
+            valid &= badge(u"Browse label stock catalog"_s,u"Label stock choices"_s,marker,u"positive-label-browse.png"_s);
+            valid &= badge(u"Browse clear protection catalog"_s,u"Clear protection choices"_s,cover,u"positive-cover-browse.png"_s);
+            valid &= parts->currentData().toString().isEmpty()&&use->isEnabled();
+            if(!valid){d->reject();return;}
+            checked=true;use->click();
+            applied=parts->currentData().toString()==cover&&!use->isEnabled()&&box->button(QDialogButtonBox::Ok)->isEnabled()
+                &&capture(d,u"positive-cover-assigned.png"_s);
+            qInfo()<<"Assigned clear cover"<<parts->currentText();
+            if(!applied){d->reject();return;}
+            QTimer::singleShot(0,d,[&]{
+                if(auto *msg=qobject_cast<QMessageBox *>(QApplication::activeModalWidget())){
+                    applied &= capture(msg,u"positive-cover-installation-review.png"_s);
+                    if(auto *apply=msg->findChild<QPushButton *>(u"applyLabelSettings"_s))apply->click();else msg->reject();
+                }
+            });
+            box->button(QDialogButtonBox::Ok)->click();
+            if(d->isVisible())d->reject();
+        });
+        QTest::mouseDClick(view->viewport(),Qt::LeftButton,Qt::NoModifier,
+            view->mapFromScene(tag->mapToScene(tag->tagRect().center())));
+        QVERIFY(checked&&applied);
+        QCOMPARE(reopened->model()->harness().accessories.front().coverSleevingId,cover);
+        QVERIFY2(reopened->saveAs(temp.filePath(u"applied.tbh"_s),&error),qPrintable(error));
+        Document persisted;QVERIFY2(persisted.open(temp.filePath(u"applied.tbh"_s),&error),qPrintable(error));
+        QCOMPARE(persisted.model()->harness().accessories.front().coverSleevingId,cover);
+        QCOMPARE(persisted.model()->harness().accessories.front().partNumber,u"18057"_s);
+        const auto untouched=io::readTbhFile(fixture,&error);QVERIFY(untouched);
+        QCOMPARE(untouched->accessories.front(),starting);
+        qInfo()<<"Saved customer fixture"<<fixture<<"retains unassigned clear cover; assigned copy reopened successfully";
     }
 
     void connectorPartNumberAliasSearch()
