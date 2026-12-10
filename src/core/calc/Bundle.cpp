@@ -100,7 +100,7 @@ SleevingFit checkSleeving(const Sleeving &sleeving, double bundleMm, double marg
 }
 
 SleevingRecommendation recommendSleeving(const Library &library, const QString &family, double bundleMm,
-                                         double marginPercent)
+                                         double marginPercent, std::optional<double> minimumUnderlayMm)
 {
     SleevingRecommendation result;
     result.requiredInnerDiameterMm = bundleMm * (1.0 + marginPercent / 100.0);
@@ -110,16 +110,22 @@ SleevingRecommendation recommendSleeving(const Library &library, const QString &
     for (const Sleeving &s : library.sleevings) {
         if (s.family != family)
             continue;
-        if (s.extra.contains(u"catalogRef") ? checkSleeving(s, bundleMm, marginPercent) != SleevingFit::Fits
+        if (s.extra.contains(u"catalogRef") ? (checkSleeving(s, bundleMm, marginPercent) != SleevingFit::Fits || (minimumUnderlayMm && checkSleeving(s,*minimumUnderlayMm,marginPercent)!=SleevingFit::Fits))
                                            : s.innerDiameterMm < result.requiredInnerDiameterMm)
             continue;
-        if (!result.sleeving || size(s) < size(*result.sleeving))
+        // DR-25 documented guidance is largest candidate that still
+        // recovers snugly; use drawing IDs and the project margin, not
+        // the instruction's separate as-supplied OUTSIDE-diameter range.
+        const bool dr25=s.family==u"RAYCHEM DR-25" && s.extra.value(u"verification").toString()==u"source-backed";
+        if (!result.sleeving || (dr25?size(s)>size(*result.sleeving):size(s)<size(*result.sleeving)))
             result.sleeving = &s;
     }
     if (result.sleeving)
         result.fit = checkSleeving(*result.sleeving, bundleMm, marginPercent);
-    else
+    else {
         result.fit = SleevingFit::TooSmall;
+        for(const auto &s:library.sleevings)if(s.family==family && checkSleeving(s,bundleMm,marginPercent)==SleevingFit::Unknown)result.fit=SleevingFit::Unknown;
+    }
     return result;
 }
 

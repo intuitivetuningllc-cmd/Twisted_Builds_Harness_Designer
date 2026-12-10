@@ -51,7 +51,7 @@ LabelCoverLengths labelCoverLengths(const QJsonObject &record, double targetMm, 
 // Returns a localized reason; empty means documented conservative sizing
 // checks pass, still subject to process verification. Bounds not met are not
 // proof of exact physical failure.
-QString labelClearCoverFit(const QJsonObject &record, const LabelGeometry &geometry, const QJsonObject &info);
+QString labelClearCoverFit(const QJsonObject &record, const LabelGeometry &geometry, const QJsonObject &info, bool planningOnly = false);
 const QJsonObject *recommendedMarker(const Library &library, const LabelGeometry &geometry,
                                     const LabelTextDimensions &text, const QString &preferredColor = {});
 const QJsonObject *recommendedClearCover(const Library &library, const LabelGeometry &geometry,
@@ -59,7 +59,7 @@ const QJsonObject *recommendedClearCover(const Library &library, const LabelGeom
 
 const QJsonObject *recommendedClearCover(const Library &library, const LayoutAccessory &label,
                                         const ProtectionStack &stack, double labelLengthMm, double targetMm,
-                                        double branchLengthMm);
+                                        double branchLengthMm, bool planningOnly = false);
 
 struct LabelAnchor {
     QString connectorId, nodeId;

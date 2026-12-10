@@ -5,6 +5,8 @@
 
 #include <QCoreApplication>
 #include <QJsonArray>
+#include <QJsonDocument>
+#include <QCryptographicHash>
 #include <QStringList>
 
 #include <algorithm>
@@ -48,6 +50,14 @@ std::optional<double> addWall(std::optional<double> underlay, const Sleeving *sl
     const double wall = sleeving->extra.value(u"wallMm").toDouble();
     if (wall <= 0)
         return std::nullopt;
+    if(sleeving->kind==SleevingKind::HeatShrink && sleeving->extra.value(u"planningModel").toString()==u"DR25-annular-area-nominal-v1"
+       && sleeving->recoveredDiameterMm && *underlay>=*sleeving->recoveredDiameterMm && *underlay<sleeving->innerDiameterMm){
+        // Nominal annulus conservation at restricted recovery. Assumes
+        // circular snug substrate and constant cross-sectional area (no
+        // axial-change prediction). Planning estimate, not installed spec.
+        const double r=*sleeving->recoveredDiameterMm;
+        return std::sqrt(*underlay * *underlay + 4*wall*(r+wall));
+    }
     if (sleeving->kind == SleevingKind::HeatShrink
         && sleeving->extra.value(u"wallThicknessBasis").toString().contains(u"recovered", Qt::CaseInsensitive)
         && (!sleeving->recoveredDiameterMm || *underlay > *sleeving->recoveredDiameterMm + 1e-7))
@@ -103,6 +113,40 @@ std::optional<double> helicalWrapLength(double diameterMm, double widthMm, doubl
     return std::isfinite(length) ? std::optional(length) : std::nullopt;
 }
 
+bool isInstalledLacing(const ProtectionLayer &layer)
+{
+    return layer.extra.value(u"installedLacingMaterial").isString()&&!layer.extra.value(u"installedLacingMaterial").toString().trimmed().isEmpty();
+}
+bool belowPrimarySleeve(const ProtectionLayer &layer){return layer.extra.value(u"belowPrimarySleeve").toBool();}
+QString sleeveChoiceSignature(const LayoutSegment &segment)
+{
+    QStringList ids;
+    if(!segment.sleevingId.isEmpty())ids<<segment.sleevingId;
+    for(const auto &layer:segment.protectionLayers)
+        if(!layer.sleevingId.isEmpty()&&!layer.tapeOverlapPercent&&!isInstalledLacing(layer))ids<<layer.sleevingId;
+    std::sort(ids.begin(),ids.end());
+    return ids.join(u'\n');
+}
+QString sleeveRecommendationIssue(const ProtectionStack &stack,double from,double to)
+{
+    bool any=false,missing=false,small=false,incompatible=false;
+    for(const auto &section:stack.sections){
+        if(section.interval.endMm<=from||section.interval.startMm>=to)continue;
+        any|=section.sleeveAssigned;missing|=!section.sleeveAssigned;
+        small|=section.sleeveTooSmall;incompatible|=section.sleeveIncompatible;
+    }
+    if(!any||missing)return Tr::tr("NEED TO ADD SLEEVING FIRST");
+    if(small)return Tr::tr("ASSIGNED SLEEVE SIZE TOO SMALL");
+    if(incompatible)return Tr::tr("ASSIGNED SLEEVE OUTSIDE USABLE RANGE");
+    return {};
+}
+bool constructionMeasurementsCurrent(const QJsonObject &info,const ProtectionStack &stack)
+{
+    if(!info.value(u"constructionBasisReviewed").toBool(true))return false;
+    const auto prior=info.value(u"constructionBasis").toString();
+    return prior.isEmpty()||stack.constructionBasis.isEmpty()||prior==stack.constructionBasis;
+}
+
 ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &library,
                                    const BundleDiameter &bundle, double marginPercent, bool localLabelModel)
 {
@@ -151,13 +195,38 @@ ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &
     std::vector<bool> unknownUnderlay(result.layers.size(), false);
     std::vector<bool> unknownOuter(result.layers.size(), false);
     std::optional<double> bare = bundle.diameterMm > 0 ? std::optional(bundle.diameterMm) : std::nullopt;
-    if (!segment.sleevingId.isEmpty())
-        bare = addWall(bare, library.sleeving(segment.sleevingId));
+    std::vector<size_t> order(segment.protectionLayers.size());
+    std::iota(order.begin(),order.end(),size_t(0));
+    std::stable_partition(order.begin(),order.end(),[&](size_t n){return belowPrimarySleeve(segment.protectionLayers[n]);});
+    bool primaryUnknown=false;
+    const auto *primary=library.sleeving(segment.sleevingId);
     for (size_t j = 1; j < bounds.size(); ++j) {
         ProtectionSection section{{bounds[j - 1], bounds[j]}, bare, {}};
+        section.minimumOuterDiameterMm=bare;
         bool estimated = localLabelModel || !bundle.estimatedWireIds.empty();
+        bool primaryApplied=false;
+        const auto sleeveStatus=[&](const Sleeving *part){
+            if(!part||!section.outerDiameterMm||!section.minimumOuterDiameterMm)return;
+            const auto status=intervalFit(*part,*section.minimumOuterDiameterMm,*section.outerDiameterMm,marginPercent);
+            section.sleeveTooSmall|=status==SleevingFit::TooSmall;
+            section.sleeveIncompatible|=status==SleevingFit::ShrinkTooLoose||status==SleevingFit::BelowApplicationRange;
+        };
+        const auto applyPrimary=[&]{
+            if(primaryApplied)return;
+            primaryApplied=true;
+            if(section.outerDiameterMm&&section.minimumOuterDiameterMm){
+                result.primaryMinimumUnderlayMm=std::min(result.primaryMinimumUnderlayMm.value_or(*section.minimumOuterDiameterMm),*section.minimumOuterDiameterMm);
+                result.primaryMaximumUnderlayMm=std::max(result.primaryMaximumUnderlayMm.value_or(*section.outerDiameterMm),*section.outerDiameterMm);
+            }else primaryUnknown=true;
+            if(segment.sleevingId.isEmpty())return;
+            section.sleeveAssigned=true;sleeveStatus(primary);
+            section.outerDiameterMm=addWall(section.outerDiameterMm,primary);
+            section.minimumOuterDiameterMm=addWall(section.minimumOuterDiameterMm,primary);
+            if(localLabelModel)estimated=true;
+        };
         const double middle = std::midpoint(bounds[j - 1], bounds[j]);
-        for (size_t i = 0; i < result.layers.size(); ++i) {
+        for (size_t i : order) {
+            if(!belowPrimarySleeve(segment.protectionLayers[i]))applyPrimary();
             auto &fit = result.layers[i];
             const auto &layer = segment.protectionLayers[i];
             if (middle < fit.interval.startMm || middle >= fit.interval.endMm)
@@ -165,16 +234,25 @@ ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &
             section.layerIds.push_back(layer.id);
             if (layer.measuredUnderlayMm) {
                 section.outerDiameterMm = layer.measuredUnderlayMm;
+                section.minimumOuterDiameterMm=layer.measuredUnderlayMm;
                 estimated = false;
             }
             fit.estimatedUnderlay |= estimated;
             if (const auto underlay = section.outerDiameterMm) {
-                fit.minimumUnderlayMm = std::min(fit.minimumUnderlayMm.value_or(*underlay), *underlay);
+                fit.minimumUnderlayMm = std::min(fit.minimumUnderlayMm.value_or(section.minimumOuterDiameterMm.value_or(*underlay)), section.minimumOuterDiameterMm.value_or(*underlay));
                 fit.maximumUnderlayMm = std::max(fit.maximumUnderlayMm.value_or(*underlay), *underlay);
             } else {
                 unknownUnderlay[i] = true;
             }
-            if (layer.tapeOverlapPercent) {
+            if(isInstalledLacing(layer)){
+                const double build=layer.extra.value(u"installedLacingPeakBuildMm").toDouble(-1);
+                // Entered diametrical peak addition, not inferred cord wall.
+                // Do not increase minimum circular perimeter for a local knot.
+                if(section.outerDiameterMm&&build>=0)section.outerDiameterMm=*section.outerDiameterMm+build;
+                else section.outerDiameterMm.reset();
+                estimated=true;
+                fit.calculatedCutLengthMm=fit.cutLengthMm=0;
+            } else if (layer.tapeOverlapPercent) {
                 const auto *tape = tapes[i];
                 const double width = tape ? tape->value(u"tapeWidthMm").toDouble() : 0;
                 const double thickness = tape ? tape->value(u"tapeThicknessMm").toDouble() : 0;
@@ -199,13 +277,16 @@ ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &
                             plies += std::ceil(layer.fromNodeB ? layer.tapeStartTurns : layer.tapeEndTurns);
                     }
                     section.outerDiameterMm = *d + 2 * thickness * plies;
+                    if(section.minimumOuterDiameterMm)*section.minimumOuterDiameterMm+=2*thickness*plies;
                     estimated = true;
                 } else {
-                    section.outerDiameterMm.reset();
+                    section.outerDiameterMm.reset();section.minimumOuterDiameterMm.reset();
                 }
             } else if (!layer.sleevingId.isEmpty() || localLabelModel) {
                 // An explicit unfinished layer is not evidence of bare geometry.
+                if(!layer.sleevingId.isEmpty()){section.sleeveAssigned=true;sleeveStatus(parts[i]);}
                 section.outerDiameterMm = addWall(section.outerDiameterMm, parts[i]);
+                section.minimumOuterDiameterMm=addWall(section.minimumOuterDiameterMm,parts[i]);
                 if(localLabelModel)estimated=true;
             }
             if (section.outerDiameterMm)
@@ -213,9 +294,13 @@ ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &
             else
                 unknownOuter[i] = true;
         }
+        applyPrimary();
         section.estimated = estimated;
         result.sections.push_back(std::move(section));
     }
+    if(primaryUnknown){result.primaryMinimumUnderlayMm.reset();result.primaryMaximumUnderlayMm.reset();}
+    if(primary&&result.primaryMinimumUnderlayMm&&result.primaryMaximumUnderlayMm)
+        result.primaryFit=intervalFit(*primary,*result.primaryMinimumUnderlayMm,*result.primaryMaximumUnderlayMm,marginPercent);
     for (size_t i = 0; i < result.layers.size(); ++i) {
         auto &fit = result.layers[i];
         const auto &layer = segment.protectionLayers[i];
@@ -243,6 +328,10 @@ ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &
                     && std::abs(*layer.lockedUnderlayMm - *fit.maximumUnderlayMm) > 1e-7)
                 || (layer.lockedMinimumUnderlayMm && fit.minimumUnderlayMm
                     && std::abs(*layer.lockedMinimumUnderlayMm - *fit.minimumUnderlayMm) > 1e-7);
+        }
+        if(isInstalledLacing(layer)){
+            fit.sizingGuidance=fit.maximumInstalledMm?Tr::tr("INSTALLED LACING PEAK BUILD ESTIMATE; REVIEW LOCAL KNOT AND COVERAGE."):Tr::tr("MISSING LACING PEAK BUILD OR UNDERLAY DATA.");
+            continue;
         }
         if (layer.tapeOverlapPercent)
             continue;
@@ -284,6 +373,26 @@ ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &
                                        "Review the part data or select a compatible product manually.");
         }
     }
+    QJsonArray basis;
+    basis.append(segment.sleevingId);basis.append(segment.lengthMm);basis.append(bundle.diameterMm);
+    for(size_t i:order){
+        const auto &layer=segment.protectionLayers[i];
+        QJsonObject obj{{QStringLiteral("part"),layer.sleevingId},{QStringLiteral("id"),layer.id},
+            {QStringLiteral("below"),belowPrimarySleeve(layer)},{QStringLiteral("start"),result.layers[i].interval.startMm},
+            {QStringLiteral("end"),result.layers[i].interval.endMm}};
+        if(layer.measuredUnderlayMm)obj[u"underlay"]=*layer.measuredUnderlayMm;
+        if(layer.tapeOverlapPercent)obj[u"overlap"]=*layer.tapeOverlapPercent;
+        obj[u"turnsA"]=layer.tapeStartTurns;obj[u"turnsB"]=layer.tapeEndTurns;
+        if(isInstalledLacing(layer)){obj[u"lace"]=layer.extra.value(u"installedLacingMaterial");obj[u"peak"]=layer.extra.value(u"installedLacingPeakBuildMm");}
+        basis.append(obj);
+    }
+    for(const auto &sec:result.sections){
+        QJsonArray geometry{sec.interval.startMm,sec.interval.endMm};
+        geometry.append(sec.outerDiameterMm?QJsonValue(*sec.outerDiameterMm):QJsonValue());
+        geometry.append(sec.minimumOuterDiameterMm?QJsonValue(*sec.minimumOuterDiameterMm):QJsonValue());
+        basis.append(geometry);
+    }
+    result.constructionBasis=QString::fromLatin1(QCryptographicHash::hash(QJsonDocument(basis).toJson(QJsonDocument::Compact),QCryptographicHash::Sha256).toHex());
     return result;
 }
 
@@ -296,7 +405,8 @@ LocalDiameter localProtectionDiameter(const ProtectionStack &stack, double fromM
     for (const auto &section : stack.sections) {
         if (section.interval.endMm < fromMm || section.interval.startMm > toMm) continue;
         if (!section.outerDiameterMm) return {};
-        result.minimumMm = std::min(result.minimumMm.value_or(*section.outerDiameterMm), *section.outerDiameterMm);
+        const double low=section.minimumOuterDiameterMm.value_or(*section.outerDiameterMm);
+        result.minimumMm = std::min(result.minimumMm.value_or(low), low);
         result.maximumMm = std::max(result.maximumMm.value_or(*section.outerDiameterMm), *section.outerDiameterMm);
         result.estimated |= section.estimated;
     }

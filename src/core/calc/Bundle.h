@@ -56,6 +56,6 @@ struct SleevingRecommendation
 
 // Smallest entry of `family` whose inner diameter is >= D * (1 + margin).
 SleevingRecommendation recommendSleeving(const Library &library, const QString &family, double bundleMm,
-                                         double marginPercent);
+                                         double marginPercent, std::optional<double> minimumUnderlayMm = {});
 
 } // namespace tbh::calc

@@ -236,6 +236,8 @@ bool editLayer(ProtectionLayer &layer, const LayoutSegment &segment, const Libra
     auto *cutReason = new QLineEdit(layer.cutLengthReason, &dialog);
     cutReason->setAccessibleName(Tr::tr("Reason for manual cut length"));
     form->addRow(Tr::tr("Reason for manual cut length"), cutReason);
+    auto *inside=new QCheckBox(Tr::tr("Install below primary sleeve"),&dialog);
+    inside->setChecked(calc::belowPrimarySleeve(layer));form->addRow(inside);
     auto *measure = lengthField(Tr::tr("Measured maximum underlying OD"), layer.measuredUnderlayMm);
     auto *overlap = new QDoubleSpinBox(&dialog);
     overlap->setRange(0, 99.99);
@@ -285,7 +287,7 @@ bool editLayer(ProtectionLayer &layer, const LayoutSegment &segment, const Libra
     };
     QObject::connect(parts, &CatalogPicker::choiceChanged, &dialog, refreshDetails);
     if (coverageOnly) {
-        for (QWidget *field : std::initializer_list<QWidget *>{parts, measure, install, mode, visible, notes, details})
+        for (QWidget *field : std::initializer_list<QWidget *>{parts, inside, measure, install, mode, visible, notes, details})
             form->setRowVisible(field, false);
     }
     const auto number = [units](QLineEdit *field, std::optional<double> original) {
@@ -356,6 +358,7 @@ bool editLayer(ProtectionLayer &layer, const LayoutSegment &segment, const Libra
         if (!coverageOnly) {
             const bool tape = isTape();
             layer.sleevingId = parts->chosenId();
+            if(inside->isChecked())layer.extra[u"belowPrimarySleeve"]=true;else layer.extra.remove(u"belowPrimarySleeve");
             layer.tapeOverlapPercent = tape ? std::optional(overlap->value()) : std::nullopt;
             layer.tapeStartTurns = tape ? startTurns->value() : 0;
             layer.tapeEndTurns = tape ? endTurns->value() : 0;
@@ -371,6 +374,43 @@ bool editLayer(ProtectionLayer &layer, const LayoutSegment &segment, const Libra
     });
     dialog.resize(740,680);
     return dialog.exec() == QDialog::Accepted;
+}
+
+// Installed lace is an actual covered construction interval. Its peak
+// diametrical build is entered from a measured or justified planned sample,
+// not inferred from spool size or represented as a cable tie.
+bool editLacing(ProtectionLayer &layer,const LayoutSegment &segment,Units units,QWidget *parent)
+{
+    QDialog dialog(parent);dialog.setWindowTitle(Tr::tr("Installed lacing"));
+    auto *form=new QFormLayout(&dialog);
+    auto *material=new QLineEdit(layer.extra.value(u"installedLacingMaterial").toString(),&dialog);
+    material->setAccessibleName(Tr::tr("Installed lacing material"));form->addRow(Tr::tr("Material / exact identification"),material);
+    auto *whole=new QCheckBox(Tr::tr("Whole branch"),&dialog);whole->setChecked(!layer.lengthMm);form->addRow(whole);
+    auto *from=new QComboBox(&dialog);from->addItems({Tr::tr("From A"),Tr::tr("From B")});from->setCurrentIndex(layer.fromNodeB);form->addRow(Tr::tr("Coverage datum"),from);
+    auto *offset=new QLineEdit(formatLength(layer.offsetMm,units,false),&dialog);form->addRow(Tr::tr("Offset (%1)").arg(unitsSymbol(units)),offset);
+    auto *length=new QLineEdit(layer.lengthMm?formatLength(*layer.lengthMm,units,false):QString(),&dialog);form->addRow(Tr::tr("Coverage length (%1)").arg(unitsSymbol(units)),length);
+    auto *peak=new QLineEdit(layer.extra.value(u"installedLacingPeakBuildMm").isDouble()?formatLength(layer.extra.value(u"installedLacingPeakBuildMm").toDouble(),units,false):QString(),&dialog);
+    peak->setAccessibleName(Tr::tr("Lacing peak diametrical build"));form->addRow(Tr::tr("Peak OD addition (%1)").arg(unitsSymbol(units)),peak);
+    auto *basis=new QLineEdit(layer.extra.value(u"installedLacingBuildBasis").toString(),&dialog);basis->setAccessibleName(Tr::tr("Lacing build basis"));form->addRow(Tr::tr("Measured / planned basis"),basis);
+    auto *inside=new QCheckBox(Tr::tr("Install below primary sleeve"),&dialog);inside->setChecked(calc::belowPrimarySleeve(layer));form->addRow(inside);
+    auto *note=new QLabel(Tr::tr("Enter the local peak diametrical addition over the underlay (leave blank if unknown). This is not uniform wall or lace consumption."),&dialog);note->setWordWrap(true);form->addRow(note);
+    auto *buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel,&dialog);form->addRow(buttons);
+    QObject::connect(buttons,&QDialogButtonBox::rejected,&dialog,&QDialog::reject);
+    QObject::connect(buttons,&QDialogButtonBox::accepted,&dialog,[&]{
+        const auto o=parseLength(offset->text(),units),l=parseLength(length->text(),units),b=parseLength(peak->text(),units);
+        if(material->text().trimmed().isEmpty()||(!whole->isChecked()&&(!o||!l||*o<0||*l<=0||*o+*l>segment.lengthMm))
+            ||(!peak->text().trimmed().isEmpty()&&(!b||*b<0||basis->text().trimmed().isEmpty()))){
+            QMessageBox::warning(&dialog,Tr::tr("Review lacing"),Tr::tr("Identify material, valid coverage and the basis of any peak build."));return;
+        }
+        layer.sleevingId.clear();layer.sizing=ProtectionSizing::Manual;layer.tapeOverlapPercent.reset();
+        layer.offsetMm=whole->isChecked()?0:*o;layer.lengthMm=whole->isChecked()?std::nullopt:l;layer.fromNodeB=from->currentIndex()==1;
+        layer.extra[u"installedLacingMaterial"]=material->text().trimmed();
+        if(b&&!peak->text().trimmed().isEmpty()){layer.extra[u"installedLacingPeakBuildMm"]=*b;layer.extra[u"installedLacingBuildBasis"]=basis->text().trimmed();}
+        else {layer.extra.remove(u"installedLacingPeakBuildMm");layer.extra.remove(u"installedLacingBuildBasis");}
+        if(inside->isChecked())layer.extra[u"belowPrimarySleeve"]=true;else layer.extra.remove(u"belowPrimarySleeve");
+        dialog.accept();
+    });
+    dialog.resize(550,350);return dialog.exec()==QDialog::Accepted;
 }
 
 } // namespace
@@ -430,6 +470,7 @@ void manageProtectionLayers(Document *document, const QString &segmentId, QWidge
         return result;
     };
     auto *add = button(Tr::tr("Add Additional Protection Layer"));
+    auto *addLace=button(Tr::tr("Add Installed Lacing"));
     auto *edit = button(Tr::tr("Edit"));
     auto *editCoverage = button(Tr::tr("Edit Coverage…"));
     auto *remove = button(Tr::tr("Remove"));
@@ -440,6 +481,13 @@ void manageProtectionLayers(Document *document, const QString &segmentId, QWidge
     auto *lockBranch = new QCheckBox(Tr::tr("Lock All Layers"), &dialog);
     lockBranch->setChecked(draft.protectionLocked);
     layout->addWidget(lockBranch);
+    auto *reviews=new QHBoxLayout;layout->addLayout(reviews);
+    auto *omitTape=new QCheckBox(Tr::tr("Tape not required for this branch"),&dialog);
+    auto *omitLace=new QCheckBox(Tr::tr("Lacing not required for this branch"),&dialog);
+    omitTape->setChecked(draft.extra.value(u"optionalTapeNotRequired").toBool());omitLace->setChecked(draft.extra.value(u"optionalLaceNotRequired").toBool());
+    reviews->addWidget(omitTape);reviews->addWidget(omitLace);
+    QObject::connect(omitTape,&QCheckBox::toggled,&dialog,[&](bool v){draft.extra[u"optionalTapeNotRequired"]=v;});
+    QObject::connect(omitLace,&QCheckBox::toggled,&dialog,[&](bool v){draft.extra[u"optionalLaceNotRequired"]=v;});
     auto *details = new QTextBrowser(&dialog);
     details->setOpenExternalLinks(true);
     layout->addWidget(details, 1);
@@ -464,8 +512,8 @@ void manageProtectionLayers(Document *document, const QString &segmentId, QWidge
         inward->setEnabled(editable && row > 0 && draft.protectionLayers[size_t(row - 1)].sizing != ProtectionSizing::Locked);
         outward->setEnabled(editable && size_t(row + 1) < draft.protectionLayers.size()
                             && draft.protectionLayers[size_t(row + 1)].sizing != ProtectionSizing::Locked);
-        add->setEnabled(!draft.protectionLocked);
-        editCoverage->setEnabled(hasLayer);
+        add->setEnabled(!draft.protectionLocked);addLace->setEnabled(!draft.protectionLocked);
+        editCoverage->setEnabled(hasLayer && !calc::isInstalledLacing(draft.protectionLayers[size_t(row)]));
         toggleDrawing->setEnabled(hasLayer);
         lock->setEnabled(hasLayer && !draft.protectionLocked);
         recommendation->setEnabled(false);
@@ -522,7 +570,7 @@ void manageProtectionLayers(Document *document, const QString &segmentId, QWidge
             .arg(text.toHtmlEscaped(), cut.toHtmlEscaped(), evidence(library, layer.sleevingId), layer.notes.toHtmlEscaped()));
     };
     const auto refresh = [&](int row) {
-        stack = calc::evaluateProtection(draft, library, bundle, margin);
+        stack = calc::evaluateProtection(draft, library, bundle, margin,true);
         table->setRowCount(int(draft.protectionLayers.size()) + 2);
         const auto setRow = [&](int line, const QStringList &values) {
             for (qsizetype i = 0; i < values.size(); ++i)
@@ -531,10 +579,10 @@ void manageProtectionLayers(Document *document, const QString &segmentId, QWidge
         setRow(0, {Tr::tr("Routed wires and cables"), Tr::tr("Whole branch"), {},
                    diameter(bundle.diameterMm > 0 ? std::optional(bundle.diameterMm) : std::nullopt, units), {}});
         const auto *primary = library.sleeving(draft.sleevingId);
-        setRow(1, {Tr::tr("Primary: %1").arg(partLabel(library, draft.sleevingId)),
+        setRow(1, {Tr::tr("Primary (between BELOW and OUTSIDE layers): %1").arg(partLabel(library, draft.sleevingId)),
                    draft.sleevingId.isEmpty() ? QString() : Tr::tr("Whole branch"),
                    draft.protectionLocked ? Tr::tr("Branch locked") : Tr::tr("Existing assignment"),
-                   primary && bundle.diameterMm > 0 ? fitLabel(calc::checkSleeving(*primary, bundle.diameterMm, margin)) : QString(),
+                   primary ? fitLabel(stack.primaryFit) : QString(),
                    draft.sleevingId.isEmpty() ? QString() : formatLength(draft.lengthMm, units)});
         for (size_t i = 0; i < draft.protectionLayers.size(); ++i) {
             const auto &layer = draft.protectionLayers[i];
@@ -545,7 +593,9 @@ void manageProtectionLayers(Document *document, const QString &segmentId, QWidge
                 status = fit.tapeQuantityUnknown ? Tr::tr("Quantity unknown") : Tr::tr("Ideal wrap estimate");
             if (fit.lockChanged)
                 status += Tr::tr(" · Lock changed");
-            setRow(int(i) + 2, {partLabel(library, layer.sleevingId) + (layer.visible ? QString() : Tr::tr(" (hidden)")),
+            if(calc::isInstalledLacing(layer))status=fit.maximumInstalledMm?Tr::tr("Estimated peak OD"):Tr::tr("MISSING PEAK BUILD DATA");
+            const QString identity=calc::isInstalledLacing(layer)?Tr::tr("Installed lacing: %1").arg(layer.extra.value(u"installedLacingMaterial").toString()):partLabel(library,layer.sleevingId);
+            setRow(int(i) + 2, {(calc::belowPrimarySleeve(layer)?Tr::tr("BELOW: "):Tr::tr("OUTSIDE: "))+identity + (layer.visible ? QString() : Tr::tr(" (hidden)")),
                                coverage(fit.interval, units), sizingLabel(layer.sizing, draft.protectionLocked), status,
                                fit.tapeQuantityUnknown && !layer.cutLengthOverrideMm ? Tr::tr("Unknown") : layer.cutLengthOverrideMm ? Tr::tr("%1 (manual)").arg(formatLength(fit.cutLengthMm, units))
                                                          : formatLength(fit.cutLengthMm, units)});
@@ -562,9 +612,14 @@ void manageProtectionLayers(Document *document, const QString &segmentId, QWidge
             refresh(int(draft.protectionLayers.size()) - 1);
         }
     });
+    QObject::connect(addLace,&QPushButton::clicked,&dialog,[&]{
+        ProtectionLayer layer;layer.id=newId();
+        if(editLacing(layer,draft,units,&dialog)){draft.protectionLayers.push_back(std::move(layer));refresh(int(draft.protectionLayers.size())-1);}
+    });
     QObject::connect(edit, &QPushButton::clicked, &dialog, [&] {
         const int row = selected();
-        if (editLayer(draft.protectionLayers[size_t(row)], draft, library, units, endpoints, &dialog))
+        auto &layer=draft.protectionLayers[size_t(row)];
+        if (calc::isInstalledLacing(layer)?editLacing(layer,draft,units,&dialog):editLayer(layer, draft, library, units, endpoints, &dialog))
             refresh(row);
     });
     QObject::connect(editCoverage, &QPushButton::clicked, &dialog, [&] {
@@ -638,8 +693,12 @@ void manageProtectionLayers(Document *document, const QString &segmentId, QWidge
                                       [&](const auto &layer) { return layer.id == selectedLayerId; });
     refresh(initial != draft.protectionLayers.end() ? int(initial - draft.protectionLayers.begin())
             : addImmediately ? int(draft.protectionLayers.size()) - 1 : -2);
-    if (dialog.exec() == QDialog::Accepted && draft != *source)
+    if (dialog.exec() == QDialog::Accepted && draft != *source){
+        if(calc::sleeveChoiceSignature(draft)!=calc::sleeveChoiceSignature(*source)){
+            draft.extra.remove(u"optionalTapeNotRequired");draft.extra.remove(u"optionalLaceNotRequired");
+        }
         document->undoStack()->push(new UpdateEntityCommand<LayoutSegment>(model, draft, Tr::tr("Edit branch protection layers")));
+    }
 }
 
 } // namespace tbh::app

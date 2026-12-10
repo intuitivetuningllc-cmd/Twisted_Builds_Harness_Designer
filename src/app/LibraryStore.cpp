@@ -100,7 +100,20 @@ Library defaultLibrary(QString *warning)
         || labelPreview.rows.size() != 14 || std::any_of(labelPreview.rows.begin(), labelPreview.rows.end(),
             [](const auto &row) { return row.change != io::catalog::Change::Add; }))
         return rejectUpdate(Tr::tr("Unexpected label-material pack identity or conflict."));
-    return io::catalog::apply(library, labelPreview);
+    library = io::catalog::apply(library, labelPreview);
+    QFile dr25(bundledDr25Path());
+    if (!dr25.open(QIODevice::ReadOnly)) return rejectUpdate(dr25.errorString());
+    const auto dr = io::catalog::previewPack(dr25.readAll(), library);
+    QList<int> replace;
+    int added = 0;
+    for (const auto &row : dr.rows) {
+        if (row.change == io::catalog::Change::Add && row.incoming.value(u"partNumber").toString()==u"5039264026") ++added;
+        else if (row.change == io::catalog::Change::Conflict && row.incoming.value(u"partNumber").toString()==u"5039274019") replace.append(row.line);
+        else return rejectUpdate(Tr::tr("Unexpected DR-25 row."));
+    }
+    if (!dr.error.isEmpty() || dr.packVersion!=u"dr25-2026-12.1" || added!=1 || replace.size()!=1)
+        return rejectUpdate(Tr::tr("Unexpected DR-25 update."));
+    return io::catalog::apply(library, dr, replace);
 }
 
 QStringList bundledCatalogPaths()
@@ -113,6 +126,11 @@ QStringList bundledCatalogPaths()
 QString bundledLabelMaterialsPath()
 {
     return QStringLiteral(":/catalog/updates/label-materials-2026-12.json");
+}
+
+QString bundledDr25Path()
+{
+    return QStringLiteral(":/catalog/updates/dr25-2026-12.json");
 }
 
 QString bundledPro8UpdatePath()

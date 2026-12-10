@@ -604,6 +604,10 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
     auto *measurementReview=new QCheckBox(Tr::tr("Measured text dimensions apply to current text and font"),&dialog);
     measurementReview->setChecked(existing.value(u"measurementBasisReviewed").toBool(true));
     fitForm->addRow(measurementReview);
+    auto *constructionReview=new QCheckBox(Tr::tr("Completed OD measurements apply to current construction"),&dialog);
+    const bool oldConstructionMeasurements=existing.contains(u"measuredSubstrateOdMm")||existing.contains(u"measuredCoveredOdMm")||existing.contains(u"measuredPerimeterMm")||existing.contains(u"clearanceMm")||existing.contains(u"measuredEndAOdMm")||existing.contains(u"measuredEndBOdMm");
+    constructionReview->setChecked(calc::constructionMeasurementsCurrent(existing,stack)&&(!oldConstructionMeasurements||existing.contains(u"constructionBasis")));
+    fitForm->addRow(constructionReview);
     auto *substrateOd=field(fitForm,Tr::tr("Measured uniform round substrate OD beneath marker"),number(existing,u"measuredSubstrateOdMm"));
     auto *perimeter=field(fitForm,Tr::tr("Measured limiting usable substrate perimeter (not OD)"),number(existing,u"measuredPerimeterMm"));
     auto *reserved=field(fitForm,Tr::tr("Installed unusable/overlap perimeter (round OD basis; blank unknown)"),number(existing,u"installedReservedPerimeterMm"));
@@ -695,6 +699,8 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
         }
         info[u"labelFitVersion"]=1;
         info[u"measurementBasisReviewed"]=measurementReview->isChecked();
+        info[u"constructionBasisReviewed"]=constructionReview->isChecked();
+        if(constructionReview->isChecked())info[u"constructionBasis"]=stack.constructionBasis;
         info[u"printerProfile"]=printerProfile->text().trimmed();
         info[u"installationPath"]=installPath->currentData().toString();
         info[u"installationProcessReviewed"]=processReviewed->isChecked();
@@ -848,6 +854,7 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
         const auto g=geometry(a,calculated?calculated->labelMm:s.labelMm.value_or(0),coverSelected?occupiedCover:(calculated?calculated->coverMm:0));
         const auto textDimensions=calc::labelTextDimensions(info);
         stockIssues.clear();
+        if(!constructionReview->isChecked())stockIssues<<Tr::tr("CONSTRUCTION CHANGED OR MEASUREMENT BASIS UNCONFIRMED: REVIEW COMPLETED OD MEASUREMENTS.");
         if(!measurementReview->isChecked())stockIssues<<Tr::tr("Saved measured text dimensions require confirmation for the revised text/font; not used as current installed evidence.");
         bool hardFailure=false;
         const auto displayCheck=[&](const calc::LabelFitCheck &check,const QString &headline,const QString &missing,const QString &remedy){
@@ -942,16 +949,18 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
             fitSummary->setText(fitSummary->text()+Tr::tr("\nManufacturer-supplied cut tolerance table is in the catalog drawing; use an applicable measured/entered cutting tolerance."));
         if(coverSelected&&cutTol->text().trimmed().isEmpty())
             fitSummary->setText(fitSummary->text()+Tr::tr("\nCut tolerance unknown; raw cut is a bound before negative tolerance."));
-        const auto *rec=calculated&&fitValid?calc::recommendedMarker(library,g,textDimensions,marker?marker->value(u"color").toString():QString()):nullptr;
+        const double half=calculated?calculated->labelMm/2:0;
+        const QString sleeveReason=calc::sleeveRecommendationIssue(stack,a.offsetMm-half,a.offsetMm+half);
+        const auto *rec=calculated&&fitValid&&sleeveReason.isEmpty()?calc::recommendedMarker(library,g,textDimensions,marker?marker->value(u"color").toString():QString()):nullptr;
         const bool selectedCandidateFailed=rec&&catalogReference(*rec)==stockRef&&hardFailure;
         if(selectedCandidateFailed)rec=nullptr;
         suggestedStock=rec?catalogReference(*rec):QString();
         const QString markerQualification=rec?Tr::tr("%1 (%2 OD %3-%4; print/installed fit review)").arg(materialDisplay(*rec,units),
             g.substrate.estimated?Tr::tr("estimated"):Tr::tr("measured"),dim(g.substrate.minimumMm),dim(g.substrate.maximumMm)):
-            (!fitValid?fitError:!calculated?Tr::tr("Unavailable: resolve label length inputs."):
-             !g.substrate.minimumMm||!g.substrate.maximumMm?Tr::tr("Unavailable: measure local substrate OD or complete the modeled protection stack."):
-             selectedCandidateFailed?Tr::tr("Selected candidate has a known failure; review the sizing warnings."):
-             Tr::tr("No documented candidate passes the local diameter and known print/installed text bounds."));
+            (!sleeveReason.isEmpty()?sleeveReason:!fitValid?fitError.toUpper():!calculated?Tr::tr("RESOLVE LABEL LENGTH INPUTS"):
+             !g.substrate.minimumMm||!g.substrate.maximumMm?Tr::tr("MISSING COMPLETED SLEEVE OD DATA ? REVIEW FIT DETAILS"):
+             selectedCandidateFailed?Tr::tr("SELECTED CANDIDATE FAILS SIZING ? REVIEW WARNINGS"):
+             Tr::tr("NO CANDIDATE PASSES LOCAL DIAMETER AND TEXT BOUNDS"));
         // The separate assignment control already shows Current. Keep the
         // first-open row compact; Browse and tooltip carry full qualification.
         recLabel->setText(rec?Tr::tr("%1 %2 (%3 OD %4-%5; print/installed fit review)").arg(
@@ -959,10 +968,15 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
             g.substrate.estimated?Tr::tr("estimated"):Tr::tr("measured"),dim(g.substrate.minimumMm),dim(g.substrate.maximumMm)):markerQualification);
         recLabel->setToolTip(markerQualification);
         stock->markRecommendation(suggestedStock,markerQualification);useLabel->setEnabled(rec&&suggestedStock!=stockRef);
-        const bool markerBasisMatches=marker&&!hardFailure&&(!rec||suggestedStock==stockRef);
+        const bool markerBasisMatches=marker&&!hardFailure&&sleeveReason.isEmpty()&&(!rec||suggestedStock==stockRef);
         if(calculated&&anchor)calc::storeLabelAnchor(a,anchor);
-        const auto *recommended=calculated&&fitValid&&markerBasisMatches&&offset
+        auto *recommended=calculated&&fitValid&&markerBasisMatches&&offset
             ?calc::recommendedClearCover(library,a,stack,calculated->labelMm,calculated->coverMm,segment.lengthMm):nullptr;
+        bool planningCover=false;
+        if(!recommended&&calculated&&fitValid&&markerBasisMatches&&offset){
+            recommended=calc::recommendedClearCover(library,a,stack,calculated->labelMm,calculated->coverMm,segment.lengthMm,true);
+            planningCover=recommended!=nullptr;
+        }
         suggestedCover=recommended?catalogReference(*recommended):QString();
         QStringList missingCover;
         if(!g.overMarkerMaximumMm)missingCover<<Tr::tr("installed marker build or over-marker OD");
@@ -974,21 +988,27 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
         QString coverRecommendation,compactCover;
         if(recommended){
             const auto candidateBounds=coverBounds(a,recommended,calculated->coverMm);
-            const auto candidateGeometry=geometry(a,calculated->labelMm,*candidateBounds.installedMaximumMm);
+            auto candidateDraft=a;
+            if(planningCover&&!number(info,u"clearanceMm")){
+                auto planInfo=info;planInfo[u"installationPath"]=QStringLiteral("local-only");candidateDraft.extra[u"labelSizing"]=planInfo;
+            }
+            const auto candidateGeometry=geometry(candidateDraft,calculated->labelMm,*candidateBounds.installedMaximumMm);
             coverRecommendation=Tr::tr("%1 (%2; path %3, ends %4/%5%6)").arg(materialDisplay(*recommended,units),
                 candidateGeometry.envelopeEstimated?Tr::tr("estimated"):Tr::tr("measured"),dim(candidateGeometry.installationMaximumMm),
                 dim(candidateGeometry.endAContactMm),dim(candidateGeometry.endBContactMm),candidateBounds.conditional?Tr::tr("; recovery conditional"):QString());
             compactCover=Tr::tr("%1 (%2; path %3, ends %4/%5%6)").arg(recommended->value(u"partNumber").toString(),
                 candidateGeometry.envelopeEstimated?Tr::tr("estimated"):Tr::tr("measured"),dim(candidateGeometry.installationMaximumMm),
                 dim(candidateGeometry.endAContactMm),dim(candidateGeometry.endBContactMm),candidateBounds.conditional?Tr::tr("; conditional"):QString());
-        }else if(!fitValid)coverRecommendation=fitError;
-        else if(!calculated||!offset)coverRecommendation=Tr::tr("Unavailable: resolve coverage length and placement.");
-        else if(!markerBasisMatches)coverRecommendation=Tr::tr("Select/review marker size and installed build first.");
+            if(planningCover){compactCover=Tr::tr("%1 ? estimated planning; REVIEW INSTALLATION").arg(recommended->value(u"partNumber").toString());coverRecommendation+=Tr::tr(" ? DIMENSIONAL PLANNING ONLY; REVIEW PATH, ALLOWANCES, SERVICE AND PROCESS.");}
+        }else if(!sleeveReason.isEmpty())coverRecommendation=sleeveReason;
+        else if(!fitValid)coverRecommendation=fitError.toUpper();
+        else if(!calculated||!offset)coverRecommendation=Tr::tr("RESOLVE COVERAGE LENGTH AND PLACEMENT");
+        else if(!markerBasisMatches)coverRecommendation=Tr::tr("SELECT/REVIEW LABEL SIZE AND INSTALLED BUILD FIRST");
         else if(!missingCover.isEmpty()){
-            coverRecommendation=Tr::tr("Unavailable: %1.").arg(missingCover.join(QStringLiteral("; ")));
-            if(missingCover.size()>1)compactCover=Tr::tr("Unavailable: %1 (+%2 inputs; see Browse).").arg(missingCover.front()).arg(missingCover.size()-1);
+            coverRecommendation=Tr::tr("MISSING: %1").arg(missingCover.join(QStringLiteral("; ")).toUpper());
+            if(missingCover.size()>1)compactCover=Tr::tr("MISSING: %1 (+%2 INPUTS; BROWSE)").arg(missingCover.front().toUpper()).arg(missingCover.size()-1);
         }
-        else coverRecommendation=Tr::tr("No candidate passes expansion/recovery, contact, service or coverage/placement bounds.");
+        else coverRecommendation=Tr::tr("NO CANDIDATE PASSES COVER SIZING BOUNDS");
         recCover->setText(compactCover.isEmpty()?coverRecommendation:compactCover);
         recCover->setToolTip(coverRecommendation);
         parts->markRecommendation(suggestedCover,coverRecommendation);useCover->setEnabled(recommended&&suggestedCover!=a.coverSleevingId);
@@ -1005,6 +1025,7 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
     QObject::connect(fontFamily,&QComboBox::currentIndexChanged,&dialog,textBasisChanged);
     QObject::connect(fontPoints,&QDoubleSpinBox::valueChanged,&dialog,textBasisChanged);
     QObject::connect(measurementReview,&QCheckBox::toggled,&dialog,refresh);
+    QObject::connect(constructionReview,&QCheckBox::toggled,&dialog,refresh);
     QObject::connect(source,&QComboBox::currentIndexChanged,&dialog,[&]{
         if(source->currentIndex()==1&&manualText.isEmpty()&&originalState.printedMm)
             manualText=precise(*originalState.printedMm,units,false);

@@ -172,7 +172,8 @@ struct Problem
         CableWithoutDiameter,
         ProtectionLayerReview,
         AccessoryReview,
-        ConnectorNotInLayout
+        ConnectorNotInLayout,
+        OptionalTapeReview, OptionalLacingReview
     };
     Kind kind;
     QString itemId; // wire, segment, connector, free end or cable id

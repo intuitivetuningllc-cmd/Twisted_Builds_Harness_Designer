@@ -1,0 +1,173 @@
+{
+  "catalogPackVersion": "dr25-2026-12.1",
+  "catalogParts": [
+    {
+      "schemaVersion": 1,
+      "category": "heat-shrink",
+      "type": "shrink-tubing",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "5039274019",
+      "family": "RAYCHEM DR-25",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-5039274019.html",
+      "sources": [
+        {
+          "title": "TE Connectivity 5039274019",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-5039274019.html",
+          "locator": "Product features (rounded page dimensions stored separately)",
+          "fields": [
+            "manufacturer",
+            "partNumber",
+            "family",
+            "description",
+            "material",
+            "color",
+            "walls",
+            "productUrl"
+          ],
+          "lastTechnicalReview": "2026-12-09"
+        },
+        {
+          "title": "DR-25 Customer Drawing C2",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=DR-25&DocType=Customer+Drawing&PartCntxt=5039264026",
+          "locator": "Sheet 1 size table; inside diameter min/max, recovered wall nominal and tolerance",
+          "fields": [
+            "expandedMm",
+            "recoveredMm",
+            "wallMm",
+            "details"
+          ],
+          "lastTechnicalReview": "2026-12-09"
+        },
+        {
+          "title": "TE DR-25 Catalog 1654025",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=1654025_Sec3_DR-25&DocType=Catalog+Section&PartCntxt=5039264026",
+          "locator": "p. 3-24 sizing guidance and restricted recovery wall note",
+          "fields": [
+            "details"
+          ],
+          "lastTechnicalReview": "2026-12-09"
+        },
+        {
+          "title": "TE 408-160187 Rev A",
+          "kind": "other",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=408-160187&DocType=Specification+Or+Standard&PartCntxt=5039264026",
+          "locator": "Section 4.1.1 largest usable size; OD percentage not applied to ID",
+          "fields": [
+            "details"
+          ],
+          "lastTechnicalReview": "2026-12-09"
+        }
+      ],
+      "description": "DR-25-1/4-0-SP",
+      "applicationAliases": [
+        "DR-25-1/4-0-SP"
+      ],
+      "material": "Crosslinked elastomer",
+      "color": "Black",
+      "expandedMm": 6.35,
+      "recoveredMm": 3.18,
+      "walls": 1,
+      "wallMm": 0.89,
+      "details": {
+        "wallThicknessBasis": "Fully recovered nominal; restricted recovery thinner",
+        "drawingRecoveredWallMinMm": 0.71,
+        "drawingRecoveredWallMaxMm": 1.07,
+        "productPageExpandedMm": 6.4,
+        "productPageRecoveredMm": 3.2,
+        "planningModel": "DR25-annular-area-nominal-v1"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "heat-shrink",
+      "type": "shrink-tubing",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "5039264026",
+      "family": "RAYCHEM DR-25",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-5039264026.html",
+      "sources": [
+        {
+          "title": "TE Connectivity 5039264026",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-5039264026.html",
+          "locator": "Product features (rounded page dimensions stored separately)",
+          "fields": [
+            "manufacturer",
+            "partNumber",
+            "family",
+            "description",
+            "material",
+            "color",
+            "walls",
+            "productUrl"
+          ],
+          "lastTechnicalReview": "2026-12-09"
+        },
+        {
+          "title": "DR-25 Customer Drawing C2",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=DR-25&DocType=Customer+Drawing&PartCntxt=5039264026",
+          "locator": "Sheet 1 size table; inside diameter min/max, recovered wall nominal and tolerance",
+          "fields": [
+            "expandedMm",
+            "recoveredMm",
+            "wallMm",
+            "details"
+          ],
+          "lastTechnicalReview": "2026-12-09"
+        },
+        {
+          "title": "TE DR-25 Catalog 1654025",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=1654025_Sec3_DR-25&DocType=Catalog+Section&PartCntxt=5039264026",
+          "locator": "p. 3-24 sizing guidance and restricted recovery wall note",
+          "fields": [
+            "details"
+          ],
+          "lastTechnicalReview": "2026-12-09"
+        },
+        {
+          "title": "TE 408-160187 Rev A",
+          "kind": "other",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=408-160187&DocType=Specification+Or+Standard&PartCntxt=5039264026",
+          "locator": "Section 4.1.1 largest usable size; OD percentage not applied to ID",
+          "fields": [
+            "details"
+          ],
+          "lastTechnicalReview": "2026-12-09"
+        }
+      ],
+      "description": "DR-25-3/8-0-SP",
+      "applicationAliases": [
+        "DR-25-3/8-0-SP"
+      ],
+      "material": "Crosslinked elastomer",
+      "color": "Black",
+      "expandedMm": 9.52,
+      "recoveredMm": 4.75,
+      "walls": 1,
+      "wallMm": 1.02,
+      "details": {
+        "wallThicknessBasis": "Fully recovered nominal; restricted recovery thinner",
+        "drawingRecoveredWallMinMm": 0.81,
+        "drawingRecoveredWallMaxMm": 1.21,
+        "productPageExpandedMm": 9.53,
+        "productPageRecoveredMm": 4.8,
+        "planningModel": "DR25-annular-area-nominal-v1"
+      }
+    }
+  ]
+}

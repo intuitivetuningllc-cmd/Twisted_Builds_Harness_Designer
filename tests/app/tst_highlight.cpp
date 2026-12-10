@@ -535,7 +535,7 @@ private slots:
         const Library seed = libraryStore::defaultLibrary();
         QVERIFY(seed.wireTypes.empty() && seed.sleevings.empty());
         QVERIFY(seed.connectorParts.empty() && seed.pinParts.empty());
-        QCOMPARE(seed.catalogParts.size(), size_t(174));
+        QCOMPARE(seed.catalogParts.size(), size_t(175));
         Library projected = seed;
         addCatalogSelectorParts(projected);
         const ConnectorPart *dt = projected.connectorPart(u"DT06-4S"_s);

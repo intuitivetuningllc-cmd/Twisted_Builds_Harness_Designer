@@ -64,7 +64,10 @@ std::optional<double> routePrefix(const Harness &h, const LayoutSegment &s, cons
 LabelGeometry labelGeometry(const LayoutAccessory &label,const ProtectionStack &stack,double ll,double upper)
 {
     LabelGeometry g;
-    const auto info=label.extra.value(u"labelSizing").toObject();
+    auto info=label.extra.value(u"labelSizing").toObject();
+    if(!constructionMeasurementsCurrent(info,stack))
+        for(const auto key:{u"measuredSubstrateOdMm",u"measuredPerimeterMm",u"radialBuildMm",u"measuredCoveredOdMm",u"localProtrusionOdMm",
+             u"clearanceMm",u"measuredMinimumOdMm",u"measuredEndAOdMm",u"measuredEndBOdMm",u"installedReservedPerimeterMm"})info.remove(key);
     const double center=label.offsetMm, l=center-ll/2, r=center+ll/2;
     g.substrate=localProtectionDiameter(stack,l,r);
     // The bundle/stack is a model, not a measured geometry. New label callers
@@ -195,7 +198,7 @@ LabelCoverLengths labelCoverLengths(const QJsonObject &r,double target,const QJs
         out.stockTooShort=true;
     return out;
 }
-QString labelClearCoverFit(const QJsonObject &r,const LabelGeometry &g,const QJsonObject &info)
+QString labelClearCoverFit(const QJsonObject &r,const LabelGeometry &g,const QJsonObject &info,bool planningOnly)
 {
     if(r.value(u"optical").toString()!=u"clear"||!documented(r))return Tr::tr("Unknown: exact clear tubing evidence missing");
     const auto e=value(r,u"expandedMm"),rec=value(r,u"recoveredMm");
@@ -219,6 +222,7 @@ QString labelClearCoverFit(const QJsonObject &r,const LabelGeometry &g,const QJs
     if((applicationMin&&((g.endAContactMm&&*g.endAContactMm<*applicationMin)||(g.endBContactMm&&*g.endBContactMm<*applicationMin)))
         ||(applicationMax&&g.overMarkerMaximumMm&&*g.overMarkerMaximumMm>*applicationMax))
         return Tr::tr("Outside documented application diameter range");
+    if(planningOnly)return missing.isEmpty()?QString():Tr::tr("Unknown: %1").arg(missing.join(QStringLiteral("; ")));
     if(!c||!grip)missing<<Tr::tr("positive documented diametrical slide and grip allowances");
     if(!temp.isDouble()||!r.value(u"serviceMinC").isDouble()||!r.value(u"serviceMaxC").isDouble())missing<<Tr::tr("service temperature and documented range");
     if(!info.value(u"installationProcessReviewed").toBool())missing<<Tr::tr("installation process applicability");
@@ -262,7 +266,7 @@ const QJsonObject *recommendedClearCover(const Library &library,const LabelGeome
 }
 
 const QJsonObject *recommendedClearCover(const Library &library,const LayoutAccessory &label,
-                                        const ProtectionStack &stack,double ll,double target,double branchLength)
+                                        const ProtectionStack &stack,double ll,double target,double branchLength,bool planningOnly)
 {
     if(!(ll>0)||target+1e-8<ll)return nullptr;
     const auto info=label.extra.value(u"labelSizing").toObject();
@@ -274,10 +278,15 @@ const QJsonObject *recommendedClearCover(const Library &library,const LayoutAcce
         if(lengths.stockTooShort||lengths.insufficientCut||!lengths.installedMaximumMm)continue;
         LabelSizingLengths extent;extent.labelMm=ll;extent.coverMm=*lengths.installedMaximumMm;
         if(!labelSizingFitsBranch(extent,label.offsetMm,branchLength,true))continue;
-        const auto g=labelGeometry(label,stack,ll,*lengths.installedMaximumMm);
+        auto candidateLabel=label;
         auto candidateInfo=info;
+        // Local dimensional planning only when the real insertion path is
+        // unreported; a measured path, if supplied, always takes precedence.
+        if(planningOnly&&!value(info,u"clearanceMm"))candidateInfo[u"installationPath"]=QStringLiteral("local-only");
+        candidateLabel.extra[u"labelSizing"]=candidateInfo;
+        const auto g=labelGeometry(candidateLabel,stack,ll,*lengths.installedMaximumMm);
         if(catalogReference(r)!=label.coverSleevingId)candidateInfo.remove(u"measuredActualExpandedIdMm");
-        if(!labelClearCoverFit(r,g,candidateInfo).isEmpty())continue;
+        if(!labelClearCoverFit(r,g,candidateInfo,planningOnly).isEmpty())continue;
         const auto anchor=storedLabelAnchor(label);
         if(anchor&&anchor->gapMm-(*lengths.installedMaximumMm-ll)/2<info.value(u"datumKeepoutMm").toDouble())continue;
         const bool rt=r.value(u"family").toString().contains(u"RT-375",Qt::CaseInsensitive);

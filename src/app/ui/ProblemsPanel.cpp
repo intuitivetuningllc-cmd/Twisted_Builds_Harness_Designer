@@ -2,6 +2,7 @@
 #include "ui/ProblemsPanel.h"
 
 #include "Document.h"
+#include "commands/EntityCommands.h"
 #include "calc/Protection.h"
 #include "model/DrawingZones.h"
 #include "model/Queries.h"
@@ -10,6 +11,7 @@
 #include <QCoreApplication>
 #include <QPainterPath>
 #include <QStyle>
+#include <QMenu>
 #include <QTimer>
 #include <algorithm>
 
@@ -135,6 +137,18 @@ ProblemsPanel::ProblemsPanel(Document *document, QWidget *parent, SchematicScene
     : QListWidget(parent), m_document(document), m_scene(scene)
 {
     setWordWrap(true);
+    setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(this,&QListWidget::customContextMenuRequested,this,[this](const QPoint &pos){
+        auto *item=itemAt(pos);if(!item)return;
+        const auto kind=calc::Problem::Kind(item->data(Qt::UserRole).toInt());
+        if(kind!=calc::Problem::Kind::OptionalTapeReview&&kind!=calc::Problem::Kind::OptionalLacingReview)return;
+        const auto id=item->data(Qt::UserRole+1).toString();
+        QMenu menu(this);auto *omit=menu.addAction(tr("Not required for this branch"));
+        if(menu.exec(mapToGlobal(pos))!=omit)return;
+        auto *model=m_document->model();const auto *seg=model->find<LayoutSegment>(id);if(!seg)return;
+        auto updated=*seg;updated.extra[kind==calc::Problem::Kind::OptionalTapeReview?u"optionalTapeNotRequired":u"optionalLaceNotRequired"]=true;
+        m_document->undoStack()->push(new UpdateEntityCommand<LayoutSegment>(model,updated,tr("Review optional branch material")));
+    });
     HarnessModel *model = document->model();
     connect(model, &HarnessModel::harnessReset, this, &ProblemsPanel::scheduleRefresh);
     connect(model, &HarnessModel::entityAdded, this, &ProblemsPanel::scheduleRefresh);
@@ -174,11 +188,12 @@ void ProblemsPanel::refresh()
     const QIcon icon = style()->standardIcon(QStyle::SP_MessageBoxWarning);
     for (const auto &p : problems) {
         const auto target = locateProblem(*model, p, m_scene);
-        auto *item = new QListWidgetItem(icon, target.location.isEmpty() ? p.message : target.location + u'\n' + p.message, this);
+        const bool optional=p.kind==calc::Problem::Kind::OptionalTapeReview||p.kind==calc::Problem::Kind::OptionalLacingReview;
+        auto *item = new QListWidgetItem(optional?style()->standardIcon(QStyle::SP_MessageBoxInformation):icon, target.location.isEmpty() ? p.message : target.location + u'\n' + p.message, this);
         item->setData(Qt::UserRole, int(p.kind));
         item->setData(Qt::UserRole + 1, p.itemId);
         item->setData(Qt::UserRole + 2, p.layerId);
-        item->setToolTip(p.layerId.isEmpty() ? tr("Click to locate and select this issue.") : tr("Click to locate the protection interval. Activate to review the affected layer."));
+        item->setToolTip(optional?tr("Right-click: Not required for this branch. Revisit in Manage Layers."):p.layerId.isEmpty() ? tr("Click to locate and select this issue.") : tr("Click to locate the protection interval. Activate to review the affected layer."));
     }
     emit countChanged(int(problems.size()));
 }

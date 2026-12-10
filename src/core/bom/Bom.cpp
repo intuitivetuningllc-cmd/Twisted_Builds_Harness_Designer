@@ -243,6 +243,7 @@ Bom buildBom(const Harness &harness, const Library &library)
         const auto stack = calc::evaluateProtection(s, library, calc::bundleDiameter(harness, library, usage.value(s.id)), settings.sleevingDiameterMarginPercent);
         for (size_t i = 0; i < s.protectionLayers.size(); ++i) {
             const auto &layer = s.protectionLayers[i];
+            if(calc::isInstalledLacing(layer))continue; // Installed geometry only; stitch/consumption not modeled.
             const double finished = calc::protectionCoverage(layer, s.lengthMm).lengthMm();
             if (finished > 0)
                 addSleeving(layer.sleevingId, stack.layers[i].cutLengthMm,

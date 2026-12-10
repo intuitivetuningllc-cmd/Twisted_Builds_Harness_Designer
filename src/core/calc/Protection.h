@@ -43,13 +43,25 @@ struct ProtectionSection {
     std::optional<double> outerDiameterMm;
     std::vector<QString> layerIds;
     bool estimated = false;
+    std::optional<double> minimumOuterDiameterMm;
+    bool sleeveAssigned = false;
+    bool sleeveTooSmall = false;
+    bool sleeveIncompatible = false;
 };
 
 struct ProtectionStack {
     std::vector<ProtectionLayerFit> layers;
     std::vector<ProtectionSection> sections;
+    std::optional<double> primaryMinimumUnderlayMm,primaryMaximumUnderlayMm;
+    SleevingFit primaryFit = SleevingFit::Unknown;
+    QString constructionBasis;
 };
 
+bool isInstalledLacing(const ProtectionLayer &layer);
+bool belowPrimarySleeve(const ProtectionLayer &layer);
+QString sleeveChoiceSignature(const LayoutSegment &segment);
+QString sleeveRecommendationIssue(const ProtectionStack &stack,double fromMm,double toMm);
+bool constructionMeasurementsCurrent(const QJsonObject &info,const ProtectionStack &stack);
 ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &library,
                                    const BundleDiameter &bundle, double marginPercent, bool localLabelModel = false);
 

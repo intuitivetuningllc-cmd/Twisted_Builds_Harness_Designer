@@ -171,6 +171,7 @@ void SegmentPanel::assignSleeving(const QString &sleevingId)
         return;
     LayoutSegment updated = *current;
     updated.sleevingId = sleevingId;
+    updated.extra.remove(u"optionalTapeNotRequired");updated.extra.remove(u"optionalLaceNotRequired");
     m_document->undoStack()->push(new UpdateEntityCommand<LayoutSegment>(
         model, updated, sleevingId.isEmpty() ? tr("Remove sleeving") : tr("Assign sleeving")));
 }
@@ -211,14 +212,15 @@ void SegmentPanel::refresh()
     const Library &library = m_document->model()->library();
     const Units units = h.info.units;
     const calc::BundleDiameter bundle = calc::bundleDiameter(h, library, usage);
-    const auto stack = calc::evaluateProtection(*s, library, bundle, h.settings.sleevingDiameterMarginPercent);
+    const auto stack = calc::evaluateProtection(*s, library, bundle, h.settings.sleevingDiameterMarginPercent,true);
     QStringList layerLines;
     for (size_t i = 0; i < stack.layers.size(); ++i) {
         const auto &fit = stack.layers[i];
         const auto &layer = s->protectionLayers[i];
         const auto *part = library.sleeving(layer.sleevingId);
         QString summary = tr("%1. %2 · %3 covered").arg(i + 1)
-            .arg(part ? part->family + u' ' + part->sizeLabel : layer.sleevingId, formatLength(fit.interval.lengthMm(), units));
+            .arg(part ? part->family + u' ' + part->sizeLabel : calc::isInstalledLacing(layer)?layer.extra.value(u"installedLacingMaterial").toString():layer.sleevingId, formatLength(fit.interval.lengthMm(), units));
+        if(calc::belowPrimarySleeve(layer)) summary+=tr(" ? BELOW PRIMARY SLEEVE");
         if (fit.lockChanged || !fit.coverageFits || fit.installationConflict || fit.fit != calc::SleevingFit::Fits)
             summary += tr(" · Review fit");
         layerLines << summary;
@@ -277,52 +279,44 @@ void SegmentPanel::refresh()
     const double margin = h.settings.sleevingDiameterMarginPercent;
     m_fit->setVisible(assigned != nullptr);
     if (assigned) {
-        switch (calc::checkSleeving(*assigned, bundle.diameterMm, margin)) {
+        switch (stack.primaryFit) {
         case calc::SleevingFit::Fits:
-            m_fit->setText(tr("Assigned %1 %2 fits.").arg(assigned->family, assigned->sizeLabel));
+            m_fit->setText(tr("%1 %2: ESTIMATED DIMENSIONAL FIT; REVIEW INSTALLATION.").arg(assigned->family, assigned->sizeLabel));
             break;
         case calc::SleevingFit::TooSmall:
-            m_fit->setText(tr("Assigned %1 %2 is too small for this bundle.").arg(assigned->family, assigned->sizeLabel));
+            m_fit->setText(tr("%1 %2: ASSIGNED SIZE TOO SMALL.").arg(assigned->family, assigned->sizeLabel));
             break;
         case calc::SleevingFit::ShrinkTooLoose:
-            m_fit->setText(tr("Assigned %1 %2 fits over the bundle but will not shrink tight on it.")
+            m_fit->setText(tr("%1 %2: RECOVERED ID TOO LARGE.")
                                .arg(assigned->family, assigned->sizeLabel));
             break;
         case calc::SleevingFit::BelowApplicationRange:
-            m_fit->setText(tr("The bundle is below the application diameter range for %1.").arg(assigned->sizeLabel));
+            m_fit->setText(tr("%1: BELOW APPLICATION DIAMETER RANGE.").arg(assigned->sizeLabel));
             break;
         case calc::SleevingFit::Unknown:
-            m_fit->setText(tr("Fit is unknown for %1. Check the bundle dimensions and manufacturer data.").arg(assigned->sizeLabel));
+            m_fit->setText(tr("%1: MISSING UNDERLAY OR PART DIMENSIONAL DATA.").arg(assigned->sizeLabel));
             break;
         }
     }
 
     m_recommendedId.clear();
-    if (family.isEmpty() || usage.empty()) {
-        m_recommendation->setText(usage.empty() ? tr("No wires pass through this segment yet.")
-                                                : tr("Pick a sleeving type to get a size recommendation."));
-    } else {
-        const calc::SleevingRecommendation rec = calc::recommendSleeving(library, family, bundle.diameterMm, margin);
-        const QString needed = formatLength(rec.requiredInnerDiameterMm, units);
-        if (!rec.sleeving) {
-            const bool catalog = std::any_of(sizes.begin(), sizes.end(),
-                [](const Sleeving *sleeving) { return sleeving->extra.contains(u"catalogRef"); });
-            m_recommendation->setText(catalog ? tr("No compatible size with sufficient fit data in %1.").arg(family)
-                : tr("Nothing in %1 is big enough (needs %2 inside).").arg(family, needed));
-        } else {
-            m_recommendedId = rec.sleeving->id;
-            QString text = tr("Recommended: %1 (needs %2 inside, %3 % margin).")
-                               .arg(rec.sleeving->sizeLabel, needed)
-                               .arg(QLocale().toString(margin));
-            if (rec.fit == calc::SleevingFit::ShrinkTooLoose)
-                text += QLatin1Char(' ') + tr("It will not shrink tight on this bundle.");
-            if (rec.sleeving->extra.contains(u"applicationMinMm") && rec.sleeving->extra.contains(u"applicationMaxMm"))
-                text = tr("Recommended: %1 (within the manufacturer application range).").arg(rec.sleeving->sizeLabel);
-            if (rec.sleeving->approximate && !rec.sleeving->extra.contains(u"catalogRef"))
-                text += QLatin1Char(' ') + tr("Catalog size is approximate.");
+    if (family.isEmpty()) m_recommendation->setText(tr("NEED TO ADD SLEEVING FIRST"));
+    else if(!stack.primaryMaximumUnderlayMm||!stack.primaryMinimumUnderlayMm)
+        m_recommendation->setText(tr("MISSING UNDERLAY DIMENSIONAL DATA"));
+    else {
+        const auto rec=calc::recommendSleeving(library,family,*stack.primaryMaximumUnderlayMm,margin,stack.primaryMinimumUnderlayMm);
+        const QString needed=formatLength(rec.requiredInnerDiameterMm,units);
+        if(!rec.sleeving) m_recommendation->setText(rec.fit==calc::SleevingFit::Unknown?
+            tr("MISSING SLEEVE DIMENSIONAL DATA ? %1").arg(family):tr("NO COMPATIBLE SIZE IN %1").arg(family));
+        else {
+            m_recommendedId=rec.sleeving->id;
+            QString text=tr("Recommended size ? estimated: %1 (underlay %2)").arg(rec.sleeving->sizeLabel,formatLength(*stack.primaryMaximumUnderlayMm,units));
+            if(!rec.sleeving->extra.contains(u"applicationMinMm"))text+=tr("; needs %1 inside").arg(needed);
+            if(s->sleevingId==m_recommendedId)text+=tr("\nRECOMMENDED SIZE ALREADY ASSIGNED");
             m_recommendation->setText(text);
         }
     }
+    if(s->protectionLocked)m_recommendation->setText(m_recommendation->text()+tr("\nASSIGNMENT LOCKED"));
     m_useRecommended->setEnabled(!s->protectionLocked && !m_recommendedId.isEmpty() && m_recommendedId != s->sleevingId);
 }
 

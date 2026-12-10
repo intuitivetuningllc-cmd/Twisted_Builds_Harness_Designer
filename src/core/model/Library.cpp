@@ -295,6 +295,8 @@ void addCatalogSelectorParts(Library &library)
                 const auto wallBasis = part.value(u"details").toObject().value(u"wallThicknessBasis");
                 if (wallBasis.isString())
                     info[u"wallThicknessBasis"] = wallBasis;
+                const auto planning = part.value(u"details").toObject().value(u"planningModel");
+                if(planning.isString()) info[u"planningModel"]=planning;
                 const Sleeving projected{id, name, shrink ? SleevingKind::HeatShrink : SleevingKind::Other,
                     pn, diameter.value_or(0), shrink ? positiveCatalogNumber(part, u"recoveredMm") : std::nullopt,
                     approximate, info};

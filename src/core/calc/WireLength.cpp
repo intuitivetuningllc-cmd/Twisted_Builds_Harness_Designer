@@ -480,21 +480,32 @@ std::vector<Problem> findProblems(const Harness &harness, const Library &library
         if (!sleeving && s.protectionLayers.empty())
             continue;
         const BundleDiameter bundle = bundleDiameter(harness, library, usage.value(s.id));
-        if (sleeving && checkSleeving(*sleeving, bundle.diameterMm, harness.settings.sleevingDiameterMarginPercent)
-            == SleevingFit::TooSmall) {
+        const auto stack = evaluateProtection(s, library, bundle, harness.settings.sleevingDiameterMarginPercent,true);
+        if(!sleeveChoiceSignature(s).isEmpty()){
+            const bool tape=std::any_of(s.protectionLayers.begin(),s.protectionLayers.end(),[](const auto &l){return l.tapeOverlapPercent.has_value();});
+            const bool lace=std::any_of(s.protectionLayers.begin(),s.protectionLayers.end(),[](const auto &l){return isInstalledLacing(l);});
+            if(!tape&&!s.extra.value(u"optionalTapeNotRequired").toBool())problems.push_back({Problem::Kind::OptionalTapeReview,s.id,Tr::tr("NO TAPE ASSIGNED ? REVIEW IF REQUIRED")});
+            if(!lace&&!s.extra.value(u"optionalLaceNotRequired").toBool())problems.push_back({Problem::Kind::OptionalLacingReview,s.id,Tr::tr("NO LACING ASSIGNED ? REVIEW IF REQUIRED")});
+        }
+        if (sleeving && stack.primaryFit == SleevingFit::TooSmall) {
             const QString name = s.label.isEmpty() ? Tr::tr("(unlabeled)") : s.label;
             problems.push_back({Problem::Kind::SleevingTooSmall, s.id,
-                                Tr::tr("Sleeving %1 %2 on segment %3 is too small for its bundle.")
+                                Tr::tr("%1 %2 on %3: ASSIGNED SLEEVE SIZE TOO SMALL.")
                                     .arg(sleeving->family, sleeving->sizeLabel, name)});
         }
-        const auto stack = evaluateProtection(s, library, bundle, harness.settings.sleevingDiameterMarginPercent);
+        if(sleeving&&stack.primaryFit==SleevingFit::Unknown)
+            problems.push_back({Problem::Kind::SleevingTooSmall,s.id,Tr::tr("%1: MISSING SLEEVE DIMENSIONAL DATA").arg(sleeving->sizeLabel)});
+        if(sleeving&&stack.primaryFit!=SleevingFit::TooSmall&&stack.primaryFit!=SleevingFit::Unknown&&stack.primaryFit!=SleevingFit::Fits)
+            problems.push_back({Problem::Kind::SleevingTooSmall,s.id,Tr::tr("%1: ASSIGNED SLEEVE OUTSIDE USABLE RANGE").arg(sleeving->sizeLabel)});
+        if(sleeving&&sleeving->kind==SleevingKind::HeatShrink)
+            problems.push_back({Problem::Kind::ProtectionLayerReview,s.id,Tr::tr("%1: REVIEW INSTALLATION PATH AND RECOVERY").arg(sleeving->sizeLabel)});
         for (size_t i = 0; i < stack.layers.size(); ++i) {
             const auto &f = stack.layers[i];
             const auto &layer = s.protectionLayers[i];
             const auto *part = library.sleeving(layer.sleevingId);
             const auto *tape = tapeRecord(library, layer.sleevingId);
             const QString partLabel = part ? part->family + u' ' + part->sizeLabel
-                : tape ? tape->value(u"manufacturer").toString() + u' ' + tape->value(u"partNumber").toString() : layer.sleevingId;
+                : tape ? tape->value(u"manufacturer").toString() + u' ' + tape->value(u"partNumber").toString() : isInstalledLacing(layer)?layer.extra.value(u"installedLacingMaterial").toString():layer.sleevingId;
             const auto mm = [](std::optional<double> value) {
                 return value ? Tr::tr("%1 mm").arg(*value, 0, 'g', 5) : Tr::tr("unknown");
             };
@@ -503,7 +514,8 @@ std::vector<Problem> findProblems(const Harness &harness, const Library &library
                 reasons << Tr::tr("Installed coverage exceeds the defined branch length.");
             if (f.installationConflict)
                 reasons << Tr::tr("The part cannot pass the entered installation clearance.");
-            if (layer.tapeOverlapPercent) {
+            if(isInstalledLacing(layer)) reasons<<f.sizingGuidance;
+            else if (layer.tapeOverlapPercent) {
                 if (f.tapeQuantityUnknown) reasons << Tr::tr("Tape cut estimate is unavailable.");
             } else if (f.fit == SleevingFit::Unknown)
                 reasons << Tr::tr("Fit is unknown.");
@@ -524,7 +536,7 @@ std::vector<Problem> findProblems(const Harness &harness, const Library &library
             problems.push_back({Problem::Kind::ProtectionLayerReview, s.id,
                                 Tr::tr("%1 · layer %2 · %3 · %4 to %5 from A. %6")
                                     .arg(layoutBranchLabel(harness, s)).arg(i + 1)
-                                    .arg(partLabel, mm(f.interval.startMm), mm(f.interval.endMm), reasons.join(u' ')), layer.id});
+                                    .arg(partLabel, mm(f.interval.startMm), mm(f.interval.endMm), reasons.join(u' ').toUpper()), layer.id});
         }
     }
     for (const auto &a : harness.accessories) {
@@ -560,6 +572,10 @@ std::vector<Problem> findProblems(const Harness &harness, const Library &library
             const double lc=a.coverSleevingId.isEmpty()?0:length.installedMaximumMm.value_or(a.coverLengthMm);
             const auto stack=evaluateProtection(*segment,library,bundleDiameter(harness,library,usage.value(segment->id)),harness.settings.sleevingDiameterMarginPercent,true);
             const auto g=labelGeometry(a,stack,ll,lc);
+            const auto sleeveReason=sleeveRecommendationIssue(stack,a.offsetMm-ll/2,a.offsetMm+ll/2);
+            if(!sleeveReason.isEmpty())reasons<<sleeveReason;
+            else if(!g.substrate.minimumMm||!g.substrate.maximumMm)reasons<<Tr::tr("MISSING COMPLETED SLEEVE OD DATA");
+            if(!constructionMeasurementsCurrent(info,stack))reasons<<Tr::tr("REVIEW COMPLETED OD MEASUREMENT APPLICABILITY");
             const auto t=labelTextDimensions(info);
             const auto warn=[&](const LabelFitCheck &check,const QString &message){
                 if(check.requiredMm&&check.availableMm&&*check.requiredMm>*check.availableMm)
@@ -588,7 +604,7 @@ std::vector<Problem> findProblems(const Harness &harness, const Library &library
             }
             if(info.value(u"legendText").isString()&&a.text!=info.value(u"legendText").toString())reasons<<Tr::tr("Printed legend changed; remeasure it.");
             if(!reasons.isEmpty())problems.push_back({Problem::Kind::AccessoryReview,a.id,
-                Tr::tr("Label %1 on %2: %3 Review Size Label / Clear Cover.").arg(a.text,layoutBranchLabel(harness,*segment),reasons.join(u' '))});
+                Tr::tr("Label %1 on %2: %3 Review Size Label / Clear Cover.").arg(a.text,layoutBranchLabel(harness,*segment),reasons.join(u' ').toUpper())});
             continue;
         }
         if(a.coverSleevingId.isEmpty())continue;

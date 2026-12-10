@@ -288,6 +288,7 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
         auto paths = bundledPaths;
         paths.append(libraryStore::bundledPro8UpdatePath());
         paths.append(libraryStore::bundledLabelMaterialsPath());
+        paths.append(libraryStore::bundledDr25Path());
         reviewMissingPacks(paths);
     });
     packs->addSeparator();
@@ -311,6 +312,11 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     });
     packs->addAction(tr("Review missing DYMO and TE label materials"), this, [openPack] {
         openPack(libraryStore::bundledLabelMaterialsPath());
+    });
+    packs->addAction(tr("Review DR-25 size and dimensional update"), this, [this] {
+        QFile file(libraryStore::bundledDr25Path());
+        if (!file.open(QIODevice::ReadOnly)) { QMessageBox::warning(this, tr("Library update failed"), file.errorString()); return; }
+        reviewImport(file.readAll(), true, false, false);
     });
     packs->addAction(tr("Review Pro8 connector and termination update"), this, [this] {
         QFile file(libraryStore::bundledPro8UpdatePath());
