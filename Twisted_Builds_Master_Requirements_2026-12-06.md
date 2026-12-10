@@ -4729,3 +4729,13 @@ Delivered the project for use with the customer's accepted 1.21 executable. All 
 The customer screenshot shows ChatGPT reporting a failed download of `CatalogReview121_Label_Test.tbh`. The failure occurred before the project could be opened in Harness Designer. Record the download issue separately from the three pending §39.61 customer checks.
 
 Provided the [original GitHub fixture ZIP](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/48664325811/artifacts/16463278436) and the [committed project file](docs/fixtures/catalog-review-1.21-label/CatalogReview121_Label_Test.tbh) as alternate delivery routes. The ZIP was available at review and contains the 36,511-byte project at its root. Rechecked its CRC and SHA-256 against §39.61. Customers working in a checkout containing the delivery commit can also open the committed file directly from that checkout with the accepted 1.21 application. Successful opening on the customer's Windows machine is pending their report.
+
+### 39.64 — CatalogReview1.21 customer label results and saved-label recheck (2026-12-10)
+
+The customer opened CatalogReview121_Label_Test.tbh in CatalogReview1.21. This resolves the project-access blocker recorded in §39.63. The screenshots show Add Label on the selected branch. The saved ABC / D tag remains visible below the branch near connector A.
+
+- Test 1: customer PASS after entering text. The Label Type chooser shows DYMO 18057 (Recommended). Accept the observed recommendation badge without asking the customer to repeat Test 1.
+- Test 2: customer reported no recommendation in the Protection layer chooser. The new-label draft lists RT-375 clear 3/8 in spool NB16104001 without a badge and identifies missing marker build or over-marker OD, insertion-path maximum OD, slide/grip allowances, service temperature and installation process review. Customer verification on the saved label remains pending.
+- Test 3: customer reported Use Recommended for clear was disabled. The new-label draft shows DYMO 18057 selected, protection layer None, and missing clear-cover inputs. Applying the recommendation on the saved label remains pending.
+
+Updated the [customer test guide](docs/CATALOG_REVIEW_1_21_LABEL_TEST.md) to identify the tag and the editor by their onscreen names. Recheck Tests 2 and 3 in Size label and clear cover with ABC and D already present on separate lines. The expected clear part is NB16104001. If the saved label still gives a missing-input reason, collect its Fit details before changing inputs. Prior developer verification and the physical DYMO pilot retain their previously recorded status.
