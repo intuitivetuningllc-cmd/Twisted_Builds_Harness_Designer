@@ -3,6 +3,10 @@
 #include "Autosave.h"
 #include "DevelopmentProfile.h"
 #include "Document.h"
+#include "SelectionModel.h"
+#include "io/TbhFile.h"
+#include "ui/properties/PropertiesPanel.h"
+#include <QDockWidget>
 #include "commands/EntityCommands.h"
 #include "LibraryStore.h"
 #include "io/PartsCsv.h"
@@ -300,10 +304,10 @@ private slots:
     void bundledCatalogAndExistingProfile()
     {
         const auto original = libraryStore::loadUserLibrary(nullptr);
-        QCOMPARE(original.catalogParts.size(), size_t(175));
+        QCOMPARE(original.catalogParts.size(), size_t(184));
         QCOMPARE(original.catalogVersions, (QStringList{u"nomex-2026-12.1"_s, u"te-components-2026-12.1"_s,
                                                         u"te-connectors-2026-12.2"_s, u"tesa-tape-2026-12.1"_s, u"hardware-2026-12.1"_s,
-                                                        u"reviewed-starter-2026-12.1"_s, u"te-pro8-abc-termination-2026-12.1"_s, u"label-materials-2026-12.1"_s,u"dr25-2026-12.1"_s}));
+                                                        u"reviewed-starter-2026-12.1"_s, u"te-pro8-abc-termination-2026-12.1"_s, u"label-materials-2026-12.1"_s,u"dr25-2026-12.1"_s,u"dr25-expanded-2026-12.1"_s}));
         const auto *dtm = documentedConnector(original, u"DEUTSCH"_s, u"DTM04-4P"_s);
         QVERIFY(dtm);
         const auto terminals = compatibleConnectorAccessories(original, *dtm, u"contact");
@@ -389,7 +393,7 @@ private slots:
         QCOMPARE(file.write(bytes), bytes.size());
         file.close();
         QString warning;
-        QCOMPARE(libraryStore::loadUserLibrary(&warning).catalogParts.size(), size_t(175));
+        QCOMPARE(libraryStore::loadUserLibrary(&warning).catalogParts.size(), size_t(184));
         QVERIFY(!warning.isEmpty());
         QVERIFY(!libraryStore::saveUserLibrary({}, &warning));
         QVERIFY(file.open(QIODevice::ReadOnly));
@@ -403,7 +407,7 @@ private slots:
         const Library baseline = libraryStore::defaultLibrary();
         QVERIFY(baseline.wireTypes.empty() && baseline.sleevings.empty()
                 && baseline.connectorParts.empty() && baseline.pinParts.empty() && baseline.bootParts.empty());
-        QCOMPARE(baseline.catalogParts.size(), size_t(175));
+        QCOMPARE(baseline.catalogParts.size(), size_t(184));
         QSet<QString> categories;
         for (const auto &part : baseline.catalogParts) {
             categories.insert(part.value(u"category").toString());
@@ -486,7 +490,7 @@ private slots:
             QApplication::setFont(QFont(QStringLiteral("Segoe UI"), 9));
 #endif
         const auto baseline = libraryStore::defaultLibrary();
-        QCOMPARE(baseline.catalogParts.size(), size_t(175));
+        QCOMPARE(baseline.catalogParts.size(), size_t(184));
         int exact = 0, representative = 0, unavailable = 0;
         for (const auto &record : baseline.catalogParts) {
             const auto art = catalogIllustration(record);
@@ -511,7 +515,7 @@ private slots:
             QVERIFY(different);
         }
         QCOMPARE(exact, 1);
-        QCOMPARE(representative, 174);
+        QCOMPARE(representative, 183);
         QCOMPARE(unavailable, 0);
         QJsonObject unknown{{u"category"_s,u"mounting-hardware"_s},{u"type"_s,u"hardware"_s}};
         const auto missing = catalogIllustration(unknown);
@@ -609,7 +613,7 @@ private slots:
             QVERIFY(table->isColumnHidden(7));
             QCOMPARE(table->columnWidth(2), 215);
             search->setText(u"DR-25"_s);
-            QCOMPARE(table->rowCount(),2);
+            QCOMPARE(table->rowCount(),11);
             search->setText(u"5039264026"_s);QCOMPARE(table->rowCount(),1);
             table->selectRow(0);
             QVERIFY(details->toPlainText().contains(u"Representative component-type illustration"_s));
@@ -808,11 +812,11 @@ private slots:
             if (part.value(u"verification").toString() == u"source-backed") ++sourceBacked;
             if (part.value(u"verification").toString() == u"conflict") ++conflicts;
         }
-        QCOMPARE(raw.catalogParts.size(),size_t(175));
-        QCOMPARE(sourceBacked,172);
+        QCOMPARE(raw.catalogParts.size(),size_t(184));
+        QCOMPARE(sourceBacked,181);
         QCOMPARE(conflicts,3);
         QCOMPARE(counts.value(int(Path::None)),8);
-        QCOMPARE(int(raw.catalogParts.size()) - counts.value(int(Path::None)),167);
+        QCOMPARE(int(raw.catalogParts.size()) - counts.value(int(Path::None)),176);
         const QSet<QString> expected{u"2160313004"_s,u"DTM4S-BT"_s,u"259472-000"_s,u"975754-000"_s,
             u"090186-000"_s,u"346656-000"_s,u"775210-000"_s,u"878677-000"_s};
         QCOMPARE(withheld,expected);
@@ -2149,7 +2153,7 @@ private slots:
         QVERIFY(!custom.isEmpty());
         std::erase_if(old.catalogParts,[](const auto &r){return r.value(u"packVersion").toString()==u"label-materials-2026-12.1";});
         old.catalogVersions.removeAll(u"label-materials-2026-12.1"_s);
-        QCOMPARE(old.catalogParts.size(),size_t(161));
+        QCOMPARE(old.catalogParts.size(),size_t(170));
         // A preexisting exact imported marker with local reviewed notes must
         // never be substituted in the missing-only action.
         custom.remove(u"packVersion");custom[u"locked"]=true;custom[u"notes"]=u"My installed marker evidence"_s;
@@ -2182,7 +2186,7 @@ private slots:
         QVERIFY(reviewed&&applied&&phase==2);
         QVERIFY(libraryStore::loadUserLibrary(&error)==old);
         dialog.accept();QVERIFY2(libraryStore::saveUserLibrary(dialog.library(),&error),qPrintable(error));
-        auto saved=libraryStore::loadUserLibrary(&error);QCOMPARE(saved.catalogParts.size(),size_t(175));
+        auto saved=libraryStore::loadUserLibrary(&error);QCOMPARE(saved.catalogParts.size(),size_t(184));
         QVERIFY(std::find(saved.catalogParts.begin(),saved.catalogParts.end(),custom)!=saved.catalogParts.end());
         for(const auto &r:old.catalogParts)QVERIFY(std::find(saved.catalogParts.begin(),saved.catalogParts.end(),r)!=saved.catalogParts.end());
         std::erase_if(saved.catalogParts,[](const auto &r){return r.value(u"partNumber").toString()==u"1805444";});
@@ -2203,7 +2207,15 @@ private slots:
 
     void sleevingFirstPlanningAndOptionalConstruction()
     {
-        auto library=libraryStore::defaultLibrary();addCatalogSelectorParts(library);
+        // Preserve the accepted 1.18 two-record catalog fixture; the 1.20
+        // full size range is exercised independently below.
+        auto library=libraryStore::defaultLibrary();
+        std::erase_if(library.catalogParts, [](const auto &r) {
+            return r.value(u"family").toString()==u"RAYCHEM DR-25"
+                && r.value(u"partNumber").toString()!=u"5039274019"
+                && r.value(u"partNumber").toString()!=u"5039264026";
+        });
+        addCatalogSelectorParts(library);
         const auto ref=[&](QStringView pn){for(const auto &r:library.catalogParts)if(r.value(u"partNumber").toString()==pn)return catalogReference(r);return QString();};
         const auto quarter=ref(u"5039274019"),larger=ref(u"5039264026"),nomex=ref(u"170-03159");
         Library prior;for(const auto &path:libraryStore::bundledCatalogPaths()){
@@ -2431,6 +2443,210 @@ private slots:
         QVERIFY(!use->isEnabled());
         QVERIFY(caption->text().contains(u"5039274019"_s)&&caption->text().contains(u"ASSIGNMENT LOCKED"_s));
         doc.undoStack()->undo();QCOMPARE(doc.model()->find<LayoutSegment>(branch.id)->sleevingId,quarterId);
+    }
+
+
+    void dr25ExpandedReviewAndLegacy()
+    {
+        auto raw=libraryStore::defaultLibrary();
+        QSet<QString> expected{u"5039324007"_s,u"5039294018"_s,u"5039274019"_s,u"5039264026"_s,
+            u"5039304024"_s,u"5039254029"_s,u"5039244037"_s,u"5039234011"_s,u"5039314011"_s,u"5039364006"_s,u"4017984001"_s};
+        for(const auto &r:raw.catalogParts)if(r.value(u"family").toString()==u"RAYCHEM DR-25"){
+            QVERIFY(expected.remove(r.value(u"partNumber").toString()));
+            QVERIFY(r.value(u"expandedMm").toDouble()>r.value(u"recoveredMm").toDouble());
+            QVERIFY(r.value(u"wallMm").toDouble()>0);
+            QCOMPARE(r.value(u"verification").toString(),u"source-backed"_s);
+        }
+        QVERIFY(expected.isEmpty());
+        struct Datum { const char *pn; double expanded, recovered, wall; };
+        for(const auto &d:std::initializer_list<Datum>{
+            {"5039324007",3.18,1.57,.76},{"5039294018",4.75,2.39,.83},
+            {"5039274019",6.35,3.18,.89},{"5039264026",9.52,4.75,1.02},
+            {"5039304024",12.7,6.35,1.21},{"5039254029",19.05,9.52,1.45},
+            {"5039244037",25.4,12.7,1.78},{"5039234011",38.1,19.05,2.41},
+            {"5039314011",50.8,25.4,2.79},{"5039364006",76.2,38.1,3.18},{"4017984001",101.6,50.8,3.55}}){
+            const auto it=std::find_if(raw.catalogParts.begin(),raw.catalogParts.end(),[&](const auto &r){return r.value(u"partNumber").toString()==QString::fromLatin1(d.pn);});
+            QVERIFY(it!=raw.catalogParts.end());QCOMPARE(it->value(u"expandedMm").toDouble(),d.expanded);
+            QCOMPARE(it->value(u"recoveredMm").toDouble(),d.recovered);QCOMPARE(it->value(u"wallMm").toDouble(),d.wall);
+            if(d.expanded!=6.35&&d.expanded!=9.52){QCOMPARE(it->value(u"serviceMinC").toDouble(),-75.0);QCOMPARE(it->value(u"serviceMaxC").toDouble(),150.0);QCOMPARE(it->value(u"installationC").toDouble(),175.0);QCOMPARE(it->value(u"purchaseUnit").toString(),u"reel"_s);}
+        }
+        QFile pack(libraryStore::bundledDr25ExpandedPath());QVERIFY(pack.open(QIODevice::ReadOnly));
+        const auto nine=io::catalog::previewPack(pack.readAll(),{});
+        QVERIFY2(nine.error.isEmpty(),qPrintable(nine.error));QCOMPARE(nine.rows.size(),size_t(9));
+        Library old=raw;
+        for(const auto &row:nine.rows)std::erase_if(old.catalogParts,[&](const auto &p){return catalogReference(p)==catalogReference(row.incoming);});
+        QCOMPARE(old.catalogParts.size(),size_t(175));
+        old.catalogVersions.removeAll(u"dr25-expanded-2026-12.1"_s);
+        for(auto &r:old.catalogParts)if(r.value(u"partNumber").toString()==u"5039274019"){r[u"locked"]=true;r[u"notes"]=u"Preserve existing custom sleeve"_s;}
+        QString err;QVERIFY(libraryStore::saveUserLibrary(old,&err));
+        LibraryDialog dialog(libraryStore::loadUserLibrary(&err));QCOMPARE(dialog.library(),old);
+        QAction *review=nullptr;for(auto *button:dialog.findChild<CatalogPage *>()->findChildren<QPushButton *>())if(button->menu())for(auto *act:button->menu()->actions())
+            if(act->text()==u"Review missing DR-25 full size range")review=act;
+        QVERIFY(review);
+        bool correct=false,applied=false;int phase=0;
+        QTimer driver,deadline;deadline.setSingleShot(true);
+        connect(&deadline,&QTimer::timeout,&dialog,[]{if(auto *d=qobject_cast<QDialog *>(QApplication::activeModalWidget()))d->reject();});
+        connect(&driver,&QTimer::timeout,&dialog,[&]{
+            if(auto *m=qobject_cast<QMessageBox *>(QApplication::activeModalWidget())){applied=m->text().contains(u"9 record(s) added, 0 changed"_s);m->accept();return;}
+            auto *d=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!d)return;
+            auto *rows=named<QTableWidget>(*d,u"Import decisions"_s);auto *buttons=d->findChild<QDialogButtonBox *>();if(!rows||!buttons||phase>1)return;
+            correct=rows->rowCount()==9;
+            for(int i=0;i<rows->rowCount();++i)correct &= rows->item(i,0)->checkState()==Qt::Checked;
+            ++phase;QTimer::singleShot(0,buttons->button(phase==1?QDialogButtonBox::Cancel:QDialogButtonBox::Apply),&QPushButton::click);
+        });
+        driver.start(10);deadline.start(5000);review->trigger();QVERIFY(correct&&phase==1&&dialog.library()==old);
+        review->trigger();driver.stop();deadline.stop();QVERIFY(correct&&applied&&phase==2);
+        QVERIFY(libraryStore::loadUserLibrary(&err)==old);
+        dialog.accept();QVERIFY(libraryStore::saveUserLibrary(dialog.library(),&err));
+        const auto updated=libraryStore::loadUserLibrary(&err);QCOMPARE(updated.catalogParts.size(),size_t(184));
+        for(const auto &r:old.catalogParts)QVERIFY(std::find(updated.catalogParts.begin(),updated.catalogParts.end(),r)!=updated.catalogParts.end());
+        QVERIFY(QFile::remove(libraryStore::userLibraryPath()));
+
+        // Only the documented old identity may be recovered, and only in a
+        // referring project. Arbitrary missing IDs are not guessed.
+        Document doc;doc.model()->setUserLibrary(raw);
+        QVERIFY(!doc.model()->library().sleeving(u"seed-hs2-1-2"_s));
+        Harness h;h.info.units=Units::Inches;h.settings.packingFactor=1;
+        h.layoutNodes={testing::node(u"a"_s,LayoutNodeType::Branch,{}),testing::node(u"b"_s,LayoutNodeType::Branch,{})};
+        auto branch=testing::segment(u"legacy"_s,u"a"_s,u"b"_s,254);
+        branch.sleevingId=u"seed-hs2-1-2"_s;branch.protectionLocked=true;
+        h.layoutNodes.push_back(testing::node(u"c"_s,LayoutNodeType::Branch,{}));
+        auto missing=testing::segment(u"missing"_s,u"b"_s,u"c"_s,127);
+        missing.sleevingId=u"unknown-customer-sleeve"_s;
+        h.layoutSegments={branch,missing};
+        QTemporaryDir temp;QVERIFY(temp.isValid());const auto path=temp.filePath(u"legacy.tbh"_s);
+        QVERIFY(io::writeTbhFile(path,h,&err));QVERIFY(doc.open(path,&err));
+        const auto *seed=doc.model()->library().sleeving(branch.sleevingId);
+        QVERIFY(seed&&seed->approximate&&seed->family==u"Heat shrink 2:1");
+        QCOMPARE(seed->innerDiameterMm,12.7);QCOMPARE(seed->recoveredDiameterMm,std::optional(6.35));
+        QVERIFY(!seed->extra.contains(u"catalogRef"));
+        QCOMPARE(*doc.model()->find<LayoutSegment>(branch.id),branch);
+        QVERIFY(!doc.model()->userLibrary().sleeving(branch.sleevingId));
+        QVERIFY(!doc.model()->library().sleeving(missing.sleevingId));
+        const auto bomRows=bom::buildBom(doc.model()->harness(),doc.model()->library()).sleeving;
+        bool generic=false,unresolved=false;
+        for(const auto &line:bomRows){
+            if(line.sleevingId==branch.sleevingId){generic=true;QVERIFY(line.known);QCOMPARE(line.family,u"Heat shrink 2:1"_s);QCOMPARE(line.lengthMm,254.0);}
+            if(line.sleevingId==missing.sleevingId){unresolved=true;QVERIFY(!line.known);QCOMPARE(line.lengthMm,127.0);}
+        }
+        QVERIFY(generic&&unresolved);
+        SegmentPanel panel(&doc);panel.setSegment(branch.id);panel.show();
+        auto *family=named<QComboBox>(panel,u"Sleeving type"_s),*size=named<QComboBox>(panel,u"Sleeving size"_s);
+        auto *fit=named<QLabel>(panel,u"Assigned sleeve fit"_s);
+        QVERIFY(family&&size&&fit&&!family->isEnabled()&&fit->text().contains(u"LEGACY GENERIC"_s));
+        panel.setSegment(missing.id);QVERIFY(family->isEnabled());
+        QCOMPARE(size->currentData().toString(),missing.sleevingId);QVERIFY(fit->text().contains(u"MISSING ASSIGNED"_s));
+        QString drFamily;QString exact;
+        for(const auto &part:doc.model()->library().sleevings)if(part.sizeLabel==u"5039304024"){drFamily=part.family;exact=part.id;}
+        QVERIFY(!exact.isEmpty());family->setCurrentIndex(family->findData(drFamily));emit family->activated(family->currentIndex());
+        QCOMPARE(doc.model()->find<LayoutSegment>(missing.id)->sleevingId,missing.sleevingId);
+        size->setCurrentIndex(size->findData(exact));emit size->activated(size->currentIndex());
+        QCOMPARE(doc.model()->find<LayoutSegment>(missing.id)->sleevingId,exact);
+        doc.undoStack()->undo();QCOMPARE(doc.model()->find<LayoutSegment>(missing.id)->sleevingId,missing.sleevingId);
+        doc.undoStack()->redo();QCOMPARE(doc.model()->find<LayoutSegment>(missing.id)->sleevingId,exact);
+        QVERIFY(doc.saveAs(temp.filePath(u"saved.tbh"_s),&err));Document reopened;
+        QVERIFY(reopened.open(temp.filePath(u"saved.tbh"_s),&err));QCOMPARE(*reopened.model()->find<LayoutSegment>(branch.id),branch);
+        QVERIFY(reopened.model()->library().sleeving(branch.sleevingId));
+        QCOMPARE(reopened.model()->find<LayoutSegment>(missing.id)->sleevingId,exact);
+        auto custom=raw;auto customSeed=*seed;customSeed.family=u"Owner's retained native sleeve"_s;custom.sleevings.push_back(customSeed);
+        HarnessModel precedence;precedence.setUserLibrary(custom);precedence.reset(h);
+        QCOMPARE(precedence.library().sleeving(branch.sleevingId)->family,customSeed.family);
+    }
+
+    void propertiesDockFullDr25Range()
+    {
+        auto library=libraryStore::defaultLibrary();addCatalogSelectorParts(library);
+        const auto ref=[&](QStringView pn){for(const auto &r:library.catalogParts)if(r.value(u"partNumber").toString()==pn)return catalogReference(r);return QString();};
+        const auto half=ref(u"5039304024"),threeQuarter=ref(u"5039254029"),one=ref(u"5039244037"),tape=ref(u"51036-00060-02");
+        QVERIFY(!half.isEmpty()&&!threeQuarter.isEmpty()&&!one.isEmpty()&&!tape.isEmpty());
+        constexpr double bare=10.414;
+        WireType wt{u"synthetic-041"_s,u"Synthetic exact 0.41-inch circular bundle"_s,{{Gauge{18,GaugeSystem::Awg},bare}},false,{}};
+        library.wireTypes.push_back(wt);
+        Harness h;h.info.units=Units::Inches;h.settings.packingFactor=1;h.settings.sleevingDiameterMarginPercent=10;
+        auto a=testing::connector(u"A"_s,1),b=testing::connector(u"B"_s,1);
+        h.connectors={a,b};h.layoutNodes={testing::node(u"na"_s,LayoutNodeType::Connector,a.id),testing::node(u"nb"_s,LayoutNodeType::Connector,b.id)};
+        h.layoutNodes[0].position=QPointF(20,100);h.layoutNodes[1].position=QPointF(420,100);
+        auto branch=testing::segment(u"seg"_s,u"na"_s,u"nb"_s,254);branch.label=u"0.41 inch synthetic - select this branch"_s;
+        h.layoutSegments={branch};
+        auto wire=testing::wire(u"wire"_s,PinRef{a.id,a.pins.front().id},PinRef{b.id,b.pins.front().id});wire.wireTypeId=wt.id;wire.gauge={18,GaugeSystem::Awg};h.wires={wire};
+        // Include catalog candidates as project snapshots so the test is independent of profile.
+        h.library.catalogParts=library.catalogParts;h.library.wireTypes={wt};
+        auto out=qEnvironmentVariable("TBH_CATALOG_SCREENSHOT_DIR");auto tag=qEnvironmentVariable("TBH_LABEL_DISPLAY_TAG", "native");
+        QString err;if(!out.isEmpty()&&tag==u"native"){QVERIFY(QDir().mkpath(out));QVERIFY(io::writeTbhFile(QDir(out).filePath(u"CatalogReview120_DR25_Test.tbh"_s),h,&err));}
+        Theme theme;MainWindow window(&theme);
+        auto *doc=window.findChild<Document *>();auto *selection=window.findChild<SelectionModel *>();
+        auto *dock=window.findChild<QDockWidget *>(u"propertiesDock"_s);
+        auto *scroll=dock?qobject_cast<QScrollArea *>(dock->widget()):nullptr;
+        auto *props=scroll?qobject_cast<PropertiesPanel *>(scroll->widget()):nullptr;
+        QVERIFY(doc&&selection&&dock&&scroll&&props);
+        doc->model()->setUserLibrary(library);doc->model()->reset(h);
+        window.resize(1100,750);window.show();QVERIFY(QTest::qWaitForWindowExposed(&window));
+        Selection selected;selected.layoutSegments.insert(branch.id);selection->setSelection(selected);
+        auto *panel=qobject_cast<SegmentPanel *>(props->currentWidget());QVERIFY(panel);
+        auto *family=named<QComboBox>(*panel,u"Sleeving type"_s);auto *size=named<QComboBox>(*panel,u"Sleeving size"_s);
+        auto *caption=named<QLabel>(*panel,u"Sleeving recommendation"_s);auto *summary=named<QLabel>(*panel,u"Branch layer summary"_s);
+        QPushButton *use=nullptr;for(auto *b:panel->findChildren<QPushButton *>())if(b->text()==u"Use Recommended Size")use=b;
+        QVERIFY(family&&size&&caption&&summary&&use);
+        const auto &effective=doc->model()->library();const auto drFamily=effective.sleeving(threeQuarter)->family;
+        family->setCurrentIndex(family->findData(drFamily));emit family->activated(family->currentIndex());
+        QVERIFY(caption->text().contains(u"5039254029"_s)&&use->isEnabled());
+        QVERIFY(doc->model()->find<LayoutSegment>(branch.id)->sleevingId.isEmpty());
+        use->click();QCOMPARE(doc->model()->find<LayoutSegment>(branch.id)->sleevingId,threeQuarter);
+        branch=*doc->model()->find<LayoutSegment>(branch.id);
+        const auto bundle=calc::bundleDiameter(h,effective,calc::wiresBySegment(h,calc::LayoutGraph(h)).value(branch.id));
+        QVERIFY(std::abs(bundle.diameterMm-bare)<1e-9);
+        auto stack=calc::evaluateProtection(branch,effective,bundle,10,true);
+        QVERIFY(stack.primaryFit==calc::SleevingFit::Fits);
+        QCOMPARE(calc::recommendSleeving(effective,drFamily,bare,10).sleeving->id,threeQuarter);
+        const auto initial=calc::localProtectionDiameter(stack,40,60);
+        QVERIFY(initial.estimated&&initial.minimumMm&&initial.maximumMm);
+        ProtectionLayer wrap;wrap.id=u"tape"_s;wrap.sleevingId=tape;wrap.tapeOverlapPercent=80;wrap.extra[u"belowPrimarySleeve"]=true;
+        branch.protectionLayers={wrap};
+        doc->undoStack()->push(new UpdateEntityCommand<LayoutSegment>(doc->model(),branch,u"Test construction change"_s));
+        QCOMPARE(doc->model()->find<LayoutSegment>(branch.id)->sleevingId,threeQuarter);
+        QVERIFY(caption->text().contains(u"5039244037"_s)&&use->isEnabled());
+        QVERIFY(summary->text().contains(u"tesa"_s,Qt::CaseInsensitive)&&summary->text().contains(u"51036-00060-02"_s)&&!summary->text().contains(tape));
+        use->click();QCOMPARE(doc->model()->find<LayoutSegment>(branch.id)->sleevingId,one);
+        const auto accepted=*doc->model()->find<LayoutSegment>(branch.id);
+        stack=calc::evaluateProtection(accepted,effective,bundle,10,true);
+        QVERIFY(stack.primaryMinimumUnderlayMm&&stack.primaryMaximumUnderlayMm);
+        QVERIFY(*stack.primaryMinimumUnderlayMm>bare&&*stack.primaryMaximumUnderlayMm>=*stack.primaryMinimumUnderlayMm);
+        LayoutAccessory label;label.offsetMm=50;
+        const auto geometry=calc::labelGeometry(label,stack,10,20);
+        QVERIFY(geometry.substrate.estimated&&geometry.substrate.minimumMm&&geometry.substrate.maximumMm);
+        QVERIFY(*geometry.substrate.minimumMm>*initial.minimumMm);
+        QVERIFY(!geometry.installationMaximumMm); // no marker build/path measurement
+        QVERIFY(!calc::recommendedClearCover(effective,geometry,{},20));
+        const auto *marker=catalogPartByReference(effective,ref(u"18057"));QVERIFY(marker);
+        QVERIFY(calc::markerDiameterCheck(*marker,geometry).state!=calc::LabelFitState::Fits);
+        doc->undoStack()->undo();QCOMPARE(doc->model()->find<LayoutSegment>(branch.id)->sleevingId,threeQuarter);
+        doc->undoStack()->redo();QCOMPARE(doc->model()->find<LayoutSegment>(branch.id)->sleevingId,one);
+        // Real dock, actual current page and scrollbar: horizontal overflow must
+        // not be hidden. Exercise resizing, including long manufacturer text.
+        auto longLayer=accepted;ProtectionLayer lace;lace.id=u"lace"_s;
+        lace.extra[u"installedLacingMaterial"]=u"Representative long manufacturer and extra long installed lacing description for the constrained Properties panel"_s;
+        lace.extra[u"installedLacingPeakBuildMm"]=0.4;lace.extra[u"installedLacingBuildBasis"]=u"Synthetic allowance"_s;
+        longLayer.protectionLayers.push_back(lace);
+        doc->undoStack()->push(new UpdateEntityCommand<LayoutSegment>(doc->model(),longLayer,u"Test long layer"_s));
+        for(int width:{540,360,420,360}){
+            window.resizeDocks({dock},{width},Qt::Horizontal);QTest::qWait(70);
+            qInfo()<<"Properties dock"<<tag<<"platform"<<QApplication::platformName()<<"screen"<<window.screen()->geometry().size()
+                   <<"DPR"<<window.devicePixelRatioF()<<"requested"<<width<<"dock"<<dock->width()<<"viewport"<<scroll->viewport()->width()
+                   <<"horizontal maximum"<<scroll->horizontalScrollBar()->maximum();
+            QCOMPARE(scroll->horizontalScrollBar()->maximum(),0);
+            for(auto *widget:panel->findChildren<QWidget *>()){
+                if(!widget->isVisibleTo(panel)||!(qobject_cast<QLabel *>(widget)||qobject_cast<QPushButton *>(widget)||qobject_cast<QComboBox *>(widget)||qobject_cast<QLineEdit *>(widget)))continue;
+                const auto left=widget->mapTo(scroll->viewport(),QPoint(0,0)).x();
+                QVERIFY2(left>=0&&left+widget->width()<=scroll->viewport()->width()+1,qPrintable(widget->accessibleName()));
+                if(auto *lab=qobject_cast<QLabel *>(widget);lab&&lab->wordWrap())
+                    QVERIFY2(lab->height()>=lab->heightForWidth(lab->width()),qPrintable(lab->text()));
+                if(auto *button=qobject_cast<QPushButton *>(widget))
+                    QVERIFY2(button->width()>=button->minimumSizeHint().width(),qPrintable(button->text()));
+            }
+            if(!out.isEmpty()&&width==360)QVERIFY(dock->grab().save(QDir(out).filePath(u"properties-1.20-%1.png"_s.arg(tag))));
+        }
+        // No close prompt; tests use a disposable profile.
+        doc->undoStack()->setClean();
     }
 
     void labelMaterialSearchAndConnectorGap()
@@ -2737,11 +2953,11 @@ private slots:
         connect(&deadline,&QTimer::timeout,&dialog,[]{if(auto *modal=qobject_cast<QDialog *>(QApplication::activeModalWidget()))modal->reject();});
         connect(&driver,&QTimer::timeout,&dialog,[&]{
             auto *modal=QApplication::activeModalWidget();
-            if(auto *m=qobject_cast<QMessageBox *>(modal)){applied=m->text().contains(u"25 record(s) added, 0 changed"_s);m->accept();return;}
+            if(auto *m=qobject_cast<QMessageBox *>(modal)){applied=m->text().contains(u"34 record(s) added, 0 changed"_s);m->accept();return;}
             auto *d=qobject_cast<QDialog *>(modal);if(!d)return;
             auto *rows=named<QTableWidget>(*d,u"Import decisions"_s);auto *buttons=d->findChild<QDialogButtonBox *>();if(!rows||!buttons)return;
             if(phase>1)return;
-            int countC=0,countPlug=0;bool correct=rows->rowCount()==25;
+            int countC=0,countPlug=0;bool correct=rows->rowCount()==34;
             for(int r=0;r<rows->rowCount();++r){
                 const auto name=rows->item(r,3)->text();
                 if(name.contains(u"4-1437290-0"_s)){
@@ -2762,7 +2978,7 @@ private slots:
         QVERIFY(libraryStore::loadUserLibrary(&error)==old);
         dialog.accept();QVERIFY2(libraryStore::saveUserLibrary(dialog.library(),&error),qPrintable(error));
         const auto loaded=libraryStore::loadUserLibrary(&error);
-        QCOMPARE(loaded.catalogParts.size(),size_t(176));
+        QCOMPARE(loaded.catalogParts.size(),size_t(185));
         QVERIFY(std::find(loaded.catalogParts.begin(),loaded.catalogParts.end(),locked)!=loaded.catalogParts.end());
         QVERIFY(std::find(loaded.catalogParts.begin(),loaded.catalogParts.end(),custom)!=loaded.catalogParts.end());
         const auto *c=documentedConnector(loaded,u"TE Connectivity"_s,u"4-1437290-0"_s);
@@ -3193,7 +3409,7 @@ private slots:
         QVERIFY2(error.isEmpty(), qPrintable(error));
         QVERIFY(catalog.wireTypes.empty());
         QVERIFY(catalog.connectorParts.empty());
-        QCOMPARE(catalog.catalogParts.size(), size_t(175));
+        QCOMPARE(catalog.catalogParts.size(), size_t(184));
         QVERIFY(QFile::exists(libraryStore::userLibraryPath()));
         catalog.bootParts = {testBoot()};
         QVERIFY2(libraryStore::saveUserLibrary(catalog, &error), qPrintable(error));

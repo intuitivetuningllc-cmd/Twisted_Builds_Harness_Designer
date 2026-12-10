@@ -289,6 +289,7 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
         paths.append(libraryStore::bundledPro8UpdatePath());
         paths.append(libraryStore::bundledLabelMaterialsPath());
         paths.append(libraryStore::bundledDr25Path());
+        paths.append(libraryStore::bundledDr25ExpandedPath());
         reviewMissingPacks(paths);
     });
     packs->addSeparator();
@@ -312,6 +313,9 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     });
     packs->addAction(tr("Review missing DYMO and TE label materials"), this, [openPack] {
         openPack(libraryStore::bundledLabelMaterialsPath());
+    });
+    packs->addAction(tr("Review missing DR-25 full size range"), this, [openPack] {
+        openPack(libraryStore::bundledDr25ExpandedPath());
     });
     packs->addAction(tr("Review DR-25 size and dimensional update"), this, [this] {
         QFile file(libraryStore::bundledDr25Path());

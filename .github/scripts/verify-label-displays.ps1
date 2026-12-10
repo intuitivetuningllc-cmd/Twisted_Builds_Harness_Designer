@@ -43,7 +43,7 @@ function Test-FirstOpen([string]$tag,[string]$scale,[bool]$normal) {
     $env:TBH_LABEL_DISPLAY_TAG=$tag
     if($normal){$env:TBH_EXPECT_NORMAL_LABEL_VISIBILITY='1'}else{Remove-Item Env:TBH_EXPECT_NORMAL_LABEL_VISIBILITY -ErrorAction SilentlyContinue}
     $log=Join-Path $Evidence "label-first-open-1.17-$tag.txt"
-    $test=Start-Process -FilePath $Exe -ArgumentList 'labelCreationUnifiedDraftAndInitialVisibility','-o',('"'+$log+',txt"') -WorkingDirectory (Split-Path -Parent $Exe) -WindowStyle Hidden -PassThru
+    $test=Start-Process -FilePath $Exe -ArgumentList 'labelCreationUnifiedDraftAndInitialVisibility','propertiesDockFullDr25Range','-o',('"'+$log+',txt"') -WorkingDirectory (Split-Path -Parent $Exe) -WindowStyle Hidden -PassThru
     $null=$test.Handle
     if(-not $test.WaitForExit(60000)){Stop-Process -Id $test.Id;throw "First-open test timed out: $tag"}
     Get-Content -LiteralPath $log | Tee-Object -FilePath $report -Append
@@ -51,7 +51,7 @@ function Test-FirstOpen([string]$tag,[string]$scale,[bool]$normal) {
 }
 try {
     $tested=0
-    foreach($target in @(@{w=1920;h=1080},@{w=2048;h=1280})){
+    foreach($target in @(@{w=1920;h=1080},@{w=2048;h=1280},@{w=3200;h=2000})){
         $ret=[TbhLabelDisplay]::TrySize($target.w,$target.h)
         Start-Sleep -Milliseconds 500
         $actual=[TbhLabelDisplay]::Current()
@@ -61,7 +61,7 @@ try {
             $tested++
         }
     }
-    if($tested -lt 2){
+    if($tested -lt 3){
         # Also attempt a larger ordinary mode to bracket the unavailable
         # requested desktop; explicitly distinguish it from an exact match.
         $ret=[TbhLabelDisplay]::TrySize(2560,1440)

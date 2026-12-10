@@ -9,6 +9,7 @@
 #include "ui/properties/WirePanel.h"
 
 #include <QLabel>
+#include <QLayout>
 
 namespace tbh::app {
 
@@ -36,8 +37,33 @@ PropertiesPanel::PropertiesPanel(Document *document, SelectionModel *selection, 
                           static_cast<QWidget *>(m_accessory),
                           static_cast<QWidget *>(m_mixed)})
         addWidget(page);
+    layout()->setSizeConstraint(QLayout::SetNoConstraint);
+    auto policy = QSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+    policy.setHeightForWidth(true);
+    setSizePolicy(policy);
+    connect(this, &QStackedWidget::currentChanged, this, [this] { updateGeometry(); });
     connect(selection, &SelectionModel::selectionChanged, this, &PropertiesPanel::update);
     update();
+}
+
+QSize PropertiesPanel::sizeHint() const
+{
+    return currentWidget() ? currentWidget()->sizeHint() : QSize();
+}
+
+QSize PropertiesPanel::minimumSizeHint() const
+{
+    return currentWidget() ? currentWidget()->minimumSizeHint() : QSize();
+}
+
+bool PropertiesPanel::hasHeightForWidth() const
+{
+    return currentWidget() && currentWidget()->layout() && currentWidget()->layout()->hasHeightForWidth();
+}
+
+int PropertiesPanel::heightForWidth(int width) const
+{
+    return hasHeightForWidth() ? currentWidget()->layout()->heightForWidth(width) : -1;
 }
 
 void PropertiesPanel::update()

@@ -55,7 +55,7 @@ SegmentPanel::SegmentPanel(Document *document, QWidget *parent)
     , m_fit(new QLabel(this))
     , m_recommendation(new QLabel(this))
     , m_useRecommended(new QPushButton(tr("Use"), this))
-    , m_addOnSleeving(new QCheckBox(tr("&Added in this build (count in BOM)"), this))
+    , m_addOnSleeving(new QCheckBox(tr("&Count sleeve in BOM"), this))
     , m_layerSummary(new QLabel(this))
     , m_manageLayers(new QPushButton(tr("Manage Layers…"), this))
 {
@@ -67,12 +67,20 @@ SegmentPanel::SegmentPanel(Document *document, QWidget *parent)
     m_wires->setAccessibleName(tr("Wires through this segment"));
     m_family->setAccessibleName(tr("Sleeving type"));
     m_size->setAccessibleName(tr("Sleeving size"));
+    for (auto *combo : {m_family, m_size}) {
+        combo->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+        combo->setMinimumContentsLength(10);
+        combo->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    }
+    m_layerSummary->setAccessibleName(tr("Branch layer summary"));
     m_fit->setAccessibleName(tr("Assigned sleeve fit"));
     m_recommendation->setAccessibleName(tr("Sleeving recommendation"));
     auto *lengthRow = new QHBoxLayout;
     lengthRow->addWidget(m_length, 1);
     lengthRow->addWidget(m_units);
     auto *form = new QFormLayout;
+    form->setRowWrapPolicy(QFormLayout::WrapLongRows);
+    form->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
     form->addRow(tr("Length:"), lengthRow);
     auto *addLabel = new QPushButton(tr("Add Label…"), this);
     addLabel->setAccessibleName(tr("Add Label"));
@@ -95,6 +103,8 @@ SegmentPanel::SegmentPanel(Document *document, QWidget *parent)
 
     auto *sleeving = new QGroupBox(tr("Sleeving"), this);
     auto *sleevingForm = new QFormLayout(sleeving);
+    sleevingForm->setRowWrapPolicy(QFormLayout::WrapLongRows);
+    sleevingForm->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
     sleevingForm->addRow(tr("Type:"), m_family);
     sleevingForm->addRow(tr("Size:"), m_size);
     sleevingForm->addRow(m_fit);
@@ -113,7 +123,8 @@ SegmentPanel::SegmentPanel(Document *document, QWidget *parent)
     m_layerSummary->setWordWrap(true);
     layerLayout->addWidget(m_layerSummary);
     layerLayout->addWidget(m_manageLayers);
-    auto *addLayer = new QPushButton(tr("Add Additional Protection Layer…"), layers);
+    auto *addLayer = new QPushButton(tr("Add Layer…"), layers);
+    addLayer->setAccessibleName(tr("Add Additional Protection Layer"));
     layerLayout->addWidget(addLayer);
     connect(m_manageLayers, &QPushButton::clicked, this, [this] { manageProtectionLayers(m_document, m_id, this); });
     connect(addLayer, &QPushButton::clicked, this, [this] { manageProtectionLayers(m_document, m_id, this, true); });
@@ -123,6 +134,8 @@ SegmentPanel::SegmentPanel(Document *document, QWidget *parent)
     layout->addWidget(sleeving);
     layout->addWidget(layers);
     auto *branchName = new QFormLayout;
+    branchName->setRowWrapPolicy(QFormLayout::WrapLongRows);
+    branchName->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
     m_label->setAccessibleName(tr("Branch name"));
     branchName->addRow(tr("Branch name:"), m_label);
     layout->addLayout(branchName);
@@ -220,8 +233,18 @@ void SegmentPanel::refresh()
         const auto &fit = stack.layers[i];
         const auto &layer = s->protectionLayers[i];
         const auto *part = library.sleeving(layer.sleevingId);
+        QString identity;
+        if (calc::isInstalledLacing(layer))
+            identity = tr("Installed lacing: %1").arg(layer.extra.value(u"installedLacingMaterial").toString());
+        else if (const auto *record = catalogPartByReference(library, layer.sleevingId))
+            identity = QStringList{record->value(u"manufacturer").toString(), record->value(u"family").toString(),
+                                   record->value(u"partNumber").toString()}.join(u' ');
+        else if (part)
+            identity = part->family + u' ' + part->sizeLabel;
+        else
+            identity = tr("Unresolved layer (review in Manage Layers)");
         QString summary = tr("%1. %2 · %3 covered").arg(i + 1)
-            .arg(part ? part->family + u' ' + part->sizeLabel : calc::isInstalledLacing(layer)?layer.extra.value(u"installedLacingMaterial").toString():layer.sleevingId, formatLength(fit.interval.lengthMm(), units));
+            .arg(identity, formatLength(fit.interval.lengthMm(), units));
         if(calc::belowPrimarySleeve(layer)) summary+=tr(" ? BELOW PRIMARY SLEEVE");
         if (fit.lockChanged || !fit.coverageFits || fit.installationConflict || fit.fit != calc::SleevingFit::Fits)
             summary += tr(" · Review fit");
@@ -252,6 +275,7 @@ void SegmentPanel::refresh()
     for (const QString &f : families)
         m_family->addItem(f, f);
     m_family->setCurrentIndex(std::max(0, m_family->findData(family)));
+    m_family->setToolTip(m_family->currentText());
 
     m_size->clear();
     std::vector<const Sleeving *> sizes;
@@ -274,13 +298,18 @@ void SegmentPanel::refresh()
             text += tr(" - approx.");
         m_size->addItem(text, entry->id);
     }
+    if (!s->sleevingId.isEmpty() && m_size->findData(s->sleevingId) < 0)
+        m_size->addItem(assigned ? tr("Current assignment retained") : tr("Unresolved assignment retained"), s->sleevingId);
     m_size->setCurrentIndex(std::max(0, m_size->findData(s->sleevingId)));
+    m_size->setToolTip(m_size->currentText() + (s->sleevingId.isEmpty() ? QString() : u'\n' + s->sleevingId));
     m_family->setEnabled(!s->protectionLocked);
     m_size->setEnabled(!s->protectionLocked && !family.isEmpty());
 
     const double margin = h.settings.sleevingDiameterMarginPercent;
     m_fit->setVisible(!s->sleevingId.isEmpty());
-    if(!assigned&&!s->sleevingId.isEmpty())m_fit->setText(tr("MISSING ASSIGNED SLEEVE RECORD: %1").arg(s->sleevingId));
+    m_fit->setToolTip(s->sleevingId);
+    if (!assigned && !s->sleevingId.isEmpty())
+        m_fit->setText(tr("MISSING ASSIGNED SLEEVE RECORD. Assignment retained; choose a family and size or use the recommendation to reassign."));
     if (assigned) {
         switch (stack.primaryFit) {
         case calc::SleevingFit::Fits:
@@ -302,6 +331,8 @@ void SegmentPanel::refresh()
         }
     }
 
+    if (assigned && assigned->id == u"seed-hs2-1-2" && assigned->approximate)
+        m_fit->setText(m_fit->text() + tr("\nLEGACY GENERIC APPROXIMATE SLEEVE. No manufacturer part mapping; review or explicitly reassign."));
     m_recommendedId.clear();
     if (family.isEmpty()) m_recommendation->setText(tr("NEED TO ADD SLEEVING FIRST"));
     else if(!stack.primaryMaximumUnderlayMm||!stack.primaryMinimumUnderlayMm)
@@ -467,6 +498,8 @@ AccessoryPanel::AccessoryPanel(Document *document, QWidget *parent)
     distanceRow->addWidget(m_distance, 1);
     distanceRow->addWidget(m_distanceUnits);
     auto *form = new QFormLayout;
+    form->setRowWrapPolicy(QFormLayout::WrapLongRows);
+    form->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
     form->addRow(tr("&Kind:"), m_kind);
     auto *partRow = new QHBoxLayout;
     partRow->addWidget(m_partNumber, 1);

@@ -600,6 +600,7 @@ void manageProtectionLayers(Document *document, const QString &segmentId, QWidge
                                fit.tapeQuantityUnknown && !layer.cutLengthOverrideMm ? Tr::tr("Unknown") : layer.cutLengthOverrideMm ? Tr::tr("%1 (manual)").arg(formatLength(fit.cutLengthMm, units))
                                                          : formatLength(fit.cutLengthMm, units)});
         }
+        table->resizeRowsToContents();
         table->selectRow(std::clamp(row + 2, 0, table->rowCount() - 1));
         refreshSelection();
     };

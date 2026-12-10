@@ -113,7 +113,15 @@ Library defaultLibrary(QString *warning)
     }
     if (!dr.error.isEmpty() || dr.packVersion!=u"dr25-2026-12.1" || added!=1 || replace.size()!=1)
         return rejectUpdate(Tr::tr("Unexpected DR-25 update."));
-    return io::catalog::apply(library, dr, replace);
+    library = io::catalog::apply(library, dr, replace);
+    QFile expanded(bundledDr25ExpandedPath());
+    if (!expanded.open(QIODevice::ReadOnly)) return rejectUpdate(expanded.errorString());
+    const auto range = io::catalog::previewPack(expanded.readAll(), library);
+    if (!range.error.isEmpty() || range.packVersion != u"dr25-expanded-2026-12.1"
+        || range.rows.size() != 9 || std::any_of(range.rows.begin(), range.rows.end(),
+            [](const auto &row) { return row.change != io::catalog::Change::Add; }))
+        return rejectUpdate(Tr::tr("Unexpected DR-25 expanded range identity or conflict."));
+    return io::catalog::apply(library, range);
 }
 
 QStringList bundledCatalogPaths()
@@ -131,6 +139,11 @@ QString bundledLabelMaterialsPath()
 QString bundledDr25Path()
 {
     return QStringLiteral(":/catalog/updates/dr25-2026-12.json");
+}
+
+QString bundledDr25ExpandedPath()
+{
+    return QStringLiteral(":/catalog/updates/dr25-expanded-2026-12.json");
 }
 
 QString bundledPro8UpdatePath()

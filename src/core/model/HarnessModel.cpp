@@ -12,8 +12,9 @@ namespace tbh {
 
 namespace {
 
-Library effectiveLibrary(const Library &user, const Library &project)
+Library effectiveLibrary(const Library &user, const Harness &harness)
 {
+    const auto &project = harness.library;
     Library resolved = mergeLibraries(user, project);
     QHash<QString, const QJsonObject *> pinned;
     for (const auto &part : project.catalogParts)
@@ -23,6 +24,25 @@ Library effectiveLibrary(const Library &user, const Library &project)
             part = *snapshot;
     }
     addCatalogSelectorParts(resolved);
+    // The original native seed (0b0fa30:resources/default-library/library.json).
+    // Recover only a referenced, absent generic record; never infer a manufacturer
+    // or overwrite an embedded/user record, and never add it to the user library.
+    const QString legacy = QStringLiteral("seed-hs2-1-2");
+    bool referenced = false;
+    for (const auto &s : harness.layoutSegments) {
+        referenced |= s.sleevingId == legacy;
+        for (const auto &layer : s.protectionLayers)
+            referenced |= layer.sleevingId == legacy;
+    }
+    for (const auto &a : harness.accessories)
+        referenced |= a.coverSleevingId == legacy;
+    if (referenced && !resolved.sleeving(legacy)) {
+        Sleeving seed{legacy, QStringLiteral("Heat shrink 2:1"), SleevingKind::HeatShrink,
+                      QStringLiteral("1/2 in"), 12.7, 6.35, true, {}};
+        seed.extra.insert(QStringLiteral("legacySeedSource"),
+                          QStringLiteral("0b0fa30:resources/default-library/library.json"));
+        resolved.sleevings.push_back(seed);
+    }
     return resolved;
 }
 
@@ -77,7 +97,7 @@ HarnessModel::HarnessModel(QObject *parent)
 void HarnessModel::reset(Harness harness)
 {
     m_harness = std::move(harness);
-    m_library = effectiveLibrary(m_userLibrary, m_harness.library);
+    m_library = effectiveLibrary(m_userLibrary, m_harness);
     emit harnessReset();
 }
 
@@ -99,7 +119,7 @@ void HarnessModel::setUserLibrary(Library library)
     std::erase_if(snapshot.pinParts, stillAvailable);
     m_harness.library = mergeLibraries(m_harness.library, snapshot);
     m_userLibrary = std::move(library);
-    m_library = effectiveLibrary(m_userLibrary, m_harness.library);
+    m_library = effectiveLibrary(m_userLibrary, m_harness);
     emit libraryChanged();
 }
 
