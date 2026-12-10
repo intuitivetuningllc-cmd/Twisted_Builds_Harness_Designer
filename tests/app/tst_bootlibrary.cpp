@@ -52,6 +52,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonDocument>
+#include <QImage>
 #include <QHeaderView>
 #include <QFont>
 #include <QFontMetrics>
@@ -3061,7 +3062,24 @@ private slots:
         };
         Selection selected;selected.layoutSegments.insert(branch.id);selection->setSelection(selected);
         QVERIFY(selection->selection().layoutSegments.contains(branch.id));
-        QVERIFY(capture(&window,u"positive-label-branch.png"_s));
+        // The hosted desktop is sometimes only 1024 pixels wide. Capture
+        // a close-up of the real scene as well as the full Properties screen.
+        // The scene is rendered to a raster paint device to avoid relying on
+        // the host's native window backing store for the tiny canvas.
+        QVERIFY(capture(&window,u"positive-label-branch-properties.png"_s));
+        if(!out.isEmpty()){
+            QRectF bounds=line->sceneBoundingRect().united(tag->sceneBoundingRect());
+            for(auto *item:view->scene()->items())
+                if(item->type()==LayoutNodeItemType)bounds|=item->sceneBoundingRect();
+            bounds=bounds.adjusted(-35,-35,35,35);
+            QImage image(1200,400,QImage::Format_ARGB32_Premultiplied);
+            image.fill(window.palette().color(QPalette::Base));
+            QPainter painter(&image);
+            painter.setRenderHints(QPainter::Antialiasing|QPainter::TextAntialiasing);
+            view->scene()->render(&painter,QRectF(0,0,image.width(),image.height()),bounds,Qt::KeepAspectRatio);
+            painter.end();
+            QVERIFY(image.save(QDir(out).filePath(u"positive-label-branch.png"_s)));
+        }
         bool checked=false,applied=false;
         QTimer::singleShot(0,&window,[&]{
             auto *d=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!d)return;
