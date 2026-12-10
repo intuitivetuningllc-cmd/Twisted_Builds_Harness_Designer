@@ -31,6 +31,7 @@
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QRegularExpression>
 #include <QSaveFile>
 #include <QScrollArea>
 #include <QSet>
@@ -140,6 +141,24 @@ QString partLabel(const QJsonObject &part)
     return u"%1 %2"_s.arg(part.value(u"manufacturer").toString(), part.value(u"partNumber").toString()).trimmed();
 }
 
+// Read the nominal size from the existing documented designation, never
+// from expanded/recovered dimensions (e.g. 9.52 mm displays as 0.37 in).
+// This also works with already-installed catalog records without migration.
+QString catalogFamilyLabel(const QJsonObject &part)
+{
+    const QString family = part.value(u"family").toString();
+    if (part.value(u"category").toString() != u"heat-shrink" ||
+        part.value(u"manufacturer").toString() != u"TE Connectivity" ||
+        family != u"RAYCHEM DR-25")
+        return family;
+    static const QRegularExpression designation(
+        QStringLiteral("^DR-25-(1/8|3/16|1/4|3/8|1/2|3/4|1-1/2|[1234])-0-SP$"));
+    const auto match = designation.match(part.value(u"description").toString());
+    if (!match.hasMatch())
+        return family;
+    return Tr::tr("%1 in - DR-25").arg(match.captured(1));
+}
+
 QString inputText(QWidget *widget)
 {
     if (const auto *line = qobject_cast<QLineEdit *>(widget))
@@ -204,7 +223,7 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     connect(m_verification, &QComboBox::currentIndexChanged, this, &CatalogPage::updateTable);
 
     m_table->setAccessibleName(tr("Catalog results"));
-    m_table->setHorizontalHeaderLabels({tr("Category"), tr("Manufacturer"), tr("Part number"), tr("Family"),
+    m_table->setHorizontalHeaderLabels({tr("Category"), tr("Manufacturer"), tr("Part number"), tr("Family / nominal size"),
                                         tr("Type"), tr("Verification"), tr("Service °C"), tr("Positions / key")});
     m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_table->setSelectionMode(QAbstractItemView::SingleSelection);
@@ -425,13 +444,14 @@ void CatalogPage::updateTable()
         }
         const QStringList cells{catalogCategoryLabel(part.value(u"category").toString()),
                                 part.value(u"manufacturer").toString(), part.value(u"partNumber").toString(),
-                                part.value(u"family").toString(), part.value(u"type").toString(),
+                                catalogFamilyLabel(part), part.value(u"type").toString(),
                                 part.contains(u"native") ? tr("Native record") : part.value(u"verification").toString(u"unreviewed"_s),
                                 minimum.isDouble() || maximum.isDouble()
                                     ? u"%1 … %2"_s.arg(displayValue(minimum), displayValue(maximum)) : QString(), variant};
         for (int column = 0; column < cells.size(); ++column) {
             auto *item = new QTableWidgetItem(cells[column]);
-            item->setToolTip(cells[column]);
+            item->setToolTip(column == 3 && cells[column] != part.value(u"family").toString()
+                ? cells[column] + u" - "_s + part.value(u"family").toString() : cells[column]);
             m_table->setItem(row, column, item);
         }
         m_table->item(row, 0)->setData(Qt::UserRole, qulonglong(i));

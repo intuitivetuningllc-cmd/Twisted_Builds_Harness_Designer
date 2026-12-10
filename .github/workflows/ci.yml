@@ -133,7 +133,7 @@ jobs:
           if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw "CTest executable not found: $exe" }
           $log = Join-Path $env:RUNNER_TEMP 'catalog-render-verification.txt'
           $env:TBH_FONT_METRICS_FILE = Join-Path $env:RUNNER_TEMP 'label-font-metrics-100.txt'
-          $test = Start-Process -FilePath $exe -ArgumentList 'catalogImagesAndCategoryHeaderPersistence', 'existingCatalogSelectionCoverage', 'selectionsHeadersLabelsTiesRoundTrip', 'catalogPickerExactIdentityAndBackshell', 'labelSizingActualDialogRoundTrip', 'labelSizingBoundedCorrections', 'labelFontHardLines', 'multilineLabelEditorAndOutputs', 'pro8BundledUpdateExplicitReview', 'pro8AllMissingPlugSearchAndAssignment', 'connectorPartNumberAliasSearch', 'labelCreationUnifiedDraftAndInitialVisibility', 'labelMaterialSearchAndConnectorGap', 'labelMaterialsExistingProfile', 'sleevingFirstPlanningAndOptionalConstruction', 'fractionalTapeUnderlayRecommendation', 'dr25ExpandedReviewAndLegacy', 'propertiesDockFullDr25Range', '-o', ('"' + $log + ',txt"') -WorkingDirectory (Split-Path -Parent $exe) -WindowStyle Hidden -PassThru
+          $test = Start-Process -FilePath $exe -ArgumentList 'catalogImagesAndCategoryHeaderPersistence', 'existingCatalogSelectionCoverage', 'selectionsHeadersLabelsTiesRoundTrip', 'catalogPickerExactIdentityAndBackshell', 'labelSizingActualDialogRoundTrip', 'labelSizingBoundedCorrections', 'labelFontHardLines', 'multilineLabelEditorAndOutputs', 'pro8BundledUpdateExplicitReview', 'pro8AllMissingPlugSearchAndAssignment', 'connectorPartNumberAliasSearch', 'labelCreationUnifiedDraftAndInitialVisibility', 'labelMaterialSearchAndConnectorGap', 'labelMaterialsExistingProfile', 'sleevingFirstPlanningAndOptionalConstruction', 'fractionalTapeUnderlayRecommendation', 'dr25ExpandedReviewAndLegacy', 'dr25NominalCatalogRows', 'propertiesDockFullDr25Range', '-o', ('"' + $log + ',txt"') -WorkingDirectory (Split-Path -Parent $exe) -WindowStyle Hidden -PassThru
           $null = $test.Handle
           if (-not $test.WaitForExit(60000)) { Stop-Process -Id $test.Id; throw 'Native catalog rendering test timed out.' }
           if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log }
@@ -197,6 +197,7 @@ jobs:
           Copy-Item docs/CATALOG_REVIEW_1_18.md $catalogDir
           Copy-Item docs/CATALOG_REVIEW_1_19.md $catalogDir
           Copy-Item docs/CATALOG_REVIEW_1_20.md $catalogDir
+          Copy-Item docs/CATALOG_REVIEW_1_21.md $catalogDir
           Copy-Item docs/PRO8_BC_MATING_HEADERS_2026-12-08.md $catalogDir
           Copy-Item docs/PRO8_ABC_TERMINATION_2026-12-08.md $catalogDir
           $updates = Join-Path $catalogDir 'updates'

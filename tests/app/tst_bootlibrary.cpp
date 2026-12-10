@@ -2446,6 +2446,64 @@ private slots:
     }
 
 
+    void dr25NominalCatalogRows()
+    {
+        // The 1.20 records already contain the designation; no new pack or
+        // migration is required. Exercise a persisted, fully installed library.
+        const auto original = libraryStore::defaultLibrary();
+        QString error;
+        QVERIFY2(libraryStore::saveUserLibrary(original, &error), qPrintable(error));
+        const auto loaded = libraryStore::loadUserLibrary(&error);
+        QCOMPARE(loaded, original);
+        LibraryDialog dialog(loaded);
+        auto *page = dialog.findChild<CatalogPage *>();
+        QVERIFY(page);
+        auto *search = named<QLineEdit>(*page, u"Search parts and sources"_s);
+        auto *table = named<QTableWidget>(*page, u"Catalog results"_s);
+        auto *details = named<QTextBrowser>(*page, u"Catalog part details"_s);
+        auto *tabs = dialog.findChild<QTabWidget *>(u"partsCategoryTabs"_s);
+        QVERIFY(search && table && details && tabs);
+        const QMap<QString, QString> expected{
+            {u"5039324007"_s,u"1/8"_s}, {u"5039294018"_s,u"3/16"_s},
+            {u"5039274019"_s,u"1/4"_s}, {u"5039264026"_s,u"3/8"_s},
+            {u"5039304024"_s,u"1/2"_s}, {u"5039254029"_s,u"3/4"_s},
+            {u"5039244037"_s,u"1"_s}, {u"5039234011"_s,u"1-1/2"_s},
+            {u"5039314011"_s,u"2"_s}, {u"5039364006"_s,u"3"_s},
+            {u"4017984001"_s,u"4"_s}};
+        int heatTab = -1;
+        for (int i = 0; i < tabs->count(); ++i)
+            if (tabs->tabText(i) == u"Heat Shrink") heatTab = i;
+        QVERIFY(heatTab >= 0);
+        for (int tab : {0, heatTab}) {
+            tabs->setCurrentIndex(tab);
+            search->setText(u"DR-25"_s);
+            QCOMPARE(table->rowCount(), 11);
+            auto remaining = expected;
+            for (int row = 0; row < table->rowCount(); ++row) {
+                const auto pn = table->item(row, 2)->text();
+                QVERIFY(remaining.contains(pn));
+                QCOMPARE(table->item(row, 3)->text(),
+                         remaining.take(pn) + u" in - DR-25"_s);
+            }
+            QVERIFY(remaining.isEmpty());
+            // Every exact part number still finds the same record.
+            for (auto it = expected.cbegin(); it != expected.cend(); ++it) {
+                search->setText(it.key());
+                QCOMPARE(table->rowCount(), 1);
+                QCOMPARE(table->item(0, 2)->text(), it.key());
+                QCOMPARE(table->item(0, 3)->text(), it.value() + u" in - DR-25"_s);
+                table->selectRow(0);
+                QVERIFY(details->toPlainText().contains(it.key()));
+            }
+        }
+        search->setText(u"5039294018"_s);
+        table->selectRow(0);
+        QVERIFY(details->toPlainText().contains(u"DR-25-3/16-0-SP"_s));
+        QCOMPARE(dialog.library(), original);
+        QCOMPARE(libraryStore::loadUserLibrary(&error), original);
+        QVERIFY(QFile::remove(libraryStore::userLibraryPath()));
+    }
+
     void dr25ExpandedReviewAndLegacy()
     {
         auto raw=libraryStore::defaultLibrary();
