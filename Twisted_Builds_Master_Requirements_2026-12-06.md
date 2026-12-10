@@ -4311,3 +4311,82 @@ Native Windows staged app startup passes Untitled and S10 copy (sample unchanged
 **Final Windows x64 portable archive** [CatalogReview1.18 artifact 16356372101](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/48450939112/artifacts/16356372101), exact SHA above, 33,477,159 bytes, SHA-256 **bb8a0c4e77f32c499074d3ac3715593754bb9d2c78751a6a96546d14e832aec4**. Original ZIP matches GitHub digest, 160 CRC-valid files, no nested ZIP, PE x64 native Qt plugin, embedded version/commit, bundled checklist and 175-row CSV verified (one quarter-inch replacement, one addition, 173 identical prior rows). [Separate templates](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/48450939112/artifacts/16357425897), 56,877 bytes and 43 CRC-valid unchanged content files, SHA-256 13c875930807ca64c937b3f050c39243ed0da896398b97c5b329b7d4a1a778c0. Expiration March 9, 2027 Eastern (March 10 01:45 UTC). Local originals, metadata, logs and screenshots build/catalog-review-1.18-2bccc2b. Integrity/function verification is not security clearance.
 
 Focused standalone Test 1?10 checklist [CATALOG_REVIEW_1_18.md](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/2bccc2bb0a3af3c63460f61a44a49d8ddde81366/docs/CATALOG_REVIEW_1_18.md) included in portable. Customer acceptance remains open. No upstream merge, public release, external message, or active user project's/library's modification. Installed 18058 pilot and physical text-shrink calibration remain separately pending; no new DYMO measurements required for this software preview.
+
+
+### 39.46 CatalogReview1.18 independent completion review: fractional-overlap tape correction required
+
+**Recorded:** December 10, 2026 (America/New_York), following the customer's "codex is done" report. Reviewed the existing Master, the full supplied customer history and screenshots, current feature-branch source at **670390d605c9338482160f6594c00e11eff8ac4e**, the 1.17-to-1.18 implementation diff, the bundled 1.18 checklist, and final CI evidence. Source/build commit is **2bccc2bb0a3af3c63460f61a44a49d8ddde81366**; the later head changes only this Master. This entry appends to and qualifies the 39.45 completion assessment; prior history and implementation evidence remain intact.
+
+#### Status and preserved acceptance
+
+- **Completed:** independent source/catalog/workflow and final CI review.
+- **Build passed:** final [CI run 48450939112](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/48450939112), Windows, Linux and macOS each passed 21/21 CTest suites. This is 21 suites executed on three platforms, not 63 different suites. Native Windows selected tests passed 17 including setup/cleanup, with zero failed/skipped.
+- **Correction required:** a new minimum-diameter calculation in the below-primary tape path can qualify an unsupported larger DR-25 recommendation at fractional overlap. Hold acceptance of that affected sizing path and send the focused correction below before requesting another broad customer acceptance cycle.
+- **Preserved:** customer-reported CatalogReview1.17 Tests 1, 2, 3, 6, 7, 8 and 9 remain passed. Earlier Test 4 awaits acceptance of the revised workflow; earlier Test 5 was blocked/not tested. Scrolling inside Fit details remains accepted. Do not record any new 1.18 customer pass from automated or source review.
+- **No new physical samples needed for this correction.** Empty A18054 observations retain their recorded limited basis; the installed 18058 pilot and installed-text calibration remain separate outstanding work.
+
+#### Independently verified completion evidence
+
+The final CI and upload logs identify [Windows artifact 16356372101](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/48450939112/artifacts/16356372101), named CatalogReview1.18-windows-x64-2bccc2bb0a3af3c63460f61a44a49d8ddde81366, 33,477,159 bytes, SHA-256 **bb8a0c4e77f32c499074d3ac3715593754bb9d2c78751a6a96546d14e832aec4**. Metadata and upload-log digest agree. This review did not download/re-hash the executable or independently repeat the archive inspection reported by Codex in 39.45.
+
+Actual Windows display tests ran at 1920 x 1080 physical pixels, 100% and 150%, with first-open controls visible and zero scroll in those cases. The constrained fallback case used scrolling. Hosted larger-mode requests were rejected; no new exact 3200 x 2000 customer-display pass is claimed. Staged Untitled/sample startup, maximize/restore/resize and shutdown passed; the checked sample remained unchanged. No source/build-workflow drift was found between the final build commit and the documentation-only head.
+
+Source substantiates the reviewed DR-25 pack, explicit family proposal and assignment, uppercase reasons, optional-material decisions and informational reminders, real installed-lacing entry, explicit inner/outer ordering, and stale completed-measurement handling described in 39.45. The supported sleeve-only synthetic 0.250-inch DR-25 case is not contradicted by the tape finding.
+
+#### Confirmed source calculation defect and analytical reproduction
+
+This is a source-confirmed arithmetic counterexample using actual bundled part records and explicitly synthetic geometry. It is not an observation of the customer's physical harness or an executed Windows reproduction.
+
+In [Protection.cpp](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/2bccc2bb0a3af3c63460f61a44a49d8ddde81366/src/core/calc/Protection.cpp), the tape path computes the upper-envelope ply count as ceiling(1 / (1 - overlap / 100)). It then adds that same ceiling-based radial buildup to both outerDiameterMm and the newly introduced minimumOuterDiameterMm. The new below-primary path propagates that inflated minimum to the primary sleeve qualification. [Bundle.cpp](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/2bccc2bb0a3af3c63460f61a44a49d8ddde81366/src/core/calc/Bundle.cpp) checks the minimum and maximum and ranks the largest qualifying source-backed DR-25 record.
+
+The old ceiling was an upper-envelope estimate. The new minimum field must have a separately supported lower envelope; a maximum cannot establish the minimum needed to justify snug recovery.
+
+Controlled fixture:
+
+| Quantity | Value |
+|---|---|
+| Synthetic exact circular bare diameter | 4.00 mm (0.1574803 in) |
+| Actual bundled tape | tesa 51036-00060-02 |
+| Catalog nominal tape thickness | 0.26 mm (0.0102362 in), not a guaranteed installed/compressed thickness |
+| Tape placement | Below primary sleeve, with full controlled coverage |
+| Overlap / extra anchor turns | 20% / zero at both ends |
+| Existing project diameter margin | 10% |
+| Idealized overlap ply ratio | 1 / (1 - 0.20) = 1.25 |
+| Lower-envelope one-ply diameter | 4.00 + 2 x 0.26 x 1 = **4.52 mm (0.1779528 in)** |
+| Upper-envelope two-ply diameter | 4.00 + 2 x 0.26 x 2 = **5.04 mm (0.1984252 in)** |
+| Current incorrect modeled range | **5.04 to 5.04 mm** |
+| Passage requirement from conservative maximum | 5.04 x 1.10 = **5.544 mm (0.2182677 in)** |
+
+[Bundled tesa record](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/2bccc2bb0a3af3c63460f61a44a49d8ddde81366/resources/catalog/tesa-tape-2026-12.json) supplies the nominal thickness. [Reviewed DR-25 records](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/2bccc2bb0a3af3c63460f61a44a49d8ddde81366/resources/catalog/updates/dr25-2026-12.json) supply these drawing-based bounds:
+
+| Candidate | Expanded ID minimum | Recovered ID maximum | Fixture assessment |
+|---|---:|---:|---|
+| 5039274019 / DR-25-1/4-0-SP | 6.35 mm | 3.18 mm | Clears 5.544 mm passage and the supported 4.52 mm lower-envelope recovery check. |
+| 5039264026 / DR-25-3/8-0-SP | 9.52 mm | 4.75 mm | Clears passage, but 4.75 mm exceeds the 4.52 mm lower envelope; snug recovery is not established by these bounds. |
+
+The current false minimum lets both qualify and selects the larger record. Correct qualification must exclude the larger record in this controlled model; the quarter-inch record remains the supported candidate among the two bundled sizes. This does not claim every physical 3/8-inch tube will remain loose, or that nominal tape arithmetic is a manufacturer-guaranteed installed diameter. It identifies an unjustified software qualification.
+
+The new native fixture in [tst_bootlibrary.cpp](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/2bccc2bb0a3af3c63460f61a44a49d8ddde81366/tests/app/tst_bootlibrary.cpp) uses **0% overlap**; the earlier core fixture in [tst_bundle.cpp](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/2bccc2bb0a3af3c63460f61a44a49d8ddde81366/tests/core/tst_bundle.cpp) uses **50%**. Both produce integer ply counts, so they miss the fractional case. Passing these tests therefore does not resolve the defect.
+
+#### Bounded correction handoff for Codex
+
+Proceed on feature/catalog-stage-2a with the next unused development preview, expected **CatalogReview1.19**. Read 39.44-39.46 first and preserve the successful 1.18 changes and earlier customer passes.
+
+1. Reproduce the exact controlled fixture above with the real bundled tesa and DR-25 records. Add a meaningful regression asserting the supported lower and upper geometry and exact recommendation identity. The larger 5039264026 must not be qualified by the maximum-buildup-as-minimum error.
+2. Correct tape minimum/maximum handling for noninteger overlap ply ratios and partial anchor turns. For the existing idealized wrap model, separate floor/ceiling envelopes are a starting point; justify coverage transitions and anchor intervals explicitly. When a lower envelope cannot be supported, retain that uncertainty rather than crediting the maximum buildup to minimum grip/perimeter. Continue identifying nominal modeled dimensions as estimates.
+3. Propagate the corrected bounds through primary sleeve checks and affected downstream label/clear calculations. Keep maximum passage and minimum recovery/perimeter roles distinct. Preserve inner/outer ordering, actual coverage, lacing peak-only behavior, missing-data handling, explicit assignment, Manual/Locked identities, Undo/Redo and completed-measurement provenance.
+4. Verify the recommendation visible in Properties uses the same corrected candidate as the calculation. Retain the existing 0%/50% cases and run the existing required build/test gates. Avoid unrelated refactoring or additional physical-printer work for this correction.
+5. Append implementation and regression evidence to this Master, preserving failed attempts and all historical results. Publish a distinctly versioned corrected portable build with exact commit, CI/artifact link and SHA-256. Report actual tested display modes without substituting hosted modes for the customer's 3200 x 2000 screen.
+6. Provide a flat customer checklist named **Test 1, Test 2, ...**, one outcome per test. Resume the new workflow acceptance using a sufficiently defined supported case after the correction; do not repeat already accepted 1.17 checks without a relevant regression reason.
+
+The reviewed DR-25 catalog update must remain deliberate for existing libraries. The customer route is **Parts Library > Update Library > Review DR-25 size and dimensional update**; review/select the intended replacement as well as addition, Apply, then **OK in the main Parts Library window**. Do not use Restore Defaults to repair this calculation.
+
+#### Small findings and established limitations
+
+- A confirmed presentation issue in [WireLength.cpp](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/2bccc2bb0a3af3c63460f61a44a49d8ddde81366/src/core/calc/WireLength.cpp) appends installed-lacing sizing guidance twice inside one Problems row. This is not duplicate optional reminders and does not affect geometry. Deduplicating the sentence is an optional small cleanup, not a reason for a separate release or expanded scope.
+- The new Problems right-click omission action and an independently saved/reopened installed-lacing fixture were not directly automated in 1.18. Related manager metadata, persistence and Undo/Redo paths were tested. These remain focused customer interaction checks, not confirmed failures.
+- The construction fingerprint is branch-wide and does not include label position or label/cover lengths. Moving a label to another already-existing interval can retain an older local measurement. This is an inherited locality limitation, recorded for later applicability work rather than silently expanding this narrow correction.
+- Nomex completed OD still requires supported wall/build evidence or an applicable measurement; a valid sleeve application-range recommendation alone does not supply installed wall thickness. Preserve this explicit unknown.
+- Clear-cover dimensional planning and final installed fit remain distinct. Missing measured marker build or other genuine dimensional information must not be replaced with the empty-shrink DYMO sample or fictitious numbers.
+
+**Review outcome:** final build evidence verified; one bounded source calculation defect established; focused Codex correction prepared. Recommendation-dependent inner-tape acceptance remains open. This review changed only this append-only Master entry. No application source, CI dispatch, active customer project/library, upstream/main merge, release publication, issue comment or external message was performed.
