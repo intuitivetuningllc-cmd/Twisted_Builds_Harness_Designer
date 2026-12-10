@@ -4618,3 +4618,40 @@ Show the nominal inch size alongside the exact TE part number on each of the ele
 Acceptance examples: `5039294018` shows `3/16 in`, `5039274019` shows `1/4 in`, and `5039264026` shows `3/8 in`. Verify all eleven against §39.52 and the source-backed catalog records. Keep stored dimensional values at their original precision.
 
 Delivery: run the targeted catalog checks and existing CI, publish the Windows x64 development preview through the existing workflow, and append the verified build, artifact and test results here. Provide two short customer checks, labeled Test 1 and Test 2: read the sizes directly from DR-25 catalog results, then search an exact TE number in the Heat Shrink catalog and verify the row and selected record agree. Positive label/clear-cover fit and installed DYMO calibration remain open as separate work.
+
+
+### 39.57 - CatalogReview1.21 implementation and verified delivery (2026-12-10)
+
+Implemented the bounded §39.56 handoff on `feature/catalog-stage-2a`. The shared Parts Library results table now reads the nominal inch size from the stored documented DR-25 designation (e.g. DR-25-3/16-0-SP) and displays it in the adjacent Family / nominal size column. The original exact TE part-number column, search data, stable references, catalog packs, saved assignments and dimensional/fit calculations remain unchanged. No migration, new pack, or library update is needed for an existing 1.20 library containing all eleven records. The 0.37 in inside-diameter display is not used as a nominal name.
+
+Verified against §39.52, the two source-backed DR-25 packs and the exported 1.20 catalog:
+
+| Nominal size | TE part number |
+|---|---|
+| 1/8 in | 5039324007 |
+| 3/16 in | 5039294018 |
+| 1/4 in | 5039274019 |
+| 3/8 in | 5039264026 |
+| 1/2 in | 5039304024 |
+| 3/4 in | 5039254029 |
+| 1 in | 5039244037 |
+| 1-1/2 in | 5039234011 |
+| 2 in | 5039314011 |
+| 3 in | 5039364006 |
+| 4 in | 4017984001 |
+
+Automated regression `dr25NominalCatalogRows` saves and reloads the complete existing library, checks all eleven row mappings in both Catalog and Heat Shrink, checks all eleven exact-part searches and selected details, and asserts the stored library remains identical. The existing assignment, DR-25 range, legacy, fractional tape underlay, and Properties tests continue to pass. Native Windows screenshot `representative-dr25.png` inspected: 5039264026 and 3/8 in are visible together in the Heat Shrink results, with the same TE identity in details.
+
+**Verified delivery:** [source commit a2fc6362d0fd96802e79870462f29028547d146b](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/commit/a2fc6362d0fd96802e79870462f29028547d146b); [CI run 48648718925](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/48648718925) SUCCESS. Linux 21/21 (26.64 s), Windows 21/21 (62.12 s), macOS Intel 21/21 (71.91 s). Native Windows selected regression: 21 passes including init/cleanup, zero failures/skips; new targeted check PASS. Existing native display and packaged startup checks passed.
+
+- [Windows x64 portable preview, artifact 16457233519](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/48648718925/artifacts/16457233519): 33,736,785 bytes; SHA-256 **11360daa8791a67f33b7384b4b38992309e34c538138bfe3c65cddf84eb7dae2**. Downloaded original ZIP, verified digest and byte length against GitHub metadata, all 170 archive CRCs, x64 PE machine, qwindows.dll, BUILD-COMMIT, BUILD-PREVIEW and packaged customer guide. All 184 exported catalog rows identical to 1.20 at CSV cell level; both DR-25 packs byte-identical.
+- [Catalog templates, artifact 16457053826](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/48648718925/artifacts/16457053826): 56,877 bytes; SHA-256 b9604dd6e898f1d4fd85eea7ecee6ebb75cd12bbe0fcd9b09ed078fc02152d44; all 43 CRCs pass.
+- Local evidence: `build/catalog-review-1.21-a2fc636/`. Stable/main/upstream and actual customer data untouched. Customer outcomes from §§39.54-39.55 stand; positive label/clear-cover fit and installed DYMO calibration remain open.
+
+#### Test 1
+
+Search `DR-25` in Parts Library > Catalog. All eleven DR-25 rows show nominal inch sizes and exact TE part numbers without opening the rows. Customer result: pending.
+
+#### Test 2
+
+Search `5039294018` in Heat Shrink catalog records. The result shows `3/16 in`, and opening it selects that same TE part. Customer result: pending.
