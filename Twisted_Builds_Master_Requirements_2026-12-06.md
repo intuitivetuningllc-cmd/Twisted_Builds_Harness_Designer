@@ -4655,3 +4655,11 @@ Search `DR-25` in Parts Library > Catalog. All eleven DR-25 rows show nominal in
 #### Test 2
 
 Search `5039294018` in Heat Shrink catalog records. The result shows `3/16 in`, and opening it selects that same TE part. Customer result: pending.
+
+### 39.58 — CatalogReview1.21 independent review and customer handoff (2026-12-10)
+
+The downloaded Windows x64 preview from [CI run 48648718925](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/48648718925) matched GitHub artifact 16457233519 in size (33,736,785 bytes) and SHA-256 (`11360daa8791a67f33b7384b4b38992309e34c538138bfe3c65cddf84eb7dae2`). All 170 archive entries passed CRC checks. The packaged markers identify CatalogReview1.21 and commit `a2fc6362d0fd96802e79870462f29028547d146b`. The ZIP contains the customer guide and native DR-25 screenshot.
+
+CI logs confirm 21/21 suites passed on each of Windows, Linux and macOS. The native Windows log records a pass for `dr25NominalCatalogRows`. The test checks all eleven nominal inch sizes in both result views and their exact TE identities after selection, using a saved and reloaded catalog. The separate Pro8-only job was skipped.
+
+Customer acceptance remains pending for the two §39.57 checks. With the eleven parts already installed in 1.20, open 1.21 using the existing library. Test 1 reads the sizes in the Family / nominal size column of general Catalog results. Test 2 checks that Heat Shrink catalog search for `5039294018` displays `3/16 in - DR-25` and selecting the row shows the same TE part and designation `DR-25-3/16-0-SP`.
