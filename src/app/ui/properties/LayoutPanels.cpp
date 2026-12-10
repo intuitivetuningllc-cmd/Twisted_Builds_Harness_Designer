@@ -277,7 +277,8 @@ void SegmentPanel::refresh()
     m_size->setEnabled(!s->protectionLocked && !family.isEmpty());
 
     const double margin = h.settings.sleevingDiameterMarginPercent;
-    m_fit->setVisible(assigned != nullptr);
+    m_fit->setVisible(!s->sleevingId.isEmpty());
+    if(!assigned&&!s->sleevingId.isEmpty())m_fit->setText(tr("MISSING ASSIGNED SLEEVE RECORD: %1").arg(s->sleevingId));
     if (assigned) {
         switch (stack.primaryFit) {
         case calc::SleevingFit::Fits:

@@ -2205,9 +2205,20 @@ private slots:
         auto library=libraryStore::defaultLibrary();addCatalogSelectorParts(library);
         const auto ref=[&](QStringView pn){for(const auto &r:library.catalogParts)if(r.value(u"partNumber").toString()==pn)return catalogReference(r);return QString();};
         const auto quarter=ref(u"5039274019"),larger=ref(u"5039264026"),nomex=ref(u"170-03159");
+        Library prior;for(const auto &path:libraryStore::bundledCatalogPaths()){
+            QFile file(path);QVERIFY(file.open(QIODevice::ReadOnly));auto preview=io::catalog::previewPack(file.readAll(),prior);QVERIFY(preview.error.isEmpty());prior=io::catalog::apply(prior,preview);
+        }
+        QFile update(libraryStore::bundledDr25Path());QVERIFY(update.open(QIODevice::ReadOnly));const auto preview=io::catalog::previewPack(update.readAll(),prior);
+        QVERIFY(preview.error.isEmpty());QCOMPARE(preview.rows.size(),size_t(2));QList<int> replace;
+        for(const auto &row:preview.rows)if(row.change==io::catalog::Change::Conflict)replace.append(row.line);
+        QCOMPARE(replace.size(),1);const auto added=io::catalog::apply(prior,preview);const auto updated=io::catalog::apply(prior,preview,replace);
+        QCOMPARE(added.catalogParts.size(),prior.catalogParts.size()+1);QCOMPARE(updated.catalogParts.size(),added.catalogParts.size());
+        QCOMPARE(catalogPartByReference(added,quarter)->value(u"expandedMm").toDouble(),6.4);
+        QCOMPARE(catalogPartByReference(updated,quarter)->value(u"expandedMm").toDouble(),6.35);
+
         QVERIFY(library.sleeving(quarter)&&library.sleeving(larger)&&library.sleeving(nomex));
         QCOMPARE(calc::checkSleeving(*library.sleeving(quarter),6.35,10),calc::SleevingFit::TooSmall);
-        QCOMPARE(calc::recommendSleeving(library,u"RAYCHEM DR-25"_s,6.35,10).sleeving->id,larger);
+        const auto dr=calc::recommendSleeving(library,library.sleeving(larger)->family,6.35,10);QVERIFY(dr.sleeving);QCOMPARE(dr.sleeving->id,larger);
         QVERIFY(calc::recommendSleeving(library,library.sleeving(nomex)->family,6.35,10).sleeving);
         Document doc;library.wireTypes.push_back(WireType{u"fixture-od"_s,u"Synthetic exact 0.250 inch"_s,{{Gauge{18,GaugeSystem::Awg},6.35}},false,{}});
         doc.model()->setUserLibrary(library);
@@ -2246,7 +2257,7 @@ private slots:
         };
         QVERIFY(checkLabelRecommendation(u"NEED TO ADD SLEEVING FIRST"_s,false));
         auto *family=named<QComboBox>(panel,u"Sleeving type"_s);
-        QVERIFY(family);family->setCurrentIndex(family->findData(u"RAYCHEM DR-25"_s));emit family->activated(family->currentIndex());
+        QVERIFY(family);family->setCurrentIndex(family->findData(library.sleeving(larger)->family));emit family->activated(family->currentIndex());
         QPushButton *use=nullptr;for(auto *button:panel.findChildren<QPushButton *>())if(button->text()==u"Use Recommended Size")use=button;
         QVERIFY(use&&use->isEnabled());QVERIFY(doc.model()->find<LayoutSegment>(branch.id)->sleevingId.isEmpty());use->click();
         QCOMPARE(doc.model()->find<LayoutSegment>(branch.id)->sleevingId,larger);

@@ -135,9 +135,10 @@ QString sleeveRecommendationIssue(const ProtectionStack &stack,double from,doubl
         any|=section.sleeveAssigned;missing|=!section.sleeveAssigned;
         small|=section.sleeveTooSmall;incompatible|=section.sleeveIncompatible;
     }
-    if(!any||missing)return Tr::tr("NEED TO ADD SLEEVING FIRST");
+    if(!any)return Tr::tr("NEED TO ADD SLEEVING FIRST");
     if(small)return Tr::tr("ASSIGNED SLEEVE SIZE TOO SMALL");
     if(incompatible)return Tr::tr("ASSIGNED SLEEVE OUTSIDE USABLE RANGE");
+    if(missing)return Tr::tr("SLEEVE DOES NOT COVER LABEL INTERVAL");
     return {};
 }
 bool constructionMeasurementsCurrent(const QJsonObject &info,const ProtectionStack &stack)
@@ -229,7 +230,7 @@ ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &
             section.sleeveAssigned=true;sleeveStatus(primary);
             section.outerDiameterMm=addWall(section.outerDiameterMm,primary);
             section.minimumOuterDiameterMm=addWall(section.minimumOuterDiameterMm,primary);
-            if(localLabelModel)estimated=true;
+            if(localLabelModel||(primary&&primary->extra.contains(u"planningModel")))estimated=true;
         };
         const double middle = std::midpoint(bounds[j - 1], bounds[j]);
         for (size_t i : order) {
@@ -294,7 +295,7 @@ ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &
                 if(!layer.sleevingId.isEmpty()){section.sleeveAssigned=true;sleeveStatus(parts[i]);}
                 section.outerDiameterMm = addWall(section.outerDiameterMm, parts[i]);
                 section.minimumOuterDiameterMm=addWall(section.minimumOuterDiameterMm,parts[i]);
-                if(localLabelModel)estimated=true;
+                if(localLabelModel||(parts[i]&&parts[i]->extra.contains(u"planningModel")))estimated=true;
             }
             if (section.outerDiameterMm)
                 fit.maximumInstalledMm = std::max(fit.maximumInstalledMm.value_or(0), *section.outerDiameterMm);
@@ -368,7 +369,7 @@ ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &
                 || (closedTube(entry) && !layer.installationClearanceMm && !(localLabelModel&&entry.extra.contains(u"catalogRef"))) || hasInstallationConflict(entry, layer)
                 || intervalFit(entry, *fit.minimumUnderlayMm, *fit.maximumUnderlayMm, marginPercent) != SleevingFit::Fits)
                 continue;
-            const bool dr25=entry.family==u"RAYCHEM DR-25"&&entry.extra.value(u"verification").toString()==u"source-backed";
+            const bool dr25=entry.family.endsWith(u"RAYCHEM DR-25")&&entry.extra.value(u"verification").toString()==u"source-backed";
             if (!candidate || (dr25?size(entry)>size(*candidate):size(entry)<size(*candidate))
                 || (size(entry) == size(*candidate) && candidate->approximate && !entry.approximate))
                 candidate = &entry;

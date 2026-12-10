@@ -116,7 +116,7 @@ SleevingRecommendation recommendSleeving(const Library &library, const QString &
         // DR-25 documented guidance is largest candidate that still
         // recovers snugly; use drawing IDs and the project margin, not
         // the instruction's separate as-supplied OUTSIDE-diameter range.
-        const bool dr25=s.family==u"RAYCHEM DR-25" && s.extra.value(u"verification").toString()==u"source-backed";
+        const bool dr25=s.family.endsWith(u"RAYCHEM DR-25") && s.extra.value(u"verification").toString()==u"source-backed";
         if (!result.sleeving || (dr25?size(s)>size(*result.sleeving):size(s)<size(*result.sleeving)))
             result.sleeving = &s;
     }
