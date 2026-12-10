@@ -114,6 +114,29 @@ jobs:
           name: CatalogReview121-positive-label-fixture
           path: ${{ runner.temp }}/positive-label-verification/
           if-no-files-found: error
+      - name: Verify optional materials fixture in native Windows dialogs
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:QT_QPA_PLATFORM = 'windows'
+          $env:TBH_OPTIONAL_SCREENSHOT_DIR = Join-Path $env:RUNNER_TEMP 'optional-materials-verification'
+          New-Item -ItemType Directory -Force -Path $env:TBH_OPTIONAL_SCREENSHOT_DIR | Out-Null
+          $listing = ctest --test-dir build/release --show-only=json-v1 | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { throw 'Could not read CTest manifest.' }
+          $exe = ($listing.tests | Where-Object { $_.name -eq 'tst_bootlibrary' }).command[0]
+          $log = Join-Path $env:TBH_OPTIONAL_SCREENSHOT_DIR 'optional-materials-verification.txt'
+          $test = Start-Process -FilePath $exe -ArgumentList 'optionalMaterialsCustomerFixture', '-o', ('"' + $log + ',txt"') -WorkingDirectory (Split-Path -Parent $exe) -WindowStyle Hidden -PassThru
+          $null = $test.Handle
+          if (-not $test.WaitForExit(90000)) { Stop-Process -Id $test.Id; throw 'Optional fixture verification timed out.' }
+          Get-Content -LiteralPath $log
+          if ($test.ExitCode -ne 0) { throw "Optional fixture verification failed: $($test.ExitCode)" }
+      - name: Upload optional materials fixture and native evidence
+        if: runner.os == 'Windows' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CatalogReview121-optional-materials-fixtures
+          path: ${{ runner.temp }}/optional-materials-verification/
+          if-no-files-found: error
       - name: Test
         run: ctest --preset release
       - name: Diagnose Windows Qt test failures
