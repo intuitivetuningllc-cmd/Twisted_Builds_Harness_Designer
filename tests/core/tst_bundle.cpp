@@ -185,12 +185,14 @@ private slots:
         QVERIFY(std::abs(*anchor.maximumMm-8.2)<1e-10);QVERIFY(std::abs(*mid.maximumMm-7.8)<1e-10);
         lib.catalogParts[0].remove(u"tapeThicknessMm");layers=evaluateProtection(branch,lib,bundle,0,true);
         QVERIFY(!localProtectionDiameter(layers,20,30).maximumMm);
-        label.offsetMm=25;label.extra[u"labelSizing"]=QJsonObject{{u"measuredSubstrateOdMm"_s,9}};
+        label.offsetMm=25;label.extra[u"labelSizing"]=QJsonObject{{u"measuredSubstrateOdMm"_s,9},{u"constructionBasis"_s,layers.constructionBasis}};
         g=labelGeometry(label,layers,10,12);QCOMPARE(g.substrate.maximumMm,std::optional(9.0));QVERIFY(!g.overMarkerMaximumMm);
         // An explicitly unfinished protection layer cannot be treated as bare.
         branch.protectionLayers={ProtectionLayer{}};
         layers=evaluateProtection(branch,lib,bundle,0,true);
         QVERIFY(!localProtectionDiameter(layers,20,30).maximumMm);
+        g=labelGeometry(label,layers,10,12);QVERIFY(!g.substrate.maximumMm); // stale override not used
+        label.extra[u"labelSizing"]=QJsonObject{{u"measuredSubstrateOdMm"_s,9},{u"constructionBasis"_s,layers.constructionBasis}};
         g=labelGeometry(label,layers,10,12);QCOMPARE(g.substrate.maximumMm,std::optional(9.0));QVERIFY(!g.substrate.estimated);
         branch.protectionLayers.clear();layers=evaluateProtection(branch,lib,bundle,0,true);
         label.extra[u"labelSizing"]=QJsonObject{};

@@ -694,6 +694,10 @@ void manageProtectionLayers(Document *document, const QString &segmentId, QWidge
     refresh(initial != draft.protectionLayers.end() ? int(initial - draft.protectionLayers.begin())
             : addImmediately ? int(draft.protectionLayers.size()) - 1 : -2);
     if (dialog.exec() == QDialog::Accepted && draft != *source){
+        const auto tapePresent=[](const auto &s){return std::any_of(s.protectionLayers.begin(),s.protectionLayers.end(),[](const auto &l){return l.tapeOverlapPercent.has_value();});};
+        const auto lacePresent=[](const auto &s){return std::any_of(s.protectionLayers.begin(),s.protectionLayers.end(),[](const auto &l){return calc::isInstalledLacing(l);});};
+        if(tapePresent(draft)&&!tapePresent(*source))draft.extra.remove(u"optionalTapeNotRequired");
+        if(lacePresent(draft)&&!lacePresent(*source))draft.extra.remove(u"optionalLaceNotRequired");
         if(calc::sleeveChoiceSignature(draft)!=calc::sleeveChoiceSignature(*source)){
             draft.extra.remove(u"optionalTapeNotRequired");draft.extra.remove(u"optionalLaceNotRequired");
         }

@@ -252,7 +252,7 @@ private slots:
         panel.show();
         panel.setSegment(u"seg1"_s);
         // seg1: D = 3.8266 mm, needs 4.21 mm with 10 % margin -> PET is the only family.
-        QVERIFY2(labelContaining(&panel, u"Recommended: 1/4 in"_s).size() > 0,
+        QVERIFY2(labelContaining(&panel, u"Recommended size ? estimated: 1/4 in"_s).size() > 0,
                  qPrintable(labelContaining(&panel, u"Recommended"_s)));
         QVERIFY(!labelContaining(&panel, u"Ø 3.8 mm"_s).isEmpty());
 
@@ -261,21 +261,21 @@ private slots:
         Wire w4 = *document.model()->find<Wire>(u"w4"_s);
         w4.gauge = Gauge{10, GaugeSystem::Awg};
         document.undoStack()->push(new UpdateEntityCommand<Wire>(document.model(), w4, u"gauge"_s));
-        QVERIFY(!labelContaining(&panel, u"Recommended: 3/8 in"_s).isEmpty());
+        QVERIFY(!labelContaining(&panel, u"Recommended size ? estimated: 3/8 in"_s).isEmpty());
         QVERIFY(!labelContaining(&panel, u"Ø 5.9 mm"_s).isEmpty());
 
         // Assign 1/4 in and see it reported as too small.
         LayoutSegment seg = *document.model()->find<LayoutSegment>(u"seg1"_s);
         seg.sleevingId = u"pet-6"_s;
         document.undoStack()->push(new UpdateEntityCommand<LayoutSegment>(document.model(), seg, u"sleeve"_s));
-        QVERIFY(!labelContaining(&panel, u"too small"_s).isEmpty());
+        QVERIFY(!labelContaining(&panel, u"ASSIGNED SIZE TOO SMALL"_s).isEmpty());
         // Undoing the gauge change makes it fit again.
         document.undoStack()->undo();
         document.undoStack()->undo();
         Wire back = *document.model()->find<Wire>(u"w4"_s);
         QCOMPARE(back.gauge.value, 20.0);
         document.undoStack()->push(new UpdateEntityCommand<LayoutSegment>(document.model(), seg, u"sleeve"_s));
-        QVERIFY(!labelContaining(&panel, u"fits"_s).isEmpty());
+        QVERIFY(!labelContaining(&panel, u"ESTIMATED DIMENSIONAL FIT"_s).isEmpty());
     }
 
     void saveEmbedsUsedLibraryEntries()

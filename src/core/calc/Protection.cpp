@@ -144,7 +144,14 @@ bool constructionMeasurementsCurrent(const QJsonObject &info,const ProtectionSta
 {
     if(!info.value(u"constructionBasisReviewed").toBool(true))return false;
     const auto prior=info.value(u"constructionBasis").toString();
-    return prior.isEmpty()||stack.constructionBasis.isEmpty()||prior==stack.constructionBasis;
+    if(stack.constructionBasis.isEmpty())return true;
+    if(!prior.isEmpty())return prior==stack.constructionBasis;
+    // Legacy data remains saved, but absent construction provenance needs
+    // review before acting as a completed-construction override.
+    for(const auto key:{u"measuredSubstrateOdMm",u"measuredPerimeterMm",u"radialBuildMm",u"measuredCoveredOdMm",
+        u"localProtrusionOdMm",u"clearanceMm",u"measuredMinimumOdMm",u"measuredEndAOdMm",u"measuredEndBOdMm",u"installedReservedPerimeterMm"})
+        if(info.contains(key))return false;
+    return true;
 }
 
 ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &library,
@@ -341,13 +348,13 @@ ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &
             fit.sizingGuidance = Tr::tr("Choose an available library part for this layer.");
         else if (!fit.maximumUnderlayMm)
             fit.sizingGuidance = Tr::tr("Enter a measured underlying OD or document the wall thickness of the inner layers.");
-        else if (fit.estimatedUnderlay)
+        else if (fit.estimatedUnderlay && !(localLabelModel && part->extra.contains(u"catalogRef")))
             fit.sizingGuidance = Tr::tr("Enter a measured underlying OD or add documented wire and cable diameters.");
-        else if (fit.installationUnconfirmed)
+        else if (fit.installationUnconfirmed && !(localLabelModel && part->extra.contains(u"catalogRef")))
             fit.sizingGuidance = Tr::tr("Measure the largest OD the sleeve must pass and enter it as installation clearance.");
         else if (fit.fit == SleevingFit::Fits && !fit.installationConflict)
             fit.sizingGuidance = fit.unverifiedPart ? Tr::tr("Verify the assigned part dimensions against its documentation.")
-                : Tr::tr("The assigned part fits the evaluated diameter range.");
+                : (fit.estimatedUnderlay||fit.installationUnconfirmed)?Tr::tr("ESTIMATED DIMENSIONAL FIT ? REVIEW INSTALLATION CLEARANCE."):Tr::tr("The assigned part fits the evaluated diameter range.");
         if (!fit.sizingGuidance.isEmpty())
             continue;
         const Sleeving *candidate = nullptr;
@@ -358,16 +365,17 @@ ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &
                 || entry.extra.value(u"material") != part->extra.value(u"material")
                 || entry.extra.value(u"adhesive") != part->extra.value(u"adhesive")
                 || (entry.approximate && entry.extra.value(u"verification").toString() != u"source-backed")
-                || (closedTube(entry) && !layer.installationClearanceMm) || hasInstallationConflict(entry, layer)
+                || (closedTube(entry) && !layer.installationClearanceMm && !(localLabelModel&&entry.extra.contains(u"catalogRef"))) || hasInstallationConflict(entry, layer)
                 || intervalFit(entry, *fit.minimumUnderlayMm, *fit.maximumUnderlayMm, marginPercent) != SleevingFit::Fits)
                 continue;
-            if (!candidate || size(entry) < size(*candidate)
+            const bool dr25=entry.family==u"RAYCHEM DR-25"&&entry.extra.value(u"verification").toString()==u"source-backed";
+            if (!candidate || (dr25?size(entry)>size(*candidate):size(entry)<size(*candidate))
                 || (size(entry) == size(*candidate) && candidate->approximate && !entry.approximate))
                 candidate = &entry;
         }
         if (candidate) {
             fit.suggestedSleevingId = candidate->id;
-            fit.sizingGuidance = Tr::tr("Review the same-family size and confirm installation and material requirements.");
+            fit.sizingGuidance = (fit.estimatedUnderlay||fit.installationUnconfirmed)?Tr::tr("ESTIMATED DIMENSIONAL RECOMMENDATION ? REVIEW INSTALLATION."):Tr::tr("Review the same-family size and confirm installation and material requirements.");
         } else {
             fit.sizingGuidance = Tr::tr("No documented same-family size fits the local range and clearance. "
                                        "Review the part data or select a compatible product manually.");

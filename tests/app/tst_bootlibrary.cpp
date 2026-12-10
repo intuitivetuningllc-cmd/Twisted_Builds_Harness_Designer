@@ -608,7 +608,8 @@ private slots:
             QVERIFY(table->isColumnHidden(7));
             QCOMPARE(table->columnWidth(2), 215);
             search->setText(u"DR-25"_s);
-            QCOMPARE(table->rowCount(),1);
+            QCOMPARE(table->rowCount(),2);
+            search->setText(u"5039264026"_s);QCOMPARE(table->rowCount(),1);
             table->selectRow(0);
             QVERIFY(details->toPlainText().contains(u"Representative component-type illustration"_s));
             QVERIFY(details->toPlainText().contains(u"Technical documentation"_s));
@@ -2201,7 +2202,7 @@ private slots:
 
     void sleevingFirstPlanningAndOptionalConstruction()
     {
-        auto library=libraryStore::defaultLibrary();
+        auto library=libraryStore::defaultLibrary();addCatalogSelectorParts(library);
         const auto ref=[&](QStringView pn){for(const auto &r:library.catalogParts)if(r.value(u"partNumber").toString()==pn)return catalogReference(r);return QString();};
         const auto quarter=ref(u"5039274019"),larger=ref(u"5039264026"),nomex=ref(u"170-03159");
         QVERIFY(library.sleeving(quarter)&&library.sleeving(larger)&&library.sleeving(nomex));
@@ -2220,12 +2221,37 @@ private slots:
         auto stack=calc::evaluateProtection(branch,library,{6.35,1,{}},10,true);
         QCOMPARE(calc::sleeveRecommendationIssue(stack,40,60),u"NEED TO ADD SLEEVING FIRST"_s);
         SegmentPanel panel(&doc);panel.setSegment(branch.id);panel.show();
+        auto *addLabel=named<QPushButton>(panel,u"Add Label"_s);QVERIFY(addLabel);
+        const auto checkLabelRecommendation=[&](const QString &expectedReason,bool candidate){
+            bool passed=false;
+            QTimer::singleShot(0,&panel,[&]{
+                auto *d=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!d)return;
+                auto *text=named<LabelTextEdit>(*d,u"Label text"_s);auto *rec=named<QLabel>(*d,u"Recommended label"_s);
+                auto *browse=named<QPushButton>(*d,u"Browse label stock catalog"_s);auto *stock=named<QComboBox>(*d,u"Label Type"_s);
+                if(!text||!rec||!browse||!stock){d->reject();return;}
+                text->setPlainText(u"FAN"_s);
+                QString id;for(int i=0;i<stock->count();++i)if(stock->itemText(i).contains(u"(Recommended)"_s))id=stock->itemData(i).toString();
+                bool shown=candidate?!id.isEmpty()&&rec->text().contains(u"estimated"_s):id.isEmpty()&&rec->text().contains(expectedReason);
+                bool chooser=false;
+                QTimer::singleShot(0,d,[&]{
+                    auto *pd=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!pd)return;
+                    auto *picker=named<CatalogPicker>(*pd,u"Label stock choices"_s);
+                    bool same=false,reason=false;if(picker){auto *list=results(*picker);int badges=0;
+                        for(int i=0;list&&i<list->count();++i)if(list->item(i)->text().contains(u"(Recommended)"_s)){++badges;same=list->item(i)->data(Qt::UserRole).toString()==id;}
+                        for(auto *label:pd->findChildren<QLabel *>())if(label->text().contains(expectedReason))reason=true;
+                        chooser=candidate?badges==1&&same:badges==0&&reason;
+                    }pd->reject();
+                });browse->click();passed=shown&&chooser&&stock->currentData().toString()==u"@none";d->reject();
+            });addLabel->click();return passed;
+        };
+        QVERIFY(checkLabelRecommendation(u"NEED TO ADD SLEEVING FIRST"_s,false));
         auto *family=named<QComboBox>(panel,u"Sleeving type"_s);
         QVERIFY(family);family->setCurrentIndex(family->findData(u"RAYCHEM DR-25"_s));emit family->activated(family->currentIndex());
         QPushButton *use=nullptr;for(auto *button:panel.findChildren<QPushButton *>())if(button->text()==u"Use Recommended Size")use=button;
         QVERIFY(use&&use->isEnabled());QVERIFY(doc.model()->find<LayoutSegment>(branch.id)->sleevingId.isEmpty());use->click();
         QCOMPARE(doc.model()->find<LayoutSegment>(branch.id)->sleevingId,larger);
         branch=*doc.model()->find<LayoutSegment>(branch.id);
+        QVERIFY(checkLabelRecommendation({},true));
         const auto reminders=[&]{
             int n=0;for(const auto &p:calc::findProblems(doc.model()->harness(),doc.model()->library()))
                 if(p.kind==calc::Problem::Kind::OptionalTapeReview||p.kind==calc::Problem::Kind::OptionalLacingReview)++n;
@@ -2235,11 +2261,39 @@ private slots:
         stack=calc::evaluateProtection(branch,library,{6.35,1,{}},10,true);
         auto od=calc::localProtectionDiameter(stack,40,60);QVERIFY(od.estimated&&od.maximumMm&&*od.maximumMm>6.35);
         QCOMPARE(stack.primaryMaximumUnderlayMm,std::optional(6.35));
-        auto reviewed=branch;reviewed.extra[u"optionalTapeNotRequired"]=true;reviewed.extra[u"optionalLaceNotRequired"]=true;
-        doc.undoStack()->push(new UpdateEntityCommand<LayoutSegment>(doc.model(),reviewed,u"Optional review"_s));QCOMPARE(reminders(),0);
+        QPushButton *manage=nullptr;for(auto *btn:panel.findChildren<QPushButton *>())if(btn->text().startsWith(u"Manage Layers"_s))manage=btn;
+        QVERIFY(manage);
+        QTimer::singleShot(0,&panel,[&]{
+            auto *d=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!d)return;
+            for(auto *check:d->findChildren<QCheckBox *>())if(check->text().contains(u"not required for this branch"_s))check->setChecked(true);
+            d->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Save)->click();
+        });manage->click();
+        const auto reviewed=*doc.model()->find<LayoutSegment>(branch.id);QCOMPARE(reminders(),0);
         doc.undoStack()->undo();QCOMPARE(reminders(),2);doc.undoStack()->redo();QCOMPARE(reminders(),0);
         QTemporaryDir temp;QString err;auto path=temp.filePath(u"construction.tbh"_s);QVERIFY(doc.saveAs(path,&err));Document reopened;QVERIFY(reopened.open(path,&err));
         QCOMPARE(*reopened.model()->find<LayoutSegment>(branch.id),reviewed);
+        family->setCurrentIndex(family->findData(library.sleeving(nomex)->family));emit family->activated(family->currentIndex());QVERIFY(use->isEnabled());use->click();
+        QCOMPARE(reminders(),2);doc.undoStack()->undo();QCOMPARE(reminders(),0);
+        // Actual installed-lacing dialog path, not a tie or a spool.
+        QTimer::singleShot(0,&panel,[&]{
+            auto *d=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!d)return;
+            QPushButton *add=nullptr;for(auto *btn:d->findChildren<QPushButton *>())if(btn->text()==u"Add Installed Lacing")add=btn;
+            if(!add){d->reject();return;}
+            QTimer::singleShot(0,d,[&]{
+                auto *ld=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!ld)return;
+                named<QLineEdit>(*ld,u"Installed lacing material"_s)->setText(u"Fixture installed lace"_s);
+                named<QLineEdit>(*ld,u"Lacing peak diametrical build"_s)->setText(u"0.02"_s);
+                named<QLineEdit>(*ld,u"Lacing build basis"_s)->setText(u"Synthetic test allowance"_s);
+                ld->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok)->click();
+            });add->click();d->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Save)->click();
+        });manage->click();
+        const auto actualLace=*doc.model()->find<LayoutSegment>(branch.id);
+        QCOMPARE(actualLace.protectionLayers.size(),size_t(1));QVERIFY(calc::isInstalledLacing(actualLace.protectionLayers.front()));
+        auto laceStack=calc::evaluateProtection(actualLace,library,{6.35,1,{}},10,true);
+        QVERIFY(calc::localProtectionDiameter(laceStack,40,60).maximumMm>od.maximumMm);
+        doc.undoStack()->undo();QVERIFY(doc.model()->find<LayoutSegment>(branch.id)->protectionLayers.empty());
+        doc.undoStack()->redo();QVERIFY(calc::isInstalledLacing(doc.model()->find<LayoutSegment>(branch.id)->protectionLayers.front()));
+        doc.undoStack()->undo();
         // Real bundled tesa tape with source thickness; synthetic local lace build.
         const auto tape=ref(u"51036-00060-02");
         ProtectionLayer layer;layer.id=u"tape"_s;layer.sleevingId=tape;layer.tapeOverlapPercent=0;

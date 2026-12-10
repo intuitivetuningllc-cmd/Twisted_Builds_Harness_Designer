@@ -497,6 +497,8 @@ std::vector<Problem> findProblems(const Harness &harness, const Library &library
             problems.push_back({Problem::Kind::SleevingTooSmall,s.id,Tr::tr("%1: MISSING SLEEVE DIMENSIONAL DATA").arg(sleeving->sizeLabel)});
         if(sleeving&&stack.primaryFit!=SleevingFit::TooSmall&&stack.primaryFit!=SleevingFit::Unknown&&stack.primaryFit!=SleevingFit::Fits)
             problems.push_back({Problem::Kind::SleevingTooSmall,s.id,Tr::tr("%1: ASSIGNED SLEEVE OUTSIDE USABLE RANGE").arg(sleeving->sizeLabel)});
+        if(sleeving&&sleeving->family==u"RAYCHEM DR-25"&&std::any_of(s.protectionLayers.begin(),s.protectionLayers.end(),[](const auto &l){return l.tapeOverlapPercent&&belowPrimarySleeve(l);}))
+            problems.push_back({Problem::Kind::ProtectionLayerReview,s.id,Tr::tr("REVIEW DR-25 PREPARATION: TE INSTALLATION GUIDANCE CALLS FOR REMOVING ADHESIVE TAPE FROM THE SUBSTRATE.")});
         if(sleeving&&sleeving->kind==SleevingKind::HeatShrink)
             problems.push_back({Problem::Kind::ProtectionLayerReview,s.id,Tr::tr("%1: REVIEW INSTALLATION PATH AND RECOVERY").arg(sleeving->sizeLabel)});
         for (size_t i = 0; i < stack.layers.size(); ++i) {
