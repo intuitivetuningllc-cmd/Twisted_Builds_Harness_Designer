@@ -4980,3 +4980,43 @@ C31–C34   PA1 PA2 PA3 PA4
 **Separate dependent change when package work is in scope under 089.** Offer an explicit named group entry through the exact §39.75 customer path. A deliberate selection of a named group member must place A/B/C once. Reuse a pristine placeholder if present. Protect wired and customized connectors. Preserve Base Function independently of editable labels and wiring. Keep ordinary housing selection independent, without fabricated cavity geometry or wires. Test Cancel, Undo/Redo as a unit, save/reopen, no duplicate BOM quantities, a second independent ECU and no extra members on refresh. Verify each small batch on Windows, Linux and macOS. Do not report placement as delivered on the strength of data tests alone.
 
 **Requested message list.** Prepared `Twisted_Builds_1.22_Message_Finder.html` and `Twisted_Builds_1.22_Message_Guide.pdf` from the [CatalogReview1.22 source](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/tree/9fa282b486d95e7b964cfcf851a785369cd4c5a4). The reviewed set covers 150 source/header files, all 12 Problem kinds and additional dialogs and data checks. Entries 001–104 cover the Problems panel, 105–266 catalog/import, 267–345 schematic/layout, 346–484 protection/labels and 485–594 files/output. These are guide references. The classification separates errors, blocked actions, warnings, review prompts and information. Combined messages and variable system, Qt and parser details may differ. Verified matching text, explanations and source links for all 594 entries in HTML and the 44-page PDF. The local Chromium launcher had no browser binary. Tested the search script separately in Node with all 594 numbers, each filter option and sample phrases. This is a documentation update only. No new application build, three-OS runtime verification or customer acceptance is claimed.
+
+### 39.79 — Next Codex handoff after customer testing • two Help tabs (December 11, 2026)
+
+**OPEN — Include the following assignment in the next Codex text after the current customer testing round.** Record the reported test results first. Keep ongoing library work, PRO 8 placement and unrelated fixes separate. The customer requested this addition to the handoff. No change to the application or build under test is included in this record.
+
+#### Text for Codex after testing
+
+Extend the existing Qt Help window with two tabs, **Error Codes** and **Best Workflow Practices**. Add matching Help menu actions that select the correct tab directly. Keep Getting Started, Keyboard Shortcuts, Mouse, About and the current shortcuts working. Use the existing HelpDialog and MainWindow conventions, translated strings and offline resources. Help must leave the project and undo history unchanged.
+
+**1. Error Codes**
+
+- Put a clearly labeled search bar at the top of the tab. Give it focus on opening the tab and keep it visible as the results scroll. Show the full list initially, in numerical order. Filter as the customer types and allow clearing the query. Give a clear empty result when a query has no match.
+- Start with all 594 entries in the [numbered 1.22 reference](help/CatalogReview1.22-message-reference.json) from §39.78. The [original reference snapshot](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/afa957056f46809e701b847e6d5271250e7e834b/docs/help/CatalogReview1.22-message-reference.json) is the acceptance baseline. Keep each code associated with its specific condition and context. These numbers began as guide references. Preserve them for Help and display the corresponding code with the application diagnostic so the customer can search it. Keep existing behavior and severity intact.
+- Show code, classification, screen or area, message, plain-language meaning and what to check. Show multiple causes or missing inputs on separate lines. Distinguish an already applied recommendation from missing information and a failed sizing check. Preserve separate entries for identical wording in different areas.
+- Support exact numeric code lookup with optional leading zeros or a leading #. Also find words in the message, area and explanation without regard to case. Search must work offline without a user-supplied file.
+- Reconcile any new diagnostics since the 1.22 snapshot. Give new errors and related notices the next unused permanent number starting at 595. Keep a shared source of codes and Help descriptions, independent of wording, translation, sort order, runtime values and source line numbers. Never reuse or renumber codes. Add checks for duplicate codes, lost entries and new diagnostics missing Help text. Keep retired codes searchable with their status. Include future diagnostic updates in the same change that introduces them.
+
+**2. Best Workflow Practices**
+
+Write a numbered walkthrough for completing a harness, using actual controls in the delivered build. For each step show where to go, what to do and what to verify before continuing. Include relevant error codes and recovery steps. Keep this separate from the existing Getting Started overview.
+
+1. Create and save the project. Set project units, wire allowances and sizing preferences.
+2. Check the parts library, select exact connectors and matching terminals, and verify pin identifiers, functions and any limitations on face orientation.
+3. Build the schematic. Assign circuits, wire sizes and colors, endpoints, splices, twisted pairs and shields as applicable.
+4. Place components in Layout. Define trunks, branches and actual lengths. Check routing, missing connections and cable paths.
+5. Select sleeving, review layer order and coverage, and add tape or lacing only where used. Recheck affected sizing after construction changes. Distinguish absent optional material from an installed layer with unknown dimensions.
+6. Place labels and optional clear covers. Review fit inputs, estimated versus measured results and recommendations before accepting them.
+7. Review Problems and use Error Codes to interpret blocked actions, warnings and optional notices. Verify the BOM, quantities, wire cut list, termination details and pinouts.
+8. Save a revision, reopen it, check the drawings and exported build package, and confirm the intended page setup and dimensions. Document available features only.
+
+**Delivery and checks.** Use small reviewable changes. Verify both tabs and menu navigation on Windows, Linux and macOS per §39.73. Retain the existing customer test format and use screenshots from the delivered build.
+
+| Test | What to do | Pass if |
+|---|---|---|
+| 1 | Open Help > Error Codes. Search for 004, 4 and #004 separately, then 107 and 481. | Each of the first three finds the same Layout warning. 107 finds the import conflict. 481 explains that the cover is already applied. |
+| 2 | Search for Locked, try a nonexistent code, then clear the search. | 108 and 373 are distinguishable by area. A miss is clear. Clearing restores all 594 original references plus any additions. |
+| 3 | Look up a code shown in the application and check a new diagnostic in an automated fixture. | The matching explanation is returned. An added diagnostic has its own entry and previous codes stay unchanged. |
+| 4 | Open Help > Best Workflow Practices and follow a sample harness through export. Reopen the other Help tabs. | The guide uses current controls, reaches final review and export, and preserves existing Help navigation. |
+
+**Record of this update.** Saved and verified all 594 reference rows against the prior HTML and PDF guide data. Fourteen phrases recur in different contexts. The reference and handoff are ready. Implementation, operating-system verification and customer acceptance remain pending.
