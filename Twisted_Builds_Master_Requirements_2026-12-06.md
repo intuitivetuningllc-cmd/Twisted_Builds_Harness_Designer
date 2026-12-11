@@ -4882,3 +4882,14 @@ Same open project, Edit > Preferences > Units for current harness > Millimeters 
 Same copy, set current inches, save and reopen. Expected 7.87 in retained. Pending.
 
 No repeat of previously accepted DR-25 or saved ABC / D checks requested; independent physical installed DYMO 18058 pilot remains open.
+
+### 39.73 — Standing cross-platform and upstream contribution requirements
+
+The customer intends to contribute the accumulated features upstream. The maintainer wants small batches so changes are easy to monitor. Apply these requirements to existing work, future implementation, Codex handoffs, verification, and upstream PR preparation.
+
+- Preserve accepted behavior and project compatibility across Windows, Linux, and macOS. Fix demonstrated portability defects in existing code and retain the features when adapting native behavior.
+- Verify each proposed batch on all three OSes. Record CI results and separately identify packaging, native interaction, manual testing, and any outstanding checks.
+- Start upstream work from the current upstream baseline and check for changes already present. Submit one coherent feature or correction per reviewable PR, together with its supporting tests. Identify prerequisites where a batch depends on another. Keep the fork's integrated preview available for regression comparisons.
+- Suggested split for the latest preview, subject to existing upstream dependencies: (1) current-project units in Preferences, (2) installed-lacing catalog search and its necessary data, (3) actionable clear-cover diagnostics. Independently scoped earlier features can precede dependent work.
+
+**1.22 baseline.** [CI run 48704988503](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/48704988503) has successful Windows, Linux and macOS jobs. Section 39.72 records 21/21 test suites on each and identifies the macOS runner as Intel. The additional native UI evidence and portable application ZIP documented in that delivery are Windows-specific. Linux/macOS native GUI and packaged-application parity remain to be checked for the relevant batches. No runtime portability defect was established by this review. Prior customer acceptance and pending checks remain recorded in their original sections.
