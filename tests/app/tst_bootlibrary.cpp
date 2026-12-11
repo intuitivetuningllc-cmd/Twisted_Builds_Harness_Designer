@@ -55,6 +55,8 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QFileDialog>
+#include <QScopeGuard>
 #include <QJsonDocument>
 #include <QImage>
 #include <QHeaderView>
@@ -3835,6 +3837,236 @@ private slots:
         QVERIFY2(doc.saveAs(project,&error),qPrintable(error));Document copy;QVERIFY2(copy.open(project,&error),qPrintable(error));QVERIFY(verifyBom(copy));
         QCOMPARE(copy.model()->harness().connectors.front().pins.front().plugPartNumber,u"4-1437284-3"_s);
         QVERIFY(QFile::remove(libraryStore::userLibraryPath()));
+    }
+
+    void dtmKeyDOfflinePackCustomerWorkflow()
+    {
+        // Same delivered bytes, copied out of the test-only resource to exercise
+        // the customer's ordinary offline JSON file picker (no application changes).
+        QTemporaryDir temp;
+        QVERIFY(temp.isValid());
+        const auto packPath = temp.filePath(u"te-dtm-12-key-d-2026-12.json"_s);
+        QVERIFY(QFile::copy(u":/test-catalog/te-dtm-12-key-d-2026-12.json"_s, packPath));
+        QFile pack(packPath); QVERIFY(pack.open(QIODevice::ReadOnly));
+        const auto bytes = pack.readAll(); pack.close();
+        const auto originalName = QCoreApplication::applicationName();
+        const bool nativeDialogs = !QCoreApplication::testAttribute(Qt::AA_DontUseNativeDialogs);
+        // Native Windows widgets are used by this suite; use the Qt file picker
+        // for reproducible selection on all three platforms, not OS shell automation.
+        QCoreApplication::setAttribute(Qt::AA_DontUseNativeDialogs, true);
+        QCoreApplication::setApplicationName(QUuid::createUuid().toString(QUuid::WithoutBraces));
+        const auto restore = qScopeGuard([&] {
+            QFile::remove(libraryStore::userLibraryPath());
+            QFile::remove(libraryStore::userLibraryBackupPath());
+            QCoreApplication::setApplicationName(originalName);
+            QCoreApplication::setAttribute(Qt::AA_DontUseNativeDialogs, !nativeDialogs);
+        });
+        QVERIFY(!QFile::exists(libraryStore::userLibraryPath()));
+        QString error;
+        const Library fresh = libraryStore::loadUserLibrary(&error);
+        QVERIFY2(error.isEmpty(), qPrintable(error));
+        QCOMPARE(fresh.catalogParts.size(), size_t(184));
+        const auto preview = io::catalog::previewPack(bytes, fresh);
+        QVERIFY2(preview.error.isEmpty(), qPrintable(preview.error));
+        QCOMPARE(preview.packVersion, u"te-dtm-12-key-d-2026-12.1"_s);
+        QCOMPARE(preview.rows.size(), size_t(7));
+        QList<int> conflicts;
+        for (const auto &row : preview.rows) {
+            QVERIFY(row.change == io::catalog::Change::Add || row.change == io::catalog::Change::Conflict);
+            if (row.change == io::catalog::Change::Conflict) conflicts.append(row.line);
+        }
+        QCOMPARE(conflicts.size(), qsizetype(3));
+        const auto expectedFresh = io::catalog::apply(fresh, preview, conflicts);
+        QCOMPARE(expectedFresh.catalogParts.size(), size_t(188));
+        const auto find = [](const Library &lib, const QString &pn) -> const QJsonObject * {
+            const auto at = std::find_if(lib.catalogParts.begin(), lib.catalogParts.end(), [&](const auto &p) {
+                return p.value(u"partNumber").toString() == pn;
+            });
+            return at == lib.catalogParts.end() ? nullptr : &*at;
+        };
+        // Review actual file import, with unchanged conflicts unchecked. Select
+        // only the documented updates deliberately; never change a locked row.
+        const auto import = [&](LibraryDialog &library, int adds, int changes, int locked, bool cancel, bool repeat) {
+            auto *page = library.findChild<CatalogPage *>();
+            QAction *action = nullptr;
+            for (auto *button : page->findChildren<QPushButton *>()) if (button->menu())
+                for (auto *a : button->menu()->actions()) if (a->text().startsWith(u"Import an offline pack or CSV"_s)) action = a;
+            if (!action) return false;
+            int phase = 0;
+            bool reviewOk = false, summaryOk = false;
+            QTimer driver, timeout;
+            connect(&timeout, &QTimer::timeout, &library, [] {
+                if (auto *modal = qobject_cast<QDialog *>(QApplication::activeModalWidget())) modal->reject();
+            });
+            connect(&driver, &QTimer::timeout, &library, [&] {
+                auto *modal = QApplication::activeModalWidget();
+                if (auto *files = qobject_cast<QFileDialog *>(modal); files && phase == 0) {
+                    phase = 1; files->selectFile(packPath);
+                    QMetaObject::invokeMethod(files, "accept", Qt::QueuedConnection);
+                } else if (auto *message = qobject_cast<QMessageBox *>(modal); message && phase == 2) {
+                    summaryOk = repeat ? message->text().contains(u"0 records added, 0 changed"_s)
+                        : message->text().contains(u"%1 record(s) added, %2 changed"_s.arg(adds).arg(changes));
+                    phase = 3; message->accept();
+                } else if (auto *review = qobject_cast<QDialog *>(modal)) {
+                    auto *table = named<QTableWidget>(*review, u"Import decisions"_s);
+                    auto *buttons = review->findChild<QDialogButtonBox *>();
+                    if (!table || !buttons) return;
+                    if (phase == 3 && repeat) { phase = 4; buttons->button(QDialogButtonBox::Cancel)->click(); return; }
+                    if (phase != 1) return;
+                    int a = 0, c = 0, l = 0, d = 0;
+                    reviewOk = table->rowCount() == 7;
+                    for (int i = 0; i < table->rowCount(); ++i) {
+                        auto *choice = table->item(i, 0);
+                        const auto status = table->item(i, 2)->text();
+                        if (status == u"Add") { ++a; reviewOk &= choice->checkState() == Qt::Checked; }
+                        else if (status == u"Conflict") { ++c; reviewOk &= choice->checkState() == Qt::Unchecked; if (!cancel && !repeat) choice->setCheckState(Qt::Checked); }
+                        else if (status == u"Locked") { ++l; reviewOk &= !choice->data(Qt::CheckStateRole).isValid(); }
+                        else if (status == u"Duplicate") ++d;
+                        else reviewOk = false;
+                    }
+                    reviewOk &= a == adds && c == changes && l == locked && d == (repeat ? 7-locked : 0);
+                    phase = 2;
+                    buttons->button(cancel ? QDialogButtonBox::Cancel : QDialogButtonBox::Apply)->click();
+                }
+            });
+            driver.start(20); timeout.start(8000);
+            action->trigger();
+            driver.stop(); timeout.stop();
+            return reviewOk && (cancel ? phase == 2 : summaryOk);
+        };
+        LibraryDialog first(fresh);
+        QVERIFY(import(first, 4, 3, 0, true, false));
+        QVERIFY(first.library() == fresh);
+        QVERIFY(import(first, 4, 3, 0, false, false));
+        QVERIFY(first.library() == expectedFresh);
+        QVERIFY(libraryStore::loadUserLibrary(&error) == fresh); // outer OK not yet saved
+        first.accept();
+        QVERIFY2(libraryStore::saveUserLibrary(first.library(), &error), qPrintable(error));
+        QVERIFY(libraryStore::loadUserLibrary(&error) == expectedFresh);
+        LibraryDialog repeatFresh(expectedFresh);
+        QVERIFY(import(repeatFresh, 0, 0, 0, false, true));
+        QVERIFY(repeatFresh.library() == expectedFresh);
+
+        // Old saved project holds the old connector evidence, pin ID and exact reference.
+        const auto *oldRec = find(fresh, u"DTM04-12PD"_s); QVERIFY(oldRec);
+        Document prior; prior.model()->setUserLibrary(fresh);
+        Harness before; auto saved = testing::connector(u"OLD"_s,12);
+        saved.manufacturer = u"TE Connectivity"_s; saved.partNumber = u"DTM04-12PD"_s;
+        saved.extra[u"catalogRef"] = catalogReference(*oldRec);
+        before.connectors = {saved}; prior.model()->reset(before);
+        const auto priorPath = temp.filePath(u"pre-update.tbh"_s);
+        QVERIFY2(prior.saveAs(priorPath, &error), qPrintable(error));
+
+        // Representative existing profile, including a locked plug and a user-created record.
+        Library existing = fresh;
+        QJsonObject lockedPlug;
+        for (auto &part : existing.catalogParts) if (part.value(u"partNumber").toString() == u"0413-204-2005") {
+            part[u"locked"] = true; part[u"notes"] = u"Local locked plug evidence"_s; lockedPlug = part;
+        }
+        QVERIFY(!lockedPlug.isEmpty());
+        const QJsonObject custom{{u"schemaVersion"_s,1},{u"category"_s,u"contacts-seals-plugs"_s},
+            {u"type"_s,u"contact"_s},{u"manufacturer"_s,u"Test only"_s},{u"partNumber"_s,u"MY-CUSTOM-CONTACT"_s}};
+        existing.catalogParts.push_back(custom);
+        QVERIFY2(libraryStore::saveUserLibrary(existing, &error), qPrintable(error));
+        LibraryDialog update(libraryStore::loadUserLibrary(&error));
+        QVERIFY(import(update, 4, 2, 1, false, false));
+        const auto revised = update.library();
+        QCOMPARE(revised.catalogParts.size(), size_t(189));
+        QVERIFY(*find(revised,u"0413-204-2005"_s) == lockedPlug);
+        QVERIFY(*find(revised,u"MY-CUSTOM-CONTACT"_s) == custom);
+        QVERIFY(libraryStore::loadUserLibrary(&error) == existing);
+        update.accept();
+        QVERIFY2(libraryStore::saveUserLibrary(revised,&error),qPrintable(error));
+        const auto loaded = libraryStore::loadUserLibrary(&error);
+        QVERIFY(loaded == revised);
+        LibraryDialog again(loaded);
+        QVERIFY(import(again, 0, 0, 1, false, true));
+        QVERIFY(again.library() == loaded);
+        Document oldCopy; oldCopy.model()->setUserLibrary(loaded);
+        QVERIFY2(oldCopy.open(priorPath,&error),qPrintable(error));
+        QCOMPARE(oldCopy.model()->harness().connectors,before.connectors);
+        QVERIFY(*catalogConnectorRecord(oldCopy.model()->library(),saved) == *oldRec);
+
+        // Search all new/revised rows in the actual category-specific catalog table.
+        auto *catalog = again.findChild<CatalogPage *>(); QVERIFY(catalog);
+        auto *search = named<QLineEdit>(*catalog,u"Search parts and sources"_s);
+        auto *table = named<QTableWidget>(*catalog,u"Catalog results"_s);
+        auto *details = named<QTextBrowser>(*catalog,u"Catalog part details"_s);
+        QVERIFY(search && table && details);
+        const auto checkCategory = [&](const QString &category,const QString &pn,bool catalogOnly) {
+            catalog->restrictToCategory(category); search->setText(pn);
+            for (int i=0;i<table->rowCount();++i) if (table->item(i,2)->text()==pn) {
+                table->selectRow(i); return details->toPlainText().contains(u"Catalog only"_s)==catalogOnly;
+            }
+            return false;
+        };
+        for (const auto &pn : {u"DTM04-12PD"_s,u"DTM06-12SD"_s}) QVERIFY(checkCategory(u"connectors"_s,pn,false));
+        for (const auto &pn : {u"0460-202-20141"_s,u"0462-201-20141"_s,u"0413-204-2005"_s}) QVERIFY(checkCategory(u"contacts-seals-plugs"_s,pn,false));
+        for (const auto &pn : {u"DTM12P-BT"_s,u"DTM12S-BT"_s}) QVERIFY(checkCategory(u"boots-backshells"_s,pn,true));
+        const auto *pinHousing=find(loaded,u"DTM04-12PD"_s), *socketHousing=find(loaded,u"DTM06-12SD"_s);
+        QVERIFY(pinHousing && socketHousing);
+        QVERIFY(!pinHousing->contains(u"physicalFaces") && !pinHousing->contains(u"cavities"));
+        QCOMPARE(socketHousing->value(u"cavities").toArray().size(),qsizetype(12));
+        QVERIFY(connectorCatalogError(*socketHousing).isEmpty());
+        const auto face=socketHousing->value(u"physicalFaces").toArray().first().toObject();
+        QCOMPARE(face.value(u"view").toString(),u"mating"_s);
+        const auto cavities=face.value(u"cavities").toArray();
+        QCOMPARE(cavities.first().toObject().value(u"label").toString(),u"6"_s);
+        QCOMPARE(cavities.last().toObject().value(u"label").toString(),u"12"_s);
+        QVERIFY(!catalogConnectorFaceIllustration(*socketHousing).isNull());
+        // Real connector selector and pin-cell delegate, in a newly designed project.
+        Document doc; doc.model()->setUserLibrary(loaded); Harness project;
+        auto p=testing::connector(u"P"_s,1), s=testing::connector(u"S"_s,1);
+        project.connectors={p,s}; doc.model()->reset(project);
+        ConnectorPanel panel(&doc); panel.resize(800,850); panel.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&panel));
+        panel.setConnector(p.id);
+        auto *pn=named<QLineEdit>(panel,u"Connector part number"_s); QVERIFY(pn);
+        bool warned=false;
+        QTimer::singleShot(0,&panel,[&]{if(auto *message=qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+            for(auto *button:message->buttons()) if(button->text()==u"Use schematic positions") { warned=true;button->click();return; }
+            message->reject();
+        }});
+        QVERIFY(chooseHousingField(pn,u"DTM04-12PD"_s)); QVERIFY(warned);
+        QCOMPARE(doc.model()->find<Connector>(p.id)->pins.size(),size_t(12));
+        auto *mates=named<QComboBox>(panel,u"Documented mating options"_s); QVERIFY(mates && mates->findData(u"DTM06-12SD"_s)>=0);
+        const auto assign = [&](int row, int column, const QString &part) {
+            auto *pins=named<QTableView>(panel,u"Pins"_s); if(!pins)return false;
+            const auto index=pins->model()->index(row,column); pins->setCurrentIndex(index); pins->scrollTo(index); pins->edit(index); QCoreApplication::processEvents();
+            QLineEdit *editor=nullptr; for(auto *line:pins->findChildren<QLineEdit *>()) if(line->isVisible()&&line->completer())editor=line;
+            if(!editor)return false;
+            auto *completion=editor->completer(); QModelIndex option;
+            for(int i=0;i<completion->model()->rowCount();++i) { auto candidate=completion->model()->index(i,0); if(candidate.data(Qt::UserRole).toString()==part)option=candidate; }
+            if(!option.isValid()||!option.data().toString().contains(u"made for"_s))return false;
+            editor->setText(part); completion->popup()->hide(); QTest::keyClick(editor,Qt::Key_Return); QCoreApplication::processEvents();
+            return true;
+        };
+        QVERIFY(assign(0,PinTableModel::Terminal,u"0460-202-20141"_s));
+        QVERIFY(assign(1,PinTableModel::PlugPart,u"0413-204-2005"_s));
+        panel.setConnector(s.id);
+        QVERIFY(chooseHousingField(pn,u"DTM06-12SD"_s));
+        QCOMPARE(doc.model()->find<Connector>(s.id)->pins.size(),size_t(12));
+        QVERIFY(mates->findData(u"DTM04-12PD"_s)>=0);
+        QVERIFY(assign(0,PinTableModel::Terminal,u"0462-201-20141"_s));
+        const auto &actualP=*doc.model()->find<Connector>(p.id), &actualS=*doc.model()->find<Connector>(s.id);
+        QCOMPARE(actualP.pins[0].terminalPartNumber,u"0460-202-20141"_s);
+        QVERIFY(actualP.pins[1].isCavityPlug && actualP.pins[1].plugPartNumber==u"0413-204-2005");
+        QCOMPARE(actualS.pins[0].terminalPartNumber,u"0462-201-20141"_s);
+        QCOMPARE(actualP.extra.value(u"catalogRef").toString(),catalogReference(*pinHousing));
+        QCOMPARE(actualS.extra.value(u"catalogRef").toString(),catalogReference(*socketHousing));
+        const auto expected=doc.model()->harness().connectors;
+        const auto projectPath=temp.filePath(u"dtm-key-d.tbh"_s);
+        QVERIFY2(doc.saveAs(projectPath,&error),qPrintable(error));
+        Document reopen; reopen.model()->setUserLibrary({});
+        QVERIFY2(reopen.open(projectPath,&error),qPrintable(error));
+        QCOMPARE(reopen.model()->harness().connectors,expected);
+        QVERIFY(*catalogConnectorRecord(reopen.model()->library(),expected[1])==*socketHousing);
+        QVERIFY(find(reopen.model()->library(),u"0460-202-20141"_s));
+        QVERIFY(find(reopen.model()->library(),u"0462-201-20141"_s));
+        QVERIFY(find(reopen.model()->library(),u"0413-204-2005"_s));
+        QSet<QString> identities;
+        for(const auto &part:loaded.catalogParts) identities.insert(io::catalog::identity(part));
+        QCOMPARE(identities.size(),qsizetype(189));
     }
 
     void pro8BundledUpdateExplicitReview()

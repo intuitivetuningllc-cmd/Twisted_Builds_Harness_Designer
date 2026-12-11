@@ -25,6 +25,10 @@ tbh_add_test(tst_layout SOURCES app/tst_layout.cpp LIBS tbh_app_lib)
 tbh_add_test(tst_highlight SOURCES app/tst_highlight.cpp LIBS tbh_app_lib)
 tbh_add_test(tst_bomview SOURCES app/tst_bomview.cpp LIBS tbh_app_lib)
 tbh_add_test(tst_bootlibrary SOURCES app/tst_bootlibrary.cpp LIBS tbh_app_lib)
+# Offline customer pack: only the test target embeds the delivered JSON.
+qt_add_resources(tst_bootlibrary "dtm_key_d_test_pack"
+    PREFIX "/test-catalog" BASE "${PROJECT_SOURCE_DIR}/resources/catalog/updates"
+    FILES "${PROJECT_SOURCE_DIR}/resources/catalog/updates/te-dtm-12-key-d-2026-12.json")
 # This suite now verifies installed Windows font resolution, glyph coverage
 # and native text focus. Qt 6.8's Windows offscreen plugin reports no coverage
 # even for ordinary Arial Latin glyphs; run the entire suite, without skips,

@@ -1,0 +1,824 @@
+{
+  "catalogPackVersion": "te-dtm-12-key-d-2026-12.1",
+  "catalogParts": [
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTM04-12PD",
+      "family": "DEUTSCH DTM",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "12-position pin receptacle",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+          "locator": "DTM series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        },
+        {
+          "title": "TE Connectivity DTM04-12PD exact product",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-DTM04-12PD.html",
+          "locator": "Configuration, body, contact and dimension features",
+          "fields": [
+            "partNumber",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "color",
+            "details"
+          ],
+          "lastTechnicalReview": "2026-12-06",
+          "status": "reachable"
+        },
+        {
+          "title": "TE DTM receptacle assembly drawing",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "documentNumber": "DTM04-12PX",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=DTM04-12PX&DocType=Customer+Drawing&PartCntxt=DTM04-12PD",
+          "locator": "Exact product page drawing link",
+          "status": "blocked",
+          "notes": "Referenced by exact product page; download returned HTTP 403 and web rendering unavailable. No cavity geometry or revision inferred."
+        },
+        {
+          "title": "TE 12-way receptacle standard seal drawing",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "documentNumber": "DTM04-12PX-XXXX",
+          "revision": "A1",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=DTM04-12PX-XXXX&DocType=Customer+Drawing&PartCntxt=DTM04-12PD",
+          "locator": "Exact product page drawing filename ENG_CD_DTM04-12PX-XXXX_A1.pdf",
+          "status": "blocked",
+          "notes": "Revision as listed on manufacturer product page; drawing content not accessible. Related L012 and E003 drawings are different variants and not used as evidence."
+        },
+        {
+          "title": "TE exact product DTM04-12PD",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-DTM04-12PD.html",
+          "locator": "Configuration, contact size and type, key, service range, insulation OD and spacing",
+          "lastTechnicalReview": "2026-12-11",
+          "applicableVariants": [
+            "DTM04-12PD"
+          ]
+        },
+        {
+          "title": "DEUTSCH DTM04-12P* envelope drawing",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://www.12volts.com.au/amfile/file/download/file/726/product/14142/#page=1",
+          "locator": "Sheets 1–2: notes 3–6 and exact D-key variant on sheet 2",
+          "lastTechnicalReview": "2026-12-11",
+          "documentNumber": "DTM04-12P*",
+          "revision": "NC",
+          "publicationDate": "2004-02-19",
+          "applicableVariants": [
+            "DTM04-12PD"
+          ],
+          "notes": "Manufacturer-origin legacy drawing indexed at document mirror; download/render unavailable. Only text-supported attributes used, not molded cavity labels or geometry."
+        },
+        {
+          "title": "TE DEUTSCH DTM Series popular components",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.ozautoelectrics.com/amfile/file/download/file/221/product/53724/#page=12",
+          "locator": "Page 12: DTM size 20 contact, cavity plug and 12-way wedgelock table; Key A/B/C/D configurations",
+          "lastTechnicalReview": "2026-12-11",
+          "notes": "Manufacturer-origin catalog hosted by distributor. Component table lists base Key A examples; exact D base housing drawings specify the same size 20 system and 12-way locks. No suffix variants inferred."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTM06-12SD",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Same-key unmodified 12-position D pair from original order table and manufacturer envelope drawing. No other key or cap/flange modification inferred."
+        }
+      ],
+      "cavityCount": 12,
+      "contacts": "male",
+      "keyCode": "D",
+      "details": {
+        "orderingVariant": "Base ordering number",
+        "documentedRows": 2,
+        "documentedBlankPositions": 0,
+        "contactSize": "20",
+        "centerlineMm": 3.81,
+        "rowSpacingMm": 7.11,
+        "evidenceRevision": "CatalogReview1.7, 2026-12-06",
+        "cavityEvidence": "Exact legacy envelope text establishes key and size; current standard-seal drawing still not visually accessible. Cavity markings and face withheld.",
+        "secondaryWedgelock": "WM-12P",
+        "sealArrangement": "Housing drawing identifies an integral grommet; no separately orderable per-wire seal established.",
+        "housingInsulationRangeBasis": "Exact product specifies 1.35–3.05 mm compatible insulation OD; not a contact crimp or assembled sealing qualification."
+      },
+      "notes": "12 schematic positions only, not verified molded labels/face. Separately order WM-12P; use exact application documentation for contact installation and seal. No loose seal assigned.",
+      "productUrl": "https://www.te.com/en/product-DTM04-12PD.html",
+      "color": "Brown",
+      "serviceMinC": -55,
+      "serviceMaxC": 125,
+      "temperatureQualifier": "Exact housing listed operating range; actual assembly may be limited by other components.",
+      "insulationMinMm": 1.35,
+      "insulationMaxMm": 3.05,
+      "terminals": [
+        "0460-202-20141"
+      ],
+      "plugs": [
+        "0413-204-2005"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTM06-12SD",
+      "family": "DEUTSCH DTM",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "12-position socket plug",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+          "locator": "DTM series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        },
+        {
+          "title": "TE exact product DTM06-12SD",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-DTM06-12SD.html",
+          "locator": "Configuration, contact size and type, key, service range, insulation OD and spacing",
+          "lastTechnicalReview": "2026-12-11",
+          "applicableVariants": [
+            "DTM06-12SD"
+          ]
+        },
+        {
+          "title": "TE DTM06-12SX customer drawing",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=DTM06-12SX&DocType=Customer+Drawing&PartCntxt=DTM06-12SD",
+          "locator": "Sheet 1 wire-entry view, A-A section / opposite mating view, notes 3–7; sheet 2 fourth variant D mating view",
+          "lastTechnicalReview": "2026-12-11",
+          "documentNumber": "C-DTM06-12SX",
+          "revision": "A",
+          "publicationDate": "2021-05-12",
+          "alternateUrls": [
+            "https://connectors.co.nz/wp-content/uploads/2025/12/DTM06-12SD-Envelope-Drawing.pdf"
+          ],
+          "applicableVariants": [
+            "DTM06-12SD"
+          ],
+          "sha256": "2f4320e6e1775f26fb24ce86eb4e7be4041fdaad1ea5622bf49eb1e43f19d8f8",
+          "notes": "Manufacturer-linked document, mirror bytes rendered and inspected. Sheet 2 D view is the clockwise rotation of sheet 1 mating view; wire-entry labels transferred by opposite-view reflection and rotation. Relative normalized artwork is not dimensional measurement."
+        },
+        {
+          "title": "TE DEUTSCH DTM Series popular components",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.ozautoelectrics.com/amfile/file/download/file/221/product/53724/#page=12",
+          "locator": "Page 12: DTM size 20 contact, cavity plug and 12-way wedgelock table; Key A/B/C/D configurations",
+          "lastTechnicalReview": "2026-12-11",
+          "notes": "Manufacturer-origin catalog hosted by distributor. Component table lists base Key A examples; exact D base housing drawings specify the same size 20 system and 12-way locks. No suffix variants inferred."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTM04-12PD",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Same-key unmodified 12-position D pair from original order table and manufacturer envelope drawing. No other key or cap/flange modification inferred."
+        }
+      ],
+      "cavityCount": 12,
+      "contacts": "female",
+      "keyCode": "D",
+      "details": {
+        "orderingVariant": "Base ordering number",
+        "documentedRows": 2,
+        "documentedBlankPositions": 0,
+        "contactSize": "20",
+        "centerlineMm": 3.81,
+        "rowSpacingMm": 7.11,
+        "secondaryWedgelock": "WM-12S",
+        "sealArrangement": "Housing drawing identifies an integral grommet; no separately orderable per-wire seal established.",
+        "housingInsulationRangeBasis": "Exact product specifies 1.35–3.05 mm compatible insulation OD; not a contact crimp or assembled sealing qualification.",
+        "cavityEvidence": "C-DTM06-12SX Rev A: sheet 1 rear labels 12..7 left and 1..6 right top-to-bottom; reflected to mating side then rotated clockwise to sheet 2 orientation: 6..1 top, 7..12 bottom. Exact D key shown on sheet 2.",
+        "dimensionBasis": "Sheet 1 callouts, cable-axis length 30.10 mm, across latch width 37.82 mm, thickness 15.24 mm. Product page uses different dimension-axis names."
+      },
+      "notes": "Mating face in sheet 2 D-key orientation; relative illustration only. Separate WM-12S; molded grommet, no loose wire seal. Application qualification still required.",
+      "productUrl": "https://www.te.com/en/product-DTM06-12SD.html",
+      "color": "Brown",
+      "serviceMinC": -55,
+      "serviceMaxC": 125,
+      "temperatureQualifier": "Exact housing listed operating range; actual assembly may be limited by other components.",
+      "insulationMinMm": 1.35,
+      "insulationMaxMm": 3.05,
+      "terminals": [
+        "0462-201-20141"
+      ],
+      "plugs": [
+        "0413-204-2005"
+      ],
+      "material": "PA66 GF15",
+      "lengthMm": 30.1,
+      "widthMm": 37.82,
+      "heightMm": 15.24,
+      "cavities": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "physicalFaces": [
+        {
+          "view": "mating",
+          "sourceIndex": 2,
+          "keying": "D key, sheet 2 fourth view: two upper key tabs, one lower tab just right of center; mating side, long axis horizontal",
+          "outline": [
+            {
+              "x": 0.02,
+              "y": 0.36
+            },
+            {
+              "x": 0.1,
+              "y": 0.36
+            },
+            {
+              "x": 0.1,
+              "y": 0.3
+            },
+            {
+              "x": 0.16,
+              "y": 0.22
+            },
+            {
+              "x": 0.24,
+              "y": 0.22
+            },
+            {
+              "x": 0.24,
+              "y": 0.18
+            },
+            {
+              "x": 0.32,
+              "y": 0.18
+            },
+            {
+              "x": 0.32,
+              "y": 0.22
+            },
+            {
+              "x": 0.7,
+              "y": 0.22
+            },
+            {
+              "x": 0.7,
+              "y": 0.18
+            },
+            {
+              "x": 0.78,
+              "y": 0.18
+            },
+            {
+              "x": 0.78,
+              "y": 0.22
+            },
+            {
+              "x": 0.84,
+              "y": 0.22
+            },
+            {
+              "x": 0.9,
+              "y": 0.3
+            },
+            {
+              "x": 0.9,
+              "y": 0.36
+            },
+            {
+              "x": 0.98,
+              "y": 0.36
+            },
+            {
+              "x": 0.98,
+              "y": 0.64
+            },
+            {
+              "x": 0.9,
+              "y": 0.64
+            },
+            {
+              "x": 0.9,
+              "y": 0.7
+            },
+            {
+              "x": 0.84,
+              "y": 0.78
+            },
+            {
+              "x": 0.57,
+              "y": 0.78
+            },
+            {
+              "x": 0.57,
+              "y": 0.82
+            },
+            {
+              "x": 0.49,
+              "y": 0.82
+            },
+            {
+              "x": 0.49,
+              "y": 0.78
+            },
+            {
+              "x": 0.16,
+              "y": 0.78
+            },
+            {
+              "x": 0.1,
+              "y": 0.7
+            },
+            {
+              "x": 0.1,
+              "y": 0.64
+            },
+            {
+              "x": 0.02,
+              "y": 0.64
+            }
+          ],
+          "insertOutline": [
+            {
+              "x": 0.07,
+              "y": 0.31
+            },
+            {
+              "x": 0.93,
+              "y": 0.31
+            },
+            {
+              "x": 0.93,
+              "y": 0.69
+            },
+            {
+              "x": 0.07,
+              "y": 0.69
+            }
+          ],
+          "keyOutline": [
+            {
+              "x": 0.49,
+              "y": 0.78
+            },
+            {
+              "x": 0.57,
+              "y": 0.78
+            },
+            {
+              "x": 0.57,
+              "y": 0.82
+            },
+            {
+              "x": 0.49,
+              "y": 0.82
+            }
+          ],
+          "cavities": [
+            {
+              "label": "6",
+              "x": 0.125,
+              "y": 0.37
+            },
+            {
+              "label": "5",
+              "x": 0.275,
+              "y": 0.37
+            },
+            {
+              "label": "4",
+              "x": 0.425,
+              "y": 0.37
+            },
+            {
+              "label": "3",
+              "x": 0.575,
+              "y": 0.37
+            },
+            {
+              "label": "2",
+              "x": 0.725,
+              "y": 0.37
+            },
+            {
+              "label": "1",
+              "x": 0.875,
+              "y": 0.37
+            },
+            {
+              "label": "7",
+              "x": 0.125,
+              "y": 0.63
+            },
+            {
+              "label": "8",
+              "x": 0.275,
+              "y": 0.63
+            },
+            {
+              "label": "9",
+              "x": 0.425,
+              "y": 0.63
+            },
+            {
+              "label": "10",
+              "x": 0.575,
+              "y": 0.63
+            },
+            {
+              "label": "11",
+              "x": 0.725,
+              "y": 0.63
+            },
+            {
+              "label": "12",
+              "x": 0.875,
+              "y": 0.63
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "contact",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "family": "DEUTSCH Common Contacts",
+      "partNumber": "0460-202-20141",
+      "description": "Size 20 solid pin, 20 AWG, nickel plating",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-0460-202-20141.html",
+      "wireFrom": "20 AWG",
+      "wireTo": "20 AWG",
+      "plating": "Nickel",
+      "construction": "Solid indent crimp",
+      "serviceMinC": -55,
+      "serviceMaxC": 125,
+      "temperatureQualifier": "Exact contact rating; housing and cable installation limits also apply.",
+      "compatibleConnectors": [
+        "DTM04-12PD"
+      ],
+      "details": {
+        "contactSize": "20",
+        "wireAreaMm2": 0.5,
+        "compatibilityBasis": "Unmodified D-key exact housing requires size 20 pin; TE DTM component table lists this common contact. Individual crimp/OD/tooling qualification not established."
+      },
+      "sources": [
+        {
+          "title": "TE 0460-202-20141",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-0460-202-20141.html",
+          "locator": "Exact terminal type, size, conductor and plating, service range",
+          "lastTechnicalReview": "2026-12-11"
+        },
+        {
+          "title": "TE ICT Connector Selector",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-connector-selector-en.pdf#page=141",
+          "locator": "Size 20 solid pins, 20 AWG nickel row",
+          "lastTechnicalReview": "2026-12-11"
+        },
+        {
+          "title": "TE DEUTSCH DTM Series popular components",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.ozautoelectrics.com/amfile/file/download/file/221/product/53724/#page=12",
+          "locator": "Page 12: DTM size 20 contact, cavity plug and 12-way wedgelock table; Key A/B/C/D configurations",
+          "lastTechnicalReview": "2026-12-11",
+          "notes": "Manufacturer-origin catalog hosted by distributor. Component table lists base Key A examples; exact D base housing drawings specify the same size 20 system and 12-way locks. No suffix variants inferred."
+        },
+        {
+          "title": "DEUTSCH DTM04-12P* envelope drawing",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://www.12volts.com.au/amfile/file/download/file/726/product/14142/#page=1",
+          "locator": "Sheets 1–2: notes 3–6 and exact D-key variant on sheet 2",
+          "lastTechnicalReview": "2026-12-11",
+          "documentNumber": "DTM04-12P*",
+          "revision": "NC",
+          "publicationDate": "2004-02-19",
+          "applicableVariants": [
+            "DTM04-12PD"
+          ],
+          "notes": "Manufacturer-origin legacy drawing indexed at document mirror; download/render unavailable. Only text-supported attributes used, not molded cavity labels or geometry."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "contact",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "family": "DEUTSCH Common Contacts",
+      "partNumber": "0462-201-20141",
+      "description": "Size 20 solid socket, 20 AWG, nickel plating",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-0462-201-20141.html",
+      "wireFrom": "20 AWG",
+      "wireTo": "20 AWG",
+      "plating": "Nickel",
+      "construction": "Solid indent crimp",
+      "serviceMinC": -55,
+      "serviceMaxC": 125,
+      "temperatureQualifier": "Exact contact rating; housing and cable installation limits also apply.",
+      "compatibleConnectors": [
+        "DTM06-12SD"
+      ],
+      "details": {
+        "contactSize": "20",
+        "wireAreaMm2": 0.5,
+        "compatibilityBasis": "Unmodified D-key exact housing requires size 20 socket; TE DTM component table lists this common contact. Individual crimp/OD/tooling qualification not established."
+      },
+      "sources": [
+        {
+          "title": "TE 0462-201-20141",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-0462-201-20141.html",
+          "locator": "Exact terminal type, size, conductor and plating, service range",
+          "lastTechnicalReview": "2026-12-11"
+        },
+        {
+          "title": "TE ICT Connector Selector",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-connector-selector-en.pdf#page=140",
+          "locator": "Size 20 solid sockets, 20 AWG nickel row",
+          "lastTechnicalReview": "2026-12-11"
+        },
+        {
+          "title": "TE DEUTSCH DTM Series popular components",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.ozautoelectrics.com/amfile/file/download/file/221/product/53724/#page=12",
+          "locator": "Page 12: DTM size 20 contact, cavity plug and 12-way wedgelock table; Key A/B/C/D configurations",
+          "lastTechnicalReview": "2026-12-11",
+          "notes": "Manufacturer-origin catalog hosted by distributor. Component table lists base Key A examples; exact D base housing drawings specify the same size 20 system and 12-way locks. No suffix variants inferred."
+        },
+        {
+          "title": "TE DTM06-12SX customer drawing",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=DTM06-12SX&DocType=Customer+Drawing&PartCntxt=DTM06-12SD",
+          "locator": "Sheet 1 wire-entry view, A-A section / opposite mating view, notes 3–7; sheet 2 fourth variant D mating view",
+          "lastTechnicalReview": "2026-12-11",
+          "documentNumber": "C-DTM06-12SX",
+          "revision": "A",
+          "publicationDate": "2021-05-12",
+          "alternateUrls": [
+            "https://connectors.co.nz/wp-content/uploads/2025/12/DTM06-12SD-Envelope-Drawing.pdf"
+          ],
+          "applicableVariants": [
+            "DTM06-12SD"
+          ],
+          "sha256": "2f4320e6e1775f26fb24ce86eb4e7be4041fdaad1ea5622bf49eb1e43f19d8f8",
+          "notes": "Manufacturer-linked document, mirror bytes rendered and inspected. Sheet 2 D view is the clockwise rotation of sheet 1 mating view; wire-entry labels transferred by opposite-view reflection and rotation. Relative normalized artwork is not dimensional measurement."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "cavity-plug",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "family": "DEUTSCH common contact sealing plugs",
+      "partNumber": "0413-204-2005",
+      "description": "Size 20 red cavity sealing plug",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-0413-204-2005.html",
+      "material": "PBT GF30",
+      "color": "Red",
+      "serviceMinC": -55,
+      "serviceMaxC": 125,
+      "compatibleConnectors": [
+        "DTM04-4P",
+        "DTM06-4S",
+        "DTM04-12PD",
+        "DTM06-12SD"
+      ],
+      "sources": [
+        {
+          "title": "TE 0413-204-2005",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-0413-204-2005.html",
+          "locator": "Size 20, color, material, operating range; current availability requires enquiry"
+        },
+        {
+          "title": "DEUTSCH DTM housing family",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-CAT-D485-CH8172.html",
+          "locator": "Size 20 contact system and male/female housing types"
+        },
+        {
+          "title": "TE DEUTSCH common contact sealing plug table",
+          "kind": "other",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=180",
+          "locator": "Size 20 sealing plug 0413-204-2005"
+        },
+        {
+          "title": "TE DEUTSCH DTM Series popular components",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.ozautoelectrics.com/amfile/file/download/file/221/product/53724/#page=12",
+          "locator": "Page 12: DTM size 20 contact, cavity plug and 12-way wedgelock table; Key A/B/C/D configurations",
+          "lastTechnicalReview": "2026-12-11",
+          "notes": "Manufacturer-origin catalog hosted by distributor. Component table lists base Key A examples; exact D base housing drawings specify the same size 20 system and 12-way locks. No suffix variants inferred."
+        },
+        {
+          "title": "DEUTSCH DTM04-12P* envelope drawing",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://www.12volts.com.au/amfile/file/download/file/726/product/14142/#page=1",
+          "locator": "Sheets 1–2: notes 3–6 and exact D-key variant on sheet 2",
+          "lastTechnicalReview": "2026-12-11",
+          "documentNumber": "DTM04-12P*",
+          "revision": "NC",
+          "publicationDate": "2004-02-19",
+          "applicableVariants": [
+            "DTM04-12PD"
+          ],
+          "notes": "Manufacturer-origin legacy drawing indexed at document mirror; download/render unavailable. Only text-supported attributes used, not molded cavity labels or geometry."
+        },
+        {
+          "title": "TE DTM06-12SX customer drawing",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=DTM06-12SX&DocType=Customer+Drawing&PartCntxt=DTM06-12SD",
+          "locator": "Sheet 1 wire-entry view, A-A section / opposite mating view, notes 3–7; sheet 2 fourth variant D mating view",
+          "lastTechnicalReview": "2026-12-11",
+          "documentNumber": "C-DTM06-12SX",
+          "revision": "A",
+          "publicationDate": "2021-05-12",
+          "alternateUrls": [
+            "https://connectors.co.nz/wp-content/uploads/2025/12/DTM06-12SD-Envelope-Drawing.pdf"
+          ],
+          "applicableVariants": [
+            "DTM06-12SD"
+          ],
+          "sha256": "2f4320e6e1775f26fb24ce86eb4e7be4041fdaad1ea5622bf49eb1e43f19d8f8",
+          "notes": "Manufacturer-linked document, mirror bytes rendered and inspected. Sheet 2 D view is the clockwise rotation of sheet 1 mating view; wire-entry labels transferred by opposite-view reflection and rotation. Relative normalized artwork is not dimensional measurement."
+        }
+      ],
+      "details": {
+        "contactSize": "20",
+        "compatibilityBasis": "DTM housing family specifies DEUTSCH size 20 contact system; common-contact catalog lists size 20 plug. Confirm exact application and seal requirements. Exact base D-key 12-way drawings establish size 20; DTM components table lists 0413-204-2005 for unused cavities. Not a conductor seal."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "family": "DEUTSCH DTM",
+      "partNumber": "DTM12P-BT",
+      "description": "12-way DTM receptacle straight gray PVC boot",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-DTM12P-BT.html",
+      "material": "PVC",
+      "color": "Gray",
+      "bootKind": "straight",
+      "serviceMinC": -29,
+      "serviceMaxC": 100,
+      "temperatureQualifier": "Exact boot listed operating range, not housing range.",
+      "details": {
+        "cavityCount": 12,
+        "cableExitAngleDeg": 180,
+        "compatibilityBasis": "Manufacturer catalog identifies 12-way standard DTM receptacle boot; exact keyed housing DTM04-12PD is a research context only; opening size and variant fit not verified."
+      },
+      "notes": "Catalog identity only; openings and exact housing compatibility withheld pending drawing/application evidence. No placement/BOM assignment workflow.",
+      "sources": [
+        {
+          "title": "TE DTM12P-BT",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-DTM12P-BT.html",
+          "locator": "Exact identity, shape, PVC, color, cable exit and service range",
+          "lastTechnicalReview": "2026-12-11"
+        },
+        {
+          "title": "TE ICT Connector Selector",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-connector-selector-en.pdf#page=115",
+          "locator": "DTM Series boots: 12-way gray receptacle",
+          "lastTechnicalReview": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "family": "DEUTSCH DTM",
+      "partNumber": "DTM12S-BT",
+      "description": "12-way DTM plug straight gray PVC boot",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-DTM12S-BT.html",
+      "material": "PVC",
+      "color": "Gray",
+      "bootKind": "straight",
+      "serviceMinC": -29,
+      "serviceMaxC": 100,
+      "temperatureQualifier": "Exact boot listed operating range, not housing range.",
+      "details": {
+        "cavityCount": 12,
+        "cableExitAngleDeg": 180,
+        "compatibilityBasis": "Manufacturer catalog identifies 12-way standard DTM plug boot; exact keyed housing DTM06-12SD is a research context only; opening size and variant fit not verified."
+      },
+      "notes": "Catalog identity only; openings and exact housing compatibility withheld pending drawing/application evidence. No placement/BOM assignment workflow.",
+      "sources": [
+        {
+          "title": "TE DTM12S-BT",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-DTM12S-BT.html",
+          "locator": "Exact identity, shape, PVC, color, cable exit and service range",
+          "lastTechnicalReview": "2026-12-11"
+        },
+        {
+          "title": "TE ICT Connector Selector",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-connector-selector-en.pdf#page=115",
+          "locator": "DTM Series boots: 12-way gray plug",
+          "lastTechnicalReview": "2026-12-11"
+        }
+      ]
+    }
+  ]
+}
