@@ -107,6 +107,11 @@ jobs:
           if (-not $test.WaitForExit(90000)) { Stop-Process -Id $test.Id; throw 'Units/lacing/clear fixture verification timed out.' }
           Get-Content -LiteralPath $log
           if ($test.ExitCode -ne 0) { throw "Units/lacing/clear fixture verification failed: $($test.ExitCode)" }
+          Copy-Item docs/CATALOG_REVIEW_1_22.md (Join-Path $env:TBH_LACING_CLEAR_SCREENSHOT_DIR 'START_HERE.md')
+          Copy-Item resources/catalog/updates/lacing-materials-2026-12.json $env:TBH_LACING_CLEAR_SCREENSHOT_DIR
+          foreach ($file in @('Lacing_Clear_Missing.tbh','Lacing_Clear_Ready.tbh','clear-ready.png','clear-missing.png','lacing-picker.png','units-preferences-in.png','units-preferences-mm.png','units-reopened-in.png')) {
+            if (-not (Test-Path (Join-Path $env:TBH_LACING_CLEAR_SCREENSHOT_DIR $file))) { throw "Missing customer evidence: $file" }
+          }
       - name: Upload project units lacing and clear fixture and native evidence
         if: runner.os == 'Windows' && always()
         uses: actions/upload-artifact@v4
@@ -291,6 +296,10 @@ jobs:
           $previewName = (Select-String -Path build/release/CMakeCache.txt -Pattern '^TBH_PREVIEW_NAME:INTERNAL=(.+)$').Matches[0].Groups[1].Value
           if (-not $previewName) { throw 'Preview name missing from CMake cache.' }
           & .github/scripts/verify-windows-startup.ps1 -Exe (Join-Path $stage 'bin/twisted-harness-designer.exe') -Project (Join-Path $PWD 'example_harness/S10_harness_design.tbh') -PreviewName $previewName | Tee-Object -FilePath (Join-Path $evidence 'startup-verification.txt')
+          $prepared = Join-Path $env:RUNNER_TEMP 'project-units-lacing-clear'
+          foreach ($fixture in @('Lacing_Clear_Missing.tbh','Lacing_Clear_Ready.tbh')) {
+            & .github/scripts/verify-windows-startup.ps1 -Exe (Join-Path $stage 'bin/twisted-harness-designer.exe') -Project (Join-Path $prepared $fixture) -PreviewName $previewName | Tee-Object -FilePath (Join-Path $evidence ("startup-" + $fixture + ".txt"))
+          }
           Copy-Item -Recurse -LiteralPath $evidence -Destination (Join-Path $catalogDir "verification")
           $sha = (git rev-parse HEAD).Trim()
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

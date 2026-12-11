@@ -3013,6 +3013,8 @@ private slots:
             const bool list=lines.contains(u"MEASURED MAXIMUM OD OVER LABEL OR MAXIMUM RADIAL LABEL BUILD INCLUDING OVERLAP")
                 &&lines.contains(u"DOCUMENTED DIAMETRICAL SLIDE ALLOWANCE")&&lines.contains(u"DOCUMENTED DIAMETRICAL GRIP ALLOWANCE")
                 &&lines.count(QChar(0x2022))>=5;
+            const bool visible=list&&!use->isEnabled()&&review->isVisible()&&capture(d,u"clear-missing.png"_s);
+            if(scroll)scroll->ensureWidgetVisible(browse);
             bool browseList=false;
             QTimer::singleShot(0,d,[&]{
                 auto *pd=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!pd)return;
@@ -3021,8 +3023,6 @@ private slots:
                        &&label->text().contains(u"DOCUMENTED DIAMETRICAL GRIP ALLOWANCE"))browseList=label->text().count(QChar(0x2022))>=5;
                 browseList &= capture(pd,u"clear-missing-browse.png"_s);pd->reject();
             });
-            const bool visible=list&&!use->isEnabled()&&review->isVisible()&&capture(d,u"clear-missing.png"_s);
-            if(scroll)scroll->ensureWidgetVisible(browse);
             browse->click();
             review->click();missingOk=visible&&browseList&&tabs->currentIndex()==1&&capture(d,u"clear-fit-details.png"_s);
             d->reject();
@@ -3133,7 +3133,7 @@ private slots:
         edit->click();QVERIFY(retained);
         // Actual Edit menu and Preferences action clicks on the same project.
         QVERIFY(window.openFile(ready));selectBranch();const auto beforeDefault=preferences::defaultUnits();
-        preferences::setDefaultUnits(Units::Centimeters);
+        preferences::setDefaultUnits(Units::Inches);
         auto *menuBar=window.menuBar();menuBar->setNativeMenuBar(false);
         QMenu *editMenu=nullptr;QAction *prefs=nullptr;
         for(auto *a:menuBar->actions())if(a->text().remove(u'&')==u"Edit")editMenu=a->menu();
@@ -3158,6 +3158,9 @@ private slots:
         };
         const auto lengthShown=[&](Units u){selectBranch();auto *line=named<QLineEdit>(*props,u"Segment length"_s);
             return line&&line->text()==formatLength(200,u,false)&&current().lengthMm==200;};
+        QVERIFY(preferencesClick(Units::Millimeters,Units::Centimeters,true,{}));
+        QCOMPARE(doc->model()->harness().info.units,Units::Millimeters);QCOMPARE(doc->undoStack()->count(),0);
+        QCOMPARE(preferences::defaultUnits(),Units::Centimeters);
         QVERIFY(preferencesClick(Units::Inches,Units::Centimeters,true,u"units-preferences-in.png"_s));
         QCOMPARE(doc->model()->harness().info.units,Units::Inches);QVERIFY(lengthShown(Units::Inches));
         QCOMPARE(preferences::defaultUnits(),Units::Centimeters);QVERIFY(sceneCapture(u"units-layout-in.png"_s));

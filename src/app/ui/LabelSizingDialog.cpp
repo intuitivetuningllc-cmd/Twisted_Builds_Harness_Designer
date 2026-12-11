@@ -546,7 +546,7 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
     QWidget::setTabOrder(parts->searchField(),parts);
     QWidget::setTabOrder(parts,coverBrowse);
     auto *recLabel=new QLabel(&dialog);recLabel->setWordWrap(true);recLabel->setAccessibleName(Tr::tr("Recommended label"));
-    auto *recCover=new QLabel(&dialog);recCover->setWordWrap(true);recCover->setAccessibleName(Tr::tr("Recommended clear protection"));
+    auto *recCover=new QLabel(&dialog);recCover->setWordWrap(true);recCover->setAlignment(Qt::AlignLeft|Qt::AlignTop);recCover->setTextFormat(Qt::PlainText);recCover->setAccessibleName(Tr::tr("Recommended clear protection"));
     auto *useLabel=new QPushButton(Tr::tr("Use Recommended"),&dialog);useLabel->setAutoDefault(false);
     useLabel->setAccessibleName(Tr::tr("Use recommended label"));
     auto *useCover=new QPushButton(Tr::tr("Use Recommended"),&dialog);useCover->setAutoDefault(false);
@@ -561,7 +561,6 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
     clearActions->addWidget(reviewClear);clearActions->addStretch();
     auto *clearRow=new QHBoxLayout;clearRow->addWidget(recCover,1);clearRow->addLayout(clearActions);
     lengthsForm->addRow(Tr::tr("Recommended clear"),clearRow);
-    QObject::connect(reviewClear,&QPushButton::clicked,&dialog,[&]{tabs->setCurrentIndex(1);});
     reviewClear->hide();
     QString suggestedStock,suggestedCover;
     auto *fitBadge=new QLabel(&dialog);fitBadge->setAccessibleName(Tr::tr("Independent cover fit status"));
@@ -656,6 +655,20 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
     temperature->setAccessibleName(Tr::tr("Expected service temperature"));
     fitForm->addRow(Tr::tr("Expected service temperature (°C)"),temperature);
     auto *fitSummary=new QLabel(&dialog);fitSummary->setAccessibleName(Tr::tr("Cover fit and cut details"));fitSummary->setWordWrap(true);fitForm->addRow(fitSummary);
+    QObject::connect(reviewClear,&QPushButton::clicked,&dialog,[&]{
+        tabs->setCurrentIndex(1);
+        if(auto *scroll=qobject_cast<QScrollArea *>(tabs->widget(1))){
+            // Start at the first relevant area, not the unrelated font/defaults.
+            QWidget *target=build;
+            const QString reason=recCover->text();
+            for(auto *field:std::initializer_list<QWidget *>{constructionReview,build,clearance,endA,endB,slide,grip,temperature,processReviewed}){
+                const auto caption=field==constructionReview?constructionReview->text():field==processReviewed?processReviewed->text():field->accessibleName();
+                if(!caption.isEmpty()&&reason.contains(caption.toUpper())){target=field;break;}
+            }
+            scroll->ensureWidgetVisible(target,0,70);
+            target->setFocus();
+        }
+    });
     auto *buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel,&dialog);
     outer->addWidget(buttons);
     QObject::connect(buttons,&QDialogButtonBox::rejected,&dialog,&QDialog::reject);
