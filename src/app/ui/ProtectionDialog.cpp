@@ -487,6 +487,9 @@ void manageProtectionLayers(Document *document, const QString &segmentId, QWidge
     table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     table->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
     table->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
+    // The stretched Part column gets its display width during dialog layout.
+    QObject::connect(table->horizontalHeader(), &QHeaderView::sectionResized,
+                     table, &QTableWidget::resizeRowsToContents, Qt::QueuedConnection);
     layout->addWidget(table, 2);
     auto *actions = new QHBoxLayout;
     layout->addLayout(actions);
