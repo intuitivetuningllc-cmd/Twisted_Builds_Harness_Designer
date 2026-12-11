@@ -541,6 +541,12 @@ JSON arrays and double the quotes inside them. A spreadsheet's CSV export handle
 escaping. JSON persistence preserves additional boot and opening fields. CSV transfers the
 documented catalog fields and opening records.
 
+## Device definition library (standalone schema v1)
+
+See the [EMU PRO 8 device definition contract](EMU_PRO_8_DEVICE_DEFINITION.md)
+for the separate versioned asset. It adds no `.tbh` fields and is not a
+professional catalog pack or a saved device instance.
+
 ## Professional catalog version 1
 
 The professional catalog adds optional `catalogParts` and `catalogVersions` arrays to

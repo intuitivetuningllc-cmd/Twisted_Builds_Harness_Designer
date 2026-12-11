@@ -20,12 +20,16 @@ add_library(tbh_core STATIC
     calc/WireLength.h calc/WireLength.cpp
     io/FileFormat.h
     io/CatalogCsv.h io/CatalogCsv.cpp
+    io/DeviceDefinition.h io/DeviceDefinition.cpp
     io/HarnessJson.h io/HarnessJson.cpp
     io/Migrations.h io/Migrations.cpp
     io/PartsCsv.h io/PartsCsv.cpp
     io/TbhFile.h io/TbhFile.cpp
     io/ZipArchive.h io/ZipArchive.cpp
 )
+qt_add_resources(tbh_core "device_library"
+    PREFIX "/device-library" BASE "${PROJECT_SOURCE_DIR}/resources/device-library"
+    FILES "${PROJECT_SOURCE_DIR}/resources/device-library/ecumaster-emu-pro-8-v1.json")
 target_include_directories(tbh_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(tbh_core PUBLIC Qt6::Core PRIVATE tbh_miniz)
 target_compile_definitions(tbh_core PUBLIC TBH_APP_VERSION="${PROJECT_VERSION}")
