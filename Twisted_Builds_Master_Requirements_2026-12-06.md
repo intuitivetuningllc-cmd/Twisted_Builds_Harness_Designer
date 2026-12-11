@@ -4807,3 +4807,25 @@ The customer tried assigned tape and installed lacing on the 200 mm Optional mat
 Verified the 1.21 Installed lacing add/edit dialog in src/app/ui/ProtectionDialog.cpp uses a plain text field for material identity. The optional project's embedded Lacing & Ties catalog contains a HellermannTyton cable tie. A cable tie and the previous synthetic TEST-LACE-01 identifier do not provide a catalog example of lacing cord or tape. Alpha Wire identifies 805060B as polyester lacing tape in its [manufacturer record](https://www.alphawire.com/en/products/accessories/fit-wire-management/lacing-tape/805060b).
 
 Next VS Code Codex correction: provide a searchable lacing catalog selector in Add Installed Lacing and Edit, with at least one verified lacing material available in the delivered test setup. Keep manual identity, older project text, explicit catalog identity and unrecorded peak OD intact through save/reopen. Keep actual lacing peak diametrical addition and its basis independent of catalog dimensions. Retain optional tape and lacing behavior. In the existing label editor, make the cause of an unavailable Recommended clear and the route to the relevant Fit details fields visible from the disabled-button row. Preserve manual Browse and the existing physical fit checks. Verify a blank-peak and incomplete-marker case, then independently exercise a completed, eligible taped-and-laced synthetic case through normal native add/edit/apply/save/reopen. Document the assumptions and confirm the exact proposed part before handing the case to the customer. Use the accepted NB16104001 3/8 in spool as a control. Do not presume it fits any arbitrary stack or confuse it with the 3/4 in stick NB17592001. Deliver a ready-to-open positive case with the cover initially unassigned, distinct incomplete starting state, screenshot and repository-relative paths as well as ZIP. Follow the Test N / short action / expected result format in §39.68. Developer implementation and new customer acceptance are pending.
+
+### 39.70 — Unit switching and readable error lists
+
+**Open customer report — active project length units.** Switching from inches to millimeters worked. Selecting inches afterward did not switch the program back to inches. The surrounding work used CatalogReview1.21. The exact control used in this occurrence, whether the selector reverted or some views kept displaying millimeters, and the cause are unverified.
+
+**Developer reproduction and acceptance.** On a copy, click blank Layout canvas to bring up project Properties. Use its Units selector for the open harness. Edit → Preferences → Default units for new harnesses is a separate setting. Exercise the normal mouse selection and both directions on the same project. Record the selector value and the displayed branch length after each change. Check the active Layout and the reopened label editor for stale unit labels or values. Keep the stored physical dimensions intact through repeated changes.
+
+#### Test 1
+
+On a test project with a 10 in branch, use project Properties → Units → Millimeters (mm). Expected display is 254 mm.
+
+#### Test 2
+
+In that same open project choose Inches (in). Expected display is 10 in immediately.
+
+#### Test 3
+
+Save the project in inches, close it and reopen it. Expected display is still 10 in.
+
+**Open display correction — lists of errors and missing inputs.** Use one bullet per distinct issue in application messages and customer-facing troubleshooting. In Recommended clear and its Browse explanation, put each missing field or action on its own line. Keep the existing uppercase reason style, use the actual Fit details field names, and keep the two alternative ways to supply the installed label size together with “or”. List the slide allowance and grip allowance separately when both are missing. Allow long entries to wrap within the panel. The 1.21 label editor currently joins missing reasons with semicolons, with a count in the short view.
+
+**Carried forward from §39.69.** The searchable Installed Lacing material selector and the actionable Recommended clear explanation remain open. Retain the accepted ABC / D label tests. This entry records the customer's new feedback and the verification steps. No application fix or new customer pass is claimed.
