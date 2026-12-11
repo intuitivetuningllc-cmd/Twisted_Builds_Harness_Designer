@@ -1,0 +1,35 @@
+{
+  "catalogPackVersion": "lacing-materials-2026-12.1",
+  "catalogParts": [
+    {
+      "schemaVersion": 1,
+      "category": "lacing-ties",
+      "type": "lacing",
+      "manufacturer": "Alpha Wire",
+      "partNumber": "805060B",
+      "family": "FIT Lacing Tape",
+      "description": "Type II size 3 polyester lacing tape",
+      "material": "Polyester",
+      "color": "Black",
+      "verification": "source-backed",
+      "productUrl": "https://www.alphawire.com/en/products/accessories/fit-wire-management/lacing-tape/805060b",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Alpha Wire 805060B",
+          "url": "https://www.alphawire.com/en/products/accessories/fit-wire-management/lacing-tape/805060b",
+          "locator": "Construction and properties"
+        }
+      ],
+      "tapeWidthMm": 2.159,
+      "serviceMinC": -73,
+      "serviceMaxC": 177,
+      "details": {
+        "asSuppliedDimensions": "0.085 +/- 0.009 in x 0.014 +/- 0.003 in",
+        "dimensionBasis": "Manufacturer as-supplied tape; not an installed diametrical peak."
+      },
+      "notes": "Installed knot/peak and consumption depend on the assembly and must be independently supplied. No installed OD inferred from tape dimensions."
+    }
+  ]
+}
