@@ -14,8 +14,8 @@ on:
         description: 'Standard macOS 15 runner (Intel fallback if ARM queue is unavailable)'
         type: choice
         options:
-          - macos-26-intel
-        default: macos-26-intel
+          - macos-15-intel
+        default: macos-15-intel
 
 permissions:
   contents: read
@@ -64,7 +64,7 @@ jobs:
       matrix:
         include:
           - name: macOS
-            os: ${{ inputs.macos_runner || 'macos-26-intel' }}
+            os: ${{ inputs.macos_runner || 'macos-15-intel' }}
             qt_arch: clang_64
     runs-on: ${{ matrix.os }}
     defaults:
