@@ -4783,3 +4783,11 @@ Opened normal Manage Layers > Add Installed Lacing, identified TEST-LACE-01 poly
 - Test 10: Lacing Saved, Manage Layers: tape not required remains checked.
 
 Customer checks do not require typing any fit test dimensions. Optional manual replay of Add Installed Lacing described in guide; use only copies. Physical installed DYMO 18058 calibration remains a distinct open activity; no new catalog completeness claims.
+
+### 39.67 — Optional tape and installed lacing delivery review and customer handoff
+
+Reviewed the §39.66 delivery at `e43648653d70611ce7527c3b9a9fe5665b9d9e9c` against the accepted 1.21 application baseline. Changes since that baseline cover tests, CI, project instructions, fixtures and documentation. The customer can use their existing CatalogReview1.21 executable. The [verification run](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/48676208602) passed all 21 suites on Windows, Linux and macOS and passed the dedicated Windows optional-material fixture. Issue #2 is open.
+
+Independently checked the [customer ZIP](docs/fixtures/catalog-review-1.21-optional/CatalogReview121_Optional_Tests.zip) and all three embedded projects against §39.66 SHA-256 values. The ZIP and each .tbh passed CRC verification. Read layout.json from each copy: Optional Start has a committed sleeve and no optional decisions or added layers; Tape Reviewed records tape not required with no added layer; Lacing Saved retains that tape decision and contains one TEST-LACE-01 synthetic lacing layer, offset 50 mm from A, length 60 mm, local peak addition 0.4 mm. The [Problems screenshot](docs/fixtures/catalog-review-1.21-optional/optional-problems-start.png) shows the tape and lacing reminders separately from the yellow sleeve installation warning.
+
+Delivered the [ten numbered manual checks](docs/CATALOG_REVIEW_1_21_OPTIONAL_TEST.md) with the corresponding starting files. Developer verification is complete. Customer results for optional-material Tests 1–10 are pending; the accepted label and DR-25 checks stand. No new Codex task or DYMO sample is required for this handoff.
