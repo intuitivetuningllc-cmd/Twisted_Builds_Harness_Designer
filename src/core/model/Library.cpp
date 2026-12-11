@@ -516,6 +516,9 @@ Library usedLibraryEntries(const Harness &harness, const Library &library)
         terminals.insert(f.terminalPartNumber.trimmed());
     Library used;
     QSet<QString> refs;
+    for (const auto &segment : harness.layoutSegments)
+        for (const auto &layer : segment.protectionLayers)
+            refs.insert(layer.extra.value(u"installedLacingCatalogRef").toString());
     for (const Connector &c : harness.connectors) {
         refs.insert(c.extra.value(u"catalogRef").toString());
         refs.insert(c.extra.value(u"backshellCatalogRef").toString());

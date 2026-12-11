@@ -379,12 +379,17 @@ bool editLayer(ProtectionLayer &layer, const LayoutSegment &segment, const Libra
 // Installed lace is an actual covered construction interval. Its peak
 // diametrical build is entered from a measured or justified planned sample,
 // not inferred from spool size or represented as a cable tie.
-bool editLacing(ProtectionLayer &layer,const LayoutSegment &segment,Units units,QWidget *parent)
+bool editLacing(ProtectionLayer &layer,const LayoutSegment &segment,const Library &library,Units units,QWidget *parent)
 {
     QDialog dialog(parent);dialog.setWindowTitle(Tr::tr("Installed lacing"));
     auto *form=new QFormLayout(&dialog);
     auto *material=new QLineEdit(layer.extra.value(u"installedLacingMaterial").toString(),&dialog);
-    material->setAccessibleName(Tr::tr("Installed lacing material"));form->addRow(Tr::tr("Material / exact identification"),material);
+    material->setAccessibleName(Tr::tr("Installed lacing material"));
+    auto *browse=new QPushButton(Tr::tr("Browse..."),&dialog);
+    browse->setAccessibleName(Tr::tr("Browse installed lacing catalog"));browse->setAutoDefault(false);
+    auto *materialRow=new QHBoxLayout;materialRow->addWidget(material,1);materialRow->addWidget(browse);
+    form->addRow(Tr::tr("Material / exact identification"),materialRow);
+    QString assignedRef=layer.extra.value(u"installedLacingCatalogRef").toString();
     auto *whole=new QCheckBox(Tr::tr("Whole branch"),&dialog);whole->setChecked(!layer.lengthMm);form->addRow(whole);
     auto *from=new QComboBox(&dialog);from->addItems({Tr::tr("From A"),Tr::tr("From B")});from->setCurrentIndex(layer.fromNodeB);form->addRow(Tr::tr("Coverage datum"),from);
     auto *offset=new QLineEdit(formatLength(layer.offsetMm,units,false),&dialog);form->addRow(Tr::tr("Offset (%1)").arg(unitsSymbol(units)),offset);
@@ -392,6 +397,25 @@ bool editLacing(ProtectionLayer &layer,const LayoutSegment &segment,Units units,
     auto *peak=new QLineEdit(layer.extra.value(u"installedLacingPeakBuildMm").isDouble()?formatLength(layer.extra.value(u"installedLacingPeakBuildMm").toDouble(),units,false):QString(),&dialog);
     peak->setAccessibleName(Tr::tr("Lacing peak diametrical build"));form->addRow(Tr::tr("Peak OD addition (%1)").arg(unitsSymbol(units)),peak);
     auto *basis=new QLineEdit(layer.extra.value(u"installedLacingBuildBasis").toString(),&dialog);basis->setAccessibleName(Tr::tr("Lacing build basis"));form->addRow(Tr::tr("Measured / planned basis"),basis);
+    // A new identity invalidates any earlier material-specific peak assumption.
+    QObject::connect(material,&QLineEdit::textEdited,&dialog,[&]{
+        assignedRef.clear();peak->clear();basis->clear();
+    });
+    QObject::connect(browse,&QPushButton::clicked,&dialog,[&]{
+        std::vector<CatalogChoice> choices;
+        for(const auto &record:library.catalogParts)
+            if(record.value(u"category").toString()==u"lacing-ties"&&record.value(u"type").toString()==u"lacing")
+                choices.push_back({catalogReference(record),catalogChoiceLabel(record),record});
+        const auto chosen=chooseCatalogPart(&dialog,Tr::tr("Choose installed lacing material"),
+            Tr::tr("Search by maker or part number. Installed peak OD must be entered separately; catalog dimensions do not establish it."),
+            Tr::tr("Installed lacing choices"),Tr::tr("Installed lacing documentation"),std::move(choices),assignedRef,
+            [](const CatalogChoice &c){return c.label.toHtmlEscaped()+catalogSourceLinks(c.record);});
+        if(!chosen)return;
+        const auto *record=catalogPartByReference(library,*chosen);if(!record)return;
+        if(*chosen!=assignedRef){peak->clear();basis->clear();}
+        assignedRef=*chosen;
+        material->setText(record->value(u"manufacturer").toString()+u' '+record->value(u"partNumber").toString());
+    });
     auto *inside=new QCheckBox(Tr::tr("Install below primary sleeve"),&dialog);inside->setChecked(calc::belowPrimarySleeve(layer));form->addRow(inside);
     auto *note=new QLabel(Tr::tr("Enter the local peak diametrical addition over the underlay (leave blank if unknown). This is not uniform wall or lace consumption."),&dialog);note->setWordWrap(true);form->addRow(note);
     auto *buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel,&dialog);form->addRow(buttons);
@@ -405,6 +429,8 @@ bool editLacing(ProtectionLayer &layer,const LayoutSegment &segment,Units units,
         layer.sleevingId.clear();layer.sizing=ProtectionSizing::Manual;layer.tapeOverlapPercent.reset();
         layer.offsetMm=whole->isChecked()?0:*o;layer.lengthMm=whole->isChecked()?std::nullopt:l;layer.fromNodeB=from->currentIndex()==1;
         layer.extra[u"installedLacingMaterial"]=material->text().trimmed();
+        if(assignedRef.isEmpty())layer.extra.remove(u"installedLacingCatalogRef");
+        else layer.extra[u"installedLacingCatalogRef"]=assignedRef;
         if(b&&!peak->text().trimmed().isEmpty()){layer.extra[u"installedLacingPeakBuildMm"]=*b;layer.extra[u"installedLacingBuildBasis"]=basis->text().trimmed();}
         else {layer.extra.remove(u"installedLacingPeakBuildMm");layer.extra.remove(u"installedLacingBuildBasis");}
         if(inside->isChecked())layer.extra[u"belowPrimarySleeve"]=true;else layer.extra.remove(u"belowPrimarySleeve");
@@ -615,12 +641,12 @@ void manageProtectionLayers(Document *document, const QString &segmentId, QWidge
     });
     QObject::connect(addLace,&QPushButton::clicked,&dialog,[&]{
         ProtectionLayer layer;layer.id=newId();
-        if(editLacing(layer,draft,units,&dialog)){draft.protectionLayers.push_back(std::move(layer));refresh(int(draft.protectionLayers.size())-1);}
+        if(editLacing(layer,draft,library,units,&dialog)){draft.protectionLayers.push_back(std::move(layer));refresh(int(draft.protectionLayers.size())-1);}
     });
     QObject::connect(edit, &QPushButton::clicked, &dialog, [&] {
         const int row = selected();
         auto &layer=draft.protectionLayers[size_t(row)];
-        if (calc::isInstalledLacing(layer)?editLacing(layer,draft,units,&dialog):editLayer(layer, draft, library, units, endpoints, &dialog))
+        if (calc::isInstalledLacing(layer)?editLacing(layer,draft,library,units,&dialog):editLayer(layer, draft, library, units, endpoints, &dialog))
             refresh(row);
     });
     QObject::connect(editCoverage, &QPushButton::clicked, &dialog, [&] {

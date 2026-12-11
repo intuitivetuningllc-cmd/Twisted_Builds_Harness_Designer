@@ -10,17 +10,21 @@ class QSpinBox;
 
 namespace tbh::app {
 
-// Edit > Preferences. Settings here persist across sessions.
+class Document;
+
+// Edit > Preferences: current document and independent application defaults.
 class PreferencesDialog : public QDialog
 {
     Q_OBJECT
 
 public:
-    explicit PreferencesDialog(QWidget *parent = nullptr);
+    explicit PreferencesDialog(Document *document, QWidget *parent = nullptr);
 
     void accept() override;
 
 private:
+    Document *m_document;
+    QComboBox *m_currentUnits;
     QComboBox *m_defaultUnits;
     QSpinBox *m_autosave;
     QComboBox *m_panInput;

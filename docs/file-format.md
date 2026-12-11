@@ -867,3 +867,5 @@ cover length is still the requested finished coverage; conditional installed
 minimum/maximum and planned raw cut are calculated separately. Legacy
 quantities are not rewritten merely by opening a file. No new schema
 version/reset is required; previous unknown keys remain retained.
+
+Installed lacing protection layers may store optional `installedLacingCatalogRef` in their existing extra fields. This exact catalog reference is independent of `installedLacingMaterial` (readable/manual identity) and `installedLacingPeakBuildMm` / `installedLacingBuildBasis` (local assembly input). Project saves snapshot the referenced catalog record. Missing reference retains legacy manual text. No schema bump or inference from as-supplied tape dimensions.

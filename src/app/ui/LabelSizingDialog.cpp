@@ -554,7 +554,15 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
     const auto recRow=[&](const QString &name,QLabel *label,QPushButton *button){
         auto *row=new QHBoxLayout;row->setSpacing(4);row->addWidget(label,1);row->addWidget(button);lengthsForm->addRow(name,row);
     };
-    recRow(Tr::tr("Recommended label"),recLabel,useLabel);recRow(Tr::tr("Recommended clear"),recCover,useCover);
+    recRow(Tr::tr("Recommended label"),recLabel,useLabel);
+    auto *reviewClear=new QPushButton(Tr::tr("Fit details..."),&dialog);
+    reviewClear->setAccessibleName(Tr::tr("Review clear cover inputs"));reviewClear->setAutoDefault(false);
+    auto *clearActions=new QVBoxLayout;clearActions->setSpacing(3);clearActions->addWidget(useCover);
+    clearActions->addWidget(reviewClear);clearActions->addStretch();
+    auto *clearRow=new QHBoxLayout;clearRow->addWidget(recCover,1);clearRow->addLayout(clearActions);
+    lengthsForm->addRow(Tr::tr("Recommended clear"),clearRow);
+    QObject::connect(reviewClear,&QPushButton::clicked,&dialog,[&]{tabs->setCurrentIndex(1);});
+    reviewClear->hide();
     QString suggestedStock,suggestedCover;
     auto *fitBadge=new QLabel(&dialog);fitBadge->setAccessibleName(Tr::tr("Independent cover fit status"));
     fitBadge->setWordWrap(true);fitForm->addRow(fitBadge);
@@ -979,12 +987,17 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
         }
         suggestedCover=recommended?catalogReference(*recommended):QString();
         QStringList missingCover;
-        if(!g.overMarkerMaximumMm)missingCover<<Tr::tr("installed marker build or over-marker OD");
-        if(!g.installationMaximumMm)missingCover<<Tr::tr("insertion-path maximum OD");
-        if(!g.endAContactMm||!g.endBContactMm)missingCover<<Tr::tr("both cover-end contact ODs");
-        if(!number(info,u"diametricalSlideAllowanceMm")||!number(info,u"diametricalGripAllowanceMm"))missingCover<<Tr::tr("slide/grip allowances");
-        if(!number(info,u"temperatureC"))missingCover<<Tr::tr("service temperature");
-        if(!processReviewed->isChecked())missingCover<<Tr::tr("installation process review");
+        if(!calc::constructionMeasurementsCurrent(info,stack))
+            missingCover<<Tr::tr("Completed OD measurements apply to current construction");
+        if(!g.overMarkerMaximumMm)missingCover<<Tr::tr("Measured maximum OD over label or Maximum radial label build including overlap");
+        if(!g.installationMaximumMm)missingCover<<Tr::tr("Maximum OD tube must pass (or applicable Installation sequence)");
+        if(!g.endAContactMm)missingCover<<Tr::tr("Measured minimum OD at cover end A");
+        if(!g.endBContactMm)missingCover<<Tr::tr("Measured minimum OD at cover end B");
+        if(!number(info,u"diametricalSlideAllowanceMm"))missingCover<<Tr::tr("Documented diametrical slide allowance");
+        if(!number(info,u"diametricalGripAllowanceMm"))missingCover<<Tr::tr("Documented diametrical grip allowance");
+        if(!info.value(u"temperatureC").isDouble())missingCover<<Tr::tr("Expected service temperature");
+        if(!processReviewed->isChecked())missingCover<<Tr::tr("Installation process reviewed for this exact material and assembly");
+        const auto missingText=[&]{return Tr::tr("MISSING:")+QStringLiteral("\n\u2022 ")+missingCover.join(QStringLiteral("\n\u2022 ")).toUpper();};
         QString coverRecommendation,compactCover;
         if(recommended){
             const auto candidateBounds=coverBounds(a,recommended,calculated->coverMm);
@@ -1004,11 +1017,19 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
         else if(!fitValid)coverRecommendation=fitError.toUpper();
         else if(!calculated||!offset)coverRecommendation=Tr::tr("RESOLVE COVERAGE LENGTH AND PLACEMENT");
         else if(!markerBasisMatches)coverRecommendation=Tr::tr("SELECT/REVIEW LABEL SIZE AND INSTALLED BUILD FIRST");
-        else if(!missingCover.isEmpty()){
-            coverRecommendation=Tr::tr("MISSING: %1").arg(missingCover.join(QStringLiteral("; ")).toUpper());
-            if(missingCover.size()>1)compactCover=Tr::tr("MISSING: %1 (+%2 INPUTS; BROWSE)").arg(missingCover.front().toUpper()).arg(missingCover.size()-1);
+        else if(missingCover.isEmpty())coverRecommendation=Tr::tr("NO CANDIDATE PASSES COVER SIZING BOUNDS");
+        if(calculated&&offset&&marker&&!missingCover.isEmpty()&&(!recommended||planningCover)){
+            const auto list=missingText();
+            if(!coverRecommendation.isEmpty())coverRecommendation+=u'\n';
+            coverRecommendation+=list;
+            compactCover=coverRecommendation;
         }
-        else coverRecommendation=Tr::tr("NO CANDIDATE PASSES COVER SIZING BOUNDS");
+        if(recommended&&suggestedCover==a.coverSleevingId){
+            coverRecommendation+=Tr::tr("\nRECOMMENDED PART ALREADY APPLIED");
+            // Keep the eligible compact row readable at the default height.
+            if(!compactCover.isEmpty())compactCover+=Tr::tr(" - ALREADY APPLIED");
+        }
+        reviewClear->setVisible(calculated&&marker&&(!recommended||planningCover));
         recCover->setText(compactCover.isEmpty()?coverRecommendation:compactCover);
         recCover->setToolTip(coverRecommendation);
         parts->markRecommendation(suggestedCover,coverRecommendation);useCover->setEnabled(recommended&&suggestedCover!=a.coverSleevingId);

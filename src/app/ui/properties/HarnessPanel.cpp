@@ -37,6 +37,7 @@ HarnessPanel::HarnessPanel(Document *document, QWidget *parent)
     , m_sleevingMargin(new QDoubleSpinBox(this))
 {
     fillUnitsCombo(m_units);
+    m_units->setAccessibleName(tr("Harness units"));
     auto *info = new QFormLayout;
     info->addRow(tr("&Name:"), m_name);
     info->addRow(tr("&Part number:"), m_partNumber);

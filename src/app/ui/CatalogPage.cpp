@@ -333,6 +333,9 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     packs->addAction(tr("Review missing DYMO and TE label materials"), this, [openPack] {
         openPack(libraryStore::bundledLabelMaterialsPath());
     });
+    packs->addAction(tr("Review missing installed lacing materials"), this, [openPack] {
+        openPack(QStringLiteral(":/catalog/updates/lacing-materials-2026-12.json"));
+    });
     packs->addAction(tr("Review missing DR-25 full size range"), this, [openPack] {
         openPack(libraryStore::bundledDr25ExpandedPath());
     });

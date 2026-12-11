@@ -91,6 +91,29 @@ jobs:
         run: cmake --preset release -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR"
       - name: Build
         run: cmake --build --preset release
+      - name: Verify project units lacing and clear fixture in native Windows dialogs
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:QT_QPA_PLATFORM = 'windows'
+          $env:TBH_LACING_CLEAR_SCREENSHOT_DIR = Join-Path $env:RUNNER_TEMP 'project-units-lacing-clear'
+          New-Item -ItemType Directory -Force -Path $env:TBH_LACING_CLEAR_SCREENSHOT_DIR | Out-Null
+          $listing = ctest --test-dir build/release --show-only=json-v1 | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { throw 'Could not read CTest manifest.' }
+          $exe = ($listing.tests | Where-Object { $_.name -eq 'tst_bootlibrary' }).command[0]
+          $log = Join-Path $env:TBH_LACING_CLEAR_SCREENSHOT_DIR 'project-units-lacing-clear.txt'
+          $test = Start-Process -FilePath $exe -ArgumentList 'projectUnitsLacingClearFixture', '-o', ('"' + $log + ',txt"') -WorkingDirectory (Split-Path -Parent $exe) -WindowStyle Hidden -PassThru
+          $null = $test.Handle
+          if (-not $test.WaitForExit(90000)) { Stop-Process -Id $test.Id; throw 'Units/lacing/clear fixture verification timed out.' }
+          Get-Content -LiteralPath $log
+          if ($test.ExitCode -ne 0) { throw "Units/lacing/clear fixture verification failed: $($test.ExitCode)" }
+      - name: Upload project units lacing and clear fixture and native evidence
+        if: runner.os == 'Windows' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CatalogReview1.22-test-projects
+          path: ${{ runner.temp }}/project-units-lacing-clear/
+          if-no-files-found: error
       - name: Verify optional materials fixture in native Windows dialogs
         if: runner.os == 'Windows'
         shell: pwsh
@@ -244,6 +267,7 @@ jobs:
           Copy-Item docs/CATALOG_REVIEW_1_19.md $catalogDir
           Copy-Item docs/CATALOG_REVIEW_1_20.md $catalogDir
           Copy-Item docs/CATALOG_REVIEW_1_21.md $catalogDir
+          Copy-Item docs/CATALOG_REVIEW_1_22.md $catalogDir
           Copy-Item docs/PRO8_BC_MATING_HEADERS_2026-12-08.md $catalogDir
           Copy-Item docs/PRO8_ABC_TERMINATION_2026-12-08.md $catalogDir
           $updates = Join-Path $catalogDir 'updates'
@@ -252,6 +276,7 @@ jobs:
           Copy-Item resources/catalog/updates/label-materials-2026-12.json $updates
           Copy-Item resources/catalog/updates/dr25-2026-12.json $updates
           Copy-Item resources/catalog/updates/dr25-expanded-2026-12.json $updates
+          Copy-Item resources/catalog/updates/lacing-materials-2026-12.json $updates
           $evidence = Join-Path $env:RUNNER_TEMP "catalog-verification"
           foreach ($fixtureFile in @("CatalogReview121_Label_Test.tbh","positive-label-branch.png","positive-label-editor.png","positive-label-browse.png","positive-cover-browse.png","positive-cover-assigned.png","positive-cover-installation-review.png")) {
             if (-not (Test-Path (Join-Path $evidence $fixtureFile))) { throw "Missing positive label verification: $fixtureFile" }

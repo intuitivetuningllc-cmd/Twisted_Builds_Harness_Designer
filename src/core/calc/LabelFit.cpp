@@ -215,18 +215,20 @@ QString labelClearCoverFit(const QJsonObject &r,const LabelGeometry &g,const QJs
         return Tr::tr("Outside guaranteed sizing window / measurement needed");
     QStringList missing;
     if(!e||!rec)missing<<Tr::tr("expanded/recovered bounds");
-    if(!g.overMarkerMaximumMm)missing<<Tr::tr("installed marker build or measured over-marker OD");
-    if(!g.installationMaximumMm)missing<<Tr::tr("maximum OD along actual insertion path (including required connector/boot if applicable)");
-    if(!g.endAContactMm||!g.endBContactMm)missing<<Tr::tr("minimum OD at BOTH cover-end contact zones");
+    if(!g.overMarkerMaximumMm)missing<<Tr::tr("Measured maximum OD over label or Maximum radial label build including overlap");
+    if(!g.installationMaximumMm)missing<<Tr::tr("Maximum OD tube must pass (including required connector/boot if applicable)");
+    if(!g.endAContactMm)missing<<Tr::tr("Measured minimum OD at cover end A");
+    if(!g.endBContactMm)missing<<Tr::tr("Measured minimum OD at cover end B");
     const auto applicationMin=value(r,u"applicationMinMm"),applicationMax=value(r,u"applicationMaxMm");
     if((applicationMin&&((g.endAContactMm&&*g.endAContactMm<*applicationMin)||(g.endBContactMm&&*g.endBContactMm<*applicationMin)))
         ||(applicationMax&&g.overMarkerMaximumMm&&*g.overMarkerMaximumMm>*applicationMax))
         return Tr::tr("Outside documented application diameter range");
-    if(planningOnly)return missing.isEmpty()?QString():Tr::tr("Unknown: %1").arg(missing.join(QStringLiteral("; ")));
-    if(!c||!grip)missing<<Tr::tr("positive documented diametrical slide and grip allowances");
-    if(!temp.isDouble()||!r.value(u"serviceMinC").isDouble()||!r.value(u"serviceMaxC").isDouble())missing<<Tr::tr("service temperature and documented range");
-    if(!info.value(u"installationProcessReviewed").toBool())missing<<Tr::tr("installation process applicability");
-    if(!missing.isEmpty())return Tr::tr("Unknown: %1").arg(missing.join(QStringLiteral("; ")));
+    if(planningOnly)return missing.isEmpty()?QString():Tr::tr("Unknown:\n\u2022 %1").arg(missing.join(QStringLiteral("\n\u2022 ")));
+    if(!c)missing<<Tr::tr("Documented diametrical slide allowance");
+    if(!grip)missing<<Tr::tr("Documented diametrical grip allowance");
+    if(!temp.isDouble()||!r.value(u"serviceMinC").isDouble()||!r.value(u"serviceMaxC").isDouble())missing<<Tr::tr("Expected service temperature and documented range");
+    if(!info.value(u"installationProcessReviewed").toBool())missing<<Tr::tr("Installation process reviewed for this exact material and assembly");
+    if(!missing.isEmpty())return Tr::tr("Unknown:\n\u2022 %1").arg(missing.join(QStringLiteral("\n\u2022 ")));
     return {};
 }
 const QJsonObject *recommendedMarker(const Library &library,const LabelGeometry &g,const LabelTextDimensions &t,const QString &color)
