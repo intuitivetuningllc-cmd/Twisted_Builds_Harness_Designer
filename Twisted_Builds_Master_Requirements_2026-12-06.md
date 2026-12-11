@@ -4867,7 +4867,7 @@ Missing, Layout A-B, Manage Layers > manual lacing row > Edit > Browse, search A
 Missing, existing ABC / D label, Recommended clear. Expected each missing input in its own bullet, Fit details button leads to inputs. Pending.
 
 #### Test 3
-Ready, existing ABC / D label, lower Use Recommended. Expected NB16104001 selected instead of None. Pending.
+Ready, existing ABC / D label, lower Use Recommended. Expected NB16104001 selected instead of None. Customer PASS on December 11, 2026. See §39.74.
 
 #### Test 4
 OK / Apply settings and save Test 3 copy, reopen label. Expected NB16104001 retained. Pending.
@@ -4893,3 +4893,10 @@ The customer intends to contribute the accumulated features upstream. The mainta
 - Suggested split for the latest preview, subject to existing upstream dependencies: (1) current-project units in Preferences, (2) installed-lacing catalog search and its necessary data, (3) actionable clear-cover diagnostics. Independently scoped earlier features can precede dependent work.
 
 **1.22 baseline.** [CI run 48704988503](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/48704988503) has successful Windows, Linux and macOS jobs. Section 39.72 records 21/21 test suites on each and identifies the macOS runner as Intel. The additional native UI evidence and portable application ZIP documented in that delivery are Windows-specific. Linux/macOS native GUI and packaged-application parity remain to be checked for the relevant batches. No runtime portability defect was established by this review. Prior customer acceptance and pending checks remain recorded in their original sections.
+
+### 39.74 — Automatic lengths, optional materials and compact Branch Layer Manager rows (December 11, 2026)
+
+- **Customer acceptance, Test 3 (§39.72).** In Lacing_Clear_Ready.tbh the customer changed label and cover length modes to Automatic and used Font suggestion with blank length overrides. The editor showed DYMO 18057 and RT-375 clear NB16104001 already applied. The fixture includes fit inputs. Save/reopen is the separate Test 4.
+- **Sizing default.** Start sleeving, label and clear-cover calculations with whichever layers the customer has actually assigned. Tape and lacing are independently optional. An absent material adds zero build and requires no manual entry or “not required” acknowledgment to calculate. Keep the advisory final-review checklist. Existing fit and installation inputs still apply.
+- **When the build changes.** Adding, editing, moving or removing either material must refresh the affected calculations and recommendations using its coverage and position relative to the sleeve, label and clear cover. Preserve manual assignments and flag any resulting fit issues. An installed layer whose peak or thickness is unknown must be identified as unknown. Verify no optional layers, tape alone, lacing alone, both, and removal back to baseline. Test 3 alone does not establish this matrix.
+- **Branch Layer Manager.** On first open and reopen, size each row to its content at the displayed column widths. Preserve wrapping for long part descriptions. Opening or resizing the dialog must not require moving a layer or change the project. [UI change](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/commit/872b88178d46cd3d669226997d557ca42984f73c). A standalone Linux Qt 5 widget reproduction matched first-open and refreshed heights with the change. Qt 6 application verification on Windows, Linux and macOS and customer first-open confirmation are outstanding.
