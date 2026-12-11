@@ -4950,3 +4950,33 @@ The customer confirmed the workflow is working. These observations update the pe
 - **DTM06-12SD schematic and mating face confirmed.** J1 shows 12 pins and the D-key mating face with 6 through 1 across the top and 7 through 12 across the bottom. The compatible mate shown is DTM04-12PD.
 - **Comparison location clarified.** Click the part name in Review Catalog Import. The lower pane lists Existing first and Incoming farther down. For 0413-204-2005 the incoming compatibleConnectors list retains DTM04-4P and DTM06-4S and adds DTM04-12PD and DTM06-12SD.
 - **Still pending.** Retain unreported checks in the guide, including terminal and cavity plug assignments, project save and reopen, and the final repeat import with no changes. Previously accepted results stand.
+
+### 39.78 — EMU PRO 8 follow-up and numbered message reference (December 11, 2026)
+
+**Customer report and scope.** The customer reconfirmed that PRO 8 A/B/C still do not appear together with their pin functions. Keep 043, §39.24.4 and §39.75 OPEN. The [1.22 Part number search](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/9fa282b486d95e7b964cfcf851a785369cd4c5a4/src/app/ui/properties/ConnectorPanel.cpp#L1079-L1118) lists individual connector parts with aliases. The PRO 8 termination pack can identify hardware. Selecting a housing and confirming schematic positions gives no device-level function mapping. The DTM D-key results in §39.77 stand and the unreported checks there and separate §39.74 work stay open. No repeat import is needed for the PRO 8 report.
+
+**Next recommended library batch under 089.** Add a versioned EMU PRO 8 device definition and independent tests for all 94 pin references. Keep it separate from standalone TE parts. The source is [ECUMaster EMU PRO 8 Pinout v1.0](https://ecumaster.com/files/EMU_PRO/EMU_PRO_8_Pinout_v1.0.pdf), dated 2023-02-24, p. 1 for housing numbers, pp. 4–6 for functions and p. 7 for revision. A is 4-1437290-1 (34), B is 1473416-1 (26) and C is 4-1437290-0 (34).
+
+The following compact comparison was checked against all 94 distinct positions in that table. Each line runs in ascending device pin order. The padded row limits are for reading only. Use the manufacturer functions and qualifiers for display. These abbreviations are for checking the data only. They describe neither a mating-face layout nor a particular vehicle's wiring.
+
+```text
+A01–A10   IGN8 INJ1 INJ2 INJ3 INJ4 INJ5 INJ6 INJ7 INJ8 IGN7
+A11–A20   PGND 5VA D2 D4 D8 D6/turbo PGND IGN6 PGND DGND
+A21–A30   D1/crank D3 D7 D5/turbo AUX9 IGN5 IGN4 IGN3 IGN2 IGN1
+A31–A34   CAN1H/PC CAN1L/PC CAN2H CAN2L
+B01–B10   AUX1/heater AUX2/heater AUX3/heater AUX4/heater AUX5 AUX6 AUX7 12V DGND/flash USB-/flash
+B11–B20   USB+/flash 5VA/flash AUX8 12V 12VSW K1 K2 W2VGND PGND W1IP
+B21–B26   W1VS W1RCAL W1VGND W2IP W2VS W2RCAL
+C01–C10   AUX10 AUX11 AUX12 AN7 AN10/2k2 HB1A HB2B HB3A HB2A AN1/MAP
+C11–C20   AN3 AN5 AN8 AN11/2k2 AN13/1k AN15/330R HB3B AN2 AN4 AN6
+C21–C30   AN9/2k2 AN12/2k2 AN14/1k AN16/100R HB1B LIN 5VB 5VB AGND PGND
+C31–C34   PA1 PA2 PA3 PA4
+```
+
+- IGN, INJ, AUX, D, AN, PA, HB and K identify ignition, injector, auxiliary, digital, analog, precision analog, H-bridge and knock channels respectively. Retain lettered H-bridge outputs, CAN high/low, USB polarity and LIN.
+- PGND, DGND and AGND distinguish power, digital and analog grounds. Keep 5VA/5VB sources separate. 12V denotes the supply and 12VSW the switch input. W1/W2 denote the respective LSU 4.9 wideband channels with the stated signal suffix.
+- Slash suffixes preserve the device-specific notes for turbo, crank, PC communication, wideband heater, flash drive, MAP and analog pull resistance. Preserve these distinctions in the preset.
+
+**Separate dependent change when package work is in scope under 089.** Offer an explicit named group entry through the exact §39.75 customer path. A deliberate selection of a named group member must place A/B/C once. Reuse a pristine placeholder if present. Protect wired and customized connectors. Preserve Base Function independently of editable labels and wiring. Keep ordinary housing selection independent, without fabricated cavity geometry or wires. Test Cancel, Undo/Redo as a unit, save/reopen, no duplicate BOM quantities, a second independent ECU and no extra members on refresh. Verify each small batch on Windows, Linux and macOS. Do not report placement as delivered on the strength of data tests alone.
+
+**Requested message list.** Prepared `Twisted_Builds_1.22_Message_Finder.html` and `Twisted_Builds_1.22_Message_Guide.pdf` from the [CatalogReview1.22 source](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/tree/9fa282b486d95e7b964cfcf851a785369cd4c5a4). The reviewed set covers 150 source/header files, all 12 Problem kinds and additional dialogs and data checks. Entries 001–104 cover the Problems panel, 105–266 catalog/import, 267–345 schematic/layout, 346–484 protection/labels and 485–594 files/output. These are guide references. The classification separates errors, blocked actions, warnings, review prompts and information. Combined messages and variable system, Qt and parser details may differ. Verified matching text, explanations and source links for all 594 entries in HTML and the 44-page PDF. The local Chromium launcher had no browser binary. Tested the search script separately in Node with all 594 numbers, each filter option and sample phrases. This is a documentation update only. No new application build, three-OS runtime verification or customer acceptance is claimed.
