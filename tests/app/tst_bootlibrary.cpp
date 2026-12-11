@@ -3906,12 +3906,13 @@ private slots:
                 } else if (auto *message = qobject_cast<QMessageBox *>(modal); message && phase == 2) {
                     summaryOk = repeat ? message->text().contains(u"0 records added, 0 changed"_s)
                         : message->text().contains(u"%1 record(s) added, %2 changed"_s.arg(adds).arg(changes));
+                    if (!summaryOk) qWarning().noquote() << "DTM import unexpected summary:" << message->text();
                     phase = 3; message->accept();
                 } else if (auto *review = qobject_cast<QDialog *>(modal)) {
                     auto *table = named<QTableWidget>(*review, u"Import decisions"_s);
                     auto *buttons = review->findChild<QDialogButtonBox *>();
                     if (!table || !buttons) return;
-                    if (phase == 3 && repeat) { phase = 4; buttons->button(QDialogButtonBox::Cancel)->click(); return; }
+                    if (phase == 3 && repeat) { phase = 4; QTimer::singleShot(0, buttons->button(QDialogButtonBox::Cancel), &QPushButton::click); return; }
                     if (phase != 1) return;
                     int a = 0, c = 0, l = 0, d = 0;
                     reviewOk = table->rowCount() == 7;
@@ -3926,13 +3927,17 @@ private slots:
                     }
                     reviewOk &= a == adds && c == changes && l == locked && d == (repeat ? 7-locked : 0);
                     phase = 2;
-                    buttons->button(cancel ? QDialogButtonBox::Cancel : QDialogButtonBox::Apply)->click();
+                    // Apply opens a nested summary message; queue the click so the
+                    // repeating driver is not blocked inside its own timeout.
+                    QTimer::singleShot(0, buttons->button(cancel ? QDialogButtonBox::Cancel : QDialogButtonBox::Apply), &QPushButton::click);
                 }
             });
             driver.start(20); timeout.start(8000);
             action->trigger();
             driver.stop(); timeout.stop();
-            return reviewOk && (cancel ? phase == 2 : summaryOk);
+            const bool ok = reviewOk && (cancel ? phase == 2 : summaryOk);
+            if (!ok) qWarning() << "DTM import driver:" << phase << reviewOk << summaryOk << adds << changes << locked << cancel << repeat;
+            return ok;
         };
         LibraryDialog first(fresh);
         QVERIFY(import(first, 4, 3, 0, true, false));
