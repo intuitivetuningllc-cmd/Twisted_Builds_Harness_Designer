@@ -3896,13 +3896,29 @@ private slots:
             bool reviewOk = false, summaryOk = false;
             QTimer driver, timeout;
             connect(&timeout, &QTimer::timeout, &library, [] {
-                if (auto *modal = qobject_cast<QDialog *>(QApplication::activeModalWidget())) modal->reject();
+                if (auto *modal = qobject_cast<QDialog *>(QApplication::activeModalWidget())) {
+                    qWarning().noquote() << "DTM import timed out in" << modal->windowTitle();
+                    if (auto *message = qobject_cast<QMessageBox *>(modal)) qWarning().noquote() << message->text();
+                    modal->reject();
+                }
             });
             connect(&driver, &QTimer::timeout, &library, [&] {
                 auto *modal = QApplication::activeModalWidget();
                 if (auto *files = qobject_cast<QFileDialog *>(modal); files && phase == 0) {
-                    phase = 1; files->selectFile(packPath);
-                    QMetaObject::invokeMethod(files, "accept", Qt::QueuedConnection);
+                    // QFileDialog remembers its previous directory. On repeated
+                    // imports selectFile() can race the asynchronous file model.
+                    // Enter the full path in the real filename editor after the
+                    // dialog has opened, then activate its Open button.
+                    auto *filename = files->findChild<QLineEdit *>(u"fileNameEdit"_s);
+                    auto *box = files->findChild<QDialogButtonBox *>();
+                    auto *open = box ? box->button(QDialogButtonBox::Open) : nullptr;
+                    if (!filename || !open) return;
+                    files->setDirectory(temp.path());
+                    phase = 1;
+                    QTimer::singleShot(150, files, [filename,open,packPath] {
+                        filename->setText(packPath);
+                        QTimer::singleShot(0, open, &QPushButton::click);
+                    });
                 } else if (auto *message = qobject_cast<QMessageBox *>(modal); message && phase == 2) {
                     summaryOk = repeat ? message->text().contains(u"0 records added, 0 changed"_s)
                         : message->text().contains(u"%1 record(s) added, %2 changed"_s.arg(adds).arg(changes));
