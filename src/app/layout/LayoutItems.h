@@ -134,6 +134,7 @@ public:
     void setEnds(const QPointF &a, const QPointF &b);
     // Caption along the line: the length, then optional detail drawn dimmer.
     void setCaption(const QString &lengthText, const QString &detailText);
+    QString lengthCaption() const { return m_lengthText; }
     // A routed wire, drawn as one colored stripe of the bundle.
     struct WireStripe
     {

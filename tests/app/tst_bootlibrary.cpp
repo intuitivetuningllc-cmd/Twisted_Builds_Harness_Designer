@@ -3156,8 +3156,19 @@ private slots:
             QTest::mouseClick(editMenu,Qt::LeftButton,Qt::NoModifier,editMenu->actionGeometry(prefs).center());
             return handled;
         };
-        const auto lengthShown=[&](Units u){selectBranch();auto *line=named<QLineEdit>(*props,u"Segment length"_s);
-            return line&&line->text()==formatLength(200,u,false)&&current().lengthMm==200;};
+        const auto lengthShown=[&](Units u){
+            selectBranch();
+            // LayoutScene schedules its refresh at the next event-loop turn.
+            // Check the actual painted caption as well as the Properties field.
+            QCoreApplication::processEvents();QTest::qWait(60);
+            auto *line=named<QLineEdit>(*props,u"Segment length"_s);
+            QString caption;
+            for(auto *item:layout->view()->scene()->items())
+                if(item->type()==LayoutSegmentItemType)caption=static_cast<LayoutSegmentItem *>(item)->lengthCaption();
+            qInfo()<<"Canvas units caption"<<caption;
+            return line&&line->text()==formatLength(200,u,false)&&current().lengthMm==200
+                &&caption.startsWith(formatLength(200,u));
+        };
         QVERIFY(preferencesClick(Units::Millimeters,Units::Centimeters,true,{}));
         QCOMPARE(doc->model()->harness().info.units,Units::Millimeters);QCOMPARE(doc->undoStack()->count(),0);
         QCOMPARE(preferences::defaultUnits(),Units::Centimeters);
