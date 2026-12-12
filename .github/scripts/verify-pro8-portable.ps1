@@ -51,7 +51,7 @@ $copy = Join-Path $copyDir 'Portable_Pro8_Check.tbh'
 Copy-Item -LiteralPath $Blank -Destination $copy
 $originalHash = (Get-FileHash -LiteralPath $Blank).Hash
 $copyHash = (Get-FileHash -LiteralPath $copy).Hash
-$app = Start-Process -FilePath $Exe -ArgumentList ('"' + $copy + '"') -WorkingDirectory (Split-Path -Parent $Exe) -WindowStyle Hidden -PassThru
+$app = Start-Process -FilePath $Exe -ArgumentList ('"' + $copy + '"') -WorkingDirectory (Split-Path -Parent $Exe) -PassThru
 $null = $app.Handle
 
 try {
