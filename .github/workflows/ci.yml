@@ -180,7 +180,7 @@ jobs:
           [xml]$results = Get-Content -Raw -LiteralPath $log
           $pro8 = $results.testsuite.testcase | Where-Object { $_.name -eq 'tst_pro8placement' }
           if ($pro8.status -ne 'run' -or $pro8.failure) { throw 'Missing successful PRO 8 placement test in CTest report.' }
-          $pro8.'system-out' | Set-Content -LiteralPath (Join-Path $env:TBH_PRO8_EVIDENCE_DIR 'developer-test.txt')
+          @("tst_pro8placement passed in $($pro8.time) seconds on native Windows.", $pro8.'system-out') | Set-Content -LiteralPath (Join-Path $env:TBH_PRO8_EVIDENCE_DIR 'developer-test.txt')
           Copy-Item docs/CATALOG_REVIEW_1_23.md (Join-Path $env:TBH_PRO8_EVIDENCE_DIR 'START_HERE.md')
           foreach ($file in @('Pro8_Blank_Test.tbh','Pro8_Grouped_Test.tbh','Pro8_Existing_Wiring_Test.tbh','Pro8_Dual_ECU_Test.tbh','01-search-pro8.png','02-complete-ecu-result.png','02-package-review.png','03-three-connectors.png','04-base-functions.png','05-circuit-edited.png','06-reopened.png')) {
             if (-not (Test-Path -LiteralPath (Join-Path $env:TBH_PRO8_EVIDENCE_DIR $file))) { throw "Missing PRO 8 evidence: $file" }

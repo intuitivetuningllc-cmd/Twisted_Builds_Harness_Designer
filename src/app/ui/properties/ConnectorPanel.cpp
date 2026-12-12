@@ -750,7 +750,8 @@ ConnectorPanel::ConnectorPanel(Document *document, QWidget *parent)
             m_housings->popup()->hide();
             if (const auto &definition = pro8Definition(); definition)
                 emit deviceGroupRequested(m_id, *definition);
-            refresh();
+            // Let the line edit finish handling completion before restoring the saved SKU.
+            QTimer::singleShot(0, this, &ConnectorPanel::refresh);
             return;
         }
         const auto pn = choice.data(Qt::UserRole).toString();

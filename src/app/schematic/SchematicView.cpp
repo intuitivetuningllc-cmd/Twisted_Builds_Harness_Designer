@@ -1211,7 +1211,9 @@ void SchematicView::placeDeviceGroup(const QString &anchorId, const io::DeviceDe
     Selection selection;
     selection.connectors = {firstId};
     m_selection->setSelection(selection);
-    zoomToFit();
+    const QRectF groupBounds = footprint.translated(origin);
+    focusDrawingPoint(groupBounds.center());
+    fitInView(groupBounds.adjusted(-24, -24, 24, 24), Qt::KeepAspectRatio);
 }
 
 void SchematicView::addSplice()

@@ -264,16 +264,31 @@ private slots:
 
         const auto placed = h.connectors;
         const auto positions = h.schematic.placements;
+        QRectF groupBounds;
         for (size_t a = 0; a < placed.size(); ++a) {
             auto *item = view->schematicScene()->connectorItem(placed[a].id);
             QVERIFY(item && item->isVisible());
+            groupBounds |= item->sceneBoundingRect();
             for (size_t b = 0; b < a; ++b) {
                 const auto *other = view->schematicScene()->connectorItem(placed[b].id);
                 QVERIFY(!item->sceneBoundingRect().intersects(other->sceneBoundingRect()));
             }
         }
-        view->zoomToFit();
-        QVERIFY(capture(window, u"03-three-connectors.png"_s));
+        QTRY_COMPARE(partNumber->text(), u"4-1437290-1"_s);
+        QVERIFY(view->viewport()->rect().contains(view->mapFromScene(groupBounds).boundingRect()));
+        if (qEnvironmentVariableIsSet("TBH_PRO8_EVIDENCE_DIR")) {
+            for (auto *action : window.findChildren<QAction *>()) {
+                if (action->text() == u"&Highlight Related Items" && action->isChecked()) {
+                    action->trigger();
+                    break;
+                }
+            }
+            props->hide();
+            QCoreApplication::processEvents();
+            view->fitInView(groupBounds.adjusted(-24, -24, 24, 24), Qt::KeepAspectRatio);
+            QVERIFY(capture(window, u"03-three-connectors.png"_s));
+            props->show();
+        }
         undo->undo();
         QCOMPARE(h.connectors, std::vector<Connector>{anchor});
         QVERIFY(h.schematic.placements == before);
@@ -315,6 +330,7 @@ private slots:
         QCOMPARE(h.connectors, edited);
         verifyGroup(h, firstInstance, false);
         selectConnector(anchor.id);
+        view->focusDrawingPoint(view->schematicScene()->connectorItem(anchor.id)->sceneBoundingRect().center());
         QVERIFY(capture(window, u"06-reopened.png"_s));
         QCOMPARE(pins->data(pins->index(1, PinTableModel::Circuit)).toString(), u"Cylinder 1 Injector"_s);
         QCOMPARE(pins->data(pins->index(1, PinTableModel::BaseFunction)).toString(), u"Injector 1"_s);
