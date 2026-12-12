@@ -181,10 +181,12 @@ jobs:
           $pro8 = $results.testsuite.testcase | Where-Object { $_.name -eq 'tst_pro8placement' }
           if ($pro8.status -ne 'run' -or $pro8.failure) { throw 'Missing successful PRO 8 placement test in CTest report.' }
           @("tst_pro8placement passed in $($pro8.time) seconds on native Windows.", $pro8.'system-out') | Set-Content -LiteralPath (Join-Path $env:TBH_PRO8_EVIDENCE_DIR 'developer-test.txt')
-          Copy-Item docs/CATALOG_REVIEW_1_26.md $env:TBH_PRO8_EVIDENCE_DIR
-          Copy-Item docs/CATALOG_REVIEW_1_27.md (Join-Path $env:TBH_PRO8_EVIDENCE_DIR 'START_HERE.md')
+          Copy-Item docs/CATALOG_REVIEW_1_28.md (Join-Path $env:TBH_PRO8_EVIDENCE_DIR 'START_HERE.md')
           foreach ($file in @('CatalogReview127_DTM.tbh','schematic-dtm-standard.png','layout-dtm-e007-booted.png')) {
             if (-not (Test-Path -LiteralPath (Join-Path $env:TBH_PRO8_EVIDENCE_DIR $file))) { throw "Missing DTM housing evidence: $file" }
+          }
+          foreach ($file in @('CatalogReview128_DT2.tbh','CatalogReview128_DT4.tbh','CatalogReview128_DT2_Booted.tbh','CatalogReview128_DT4_Booted.tbh','layout-dt2-e008-booted.png','layout-dt4-e008-booted.png','catalog-128-update-review.png')) {
+            if (-not (Test-Path -LiteralPath (Join-Path $env:TBH_PRO8_EVIDENCE_DIR $file))) { throw "Missing 1.28 evidence: $file" }
           }
           foreach ($file in @('Pro8_Blank_Test.tbh','Pro8_Grouped_Test.tbh','Pro8_Existing_Wiring_Test.tbh','Pro8_Dual_ECU_Test.tbh','01-search-pro8.png','02-complete-ecu-result.png','02-package-review.png','03-three-connectors.png','04-base-functions.png','05-circuit-edited.png','06-reopened.png')) {
             if (-not (Test-Path -LiteralPath (Join-Path $env:TBH_PRO8_EVIDENCE_DIR $file))) { throw "Missing PRO 8 evidence: $file" }
@@ -247,7 +249,7 @@ jobs:
           $env:TBH_FONT_METRICS_FILE = Join-Path $env:RUNNER_TEMP 'label-font-metrics-150.txt'
           $env:QT_SCALE_FACTOR = '1.5'
           $scaledLog = Join-Path $env:RUNNER_TEMP 'label-scale-verification.txt'
-          $test = Start-Process -FilePath $exe -ArgumentList 'labelFontHardLines', 'expandableCatalogProductPictures', '-o', ('"' + $scaledLog + ',txt"') -WorkingDirectory (Split-Path -Parent $exe) -WindowStyle Hidden -PassThru
+          $test = Start-Process -FilePath $exe -ArgumentList 'labelFontHardLines', 'expandableCatalogProductPictures', 'linkedHousingAndBootProperties', '-o', ('"' + $scaledLog + ',txt"') -WorkingDirectory (Split-Path -Parent $exe) -WindowStyle Hidden -PassThru
           $null = $test.Handle
           if (-not $test.WaitForExit(30000)) { Stop-Process -Id $test.Id; throw 'Scaled font test timed out.' }
           Get-Content -LiteralPath $scaledLog
@@ -310,6 +312,8 @@ jobs:
           Copy-Item docs/CATALOG_REVIEW_1_25.md $catalogDir
           Copy-Item docs/CATALOG_REVIEW_1_26.md $catalogDir
           Copy-Item docs/CATALOG_REVIEW_1_27.md $catalogDir
+          Copy-Item docs/CATALOG_REVIEW_1_28.md $catalogDir
+          Copy-Item docs/catalog-research/CATALOG_REVIEW_1_28_EVIDENCE.md $catalogDir
           Copy-Item docs/catalog-research/CATALOG_REVIEW_1_25_EVIDENCE.md $catalogDir
           Copy-Item docs/PRO8_BC_MATING_HEADERS_2026-12-08.md $catalogDir
           Copy-Item docs/PRO8_ABC_TERMINATION_2026-12-08.md $catalogDir
@@ -323,20 +327,26 @@ jobs:
           Copy-Item resources/catalog/updates/te-dtm-12-key-d-2026-12.json $updates
           Copy-Item resources/catalog/updates/catalog-review-1-24-2026-12.json $updates
           $reviewed = @(Import-Csv -LiteralPath $catalogCsv)
-          if ($reviewed.Count -ne 436) { throw "Expected 436 bundled records, found $($reviewed.Count)." }
+          if ($reviewed.Count -ne 497) { throw "Expected 497 bundled records, found $($reviewed.Count)." }
           $counts = $reviewed | Group-Object -Property Category | Sort-Object Name
           if ($counts.Count -ne 13) { throw "Expected 13 bundled categories, found $($counts.Count)." }
           $counts | Select-Object Name, Count | Format-Table | Out-String | Tee-Object -FilePath (Join-Path $catalogDir 'installed-counts.txt')
-          foreach ($pack in @('hd30-hdp20-reviewed-2026-12.json','solid-jiffy-ecumaster-reviewed-2026-12.json','dtm-boot-options-2026-12.json')) {
+          $reviewedIdentities = @{}
+          foreach ($pack in @('hd30-hdp20-reviewed-2026-12.json','solid-jiffy-ecumaster-reviewed-2026-12.json','dtm-boot-options-2026-12.json','dt-family-variants-and-locks-2026-12.json','superseal-autosport-hdp20-2026-12.json')) {
             $source = Join-Path 'resources/catalog/updates' $pack
             $definition = Get-Content -Raw -LiteralPath $source | ConvertFrom-Json
-            $expected = @($definition.catalogParts | ForEach-Object { "$($_.manufacturer)|$($_.partNumber)|$($_.category)|$($_.type)" })
-            $actual = @($reviewed | Where-Object { $_.'Catalog pack version' -ceq $definition.catalogPackVersion } |
-                ForEach-Object { "$($_.Manufacturer)|$($_.'Part number')|$($_.Category)|$($_.Type)" })
-            if ($actual.Count -ne $expected.Count -or (Compare-Object $expected $actual -CaseSensitive)) {
-              throw "Packaged catalog differs from $pack."
+            foreach ($part in $definition.catalogParts) {
+              $identity = "$($part.manufacturer)|$($part.partNumber)|$($part.category)|$($part.type)"
+              $reviewedIdentities[$identity] = $definition.catalogPackVersion
             }
             Copy-Item -LiteralPath $source -Destination $updates
+          }
+          $expected = @($reviewedIdentities.GetEnumerator() | ForEach-Object { "$($_.Key)|$($_.Value)" })
+          $versions = @($reviewedIdentities.Values | Select-Object -Unique)
+          $actual = @($reviewed | Where-Object { $_.'Catalog pack version' -cin $versions } |
+              ForEach-Object { "$($_.Manufacturer)|$($_.'Part number')|$($_.Category)|$($_.Type)|$($_.'Catalog pack version')" })
+          if ($actual.Count -ne $expected.Count -or (Compare-Object $expected $actual -CaseSensitive)) {
+            throw 'Packaged catalog differs from the composed reviewed packs.'
           }
           $evidence = Join-Path $env:RUNNER_TEMP "catalog-verification"
           foreach ($fixtureFile in @("CatalogReview121_Label_Test.tbh","positive-label-branch.png","positive-label-editor.png","positive-label-browse.png","positive-cover-browse.png","positive-cover-assigned.png","positive-cover-installation-review.png")) {
@@ -358,6 +368,7 @@ jobs:
           }
           $pro8 = Join-Path $env:RUNNER_TEMP 'pro8-test-projects'
           & .github/scripts/verify-windows-startup.ps1 -Exe (Join-Path $stage 'bin/twisted-harness-designer.exe') -Project (Join-Path $pro8 'Pro8_Grouped_Test.tbh') -PreviewName $previewName | Tee-Object -FilePath (Join-Path $pro8 'startup-verification.txt')
+          & .github/scripts/verify-windows-startup.ps1 -Exe (Join-Path $stage 'bin/twisted-harness-designer.exe') -Project (Join-Path $pro8 'CatalogReview128_DT4_Booted.tbh') -PreviewName $previewName | Tee-Object -FilePath (Join-Path $pro8 'startup-dt4-booted.txt')
           $exe = (Resolve-Path -LiteralPath (Join-Path $stage 'bin/twisted-harness-designer.exe')).Path
           $photo = Join-Path $env:RUNNER_TEMP 'DTM04-4P-reference.jpg'
           # This explicitly fetched developer fixture is private to the runner.
@@ -375,7 +386,7 @@ jobs:
             if (Test-Path -LiteralPath $photo) { Remove-Item -LiteralPath $photo }
           }
           Copy-Item -LiteralPath (Join-Path $evidence 'enlarged-dtm04-4p.png') -Destination (Join-Path $pro8 '21-verified-dtm-wire-entry.png')
-          foreach ($file in @('22-packaged-dtm-light.png','23-packaged-dtm-dark.png','24-packaged-dtm-pinout.png','25-packaged-hdp20-unavailable.png','26-packaged-clamp-photo-state.png','packaged-photo-search-verification.txt')) {
+          foreach ($file in @('22-packaged-dtm-light.png','23-packaged-dtm-dark.png','24-packaged-dtm-pinout.png','25-packaged-hdp20-unavailable.png','26-packaged-clamp-photo-state.png','27-packaged-dt4-e008-pinout.png','packaged-photo-search-verification.txt')) {
             if (-not (Test-Path -LiteralPath (Join-Path $pro8 $file))) { throw "Missing portable product evidence: $file" }
           }
           Copy-Item -Recurse -LiteralPath $evidence -Destination (Join-Path $catalogDir "verification")
@@ -384,6 +395,7 @@ jobs:
           Set-Content -Path (Join-Path $stage BUILD-COMMIT.txt) -Value $sha
           Set-Content -Path (Join-Path $stage BUILD-PREVIEW.txt) -Value $previewName
           Set-Content -Path (Join-Path $pro8 BUILD-COMMIT.txt) -Value $sha
+          Set-Content -Path (Join-Path $pro8 BUILD-PREVIEW.txt) -Value $previewName
           "WINDOWS_BUILD_SHA=$sha" >> $env:GITHUB_ENV
           "WINDOWS_PREVIEW_NAME=$previewName" >> $env:GITHUB_ENV
       - name: Upload portable Windows folder

@@ -5624,3 +5624,48 @@ Report A1–A4 and B1–B4 separately with the actual tested version. If a later
 **3. Deliver an integrated 1.28 preview.** Use the established catalog and update workflow, with tests, documentation and necessary packaging changes only. Preserve existing profiles, user edits, projects, aliases, search, offline use and past acceptance. Keep commits focused. Verify clean install, upgrades from both 1.26 and 1.27, repeated application without duplicates, exact variant search, wrong-key exclusions, relevant compatibility paths, project and BOM/CSV round trips. Derive new search and category counts from verified records. Check all 13 categories and reconcile exports against the reviewed data. Report the actual coverage gain, remaining holds and evidence links.
 
 Run all applicable suites on Windows, Linux and macOS for the exact 1.28 commit. Verify the packaged Windows app offline, including scaling, both themes, photos and pinouts. Deliver matching Windows x64 and test-project ZIPs, verified commit IDs, SHA-256 values, direct links, example projects, screenshots and one numbered START_HERE guide. Include A1–A4 and B1–B4 from §39.98 with 1.28-specific counts, then add C checks for new verified parts and the update path. Keep customer results pending until reported. Preserve 1.23–1.25 acceptance. Record changes, failures, corrections and remaining work in the master. No main changes, force push, upstream PR, release or closure of issue #2. Follow AGENTS.md for the final completion report.
+
+### 39.100 CatalogReview1.27 integrated developer checkpoint
+
+**December 12, 2026.** The fork's feature branch had the 1.27 requirements and no application patch. The local branch fast-forwarded through the four remote requirements commits ending at `c47a6fd`. The private starter ZIP matched the SHA-256 in §39.99. It was extracted outside the repository and verified against its manifest. The supplied patch matched §39.97, applied cleanly once and produced all 28 expected blob hashes. Commit `501df2ea063f1c9b7676ab4e39e6e59025116d6e` is the integrated 1.27 application checkpoint.
+
+| Developer environment | Actual checkpoint result |
+|---|---|
+| Windows Server 2022 x64, Qt 6.8.3 | 23/23 suites in 68.78 s. Native Qt evidence, portable catalog and project checks passed. [Windows job](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/49013633552/job/150758520349) |
+| Ubuntu 24.04 x64, Qt 6.8.3 | 23/23 suites in 34.09 s, including offscreen Qt GUI regressions. [Linux job](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/49013633552/job/150758520323) |
+| Intel macOS 15, Qt 6.8.3 | 23/23 suites in 120.13 s, including offscreen Qt GUI regressions. [macOS job](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/49013633552/job/150758520009) |
+| Local Windows x64, Qt 6.8.3 | 23/23 suites in 59.54 s. The DTM switch preserves reversed pin order, circuits and wire endpoints. The selected separate boot persists through Save and Reopen and is counted once in the BOM. |
+
+Both checkpoint ZIPs were downloaded and passed SHA-256, CRC, clean extraction and embedded commit checks. The portable application exported 436 bundled records with 406 assignable, 30 catalog-only and eight verified connector pinouts. Both ready-to-open 1.27 examples were inspected. These are developer checkpoint packages. Customer results continue in the combined 1.28 guide.
+
+| Checkpoint download | SHA-256 |
+|---|---|
+| [CatalogReview1.27_Windows_x64.zip](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/49013633552/artifacts/16633619259) | `60e45e085730940fde081242cf5907b0649a01d0e533918a6154d68b59c696e1` |
+| [CatalogReview1.27_Test_Projects.zip](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/49013633552/artifacts/16634210243) | `bd0d096145504869b2324bf377b9ed8e111a1b157bdaa57321d6d69c25db10d2` |
+
+### 39.101 CatalogReview1.28 catalog integration
+
+**December 12, 2026.** Requirements 089, 093 and 095 continue on `feature/catalog-stage-2a`. The two reviewed offline packs add 61 records and enrich ten existing identities. The first includes DT, DTM and DTP housings, size-16 contacts, secondary locks, boots and backshells. The second includes keyed 26-position AMP SUPERSEAL 1.0 headers, N-key DEUTSCH Autosport mates, HDP20 adapter variants and exact accessory assignments. Their file names and version identifiers are `dt-family-variants-and-locks-2026-12.json` at `dt-family-variants-and-locks-2026-12.1` and `superseal-autosport-hdp20-2026-12.json` at `superseal-autosport-hdp20-2026-12.1`. [Reviewed identities, exact sources and holds](docs/catalog-research/CATALOG_REVIEW_1_28_EVIDENCE.md)
+
+- **Update Library.** Fresh profiles include the current baseline. Existing profiles can review both packs in one menu action, with changes to existing rows explicitly opt-in and original project and catalog references retained. The cumulative action shows 63 additions from stock 1.26 and 61 from stock 1.27, with ten reviewable revisions in either case. Regression checks cover a locked housing, customer-defined record, approved change, subsequent import with zero additions and exactly composed pack records.
+- **Verified DT variants.** Two- and four-way pairs use the existing housing and boot controls. Select standard **DT06-2S** or **DT06-4S** with optional TE **DT2S-BT** or **DT4S-BT**. Switch to exact **DT06-2S-E008** or **DT06-4S-E008** with ProWire **RBT-DT2** or **RBT-DT4** available separately. Both numbered rear views are sourced individually. The DTM six- and three-way E007 work still needs exact counterpart evidence. The separately searchable two-way DTM E007 plug has its own verified wire-entry view and boot fit. Its automatic switch stays unavailable until the standard DTM06-2S map is established.
+- **Photo review.** Nine supplier images matched the staged checksums. The exact three-quarter angles and restrictions are recorded as references. BuyDeutsch, Race Spec, ProWire and MilSpec kit versus component identities remain distinct. No new image met the precision and redistribution requirements for bundling. Offline user-supplied photos and independently verified pinouts remain separate. Issue #2 and earlier acceptance remain open and preserved respectively.
+
+| Category | 1.27 | 1.28 | Assignable in 1.28 | Catalog only in 1.28 | Verified connector pinouts |
+|---|---:|---:|---:|---:|---:|
+| Wires & Cables | 4 | 4 | 3 | 1 | — |
+| Connectors | 214 | 232 | 232 | 0 | 13 |
+| Contacts, Seals & Plugs | 98 | 128 | 102 | 26 | — |
+| Sleeving | 37 | 37 | 37 | 0 | — |
+| Boots & Backshells | 31 | 44 | 23 | 21 | — |
+| Heat Shrink | 18 | 18 | 18 | 0 | — |
+| Labels & Markers | 13 | 13 | 13 | 0 | — |
+| Tape & Wrap | 6 | 6 | 6 | 0 | — |
+| Lacing & Ties | 3 | 3 | 3 | 0 | — |
+| Crimp Terminations | 2 | 2 | 2 | 0 | — |
+| Splices & Shield Terminations | 5 | 5 | 3 | 2 | — |
+| Adhesives | 2 | 2 | 2 | 0 | — |
+| Mounting Hardware | 3 | 3 | 3 | 0 | — |
+| **Total** | **436** | **497** | **447** | **50** | **13** |
+
+Zero bundled product photos in each category. The 1.28 stock DTM prefix results are **61, 29, 13, 16, 1, 1, 4** in the query order in §39.98. Earlier stock counts and customer acceptance remain historical. The 20 supplier holds, keyed circular pinouts, DTM automatic switches with insufficient numbered views, 1.25 exceptions, PRO 8 B physical view, and further accessory sizing and photo rights remain explicit dependencies. [One combined customer guide](docs/CATALOG_REVIEW_1_28.md)

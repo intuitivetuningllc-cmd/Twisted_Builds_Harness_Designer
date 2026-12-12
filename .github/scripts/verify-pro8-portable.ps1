@@ -186,12 +186,21 @@ function Verify-SplitCatalog([System.Diagnostics.Process]$App, $Root) {
     Send-AppKeys $App 'l'
     $search = Wait-For { Find-AppControl $App $Root 'Search parts and sources' } 'Parts Library did not open.'
     $expect = [ordered]@{ dtm = 34; dtm0 = 24; dtm04 = 12; dtm06 = 12; 'dtm04-4' = 1; 'dtm04-4P' = 1; dtm4 = 3 }
-    if ($PreviewName -eq 'CatalogReview1.27') {
+    if ($PreviewName -in @('CatalogReview1.27','CatalogReview1.28')) {
         $expect['dtm'] = 36
         $expect['dtm0'] = 25
         $expect['dtm06'] = 13
         $expect['dtm4'] = 4
         $expect['DTM06-4S-E007'] = 1
+    }
+    if ($PreviewName -eq 'CatalogReview1.28') {
+        $expect['dtm'] = 61
+        $expect['dtm0'] = 29
+        $expect['dtm04'] = 13
+        $expect['dtm06'] = 16
+        $expect['DT06-2S-E008'] = 1
+        $expect['DT06-4S-E008'] = 1
+        $expect['WM-4P'] = 1
     }
     foreach ($query in $expect.Keys) {
         Search-PortableCatalog $App $search $query
@@ -271,6 +280,18 @@ function Verify-SplitCatalog([System.Diagnostics.Process]$App, $Root) {
         (Find-AppControl $App $Root 'Product photo status') -and -not (Find-AppControl $App $Root 'Pinout status')
     } 'The clamp failed to use a standalone product-photo pane.'
     Save-AppScreenshot $App (Join-Path $Evidence '26-packaged-clamp-photo-state.png')
+    if ($PreviewName -eq 'CatalogReview1.28') {
+        Search-PortableCatalog $App $search 'DT06-4S-E008'
+        Select-PortableCatalogRow $App $Root 'DT06-4S-E008'
+        $face = Wait-For { Find-AppControl $App $Root 'Enlarge verified pinout' } 'The verified E008 wire-entry view did not appear.'
+        Invoke-AppButton $App $face -Physical
+        $null = Wait-For {
+            $window = [System.Windows.Automation.AutomationElement]::FromHandle([TbhPro8Native]::GetForegroundWindow())
+            $window.Current.Name -like 'Documented connector pinout*DT06-4S-E008'
+        } 'The verified E008 view did not enlarge.'
+        Save-AppScreenshot $App (Join-Path $Evidence '27-packaged-dt4-e008-pinout.png')
+        Send-AppKeys $App '{ESC}'
+    }
     Send-AppKeys $App '{ESC}'
     Set-AppTheme $App 's'
     'Staged EXE with outbound network blocked passed all seven search counts, selected and enlarged the exact local DTM04-4P photo, enlarged its independent verified wire-entry view, cleared stale results and removed the photo. Supplier photo pixels excluded from shared screenshots.' |
@@ -279,7 +300,7 @@ function Verify-SplitCatalog([System.Diagnostics.Process]$App, $Root) {
 
 $Exe = (Resolve-Path -LiteralPath $Exe).Path
 $Blank = (Resolve-Path -LiteralPath $Blank).Path
-if ($PreviewName -in @('CatalogReview1.26','CatalogReview1.27')) {
+if ($PreviewName -in @('CatalogReview1.26','CatalogReview1.27','CatalogReview1.28')) {
     if (-not $LocalPhoto) { throw 'Supply the reviewed exact local product photo for the offline check.' }
     $LocalPhoto = (Resolve-Path -LiteralPath $LocalPhoto).Path
 }
@@ -387,7 +408,7 @@ try {
     if ((Get-FileHash -LiteralPath $Blank).Hash -ne $originalHash) { throw 'The source fixture was modified.' }
     "Packaged EXE placed and saved A/B/C, 94/94 functions, one device identity, zero wires. Original fixture unchanged." |
         Tee-Object -FilePath (Join-Path $Evidence 'packaged-pro8-workflow.txt')
-    if ($PreviewName -in @('CatalogReview1.24','CatalogReview1.25','CatalogReview1.26','CatalogReview1.27')) {
+    if ($PreviewName -in @('CatalogReview1.24','CatalogReview1.25','CatalogReview1.26','CatalogReview1.27','CatalogReview1.28')) {
         # F1 opens the same Help dialog as the direct menu actions exercised
         # by the Qt test. Use the visible tabs rather than menu mnemonic timing.
         Send-AppKeys $app '{F1}'
@@ -428,7 +449,7 @@ try {
         Set-AppTheme $app 's'
         Write-Output 'The staged Parts Library opened the exact clamp and the Jiffy housing exterior.'
     }
-    if ($PreviewName -in @('CatalogReview1.26','CatalogReview1.27')) {
+    if ($PreviewName -in @('CatalogReview1.26','CatalogReview1.27','CatalogReview1.28')) {
         Verify-SplitCatalog $app $root
     }
 } finally {
