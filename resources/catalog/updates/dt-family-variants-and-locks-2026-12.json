@@ -1,0 +1,3448 @@
+{
+  "catalogPackVersion": "dt-family-variants-and-locks-2026-12.1",
+  "catalogParts": [
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT06-2S",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "2-position socket plug",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        },
+        {
+          "title": "TE Connectivity drawing DT06-2S-XXXX",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://www.lvelectronics.com/images/pdf/DT06-2S-P012.pdf",
+          "locator": "Sheet 1, Figure 1 wire-entry view and exact ordering row. Mate and lock notes. N-seal only.",
+          "lastTechnicalReview": "2026-12-12",
+          "documentNumber": "DT06-2S-XXXX",
+          "revision": "D2",
+          "sha256": "39d37d3b20beb7d4dbd8cb6eb6310fe3f6cfdcbbe395b076327f2cfd013faa1c",
+          "alternateUrls": [
+            "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=DT06-2S-XXXX&DocType=Customer+Drawing&PartCntxt=DT06-2S"
+          ]
+        },
+        {
+          "title": "TE DEUTSCH DT popular components",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.ozautoelectrics.com/amfile/file/download/file/221/product/55036/#page=8",
+          "locator": "Size 16 nickel socket and 114017 cavity plug. The assembly drawing retains the same contact and N-seal interface in E008.",
+          "lastTechnicalReview": "2026-12-12",
+          "fields": [
+            "terminals",
+            "plugs"
+          ]
+        },
+        {
+          "title": "TE size 16 solid socket C-0462-201-16XX",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://www.nelco.se/Image/GetDocument/en/1065/0462-201-16141_ms.pdf#page=1",
+          "locator": "Same contact envelope for distinct nickel and gold ordering numbers.",
+          "lastTechnicalReview": "2026-12-12",
+          "documentNumber": "C-0462-201-16XX",
+          "revision": "B1",
+          "fields": [
+            "terminals"
+          ]
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT04-2P",
+          "kind": "connector",
+          "sourceIndex": 1
+        }
+      ],
+      "cavityCount": 2,
+      "contacts": "female",
+      "keyCode": "unlettered",
+      "details": {
+        "orderingVariant": "Base ordering number",
+        "secondaryLock": "W2S",
+        "contactSize": 16,
+        "sealCode": "N",
+        "lockQualification": "W2S is a separately ordered standard lock. See the manufacturer drawing for the recommended alternate W2S-P012."
+      },
+      "notes": "Choose matching contact finishes and check each wire against both the contact and the standard N-seal insulation limits.",
+      "lengthMm": 28.4,
+      "widthMm": 15.01,
+      "heightMm": 15.77,
+      "cavities": [
+        "1",
+        "2"
+      ],
+      "insulationMinMm": 2.23,
+      "insulationMaxMm": 3.68,
+      "physicalFaces": [
+        {
+          "view": "wire-entry",
+          "sourceIndex": 1,
+          "keying": "Latch up, looking into the wire-entry grommet.",
+          "outline": [
+            {
+              "x": 0.03,
+              "y": 0.4
+            },
+            {
+              "x": 0.17,
+              "y": 0.31
+            },
+            {
+              "x": 0.17,
+              "y": 0.06
+            },
+            {
+              "x": 0.36,
+              "y": 0.06
+            },
+            {
+              "x": 0.36,
+              "y": 0.02
+            },
+            {
+              "x": 0.64,
+              "y": 0.02
+            },
+            {
+              "x": 0.64,
+              "y": 0.06
+            },
+            {
+              "x": 0.83,
+              "y": 0.06
+            },
+            {
+              "x": 0.83,
+              "y": 0.31
+            },
+            {
+              "x": 0.97,
+              "y": 0.42
+            },
+            {
+              "x": 1,
+              "y": 0.56
+            },
+            {
+              "x": 1,
+              "y": 0.8
+            },
+            {
+              "x": 0.94,
+              "y": 0.92
+            },
+            {
+              "x": 0.82,
+              "y": 1
+            },
+            {
+              "x": 0.18,
+              "y": 1
+            },
+            {
+              "x": 0.06,
+              "y": 0.94
+            },
+            {
+              "x": 0,
+              "y": 0.81
+            },
+            {
+              "x": 0,
+              "y": 0.54
+            }
+          ],
+          "insertOutline": [
+            {
+              "x": 0.13,
+              "y": 0.48
+            },
+            {
+              "x": 0.21,
+              "y": 0.4
+            },
+            {
+              "x": 0.79,
+              "y": 0.4
+            },
+            {
+              "x": 0.87,
+              "y": 0.48
+            },
+            {
+              "x": 0.87,
+              "y": 0.79
+            },
+            {
+              "x": 0.79,
+              "y": 0.88
+            },
+            {
+              "x": 0.21,
+              "y": 0.88
+            },
+            {
+              "x": 0.13,
+              "y": 0.79
+            }
+          ],
+          "keyOutline": [
+            {
+              "x": 0.36,
+              "y": 0.02
+            },
+            {
+              "x": 0.64,
+              "y": 0.02
+            },
+            {
+              "x": 0.64,
+              "y": 0.36
+            },
+            {
+              "x": 0.36,
+              "y": 0.36
+            }
+          ],
+          "cavities": [
+            {
+              "label": "1",
+              "x": 0.33,
+              "y": 0.58
+            },
+            {
+              "label": "2",
+              "x": 0.67,
+              "y": 0.58
+            }
+          ]
+        }
+      ],
+      "terminals": [
+        "0462-201-16141",
+        "0462-201-1631"
+      ],
+      "plugs": [
+        "114017"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT06-2S-E008",
+      "family": "DEUTSCH DT",
+      "description": "2-position gray socket plug, contact size 16, Shrink boot adapter (E008)",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-DT06-2S-E008.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity DT06-2S-E008",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-DT06-2S-E008.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE Connectivity drawing DT06-2S-XXXX",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://www.lvelectronics.com/images/pdf/DT06-2S-P012.pdf",
+          "locator": "Sheet 1, Figure 3 wire-entry view and exact ordering row. Mate and lock notes. N-seal only.",
+          "lastTechnicalReview": "2026-12-12",
+          "documentNumber": "DT06-2S-XXXX",
+          "revision": "D2",
+          "sha256": "39d37d3b20beb7d4dbd8cb6eb6310fe3f6cfdcbbe395b076327f2cfd013faa1c",
+          "alternateUrls": [
+            "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=DT06-2S-XXXX&DocType=Customer+Drawing&PartCntxt=DT06-2S-E008"
+          ]
+        },
+        {
+          "title": "TE DEUTSCH DT popular components",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.ozautoelectrics.com/amfile/file/download/file/221/product/55036/#page=8",
+          "locator": "Size 16 nickel socket and 114017 cavity plug. The assembly drawing retains the same contact and N-seal interface in E008.",
+          "lastTechnicalReview": "2026-12-12",
+          "fields": [
+            "terminals",
+            "plugs"
+          ]
+        },
+        {
+          "title": "TE size 16 solid socket C-0462-201-16XX",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://www.nelco.se/Image/GetDocument/en/1065/0462-201-16141_ms.pdf#page=1",
+          "locator": "Same contact envelope for distinct nickel and gold ordering numbers.",
+          "lastTechnicalReview": "2026-12-12",
+          "documentNumber": "C-0462-201-16XX",
+          "revision": "B1",
+          "fields": [
+            "terminals"
+          ]
+        }
+      ],
+      "contacts": "female",
+      "cavityCount": 2,
+      "cavities": [
+        "1",
+        "2"
+      ],
+      "keyCode": "unlettered",
+      "color": "Gray",
+      "serviceMinC": -55,
+      "serviceMaxC": 125,
+      "lengthMm": 40.92,
+      "widthMm": 17.37,
+      "heightMm": 15.77,
+      "details": {
+        "connectorModification": "Shrink boot adapter (E008)",
+        "contactSize": 16,
+        "secondaryLock": "W2S",
+        "sealCode": "N",
+        "lockQualification": "W2S is a separately ordered standard lock. See the manufacturer drawing for the recommended alternate W2S-P012.",
+        "basePartNumber": "DT06-2S"
+      },
+      "insulationMinMm": 2.23,
+      "insulationMaxMm": 3.68,
+      "physicalFaces": [
+        {
+          "view": "wire-entry",
+          "sourceIndex": 1,
+          "keying": "Latch up, looking into the wire-entry grommet.",
+          "outline": [
+            {
+              "x": 0.04,
+              "y": 0.43
+            },
+            {
+              "x": 0.16,
+              "y": 0.31
+            },
+            {
+              "x": 0.21,
+              "y": 0.06
+            },
+            {
+              "x": 0.37,
+              "y": 0.06
+            },
+            {
+              "x": 0.37,
+              "y": 0.02
+            },
+            {
+              "x": 0.64,
+              "y": 0.02
+            },
+            {
+              "x": 0.64,
+              "y": 0.06
+            },
+            {
+              "x": 0.81,
+              "y": 0.06
+            },
+            {
+              "x": 0.81,
+              "y": 0.33
+            },
+            {
+              "x": 0.94,
+              "y": 0.47
+            },
+            {
+              "x": 1,
+              "y": 0.59
+            },
+            {
+              "x": 0.97,
+              "y": 0.79
+            },
+            {
+              "x": 0.88,
+              "y": 0.94
+            },
+            {
+              "x": 0.74,
+              "y": 1
+            },
+            {
+              "x": 0.26,
+              "y": 1
+            },
+            {
+              "x": 0.12,
+              "y": 0.94
+            },
+            {
+              "x": 0.03,
+              "y": 0.8
+            },
+            {
+              "x": 0,
+              "y": 0.59
+            }
+          ],
+          "insertOutline": [
+            {
+              "x": 0.07,
+              "y": 0.51
+            },
+            {
+              "x": 0.18,
+              "y": 0.41
+            },
+            {
+              "x": 0.34,
+              "y": 0.38
+            },
+            {
+              "x": 0.65,
+              "y": 0.38
+            },
+            {
+              "x": 0.82,
+              "y": 0.41
+            },
+            {
+              "x": 0.93,
+              "y": 0.52
+            },
+            {
+              "x": 0.93,
+              "y": 0.72
+            },
+            {
+              "x": 0.82,
+              "y": 0.83
+            },
+            {
+              "x": 0.65,
+              "y": 0.86
+            },
+            {
+              "x": 0.35,
+              "y": 0.86
+            },
+            {
+              "x": 0.18,
+              "y": 0.83
+            },
+            {
+              "x": 0.07,
+              "y": 0.72
+            }
+          ],
+          "keyOutline": [
+            {
+              "x": 0.37,
+              "y": 0.02
+            },
+            {
+              "x": 0.64,
+              "y": 0.02
+            },
+            {
+              "x": 0.64,
+              "y": 0.33
+            },
+            {
+              "x": 0.37,
+              "y": 0.33
+            }
+          ],
+          "cavities": [
+            {
+              "label": "1",
+              "x": 0.34,
+              "y": 0.58
+            },
+            {
+              "label": "2",
+              "x": 0.66,
+              "y": 0.58
+            }
+          ]
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT04-2P",
+          "kind": "connector",
+          "sourceIndex": 1
+        }
+      ],
+      "terminals": [
+        "0462-201-16141",
+        "0462-201-1631"
+      ],
+      "plugs": [
+        "114017"
+      ],
+      "notes": "The long cap is part of the housing. A separate boot remains optional. Choose matching contact finishes and check each wire against both the contact and the standard N-seal insulation limits."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT06-4S",
+      "family": "DEUTSCH DT",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "4-position socket plug",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=117",
+          "locator": "DT series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        },
+        {
+          "title": "TE Connectivity drawing DT06-4S-XXXX",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://datasheet.lcsc.com/datasheet/pdf/6d7aa862562be34cc0535ddc43d570d1.pdf?productCode=C5333568",
+          "locator": "Sheet 1, Figure 1 wire-entry view and exact ordering row. Mate and lock notes. N-seal only.",
+          "lastTechnicalReview": "2026-12-12",
+          "documentNumber": "DT06-4S-XXXX",
+          "revision": "A1",
+          "sha256": "07851163a77adecbcedab9a73e0601f6c0224ca1d8756990f745b5f21caa1b48",
+          "alternateUrls": [
+            "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=DT06-4S-XXXX&DocType=Customer+Drawing&PartCntxt=DT06-4S"
+          ]
+        },
+        {
+          "title": "TE DEUTSCH DT popular components",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.ozautoelectrics.com/amfile/file/download/file/221/product/55036/#page=8",
+          "locator": "Size 16 nickel socket and 114017 cavity plug. The assembly drawing retains the same contact and N-seal interface in E008.",
+          "lastTechnicalReview": "2026-12-12",
+          "fields": [
+            "terminals",
+            "plugs"
+          ]
+        },
+        {
+          "title": "TE size 16 solid socket C-0462-201-16XX",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://www.nelco.se/Image/GetDocument/en/1065/0462-201-16141_ms.pdf#page=1",
+          "locator": "Same contact envelope for distinct nickel and gold ordering numbers.",
+          "lastTechnicalReview": "2026-12-12",
+          "documentNumber": "C-0462-201-16XX",
+          "revision": "B1",
+          "fields": [
+            "terminals"
+          ]
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT04-4P",
+          "kind": "connector",
+          "sourceIndex": 1
+        }
+      ],
+      "cavityCount": 4,
+      "contacts": "female",
+      "keyCode": "unlettered",
+      "details": {
+        "orderingVariant": "Base ordering number",
+        "secondaryLock": "W4S",
+        "contactSize": 16,
+        "sealCode": "N",
+        "lockQualification": "W4S is a separately ordered standard lock. See the manufacturer drawing for the recommended alternate W4S-P012."
+      },
+      "notes": "Choose matching contact finishes and check each wire against both the contact and the standard N-seal insulation limits.",
+      "lengthMm": 30.94,
+      "widthMm": 18.19,
+      "heightMm": 18.39,
+      "cavities": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "insulationMinMm": 2.23,
+      "insulationMaxMm": 3.68,
+      "physicalFaces": [
+        {
+          "view": "wire-entry",
+          "sourceIndex": 1,
+          "keying": "Latch up, looking into the wire-entry grommet.",
+          "outline": [
+            {
+              "x": 0,
+              "y": 0.5
+            },
+            {
+              "x": 0.04,
+              "y": 0.35
+            },
+            {
+              "x": 0.13,
+              "y": 0.25
+            },
+            {
+              "x": 0.22,
+              "y": 0.21
+            },
+            {
+              "x": 0.22,
+              "y": 0.03
+            },
+            {
+              "x": 0.37,
+              "y": 0.03
+            },
+            {
+              "x": 0.37,
+              "y": 0.01
+            },
+            {
+              "x": 0.63,
+              "y": 0.01
+            },
+            {
+              "x": 0.63,
+              "y": 0.03
+            },
+            {
+              "x": 0.77,
+              "y": 0.03
+            },
+            {
+              "x": 0.77,
+              "y": 0.21
+            },
+            {
+              "x": 0.87,
+              "y": 0.25
+            },
+            {
+              "x": 0.96,
+              "y": 0.36
+            },
+            {
+              "x": 1,
+              "y": 0.5
+            },
+            {
+              "x": 1,
+              "y": 0.75
+            },
+            {
+              "x": 0.95,
+              "y": 0.87
+            },
+            {
+              "x": 0.86,
+              "y": 0.95
+            },
+            {
+              "x": 0.73,
+              "y": 1
+            },
+            {
+              "x": 0.27,
+              "y": 1
+            },
+            {
+              "x": 0.14,
+              "y": 0.95
+            },
+            {
+              "x": 0.05,
+              "y": 0.87
+            },
+            {
+              "x": 0,
+              "y": 0.75
+            }
+          ],
+          "insertOutline": [
+            {
+              "x": 0.08,
+              "y": 0.52
+            },
+            {
+              "x": 0.13,
+              "y": 0.4
+            },
+            {
+              "x": 0.23,
+              "y": 0.34
+            },
+            {
+              "x": 0.77,
+              "y": 0.34
+            },
+            {
+              "x": 0.88,
+              "y": 0.4
+            },
+            {
+              "x": 0.92,
+              "y": 0.52
+            },
+            {
+              "x": 0.92,
+              "y": 0.75
+            },
+            {
+              "x": 0.86,
+              "y": 0.84
+            },
+            {
+              "x": 0.75,
+              "y": 0.89
+            },
+            {
+              "x": 0.25,
+              "y": 0.89
+            },
+            {
+              "x": 0.14,
+              "y": 0.84
+            },
+            {
+              "x": 0.08,
+              "y": 0.75
+            }
+          ],
+          "keyOutline": [
+            {
+              "x": 0.37,
+              "y": 0.01
+            },
+            {
+              "x": 0.63,
+              "y": 0.01
+            },
+            {
+              "x": 0.63,
+              "y": 0.25
+            },
+            {
+              "x": 0.37,
+              "y": 0.25
+            }
+          ],
+          "cavities": [
+            {
+              "label": "4",
+              "x": 0.26,
+              "y": 0.48
+            },
+            {
+              "label": "1",
+              "x": 0.73,
+              "y": 0.48
+            },
+            {
+              "label": "3",
+              "x": 0.26,
+              "y": 0.71
+            },
+            {
+              "label": "2",
+              "x": 0.73,
+              "y": 0.71
+            }
+          ]
+        }
+      ],
+      "terminals": [
+        "0462-201-16141",
+        "0462-201-1631"
+      ],
+      "plugs": [
+        "114017"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT06-4S-E008",
+      "family": "DEUTSCH DT",
+      "description": "4-position gray socket plug, contact size 16, Shrink boot adapter (E008)",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-DT06-4S-E008.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity DT06-4S-E008",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-DT06-4S-E008.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE Connectivity drawing DT06-4S-XXXX",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://datasheet.lcsc.com/datasheet/pdf/6d7aa862562be34cc0535ddc43d570d1.pdf?productCode=C5333568",
+          "locator": "Sheet 1, Figure 3 wire-entry view and exact ordering row. Mate and lock notes. N-seal only.",
+          "lastTechnicalReview": "2026-12-12",
+          "documentNumber": "DT06-4S-XXXX",
+          "revision": "A1",
+          "sha256": "07851163a77adecbcedab9a73e0601f6c0224ca1d8756990f745b5f21caa1b48",
+          "alternateUrls": [
+            "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=DT06-4S-XXXX&DocType=Customer+Drawing&PartCntxt=DT06-4S-E008"
+          ]
+        },
+        {
+          "title": "TE DEUTSCH DT popular components",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.ozautoelectrics.com/amfile/file/download/file/221/product/55036/#page=8",
+          "locator": "Size 16 nickel socket and 114017 cavity plug. The assembly drawing retains the same contact and N-seal interface in E008.",
+          "lastTechnicalReview": "2026-12-12",
+          "fields": [
+            "terminals",
+            "plugs"
+          ]
+        },
+        {
+          "title": "TE size 16 solid socket C-0462-201-16XX",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://www.nelco.se/Image/GetDocument/en/1065/0462-201-16141_ms.pdf#page=1",
+          "locator": "Same contact envelope for distinct nickel and gold ordering numbers.",
+          "lastTechnicalReview": "2026-12-12",
+          "documentNumber": "C-0462-201-16XX",
+          "revision": "B1",
+          "fields": [
+            "terminals"
+          ]
+        }
+      ],
+      "contacts": "female",
+      "cavityCount": 4,
+      "cavities": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "keyCode": "unlettered",
+      "color": "Gray",
+      "serviceMinC": -55,
+      "serviceMaxC": 125,
+      "lengthMm": 43.21,
+      "widthMm": 20.83,
+      "heightMm": 19.63,
+      "details": {
+        "connectorModification": "Shrink boot adapter (E008)",
+        "contactSize": 16,
+        "secondaryLock": "W4S",
+        "sealCode": "N",
+        "lockQualification": "W4S is a separately ordered standard lock. See the manufacturer drawing for the recommended alternate W4S-P012.",
+        "basePartNumber": "DT06-4S"
+      },
+      "insulationMinMm": 2.23,
+      "insulationMaxMm": 3.68,
+      "physicalFaces": [
+        {
+          "view": "wire-entry",
+          "sourceIndex": 1,
+          "keying": "Latch up, looking into the wire-entry grommet.",
+          "outline": [
+            {
+              "x": 0,
+              "y": 0.49
+            },
+            {
+              "x": 0.05,
+              "y": 0.35
+            },
+            {
+              "x": 0.14,
+              "y": 0.23
+            },
+            {
+              "x": 0.24,
+              "y": 0.19
+            },
+            {
+              "x": 0.24,
+              "y": 0.03
+            },
+            {
+              "x": 0.37,
+              "y": 0.03
+            },
+            {
+              "x": 0.37,
+              "y": 0.01
+            },
+            {
+              "x": 0.63,
+              "y": 0.01
+            },
+            {
+              "x": 0.63,
+              "y": 0.03
+            },
+            {
+              "x": 0.76,
+              "y": 0.03
+            },
+            {
+              "x": 0.76,
+              "y": 0.19
+            },
+            {
+              "x": 0.86,
+              "y": 0.23
+            },
+            {
+              "x": 0.95,
+              "y": 0.35
+            },
+            {
+              "x": 1,
+              "y": 0.49
+            },
+            {
+              "x": 1,
+              "y": 0.74
+            },
+            {
+              "x": 0.95,
+              "y": 0.88
+            },
+            {
+              "x": 0.87,
+              "y": 0.95
+            },
+            {
+              "x": 0.75,
+              "y": 1
+            },
+            {
+              "x": 0.25,
+              "y": 1
+            },
+            {
+              "x": 0.13,
+              "y": 0.95
+            },
+            {
+              "x": 0.05,
+              "y": 0.88
+            },
+            {
+              "x": 0,
+              "y": 0.74
+            }
+          ],
+          "insertOutline": [
+            {
+              "x": 0.17,
+              "y": 0.48
+            },
+            {
+              "x": 0.24,
+              "y": 0.39
+            },
+            {
+              "x": 0.35,
+              "y": 0.37
+            },
+            {
+              "x": 0.65,
+              "y": 0.37
+            },
+            {
+              "x": 0.76,
+              "y": 0.39
+            },
+            {
+              "x": 0.83,
+              "y": 0.48
+            },
+            {
+              "x": 0.83,
+              "y": 0.76
+            },
+            {
+              "x": 0.76,
+              "y": 0.83
+            },
+            {
+              "x": 0.65,
+              "y": 0.85
+            },
+            {
+              "x": 0.35,
+              "y": 0.85
+            },
+            {
+              "x": 0.24,
+              "y": 0.83
+            },
+            {
+              "x": 0.17,
+              "y": 0.76
+            }
+          ],
+          "keyOutline": [
+            {
+              "x": 0.37,
+              "y": 0.01
+            },
+            {
+              "x": 0.63,
+              "y": 0.01
+            },
+            {
+              "x": 0.63,
+              "y": 0.18
+            },
+            {
+              "x": 0.37,
+              "y": 0.18
+            }
+          ],
+          "cavities": [
+            {
+              "label": "4",
+              "x": 0.28,
+              "y": 0.47
+            },
+            {
+              "label": "1",
+              "x": 0.72,
+              "y": 0.47
+            },
+            {
+              "label": "3",
+              "x": 0.28,
+              "y": 0.7
+            },
+            {
+              "label": "2",
+              "x": 0.72,
+              "y": 0.7
+            }
+          ]
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DT04-4P",
+          "kind": "connector",
+          "sourceIndex": 1
+        }
+      ],
+      "terminals": [
+        "0462-201-16141",
+        "0462-201-1631"
+      ],
+      "plugs": [
+        "114017"
+      ],
+      "notes": "The long cap is part of the housing. A separate boot remains optional. Choose matching contact finishes and check each wire against both the contact and the standard N-seal insulation limits."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTM06-2S-E007",
+      "family": "DEUTSCH DTM",
+      "description": "2-position gray socket plug, contact size 20, Shrink boot adapter (E007)",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-DTM06-2S-E007.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity DTM06-2S-E007",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-DTM06-2S-E007.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE Connectivity drawing DTM06-2S-E007",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://cdn.prowireusa.com/content/datasheets/dtm/DTM06-2S-E007.pdf",
+          "locator": "Sheet 1, exact outside envelope, contact size, seal opening range, secondary lock and named mating family. Left rear view visibly marks 1 and 2 with latch up.",
+          "lastTechnicalReview": "2026-12-12",
+          "documentNumber": "DTM06-2S-E007",
+          "revision": "A",
+          "sha256": "d1456d4b765fa0d293493b8e66491458f915ba539f7d5acfa513892fb37ef8c4",
+          "alternateUrls": [
+            "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=DTM06-2S-E007&DocType=Customer+Drawing&PartCntxt=DTM06-2S-E007"
+          ]
+        }
+      ],
+      "contacts": "female",
+      "cavityCount": 2,
+      "cavities": [
+        "1",
+        "2"
+      ],
+      "keyCode": "unlettered",
+      "color": "Gray",
+      "serviceMinC": -55,
+      "serviceMaxC": 125,
+      "lengthMm": 37.34,
+      "widthMm": 14.45,
+      "heightMm": 12.9,
+      "details": {
+        "connectorModification": "Shrink boot adapter (E007)",
+        "contactSize": 20,
+        "secondaryLock": "WM-2S",
+        "sealCode": "N",
+        "interchangeReview": "Standard plug scan lacks an independently legible set of rear cavity numbers. Select this exact variant by its own part number."
+      },
+      "insulationMinMm": 1.35,
+      "insulationMaxMm": 3.05,
+      "physicalFaces": [
+        {
+          "view": "wire-entry",
+          "sourceIndex": 1,
+          "keying": "Latch up, looking into the wire-entry grommet.",
+          "outline": [
+            {
+              "x": 0.02,
+              "y": 0.46
+            },
+            {
+              "x": 0.13,
+              "y": 0.33
+            },
+            {
+              "x": 0.16,
+              "y": 0.04
+            },
+            {
+              "x": 0.35,
+              "y": 0.04
+            },
+            {
+              "x": 0.35,
+              "y": 0.01
+            },
+            {
+              "x": 0.65,
+              "y": 0.01
+            },
+            {
+              "x": 0.65,
+              "y": 0.04
+            },
+            {
+              "x": 0.84,
+              "y": 0.04
+            },
+            {
+              "x": 0.86,
+              "y": 0.33
+            },
+            {
+              "x": 0.98,
+              "y": 0.46
+            },
+            {
+              "x": 1,
+              "y": 0.59
+            },
+            {
+              "x": 0.97,
+              "y": 0.77
+            },
+            {
+              "x": 0.89,
+              "y": 0.9
+            },
+            {
+              "x": 0.77,
+              "y": 0.97
+            },
+            {
+              "x": 0.24,
+              "y": 0.97
+            },
+            {
+              "x": 0.11,
+              "y": 0.9
+            },
+            {
+              "x": 0.03,
+              "y": 0.77
+            },
+            {
+              "x": 0,
+              "y": 0.59
+            }
+          ],
+          "insertOutline": [
+            {
+              "x": 0.14,
+              "y": 0.51
+            },
+            {
+              "x": 0.27,
+              "y": 0.4
+            },
+            {
+              "x": 0.73,
+              "y": 0.4
+            },
+            {
+              "x": 0.86,
+              "y": 0.51
+            },
+            {
+              "x": 0.86,
+              "y": 0.69
+            },
+            {
+              "x": 0.73,
+              "y": 0.81
+            },
+            {
+              "x": 0.27,
+              "y": 0.81
+            },
+            {
+              "x": 0.14,
+              "y": 0.69
+            }
+          ],
+          "keyOutline": [
+            {
+              "x": 0.35,
+              "y": 0.01
+            },
+            {
+              "x": 0.65,
+              "y": 0.01
+            },
+            {
+              "x": 0.65,
+              "y": 0.27
+            },
+            {
+              "x": 0.35,
+              "y": 0.27
+            }
+          ],
+          "cavities": [
+            {
+              "label": "1",
+              "x": 0.36,
+              "y": 0.6
+            },
+            {
+              "label": "2",
+              "x": 0.64,
+              "y": 0.6
+            }
+          ]
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTM04-2P",
+          "kind": "connector",
+          "sourceIndex": 1
+        },
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTM04-2P-E007",
+          "kind": "connector",
+          "sourceIndex": 1
+        }
+      ],
+      "notes": "Contact wire range depends on the exact installed contact. Verify seal and fit against the drawings."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTM06-3S-E004",
+      "family": "DEUTSCH DTM",
+      "description": "3-position black socket plug, contact size 20, Black housing (E004)",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-DTM06-3S-E004.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity DTM06-3S-E004",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-DTM06-3S-E004.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE Connectivity drawing DTM06-3S-E004",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://cdn.prowireusa.com/content/datasheets/dtm/DTM06-3S-E004.pdf",
+          "locator": "Sheet 1, exact outside envelope, contact size, seal opening range, secondary lock and named mating family.",
+          "lastTechnicalReview": "2026-12-12",
+          "documentNumber": "DTM06-3S-E004",
+          "revision": "NC",
+          "sha256": "727a895d899128765d52e81fc37a6de05c153052b159c180b216a98dae4f1e12",
+          "alternateUrls": [
+            "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=DTM06-3S-E004&DocType=Customer+Drawing&PartCntxt=DTM06-3S-E004"
+          ]
+        }
+      ],
+      "contacts": "female",
+      "cavityCount": 3,
+      "keyCode": "unlettered",
+      "color": "Black",
+      "serviceMinC": -55,
+      "serviceMaxC": 125,
+      "lengthMm": 27.56,
+      "widthMm": 16.26,
+      "heightMm": 14,
+      "details": {
+        "connectorModification": "Black housing (E004)",
+        "contactSize": 20,
+        "secondaryLock": "WM-3S",
+        "sealCode": "N",
+        "interchangeReview": "Standard plug scan lacks an independently legible set of rear cavity numbers. Select this exact variant by its own part number."
+      },
+      "insulationMinMm": 1.35,
+      "insulationMaxMm": 3.05,
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTM04-3P",
+          "kind": "connector",
+          "sourceIndex": 1
+        }
+      ],
+      "notes": "Contact wire range depends on the exact installed contact. Verify seal and fit against the drawings."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTM06-3S-E007",
+      "family": "DEUTSCH DTM",
+      "description": "3-position gray socket plug, contact size 20, Shrink boot adapter (E007)",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-DTM06-3S-E007.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity DTM06-3S-E007",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-DTM06-3S-E007.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE Connectivity drawing DTM06-3S-E007",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://cdn.prowireusa.com/content/datasheets/dtm/DTM06-3S-E007.pdf",
+          "locator": "Sheet 1, exact outside envelope, contact size, seal opening range, secondary lock and named mating family.",
+          "lastTechnicalReview": "2026-12-12",
+          "documentNumber": "DTM06-3S-E007",
+          "revision": "A",
+          "sha256": "ff1ac6f4a37e0d4138703c46f24e0728476e809c945a941b3b4d9324767dd087",
+          "alternateUrls": [
+            "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=DTM06-3S-E007&DocType=Customer+Drawing&PartCntxt=DTM06-3S-E007"
+          ]
+        }
+      ],
+      "contacts": "female",
+      "cavityCount": 3,
+      "keyCode": "unlettered",
+      "color": "Gray",
+      "serviceMinC": -55,
+      "serviceMaxC": 125,
+      "lengthMm": 37.36,
+      "widthMm": 18.64,
+      "heightMm": 14,
+      "details": {
+        "connectorModification": "Shrink boot adapter (E007)",
+        "contactSize": 20,
+        "secondaryLock": "WM-3S",
+        "sealCode": "N",
+        "interchangeReview": "Standard plug scan lacks an independently legible set of rear cavity numbers. Select this exact variant by its own part number."
+      },
+      "insulationMinMm": 1.35,
+      "insulationMaxMm": 3.05,
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTM04-3P",
+          "kind": "connector",
+          "sourceIndex": 1
+        }
+      ],
+      "notes": "Contact wire range depends on the exact installed contact. Verify seal and fit against the drawings."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTM04-2P-E007",
+      "family": "DEUTSCH DTM",
+      "description": "2-position pin receptacle with shrink boot adapter (E007)",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-DTM04-2P-E007.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity DTM04-2P-E007",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-DTM04-2P-E007.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE Connectivity drawing DTM04-2P-E007",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://cdn.prowireusa.com/content/datasheets/dtm/DTM04-2P-E007.pdf",
+          "locator": "Sheet 1, modification, exact ordering number, envelope, contact size, mate and secondary lock",
+          "lastTechnicalReview": "2026-12-12",
+          "documentNumber": "DTM04-2P-E007",
+          "revision": "NC",
+          "sha256": "c250b66fafb31428725b95b3355183ea4da15880fd1c7f5c02c3d96c638c4f73",
+          "alternateUrls": [
+            "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=DTM04-2P-E007&DocType=Customer+Drawing&PartCntxt=DTM04-2P-E007"
+          ]
+        }
+      ],
+      "cavityCount": 2,
+      "contacts": "male",
+      "keyCode": "unlettered",
+      "lengthMm": 50.93,
+      "widthMm": 16.54,
+      "heightMm": 16.21,
+      "color": "Gray",
+      "serviceMinC": -55,
+      "serviceMaxC": 125,
+      "details": {
+        "connectorModification": "Shrink boot adapter (E007)",
+        "secondaryLock": "WM-2P",
+        "contactSize": 20,
+        "sealCode": "N"
+      },
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTM06-2S",
+          "kind": "connector",
+          "sourceIndex": 1
+        },
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTM06-2S-E007",
+          "kind": "connector",
+          "sourceIndex": 1
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "secondary-lock",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "WM-2P",
+      "family": "DEUTSCH DTM",
+      "description": "2-position secondary lock for the pin receptacle",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-WM-2P.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity WM-2P",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-WM-2P.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE DEUTSCH DTM family",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=114-151010&DocType=Specification+Or+Standard&PartCntxt=DTM06-3S-E007",
+          "locator": "Exact order number and position count. Standard housing roles only.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "color": "Orange",
+      "compatibleConnectors": [
+        "DTM04-2P",
+        "DTM04-2P-E007"
+      ],
+      "details": {
+        "positions": 2,
+        "housing": "pin receptacle"
+      },
+      "notes": "Use the lock identified for the exact housing and seal revision. This is a separate catalog item."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "secondary-lock",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "WM-2S",
+      "family": "DEUTSCH DTM",
+      "description": "2-position secondary lock for the socket plug",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-WM-2S.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity WM-2S",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-WM-2S.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE DEUTSCH DTM family",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=114-151010&DocType=Specification+Or+Standard&PartCntxt=DTM06-3S-E007",
+          "locator": "Exact order number and position count. Standard housing roles only.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "color": "Orange",
+      "compatibleConnectors": [
+        "DTM06-2S",
+        "DTM06-2S-E007"
+      ],
+      "details": {
+        "positions": 2,
+        "housing": "socket plug"
+      },
+      "notes": "Use the lock identified for the exact housing and seal revision. This is a separate catalog item."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "secondary-lock",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "WM-3P",
+      "family": "DEUTSCH DTM",
+      "description": "3-position secondary lock for the pin receptacle",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-WM-3P.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity WM-3P",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-WM-3P.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE DEUTSCH DTM family",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=114-151010&DocType=Specification+Or+Standard&PartCntxt=DTM06-3S-E007",
+          "locator": "Exact order number and position count. Standard housing roles only.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "color": "Orange",
+      "compatibleConnectors": [
+        "DTM04-3P"
+      ],
+      "details": {
+        "positions": 3,
+        "housing": "pin receptacle"
+      },
+      "notes": "Use the lock identified for the exact housing and seal revision. This is a separate catalog item."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "secondary-lock",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "WM-3S",
+      "family": "DEUTSCH DTM",
+      "description": "3-position secondary lock for the socket plug",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-WM-3S.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity WM-3S",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-WM-3S.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE DEUTSCH DTM family",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=114-151010&DocType=Specification+Or+Standard&PartCntxt=DTM06-3S-E007",
+          "locator": "Exact order number and position count. Standard housing roles only.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "color": "Orange",
+      "compatibleConnectors": [
+        "DTM06-3S",
+        "DTM06-3S-E004",
+        "DTM06-3S-E007"
+      ],
+      "details": {
+        "positions": 3,
+        "housing": "socket plug"
+      },
+      "notes": "Use the lock identified for the exact housing and seal revision. This is a separate catalog item."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "secondary-lock",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "WM-4P",
+      "family": "DEUTSCH DTM",
+      "description": "4-position secondary lock for the pin receptacle",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-WM-4P.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity WM-4P",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-WM-4P.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE DEUTSCH DTM family",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=114-151010&DocType=Specification+Or+Standard&PartCntxt=DTM06-3S-E007",
+          "locator": "Exact order number and position count. Standard housing roles only.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "color": "Orange",
+      "compatibleConnectors": [
+        "DTM04-4P"
+      ],
+      "details": {
+        "positions": 4,
+        "housing": "pin receptacle"
+      },
+      "notes": "Use the lock identified for the exact housing and seal revision. This is a separate catalog item."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "secondary-lock",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "WM-4S",
+      "family": "DEUTSCH DTM",
+      "description": "4-position secondary lock for the socket plug",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-WM-4S.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity WM-4S",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-WM-4S.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE DEUTSCH DTM family",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=114-151010&DocType=Specification+Or+Standard&PartCntxt=DTM06-3S-E007",
+          "locator": "Exact order number and position count. Standard housing roles only.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "color": "Orange",
+      "compatibleConnectors": [
+        "DTM06-4S",
+        "DTM06-4S-E007"
+      ],
+      "details": {
+        "positions": 4,
+        "housing": "socket plug"
+      },
+      "notes": "Use the lock identified for the exact housing and seal revision. This is a separate catalog item."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "secondary-lock",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "WM-6P",
+      "family": "DEUTSCH DTM",
+      "description": "6-position secondary lock for the pin receptacle",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-WM-6P.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity WM-6P",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-WM-6P.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE DEUTSCH DTM family",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=114-151010&DocType=Specification+Or+Standard&PartCntxt=DTM06-3S-E007",
+          "locator": "Exact order number and position count. Standard housing roles only.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "color": "Orange",
+      "compatibleConnectors": [
+        "DTM04-6P"
+      ],
+      "details": {
+        "positions": 6,
+        "housing": "pin receptacle"
+      },
+      "notes": "Use the lock identified for the exact housing and seal revision. This is a separate catalog item."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "secondary-lock",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "WM-6S",
+      "family": "DEUTSCH DTM",
+      "description": "6-position secondary lock for the socket plug",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-WM-6S.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity WM-6S",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-WM-6S.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE DEUTSCH DTM family",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=114-151010&DocType=Specification+Or+Standard&PartCntxt=DTM06-3S-E007",
+          "locator": "Exact order number and position count. Standard housing roles only.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "color": "Orange",
+      "compatibleConnectors": [
+        "DTM06-6S"
+      ],
+      "details": {
+        "positions": 6,
+        "housing": "socket plug"
+      },
+      "notes": "Use the lock identified for the exact housing and seal revision. This is a separate catalog item."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "secondary-lock",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "WM-8P",
+      "family": "DEUTSCH DTM",
+      "description": "8-position secondary lock for the pin receptacle",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-WM-8P.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity WM-8P",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-WM-8P.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE DEUTSCH DTM family",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=114-151010&DocType=Specification+Or+Standard&PartCntxt=DTM06-3S-E007",
+          "locator": "Exact order number and position count. Standard housing roles only.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "color": "Orange",
+      "compatibleConnectors": [],
+      "details": {
+        "positions": 8,
+        "housing": "pin receptacle"
+      },
+      "notes": "Use the lock identified for the exact housing and seal revision. This is a separate catalog item."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "secondary-lock",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "WM-8S",
+      "family": "DEUTSCH DTM",
+      "description": "8-position secondary lock for the socket plug",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-WM-8S.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity WM-8S",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-WM-8S.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE DEUTSCH DTM family",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=114-151010&DocType=Specification+Or+Standard&PartCntxt=DTM06-3S-E007",
+          "locator": "Exact order number and position count. Standard housing roles only.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "color": "Orange",
+      "compatibleConnectors": [],
+      "details": {
+        "positions": 8,
+        "housing": "socket plug"
+      },
+      "notes": "Use the lock identified for the exact housing and seal revision. This is a separate catalog item."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "secondary-lock",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "WM-12P",
+      "family": "DEUTSCH DTM",
+      "description": "12-position secondary lock for the pin receptacle",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-WM-12P.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity WM-12P",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-WM-12P.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE DEUTSCH DTM family",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=114-151010&DocType=Specification+Or+Standard&PartCntxt=DTM06-3S-E007",
+          "locator": "Exact order number and position count. Standard housing roles only.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "color": "Orange",
+      "compatibleConnectors": [],
+      "details": {
+        "positions": 12,
+        "housing": "pin receptacle"
+      },
+      "notes": "Use the lock identified for the exact housing and seal revision. This is a separate catalog item."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "secondary-lock",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "WM-12S",
+      "family": "DEUTSCH DTM",
+      "description": "12-position secondary lock for the socket plug",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-WM-12S.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity WM-12S",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-WM-12S.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE DEUTSCH DTM family",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=114-151010&DocType=Specification+Or+Standard&PartCntxt=DTM06-3S-E007",
+          "locator": "Exact order number and position count. Standard housing roles only.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "color": "Orange",
+      "compatibleConnectors": [],
+      "details": {
+        "positions": 12,
+        "housing": "socket plug"
+      },
+      "notes": "Use the lock identified for the exact housing and seal revision. This is a separate catalog item."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "secondary-lock",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "W2P",
+      "family": "DEUTSCH DT",
+      "description": "2-position secondary lock for the pin receptacle",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-W2P.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity W2P",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-W2P.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE DEUTSCH DT family",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-CAT-D487-W416.html",
+          "locator": "Exact order number and position count. Standard housing roles only.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "color": "Green",
+      "compatibleConnectors": [
+        "DT04-2P"
+      ],
+      "details": {
+        "positions": 2,
+        "housing": "pin receptacle"
+      },
+      "notes": "Use the lock identified for the exact housing and seal revision. This is a separate catalog item."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "secondary-lock",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "W2S",
+      "family": "DEUTSCH DT",
+      "description": "2-position secondary lock for the socket plug",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-W2S.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity W2S",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-W2S.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE DEUTSCH DT family",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-CAT-D487-W416.html",
+          "locator": "Exact order number and position count. Standard housing roles only.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "color": "Orange",
+      "compatibleConnectors": [
+        "DT06-2S",
+        "DT06-2S-E008"
+      ],
+      "details": {
+        "positions": 2,
+        "housing": "socket plug"
+      },
+      "notes": "Use the lock identified for the exact housing and seal revision. This is a separate catalog item."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "secondary-lock",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "W3P",
+      "family": "DEUTSCH DT",
+      "description": "3-position secondary lock for the pin receptacle",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-W3P.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity W3P",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-W3P.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE DEUTSCH DT family",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-CAT-D487-W416.html",
+          "locator": "Exact order number and position count. Standard housing roles only.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "color": "Green",
+      "compatibleConnectors": [
+        "DT04-3P"
+      ],
+      "details": {
+        "positions": 3,
+        "housing": "pin receptacle"
+      },
+      "notes": "Use the lock identified for the exact housing and seal revision. This is a separate catalog item."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "secondary-lock",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "W3S",
+      "family": "DEUTSCH DT",
+      "description": "3-position secondary lock for the socket plug",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-W3S.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity W3S",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-W3S.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE DEUTSCH DT family",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-CAT-D487-W416.html",
+          "locator": "Exact order number and position count. Standard housing roles only.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "color": "Orange",
+      "compatibleConnectors": [
+        "DT06-3S"
+      ],
+      "details": {
+        "positions": 3,
+        "housing": "socket plug"
+      },
+      "notes": "Use the lock identified for the exact housing and seal revision. This is a separate catalog item."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "secondary-lock",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "W4P",
+      "family": "DEUTSCH DT",
+      "description": "4-position secondary lock for the pin receptacle",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-W4P.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity W4P",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-W4P.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE DEUTSCH DT family",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-CAT-D487-W416.html",
+          "locator": "Exact order number and position count. Standard housing roles only.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "color": "Green",
+      "compatibleConnectors": [
+        "DT04-4P"
+      ],
+      "details": {
+        "positions": 4,
+        "housing": "pin receptacle"
+      },
+      "notes": "Use the lock identified for the exact housing and seal revision. This is a separate catalog item."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "secondary-lock",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "W4S",
+      "family": "DEUTSCH DT",
+      "description": "4-position secondary lock for the socket plug",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-W4S.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity W4S",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-W4S.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE DEUTSCH DT family",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-CAT-D487-W416.html",
+          "locator": "Exact order number and position count. Standard housing roles only.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "color": "Orange",
+      "compatibleConnectors": [
+        "DT06-4S",
+        "DT06-4S-E008"
+      ],
+      "details": {
+        "positions": 4,
+        "housing": "socket plug"
+      },
+      "notes": "Use the lock identified for the exact housing and seal revision. This is a separate catalog item."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "secondary-lock",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "W6P",
+      "family": "DEUTSCH DT",
+      "description": "6-position secondary lock for the pin receptacle",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-W6P.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity W6P",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-W6P.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE DEUTSCH DT family",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-CAT-D487-W416.html",
+          "locator": "Exact order number and position count. Standard housing roles only.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "color": "Green",
+      "compatibleConnectors": [
+        "DT04-6P"
+      ],
+      "details": {
+        "positions": 6,
+        "housing": "pin receptacle"
+      },
+      "notes": "Use the lock identified for the exact housing and seal revision. This is a separate catalog item."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "secondary-lock",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "W6S",
+      "family": "DEUTSCH DT",
+      "description": "6-position secondary lock for the socket plug",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-W6S.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity W6S",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-W6S.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE DEUTSCH DT family",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-CAT-D487-W416.html",
+          "locator": "Exact order number and position count. Standard housing roles only.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "color": "Orange",
+      "compatibleConnectors": [
+        "DT06-6S"
+      ],
+      "details": {
+        "positions": 6,
+        "housing": "socket plug"
+      },
+      "notes": "Use the lock identified for the exact housing and seal revision. This is a separate catalog item."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "secondary-lock",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "WP-2P",
+      "family": "DEUTSCH DTP",
+      "description": "2-position secondary lock for the pin receptacle",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-WP-2P.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity WP-2P",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-WP-2P.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE DEUTSCH DTP family",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-CAT-D486-W416.html",
+          "locator": "Exact order number and position count. Standard housing roles only.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "color": "Orange",
+      "compatibleConnectors": [
+        "DTP04-2P"
+      ],
+      "details": {
+        "positions": 2,
+        "housing": "pin receptacle"
+      },
+      "notes": "Use the lock identified for the exact housing and seal revision. This is a separate catalog item."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "secondary-lock",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "WP-2S",
+      "family": "DEUTSCH DTP",
+      "description": "2-position secondary lock for the socket plug",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-WP-2S.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity WP-2S",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-WP-2S.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE DEUTSCH DTP family",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-CAT-D486-W416.html",
+          "locator": "Exact order number and position count. Standard housing roles only.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "color": "Orange",
+      "compatibleConnectors": [
+        "DTP06-2S"
+      ],
+      "details": {
+        "positions": 2,
+        "housing": "socket plug"
+      },
+      "notes": "Use the lock identified for the exact housing and seal revision. This is a separate catalog item."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "secondary-lock",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "WP-4P",
+      "family": "DEUTSCH DTP",
+      "description": "4-position secondary lock for the pin receptacle",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-WP-4P.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity WP-4P",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-WP-4P.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE DEUTSCH DTP family",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-CAT-D486-W416.html",
+          "locator": "Exact order number and position count. Standard housing roles only.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "color": "Orange",
+      "compatibleConnectors": [
+        "DTP04-4P"
+      ],
+      "details": {
+        "positions": 4,
+        "housing": "pin receptacle"
+      },
+      "notes": "Use the lock identified for the exact housing and seal revision. This is a separate catalog item."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "secondary-lock",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "WP-4S",
+      "family": "DEUTSCH DTP",
+      "description": "4-position secondary lock for the socket plug",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-WP-4S.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity WP-4S",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-WP-4S.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE DEUTSCH DTP family",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-CAT-D486-W416.html",
+          "locator": "Exact order number and position count. Standard housing roles only.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "color": "Orange",
+      "compatibleConnectors": [
+        "DTP06-4S"
+      ],
+      "details": {
+        "positions": 4,
+        "housing": "socket plug"
+      },
+      "notes": "Use the lock identified for the exact housing and seal revision. This is a separate catalog item."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "secondary-lock",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "W2S-P012",
+      "family": "DEUTSCH DT",
+      "description": "2-position secondary lock for the socket plug",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-W2S-P012.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity W2S-P012",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-W2S-P012.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE DEUTSCH DT family",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-CAT-D487-W416.html",
+          "locator": "Exact order number and position count. Standard housing roles only.",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE DT06-2S-XXXX",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://www.lvelectronics.com/images/pdf/DT06-2S-P012.pdf",
+          "locator": "Assembly notes recommend the separately ordered seal-retention lock.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "color": "Green",
+      "compatibleConnectors": [
+        "DT06-2S",
+        "DT06-2S-E008"
+      ],
+      "details": {
+        "positions": 2,
+        "housing": "socket plug",
+        "sealRetention": true
+      },
+      "notes": "Use the lock identified for the exact housing and seal revision. This is a separate catalog item."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "secondary-lock",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "W4S-P012",
+      "family": "DEUTSCH DT",
+      "description": "4-position secondary lock for the socket plug",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-W4S-P012.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity W4S-P012",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-W4S-P012.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE DEUTSCH DT family",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-CAT-D487-W416.html",
+          "locator": "Exact order number and position count. Standard housing roles only.",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE DT06-4S-XXXX",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://datasheet.lcsc.com/datasheet/pdf/6d7aa862562be34cc0535ddc43d570d1.pdf?productCode=C5333568",
+          "locator": "Assembly notes recommend the separately ordered seal-retention lock.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "color": "Green",
+      "compatibleConnectors": [
+        "DT06-4S",
+        "DT06-4S-E008"
+      ],
+      "details": {
+        "positions": 4,
+        "housing": "socket plug",
+        "sealRetention": true
+      },
+      "notes": "Use the lock identified for the exact housing and seal revision. This is a separate catalog item."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "ProWire USA",
+      "partNumber": "RBT-DTM2",
+      "family": "DEUTSCH DTM",
+      "description": "Straight rubber boot for DTM06-2S-E007",
+      "verification": "source-backed",
+      "productUrl": "https://www.prowireusa.com/rbt-dtm2",
+      "bootKind": "straight",
+      "compatibleConnectors": [
+        "DTM06-2S-E007"
+      ],
+      "details": {
+        "compatibleConnectorManufacturer": "TE Connectivity"
+      },
+      "sources": [
+        {
+          "title": "RBT-DTM2",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.prowireusa.com/rbt-dtm2",
+          "locator": "Exact boot identity and required shrink boot adapter",
+          "lastTechnicalReview": "2026-12-12",
+          "fields": [
+            "compatibleConnectors",
+            "partNumber"
+          ]
+        },
+        {
+          "title": "Exact ProWire DTM06-2S-E007 listing",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.prowireusa.com/p-41-dtm06-2s-e007.html",
+          "locator": "Connector Boots names RBT-DTM2. The linked drawing is unavailable, so no dimensions are recorded.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "notes": "Select separately. The nominal opening does not establish an allowable cable diameter or installed seal."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "ProWire USA",
+      "partNumber": "RBT-DTM3",
+      "family": "DEUTSCH DTM",
+      "description": "Straight rubber boot for DTM06-3S-E007",
+      "verification": "source-backed",
+      "productUrl": "https://www.prowireusa.com/rbt-dtm3",
+      "bootKind": "straight",
+      "compatibleConnectors": [
+        "DTM06-3S-E007"
+      ],
+      "details": {
+        "compatibleConnectorManufacturer": "TE Connectivity",
+        "cableExitIdMm": 5.08
+      },
+      "sources": [
+        {
+          "title": "RBT-DTM3",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.prowireusa.com/rbt-dtm3",
+          "locator": "Exact boot identity and required shrink boot adapter",
+          "lastTechnicalReview": "2026-12-12",
+          "fields": [
+            "compatibleConnectors",
+            "partNumber"
+          ]
+        },
+        {
+          "title": "ProWire DTM3-BT",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://cdn.prowireusa.com/content/48891/RBT-DTM3-DATASHEET.pdf",
+          "locator": "Sheet 1, E007 fit scope, nominal cable exit and boot temperature",
+          "lastTechnicalReview": "2026-12-12",
+          "documentNumber": "DTM3-BT",
+          "revision": "0"
+        }
+      ],
+      "notes": "Select separately. The nominal opening does not establish an allowable cable diameter or installed seal.",
+      "lengthMm": 36.068,
+      "material": "Flexible rubber",
+      "color": "Black",
+      "finish": "Matte black",
+      "serviceMinC": -40,
+      "serviceMaxC": 125,
+      "temperatureQualifier": "Manufacturer drawing for this boot"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "ProWire USA",
+      "partNumber": "RBT-DT2",
+      "family": "DEUTSCH DT",
+      "description": "Straight rubber boot for DT06-2S-E008",
+      "verification": "source-backed",
+      "productUrl": "https://www.prowireusa.com/rbt-dt2",
+      "bootKind": "straight",
+      "compatibleConnectors": [
+        "DT06-2S-E008"
+      ],
+      "details": {
+        "compatibleConnectorManufacturer": "TE Connectivity"
+      },
+      "sources": [
+        {
+          "title": "RBT-DT2",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.prowireusa.com/rbt-dt2",
+          "locator": "Exact boot identity and required shrink boot adapter",
+          "lastTechnicalReview": "2026-12-12",
+          "fields": [
+            "compatibleConnectors",
+            "partNumber"
+          ]
+        },
+        {
+          "title": "ProWire RBT-DT2",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://cdn.prowireusa.com/content/48737/RBT-DT2-DATASHEET.pdf",
+          "locator": "Sheet 1, 2-way DT shrink boot adapter including E008",
+          "lastTechnicalReview": "2026-12-12",
+          "documentNumber": "RBT-DT2",
+          "revision": "0"
+        }
+      ],
+      "notes": "Select separately. The nominal opening does not establish an allowable cable diameter or installed seal."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "ProWire USA",
+      "partNumber": "RBT-DT4",
+      "family": "DEUTSCH DT",
+      "description": "Straight rubber boot for DT06-4S-E008",
+      "verification": "source-backed",
+      "productUrl": "https://www.prowireusa.com/rbt-dt4",
+      "bootKind": "straight",
+      "compatibleConnectors": [
+        "DT06-4S-E008"
+      ],
+      "details": {
+        "compatibleConnectorManufacturer": "TE Connectivity",
+        "cableExitIdMm": 12.192
+      },
+      "sources": [
+        {
+          "title": "RBT-DT4",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.prowireusa.com/rbt-dt4",
+          "locator": "Exact boot identity and required shrink boot adapter",
+          "lastTechnicalReview": "2026-12-12",
+          "fields": [
+            "compatibleConnectors",
+            "partNumber"
+          ]
+        },
+        {
+          "title": "ProWire RBT-DT4",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://cdn.prowireusa.com/content/48760/RBT-DT4-DATASHEET.pdf",
+          "locator": "Sheet 1, 4-way DT shrink boot adapter including E008, nominal dimensions and temperature",
+          "lastTechnicalReview": "2026-12-12",
+          "documentNumber": "RBT-DT4",
+          "revision": "0"
+        }
+      ],
+      "notes": "Select separately. The nominal opening does not establish an allowable cable diameter or installed seal.",
+      "lengthMm": 42.926,
+      "material": "Flexible rubber",
+      "color": "Black",
+      "finish": "Matte black",
+      "serviceMinC": -40,
+      "serviceMaxC": 125,
+      "temperatureQualifier": "Manufacturer drawing for this boot"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "contact",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "0462-201-16141",
+      "family": "DEUTSCH Common Contact",
+      "description": "Size 16 solid socket, nickel interface plating",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-0462-201-16141.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity 0462-201-16141",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-0462-201-16141.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE DEUTSCH DT popular components",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.ozautoelectrics.com/amfile/file/download/file/221/product/55036/#page=8",
+          "locator": "Standard size 16 nickel reference; both finishes share the geometry in the exact manufacturer contact drawing.",
+          "lastTechnicalReview": "2026-12-12",
+          "fields": [
+            "compatibleConnectors"
+          ]
+        },
+        {
+          "title": "TE Connectivity drawing 0462-201-16XX",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://www.nelco.se/Image/GetDocument/en/1065/0462-201-16141_ms.pdf",
+          "locator": "Exact nickel and gold variant identity. Use the product entry for the wire area and AWG range.",
+          "lastTechnicalReview": "2026-12-12",
+          "documentNumber": "0462-201-16XX",
+          "revision": "B1"
+        }
+      ],
+      "contacts": "female",
+      "plating": "Nickel",
+      "wireFrom": "16 AWG",
+      "wireTo": "20 AWG",
+      "applicationSpec": "114-151004",
+      "compatibleConnectors": [
+        "DT06-2S",
+        "DT06-2S-E008",
+        "DT06-4S",
+        "DT06-4S-E008"
+      ],
+      "details": {
+        "contactSize": 16,
+        "conductorAreaRangeMm2": [
+          0.5,
+          1.5
+        ],
+        "crimpType": "Indent"
+      },
+      "notes": "The individual TE contact product entry governs conductor range. Check the selected housing seal for compatible insulation diameter and use matching interface finishes."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "contact",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "0462-201-1631",
+      "family": "DEUTSCH Common Contact",
+      "description": "Size 16 solid socket, gold interface plating",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-0462-201-1631.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity 0462-201-1631",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-0462-201-1631.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE DEUTSCH DT popular components",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.ozautoelectrics.com/amfile/file/download/file/221/product/55036/#page=8",
+          "locator": "Standard size 16 nickel reference; both finishes share the geometry in the exact manufacturer contact drawing.",
+          "lastTechnicalReview": "2026-12-12",
+          "fields": [
+            "compatibleConnectors"
+          ]
+        },
+        {
+          "title": "TE Connectivity drawing 0462-201-16XX",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://www.nelco.se/Image/GetDocument/en/1065/0462-201-16141_ms.pdf",
+          "locator": "Exact nickel and gold variant identity. Use the product entry for the wire area and AWG range.",
+          "lastTechnicalReview": "2026-12-12",
+          "documentNumber": "0462-201-16XX",
+          "revision": "B1"
+        }
+      ],
+      "contacts": "female",
+      "plating": "Gold",
+      "wireFrom": "16 AWG",
+      "wireTo": "20 AWG",
+      "applicationSpec": "114-151004",
+      "compatibleConnectors": [
+        "DT06-2S",
+        "DT06-2S-E008",
+        "DT06-4S",
+        "DT06-4S-E008"
+      ],
+      "details": {
+        "contactSize": 16,
+        "conductorAreaRangeMm2": [
+          0.5,
+          1.5
+        ],
+        "crimpType": "Indent"
+      },
+      "notes": "The individual TE contact product entry governs conductor range. Check the selected housing seal for compatible insulation diameter and use matching interface finishes."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "contact",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "0460-202-16141",
+      "family": "DEUTSCH Common Contact",
+      "description": "Size 16 solid pin, nickel interface plating",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-0460-202-16141.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity 0460-202-16141",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-0460-202-16141.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE DEUTSCH DT popular components",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.ozautoelectrics.com/amfile/file/download/file/221/product/55036/#page=8",
+          "locator": "Standard size 16 nickel reference; both finishes share the geometry in the exact manufacturer contact drawing.",
+          "lastTechnicalReview": "2026-12-12",
+          "fields": [
+            "compatibleConnectors"
+          ]
+        },
+        {
+          "title": "TE Connectivity drawing 0460-202-16XX",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=0460-202-16XX&DocType=Customer+Drawing&PartCntxt=0460-202-16141",
+          "locator": "Exact nickel and gold variant identity. Use the product entry for the wire area and AWG range.",
+          "lastTechnicalReview": "2026-12-12",
+          "documentNumber": "0460-202-16XX",
+          "revision": "C1"
+        }
+      ],
+      "contacts": "male",
+      "plating": "Nickel",
+      "wireFrom": "16 AWG",
+      "wireTo": "20 AWG",
+      "applicationSpec": "114-151004",
+      "compatibleConnectors": [
+        "DT04-2P",
+        "DT04-4P"
+      ],
+      "details": {
+        "contactSize": 16,
+        "conductorAreaRangeMm2": [
+          0.5,
+          1.5
+        ],
+        "crimpType": "Indent"
+      },
+      "notes": "The individual TE contact product entry governs conductor range. Check the selected housing seal for compatible insulation diameter and use matching interface finishes."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "contact",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "0460-202-1631",
+      "family": "DEUTSCH Common Contact",
+      "description": "Size 16 solid pin, gold interface plating",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-0460-202-1631.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity 0460-202-1631",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-0460-202-1631.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE DEUTSCH DT popular components",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.ozautoelectrics.com/amfile/file/download/file/221/product/55036/#page=8",
+          "locator": "Standard size 16 nickel reference; both finishes share the geometry in the exact manufacturer contact drawing.",
+          "lastTechnicalReview": "2026-12-12",
+          "fields": [
+            "compatibleConnectors"
+          ]
+        },
+        {
+          "title": "TE Connectivity drawing 0460-202-16XX",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=0460-202-16XX&DocType=Customer+Drawing&PartCntxt=0460-202-1631",
+          "locator": "Exact nickel and gold variant identity. Use the product entry for the wire area and AWG range.",
+          "lastTechnicalReview": "2026-12-12",
+          "documentNumber": "0460-202-16XX",
+          "revision": "C1"
+        }
+      ],
+      "contacts": "male",
+      "plating": "Gold",
+      "wireFrom": "16 AWG",
+      "wireTo": "20 AWG",
+      "applicationSpec": "114-151004",
+      "compatibleConnectors": [
+        "DT04-2P",
+        "DT04-4P"
+      ],
+      "details": {
+        "contactSize": 16,
+        "conductorAreaRangeMm2": [
+          0.5,
+          1.5
+        ],
+        "crimpType": "Indent"
+      },
+      "notes": "The individual TE contact product entry governs conductor range. Check the selected housing seal for compatible insulation diameter and use matching interface finishes."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTM2S-BT",
+      "family": "DEUTSCH DTM",
+      "description": "Straight protective boot for DTM06-2S",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-DTM2S-BT.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity DTM2S-BT",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-DTM2S-BT.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE DTM06-2S compatible parts",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/usa-en/product-DTM06-2S.datasheet.pdf",
+          "locator": "Compatible parts lists the exact standard housing boot. Adapter variants are outside this record.",
+          "lastTechnicalReview": "2026-12-12",
+          "fields": [
+            "compatibleConnectors"
+          ]
+        }
+      ],
+      "bootKind": "straight",
+      "compatibleConnectors": [
+        "DTM06-2S"
+      ],
+      "details": {
+        "compatibleConnectorManufacturer": "TE Connectivity"
+      },
+      "color": "Gray",
+      "material": "PVC",
+      "serviceMinC": -29,
+      "serviceMaxC": 100,
+      "temperatureQualifier": "Manufacturer boot operating range",
+      "notes": "Separate boot for the identified standard housing. Confirm fit and sealing for the installed cable."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT2S-BT",
+      "family": "DEUTSCH DT",
+      "description": "Straight protective boot for DT06-2S",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-DT2S-BT.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity DT2S-BT",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-DT2S-BT.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE DT06-2S compatible parts",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.yeint.fi/media/akeneo_connector/asset_files/d/t/dt06_2s_datasheet_b445.pdf#page=4",
+          "locator": "Compatible parts lists the exact standard housing boot. Adapter variants are outside this record.",
+          "lastTechnicalReview": "2026-12-12",
+          "fields": [
+            "compatibleConnectors"
+          ]
+        }
+      ],
+      "bootKind": "straight",
+      "compatibleConnectors": [
+        "DT06-2S"
+      ],
+      "details": {
+        "compatibleConnectorManufacturer": "TE Connectivity"
+      },
+      "color": "Gray",
+      "material": "PVC",
+      "serviceMinC": -29,
+      "serviceMaxC": 100,
+      "temperatureQualifier": "Manufacturer boot operating range",
+      "notes": "Separate boot for the identified standard housing. Confirm fit and sealing for the installed cable."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT4S-BT",
+      "family": "DEUTSCH DT",
+      "description": "Straight protective boot for DT06-4S",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-DT4S-BT.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity DT4S-BT",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-DT4S-BT.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE DT06-4S compatible parts",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://datasheet.octopart.com/DT06-4S-DEUTSCH-datasheet-177055981.pdf#page=4",
+          "locator": "Compatible parts lists the exact standard housing boot. Adapter variants are outside this record.",
+          "lastTechnicalReview": "2026-12-12",
+          "fields": [
+            "compatibleConnectors"
+          ]
+        }
+      ],
+      "bootKind": "straight",
+      "compatibleConnectors": [
+        "DT06-4S"
+      ],
+      "details": {
+        "compatibleConnectorManufacturer": "TE Connectivity"
+      },
+      "color": "Gray",
+      "material": "PVC",
+      "serviceMinC": -29,
+      "serviceMaxC": 100,
+      "temperatureQualifier": "Manufacturer boot operating range",
+      "notes": "Separate boot for the identified standard housing. Confirm fit and sealing for the installed cable."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "backshell",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "1028-021-0205",
+      "family": "DEUTSCH DTM",
+      "description": "Straight conduit backshell for DTM04-2P",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-1028-021-0205.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity 1028-021-0205",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-1028-021-0205.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=128",
+          "locator": "DTM Series Backshells table. Exact standard housing only. Sizes refer to corrugated tubing.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "compatibleConnectors": [
+        "DTM04-2P"
+      ],
+      "details": {
+        "corrugatedTubeNominalSizesMm": [
+          7.5,
+          8.5
+        ],
+        "cableExitDegrees": 180
+      },
+      "notes": "Check tubing series and clearance. No extended-cap compatibility is inferred."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "backshell",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "1011-273-0205",
+      "family": "DEUTSCH DTM",
+      "description": "Straight conduit backshell for DTM06-2S",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-1011-273-0205.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity 1011-273-0205",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-1011-273-0205.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=128",
+          "locator": "DTM Series Backshells table. Exact standard housing only. Sizes refer to corrugated tubing.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "compatibleConnectors": [
+        "DTM06-2S"
+      ],
+      "details": {
+        "corrugatedTubeNominalSizesMm": [
+          7.5,
+          8.5
+        ],
+        "cableExitDegrees": 180
+      },
+      "notes": "Check tubing series and clearance. No extended-cap compatibility is inferred."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "backshell",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "1028-024-0305",
+      "family": "DEUTSCH DTM",
+      "description": "Straight conduit backshell for DTM04-3P",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-1028-024-0305.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity 1028-024-0305",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-1028-024-0305.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=128",
+          "locator": "DTM Series Backshells table. Exact standard housing only. Sizes refer to corrugated tubing.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "compatibleConnectors": [
+        "DTM04-3P"
+      ],
+      "details": {
+        "corrugatedTubeNominalSizesMm": [
+          8.5
+        ],
+        "cableExitDegrees": 180
+      },
+      "notes": "Check tubing series and clearance. No extended-cap compatibility is inferred."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "backshell",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "1028-005-0305",
+      "family": "DEUTSCH DTM",
+      "description": "Straight conduit backshell for DTM06-3S",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-1028-005-0305.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity 1028-005-0305",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-1028-005-0305.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=128",
+          "locator": "DTM Series Backshells table. Exact standard housing only. Sizes refer to corrugated tubing.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "compatibleConnectors": [
+        "DTM06-3S"
+      ],
+      "details": {
+        "corrugatedTubeNominalSizesMm": [
+          8.5
+        ],
+        "cableExitDegrees": 180
+      },
+      "notes": "Check tubing series and clearance. No extended-cap compatibility is inferred."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "backshell",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "1028-008-0405",
+      "family": "DEUTSCH DTM",
+      "description": "Straight conduit backshell for DTM06-4S",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-1028-008-0405.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity 1028-008-0405",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-1028-008-0405.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=128",
+          "locator": "DTM Series Backshells table. Exact standard housing only. Sizes refer to corrugated tubing.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "compatibleConnectors": [
+        "DTM06-4S"
+      ],
+      "details": {
+        "corrugatedTubeNominalSizesMm": [
+          8.5
+        ],
+        "cableExitDegrees": 180
+      },
+      "notes": "Check tubing series and clearance. No extended-cap compatibility is inferred."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "backshell",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "1028-011-0605",
+      "family": "DEUTSCH DTM",
+      "description": "Straight conduit backshell for DTM06-6S",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-1028-011-0605.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity 1028-011-0605",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-1028-011-0605.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=128",
+          "locator": "DTM Series Backshells table. Exact standard housing only. Sizes refer to corrugated tubing.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "compatibleConnectors": [
+        "DTM06-6S"
+      ],
+      "details": {
+        "corrugatedTubeNominalSizesMm": [
+          10,
+          13
+        ],
+        "cableExitDegrees": 180
+      },
+      "notes": "Check tubing series and clearance. No extended-cap compatibility is inferred."
+    }
+  ]
+}

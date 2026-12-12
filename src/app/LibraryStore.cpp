@@ -170,7 +170,16 @@ Library defaultLibrary(QString *warning)
         || !appendReviewedPack(bundledCatalogReview125Paths().at(1),
             QStringLiteral("solid-jiffy-ecumaster-reviewed-2026-12.1"), {}, 20)
         || !appendReviewedPack(bundledDtmBootOptionsPath(),
-            QStringLiteral("dtm-boot-options-2026-12.1"), {}, 2)) {
+            QStringLiteral("dtm-boot-options-2026-12.1"), {}, 2)
+        || !appendReviewedPack(bundledCatalogReview128Paths().at(0),
+            QStringLiteral("dt-family-variants-and-locks-2026-12.1"),
+            {QStringLiteral("DT06-2S"), QStringLiteral("DT06-4S")}, 49)
+        || !appendReviewedPack(bundledCatalogReview128Paths().at(1),
+            QStringLiteral("superseal-autosport-hdp20-2026-12.1"),
+            {QStringLiteral("3-1437290-7"), QStringLiteral("AS612-04SN"),
+             QStringLiteral("M902-2243"), QStringLiteral("M902-2244"),
+             QStringLiteral("2428-004-2405"), QStringLiteral("2428-008-2405"),
+             QStringLiteral("2428-010-2405"), QStringLiteral("2428-011-2405")}, 12)) {
         if (warning) *warning = withDiagnostic(DiagnosticCode::BundledCatalogValidation,
             Tr::tr("A bundled catalog update failed validation.\n%1\n%2").arg(failedPack, packError));
         return {};
@@ -231,12 +240,19 @@ QString bundledDtmBootOptionsPath()
     return QStringLiteral(":/catalog/updates/dtm-boot-options-2026-12.json");
 }
 
+QStringList bundledCatalogReview128Paths()
+{
+    return {QStringLiteral(":/catalog/updates/dt-family-variants-and-locks-2026-12.json"),
+            QStringLiteral(":/catalog/updates/superseal-autosport-hdp20-2026-12.json")};
+}
+
 QStringList bundledReviewPaths()
 {
     auto paths = bundledCatalogPaths();
     paths << bundledPro8UpdatePath() << bundledLabelMaterialsPath() << bundledDr25Path()
           << bundledDr25ExpandedPath() << bundledDtmKeyDPath() << bundledLacingPath()
-          << bundledCatalogReview124Path() << bundledCatalogReview125Paths() << bundledDtmBootOptionsPath();
+          << bundledCatalogReview124Path() << bundledCatalogReview125Paths() << bundledDtmBootOptionsPath()
+          << bundledCatalogReview128Paths();
     return paths;
 }
 

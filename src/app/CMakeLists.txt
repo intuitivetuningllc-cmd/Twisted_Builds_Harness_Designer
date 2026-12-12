@@ -79,6 +79,8 @@ qt_add_resources(tbh_app_lib "default_library"
           "${PROJECT_SOURCE_DIR}/resources/catalog/updates/hd30-hdp20-reviewed-2026-12.json"
           "${PROJECT_SOURCE_DIR}/resources/catalog/updates/solid-jiffy-ecumaster-reviewed-2026-12.json"
           "${PROJECT_SOURCE_DIR}/resources/catalog/updates/dtm-boot-options-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/updates/dt-family-variants-and-locks-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/updates/superseal-autosport-hdp20-2026-12.json"
           "${PROJECT_SOURCE_DIR}/resources/icons/twisted-harness-designer.png")
 qt_add_resources(tbh_app_lib "help_diagnostics"
     PREFIX "/help"

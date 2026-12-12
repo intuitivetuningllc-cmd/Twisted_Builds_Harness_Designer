@@ -21,6 +21,7 @@ QString bundledDtmKeyDPath();
 QString bundledCatalogReview124Path();
 QStringList bundledCatalogReview125Paths();
 QString bundledDtmBootOptionsPath();
+QStringList bundledCatalogReview128Paths();
 QStringList bundledReviewPaths();
 // The user's library; the seed library if there is none yet. If the file exists but cannot
 // be read, returns the seed library and explains why in `warning` (the file is left alone).

@@ -338,6 +338,9 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     packs->addAction(tr("Review All Missing Library Updates"), this, [this] {
         reviewMissingPacks(libraryStore::bundledReviewPaths(), true);
     });
+    packs->addAction(tr("Review CatalogReview1.28 parts"), this, [this] {
+        reviewMissingPacks(libraryStore::bundledCatalogReview128Paths(), true);
+    });
     packs->addAction(tr("Review DTM housing and boot options"), this, [this] {
         reviewMissingPacks({libraryStore::bundledDtmBootOptionsPath()}, true);
     });

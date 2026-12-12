@@ -213,6 +213,7 @@ const std::vector<Type> &types()
         {"wires-cables", "wire"}, {"wires-cables", "cable"}, {"wires-cables", "wire-type", "wireTypes"},
         {"connectors", "connector"}, {"connectors", "header"}, {"connectors", "housing", "connectorParts"},
         {"contacts-seals-plugs", "contact"}, {"contacts-seals-plugs", "connector-seal"}, {"contacts-seals-plugs", "cavity-plug"},
+        {"contacts-seals-plugs", "secondary-lock"},
         {"contacts-seals-plugs", "terminal", "pinParts", "terminal"}, {"contacts-seals-plugs", "seal", "pinParts", "seal"},
         {"contacts-seals-plugs", "plug", "pinParts", "plug"},
         {"sleeving", "tubular-sleeve"}, {"sleeving", "expandable-sleeve"}, {"sleeving", "self-wrap-sleeve"},

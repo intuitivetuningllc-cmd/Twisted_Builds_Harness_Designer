@@ -1,0 +1,1141 @@
+{
+  "catalogPackVersion": "superseal-autosport-hdp20-2026-12.1",
+  "catalogParts": [
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "3-1437290-8",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "26-position four-row key 2 plug housing",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-3-1437290-8.html",
+      "manufacturerAliases": [
+        "AMP"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity 3-1437290-8",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-3-1437290-8.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE SUPERSEAL 1.0 Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf",
+          "locator": "26-position mating table, p. 8, key 2 rows for both exact headers",
+          "lastTechnicalReview": "2026-12-12",
+          "documentNumber": "1-1773985-2"
+        }
+      ],
+      "cavityCount": 26,
+      "contacts": "female",
+      "keyCode": "2",
+      "color": "Black",
+      "details": {
+        "rowCount": 4,
+        "pitchMm": 3,
+        "locking": "Upper or lower",
+        "contactInterfaceMm": 1.0
+      },
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "6437288-4",
+          "kind": "header",
+          "sourceIndex": 1
+        },
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "6473418-1",
+          "kind": "header",
+          "sourceIndex": 1
+        },
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "9-6437287-9",
+          "kind": "header",
+          "sourceIndex": 1
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "AMP"
+      ],
+      "partNumber": "3-1437290-7",
+      "category": "connectors",
+      "type": "connector",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "EMU PRO 16 connector D, 26 positions",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "ECUMaster technical document",
+          "url": "https://www.ecumaster.com/files/EMU_PRO/EMU_PRO_16_Pinout_v1.0.pdf#page=1",
+          "locator": "Page 1 connector D identification, board Rev.F or newer",
+          "revision": "1.0"
+        },
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE SUPERSEAL 1.0 3-1437290-7",
+          "url": "https://www.te.com/en/product-3-1437290-7.html",
+          "locator": "26 positions; housing for female terminals"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "ECUMaster EMU PRO 16 Pinout v1.1",
+          "url": "https://www.ecumaster.com/files/EMU_PRO/EMU_PRO_16_Pinout_v1.1.pdf#page=1",
+          "locator": "Page 1; connector D, board Rev.F or newer",
+          "revision": "1.1"
+        },
+        {
+          "title": "TE SUPERSEAL 1.0 Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf",
+          "locator": "26-position mating table, p. 8, four-row key 1 plug. Same exact housing used on EMU PRO 16 connector D.",
+          "lastTechnicalReview": "2026-12-12",
+          "documentNumber": "1-1773985-2"
+        }
+      ],
+      "details": {
+        "upperKeys": 2,
+        "lowerKeys": 1,
+        "revisionScope": "EMU PRO 16 board Rev.F or newer"
+      },
+      "cavityCount": 26,
+      "applicationAliases": [
+        "ECUMaster EMU PRO 16 connector D"
+      ],
+      "contacts": "female",
+      "productUrl": "https://www.te.com/en/product-3-1437290-7.html",
+      "keyCode": "1",
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "6437288-6",
+          "kind": "header",
+          "sourceIndex": 3
+        },
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "5-6447223-0",
+          "kind": "header",
+          "sourceIndex": 3
+        },
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "9-6437287-8",
+          "kind": "header",
+          "sourceIndex": 3
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "header",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "6437288-4",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "26-position right-angle pcb header, key 2, lower locking",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-6437288-4.html",
+      "manufacturerAliases": [
+        "AMP"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity 6437288-4",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-6437288-4.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE SUPERSEAL 1.0 Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf",
+          "locator": "26-position mating table, p. 8. Order number, housing mate, polarization and lock direction.",
+          "lastTechnicalReview": "2026-12-12",
+          "documentNumber": "1-1773985-2"
+        }
+      ],
+      "cavityCount": 26,
+      "contacts": "male",
+      "keyCode": "2",
+      "plating": "Gold",
+      "details": {
+        "rowCount": 4,
+        "pitchMm": 3,
+        "mountingStyle": "Right-angle PCB",
+        "locking": "Lower",
+        "termination": "Through-hole solder"
+      },
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "3-1437290-8",
+          "kind": "connector",
+          "sourceIndex": 1
+        }
+      ],
+      "notes": "Order and key are distinguished. The schematic positions do not imply a verified physical view."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "header",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "6473418-1",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "26-position vertical pcb header, key 2, upper locking",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-6473418-1.html",
+      "manufacturerAliases": [
+        "AMP"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity 6473418-1",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-6473418-1.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE SUPERSEAL 1.0 Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf",
+          "locator": "26-position mating table, p. 8. Order number, housing mate, polarization and lock direction.",
+          "lastTechnicalReview": "2026-12-12",
+          "documentNumber": "1-1773985-2"
+        }
+      ],
+      "cavityCount": 26,
+      "contacts": "male",
+      "keyCode": "2",
+      "plating": "Gold",
+      "details": {
+        "rowCount": 4,
+        "pitchMm": 3,
+        "mountingStyle": "Vertical PCB",
+        "locking": "Upper",
+        "termination": "Through-hole solder"
+      },
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "3-1437290-8",
+          "kind": "connector",
+          "sourceIndex": 1
+        }
+      ],
+      "notes": "Order and key are distinguished. The schematic positions do not imply a verified physical view."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "header",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "9-6437287-9",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "26-position right-angle pcb header, key 2, upper locking",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-9-6437287-9.html",
+      "manufacturerAliases": [
+        "AMP"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity 9-6437287-9",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-9-6437287-9.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE SUPERSEAL 1.0 Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf",
+          "locator": "26-position mating table, p. 8. Order number, housing mate, polarization and lock direction.",
+          "lastTechnicalReview": "2026-12-12",
+          "documentNumber": "1-1773985-2"
+        }
+      ],
+      "cavityCount": 26,
+      "contacts": "male",
+      "keyCode": "2",
+      "plating": "Gold",
+      "details": {
+        "rowCount": 4,
+        "pitchMm": 3,
+        "mountingStyle": "Right-angle PCB",
+        "locking": "Upper",
+        "termination": "Through-hole solder"
+      },
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "3-1437290-8",
+          "kind": "connector",
+          "sourceIndex": 1
+        }
+      ],
+      "notes": "Order and key are distinguished. The schematic positions do not imply a verified physical view."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "header",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "6437288-6",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "26-position vertical pcb header, key 1, upper locking",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-6437288-6.html",
+      "manufacturerAliases": [
+        "AMP"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity 6437288-6",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-6437288-6.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE SUPERSEAL 1.0 Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf",
+          "locator": "26-position mating table, p. 8. Order number, housing mate, polarization and lock direction.",
+          "lastTechnicalReview": "2026-12-12",
+          "documentNumber": "1-1773985-2"
+        }
+      ],
+      "cavityCount": 26,
+      "contacts": "male",
+      "keyCode": "1",
+      "plating": "Gold",
+      "details": {
+        "rowCount": 4,
+        "pitchMm": 3,
+        "mountingStyle": "Vertical PCB",
+        "locking": "Upper",
+        "termination": "Through-hole solder"
+      },
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "3-1437290-7",
+          "kind": "connector",
+          "sourceIndex": 1
+        }
+      ],
+      "notes": "Order and key are distinguished. The schematic positions do not imply a verified physical view."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "header",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "9-6437287-8",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "26-position right-angle pcb header, key 1, upper locking",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-9-6437287-8.html",
+      "manufacturerAliases": [
+        "AMP"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity 9-6437287-8",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-9-6437287-8.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE SUPERSEAL 1.0 Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf",
+          "locator": "26-position mating table, p. 8. Order number, housing mate, polarization and lock direction.",
+          "lastTechnicalReview": "2026-12-12",
+          "documentNumber": "1-1773985-2"
+        }
+      ],
+      "cavityCount": 26,
+      "contacts": "male",
+      "keyCode": "1",
+      "plating": "Gold",
+      "details": {
+        "rowCount": 4,
+        "pitchMm": 3,
+        "mountingStyle": "Right-angle PCB",
+        "locking": "Upper",
+        "termination": "Through-hole solder"
+      },
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "3-1437290-7",
+          "kind": "connector",
+          "sourceIndex": 1
+        }
+      ],
+      "notes": "Order and key are distinguished. The schematic positions do not imply a verified physical view."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "header",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "5-6447223-0",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "26-position right-angle pcb header, key 1, lower locking",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-5-6447223-0.html",
+      "manufacturerAliases": [
+        "AMP"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity 5-6447223-0",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-5-6447223-0.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE SUPERSEAL 1.0 Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf",
+          "locator": "26-position mating table, p. 8. Order number, housing mate, polarization and lock direction.",
+          "lastTechnicalReview": "2026-12-12",
+          "documentNumber": "1-1773985-2"
+        }
+      ],
+      "cavityCount": 26,
+      "contacts": "male",
+      "keyCode": "1",
+      "plating": "Gold",
+      "details": {
+        "rowCount": 4,
+        "pitchMm": 3,
+        "mountingStyle": "Right-angle PCB",
+        "locking": "Lower",
+        "termination": "Through-hole solder"
+      },
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "3-1437290-7",
+          "kind": "connector",
+          "sourceIndex": 1
+        }
+      ],
+      "notes": "Order and key are distinguished. The schematic positions do not imply a verified physical view."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "AS012-04PN",
+      "family": "DEUTSCH AS Standard",
+      "description": "Four-position code N pin receptacle, two-hole flange",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-AS012-04PN.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity AS012-04PN",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-AS012-04PN.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE DEUTSCH Autosport Interconnection Solutions",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.mouser.com/datasheet/2/418/3/NG_DS_1-1773721-8_as_interconnection_0417-779997.pdf#page=33",
+          "locator": "Shell 12 insert 04 and standard N coding, combined with the exact TE product identity and opposite contact gender.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "cavityCount": 4,
+      "contacts": "male",
+      "keyCode": "N",
+      "material": "Aluminum alloy",
+      "finish": "Black zinc",
+      "serviceMinC": -55,
+      "serviceMaxC": 175,
+      "details": {
+        "shellSize": 12,
+        "arrangement": "12-04",
+        "contactSize": 16,
+        "mountingStyle": "two-hole flange"
+      },
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "AS612-04SN",
+          "kind": "connector",
+          "sourceIndex": 1
+        }
+      ],
+      "notes": "Code N and insert 12-04 are required. Physical cavity orientation remains unverified."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "AS112-04PN",
+      "family": "DEUTSCH AS Standard",
+      "description": "Four-position code N pin receptacle, free-hanging in-line",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-AS112-04PN.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity AS112-04PN",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-AS112-04PN.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE DEUTSCH Autosport Interconnection Solutions",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.mouser.com/datasheet/2/418/3/NG_DS_1-1773721-8_as_interconnection_0417-779997.pdf#page=33",
+          "locator": "Shell 12 insert 04 and standard N coding, combined with the exact TE product identity and opposite contact gender.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "cavityCount": 4,
+      "contacts": "male",
+      "keyCode": "N",
+      "material": "Aluminum alloy",
+      "finish": "Black zinc",
+      "serviceMinC": -55,
+      "serviceMaxC": 175,
+      "details": {
+        "shellSize": 12,
+        "arrangement": "12-04",
+        "contactSize": 16,
+        "mountingStyle": "free-hanging in-line"
+      },
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "AS612-04SN",
+          "kind": "connector",
+          "sourceIndex": 1
+        }
+      ],
+      "notes": "Code N and insert 12-04 are required. Physical cavity orientation remains unverified."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "header",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "AS212-04PN",
+      "family": "DEUTSCH AS Standard",
+      "description": "Four-position code N pin receptacle, PCB mount with preloaded pins",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-AS212-04PN.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity AS212-04PN",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-AS212-04PN.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE DEUTSCH Autosport Interconnection Solutions",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.mouser.com/datasheet/2/418/3/NG_DS_1-1773721-8_as_interconnection_0417-779997.pdf#page=33",
+          "locator": "Shell 12 insert 04 and standard N coding, combined with the exact TE product identity and opposite contact gender.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "cavityCount": 4,
+      "contacts": "male",
+      "keyCode": "N",
+      "material": "Aluminum alloy",
+      "finish": "Black zinc",
+      "serviceMinC": -55,
+      "serviceMaxC": 175,
+      "details": {
+        "shellSize": 12,
+        "arrangement": "12-04",
+        "contactSize": 16,
+        "mountingStyle": "PCB mount with preloaded pins"
+      },
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "AS612-04SN",
+          "kind": "connector",
+          "sourceIndex": 1
+        }
+      ],
+      "notes": "Code N and insert 12-04 are required. Physical cavity orientation remains unverified."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "AS612-04SN",
+      "family": "DEUTSCH AS Standard",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-AS612-04SN.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "Four socket contacts, size 16, shell 12, insert 12-04, code N",
+      "contacts": "female",
+      "material": "Aluminum alloy",
+      "lengthMm": 33.5,
+      "serviceMinC": -55,
+      "serviceMaxC": 175,
+      "temperatureQualifier": "Manufacturer-listed operating range",
+      "sources": [
+        {
+          "title": "TE Connectivity AS612-04SN",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-AS612-04SN.html",
+          "locator": "Product features"
+        },
+        {
+          "title": "D603595E drawing",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "documentNumber": "D603595E",
+          "revision": "C",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=D603595E&DocType=Customer+Drawing&PartCntxt=AS612-04SN",
+          "status": "blocked",
+          "notes": "Exact customer drawing could not be independently rendered; physical face withheld."
+        },
+        {
+          "title": "TE DEUTSCH Autosport Interconnection Solutions",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.mouser.com/datasheet/2/418/3/NG_DS_1-1773721-8_as_interconnection_0417-779997.pdf#page=33",
+          "locator": "AS Standard, size 12 insert 04 and N coding. Exact mating counterparts have the same insert and opposite contacts.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "cavityCount": 4,
+      "keyCode": "N",
+      "details": {
+        "shellSize": 12,
+        "arrangement": "12-04",
+        "contactSize": 16
+      },
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "AS012-04PN",
+          "kind": "connector",
+          "sourceIndex": 2
+        },
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "AS112-04PN",
+          "kind": "connector",
+          "sourceIndex": 2
+        },
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "AS212-04PN",
+          "kind": "header",
+          "sourceIndex": 2
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "HDP26-24-9SN-L015",
+      "family": "DEUTSCH HDP20",
+      "description": "Shell 24, 24-9 socket plug with N seal and threaded adapter",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-HDP26-24-9SN-L015.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity HDP26-24-9SN-L015",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-HDP26-24-9SN-L015.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE Connector Selector",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=48",
+          "locator": "Exact order number, N seal and rear modification. Separate from 24-91-P064 and reverse pin arrangements.",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE HD30 & HDP20",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=18",
+          "locator": "Shell 24 backshell tables for each respective rear modification. Verify actual installation fit.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "cavityCount": 9,
+      "contacts": "female",
+      "color": "Black",
+      "details": {
+        "shellSize": "24",
+        "arrangement": "24-9",
+        "sealCode": "N",
+        "contactSizeCounts": {
+          "4": 1,
+          "8": 2,
+          "12": 6
+        },
+        "connectorModification": "L015 threaded adapter",
+        "documentedAccessoryNumbers": [
+          "M902-2243",
+          "M902-2244"
+        ]
+      },
+      "notes": "Only the documented adapter class and shell size support the listed rear accessories. Exact keyed physical view remains unverified."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "HDP26-24-9SN-L017",
+      "family": "DEUTSCH HDP20",
+      "description": "Shell 24, 24-9 socket plug with N seal and ring adapter",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-HDP26-24-9SN-L017.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity HDP26-24-9SN-L017",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-HDP26-24-9SN-L017.html",
+          "locator": "Exact ordering number and product characteristics",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE Connector Selector",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=48",
+          "locator": "Exact order number, N seal and rear modification. Separate from 24-91-P064 and reverse pin arrangements.",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE HD30 & HDP20",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=18",
+          "locator": "Shell 24 backshell tables for each respective rear modification. Verify actual installation fit.",
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE Connectivity drawing HDP26-24-XXP/SX-L017",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=HDP26-24-XXP%2FSX-L017&DocType=Customer+Drawing&PartCntxt=HDP26-24-9SN-L017",
+          "locator": "Note 2, exact shell 24 L017 plug mating family and insert arrangement reference. The 24-9 size 12/8/4 socket insert mates to the matching pin arrangement.",
+          "lastTechnicalReview": "2026-12-12",
+          "documentNumber": "HDP26-24-XXP/SX-L017",
+          "revision": "E"
+        }
+      ],
+      "cavityCount": 9,
+      "contacts": "female",
+      "color": "Black",
+      "details": {
+        "shellSize": "24",
+        "arrangement": "24-9",
+        "sealCode": "N",
+        "contactSizeCounts": {
+          "4": 1,
+          "8": 2,
+          "12": 6
+        },
+        "connectorModification": "L017 ring adapter",
+        "documentedAccessoryNumbers": [
+          "2428-004-2405",
+          "2428-008-2405",
+          "2428-010-2405",
+          "2428-011-2405"
+        ]
+      },
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "HDP24-24-9PN",
+          "kind": "connector",
+          "sourceIndex": 3
+        }
+      ],
+      "notes": "Only the documented adapter class and shell size support the listed rear accessories. Exact keyed physical view remains unverified."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "M902-2243",
+      "category": "boots-backshells",
+      "type": "backshell",
+      "family": "DEUTSCH HD30/HDP20",
+      "description": "HDP20 L015 shell 24 straight backshell",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=19",
+          "locator": "Page 19; HDP20 L015 shell 24 straight backshell",
+          "alternateUrls": [
+            "https://www.alna.com.au/wp-content/uploads/2026/09/te-deutsch-hdp20-datasheet.pdf#page=19"
+          ]
+        },
+        {
+          "title": "TE DEUTSCH HD30 & HDP20",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=19",
+          "locator": "Shell 24 L015 backshell table, cable or conduit size and rear-adapter requirement.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "details": {
+        "shellSize": 24,
+        "angleDeg": 180,
+        "requiredAdapter": "HDP20 L015",
+        "fitReference": "Cable diameter .430-.570 in",
+        "fitStatus": "Exact listed host and rear adapter require a cable or conduit size check",
+        "cableDiameterMm": [
+          10.922,
+          14.478
+        ],
+        "compressionNut": "M902-2053",
+        "cableDiameterIn": [
+          0.43,
+          0.57
+        ]
+      },
+      "productUrl": "https://www.te.com/en/product-M902-2243.html",
+      "compatibleConnectors": [
+        "HDP26-24-9SN-L015"
+      ],
+      "notes": "Listed fit is for the exact documented adapter and shell size. Check cable or conduit dimensions independently."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "M902-2244",
+      "category": "boots-backshells",
+      "type": "backshell",
+      "family": "DEUTSCH HD30/HDP20",
+      "description": "HDP20 L015 shell 24 straight backshell",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=19",
+          "locator": "Page 19; HDP20 L015 shell 24 straight backshell",
+          "alternateUrls": [
+            "https://www.alna.com.au/wp-content/uploads/2026/09/te-deutsch-hdp20-datasheet.pdf#page=19"
+          ]
+        },
+        {
+          "title": "TE DEUTSCH HD30 & HDP20",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=19",
+          "locator": "Shell 24 L015 backshell table, cable or conduit size and rear-adapter requirement.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "details": {
+        "shellSize": 24,
+        "angleDeg": 180,
+        "requiredAdapter": "HDP20 L015",
+        "fitReference": "Cable diameter .570-.710 in",
+        "fitStatus": "Exact listed host and rear adapter require a cable or conduit size check",
+        "cableDiameterMm": [
+          14.478,
+          18.034
+        ],
+        "compressionNut": "M902-2054",
+        "cableDiameterIn": [
+          0.57,
+          0.71
+        ]
+      },
+      "productUrl": "https://www.te.com/en/product-M902-2244.html",
+      "compatibleConnectors": [
+        "HDP26-24-9SN-L015"
+      ],
+      "notes": "Listed fit is for the exact documented adapter and shell size. Check cable or conduit dimensions independently."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "2428-008-2405",
+      "category": "boots-backshells",
+      "type": "backshell",
+      "family": "DEUTSCH HD30/HDP20",
+      "description": "HDP20 L017 shell 24 straight backshell",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=18",
+          "locator": "Page 18; HDP20 L017 shell 24 straight backshell",
+          "alternateUrls": [
+            "https://www.alna.com.au/wp-content/uploads/2026/09/te-deutsch-hdp20-datasheet.pdf#page=18"
+          ]
+        },
+        {
+          "title": "TE DEUTSCH HD30 & HDP20",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=18",
+          "locator": "Shell 24 L017 backshell table, cable or conduit size and rear-adapter requirement.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "details": {
+        "shellSize": 24,
+        "angleDeg": 180,
+        "requiredAdapter": "HDP20 L017",
+        "fitReference": "Conduit 1 in",
+        "fitStatus": "Exact listed host and rear adapter require a cable or conduit size check",
+        "conduitNominalSizeIn": 1
+      },
+      "productUrl": "https://www.te.com/en/product-2428-008-2405.html",
+      "compatibleConnectors": [
+        "HDP26-24-9SN-L017"
+      ],
+      "notes": "Listed fit is for the exact documented adapter and shell size. Check cable or conduit dimensions independently."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "2428-004-2405",
+      "category": "boots-backshells",
+      "type": "backshell",
+      "family": "DEUTSCH HD30/HDP20",
+      "description": "HDP20 L017 shell 24 right-angle backshell",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=18",
+          "locator": "Page 18; HDP20 L017 shell 24 right-angle backshell",
+          "alternateUrls": [
+            "https://www.alna.com.au/wp-content/uploads/2026/09/te-deutsch-hdp20-datasheet.pdf#page=18"
+          ]
+        },
+        {
+          "title": "TE DEUTSCH HD30 & HDP20",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=18",
+          "locator": "Shell 24 L017 backshell table, cable or conduit size and rear-adapter requirement.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "details": {
+        "shellSize": 24,
+        "angleDeg": 90,
+        "requiredAdapter": "HDP20 L017",
+        "fitReference": "Conduit 1 in",
+        "fitStatus": "Exact listed host and rear adapter require a cable or conduit size check",
+        "conduitNominalSizeIn": 1
+      },
+      "productUrl": "https://www.te.com/en/product-2428-004-2405.html",
+      "compatibleConnectors": [
+        "HDP26-24-9SN-L017"
+      ],
+      "notes": "Listed fit is for the exact documented adapter and shell size. Check cable or conduit dimensions independently."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "2428-010-2405",
+      "category": "boots-backshells",
+      "type": "backshell",
+      "family": "DEUTSCH HD30/HDP20",
+      "description": "HDP20 L017 shell 24 straight backshell",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=18",
+          "locator": "Page 18; HDP20 L017 shell 24 straight backshell",
+          "alternateUrls": [
+            "https://www.alna.com.au/wp-content/uploads/2026/09/te-deutsch-hdp20-datasheet.pdf#page=18"
+          ]
+        },
+        {
+          "title": "TE DEUTSCH HD30 & HDP20",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=18",
+          "locator": "Shell 24 L017 backshell table, cable or conduit size and rear-adapter requirement.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "details": {
+        "shellSize": 24,
+        "angleDeg": 180,
+        "requiredAdapter": "HDP20 L017",
+        "fitReference": "Conduit NW 17/19/23/26 mm",
+        "fitStatus": "Exact listed host and rear adapter require a cable or conduit size check",
+        "conduitNominalWidthsMm": [
+          17,
+          19,
+          23,
+          26
+        ]
+      },
+      "productUrl": "https://www.te.com/en/product-2428-010-2405.html",
+      "compatibleConnectors": [
+        "HDP26-24-9SN-L017"
+      ],
+      "notes": "Listed fit is for the exact documented adapter and shell size. Check cable or conduit dimensions independently."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "2428-011-2405",
+      "category": "boots-backshells",
+      "type": "backshell",
+      "family": "DEUTSCH HD30/HDP20",
+      "description": "HDP20 L017 shell 24 right-angle backshell",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=18",
+          "locator": "Page 18; HDP20 L017 shell 24 right-angle backshell",
+          "alternateUrls": [
+            "https://www.alna.com.au/wp-content/uploads/2026/09/te-deutsch-hdp20-datasheet.pdf#page=18"
+          ]
+        },
+        {
+          "title": "TE DEUTSCH HD30 & HDP20",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=18",
+          "locator": "Shell 24 L017 backshell table, cable or conduit size and rear-adapter requirement.",
+          "lastTechnicalReview": "2026-12-12"
+        }
+      ],
+      "details": {
+        "shellSize": 24,
+        "angleDeg": 90,
+        "requiredAdapter": "HDP20 L017",
+        "fitReference": "Conduit NW 17/19/23/26 mm",
+        "fitStatus": "Exact listed host and rear adapter require a cable or conduit size check",
+        "conduitNominalWidthsMm": [
+          17,
+          19,
+          23,
+          26
+        ]
+      },
+      "productUrl": "https://www.te.com/en/product-2428-011-2405.html",
+      "compatibleConnectors": [
+        "HDP26-24-9SN-L017"
+      ],
+      "notes": "Listed fit is for the exact documented adapter and shell size. Check cable or conduit dimensions independently."
+    }
+  ]
+}
