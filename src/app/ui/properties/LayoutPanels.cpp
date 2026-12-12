@@ -391,6 +391,7 @@ LayoutNodePanel::LayoutNodePanel(Document *document, QWidget *parent)
     , m_segments(new QLabel(this))
     , m_housingBoot(new HousingBootPanel(document, this))
 {
+    m_ref->setAccessibleName(tr("Layout item represents"));
     m_ref->setToolTip(tr("What this point in the layout is: a connector, a splice, a wire end, or a "
                          "plain branch point."));
     auto *form = new QFormLayout(this);

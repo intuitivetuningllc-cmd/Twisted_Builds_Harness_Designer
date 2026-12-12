@@ -27,6 +27,8 @@ private:
     void chooseBoot(int row);
     Document *m_document;
     QString m_id;
+    QString m_variantMessage;
+    bool m_confirmingVariant = false;
     QComboBox *m_variant;
     QComboBox *m_boot;
     QLabel *m_status;

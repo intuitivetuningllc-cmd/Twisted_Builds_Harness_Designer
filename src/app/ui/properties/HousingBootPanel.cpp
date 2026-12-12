@@ -12,8 +12,10 @@
 #include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QScopedValueRollback>
 #include <QSet>
 #include <QSignalBlocker>
+#include <QTimer>
 #include <QUndoStack>
 
 #include <algorithm>
@@ -125,14 +127,25 @@ HousingBootPanel::HousingBootPanel(Document *document, QWidget *parent)
     form->addRow(m_status);
     connect(m_variant, &QComboBox::activated, this, [this](int row) {
         const QString pn = m_variant->itemData(row).toString();
-        handleVariantChoice(pn);
-        refresh();
+        const QString id = m_id;
+        // Let Qt finish closing the popup and restoring focus before opening a modal window.
+        QTimer::singleShot(0, this, [this, id, pn] {
+            if (id != m_id || m_confirmingVariant) return;
+            const auto *current = m_document->model()->find<Connector>(id);
+            if (current && current->partNumber != pn && !handleVariantChoice(pn))
+                m_variantMessage = tr("Housing remains %1. The selected variant is no longer available. Check Update Library.")
+                    .arg(current->partNumber);
+            refresh();
+        });
     });
     connect(m_boot, &QComboBox::activated, this, &HousingBootPanel::chooseBoot);
     auto *model = m_document->model();
     for (auto signal : {&HarnessModel::entityChanged, &HarnessModel::entityRemoved, &HarnessModel::entityAdded})
         connect(model, signal, this, [this](EntityKind kind, const QString &id) {
-            if (kind == EntityKind::Connector && id == m_id) refresh();
+            if (kind == EntityKind::Connector && id == m_id) {
+                m_variantMessage.clear();
+                refresh();
+            }
         });
     connect(model, &HarnessModel::libraryChanged, this, &HousingBootPanel::refresh);
     connect(model, &HarnessModel::harnessReset, this, [this] { setConnector({}); });
@@ -140,7 +153,9 @@ HousingBootPanel::HousingBootPanel(Document *document, QWidget *parent)
 
 void HousingBootPanel::setConnector(const QString &id)
 {
+    if (m_id == id) return;
     m_id = id;
+    m_variantMessage.clear();
     refresh();
 }
 
@@ -214,6 +229,7 @@ void HousingBootPanel::refresh()
         notes << (saved ? tr("Select None before switching housing.")
                         : tr("Check pin labels, backshell and strain relief before switching housing."));
     if (c->factory) notes << tr("Factory connector and boot are excluded from the BOM.");
+    if (!m_variantMessage.isEmpty()) notes << m_variantMessage;
     m_status->setText(notes.join(u' '));
     show();
 }
@@ -250,6 +266,8 @@ void HousingBootPanel::chooseBoot(int row)
 
 bool HousingBootPanel::handleVariantChoice(const QString &partNumber)
 {
+    if (m_confirmingVariant) return true;
+    const QScopedValueRollback guard(m_confirmingVariant, true);
     auto *model = m_document->model();
     const auto *c = model->find<Connector>(m_id);
     if (!c || partNumber == c->partNumber) return false;
@@ -258,9 +276,13 @@ bool HousingBootPanel::handleVariantChoice(const QString &partNumber)
     if (!record) return false;
     const auto *target = targetRecord(library, *record, partNumber);
     if (!target || !linked(*record, *target)) return false;
-    if (!mappedPair(*record, *target) || !canSwitch(*c, *record)) {
+    const auto kept = [&](const QString &reason) {
+        m_variantMessage = tr("Housing remains %1. %2").arg(model->find<Connector>(m_id)->partNumber, reason);
         refresh();
         return true;
+    };
+    if (!mappedPair(*record, *target) || !canSwitch(*c, *record)) {
+        return kept(tr("Check the verified cavity mapping, saved pin labels and assigned accessories before switching."));
     }
     const Connector before = *c;
     const QJsonObject original = *record, next = *target;
@@ -274,13 +296,15 @@ bool HousingBootPanel::handleVariantChoice(const QString &partNumber)
     confirm.setDefaultButton(stay);
     confirm.setEscapeButton(stay);
     confirm.exec();
-    if (confirm.clickedButton() != change || m_id != before.id) return true;
+    if (m_id != before.id) return true;
     c = model->find<Connector>(before.id);
-    if (!c || *c != before) return true;
+    if (!c) return true;
+    if (confirm.clickedButton() != change) return kept(tr("Switch canceled."));
+    if (*c != before) return kept(tr("The connector changed during confirmation. Review it and try again."));
     record = documentedConnector(model->library(), *c);
-    if (!record || *record != original) return true;
-    target = targetRecord(model->library(), *record, partNumber);
-    if (!target || *target != next) return true;
+    target = record ? targetRecord(model->library(), *record, partNumber) : nullptr;
+    if (!record || *record != original || !target || *target != next)
+        return kept(tr("The catalog records changed during confirmation. Review the library update and try again."));
     Connector edited = before;
     edited.partNumber = partNumber;
     edited.manufacturer = next.value(u"manufacturer").toString();
@@ -293,6 +317,8 @@ bool HousingBootPanel::handleVariantChoice(const QString &partNumber)
     if (edited.description.isEmpty() || edited.description == defaultDescription(original))
         edited.description = defaultDescription(next);
     m_document->undoStack()->push(new UpdateEntityCommand<Connector>(model, edited, tr("Switch housing to %1").arg(partNumber)));
+    if (const auto *committed = model->find<Connector>(before.id); committed && m_id == before.id)
+        return kept(committed->partNumber == partNumber ? tr("Switch applied.") : tr("The switch could not be committed."));
     return true;
 }
 
