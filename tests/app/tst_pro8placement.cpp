@@ -7,6 +7,7 @@
 #include "SelectionModel.h"
 #include "bom/Bom.h"
 #include "io/TbhFile.h"
+#include "model/DiagnosticCode.h"
 #include "schematic/SchematicScene.h"
 #include "schematic/SchematicView.h"
 #include "ui/MainWindow.h"
@@ -26,6 +27,7 @@
 #include <QGraphicsView>
 #include <QLabel>
 #include <QLineEdit>
+#include <QListWidget>
 #include <QMessageBox>
 #include <QPixmap>
 #include <QPushButton>
@@ -382,14 +384,23 @@ private slots:
         const auto &a = illustrated.connectors[0];
         const auto &b = illustrated.connectors[1];
         auto demo = testing::wire(u"picture-fixture-wire"_s, PinRef{a.id, a.pins[1].id}, PinRef{b.id, b.pins[1].id});
-        demo.baseColor = u"Red"_s;
-        demo.stripeColor = u"White"_s;
+        demo.baseColor = u"RED"_s;
+        demo.stripeColor = u"WHT"_s;
         illustrated.wires.push_back(demo);
         const auto partlyWired = output.filePath(u"Pro8_Partly_Wired_Test.tbh"_s);
         QVERIFY2(io::writeTbhFile(partlyWired, illustrated, &error), qPrintable(error));
         QVERIFY(window.openFile(partlyWired));
         const auto beforePictures = h;
         const int commandCount = undo->count();
+        auto *problems = accessible<QListWidget>(window, u"Problems");
+        QVERIFY(problems);
+        const auto containsDiagnostic = [problems](const QString &prefix) {
+            for (int row = 0; row < problems->count(); ++row)
+                if (problems->item(row)->text().contains(prefix)) return true;
+            return false;
+        };
+        QTRY_VERIFY(containsDiagnostic(u"[004]"_s));
+        QVERIFY(containsDiagnostic(u"[001]"_s));
         auto *thumbnail = accessible<QLabel>(*panel, u"Physical connector preview");
         auto *openPicture = [&]() -> QPushButton * {
             for (auto *button : panel->findChildren<QPushButton *>())
@@ -438,6 +449,14 @@ private slots:
                 if (housing < 2) {
                     QVERIFY(details->toPlainText().contains(u"Wire color: Red"_s));
                     QVERIFY(details->toPlainText().contains(u"Tracer: White"_s));
+                    bool red = false, white = false;
+                    for (auto *item : picture->scene()->items()) {
+                        if (const auto *path = qgraphicsitem_cast<QGraphicsPathItem *>(item)) {
+                            red |= path->brush().color() == QColor(0xd6,0x27,0x28);
+                            white |= path->pen().color() == QColor(0xf5,0xf5,0xf5);
+                        }
+                    }
+                    QVERIFY(red && white);
                 } else {
                     QVERIFY(details->toPlainText().contains(u"Wired to: None"_s));
                 }
@@ -482,11 +501,20 @@ private slots:
                     auto *results = accessible<QTableWidget>(*help, u"Error code results");
                     QVERIFY(query && results);
                     QCOMPARE(results->rowCount(), 610);
+                    QSet<QString> indexedCodes;
                     for (int i = 0; i < results->rowCount(); ++i) {
                         QCOMPARE(results->item(i,0)->text().toInt(), i + 1);
+                        indexedCodes.insert(results->item(i,0)->text());
                         const auto record = results->item(i,0)->data(Qt::UserRole).toJsonObject();
                         for (const auto field : {u"area", u"classification", u"message", u"explanation"})
                             QVERIFY(!record.value(field).toString().isEmpty());
+                    }
+                    QSet<QString> runtimeCodes;
+                    for (const auto diagnostic : registeredDiagnosticCodes) {
+                        const auto code = diagnosticNumber(diagnostic);
+                        QVERIFY(!runtimeCodes.contains(code));
+                        QVERIFY(indexedCodes.contains(code));
+                        runtimeCodes.insert(code);
                     }
                     for (const QString &code : {u"004"_s,u"4"_s,u"#004"_s,u"107"_s,u"108"_s,u"373"_s,u"481"_s,u"595"_s,u"596"_s}) {
                         query->setText(code);

@@ -471,6 +471,7 @@ private slots:
                     expected.insert(family + end + key);
                     if (family != u"DTM") expected.insert(family + end + key + u"-C015"_s);
                 }
+                if (family == u"DTM" && count == 4) expected.insert(u"2298287-1"_s);
                 search->setText(family + QString::number(count));
                 QSet<QString> actual;
                 for (int row=0; row<table->rowCount(); ++row) actual.insert(table->item(row,2)->text());
@@ -880,10 +881,11 @@ private slots:
             }
             return false;
         };
-        for (const auto &pn : {u"51036-00060-02"_s,u"51036-01266-02"_s,u"7000050064"_s,u"7000050121"_s,u"7010350130"_s})
+        for (const auto &pn : {u"51036-00060-02"_s,u"51036-01266-02"_s,u"7000050064"_s,u"7000050121"_s,u"7010350130"_s,u"7100005959"_s})
             QVERIFY2(check(pn,u"Add Tape / Wrap"_s),qPrintable(pn));
-        for (const auto &pn : {u"151-01439"_s,u"151-01457"_s})
+        for (const auto &pn : {u"151-01439"_s,u"151-01457"_s,u"151-01493"_s})
             QVERIFY2(check(pn,u"Review Clamp Size"_s),qPrintable(pn));
+        QVERIFY(check(u"151-01457"_s,u"Review Clamp Size"_s));
         QVERIFY(details->toPlainText().contains(u"Conflicting source evidence"_s));
         QVERIFY(details->toPlainText().contains(u"fit remains unknown"_s));
         if (const auto out=qEnvironmentVariable("TBH_CATALOG_SCREENSHOT_DIR"); !out.isEmpty()) {
@@ -902,7 +904,7 @@ private slots:
             if (pn == u"2160313004") continue;
             QVERIFY2(check(pn,u"Catalog only"_s,true),qPrintable(pn));
         }
-        // Actual existing controls expose all five tape records, both clamps
+        // Actual existing controls expose all six tape records, all three clamps
         // including the conflict, and the exact compatible backshell.
         Document doc;
         doc.model()->setUserLibrary(raw);
@@ -920,7 +922,7 @@ private slots:
                 if (auto *parts = named<CatalogPicker>(*modal,u"Protection library part"_s)) {
                     auto *search=named<QLineEdit>(*parts,u"Search catalog choices"_s);
                     auto *ok=modal->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok);
-                    tapeChoices=results(*parts)->count()==5&&!ok->isEnabled();
+                    tapeChoices=results(*parts)->count()==6&&!ok->isEnabled();
                     QString target;
                     for(const auto *part:catalogTapeParts(doc.model()->library())){
                         const auto ref=catalogReference(*part);
@@ -935,7 +937,7 @@ private slots:
                     search->setText(u"no-such-tape"_s);
                     tapeChoices &= results(*parts)->count()==0&&parts->chosenId()==target&&!ok->isEnabled();
                     search->clear();
-                    tapeChoices &= results(*parts)->count()==5&&ok->isEnabled();
+                    tapeChoices &= results(*parts)->count()==6&&ok->isEnabled();
                     if(const auto out=qEnvironmentVariable("TBH_CATALOG_SCREENSHOT_DIR");!out.isEmpty()){
                         search->setText(u"tesa"_s);QTest::qWait(30);
                         tapeChoices &= modal->grab().save(QDir(out).filePath(u"search-tesa-1.10.png"_s));
@@ -962,7 +964,7 @@ private slots:
             if(parts&&info){
                 auto *search=named<QLineEdit>(*parts,u"Search catalog choices"_s);
                 auto *ok=modal->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok);
-                clampChoices=results(*parts)->count()==2&&!ok->isEnabled();
+                clampChoices=results(*parts)->count()==3&&!ok->isEnabled();
                 for(const auto *p:catalogClampParts(doc.model()->library())){
                     const auto pn=p->value(u"partNumber").toString();
                     search->setText(pn);
@@ -2196,7 +2198,7 @@ private slots:
         QVERIFY(!custom.isEmpty());
         std::erase_if(old.catalogParts,[](const auto &r){return r.value(u"packVersion").toString()==u"label-materials-2026-12.1";});
         old.catalogVersions.removeAll(u"label-materials-2026-12.1"_s);
-        QCOMPARE(old.catalogParts.size(),size_t(170));
+        QCOMPARE(old.catalogParts.size(),size_t(189));
         // A preexisting exact imported marker with local reviewed notes must
         // never be substituted in the missing-only action.
         custom.remove(u"packVersion");custom[u"locked"]=true;custom[u"notes"]=u"My installed marker evidence"_s;
@@ -2576,7 +2578,7 @@ private slots:
         QVERIFY2(nine.error.isEmpty(),qPrintable(nine.error));QCOMPARE(nine.rows.size(),size_t(9));
         Library old=raw;
         for(const auto &row:nine.rows)std::erase_if(old.catalogParts,[&](const auto &p){return catalogReference(p)==catalogReference(row.incoming);});
-        QCOMPARE(old.catalogParts.size(),size_t(175));
+        QCOMPARE(old.catalogParts.size(),size_t(194));
         old.catalogVersions.removeAll(u"dr25-expanded-2026-12.1"_s);
         for(auto &r:old.catalogParts)if(r.value(u"partNumber").toString()==u"5039274019"){r[u"locked"]=true;r[u"notes"]=u"Preserve existing custom sleeve"_s;}
         QString err;QVERIFY(libraryStore::saveUserLibrary(old,&err));

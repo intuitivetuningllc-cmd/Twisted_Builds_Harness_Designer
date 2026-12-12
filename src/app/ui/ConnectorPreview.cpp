@@ -341,8 +341,8 @@ QString pro8PinDetails(const Harness &harness, const Connector &connector, const
             continue;
         const auto &destination = a && *a == ref ? wire.endB : wire.endA;
         detail << Tr::tr("Wired to: %1 · Wire color: %2 · Tracer: %3")
-                    .arg(describeWireEnd(harness, destination), wire.baseColor.isEmpty() ? none : wire.baseColor,
-                         wire.stripeColor.isEmpty() ? none : wire.stripeColor);
+                    .arg(describeWireEnd(harness, destination), wire.baseColor.isEmpty() ? none : wireColorName(wire.baseColor),
+                         wire.stripeColor.isEmpty() ? none : wireColorName(wire.stripeColor));
         ++wires;
     }
     if (wires == 0)

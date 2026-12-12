@@ -1815,8 +1815,8 @@
         "S1125-KIT-5"
       ],
       "construction": "Two-part epoxy",
-      "serviceMaxC": 150,
       "details": {
+        "heatResistanceTemperatureMaxC": 150,
         "cureConditions": "20 °C for 24 h or 85 °C for 1 h",
         "workingTimeMin": 90
       }
