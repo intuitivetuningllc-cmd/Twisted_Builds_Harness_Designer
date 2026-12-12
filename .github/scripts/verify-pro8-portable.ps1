@@ -118,6 +118,39 @@ function Select-HelpTab(
     }
 }
 
+function Show-ProductPicture([System.Diagnostics.Process]$App, $Root, [string]$Part) {
+    Send-AppKeys $App '%e'
+    Start-Sleep -Milliseconds 150
+    Send-AppKeys $App 'l'
+    $search = Wait-For {
+        Find-AppControl $App $Root 'Search parts and sources'
+    } 'The packaged Parts Library search did not open.'
+    $search.SetFocus()
+    Send-AppKeys $App '^a'
+    Send-AppKeys $App $Part
+    $row = Wait-For {
+        Find-AppControl $App $Root $Part
+    } "Parts Library did not show $Part in the staged application."
+    Invoke-AppButton $App $row
+    $button = Wait-For {
+        Find-AppControl $App $Root 'Enlarge product picture'
+    } "Parts Library did not expose the product picture button for $Part."
+    Invoke-AppButton $App $button
+    $null = Wait-For {
+        $front = [TbhPro8Native]::GetForegroundWindow()
+        $window = [System.Windows.Automation.AutomationElement]::FromHandle($front)
+        $window.Current.ProcessId -eq $App.Id -and $window.Current.Name -like "Product picture*$Part"
+    } "The packaged product picture did not open for $Part."
+}
+
+function Set-AppTheme([System.Diagnostics.Process]$App, [string]$Mnemonic) {
+    Send-AppKeys $App '%v'
+    Start-Sleep -Milliseconds 150
+    Send-AppKeys $App 't'
+    Start-Sleep -Milliseconds 150
+    Send-AppKeys $App $Mnemonic
+}
+
 $Exe = (Resolve-Path -LiteralPath $Exe).Path
 $Blank = (Resolve-Path -LiteralPath $Blank).Path
 $definition = Get-Content -Raw -LiteralPath $DeviceDefinition | ConvertFrom-Json
@@ -224,7 +257,7 @@ try {
     if ((Get-FileHash -LiteralPath $Blank).Hash -ne $originalHash) { throw 'The source fixture was modified.' }
     "Packaged EXE placed and saved A/B/C, 94/94 functions, one device identity, zero wires. Original fixture unchanged." |
         Tee-Object -FilePath (Join-Path $Evidence 'packaged-pro8-workflow.txt')
-    if ($PreviewName -eq 'CatalogReview1.24') {
+    if ($PreviewName -in @('CatalogReview1.24','CatalogReview1.25')) {
         # F1 opens the same Help dialog as the direct menu actions exercised
         # by the Qt test. Use the visible tabs rather than menu mnemonic timing.
         Send-AppKeys $app '{F1}'
@@ -246,6 +279,24 @@ try {
         } 'The Best Workflow Practices tab did not become visible in the packaged application.'
         Save-AppScreenshot $app (Join-Path $Evidence '13-packaged-best-workflow.png')
         Send-AppKeys $app '{ESC}'
+    }
+    if ($PreviewName -eq 'CatalogReview1.25') {
+        Set-AppTheme $app 'l'
+        Show-ProductPicture $app $root '151-01493'
+        Save-AppScreenshot $app (Join-Path $Evidence '18-packaged-clamp-light.png')
+        Send-AppKeys $app '{ESC}'
+        Send-AppKeys $app '{ESC}'
+        Set-AppTheme $app 'd'
+        Show-ProductPicture $app $root '151-01493'
+        Save-AppScreenshot $app (Join-Path $Evidence '19-packaged-clamp-dark.png')
+        Send-AppKeys $app '{ESC}'
+        Send-AppKeys $app '{ESC}'
+        Show-ProductPicture $app $root 'JS-12-00'
+        Save-AppScreenshot $app (Join-Path $Evidence '20-packaged-jiffy-dark.png')
+        Send-AppKeys $app '{ESC}'
+        Send-AppKeys $app '{ESC}'
+        Set-AppTheme $app 's'
+        Write-Output 'The staged Parts Library opened the exact clamp and the Jiffy housing exterior.'
     }
 } finally {
     if (-not $app.HasExited) {
