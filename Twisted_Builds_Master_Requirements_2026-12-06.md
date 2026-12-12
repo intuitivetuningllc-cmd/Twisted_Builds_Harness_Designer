@@ -1,6 +1,6 @@
 # Twisted Builds Harness Designer — Master Requirements and RapidHarness Review
 
-> **Current assignment · December 12, 2026** — §39.106 queues CatalogReview1.29. All 15 incoming records shown in the combined review match stock 1.28. Their installation remains unconfirmed. Preserve the recovered DTM06-4S pinout and ten accepted checks. Resolve the DT four-way switch, make factory updates easy to apply safely, support offline photo batches and add mate previews.
+> **Current preview · December 12, 2026** — CatalogReview1.29 passed developer verification and has matching Windows and test-project ZIPs in §39.106.4. The ten accepted 1.28 checks and DTM06-4S pinout recovery stand. Customer verification of C3 and the new catalog workflows is pending.
 
 > **Current checkpoint · December 12, 2026** — §39.105 confirms the DTM06-4S pinout is restored in the customer’s library. The product photo is still unavailable. C3 remains open. Keep the initial 1.28 test results in §39.104 as the original run.
 
@@ -5815,3 +5815,41 @@ Continue in `intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer` on `feature
 The Parts Library and Physical Face / Compatible Parts show links for exact documented mates with an unambiguous local record. Preview opens the target's own photo state, verified dimensions and orientation when available, and manufacturer sources. It makes no assignment. Windows Qt verification opened DTM04-4P and DTM06-4S in both directions, including a narrow Dark theme dialog. The three Autosport mates remain distinct, and unmatched or ambiguous records offer source evidence without a preview.
 
 **Delivery verification.** The matching integrated Windows portable and test archives, final cross-platform results, native offline scenarios and package hashes are tracked against the integrated build below when verified. Pending customer tests are limited to C3, safe updates, photo installation and mating navigation. Issue #2 remains open.
+
+#### 39.106.4 CatalogReview1.29 developer verification and handoff
+
+**December 12, 2026 · Preview 1.29 · Application 0.1.1.** Build `74bddcdfda653b025391dca5b532fe6f89c826ef` on the fork's feature branch. Both archives downloaded successfully, matched their GitHub SHA-256, passed entry CRC and clean extraction, and contained identical preview and build identifiers. The Windows archive includes 29 checked x64 executable and DLL headers in 200 entries. The test archive includes 15 ready-to-open projects and 64 actual screenshots in 93 entries. The extracted executable reproduced the stock catalog SHA-256 `74e34020f9add3feba4c225114dc046421d4fc7008db68da8d4aa94a295a4cc2`. [CI run](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/49041421839).
+
+| Download | Bytes | SHA-256 |
+| --- | ---: | --- |
+| [CatalogReview1.29_Windows_x64.zip](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/49041421839/artifacts/16646015710) | 34,525,839 | `158b18010181ecc3007c8ab158773e427f617c10be4c99195fca8057002a6f4e` |
+| [CatalogReview1.29_Test_Projects.zip](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/49041421839/artifacts/16644779764) | 2,790,680 | `1a3272a0999d10f6659dda0ca28731f7b48214b58546caeaac7c4b43873a4ae5` |
+
+| Platform | Automated results | Native and packaging coverage |
+| --- | --- | --- |
+| [Windows x64](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/49041421839/job/150848532932) | 23/23 suites passed. Focused 150% tests passed on the narrow runner desktop. | Offline staged EXE passed exact C3 physical clicks at 100% and 150% Qt scaling, then verified Save As, restart and the Parts BOM. The 150% run used a 1920×1080 physical desktop. The app placed and saved all 94 PRO 8 Base Functions and installed, enlarged and removed exact local DTM04-4P and WM-4P photos. |
+| [Linux](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/49041421839/job/150848533028) | 23/23 suites passed. | Qt offscreen controls, project persistence, catalog and BOM checks. |
+| [macOS Intel](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/49041421839/job/150848532796) | 23/23 suites passed. | Qt offscreen controls, project persistence, catalog and BOM checks. |
+
+**Corrections during verification.** The first local full Windows run exposed a test that selected the Boot Parts undo stack and an accepted DTM import test that expected no external-import provenance. The tests now verify the Catalog undo stack and the actual provenance, with deterministic identity ordering. Earlier macOS runs did not reproduce native canvas selection and popup focus on the offscreen plugin. The final offscreen test verifies activation and confirmation outcomes directly, with native mouse input retained on Windows. The first portable photo test lost the library menu context; the final test uses the active library window and waits for the modal review to render before capture. The earlier 150% staged test failed to hit C101 on the runner's 1024×768 desktop. The final native calibration uses the runner-supported larger desktop and captures the actual confirmation. A separate narrow-viewport regression remains in Windows CI. A comparison build using the original 1.28 selector also switched the exact DT4 fixture with stock and partly updated profiles, so the customer-specific reversion is still unconfirmed. Developer data preservation and real-input validation are complete. [Initial platform run](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/49037498450), [photo and 100% run](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/49039796759).
+
+| Stock category | 1.28 | 1.29 |
+| --- | ---: | ---: |
+| Wires & Cables | 4 | 4 |
+| Connectors | 232 | 232 |
+| Contacts, Seals & Plugs | 128 | 128 |
+| Sleeving | 37 | 37 |
+| Boots & Backshells | 44 | 44 |
+| Heat Shrink | 18 | 18 |
+| Labels & Markers | 13 | 13 |
+| Tape & Wrap | 6 | 6 |
+| Lacing & Ties | 3 | 3 |
+| Crimp Terminations | 2 | 2 |
+| Splices & Shield Terminations | 5 | 5 |
+| Adhesives | 2 | 2 |
+| Mounting Hardware | 3 | 3 |
+| **Total** | **497** | **497** |
+
+**Pending customer checks.** Run only the four checks in the [1.29 guide](docs/CATALOG_REVIEW_1_29.md), which is `START_HERE.md` in the test ZIP. Use the 1.29 executable with the existing profile. The 15 historical rows were verified against actual factory predecessor definitions and applied to zero in the developer fixture. The actual customer's remaining selections depend on that profile. Retain the ten 1.28 passes and the DTM06-4S recovery. Native desktop interaction on Linux and macOS was outside this Windows package verification.
+
+**Remaining under 089 and 093.** The stock catalog remains 447 assignable records, 50 catalog-only records, 13 documented connector views and zero bundled product photos. Keep the §39.100 manufacturer evidence holds, unresolved keyed circular views, PRO 8 B view, accessory dimensions and photo redistribution permissions open. The next library batch depends on exact manufacturer evidence for the remaining connector and accessory variants. Exact photo redistribution depends on documented permission or owner-provided images cleared for that use. [Issue #2](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/issues/2) remains open.
