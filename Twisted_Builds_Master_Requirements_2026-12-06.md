@@ -1,5 +1,7 @@
 # Twisted Builds Harness Designer — Master Requirements and RapidHarness Review
 
+> **Test planning · December 12, 2026** — §39.98 recommends one customer session on the next verified Windows build containing the DTM changes. The actual version tested must be recorded. No change to the delivery status in §39.97.
+
 > **Current checkpoint · December 12, 2026** — §39.97 records the first linked standard and E007 housing pair, its separate boot options, and 73 supplier comparisons. The 1.27 source candidate passed Linux tests in an isolated working copy. The current Windows preview remains CatalogReview1.26 (§39.95).
 
 > **Current checkpoint · December 12, 2026** — §39.96 withdraws the earlier catalog quantity target. Expand coverage by documented manufacturer identity and verified fit. Five supplier photo previews are available separately for review. The CatalogReview1.26 build and pending customer checks in §39.95 stand.
@@ -5583,3 +5585,24 @@ Both plug views have the latch up, with 4 and 1 above 3 and 2 at wire entry. Eac
 **Verification and corrections.** Debian 13 x86-64, GCC 14.2, Qt 6.8.2 offscreen. An early run caught a stale hidden selector and outdated 84-to-436 update expectations, which also leaked state into the following test. Qt offscreen closed the Edit menu on press, so the offscreen test now activates the actual menu item with Return. Native mouse paths remain. The optional screenshot driver stopped at a position confirmation on DT06-4S. Its capture now uses the documented DTM04-4P without changing the synthetic assertions. Final evidence-enabled run passed **23/23 suites**, 504 Qt test results including setup and teardown, zero failures or skips. The focused Properties test passed at 100% and 150% with both selectors, Switch and Stay, undo/redo, reversed pins, preserved wiring, stale selection clearing and reopening with matching BOM. The example 20 AWG wiring is illustrative and contacts are left unassigned. The Linux application export matched the 211-, 20- and 2-record pack identities. A clean worktree reproduced all 28 changed files byte-for-byte. The private browser previews passed eight widths for the housing comparison and ten for supplier research, without background web requests.
 
 **Next local Codex assignment.** Reconcile the latest remote master and local work before applying the private patch to the fork’s `feature/catalog-stage-2a`. Check for overlapping changes and version reservations first. Complete native Windows and macOS verification and the Linux CI pass for that exact commit. Verify staged Windows behavior, both ZIPs, checksums and the two 1.27 examples before declaring 1.27 available. Keep §39.95 customer checks and new acceptance separate. No change to main, upstream, releases or issue #2.
+
+### 39.98 Combined customer test plan
+
+**December 12, 2026 · Recommendation pending customer results.** The customer reported that local Codex finished. The shared branch still identifies CatalogReview1.26 as the Windows preview. The 1.27 ZIP in §39.97 contains a patch, guides, evidence and example projects. No new Windows delivery or customer pass is inferred.
+
+Keep 1.27 as a separate developer checkpoint for the existing-profile update, housing switch, wiring preservation and BOM. Verify the exact integrated source on Windows, Linux and macOS and check the portable Windows package. Use one Windows customer session for the outstanding 1.26 and 1.27 workflows. If 1.28 follows immediately with catalog additions only, use that verified build for the session. If it changes connector behavior, test the four DTM checks on 1.27 first so a regression can be isolated. No 1.28 scope has been approved here. Preserve the accepted 1.23–1.25 results.
+
+**Setup.** Use matching app and test-project archives and record the version and build commit. Keep the user's existing profile. From a complete 1.26 stock catalog, use **Edit > Parts Library > Update Library > Review DTM housing and boot options** to review the E007 plug and RBT-DTM4 boot. The clean 1.27 catalog contains 436 records. Custom profiles can differ.
+
+| Check | Action and expected result | Customer result |
+|---|---|---|
+| A1 | In All categories, verify the DTM search prefixes and empty-result clearing. Use the counts for the actual build. Stock 1.27 has 36, 25, 12, 13, 1, 1, 4 for the queries in §39.97. | Pending |
+| A2 | Attach an exact DTM04-4P local photo, enlarge it and the verified wire-entry view independently, check light and dark themes and narrow layout. | Pending |
+| A3 | Open CatalogReview126_Connector_Views.tbh. Confirm the same photo in Schematic, replace it, restart and remove it. The pinout should remain. | Pending |
+| A4 | Check both HDP20 unavailable states and the clamp illustration per [the 1.26 guide](docs/CATALOG_REVIEW_1_26.md). | Pending |
+| B1 | Open CatalogReview127_DTM.tbh, select C101 in Schematic and confirm DTM06-4S with Boot set to None. Select DTM4S-BT and undo. Only the selected boot creates a separate purchase line. | Pending |
+| B2 | With Boot set to None, try Stay and then Switch to DTM06-4S-E007. Preserve the 4, 3, 2, 1 pin order, circuits, wiring and notes. The adapter alone leaves Boot at None. | Pending |
+| B3 | Select RBT-DTM4 for C101 in Layout. The BOM and exported CSV must show one E007 housing and one RBT-DTM4 for C101. Exclude both standard parts. | Pending |
+| B4 | Save a copy and reopen. Layout and Schematic must agree. Remove the boot before switching back. Check Undo, Redo and the corresponding BOM changes. | Pending |
+
+Report A1–A4 and B1–B4 separately with the actual tested version. If a later build is used, retain the earlier untested package status. Use the later build's verified stock counts and add only the new acceptance items for that build.
