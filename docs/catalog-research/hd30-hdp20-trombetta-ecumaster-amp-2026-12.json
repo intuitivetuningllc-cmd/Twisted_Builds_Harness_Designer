@@ -1,0 +1,4348 @@
+{
+  "status": "Staged research only; not compiled, imported or bundled. Do not claim all rows selectable; use validation and review before integration.",
+  "baselineUniqueAcrossResourceFiles": 203,
+  "countsBy": {
+    "connectors": 120,
+    "boots-backshells": 22,
+    "contacts-seals-plugs": 74
+  },
+  "existingExactIdentities": [
+    {
+      "partNumber": "0413-204-2005",
+      "manufacturer": "TE Connectivity",
+      "reason": "Existing exact identity; retain existing record, review new sources independently",
+      "proposed": {
+        "schemaVersion": 1,
+        "manufacturer": "TE Connectivity",
+        "manufacturerAliases": [
+          "DEUTSCH"
+        ],
+        "partNumber": "0413-204-2005",
+        "category": "contacts-seals-plugs",
+        "type": "cavity-plug",
+        "family": "DEUTSCH HD30/HDP20",
+        "description": "Size 20 cavity sealing plug",
+        "verification": "source-backed",
+        "sources": [
+          {
+            "kind": "datasheet",
+            "authority": "manufacturer",
+            "title": "TE DEUTSCH HD30 & HDP20 catalog",
+            "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=33",
+            "locator": "Page 33; Size 20 cavity sealing plug"
+          }
+        ],
+        "details": {
+          "contactSize": "20",
+          "fitQualification": "Exact housing/cavity must be checked"
+        },
+        "material": "Thermoplastic",
+        "notes": ""
+      }
+    }
+  ],
+  "reviewOnlyParts": [
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "HD36-18-21SE",
+      "category": "connectors",
+      "type": "connector",
+      "family": "DEUTSCH HD30",
+      "description": "HD30 shell 18, 21 positions, socket plug, E seal",
+      "verification": "conflict",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=11",
+          "locator": "Page 11; Exact ordering-table entry"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=8",
+          "locator": "Page 8; Insert arrangement count and contact sizes"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=8",
+          "locator": "Page 8; Reference envelope"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=14",
+          "locator": "Page 14; Seal ranges and modified-seal restrictions"
+        }
+      ],
+      "details": {
+        "shellSize": "18",
+        "arrangement": "18-21",
+        "sealCode": "E",
+        "wireSealColor": "Blue",
+        "contactSizeCounts": {
+          "20": 21
+        },
+        "referenceEnvelopeMm": {
+          "length": 38.63,
+          "diameter": 43.17
+        },
+        "physicalFaceStatus": "Not verified; exact insert drawings 0425-013-1800 or 0425-014-2400 required",
+        "wireSealRangeStatus": "Family reference only; confirm exact cavity/application",
+        "familyReferenceWireOdRangesMm": {
+          "20": [
+            1.02,
+            2.41
+          ]
+        }
+      },
+      "contacts": "female",
+      "cavityCount": 21,
+      "notes": "Ordering table identity only; no molded numbering, cavity-by-cavity sizes or automatic fit inferred. Arrangement chart conflicts with ordering table or requires C038. Withhold automatic eligibility."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "HD34-18-21PE",
+      "category": "connectors",
+      "type": "connector",
+      "family": "DEUTSCH HD30",
+      "description": "HD30 shell 18, 21 positions, pin receptacle, E seal",
+      "verification": "conflict",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=11",
+          "locator": "Page 11; Exact ordering-table entry"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=8",
+          "locator": "Page 8; Insert arrangement count and contact sizes"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=8",
+          "locator": "Page 8; Reference envelope"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=14",
+          "locator": "Page 14; Seal ranges and modified-seal restrictions"
+        }
+      ],
+      "details": {
+        "shellSize": "18",
+        "arrangement": "18-21",
+        "sealCode": "E",
+        "wireSealColor": "Blue",
+        "contactSizeCounts": {
+          "20": 21
+        },
+        "referenceEnvelopeMm": {
+          "length": 41.86,
+          "diameter": 44.45
+        },
+        "physicalFaceStatus": "Not verified; exact insert drawings 0425-013-1800 or 0425-014-2400 required",
+        "wireSealRangeStatus": "Family reference only; confirm exact cavity/application",
+        "familyReferenceWireOdRangesMm": {
+          "20": [
+            1.02,
+            2.41
+          ]
+        }
+      },
+      "contacts": "male",
+      "cavityCount": 21,
+      "notes": "Ordering table identity only; no molded numbering, cavity-by-cavity sizes or automatic fit inferred. Arrangement chart conflicts with ordering table or requires C038. Withhold automatic eligibility."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "HD36-24-7SN",
+      "category": "connectors",
+      "type": "connector",
+      "family": "DEUTSCH HD30",
+      "description": "HD30 shell 24, 7 positions, socket plug, N seal",
+      "verification": "conflict",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=11",
+          "locator": "Page 11; Exact ordering-table entry"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=9",
+          "locator": "Page 9; Insert arrangement count and contact sizes"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=8",
+          "locator": "Page 8; Reference envelope"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=14",
+          "locator": "Page 14; Seal ranges and modified-seal restrictions"
+        }
+      ],
+      "details": {
+        "shellSize": "24",
+        "arrangement": "24-7",
+        "sealCode": "N",
+        "wireSealColor": "Green",
+        "contactSizeCounts": {
+          "4": 3,
+          "16": 4
+        },
+        "referenceEnvelopeMm": {
+          "length": 38.63,
+          "diameter": 49.53
+        },
+        "physicalFaceStatus": "Not verified; exact insert drawings 0425-013-1800 or 0425-014-2400 required",
+        "wireSealRangeStatus": "C038 only on arrangement chart; verify exact suffix"
+      },
+      "contacts": "female",
+      "cavityCount": 7,
+      "notes": "Ordering table identity only; no molded numbering, cavity-by-cavity sizes or automatic fit inferred. Arrangement chart conflicts with ordering table or requires C038. Withhold automatic eligibility."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "HD34-24-7PN",
+      "category": "connectors",
+      "type": "connector",
+      "family": "DEUTSCH HD30",
+      "description": "HD30 shell 24, 7 positions, pin receptacle, N seal",
+      "verification": "conflict",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=11",
+          "locator": "Page 11; Exact ordering-table entry"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=9",
+          "locator": "Page 9; Insert arrangement count and contact sizes"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=8",
+          "locator": "Page 8; Reference envelope"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=14",
+          "locator": "Page 14; Seal ranges and modified-seal restrictions"
+        }
+      ],
+      "details": {
+        "shellSize": "24",
+        "arrangement": "24-7",
+        "sealCode": "N",
+        "wireSealColor": "Green",
+        "contactSizeCounts": {
+          "4": 3,
+          "16": 4
+        },
+        "referenceEnvelopeMm": {
+          "length": 41.86,
+          "diameter": 50.8
+        },
+        "physicalFaceStatus": "Not verified; exact insert drawings 0425-013-1800 or 0425-014-2400 required",
+        "wireSealRangeStatus": "C038 only on arrangement chart; verify exact suffix"
+      },
+      "contacts": "male",
+      "cavityCount": 7,
+      "notes": "Ordering table identity only; no molded numbering, cavity-by-cavity sizes or automatic fit inferred. Arrangement chart conflicts with ordering table or requires C038. Withhold automatic eligibility."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "HD36-24-7SE",
+      "category": "connectors",
+      "type": "connector",
+      "family": "DEUTSCH HD30",
+      "description": "HD30 shell 24, 7 positions, socket plug, E seal",
+      "verification": "conflict",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=11",
+          "locator": "Page 11; Exact ordering-table entry"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=9",
+          "locator": "Page 9; Insert arrangement count and contact sizes"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=8",
+          "locator": "Page 8; Reference envelope"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=14",
+          "locator": "Page 14; Seal ranges and modified-seal restrictions"
+        }
+      ],
+      "details": {
+        "shellSize": "24",
+        "arrangement": "24-7",
+        "sealCode": "E",
+        "wireSealColor": "Blue",
+        "contactSizeCounts": {
+          "4": 3,
+          "16": 4
+        },
+        "referenceEnvelopeMm": {
+          "length": 38.63,
+          "diameter": 49.53
+        },
+        "physicalFaceStatus": "Not verified; exact insert drawings 0425-013-1800 or 0425-014-2400 required",
+        "wireSealRangeStatus": "C038 only on arrangement chart; verify exact suffix"
+      },
+      "contacts": "female",
+      "cavityCount": 7,
+      "notes": "Ordering table identity only; no molded numbering, cavity-by-cavity sizes or automatic fit inferred. Arrangement chart conflicts with ordering table or requires C038. Withhold automatic eligibility."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "HD34-24-7PE",
+      "category": "connectors",
+      "type": "connector",
+      "family": "DEUTSCH HD30",
+      "description": "HD30 shell 24, 7 positions, pin receptacle, E seal",
+      "verification": "conflict",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=11",
+          "locator": "Page 11; Exact ordering-table entry"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=9",
+          "locator": "Page 9; Insert arrangement count and contact sizes"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=8",
+          "locator": "Page 8; Reference envelope"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=14",
+          "locator": "Page 14; Seal ranges and modified-seal restrictions"
+        }
+      ],
+      "details": {
+        "shellSize": "24",
+        "arrangement": "24-7",
+        "sealCode": "E",
+        "wireSealColor": "Blue",
+        "contactSizeCounts": {
+          "4": 3,
+          "16": 4
+        },
+        "referenceEnvelopeMm": {
+          "length": 41.86,
+          "diameter": 50.8
+        },
+        "physicalFaceStatus": "Not verified; exact insert drawings 0425-013-1800 or 0425-014-2400 required",
+        "wireSealRangeStatus": "C038 only on arrangement chart; verify exact suffix"
+      },
+      "contacts": "male",
+      "cavityCount": 7,
+      "notes": "Ordering table identity only; no molded numbering, cavity-by-cavity sizes or automatic fit inferred. Arrangement chart conflicts with ordering table or requires C038. Withhold automatic eligibility."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "HD36-24-29SN",
+      "category": "connectors",
+      "type": "connector",
+      "family": "DEUTSCH HD30",
+      "description": "HD30 shell 24, 29 positions, socket plug, N seal",
+      "verification": "conflict",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=11",
+          "locator": "Page 11; Exact ordering-table entry"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=9",
+          "locator": "Page 9; Insert arrangement count and contact sizes"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=8",
+          "locator": "Page 8; Reference envelope"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=14",
+          "locator": "Page 14; Seal ranges and modified-seal restrictions"
+        }
+      ],
+      "details": {
+        "shellSize": "24",
+        "arrangement": "24-29",
+        "sealCode": "N",
+        "wireSealColor": "Green",
+        "contactSizeCounts": {
+          "12": 4,
+          "16": 19,
+          "20": 6
+        },
+        "referenceEnvelopeMm": {
+          "length": 38.63,
+          "diameter": 49.53
+        },
+        "physicalFaceStatus": "Not verified; exact insert drawings 0425-013-1800 or 0425-014-2400 required",
+        "wireSealRangeStatus": "Modified seal; consult drawings 0425-016-0000 / 0425-021-0000"
+      },
+      "contacts": "female",
+      "cavityCount": 29,
+      "notes": "Ordering table identity only; no molded numbering, cavity-by-cavity sizes or automatic fit inferred. Arrangement chart conflicts with ordering table or requires C038. Withhold automatic eligibility."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "HD34-24-29PN",
+      "category": "connectors",
+      "type": "connector",
+      "family": "DEUTSCH HD30",
+      "description": "HD30 shell 24, 29 positions, pin receptacle, N seal",
+      "verification": "conflict",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=11",
+          "locator": "Page 11; Exact ordering-table entry"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=9",
+          "locator": "Page 9; Insert arrangement count and contact sizes"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=8",
+          "locator": "Page 8; Reference envelope"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=14",
+          "locator": "Page 14; Seal ranges and modified-seal restrictions"
+        }
+      ],
+      "details": {
+        "shellSize": "24",
+        "arrangement": "24-29",
+        "sealCode": "N",
+        "wireSealColor": "Green",
+        "contactSizeCounts": {
+          "12": 4,
+          "16": 19,
+          "20": 6
+        },
+        "referenceEnvelopeMm": {
+          "length": 41.86,
+          "diameter": 50.8
+        },
+        "physicalFaceStatus": "Not verified; exact insert drawings 0425-013-1800 or 0425-014-2400 required",
+        "wireSealRangeStatus": "Modified seal; consult drawings 0425-016-0000 / 0425-021-0000"
+      },
+      "contacts": "male",
+      "cavityCount": 29,
+      "notes": "Ordering table identity only; no molded numbering, cavity-by-cavity sizes or automatic fit inferred. Arrangement chart conflicts with ordering table or requires C038. Withhold automatic eligibility."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "HD36-24-31SN",
+      "category": "connectors",
+      "type": "connector",
+      "family": "DEUTSCH HD30",
+      "description": "HD30 shell 24, 31 positions, socket plug, N seal",
+      "verification": "conflict",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=11",
+          "locator": "Page 11; Exact ordering-table entry"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=9",
+          "locator": "Page 9; Insert arrangement count and contact sizes"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=8",
+          "locator": "Page 8; Reference envelope"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=14",
+          "locator": "Page 14; Seal ranges and modified-seal restrictions"
+        }
+      ],
+      "details": {
+        "shellSize": "24",
+        "arrangement": "24-31",
+        "sealCode": "N",
+        "wireSealColor": "Green",
+        "contactSizeCounts": {
+          "16": 31
+        },
+        "referenceEnvelopeMm": {
+          "length": 38.63,
+          "diameter": 49.53
+        },
+        "physicalFaceStatus": "Not verified; exact insert drawings 0425-013-1800 or 0425-014-2400 required",
+        "wireSealRangeStatus": "Modified seal; consult drawings 0425-016-0000 / 0425-021-0000"
+      },
+      "contacts": "female",
+      "cavityCount": 31,
+      "notes": "Ordering table identity only; no molded numbering, cavity-by-cavity sizes or automatic fit inferred. Arrangement chart conflicts with ordering table or requires C038. Withhold automatic eligibility."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "HD34-24-31PN",
+      "category": "connectors",
+      "type": "connector",
+      "family": "DEUTSCH HD30",
+      "description": "HD30 shell 24, 31 positions, pin receptacle, N seal",
+      "verification": "conflict",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=11",
+          "locator": "Page 11; Exact ordering-table entry"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=9",
+          "locator": "Page 9; Insert arrangement count and contact sizes"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=8",
+          "locator": "Page 8; Reference envelope"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=14",
+          "locator": "Page 14; Seal ranges and modified-seal restrictions"
+        }
+      ],
+      "details": {
+        "shellSize": "24",
+        "arrangement": "24-31",
+        "sealCode": "N",
+        "wireSealColor": "Green",
+        "contactSizeCounts": {
+          "16": 31
+        },
+        "referenceEnvelopeMm": {
+          "length": 41.86,
+          "diameter": 50.8
+        },
+        "physicalFaceStatus": "Not verified; exact insert drawings 0425-013-1800 or 0425-014-2400 required",
+        "wireSealRangeStatus": "Modified seal; consult drawings 0425-016-0000 / 0425-021-0000"
+      },
+      "contacts": "male",
+      "cavityCount": 31,
+      "notes": "Ordering table identity only; no molded numbering, cavity-by-cavity sizes or automatic fit inferred. Arrangement chart conflicts with ordering table or requires C038. Withhold automatic eligibility."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "HD36-24-33SE",
+      "category": "connectors",
+      "type": "connector",
+      "family": "DEUTSCH HD30",
+      "description": "HD30 shell 24, 33 positions, socket plug, E seal",
+      "verification": "conflict",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=11",
+          "locator": "Page 11; Exact ordering-table entry"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=9",
+          "locator": "Page 9; Insert arrangement count and contact sizes"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=8",
+          "locator": "Page 8; Reference envelope"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=14",
+          "locator": "Page 14; Seal ranges and modified-seal restrictions"
+        }
+      ],
+      "details": {
+        "shellSize": "24",
+        "arrangement": "24-33",
+        "sealCode": "E",
+        "wireSealColor": "Blue",
+        "contactSizeCounts": {
+          "20": 33
+        },
+        "referenceEnvelopeMm": {
+          "length": 38.63,
+          "diameter": 49.53
+        },
+        "physicalFaceStatus": "Not verified; exact insert drawings 0425-013-1800 or 0425-014-2400 required",
+        "wireSealRangeStatus": "Family reference only; confirm exact cavity/application",
+        "familyReferenceWireOdRangesMm": {
+          "20": [
+            1.02,
+            2.41
+          ]
+        }
+      },
+      "contacts": "female",
+      "cavityCount": 33,
+      "notes": "Ordering table identity only; no molded numbering, cavity-by-cavity sizes or automatic fit inferred. Arrangement chart conflicts with ordering table or requires C038. Withhold automatic eligibility."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "HD34-24-33PE",
+      "category": "connectors",
+      "type": "connector",
+      "family": "DEUTSCH HD30",
+      "description": "HD30 shell 24, 33 positions, pin receptacle, E seal",
+      "verification": "conflict",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=11",
+          "locator": "Page 11; Exact ordering-table entry"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=9",
+          "locator": "Page 9; Insert arrangement count and contact sizes"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=8",
+          "locator": "Page 8; Reference envelope"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=14",
+          "locator": "Page 14; Seal ranges and modified-seal restrictions"
+        }
+      ],
+      "details": {
+        "shellSize": "24",
+        "arrangement": "24-33",
+        "sealCode": "E",
+        "wireSealColor": "Blue",
+        "contactSizeCounts": {
+          "20": 33
+        },
+        "referenceEnvelopeMm": {
+          "length": 41.86,
+          "diameter": 50.8
+        },
+        "physicalFaceStatus": "Not verified; exact insert drawings 0425-013-1800 or 0425-014-2400 required",
+        "wireSealRangeStatus": "Family reference only; confirm exact cavity/application",
+        "familyReferenceWireOdRangesMm": {
+          "20": [
+            1.02,
+            2.41
+          ]
+        }
+      },
+      "contacts": "male",
+      "cavityCount": 33,
+      "notes": "Ordering table identity only; no molded numbering, cavity-by-cavity sizes or automatic fit inferred. Arrangement chart conflicts with ordering table or requires C038. Withhold automatic eligibility."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "HD36-24-47SN",
+      "category": "connectors",
+      "type": "connector",
+      "family": "DEUTSCH HD30",
+      "description": "HD30 shell 24, 47 positions, socket plug, N seal",
+      "verification": "conflict",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=11",
+          "locator": "Page 11; Exact ordering-table entry"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=9",
+          "locator": "Page 9; Insert arrangement count and contact sizes"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=8",
+          "locator": "Page 8; Reference envelope"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=14",
+          "locator": "Page 14; Seal ranges and modified-seal restrictions"
+        }
+      ],
+      "details": {
+        "shellSize": "24",
+        "arrangement": "24-47",
+        "sealCode": "N",
+        "wireSealColor": "Green",
+        "contactSizeCounts": {
+          "16": 5,
+          "20": 42
+        },
+        "referenceEnvelopeMm": {
+          "length": 38.63,
+          "diameter": 49.53
+        },
+        "physicalFaceStatus": "Not verified; exact insert drawings 0425-013-1800 or 0425-014-2400 required",
+        "wireSealRangeStatus": "Modified seal; consult drawings 0425-016-0000 / 0425-021-0000"
+      },
+      "contacts": "female",
+      "cavityCount": 47,
+      "notes": "Ordering table identity only; no molded numbering, cavity-by-cavity sizes or automatic fit inferred. Arrangement chart conflicts with ordering table or requires C038. Withhold automatic eligibility."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "HD34-24-47PN",
+      "category": "connectors",
+      "type": "connector",
+      "family": "DEUTSCH HD30",
+      "description": "HD30 shell 24, 47 positions, pin receptacle, N seal",
+      "verification": "conflict",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=11",
+          "locator": "Page 11; Exact ordering-table entry"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=9",
+          "locator": "Page 9; Insert arrangement count and contact sizes"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=8",
+          "locator": "Page 8; Reference envelope"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=14",
+          "locator": "Page 14; Seal ranges and modified-seal restrictions"
+        }
+      ],
+      "details": {
+        "shellSize": "24",
+        "arrangement": "24-47",
+        "sealCode": "N",
+        "wireSealColor": "Green",
+        "contactSizeCounts": {
+          "16": 5,
+          "20": 42
+        },
+        "referenceEnvelopeMm": {
+          "length": 41.86,
+          "diameter": 50.8
+        },
+        "physicalFaceStatus": "Not verified; exact insert drawings 0425-013-1800 or 0425-014-2400 required",
+        "wireSealRangeStatus": "Modified seal; consult drawings 0425-016-0000 / 0425-021-0000"
+      },
+      "contacts": "male",
+      "cavityCount": 47,
+      "notes": "Ordering table identity only; no molded numbering, cavity-by-cavity sizes or automatic fit inferred. Arrangement chart conflicts with ordering table or requires C038. Withhold automatic eligibility."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "HDP26-18-21SE",
+      "category": "connectors",
+      "type": "connector",
+      "family": "DEUTSCH HDP20",
+      "description": "HDP20 shell 18, 21 positions, socket plug, E seal",
+      "verification": "conflict",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=13",
+          "locator": "Page 13; Exact ordering-table entry"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=8",
+          "locator": "Page 8; Insert arrangement count and contact sizes"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=8",
+          "locator": "Page 8; Reference envelope"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=14",
+          "locator": "Page 14; Seal ranges and modified-seal restrictions"
+        }
+      ],
+      "details": {
+        "shellSize": "18",
+        "arrangement": "18-21",
+        "sealCode": "E",
+        "wireSealColor": "Blue",
+        "contactSizeCounts": {
+          "20": 21
+        },
+        "referenceEnvelopeMm": {
+          "length": 38.63,
+          "diameter": 43.17
+        },
+        "physicalFaceStatus": "Not verified; exact insert drawings 0425-013-1800 or 0425-014-2400 required",
+        "wireSealRangeStatus": "Family reference only; confirm exact cavity/application",
+        "familyReferenceWireOdRangesMm": {
+          "20": [
+            1.02,
+            2.41
+          ]
+        }
+      },
+      "contacts": "female",
+      "cavityCount": 21,
+      "notes": "Ordering table identity only; no molded numbering, cavity-by-cavity sizes or automatic fit inferred. Arrangement chart conflicts with ordering table or requires C038. Withhold automatic eligibility."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "HDP24-18-21PE",
+      "category": "connectors",
+      "type": "connector",
+      "family": "DEUTSCH HDP20",
+      "description": "HDP20 shell 18, 21 positions, pin receptacle, E seal",
+      "verification": "conflict",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=13",
+          "locator": "Page 13; Exact ordering-table entry"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=8",
+          "locator": "Page 8; Insert arrangement count and contact sizes"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=8",
+          "locator": "Page 8; Reference envelope"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=14",
+          "locator": "Page 14; Seal ranges and modified-seal restrictions"
+        }
+      ],
+      "details": {
+        "shellSize": "18",
+        "arrangement": "18-21",
+        "sealCode": "E",
+        "wireSealColor": "Blue",
+        "contactSizeCounts": {
+          "20": 21
+        },
+        "referenceEnvelopeMm": {
+          "length": 41.86,
+          "diameter": 44.45
+        },
+        "physicalFaceStatus": "Not verified; exact insert drawings 0425-013-1800 or 0425-014-2400 required",
+        "wireSealRangeStatus": "Family reference only; confirm exact cavity/application",
+        "familyReferenceWireOdRangesMm": {
+          "20": [
+            1.02,
+            2.41
+          ]
+        }
+      },
+      "contacts": "male",
+      "cavityCount": 21,
+      "notes": "Ordering table identity only; no molded numbering, cavity-by-cavity sizes or automatic fit inferred. Arrangement chart conflicts with ordering table or requires C038. Withhold automatic eligibility."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "HDP26-24-7SN",
+      "category": "connectors",
+      "type": "connector",
+      "family": "DEUTSCH HDP20",
+      "description": "HDP20 shell 24, 7 positions, socket plug, N seal",
+      "verification": "conflict",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=13",
+          "locator": "Page 13; Exact ordering-table entry"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=9",
+          "locator": "Page 9; Insert arrangement count and contact sizes"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=8",
+          "locator": "Page 8; Reference envelope"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=14",
+          "locator": "Page 14; Seal ranges and modified-seal restrictions"
+        }
+      ],
+      "details": {
+        "shellSize": "24",
+        "arrangement": "24-7",
+        "sealCode": "N",
+        "wireSealColor": "Green",
+        "contactSizeCounts": {
+          "4": 3,
+          "16": 4
+        },
+        "referenceEnvelopeMm": {
+          "length": 38.63,
+          "diameter": 49.53
+        },
+        "physicalFaceStatus": "Not verified; exact insert drawings 0425-013-1800 or 0425-014-2400 required",
+        "wireSealRangeStatus": "C038 only on arrangement chart; verify exact suffix"
+      },
+      "contacts": "female",
+      "cavityCount": 7,
+      "notes": "Ordering table identity only; no molded numbering, cavity-by-cavity sizes or automatic fit inferred. Arrangement chart conflicts with ordering table or requires C038. Withhold automatic eligibility."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "HDP24-24-7PN",
+      "category": "connectors",
+      "type": "connector",
+      "family": "DEUTSCH HDP20",
+      "description": "HDP20 shell 24, 7 positions, pin receptacle, N seal",
+      "verification": "conflict",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=13",
+          "locator": "Page 13; Exact ordering-table entry"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=9",
+          "locator": "Page 9; Insert arrangement count and contact sizes"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=8",
+          "locator": "Page 8; Reference envelope"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=14",
+          "locator": "Page 14; Seal ranges and modified-seal restrictions"
+        }
+      ],
+      "details": {
+        "shellSize": "24",
+        "arrangement": "24-7",
+        "sealCode": "N",
+        "wireSealColor": "Green",
+        "contactSizeCounts": {
+          "4": 3,
+          "16": 4
+        },
+        "referenceEnvelopeMm": {
+          "length": 41.86,
+          "diameter": 50.8
+        },
+        "physicalFaceStatus": "Not verified; exact insert drawings 0425-013-1800 or 0425-014-2400 required",
+        "wireSealRangeStatus": "C038 only on arrangement chart; verify exact suffix"
+      },
+      "contacts": "male",
+      "cavityCount": 7,
+      "notes": "Ordering table identity only; no molded numbering, cavity-by-cavity sizes or automatic fit inferred. Arrangement chart conflicts with ordering table or requires C038. Withhold automatic eligibility."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "HDP26-24-7SE",
+      "category": "connectors",
+      "type": "connector",
+      "family": "DEUTSCH HDP20",
+      "description": "HDP20 shell 24, 7 positions, socket plug, E seal",
+      "verification": "conflict",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=13",
+          "locator": "Page 13; Exact ordering-table entry"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=9",
+          "locator": "Page 9; Insert arrangement count and contact sizes"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=8",
+          "locator": "Page 8; Reference envelope"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=14",
+          "locator": "Page 14; Seal ranges and modified-seal restrictions"
+        }
+      ],
+      "details": {
+        "shellSize": "24",
+        "arrangement": "24-7",
+        "sealCode": "E",
+        "wireSealColor": "Blue",
+        "contactSizeCounts": {
+          "4": 3,
+          "16": 4
+        },
+        "referenceEnvelopeMm": {
+          "length": 38.63,
+          "diameter": 49.53
+        },
+        "physicalFaceStatus": "Not verified; exact insert drawings 0425-013-1800 or 0425-014-2400 required",
+        "wireSealRangeStatus": "C038 only on arrangement chart; verify exact suffix"
+      },
+      "contacts": "female",
+      "cavityCount": 7,
+      "notes": "Ordering table identity only; no molded numbering, cavity-by-cavity sizes or automatic fit inferred. Arrangement chart conflicts with ordering table or requires C038. Withhold automatic eligibility."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "HDP24-24-7PE",
+      "category": "connectors",
+      "type": "connector",
+      "family": "DEUTSCH HDP20",
+      "description": "HDP20 shell 24, 7 positions, pin receptacle, E seal",
+      "verification": "conflict",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=13",
+          "locator": "Page 13; Exact ordering-table entry"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=9",
+          "locator": "Page 9; Insert arrangement count and contact sizes"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=8",
+          "locator": "Page 8; Reference envelope"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=14",
+          "locator": "Page 14; Seal ranges and modified-seal restrictions"
+        }
+      ],
+      "details": {
+        "shellSize": "24",
+        "arrangement": "24-7",
+        "sealCode": "E",
+        "wireSealColor": "Blue",
+        "contactSizeCounts": {
+          "4": 3,
+          "16": 4
+        },
+        "referenceEnvelopeMm": {
+          "length": 41.86,
+          "diameter": 50.8
+        },
+        "physicalFaceStatus": "Not verified; exact insert drawings 0425-013-1800 or 0425-014-2400 required",
+        "wireSealRangeStatus": "C038 only on arrangement chart; verify exact suffix"
+      },
+      "contacts": "male",
+      "cavityCount": 7,
+      "notes": "Ordering table identity only; no molded numbering, cavity-by-cavity sizes or automatic fit inferred. Arrangement chart conflicts with ordering table or requires C038. Withhold automatic eligibility."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "HDP26-24-29SN",
+      "category": "connectors",
+      "type": "connector",
+      "family": "DEUTSCH HDP20",
+      "description": "HDP20 shell 24, 29 positions, socket plug, N seal",
+      "verification": "conflict",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=13",
+          "locator": "Page 13; Exact ordering-table entry"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=9",
+          "locator": "Page 9; Insert arrangement count and contact sizes"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=8",
+          "locator": "Page 8; Reference envelope"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=14",
+          "locator": "Page 14; Seal ranges and modified-seal restrictions"
+        }
+      ],
+      "details": {
+        "shellSize": "24",
+        "arrangement": "24-29",
+        "sealCode": "N",
+        "wireSealColor": "Green",
+        "contactSizeCounts": {
+          "12": 4,
+          "16": 19,
+          "20": 6
+        },
+        "referenceEnvelopeMm": {
+          "length": 38.63,
+          "diameter": 49.53
+        },
+        "physicalFaceStatus": "Not verified; exact insert drawings 0425-013-1800 or 0425-014-2400 required",
+        "wireSealRangeStatus": "Modified seal; consult drawings 0425-016-0000 / 0425-021-0000"
+      },
+      "contacts": "female",
+      "cavityCount": 29,
+      "notes": "Ordering table identity only; no molded numbering, cavity-by-cavity sizes or automatic fit inferred. Arrangement chart conflicts with ordering table or requires C038. Withhold automatic eligibility."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "HDP24-24-29PN",
+      "category": "connectors",
+      "type": "connector",
+      "family": "DEUTSCH HDP20",
+      "description": "HDP20 shell 24, 29 positions, pin receptacle, N seal",
+      "verification": "conflict",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=13",
+          "locator": "Page 13; Exact ordering-table entry"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=9",
+          "locator": "Page 9; Insert arrangement count and contact sizes"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=8",
+          "locator": "Page 8; Reference envelope"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=14",
+          "locator": "Page 14; Seal ranges and modified-seal restrictions"
+        }
+      ],
+      "details": {
+        "shellSize": "24",
+        "arrangement": "24-29",
+        "sealCode": "N",
+        "wireSealColor": "Green",
+        "contactSizeCounts": {
+          "12": 4,
+          "16": 19,
+          "20": 6
+        },
+        "referenceEnvelopeMm": {
+          "length": 41.86,
+          "diameter": 50.8
+        },
+        "physicalFaceStatus": "Not verified; exact insert drawings 0425-013-1800 or 0425-014-2400 required",
+        "wireSealRangeStatus": "Modified seal; consult drawings 0425-016-0000 / 0425-021-0000"
+      },
+      "contacts": "male",
+      "cavityCount": 29,
+      "notes": "Ordering table identity only; no molded numbering, cavity-by-cavity sizes or automatic fit inferred. Arrangement chart conflicts with ordering table or requires C038. Withhold automatic eligibility."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "HDP26-24-31SN",
+      "category": "connectors",
+      "type": "connector",
+      "family": "DEUTSCH HDP20",
+      "description": "HDP20 shell 24, 31 positions, socket plug, N seal",
+      "verification": "conflict",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=13",
+          "locator": "Page 13; Exact ordering-table entry"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=9",
+          "locator": "Page 9; Insert arrangement count and contact sizes"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=8",
+          "locator": "Page 8; Reference envelope"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=14",
+          "locator": "Page 14; Seal ranges and modified-seal restrictions"
+        }
+      ],
+      "details": {
+        "shellSize": "24",
+        "arrangement": "24-31",
+        "sealCode": "N",
+        "wireSealColor": "Green",
+        "contactSizeCounts": {
+          "16": 31
+        },
+        "referenceEnvelopeMm": {
+          "length": 38.63,
+          "diameter": 49.53
+        },
+        "physicalFaceStatus": "Not verified; exact insert drawings 0425-013-1800 or 0425-014-2400 required",
+        "wireSealRangeStatus": "Modified seal; consult drawings 0425-016-0000 / 0425-021-0000"
+      },
+      "contacts": "female",
+      "cavityCount": 31,
+      "notes": "Ordering table identity only; no molded numbering, cavity-by-cavity sizes or automatic fit inferred. Arrangement chart conflicts with ordering table or requires C038. Withhold automatic eligibility."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "HDP24-24-31PN",
+      "category": "connectors",
+      "type": "connector",
+      "family": "DEUTSCH HDP20",
+      "description": "HDP20 shell 24, 31 positions, pin receptacle, N seal",
+      "verification": "conflict",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=13",
+          "locator": "Page 13; Exact ordering-table entry"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=9",
+          "locator": "Page 9; Insert arrangement count and contact sizes"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=8",
+          "locator": "Page 8; Reference envelope"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=14",
+          "locator": "Page 14; Seal ranges and modified-seal restrictions"
+        }
+      ],
+      "details": {
+        "shellSize": "24",
+        "arrangement": "24-31",
+        "sealCode": "N",
+        "wireSealColor": "Green",
+        "contactSizeCounts": {
+          "16": 31
+        },
+        "referenceEnvelopeMm": {
+          "length": 41.86,
+          "diameter": 50.8
+        },
+        "physicalFaceStatus": "Not verified; exact insert drawings 0425-013-1800 or 0425-014-2400 required",
+        "wireSealRangeStatus": "Modified seal; consult drawings 0425-016-0000 / 0425-021-0000"
+      },
+      "contacts": "male",
+      "cavityCount": 31,
+      "notes": "Ordering table identity only; no molded numbering, cavity-by-cavity sizes or automatic fit inferred. Arrangement chart conflicts with ordering table or requires C038. Withhold automatic eligibility."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "HDP26-24-33SE",
+      "category": "connectors",
+      "type": "connector",
+      "family": "DEUTSCH HDP20",
+      "description": "HDP20 shell 24, 33 positions, socket plug, E seal",
+      "verification": "conflict",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=13",
+          "locator": "Page 13; Exact ordering-table entry"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=9",
+          "locator": "Page 9; Insert arrangement count and contact sizes"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=8",
+          "locator": "Page 8; Reference envelope"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=14",
+          "locator": "Page 14; Seal ranges and modified-seal restrictions"
+        }
+      ],
+      "details": {
+        "shellSize": "24",
+        "arrangement": "24-33",
+        "sealCode": "E",
+        "wireSealColor": "Blue",
+        "contactSizeCounts": {
+          "20": 33
+        },
+        "referenceEnvelopeMm": {
+          "length": 38.63,
+          "diameter": 49.53
+        },
+        "physicalFaceStatus": "Not verified; exact insert drawings 0425-013-1800 or 0425-014-2400 required",
+        "wireSealRangeStatus": "Family reference only; confirm exact cavity/application",
+        "familyReferenceWireOdRangesMm": {
+          "20": [
+            1.02,
+            2.41
+          ]
+        }
+      },
+      "contacts": "female",
+      "cavityCount": 33,
+      "notes": "Ordering table identity only; no molded numbering, cavity-by-cavity sizes or automatic fit inferred. Arrangement chart conflicts with ordering table or requires C038. Withhold automatic eligibility."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "HDP24-24-33PE",
+      "category": "connectors",
+      "type": "connector",
+      "family": "DEUTSCH HDP20",
+      "description": "HDP20 shell 24, 33 positions, pin receptacle, E seal",
+      "verification": "conflict",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=13",
+          "locator": "Page 13; Exact ordering-table entry"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=9",
+          "locator": "Page 9; Insert arrangement count and contact sizes"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=8",
+          "locator": "Page 8; Reference envelope"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=14",
+          "locator": "Page 14; Seal ranges and modified-seal restrictions"
+        }
+      ],
+      "details": {
+        "shellSize": "24",
+        "arrangement": "24-33",
+        "sealCode": "E",
+        "wireSealColor": "Blue",
+        "contactSizeCounts": {
+          "20": 33
+        },
+        "referenceEnvelopeMm": {
+          "length": 41.86,
+          "diameter": 50.8
+        },
+        "physicalFaceStatus": "Not verified; exact insert drawings 0425-013-1800 or 0425-014-2400 required",
+        "wireSealRangeStatus": "Family reference only; confirm exact cavity/application",
+        "familyReferenceWireOdRangesMm": {
+          "20": [
+            1.02,
+            2.41
+          ]
+        }
+      },
+      "contacts": "male",
+      "cavityCount": 33,
+      "notes": "Ordering table identity only; no molded numbering, cavity-by-cavity sizes or automatic fit inferred. Arrangement chart conflicts with ordering table or requires C038. Withhold automatic eligibility."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "HDP26-24-47SN",
+      "category": "connectors",
+      "type": "connector",
+      "family": "DEUTSCH HDP20",
+      "description": "HDP20 shell 24, 47 positions, socket plug, N seal",
+      "verification": "conflict",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=13",
+          "locator": "Page 13; Exact ordering-table entry"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=9",
+          "locator": "Page 9; Insert arrangement count and contact sizes"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=8",
+          "locator": "Page 8; Reference envelope"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=14",
+          "locator": "Page 14; Seal ranges and modified-seal restrictions"
+        }
+      ],
+      "details": {
+        "shellSize": "24",
+        "arrangement": "24-47",
+        "sealCode": "N",
+        "wireSealColor": "Green",
+        "contactSizeCounts": {
+          "16": 5,
+          "20": 42
+        },
+        "referenceEnvelopeMm": {
+          "length": 38.63,
+          "diameter": 49.53
+        },
+        "physicalFaceStatus": "Not verified; exact insert drawings 0425-013-1800 or 0425-014-2400 required",
+        "wireSealRangeStatus": "Modified seal; consult drawings 0425-016-0000 / 0425-021-0000"
+      },
+      "contacts": "female",
+      "cavityCount": 47,
+      "notes": "Ordering table identity only; no molded numbering, cavity-by-cavity sizes or automatic fit inferred. Arrangement chart conflicts with ordering table or requires C038. Withhold automatic eligibility."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "HDP24-24-47PN",
+      "category": "connectors",
+      "type": "connector",
+      "family": "DEUTSCH HDP20",
+      "description": "HDP20 shell 24, 47 positions, pin receptacle, N seal",
+      "verification": "conflict",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=13",
+          "locator": "Page 13; Exact ordering-table entry"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=9",
+          "locator": "Page 9; Insert arrangement count and contact sizes"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=8",
+          "locator": "Page 8; Reference envelope"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=14",
+          "locator": "Page 14; Seal ranges and modified-seal restrictions"
+        }
+      ],
+      "details": {
+        "shellSize": "24",
+        "arrangement": "24-47",
+        "sealCode": "N",
+        "wireSealColor": "Green",
+        "contactSizeCounts": {
+          "16": 5,
+          "20": 42
+        },
+        "referenceEnvelopeMm": {
+          "length": 41.86,
+          "diameter": 50.8
+        },
+        "physicalFaceStatus": "Not verified; exact insert drawings 0425-013-1800 or 0425-014-2400 required",
+        "wireSealRangeStatus": "Modified seal; consult drawings 0425-016-0000 / 0425-021-0000"
+      },
+      "contacts": "male",
+      "cavityCount": 47,
+      "notes": "Ordering table identity only; no molded numbering, cavity-by-cavity sizes or automatic fit inferred. Arrangement chart conflicts with ordering table or requires C038. Withhold automatic eligibility."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "HDC26-18",
+      "type": "dust-cap",
+      "description": "HDP20 receptacle protection",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=17",
+          "locator": "Page 17; HDP20 receptacle protection"
+        }
+      ],
+      "details": {
+        "shellSize": 18
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "HDC26-24",
+      "type": "dust-cap",
+      "description": "HDP20 receptacle protection",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=17",
+          "locator": "Page 17; HDP20 receptacle protection"
+        }
+      ],
+      "details": {
+        "shellSize": 24
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "HDC36-18",
+      "type": "dust-cap",
+      "description": "HD30 receptacle protection",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=17",
+          "locator": "Page 17; HD30 receptacle protection"
+        }
+      ],
+      "details": {
+        "shellSize": 18
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "HDC36-18-1E",
+      "type": "dust-cap",
+      "description": "HD30 receptacle protection without chain",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=17",
+          "locator": "Page 17; HD30 receptacle protection without chain"
+        }
+      ],
+      "details": {
+        "shellSize": 18,
+        "basis": "Explicit catalog suffix instruction"
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "HDC36-24",
+      "type": "dust-cap",
+      "description": "HD30 receptacle protection",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=17",
+          "locator": "Page 17; HD30 receptacle protection"
+        }
+      ],
+      "details": {
+        "shellSize": 24
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "HDC36-24-1E",
+      "type": "dust-cap",
+      "description": "HD30 receptacle protection without chain",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=17",
+          "locator": "Page 17; HD30 receptacle protection without chain"
+        }
+      ],
+      "details": {
+        "shellSize": 24,
+        "basis": "Explicit catalog suffix instruction"
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "HDC34-18",
+      "type": "dust-cap",
+      "description": "HD30 plug protection",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=17",
+          "locator": "Page 17; HD30 plug protection"
+        }
+      ],
+      "details": {
+        "shellSize": 18
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "HDC34-18-1E",
+      "type": "dust-cap",
+      "description": "HD30 plug protection without chain",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=17",
+          "locator": "Page 17; HD30 plug protection without chain"
+        }
+      ],
+      "details": {
+        "shellSize": 18,
+        "basis": "Explicit catalog suffix instruction"
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "HDC34-24",
+      "type": "dust-cap",
+      "description": "HD30 plug protection",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=17",
+          "locator": "Page 17; HD30 plug protection"
+        }
+      ],
+      "details": {
+        "shellSize": 24
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "HDC34-24-1E",
+      "type": "dust-cap",
+      "description": "HD30 plug protection without chain",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=17",
+          "locator": "Page 17; HD30 plug protection without chain"
+        }
+      ],
+      "details": {
+        "shellSize": 24,
+        "basis": "Explicit catalog suffix instruction"
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "SRN21",
+      "type": "seal-ring",
+      "description": "L015 conduit seal ring",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=18",
+          "locator": "Page 18; L015 conduit seal ring"
+        }
+      ],
+      "details": {
+        "shellSize": 24,
+        "conduitNwMm": 22
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "CN21",
+      "type": "cap-nut",
+      "description": "L015 conduit cap nut",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=18",
+          "locator": "Page 18; L015 conduit cap nut"
+        }
+      ],
+      "details": {
+        "shellSize": 24,
+        "conduitNwMm": 22
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "M902-2053",
+      "type": "compression-nut",
+      "description": "L015 compression nut",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=19",
+          "locator": "Page 19; L015 compression nut"
+        }
+      ],
+      "details": {
+        "mate": "M902-2243"
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "M902-2054",
+      "type": "compression-nut",
+      "description": "L015 compression nut",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=19",
+          "locator": "Page 19; L015 compression nut"
+        }
+      ],
+      "details": {
+        "mate": "M902-2244"
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "16-04978",
+      "type": "gasket",
+      "description": "Shell 18 neoprene gasket",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=19",
+          "locator": "Page 19; Shell 18 neoprene gasket"
+        }
+      ],
+      "details": {
+        "thicknessMm": 3.175,
+        "shellSize": 18
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "16-04477",
+      "type": "gasket",
+      "description": "Shell 24 neoprene gasket",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=19",
+          "locator": "Page 19; Shell 24 neoprene gasket"
+        }
+      ],
+      "details": {
+        "thicknessMm": 3.175,
+        "shellSize": 24
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2414-002-1886",
+      "type": "lockwasher",
+      "description": "HDP20 shell 18 lockwasher",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=20",
+          "locator": "Page 20; HDP20 shell 18 lockwasher"
+        }
+      ],
+      "details": {
+        "referenceOdMm": 48.06
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "114021",
+      "type": "lockwasher",
+      "description": "HD30 shell 18 lockwasher",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=20",
+          "locator": "Page 20; HD30 shell 18 lockwasher"
+        }
+      ],
+      "details": {
+        "referenceOdMm": 43.15,
+        "referenceThicknessMm": 1.57
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2414-001-2486",
+      "type": "lockwasher",
+      "description": "HDP20 shell 24 lockwasher",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=20",
+          "locator": "Page 20; HDP20 shell 24 lockwasher"
+        }
+      ],
+      "details": {
+        "referenceOdMm": 52.83
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "112264",
+      "type": "lockwasher",
+      "description": "HD30 shell 24 lockwasher",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=20",
+          "locator": "Page 20; HD30 shell 24 lockwasher"
+        }
+      ],
+      "details": {
+        "referenceOdMm": 47.93,
+        "referenceThicknessMm": 1.57
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2411-002-1805",
+      "type": "panel-nut",
+      "description": "HDP20 shell 18 plastic panel nut",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=20",
+          "locator": "Page 20; HDP20 shell 18 plastic panel nut"
+        }
+      ],
+      "details": {
+        "Amm": 42.8,
+        "Bmm": 6.35,
+        "torqueNm": [
+          5.1,
+          6.1
+        ]
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "114020-90",
+      "type": "panel-nut",
+      "description": "HD30 shell 18 metal panel nut",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=20",
+          "locator": "Page 20; HD30 shell 18 metal panel nut"
+        }
+      ],
+      "details": {
+        "Amm": 42.8,
+        "Bmm": 4.52,
+        "torqueNm": [
+          29.4,
+          31.6
+        ]
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2411-001-2405",
+      "type": "panel-nut",
+      "description": "HDP20 shell 24 plastic panel nut",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=20",
+          "locator": "Page 20; HDP20 shell 24 plastic panel nut"
+        }
+      ],
+      "details": {
+        "Amm": 47.63,
+        "Bmm": 6.35,
+        "torqueNm": [
+          7.4,
+          8.4
+        ]
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "112263-90",
+      "type": "panel-nut",
+      "description": "HD30 shell 24 metal panel nut",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=20",
+          "locator": "Page 20; HD30 shell 24 metal panel nut"
+        }
+      ],
+      "details": {
+        "Amm": 47.63,
+        "Bmm": 4.52,
+        "torqueNm": [
+          39.5,
+          42.6
+        ]
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "0413-216-2005",
+      "type": "keying-pin",
+      "description": "Size 20 red key pin",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=32",
+          "locator": "Page 32; Size 20 red key pin"
+        }
+      ],
+      "details": {
+        "contactSize": 20
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "0413-215-1605",
+      "type": "keying-pin",
+      "description": "Size 16 white key pin",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=32",
+          "locator": "Page 32; Size 16 white key pin"
+        }
+      ],
+      "details": {
+        "contactSize": 16
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "0413-214-1205",
+      "type": "keying-pin",
+      "description": "Size 12 yellow key pin",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=32",
+          "locator": "Page 32; Size 12 yellow key pin"
+        }
+      ],
+      "details": {
+        "contactSize": 12
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "0410-241-0406",
+      "type": "insert-seal",
+      "description": "Size 4 reducer insert seal",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=32",
+          "locator": "Page 32; Size 4 reducer insert seal"
+        }
+      ],
+      "details": {
+        "wireAwg": "8-10",
+        "mate": "0421-203-04141"
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "0421-203-04141",
+      "type": "crimp-sleeve",
+      "description": "Size 4 reducer sleeve",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=32",
+          "locator": "Page 32; Size 4 reducer sleeve"
+        }
+      ],
+      "details": {
+        "wireAwg": "8-10",
+        "mate": "0410-241-0406"
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "1060-16-0722",
+      "type": "contact",
+      "description": "Stamped and formed contact listed in applicator table",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+          "locator": "Page 39; Stamped and formed contact listed in applicator table"
+        }
+      ],
+      "details": {
+        "note": "Exact contact dimensions and grouping require product drawing"
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "1062-16-0722",
+      "type": "contact",
+      "description": "Stamped and formed contact listed in applicator table",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+          "locator": "Page 39; Stamped and formed contact listed in applicator table"
+        }
+      ],
+      "details": {
+        "note": "Exact contact dimensions and grouping require product drawing"
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "1060-16-0744",
+      "type": "contact",
+      "description": "Stamped and formed contact listed in applicator table",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+          "locator": "Page 39; Stamped and formed contact listed in applicator table"
+        }
+      ],
+      "details": {
+        "note": "Exact contact dimensions and grouping require product drawing"
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "1062-16-0744",
+      "type": "contact",
+      "description": "Stamped and formed contact listed in applicator table",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+          "locator": "Page 39; Stamped and formed contact listed in applicator table"
+        }
+      ],
+      "details": {
+        "note": "Exact contact dimensions and grouping require product drawing"
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "1060-16-0777",
+      "type": "contact",
+      "description": "Stamped and formed contact listed in applicator table",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+          "locator": "Page 39; Stamped and formed contact listed in applicator table"
+        }
+      ],
+      "details": {
+        "note": "Exact contact dimensions and grouping require product drawing"
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "1062-16-0777",
+      "type": "contact",
+      "description": "Stamped and formed contact listed in applicator table",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+          "locator": "Page 39; Stamped and formed contact listed in applicator table"
+        }
+      ],
+      "details": {
+        "note": "Exact contact dimensions and grouping require product drawing"
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "0460-208-2031",
+      "type": "PCB pin",
+      "description": "Size 20 PCB pin",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=29",
+          "locator": "Page 29; Size 20 PCB pin"
+        }
+      ],
+      "details": {
+        "contactSize": 20,
+        "referenceDimensionMm": {
+          "A": 33.15,
+          "B": 6.3,
+          "C": 0.64,
+          "D": 23.85
+        },
+        "series": "HD30/HDP20",
+        "notes": "PCB contact, not wire crimp terminal; consult drawing 0425-202-0000."
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "0460-208-2090",
+      "type": "PCB pin",
+      "description": "Size 20 PCB pin",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=29",
+          "locator": "Page 29; Size 20 PCB pin"
+        }
+      ],
+      "details": {
+        "contactSize": 20,
+        "referenceDimensionMm": {
+          "A": 33.15,
+          "B": 6.3,
+          "C": 0.64,
+          "D": 23.5
+        },
+        "series": "HD10",
+        "notes": "PCB contact, not wire crimp terminal; consult drawing 0425-202-0000."
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "0460-208-16141",
+      "type": "PCB pin",
+      "description": "Size 16 PCB pin",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=29",
+          "locator": "Page 29; Size 16 PCB pin"
+        }
+      ],
+      "details": {
+        "contactSize": 16,
+        "referenceDimensionMm": {
+          "A": 33.02,
+          "B": 6.3,
+          "C": 0.64,
+          "D": 19.74
+        },
+        "series": "DT",
+        "notes": "PCB contact, not wire crimp terminal; consult drawing 0425-202-0000."
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "0460-208-1631",
+      "type": "PCB pin",
+      "description": "Size 16 PCB pin",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=29",
+          "locator": "Page 29; Size 16 PCB pin"
+        }
+      ],
+      "details": {
+        "contactSize": 16,
+        "referenceDimensionMm": {
+          "A": 33.02,
+          "B": 6.3,
+          "C": 0.64,
+          "D": 17.2
+        },
+        "series": "DT04-2P",
+        "notes": "PCB contact, not wire crimp terminal; consult drawing 0425-202-0000."
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "0460-229-16141",
+      "type": "PCB pin",
+      "description": "Size 16 PCB pin",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=29",
+          "locator": "Page 29; Size 16 PCB pin"
+        }
+      ],
+      "details": {
+        "contactSize": 16,
+        "referenceDimensionMm": {
+          "A": 13.84,
+          "B": 6.3,
+          "C": 0.64,
+          "D": 17.2
+        },
+        "series": "DT04-3P",
+        "notes": "PCB contact, not wire crimp terminal; consult drawing 0425-202-0000."
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "0460-241-16141",
+      "type": "PCB pin",
+      "description": "Size 16 PCB pin",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=29",
+          "locator": "Page 29; Size 16 PCB pin"
+        }
+      ],
+      "details": {
+        "contactSize": 16,
+        "referenceDimensionMm": {
+          "A": 33.15,
+          "B": 4.06,
+          "C": 1.02,
+          "D": 27
+        },
+        "series": "DRC",
+        "notes": "PCB contact, not wire crimp terminal; consult drawing 0425-202-0000."
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "0460-244-16141",
+      "type": "PCB pin",
+      "description": "Size 16 PCB pin",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=29",
+          "locator": "Page 29; Size 16 PCB pin"
+        }
+      ],
+      "details": {
+        "contactSize": 16,
+        "referenceDimensionMm": {
+          "A": 24.79,
+          "B": 10.16,
+          "C": 1.04
+        },
+        "notes": "PCB contact, not wire crimp terminal; consult drawing 0425-202-0000."
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "0460-244-1631",
+      "type": "PCB pin",
+      "description": "Size 16 PCB pin",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=29",
+          "locator": "Page 29; Size 16 PCB pin"
+        }
+      ],
+      "details": {
+        "contactSize": 16,
+        "referenceDimensionMm": {
+          "A": 24.79,
+          "B": 10.16,
+          "C": 1.04
+        },
+        "notes": "PCB contact, not wire crimp terminal; consult drawing 0425-202-0000."
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "0460-208-12141",
+      "type": "PCB pin",
+      "description": "Size 12 PCB pin",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=29",
+          "locator": "Page 29; Size 12 PCB pin"
+        }
+      ],
+      "details": {
+        "contactSize": 12,
+        "referenceDimensionMm": {
+          "A": 33.15,
+          "B": 6.3,
+          "C": 0.64
+        },
+        "notes": "PCB contact, not wire crimp terminal; consult drawing 0425-202-0000."
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "0460-245-1231",
+      "type": "PCB pin",
+      "description": "Size 12 PCB pin",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=29",
+          "locator": "Page 29; Size 12 PCB pin"
+        }
+      ],
+      "details": {
+        "contactSize": 12,
+        "referenceDimensionMm": {
+          "A": 26.01,
+          "B": 12.7,
+          "C": 1.04
+        },
+        "notes": "PCB contact, not wire crimp terminal; consult drawing 0425-202-0000."
+      }
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "0460-245-1290",
+      "type": "PCB pin",
+      "description": "Size 12 PCB pin",
+      "verification": "source-backed identifier; catalog schema/assignment review pending",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH HD30 & HDP20 catalog",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=29",
+          "locator": "Page 29; Size 12 PCB pin"
+        }
+      ],
+      "details": {
+        "contactSize": 12,
+        "referenceDimensionMm": {
+          "A": 26.01,
+          "B": 12.7,
+          "C": 1.04
+        },
+        "notes": "PCB contact, not wire crimp terminal; consult drawing 0425-202-0000."
+      }
+    },
+    {
+      "manufacturer": "Trombetta",
+      "partNumber": "99-0650",
+      "type": "CAN bus splitter",
+      "verification": "source-backed model identifier; individual pinout pending",
+      "sources": [
+        {
+          "url": "https://www.backup.smpengineeredsolutions.com/products/electrification-electronics/power-and-can-bus-splitters/bus-splitter/",
+          "locator": "Manufacturer J1939 Bus Splitter list of specification sheets"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Trombetta",
+      "partNumber": "99-0770",
+      "type": "CAN bus splitter",
+      "verification": "source-backed model identifier; individual pinout pending",
+      "sources": [
+        {
+          "url": "https://www.backup.smpengineeredsolutions.com/products/electrification-electronics/power-and-can-bus-splitters/bus-splitter/",
+          "locator": "Manufacturer J1939 Bus Splitter list of specification sheets"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Trombetta",
+      "partNumber": "99-0810",
+      "type": "CAN bus splitter",
+      "verification": "source-backed model identifier; individual pinout pending",
+      "sources": [
+        {
+          "url": "https://www.backup.smpengineeredsolutions.com/products/electrification-electronics/power-and-can-bus-splitters/bus-splitter/",
+          "locator": "Manufacturer J1939 Bus Splitter list of specification sheets"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Trombetta",
+      "partNumber": "99-0090",
+      "type": "CAN bus splitter",
+      "verification": "source-backed model identifier; individual pinout pending",
+      "sources": [
+        {
+          "url": "https://www.backup.smpengineeredsolutions.com/products/electrification-electronics/power-and-can-bus-splitters/bus-splitter/",
+          "locator": "Manufacturer J1939 Bus Splitter list of specification sheets"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Trombetta",
+      "partNumber": "99-0121",
+      "type": "CAN bus splitter",
+      "verification": "source-backed model identifier; individual pinout pending",
+      "sources": [
+        {
+          "url": "https://www.backup.smpengineeredsolutions.com/products/electrification-electronics/power-and-can-bus-splitters/bus-splitter/",
+          "locator": "Manufacturer J1939 Bus Splitter list of specification sheets"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Trombetta",
+      "partNumber": "99-0141",
+      "type": "CAN bus splitter",
+      "verification": "source-backed model identifier; individual pinout pending",
+      "sources": [
+        {
+          "url": "https://www.backup.smpengineeredsolutions.com/products/electrification-electronics/power-and-can-bus-splitters/bus-splitter/",
+          "locator": "Manufacturer J1939 Bus Splitter list of specification sheets"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Trombetta",
+      "partNumber": "99-0270",
+      "type": "CAN bus splitter",
+      "verification": "source-backed model identifier; individual pinout pending",
+      "sources": [
+        {
+          "url": "https://www.backup.smpengineeredsolutions.com/products/electrification-electronics/power-and-can-bus-splitters/bus-splitter/",
+          "locator": "Manufacturer J1939 Bus Splitter list of specification sheets"
+        }
+      ]
+    }
+  ],
+  "tooling": [
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "18-D-PUNCH",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=21",
+        "locator": "Page 21; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "24-D-PUNCH",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=21",
+        "locator": "Page 21; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "HDP-400",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=38",
+        "locator": "Page 38; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2266124-1",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "7-2266124-8",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2266125-1",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "7-2266125-8",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2266126-1",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "7-2266127-8",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2266127-1",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2266128-1",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "7-2266128-8",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2266129-1",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2266100-1",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "7-2266100-8",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2266101-1",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "7-2266101-8",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2266102-1",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "7-2266102-8",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2266103-1",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "7-2266103-8",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2266104-1",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "7-2266104-8",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2266110-1",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "7-2266110-8",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2266111-1",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "7-2266111-8",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2266112-1",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "7-2266112-8",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2266113-1",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "7-2266113-8",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2266114-1",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "7-2266114-8",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2266115-1",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "7-2266115-8",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2266116-1",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "7-2266116-8",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2266117-1",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "7-2266117-8",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2266118-1",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "7-2266118-8",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2266119-1",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "7-2266119-8",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2266120-1",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "7-2266120-8",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=39",
+        "locator": "Page 39; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "GA20N",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=40",
+        "locator": "Page 40; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "450GA-16N",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=40",
+        "locator": "Page 40; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "450GA-12N",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=40",
+        "locator": "Page 40; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "GA8-SPEC",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=40",
+        "locator": "Page 40; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "450GA-4-SPEC",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=40",
+        "locator": "Page 40; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "HDT-48-00",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=41",
+        "locator": "Page 41; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "HDT-04-08",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=41",
+        "locator": "Page 41; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "HDT-50-00",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=41",
+        "locator": "Page 41; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "HDT-1561",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=41",
+        "locator": "Page 41; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "0426-209-0000",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=42",
+        "locator": "Page 42; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "M2700-395-10",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=42",
+        "locator": "Page 42; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "G454",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=42",
+        "locator": "Page 42; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTT-12-00",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=42",
+        "locator": "Page 42; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTT-12-01",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=42",
+        "locator": "Page 42; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTT-16-00",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=42",
+        "locator": "Page 42; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTT-16-01",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=42",
+        "locator": "Page 42; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTT-20-00",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=42",
+        "locator": "Page 42; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTT-20-02",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=42",
+        "locator": "Page 42; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DT-RT1",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=43",
+        "locator": "Page 43; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "0411-027-0405",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=43",
+        "locator": "Page 43; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "114009",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=43",
+        "locator": "Page 43; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "114008",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=43",
+        "locator": "Page 43; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "0411-353-0805",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=43",
+        "locator": "Page 43; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "114010",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=43",
+        "locator": "Page 43; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "0411-337-1205",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=43",
+        "locator": "Page 43; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "0411-291-1405",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=43",
+        "locator": "Page 43; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "0411-310-1605",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=43",
+        "locator": "Page 43; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "0411-336-1605",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=43",
+        "locator": "Page 43; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    },
+    {
+      "manufacturer": "TE Connectivity",
+      "partNumber": "0411-240-2005",
+      "kind": "tooling",
+      "source": {
+        "kind": "datasheet",
+        "authority": "manufacturer",
+        "title": "TE DEUTSCH HD30 & HDP20 catalog",
+        "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-hd30-hdp20-cat-a4-en.pdf#page=43",
+        "locator": "Page 43; Tooling table; confirm exact contact and applicable wire range against full table"
+      },
+      "notes": "Tooling reference, not a harness consumable or manufactured part count."
+    }
+  ],
+  "unexpandedContactPatterns": [
+    "0460-202-20**",
+    "0462-201-20**",
+    "0460-010-20**",
+    "0462-005-20**",
+    "0460-202-16**",
+    "0462-201-16**",
+    "0460-215-16**",
+    "0462-209-16**",
+    "0460-204-12**",
+    "0462-203-12**",
+    "0460-204-08**",
+    "0462-203-08**",
+    "0460-204-04**",
+    "0462-203-04**",
+    "1060-20-01**",
+    "1062-20-01**",
+    "1062-20-02**",
+    "1062-20-03**",
+    "1062-20-06**",
+    "1060-14-01**",
+    "1062-14-01**",
+    "1060-14-10**",
+    "1062-14-10**",
+    "1060-16-01**",
+    "1062-16-01**",
+    "1060-16-06**",
+    "1062-16-06**",
+    "1060-16-09**",
+    "1062-16-09**",
+    "1060-16-12**",
+    "1062-16-12**",
+    "1062-16-14**",
+    "1060-12-01**",
+    "1062-12-01**",
+    "1060-12-02**",
+    "1062-12-02**",
+    "1060-20-02**"
+  ],
+  "devices": [
+    {
+      "manufacturer": "ECUMaster",
+      "model": "PMU-24 DL",
+      "definitionStatus": "Pin functions confirmed v1.0 and v1.4; device reference layout; housing part number unresolved",
+      "source": [
+        {
+          "url": "https://www.ecumaster.com/files/PMU/PMU-24_Pinout_v1.0.pdf",
+          "revision": "1.0",
+          "locator": "p1 and p4–5"
+        },
+        {
+          "url": "https://www.ecumaster.com/files/PMU/PMU-24_Pinout_v1.4.pdf",
+          "revision": "1.4",
+          "locator": "p1 and p4–5"
+        }
+      ],
+      "ports": [
+        {
+          "role": "Main",
+          "family": "SICMA/FCI",
+          "housingPartNumber": null,
+          "positions": 39,
+          "view": "Device view; three rows 1–13, 14–26, 27–39 left to right",
+          "pins": [
+            {
+              "pin": "1",
+              "baseFunction": "Output O13",
+              "sourcePage": 4
+            },
+            {
+              "pin": "2",
+              "baseFunction": "Output O12",
+              "sourcePage": 4
+            },
+            {
+              "pin": "3",
+              "baseFunction": "Output O11",
+              "sourcePage": 4
+            },
+            {
+              "pin": "4",
+              "baseFunction": "Output O10",
+              "sourcePage": 4
+            },
+            {
+              "pin": "5",
+              "baseFunction": "Output O9",
+              "sourcePage": 4
+            },
+            {
+              "pin": "6",
+              "baseFunction": "Input A9 / Output O17",
+              "sourcePage": 4
+            },
+            {
+              "pin": "7",
+              "baseFunction": "+12V sw",
+              "sourcePage": 4
+            },
+            {
+              "pin": "8",
+              "baseFunction": "Input A14 / Output O22",
+              "sourcePage": 4
+            },
+            {
+              "pin": "9",
+              "baseFunction": "Output O8 (wipers)",
+              "sourcePage": 4
+            },
+            {
+              "pin": "10",
+              "baseFunction": "Output O7",
+              "sourcePage": 4
+            },
+            {
+              "pin": "11",
+              "baseFunction": "Output O6",
+              "sourcePage": 4
+            },
+            {
+              "pin": "12",
+              "baseFunction": "Output O5",
+              "sourcePage": 4
+            },
+            {
+              "pin": "13",
+              "baseFunction": "Output O4",
+              "sourcePage": 4
+            },
+            {
+              "pin": "14",
+              "baseFunction": "Output O14",
+              "sourcePage": 4
+            },
+            {
+              "pin": "15",
+              "baseFunction": "+5V output",
+              "sourcePage": 4
+            },
+            {
+              "pin": "16",
+              "baseFunction": "Input A2",
+              "sourcePage": 4
+            },
+            {
+              "pin": "17",
+              "baseFunction": "Input A4",
+              "sourcePage": 4
+            },
+            {
+              "pin": "18",
+              "baseFunction": "Input A6",
+              "sourcePage": 4
+            },
+            {
+              "pin": "19",
+              "baseFunction": "Input A8",
+              "sourcePage": 4
+            },
+            {
+              "pin": "20",
+              "baseFunction": "Input A11 / Output O19",
+              "sourcePage": 4
+            },
+            {
+              "pin": "21",
+              "baseFunction": "Input A13 / Output O21",
+              "sourcePage": 4
+            },
+            {
+              "pin": "22",
+              "baseFunction": "Input A16 / Output O24",
+              "sourcePage": 4
+            },
+            {
+              "pin": "23",
+              "baseFunction": "CAN1H (PC comm)",
+              "sourcePage": 4
+            },
+            {
+              "pin": "24",
+              "baseFunction": "CAN2H",
+              "sourcePage": 4
+            },
+            {
+              "pin": "25",
+              "baseFunction": "Ground",
+              "sourcePage": 4
+            },
+            {
+              "pin": "26",
+              "baseFunction": "Output O3",
+              "sourcePage": 4
+            },
+            {
+              "pin": "27",
+              "baseFunction": "Output O15",
+              "sourcePage": 4
+            },
+            {
+              "pin": "28",
+              "baseFunction": "Output O16",
+              "sourcePage": 4
+            },
+            {
+              "pin": "29",
+              "baseFunction": "Input A1",
+              "sourcePage": 4
+            },
+            {
+              "pin": "30",
+              "baseFunction": "Input A3",
+              "sourcePage": 4
+            },
+            {
+              "pin": "31",
+              "baseFunction": "Input A5",
+              "sourcePage": 4
+            },
+            {
+              "pin": "32",
+              "baseFunction": "Input A7",
+              "sourcePage": 4
+            },
+            {
+              "pin": "33",
+              "baseFunction": "Input A10 / Output O18",
+              "sourcePage": 4
+            },
+            {
+              "pin": "34",
+              "baseFunction": "Input A12 / Output O20",
+              "sourcePage": 4
+            },
+            {
+              "pin": "35",
+              "baseFunction": "Input A15 / Output O23",
+              "sourcePage": 4
+            },
+            {
+              "pin": "36",
+              "baseFunction": "CAN1L (PC comm)",
+              "sourcePage": 4
+            },
+            {
+              "pin": "37",
+              "baseFunction": "CAN2L",
+              "sourcePage": 4
+            },
+            {
+              "pin": "38",
+              "baseFunction": "Output O1",
+              "sourcePage": 4
+            },
+            {
+              "pin": "39",
+              "baseFunction": "Output O2",
+              "sourcePage": 4
+            }
+          ]
+        },
+        {
+          "role": "Battery stud",
+          "type": "stud",
+          "thread": "M6",
+          "baseFunction": "+12V battery",
+          "source": {
+            "url": "https://ecumaster.com/files/PMU/PMU_Manual.pdf#page=8",
+            "locator": "Page 8; battery stud separate from 39 positions"
+          }
+        }
+      ],
+      "notes": "Terminal gauges current revision; output/cavity assignment must use exact contact size evidence. No synthetic manufacturer SKU."
+    },
+    {
+      "manufacturer": "AMP EFI",
+      "model": "Wideband EGO Controller",
+      "definitionStatus": "12-position base functions from v1.03 mirrored manual, verify actual exact housing/key and document diagram before physical view",
+      "source": [
+        {
+          "url": "https://cdn.shopify.com/s/files/1/0960/0014/7754/files/AMP_Wideband_User_Manual_V1.03.pdf?v=1760645947",
+          "revision": "1.03",
+          "locator": "Section 3 Hardware Pinout"
+        },
+        {
+          "url": "https://manuals.plus/m/0ebeea8c349f92d5ada630f3b00733e72c1d6393ef6ee5cc6cddd7c4f1da46bc",
+          "locator": "Section 3 mirror (direct original not retrieved)"
+        }
+      ],
+      "ports": [
+        {
+          "role": "Controller",
+          "family": "DEUTSCH DT",
+          "housingPartNumber": null,
+          "positions": 12,
+          "view": "Rear of connector per manual, actual grid unverified",
+          "pins": [
+            {
+              "pin": "1",
+              "baseFunction": "12V+ Switched In",
+              "documentedWireColor": "Red",
+              "sourceSection": "3"
+            },
+            {
+              "pin": "2",
+              "baseFunction": "CAN H",
+              "sourceSection": "3"
+            },
+            {
+              "pin": "3",
+              "baseFunction": "Analog Out",
+              "sourceSection": "3"
+            },
+            {
+              "pin": "4",
+              "baseFunction": "O2 Sensor - White Wire",
+              "documentedWireColor": "White",
+              "sourceSection": "3"
+            },
+            {
+              "pin": "5",
+              "baseFunction": "O2 Sensor - Red Wire",
+              "documentedWireColor": "Red",
+              "sourceSection": "3"
+            },
+            {
+              "pin": "6",
+              "baseFunction": "O2 Sensor - Green Wire",
+              "documentedWireColor": "Green",
+              "sourceSection": "3"
+            },
+            {
+              "pin": "7",
+              "baseFunction": "O2 Sensor - Brown Wire",
+              "documentedWireColor": "Brown",
+              "sourceSection": "3"
+            },
+            {
+              "pin": "8",
+              "baseFunction": "O2 Sensor - Blue Wire",
+              "documentedWireColor": "Blue",
+              "sourceSection": "3"
+            },
+            {
+              "pin": "9",
+              "baseFunction": "O2 Sensor - Black Wire",
+              "documentedWireColor": "Black",
+              "sourceSection": "3"
+            },
+            {
+              "pin": "10",
+              "baseFunction": "Analog Ground",
+              "sourceSection": "3"
+            },
+            {
+              "pin": "11",
+              "baseFunction": "CAN L",
+              "sourceSection": "3"
+            },
+            {
+              "pin": "12",
+              "baseFunction": "Power Ground",
+              "documentedWireColor": "Black",
+              "sourceSection": "3"
+            }
+          ]
+        },
+        {
+          "role": "LSU 4.9 sensor cable",
+          "positions": 6,
+          "housingPartNumber": null,
+          "view": "Rear per section 3.3.1.1",
+          "pins": [
+            {
+              "pin": "1",
+              "documentedWireColor": "Brown",
+              "controllerPin": "7",
+              "sourceSection": "3.3.1.1"
+            },
+            {
+              "pin": "2",
+              "documentedWireColor": "Green",
+              "controllerPin": "6",
+              "sourceSection": "3.3.1.1"
+            },
+            {
+              "pin": "3",
+              "documentedWireColor": "Blue",
+              "controllerPin": "8",
+              "sourceSection": "3.3.1.1"
+            },
+            {
+              "pin": "4",
+              "documentedWireColor": "Red",
+              "controllerPin": "5",
+              "sourceSection": "3.3.1.1"
+            },
+            {
+              "pin": "5",
+              "documentedWireColor": "Black",
+              "controllerPin": "9",
+              "sourceSection": "3.3.1.1"
+            },
+            {
+              "pin": "6",
+              "documentedWireColor": "White",
+              "controllerPin": "4",
+              "sourceSection": "3.3.1.1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "manufacturer": "Trombetta",
+      "model": "99-0820",
+      "definitionStatus": "Module identity, six DT04-4P-equivalent ports, common signal names verified; exact cavity-to-net mapping not extracted",
+      "source": [
+        {
+          "url": "https://www.smpengineeredsolutions.com/wp-content/uploads/6-Place-4-Pin-Power-Bus-Splitter-99-0820.pdf#page=1",
+          "locator": "Page 1 drawing and data"
+        },
+        {
+          "url": "https://assets-fe147638ed.cdn.insitecloud.net/b7e54f1486fc784/6-Place-4-Pin-Power-Bus-Splitter-99-0820_Updated%20Datasheet.pdf",
+          "locator": "User-supplied document; inaccessible directly"
+        }
+      ],
+      "ports": [
+        {
+          "role": "J1",
+          "equivalentDeviceConnector": "DT04-4P",
+          "positions": 4,
+          "physicalMpn": null,
+          "pinMappingStatus": "Unverified; no automatic pin numbering to signal mapping"
+        },
+        {
+          "role": "J2",
+          "equivalentDeviceConnector": "DT04-4P",
+          "positions": 4,
+          "physicalMpn": null,
+          "pinMappingStatus": "Unverified; no automatic pin numbering to signal mapping"
+        },
+        {
+          "role": "J3",
+          "equivalentDeviceConnector": "DT04-4P",
+          "positions": 4,
+          "physicalMpn": null,
+          "pinMappingStatus": "Unverified; no automatic pin numbering to signal mapping"
+        },
+        {
+          "role": "J4",
+          "equivalentDeviceConnector": "DT04-4P",
+          "positions": 4,
+          "physicalMpn": null,
+          "pinMappingStatus": "Unverified; no automatic pin numbering to signal mapping"
+        },
+        {
+          "role": "J5",
+          "equivalentDeviceConnector": "DT04-4P",
+          "positions": 4,
+          "physicalMpn": null,
+          "pinMappingStatus": "Unverified; no automatic pin numbering to signal mapping"
+        },
+        {
+          "role": "J6",
+          "equivalentDeviceConnector": "DT04-4P",
+          "positions": 4,
+          "physicalMpn": null,
+          "pinMappingStatus": "Unverified; no automatic pin numbering to signal mapping"
+        }
+      ],
+      "commonNetNames": [
+        "+BATT",
+        "GND",
+        "CAN_L",
+        "CAN_H"
+      ],
+      "nominalVoltage": 12,
+      "maxCurrentA": 13,
+      "ingress": "IP67",
+      "notes": "One device BOM entry; six independently assignable port roles. Internal connections model only after verified cavity/net map; do not assign six TE connector BOM items."
+    }
+  ],
+  "followup": [
+    "Review individual drawings for all disputed ordering-table rows and suffixes, especially 24-7 C038, 18-21 E, 24-33 E, 24-29/31/47 N and modified seals; do not assume all suffix combinations valid.",
+    "Fetch 0425-013-1800 and 0425-014-2400 insert drawings, verify each cavity label and diameter; do not infer numbering or per-cavity contact compatibility from counts.",
+    "Expand plated ** contact patterns only against exact searchable manufacturer SKUs, check every contact variant and tooling row. Verify OCR 7-226129-8 against drawing; retain as discrepancy, not SKU.",
+    "Find current exact boot drawings (especially 24 gray, right angle, high-temp variants, current 24 black drawing); confirm inner/outer callout meaning visually, install stretch limits, cable exit and compatibility before activating fit.",
+    "Get Trombetta individual official datasheets and diagram, verify each of J1–J6 cavity to signal; resolve distributor 85C vs datasheet 125C rating.",
+    "PMU-24 DL: identify exact 39-position housing key and contact size by cavity; never assume EMU BLACK custom 39 housing is interchangeable. PMU-16/16DL/16AS separate pinouts.",
+    "ECUMaster 2025–2026 product catalog p3 full inventory: https://www.ecumaster.com/wp/wp-content/uploads/2025/11/Catalogue_targi_2025-2026_EU_web.pdf#page=5 ; cover all ECUs/plug-ins/adapters, PMUs, ADUs, eDASH, CAN/GPS/EGT/lambda/wheel-speed/thermal modules, keypads, switchboards, isolators, H-bridge, sensor accessories, interconnectors, harnesses. Record exact part numbers without pinout if unavailable.",
+    "AMP EFI wideband: direct original URL failed; validate mirror against original manufacturer PDF and determine exact DT housing, wedge, terminals and sensor mate. Do not equate sensor cable wire colors with circuit names without evidence.",
+    "Extend existing supported categories to caps, gaskets, nuts, lockwashers, keying pins, PCB contacts, module devices and tooling only as needed; do not misclassify them. Count unique orderable parts separately from device templates and tools."
+  ]
+}
