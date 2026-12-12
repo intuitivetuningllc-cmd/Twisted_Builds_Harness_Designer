@@ -72,7 +72,7 @@ Harness extractFragment(const Harness &harness, const QSet<QString> &connectorId
 
 void assignNewIds(Harness &fragment)
 {
-    QHash<QString, QString> connectorMap, pinMap, spliceMap, freeEndMap, wireMap;
+    QHash<QString, QString> connectorMap, pinMap, spliceMap, freeEndMap, wireMap, deviceMap;
     std::map<QString, SchematicPlacement> placements;
     auto movePlacement = [&](const QString &oldKey, const QString &newKey) {
         const auto it = fragment.schematic.placements.find(oldKey);
@@ -85,6 +85,12 @@ void assignNewIds(Harness &fragment)
         c.id = newId();
         movePlacement(oldConnectorId, c.id);
         connectorMap.insert(oldConnectorId, c.id);
+        if (c.deviceMember) {
+            auto &instanceId = c.deviceMember->instanceId;
+            if (!deviceMap.contains(instanceId))
+                deviceMap.insert(instanceId, newId());
+            instanceId = deviceMap.value(instanceId);
+        }
         for (Pin &p : c.pins) {
             const QString newPinId = newId();
             // Pin ids are only unique per connector, so key by both.

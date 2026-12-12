@@ -96,8 +96,22 @@ struct Pin {
     QString plugPartNumber;     // that plug's part number
     QString notes;
     QJsonObject extra;
+    QString baseFunction; // Saved manufacturer function, independent of circuitText.
 
     bool operator==(const Pin &) const = default;
+};
+
+struct DeviceMembership {
+    QString instanceId; // Shared by the actual connector members in this project.
+    QString definitionId;
+    int definitionVersion = 0;
+    QString role;
+    QString sourceRevision;
+    QString sourceUrl;
+    int functionPage = 0;
+    QJsonObject extra;
+
+    bool operator==(const DeviceMembership &) const = default;
 };
 
 struct Connector {
@@ -115,6 +129,7 @@ struct Connector {
     QJsonObject extra;
     bool schematicPinsLeft = false;
     bool schematicReverseRows = false;
+    std::optional<DeviceMembership> deviceMember;
 
     bool operator==(const Connector &) const = default;
 };

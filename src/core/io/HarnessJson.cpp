@@ -289,6 +289,7 @@ Pin readPin(ObjectReader r)
     pin.id = r.id();
     pin.label = r.string("label");
     pin.circuitText = r.string("circuitText");
+    pin.baseFunction = r.string("baseFunction");
     pin.terminalPartNumber = r.string("terminalPartNumber");
     pin.sealPartNumber = r.string("sealPartNumber");
     pin.isCavityPlug = r.boolean("isCavityPlug", false);
@@ -313,6 +314,20 @@ Connector readConnector(ObjectReader r)
     c.factory = r.boolean("factory", false);
     c.schematicPinsLeft = r.boolean("schematicPinsLeft", false);
     c.schematicReverseRows = r.boolean("schematicReverseRows", false);
+    const QJsonObject membership = r.object("deviceMember");
+    if (!membership.isEmpty()) {
+        ObjectReader d(membership, r.context() + QStringLiteral(".deviceMember"));
+        DeviceMembership member;
+        member.instanceId = d.id("instanceId");
+        member.definitionId = d.id("definitionId");
+        member.definitionVersion = QJsonValue(d.number("definitionVersion", 0)).toInt();
+        member.role = d.id("role");
+        member.sourceRevision = d.string("sourceRevision");
+        member.sourceUrl = d.string("sourceUrl");
+        member.functionPage = QJsonValue(d.number("functionPage", 0)).toInt();
+        member.extra = d.extra();
+        c.deviceMember = std::move(member);
+    }
     const QJsonArray pins = r.array("pins");
     const QString pinsContext = r.context() + QStringLiteral(".pins");
     for (qsizetype i = 0; i < pins.size(); ++i) {
@@ -749,6 +764,8 @@ QJsonObject writePin(const Pin &p)
     o[u"id"] = p.id;
     o[u"label"] = p.label;
     o[u"circuitText"] = p.circuitText;
+    if (!p.baseFunction.isEmpty())
+        o[u"baseFunction"] = p.baseFunction;
     o[u"terminalPartNumber"] = p.terminalPartNumber;
     o[u"sealPartNumber"] = p.sealPartNumber;
     o[u"isCavityPlug"] = p.isCavityPlug;
@@ -778,6 +795,18 @@ QJsonObject writeConnector(const Connector &c)
         o[u"schematicPinsLeft"] = true;
     if (c.schematicReverseRows)
         o[u"schematicReverseRows"] = true;
+    if (c.deviceMember) {
+        const auto &member = *c.deviceMember;
+        QJsonObject d = member.extra;
+        d[u"instanceId"] = member.instanceId;
+        d[u"definitionId"] = member.definitionId;
+        d[u"definitionVersion"] = member.definitionVersion;
+        d[u"role"] = member.role;
+        d[u"sourceRevision"] = member.sourceRevision;
+        d[u"sourceUrl"] = member.sourceUrl;
+        d[u"functionPage"] = member.functionPage;
+        o[u"deviceMember"] = d;
+    }
     for (const Pin &p : c.pins)
         pins.append(writePin(p));
     o[u"pins"] = pins;

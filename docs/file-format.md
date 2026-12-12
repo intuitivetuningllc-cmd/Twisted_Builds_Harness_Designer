@@ -134,7 +134,21 @@ Loading fails with a message if:
 - `backshellPartNumber`, `strainReliefPartNumber` (schema 3, may be empty): the connector's
   backshell and the strain relief fitted at it (e.g. a zip tie or clamp on the backshell),
   counted in the BOM (strain relief with the layout ties).
-- Pin order in the array is the display order. Pin `label` is free text.
+- Pin order in the array is the default schematic display order. On a standalone connector,
+  pin `label` is free text. A placed device member uses its documented device pin reference
+  (for example, `A2`) as the label. The reference identifies a schematic pin.
+- `deviceMember` is an optional object on each connector placed as part of a device.
+  Its `instanceId` is shared by just that device's members. It records the `role`,
+  `definitionId`, `definitionVersion`, `sourceRevision`, `sourceUrl` and `functionPage`.
+  Connector and pin IDs still hold all electrical and physical project references.
+  The group has no separate BOM item. Copying members creates a new instance ID for
+  the copied set. Showing the same connector on another sheet retains its identity.
+- Each mapped pin stores optional `baseFunction` as the exact manufacturer text.
+  This is independent of editable `circuitText` and connections in `wires.json`.
+  Opening a file reads the saved membership and pin functions directly. The live catalog
+  and bundled device definition can change without rewriting the saved functions.
+  Both fields are additive in schema 5. Files saved before this feature load without
+  device membership or Base Functions. No migration or device inference is needed.
 - `isCavityPlug`: the cavity is fitted with a blind plug; `plugPartNumber` is that plug
   (schema 3). The BOM counts plugs from `plugPartNumber` and, if set, a seal from
   `sealPartNumber`.
