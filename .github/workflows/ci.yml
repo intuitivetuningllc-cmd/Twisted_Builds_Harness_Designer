@@ -370,6 +370,13 @@ jobs:
           name: ${{ env.WINDOWS_PREVIEW_NAME }}_Windows_x64
           path: stage/
           if-no-files-found: error
+      - name: Upload portable product selection diagnostics
+        if: runner.os == 'Windows' && failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: portable-product-selection-diagnostics
+          path: ${{ runner.temp }}/pro8-test-projects/portable-product-selection-failure.png
+          if-no-files-found: ignore
       - name: Upload PRO 8 customer test projects and native screenshots
         if: runner.os == 'Windows'
         uses: actions/upload-artifact@v4

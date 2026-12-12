@@ -46,9 +46,9 @@ function Send-AppKeys([System.Diagnostics.Process]$App, [string]$Keys) {
     [System.Windows.Forms.SendKeys]::SendWait($Keys)
 }
 
-function Invoke-AppButton([System.Diagnostics.Process]$App, [System.Windows.Automation.AutomationElement]$Button) {
+function Invoke-AppButton([System.Diagnostics.Process]$App, [System.Windows.Automation.AutomationElement]$Button, [switch]$Physical) {
     $invoke = $null
-    if ($Button.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$invoke)) {
+    if (-not $Physical -and $Button.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$invoke)) {
         $invoke.Invoke()
         return
     }
@@ -131,10 +131,26 @@ function Show-ProductPicture([System.Diagnostics.Process]$App, $Root, [string]$P
     $row = Wait-For {
         Find-AppControl $App $Root $Part
     } "Parts Library did not show $Part in the staged application."
-    Invoke-AppButton $App $row
-    $button = Wait-For {
-        Find-AppControl $App $Root 'Enlarge product picture'
-    } "Parts Library did not expose the product picture button for $Part."
+    # Qt's table cells can expose Invoke without selecting their row. Use the
+    # displayed cell and check that the corresponding action became visible.
+    Invoke-AppButton $App $row -Physical
+    $button = Find-AppControl $App $Root 'Enlarge product picture'
+    if (-not $button) {
+        $table = Find-AppControl $App $Root 'Catalog results'
+        if ($table) {
+            $table.SetFocus()
+            Send-AppKeys $App '^{HOME}'
+            Send-AppKeys $App ' '
+        }
+        try {
+            $button = Wait-For {
+                Find-AppControl $App $Root 'Enlarge product picture'
+            } "Parts Library did not expose the product picture button for $Part."
+        } catch {
+            Save-AppScreenshot $App (Join-Path $Evidence 'portable-product-selection-failure.png')
+            throw
+        }
+    }
     Invoke-AppButton $App $button
     $null = Wait-For {
         $front = [TbhPro8Native]::GetForegroundWindow()
