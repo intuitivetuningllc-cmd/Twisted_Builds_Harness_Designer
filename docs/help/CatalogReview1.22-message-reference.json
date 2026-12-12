@@ -969,7 +969,7 @@
       "area": "Catalog import",
       "classification": "Review",
       "message": "Conflict",
-      "explanation": "The part already exists with different data. Click the part name and scroll from Existing to Incoming. Check Apply only if you want the incoming values.",
+      "explanation": "The part already exists with different data. Click the part name to compare the Existing and Incoming values side by side for each field in the lower table. Leave Apply unchecked to keep your existing record. Check Apply only to accept the incoming values.",
       "source": "src/app/ui/CatalogPage.cpp:132"
     },
     {

@@ -955,9 +955,10 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
             validation->setText(validation->text()+Tr::tr("\nInstalled wrap fit unknown: enter installed text height and local usable perimeter."));
         if(textDimensions.installedWidthMm||textDimensions.installedHeightMm)
             validation->setText(validation->text()+Tr::tr("\nMeasured installed text W %1 / H %2.").arg(dim(textDimensions.installedWidthMm),dim(textDimensions.installedHeightMm)));
-        stockInfo->setText(stockIdentity()+u'\n'+Tr::tr("Pre-recovery print W %1 / H %2; installed text W %3 / H %4. Substrate usable perimeter %5 (%6). %7")
+        stockInfo->setText(stockIdentity()+u'\n'+Tr::tr("Pre-recovery print W %1 / H %2; installed text W %3 / H %4. Substrate usable perimeter %5 (%6).")
             .arg(dim(textDimensions.printWidthMm),dim(textDimensions.printHeightMm),dim(textDimensions.installedWidthMm),dim(textDimensions.installedHeightMm),
-                 dim(g.usablePerimeterMm),g.perimeterEstimated?Tr::tr("round packing/layer estimate"):Tr::tr("measured or unknown"),stockIssues.join(u' ')));
+                 dim(g.usablePerimeterMm),g.perimeterEstimated?Tr::tr("round packing/layer estimate"):Tr::tr("measured or unknown"))
+                 + (stockIssues.isEmpty() ? QString{} : u'\n' + stockIssues.join(u'\n')));
         fitBadge->setText(Tr::tr("Current cover: %1. %2").arg(coverIdentity(a.coverSleevingId),selectedFitText(a)));
         fitSummary->setText(Tr::tr("Substrate OD %1 to %2; over-marker max %3; installation-path max %4; contact A %5, B %6. %7")
             .arg(dim(g.substrate.minimumMm),dim(g.substrate.maximumMm),dim(g.overMarkerMaximumMm),dim(g.installationMaximumMm),
@@ -1224,7 +1225,7 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
             confirmation+=Tr::tr("\nTarget finished coverage %1; planned raw cut before waste %2.").arg(precise(b.targetMm,units),precise(b.minimumCutMm,units));
             if(b.installedMinimumMm&&b.installedMaximumMm)confirmation+=Tr::tr("\n%1 installed interval %2 to %3.").arg(b.conditional?Tr::tr("Conditional"):Tr::tr("Reviewed"),precise(*b.installedMinimumMm,units),precise(*b.installedMaximumMm,units));
         }
-        if(!stockIssues.isEmpty())confirmation+=Tr::tr("\n\nStock review: %1").arg(stockIssues.join(u' '));
+        if (!stockIssues.isEmpty()) confirmation += Tr::tr("\n\nStock review\n%1").arg(stockIssues.join(u'\n'));
         if(staleBasis)
             confirmation+=Tr::tr("\n\nThe saved measurement basis differs. Confirm the reviewed text, font and effective lettering length.");
         if(source->currentIndex()==0 && fontFamily->currentData().toString().compare(suggestion.resolvedFamily,Qt::CaseInsensitive)!=0)

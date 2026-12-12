@@ -532,6 +532,9 @@ private slots:
                     query->clear();
                     QCOMPARE(results->rowCount(), 610);
                     query->setText(u"107"_s);
+                    const auto *details = accessible<QTextBrowser>(*help, u"Error code explanation and corrective steps");
+                    QVERIFY(details);
+                    QVERIFY(details->toPlainText().contains(u"Existing and Incoming values side by side"));
                     QVERIFY(capture(*help, u"09-help-error-codes.png"_s));
                 } else {
                     auto *walkthrough = accessible<QTextBrowser>(*help, u"Best Workflow Practices walkthrough");
