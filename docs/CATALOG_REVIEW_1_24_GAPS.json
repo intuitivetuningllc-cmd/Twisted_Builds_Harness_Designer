@@ -1,0 +1,262 @@
+{
+  "section": "39.85.4",
+  "catalogPack": "catalog-review-1-24-2026-12.1",
+  "pending": [
+    {
+      "category": "connectors",
+      "manufacturer": "TE Connectivity",
+      "partNumbers": [
+        "2-6437285-5",
+        "2-6437285-6",
+        "2-6447232-3",
+        "2-6447232-4",
+        "6437288-1",
+        "6437288-2",
+        "6473418-2",
+        "6473423-1",
+        "AS612-04SN",
+        "DT04-08PA",
+        "DT04-08PA-C015",
+        "DT04-08PB",
+        "DT04-08PB-C015",
+        "DT04-08PC",
+        "DT04-08PC-C015",
+        "DT04-08PD",
+        "DT04-08PD-C015",
+        "DT04-12PA",
+        "DT04-12PA-C015",
+        "DT04-12PB",
+        "DT04-12PB-C015",
+        "DT04-12PC",
+        "DT04-12PC-C015",
+        "DT04-12PD",
+        "DT04-12PD-C015",
+        "DT04-2P",
+        "DT04-2P-C015",
+        "DT04-3P",
+        "DT04-3P-C015",
+        "DT04-4P",
+        "DT04-4P-C015",
+        "DT04-6P",
+        "DT04-6P-C015",
+        "DT06-08SA",
+        "DT06-08SA-C015",
+        "DT06-08SB",
+        "DT06-08SB-C015",
+        "DT06-08SC",
+        "DT06-08SC-C015",
+        "DT06-08SD",
+        "DT06-08SD-C015",
+        "DT06-12SA",
+        "DT06-12SA-C015",
+        "DT06-12SB",
+        "DT06-12SB-C015",
+        "DT06-12SC",
+        "DT06-12SC-C015",
+        "DT06-12SD",
+        "DT06-12SD-C015",
+        "DT06-2S",
+        "DT06-2S-C015",
+        "DT06-3S",
+        "DT06-3S-C015",
+        "DT06-4S",
+        "DT06-4S-C015",
+        "DT06-6S",
+        "DT06-6S-C015",
+        "DTM04-08PA",
+        "DTM04-08PB",
+        "DTM04-08PC",
+        "DTM04-08PD",
+        "DTM04-12PA",
+        "DTM04-12PB",
+        "DTM04-12PC",
+        "DTM04-2P",
+        "DTM04-3P",
+        "DTM04-6P",
+        "DTM06-08SA",
+        "DTM06-08SB",
+        "DTM06-08SC",
+        "DTM06-08SD",
+        "DTM06-12SA",
+        "DTM06-12SB",
+        "DTM06-12SC",
+        "DTM06-2S",
+        "DTM06-3S",
+        "DTM06-6S",
+        "DTP04-2P",
+        "DTP04-2P-C015",
+        "DTP04-4P",
+        "DTP04-4P-C015",
+        "DTP06-2S",
+        "DTP06-2S-C015",
+        "DTP06-4S",
+        "DTP06-4S-C015"
+      ],
+      "field": "physicalFaces",
+      "needed": "Controlled exact variant drawing with numbered cavities and named viewing side, including key and orientation.",
+      "next": "Review count-only SUPERSEAL headers, then remaining DTM, DT, DTP and Autosport variants. Only add the side the source supports."
+    },
+    {
+      "category": "connectors",
+      "manufacturer": "TE Connectivity",
+      "partNumbers": [
+        "1473416-1"
+      ],
+      "field": "physicalFaces and cavity-specific insulation limits",
+      "needed": "Exact 26-way number-to-side drawing or installation documentation for 1473416-1. Drawing 1473416 rev P sheet 1 verifies the B key variant but omits cavity numbers and directs readers to the 34-way standard for other features.",
+      "next": "Keep the numbered ECUMaster reference view and code 595. Do not reuse the 34-way mapping."
+    },
+    {
+      "category": "connectors",
+      "manufacturer": "TE Connectivity",
+      "partNumbers": [
+        "AS612-04SN",
+        "AS012-04PN",
+        "AS112-04PN"
+      ],
+      "field": "compatibleMates",
+      "needed": "Exact manufacturer mating cross-reference or explicit documentation of intermateability for this shell/insert/key combination. AS Technical Manual confirms insert 12-04 front pin-face coordinates. Supplier pairing is additional evidence only.",
+      "next": "Check controlled interface or assembly documentation. The two receptacles are research leads."
+    },
+    {
+      "category": "connectors",
+      "manufacturer": "TE Connectivity",
+      "partNumbers": [
+        "6473423-1"
+      ],
+      "field": "keyCode",
+      "needed": "Manufacturer disposition of Code 4 on the product page versus Code 3 in the SUPERSEAL selector.",
+      "next": "Retain both sources and the existing conflict. Keep documented mate separate from key classification."
+    },
+    {
+      "category": "wires-cables",
+      "manufacturer": "TE Connectivity",
+      "partNumbers": [
+        "2160313004"
+      ],
+      "field": "details.insulatedOdMm",
+      "needed": "Exact SKU drawing or written manufacturer clarification for 1.52 mm versus .062 in and whether typical and maximum measurements differ.",
+      "next": "Withhold wire projection until the dimension resolves."
+    },
+    {
+      "category": "mounting-hardware",
+      "manufacturer": "HellermannTyton",
+      "partNumbers": [
+        "151-01457"
+      ],
+      "field": "applicationMinMm",
+      "needed": "Exact signed drawing or written evidence resolving 12.7 mm dimensional minimum and 13.2 mm series-description minimum.",
+      "next": "Keep both values, withhold the fit minimum and retain explicit manual selection."
+    },
+    {
+      "category": "boots-backshells",
+      "manufacturer": "TE Connectivity",
+      "partNumbers": [
+        "DTM4S-BT",
+        "DTM12P-BT",
+        "DTM12S-BT",
+        "259472-000",
+        "975754-000",
+        "090186-000"
+      ],
+      "field": "openings, exact housing fit and installed selection",
+      "needed": "Opening-by-opening drawing and exact fitted variant or adapter dimensions. DTM series/sex/cavity count alone does not size a boot.",
+      "next": "Develop a documented boot assignment path with distinct housings, openings and BOM quantities."
+    },
+    {
+      "category": "splices-shield-terminations",
+      "manufacturer": "TE Connectivity",
+      "partNumbers": [
+        "346656-000",
+        "775210-000"
+      ],
+      "field": "shield termination assignment",
+      "needed": "Typed shield/drain termination object or equivalent with shielding topology and documented stripped/jacket dimensions.",
+      "next": "Keep solder sleeves separate from ordinary splices and test fit, save/reopen and BOM."
+    },
+    {
+      "category": "contacts-seals-plugs",
+      "manufacturer": "TE Connectivity",
+      "partNumbers": [
+        "3-1447221-3",
+        "3-1447221-4",
+        "3-1447221-5",
+        "4-1437284-3"
+      ],
+      "field": "cavity-aware fit and sealed qualification",
+      "needed": "Current exact contact/plug drawings and approved combinations for conductor, insulation OD, cavity and seal. The -5 contact is absent from the general product-spec qualification list.",
+      "next": "Keep conditional bands separated. Do not infer a separate seal or fit for all PRO 8 cavities."
+    },
+    {
+      "category": "sleeving",
+      "manufacturer": "Techflex",
+      "partNumbers": [
+        "F6N0.25BK"
+      ],
+      "field": "applicationMinMm and applicationMaxMm",
+      "needed": "Verified overlap and fit limits for the exact supplied construction and installed configuration.",
+      "next": "Use nominal diameter for record identification and verify sizing with assembly inputs."
+    },
+    {
+      "category": "heat-shrink",
+      "manufacturer": "TE Connectivity",
+      "partNumbers": [
+        "NB12034001"
+      ],
+      "field": "installed fit/calculation",
+      "needed": "Actual assembly and route clearance, target recovered diameter, cure, axial loss and compatible substrates for the selected application.",
+      "next": "Keep expanded and recovered manufacturer bounds distinct and verify fit using assembly dimensions."
+    },
+    {
+      "category": "labels-markers",
+      "manufacturer": "DYMO",
+      "partNumbers": [
+        "18438"
+      ],
+      "field": "printer output and fit",
+      "needed": "Exact usable print band and installed overlap for the customer printer and assembly.",
+      "next": "Use documented 12 mm stock width. Measure the printed label for the intended application."
+    },
+    {
+      "category": "tape-wrap",
+      "manufacturer": "3M",
+      "partNumbers": [
+        "7100005959"
+      ],
+      "field": "installed tape build and consumption",
+      "needed": "Verified overlap, compression and installed peak for the actual wrap.",
+      "next": "Treat 1.65 mm as stock thickness without liner and test the installed sizing separately."
+    },
+    {
+      "category": "lacing-ties",
+      "manufacturer": "Alpha Wire",
+      "partNumbers": [
+        "805060B"
+      ],
+      "field": "installed diametrical peak and consumption",
+      "needed": "Measured installed knot peak, knot pattern and spacing.",
+      "next": "Keep as-supplied tape size separate from measured installed quantities."
+    },
+    {
+      "category": "crimp-terminations",
+      "manufacturer": "TE Connectivity",
+      "partNumbers": [
+        "60772-2"
+      ],
+      "field": "assembled crimp qualification",
+      "needed": "Exact applicator and crimp-height requirements for the selected wire, insulation and terminal.",
+      "next": "Keep published conductor and insulation spans independent and validate each build."
+    },
+    {
+      "category": "adhesives",
+      "manufacturer": "TE Connectivity",
+      "partNumbers": [
+        "878677-000",
+        "583393-000"
+      ],
+      "field": "installed cure and consumption",
+      "needed": "Exact substrate preparation, cure and quantity for the assembly.",
+      "next": "Keep user-entered BOM quantity separate from the manufacturer kit record."
+    }
+  ]
+}

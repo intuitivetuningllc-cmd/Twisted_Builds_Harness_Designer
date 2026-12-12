@@ -167,7 +167,7 @@ jobs:
           if-no-files-found: error
       - name: Test
         if: runner.os != 'Windows'
-        run: ctest --preset release
+        run: ctest --preset release --timeout 180
       - name: Test and capture native PRO 8 screenshots
         if: runner.os == 'Windows'
         shell: pwsh
@@ -175,7 +175,7 @@ jobs:
           $env:TBH_PRO8_EVIDENCE_DIR = Join-Path $env:RUNNER_TEMP 'pro8-test-projects'
           New-Item -ItemType Directory -Path $env:TBH_PRO8_EVIDENCE_DIR | Out-Null
           $log = Join-Path $env:RUNNER_TEMP 'windows-ctest.xml'
-          ctest --preset release --output-junit "$log"
+          ctest --preset release --timeout 180 --output-junit "$log"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           [xml]$results = Get-Content -Raw -LiteralPath $log
           $pro8 = $results.testsuite.testcase | Where-Object { $_.name -eq 'tst_pro8placement' }
@@ -296,6 +296,7 @@ jobs:
           Copy-Item docs/CATALOG_REVIEW_1_22.md $catalogDir
           Copy-Item docs/CATALOG_REVIEW_1_23.md $catalogDir
           Copy-Item docs/CATALOG_REVIEW_1_24.md $catalogDir
+          Copy-Item docs/CATALOG_REVIEW_1_24_GAPS.json $catalogDir
           Copy-Item docs/PRO8_BC_MATING_HEADERS_2026-12-08.md $catalogDir
           Copy-Item docs/PRO8_ABC_TERMINATION_2026-12-08.md $catalogDir
           $updates = Join-Path $catalogDir 'updates'
