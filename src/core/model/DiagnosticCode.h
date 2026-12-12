@@ -23,9 +23,23 @@ enum class DiagnosticCode {
     ImportLocked = 108,
     LockedProtection = 373,
     ClearCoverAlreadyApplied = 481,
+    ExportBuildPackageFailed = 594,
     DeviceReferenceOrientation = 595,
     BundledCatalogValidation = 596,
-    ExportBuildPackageFailed = 594
+    DeviceJson = 597,
+    DeviceSchema = 598,
+    DeviceFields = 599,
+    DeviceIdentity = 600,
+    DeviceSourceFields = 601,
+    DeviceSourceIdentity = 602,
+    DeviceNoHousing = 603,
+    DeviceHousingFields = 604,
+    DeviceRepeatedRole = 605,
+    DeviceHousingIdentity = 606,
+    DevicePositionCount = 607,
+    DevicePinFields = 608,
+    DeviceRepeatedPin = 609,
+    DeviceMissingPin = 610,
 };
 
 inline QString diagnosticNumber(DiagnosticCode code)

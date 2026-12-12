@@ -481,7 +481,7 @@ private slots:
                     auto *query = accessible<QLineEdit>(*help, u"Search error codes");
                     auto *results = accessible<QTableWidget>(*help, u"Error code results");
                     QVERIFY(query && results);
-                    QCOMPARE(results->rowCount(), 596);
+                    QCOMPARE(results->rowCount(), 610);
                     for (int i = 0; i < results->rowCount(); ++i) {
                         QCOMPARE(results->item(i,0)->text().toInt(), i + 1);
                         const auto record = results->item(i,0)->data(Qt::UserRole).toJsonObject();
@@ -498,7 +498,7 @@ private slots:
                     query->setText(u"zzzz-unmatched"_s);
                     QCOMPARE(results->rowCount(), 0);
                     query->clear();
-                    QCOMPARE(results->rowCount(), 596);
+                    QCOMPARE(results->rowCount(), 610);
                     query->setText(u"107"_s);
                     QVERIFY(capture(*help, u"09-help-error-codes.png"_s));
                 } else {

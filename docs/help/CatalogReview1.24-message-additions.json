@@ -15,6 +15,118 @@
       "classification": "Error",
       "message": "A bundled catalog update failed validation.",
       "explanation": "The application could not assemble the included library records. Keep the current Parts Library open without saving changes. Check the application ZIP and its SHA-256, extract a fresh copy, then retry Update Library."
+    },
+    {
+      "code": "597",
+      "section": "Device library",
+      "area": "Read the device JSON",
+      "classification": "Error",
+      "message": "Invalid device definition JSON: {reason}",
+      "explanation": "Re-extract the application and verify the package checksum."
+    },
+    {
+      "code": "598",
+      "section": "Device library",
+      "area": "Read the device schema",
+      "classification": "Error",
+      "message": "Unsupported device definition schema version.",
+      "explanation": "Use the preview that supports the device definition version."
+    },
+    {
+      "code": "599",
+      "section": "Device library",
+      "area": "Check the definition fields",
+      "classification": "Error",
+      "message": "Unexpected or missing device definition fields.",
+      "explanation": "Restore the original versioned device definition."
+    },
+    {
+      "code": "600",
+      "section": "Device library",
+      "area": "Check the device identity",
+      "classification": "Error",
+      "message": "Invalid device definition identity or version.",
+      "explanation": "Check the device ID, version, manufacturer and display name."
+    },
+    {
+      "code": "601",
+      "section": "Device library",
+      "area": "Check the source fields",
+      "classification": "Error",
+      "message": "Unexpected or missing device source fields.",
+      "explanation": "Compare the source metadata with the definition schema."
+    },
+    {
+      "code": "602",
+      "section": "Device library",
+      "area": "Check the source identity",
+      "classification": "Error",
+      "message": "Invalid device source document, revision, checksum or page reference.",
+      "explanation": "Verify the manufacturer URL, revision, date, checksum and document pages."
+    },
+    {
+      "code": "603",
+      "section": "Device library",
+      "area": "Check the list of connectors",
+      "classification": "Error",
+      "message": "The device definition has no connectors.",
+      "explanation": "Restore the complete definition with all of its documented housings."
+    },
+    {
+      "code": "604",
+      "section": "Device library",
+      "area": "Check the connector fields",
+      "classification": "Error",
+      "message": "Unexpected or missing device connector fields.",
+      "explanation": "Compare the role, housing, cavity count, function page and pin table to the schema."
+    },
+    {
+      "code": "605",
+      "section": "Device library",
+      "area": "Check the connector role",
+      "classification": "Error",
+      "message": "Invalid or repeated device connector role: {role}",
+      "explanation": "Compare each connector's role to the manufacturer's pinout and remove the repeated or invalid role."
+    },
+    {
+      "code": "606",
+      "section": "Device library",
+      "area": "Check the exact housing",
+      "classification": "Error",
+      "message": "Invalid exact housing identity for connector {role}.",
+      "explanation": "Use the full part number and manufacturer documented for that connector role."
+    },
+    {
+      "code": "607",
+      "section": "Device library",
+      "area": "Check the position count and source page",
+      "classification": "Error",
+      "message": "Invalid position count or function page for connector {role}.",
+      "explanation": "Verify the connector's position count and function page against the manufacturer publication."
+    },
+    {
+      "code": "608",
+      "section": "Device library",
+      "area": "Check the device pin fields",
+      "classification": "Error",
+      "message": "Invalid pin entry for connector {role}.",
+      "explanation": "Check the position number and Base Function against the source table."
+    },
+    {
+      "code": "609",
+      "section": "Device library",
+      "area": "Check the repeated position",
+      "classification": "Error",
+      "message": "Repeated device pin {role}{position}.",
+      "explanation": "Compare both entries with the manufacturer pin table to identify the correct position."
+    },
+    {
+      "code": "610",
+      "section": "Device library",
+      "area": "Check the missing position",
+      "classification": "Error",
+      "message": "Missing device pin {role}{position}.",
+      "explanation": "Restore the missing position and its verified Base Function from the manufacturer pin table."
     }
   ]
 }
