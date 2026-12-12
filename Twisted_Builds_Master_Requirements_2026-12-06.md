@@ -1,5 +1,7 @@
 # Twisted Builds Harness Designer — Master Requirements and RapidHarness Review
 
+> **Current checkpoint · December 12, 2026** — CatalogReview1.28 is ready for the combined customer round. Use the matching downloads in §39.102 and start with C1 in §39.103. All 12 customer checks are pending. Earlier assignment headings are historical.
+
 > **Current assignment · December 12, 2026** — §39.99 queues CatalogReview1.28. Verify the integrated 1.27 checkpoint, expand the manufacturer-backed parts catalog, and prepare a single customer round under §39.98. Prior checkpoint headings are historical.
 
 > **Test planning · December 12, 2026** — §39.98 recommends one customer session on the next verified Windows build containing the DTM changes. The actual version tested must be recorded. No change to the delivery status in §39.97.
@@ -5699,3 +5701,15 @@ The Windows runner exercised the staged EXE with outbound traffic blocked. It lo
 Both downloads passed SHA-256, CRC, clean extraction, exact build identity and catalog checks. The Windows ZIP has 199 entries and 29 checked x64 executable or DLL headers. The extracted EXE reproduced the archived stock catalog export byte for byte. Validation checked 497 exact identities, 13 categories, 13 verified pinout records and 297 active rows across the five reviewed packs. The test ZIP has 76 entries including 15 ready-to-open projects and 53 actual screenshots. The DT2 and DT4 examples include standard and booted states. The portable dark-theme screenshot `27-packaged-dt4-e008-pinout.png` shows the exact 4/1 above 3/2 cavity order.
 
 Customer checks A1–A4, B1–B4 and C1–C4 remain pending in the single combined `START_HERE.md` included in the test archive. Run C1 during the initial profile update to capture the first missing count. Then run the remaining checks. Keep the 1.23, 1.24 and 1.25 customer results accepted. [Combined customer instructions](docs/CATALOG_REVIEW_1_28.md) · [Issue #2 remains open](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/issues/2)
+
+### 39.103 CatalogReview1.28 customer handoff clarifications
+
+**December 12, 2026 · All 12 customer results remain pending.** Use only the matching 1.28 packages in §39.102 for this session. The verified 1.23–1.25 customer results stand. Keep A, B and C results individually identified. The earlier §39.98 counts apply to their original versions.
+
+**Run C1 first.** Preserve the existing profile. Record the number marked Missing before applying anything, separately from the number selected. Stock 1.26 adds 63 and stock 1.27 adds 61. Ten Changed rows are optional. The fresh stock 1.28 catalog has 497 records. A profile that is already current does not need a reset. Record an unobserved first upgrade as such. Review the actual differences and preserve locked or customized fields.
+
+- The shipped START_HERE mentions the Changed TE Connectivity DT06-2S and DT06-4S rows for C2 and C3. **Also review AS612-04SN for C4** on an older stock profile. The earlier version lacks the three compatible mates. The 1.28 pack adds AS012-04PN, AS112-04PN and AS212-04PN to that existing row. Accepting only new parts can leave the previous relationship list in place. Save with Apply and then OK. Check for zero missing on a second review after accepting all missing parts. Declined changes can remain available.
+- A1 stock results for dtm, dtm0, dtm04, dtm06, dtm04-4, dtm04-4P and dtm4 are **61, 29, 13, 16, 1, 1, 4**. A2–A3 require two different local photos of the exact DTM04-4P. Use the [front and rear views on BuyDeutsch](https://www.buydeutsch.com/products/dtm04-4p) or equivalent exact local photographs. Preserve any pre-existing personal photo. No supplier photo pixels are attached to this handoff.
+- Use the plain projects from the matching test ZIP for B1–B4, C2 and C3. All three start with C101 and Boot set to None. For C2, select DT2S-BT, check it, then remove it before switching to DT06-2S-E008. DT two- and four-way plugs in C2/C3 use E008. DTM four-way in B2/B3 uses E007. Preserve the reversed pin order and verify the optional boot purchase independently. Use Save As for test copies.
+
+**Delivery check.** Both original archives matched their §39.102 SHA-256, CRC, preview and build IDs. The reviewed CSV held 497 distinct manufacturer and part-number pairs in 13 categories. The four starting projects were inspected for part number, pin order and initial boot selection. The private checklist `CatalogReview1.28_Checklist.html` includes the twelve tests, fifteen reference screenshots, result controls and text export. These checks do not establish customer acceptance. Preserve the test package and its source commit. Carry the C1 and C2 clarifications into the next guide.
