@@ -181,7 +181,28 @@ jobs:
           $pro8 = $results.testsuite.testcase | Where-Object { $_.name -eq 'tst_pro8placement' }
           if ($pro8.status -ne 'run' -or $pro8.failure) { throw 'Missing successful PRO 8 placement test in CTest report.' }
           @("tst_pro8placement passed in $($pro8.time) seconds on native Windows.", $pro8.'system-out') | Set-Content -LiteralPath (Join-Path $env:TBH_PRO8_EVIDENCE_DIR 'developer-test.txt')
-          Copy-Item docs/CATALOG_REVIEW_1_28.md (Join-Path $env:TBH_PRO8_EVIDENCE_DIR 'START_HERE.md')
+          Copy-Item docs/CATALOG_REVIEW_1_29.md (Join-Path $env:TBH_PRO8_EVIDENCE_DIR 'START_HERE.md')
+          Copy-Item docs/catalog-photos.example.json $env:TBH_PRO8_EVIDENCE_DIR
+          $layoutFixture = Join-Path $env:TBH_PRO8_EVIDENCE_DIR 'CatalogReview128_DT4.tbh'
+          $clickPosition = Join-Path $env:TBH_PRO8_EVIDENCE_DIR '129-dt4-click-position.json'
+          Copy-Item -LiteralPath $clickPosition -Destination (Join-Path $env:RUNNER_TEMP 'native-dt4-100.json')
+          $layoutHighDpi = Join-Path $env:RUNNER_TEMP 'native-dt4-150'
+          New-Item -ItemType Directory -Path $layoutHighDpi | Out-Null
+          $listing = ctest --test-dir build/release --show-only=json-v1 | ConvertFrom-Json
+          $testBinary = ($listing.tests | Where-Object { $_.name -eq 'tst_bootlibrary' }).command[0]
+          $env:TBH_128_DT4_FIXTURE = $layoutFixture
+          $env:TBH_PRO8_EVIDENCE_DIR = $layoutHighDpi
+          $env:QT_SCALE_FACTOR = '1.5'
+          $evidenceLog = Join-Path $layoutHighDpi 'dt4-150-regression.txt'
+          $test = Start-Process -FilePath $testBinary -ArgumentList 'layoutDt4MouseSwitch', 'exactMatePreviews', '-o', ('"' + $evidenceLog + ',txt"') -WindowStyle Hidden -PassThru -Wait
+          Get-Content -LiteralPath $evidenceLog
+          if ($test.ExitCode -ne 0) { exit $test.ExitCode }
+          Copy-Item -LiteralPath (Join-Path $layoutHighDpi '129-dt4-click-position.json') -Destination (Join-Path $env:RUNNER_TEMP 'native-dt4-150.json')
+          Remove-Item Env:QT_SCALE_FACTOR, Env:TBH_128_DT4_FIXTURE
+          $env:TBH_PRO8_EVIDENCE_DIR = Split-Path -Parent $layoutFixture
+          foreach ($file in @('129-safe-factory-updates.png','129-mate-preview.png','129-dt4-switched-layout.png')) {
+            if (-not (Test-Path -LiteralPath (Join-Path $env:TBH_PRO8_EVIDENCE_DIR $file))) { throw "Missing 1.29 evidence: $file" }
+          }
           foreach ($file in @('CatalogReview127_DTM.tbh','schematic-dtm-standard.png','layout-dtm-e007-booted.png')) {
             if (-not (Test-Path -LiteralPath (Join-Path $env:TBH_PRO8_EVIDENCE_DIR $file))) { throw "Missing DTM housing evidence: $file" }
           }
@@ -312,7 +333,8 @@ jobs:
           Copy-Item docs/CATALOG_REVIEW_1_25.md $catalogDir
           Copy-Item docs/CATALOG_REVIEW_1_26.md $catalogDir
           Copy-Item docs/CATALOG_REVIEW_1_27.md $catalogDir
-          Copy-Item docs/CATALOG_REVIEW_1_28.md $catalogDir
+          Copy-Item docs/CATALOG_REVIEW_1_29.md $catalogDir
+          Copy-Item docs/catalog-photos.example.json $catalogDir
           Copy-Item docs/catalog-research/CATALOG_REVIEW_1_28_EVIDENCE.md $catalogDir
           Copy-Item docs/catalog-research/CATALOG_REVIEW_1_25_EVIDENCE.md $catalogDir
           Copy-Item docs/PRO8_BC_MATING_HEADERS_2026-12-08.md $catalogDir
@@ -371,6 +393,7 @@ jobs:
           & .github/scripts/verify-windows-startup.ps1 -Exe (Join-Path $stage 'bin/twisted-harness-designer.exe') -Project (Join-Path $pro8 'CatalogReview128_DT4_Booted.tbh') -PreviewName $previewName | Tee-Object -FilePath (Join-Path $pro8 'startup-dt4-booted.txt')
           $exe = (Resolve-Path -LiteralPath (Join-Path $stage 'bin/twisted-harness-designer.exe')).Path
           $photo = Join-Path $env:RUNNER_TEMP 'DTM04-4P-reference.jpg'
+          $lockPhoto = Join-Path $env:RUNNER_TEMP 'WM-4P-reference.jpg'
           # This explicitly fetched developer fixture is private to the runner.
           # The app reads a local file and never connects to the supplier.
           try {
@@ -378,12 +401,29 @@ jobs:
             if ((Get-FileHash -LiteralPath $photo).Hash -ne '7DDDC33827805158E7AC13BE3DDCF5AC2A6C819BE81CD2317AC4E49D8D0B31C8') {
               throw 'The supplier photo bytes changed. Recheck exact identity before using this fixture.'
             }
+            Invoke-WebRequest -Uri 'https://cdn.shopify.com/s/files/1/0083/7782/7386/products/WM-4P.jpg?v=1597692316' -OutFile $lockPhoto -MaximumRetryCount 2
+            if ((Get-FileHash -LiteralPath $lockPhoto).Hash -ne 'A49DDD5FC8618BC6FBE511D95778C354AA50C47C26E1FE8CCCF8C2CBD4BD94C3') {
+              throw 'The exact WM-4P reference photo bytes changed.'
+            }
             $rule = New-NetFirewallRule -DisplayName "TBH offline portable test $env:GITHUB_RUN_ID" -Direction Outbound -Action Block -Program $exe -Profile Any
-            powershell.exe -NoProfile -STA -File .github/scripts/verify-pro8-portable.ps1 -Exe $exe -Blank (Join-Path $pro8 'Pro8_Blank_Test.tbh') -PreviewName $previewName -DeviceDefinition resources/device-library/ecumaster-emu-pro-8-v1.json -Evidence $pro8 -LocalPhoto $photo
+            $blank = Join-Path $pro8 'Pro8_Blank_Test.tbh'
+            $definition = 'resources/device-library/ecumaster-emu-pro-8-v1.json'
+            powershell.exe -NoProfile -STA -File .github/scripts/verify-pro8-portable.ps1 -Exe $exe -Blank $blank -PreviewName $previewName -DeviceDefinition $definition -Evidence $pro8 -LocalPhoto $photo -SecondLocalPhoto $lockPhoto
             if ($LASTEXITCODE -ne 0) { throw 'The portable application workflow did not pass.' }
+            foreach ($scale in @(100, 150)) {
+              $env:QT_SCALE_FACTOR = if ($scale -eq 150) { '1.5' } else { '1' }
+              $calibration = Join-Path $env:RUNNER_TEMP "native-dt4-$scale.json"
+              powershell.exe -NoProfile -STA -File .github/scripts/verify-pro8-portable.ps1 -Exe $exe -Blank $blank -PreviewName $previewName -DeviceDefinition $definition -Evidence $pro8 -LayoutOnly -LayoutFixture (Join-Path $pro8 'CatalogReview128_DT4.tbh') -LayoutCalibration $calibration
+              if ($LASTEXITCODE -ne 0) { throw "The portable C3 workflow did not pass at $scale percent." }
+            }
           } finally {
+            Remove-Item Env:QT_SCALE_FACTOR -ErrorAction SilentlyContinue
             if ($rule) { Remove-NetFirewallRule -Name $rule.Name }
             if (Test-Path -LiteralPath $photo) { Remove-Item -LiteralPath $photo }
+            if (Test-Path -LiteralPath $lockPhoto) { Remove-Item -LiteralPath $lockPhoto }
+          }
+          foreach ($file in @('129-packaged-photo-batch-review.png','129-packaged-photo-batch.txt','129-packaged-c3-100.txt','129-packaged-c3-150.txt')) {
+            if (-not (Test-Path -LiteralPath (Join-Path $pro8 $file))) { throw "Missing staged 1.29 evidence: $file" }
           }
           Copy-Item -LiteralPath (Join-Path $evidence 'enlarged-dtm04-4p.png') -Destination (Join-Path $pro8 '21-verified-dtm-wire-entry.png')
           foreach ($file in @('22-packaged-dtm-light.png','23-packaged-dtm-dark.png','24-packaged-dtm-pinout.png','25-packaged-hdp20-unavailable.png','26-packaged-clamp-photo-state.png','27-packaged-dt4-e008-pinout.png','packaged-photo-search-verification.txt')) {

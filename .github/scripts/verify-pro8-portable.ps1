@@ -6,7 +6,11 @@ param(
     [Parameter(Mandatory)][string]$PreviewName,
     [Parameter(Mandatory)][string]$DeviceDefinition,
     [Parameter(Mandatory)][string]$Evidence,
-    [string]$LocalPhoto
+    [string]$LocalPhoto,
+    [string]$SecondLocalPhoto,
+    [string]$LayoutFixture,
+    [string]$LayoutCalibration,
+    [switch]$LayoutOnly
 )
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Windows.Forms, System.IO.Compression.FileSystem, System.Drawing
@@ -57,9 +61,13 @@ function Invoke-AppButton([System.Diagnostics.Process]$App, [System.Windows.Auto
     # expose Invoke. Only click a point owned by the packaged process.
     $bounds = $Button.Current.BoundingRectangle
     if ($bounds.IsEmpty -or -not $Button.Current.IsEnabled) { throw 'The package confirmation button is unavailable.' }
+    Invoke-AppPoint $App ($bounds.X + $bounds.Width / 2) ($bounds.Y + $bounds.Height / 2)
+}
+
+function Invoke-AppPoint([System.Diagnostics.Process]$App, [double]$X, [double]$Y) {
     $point = New-Object TbhPro8Native+Point
-    $point.X = [int]($bounds.X + $bounds.Width / 2)
-    $point.Y = [int]($bounds.Y + $bounds.Height / 2)
+    $point.X = [int]$X
+    $point.Y = [int]$Y
     [uint32]$owner = 0
     $null = [TbhPro8Native]::GetWindowThreadProcessId([TbhPro8Native]::WindowFromPhysicalPoint($point), [ref]$owner)
     if ($owner -ne $App.Id -or -not [TbhPro8Native]::SetPhysicalCursorPos($point.X, $point.Y)) {
@@ -67,6 +75,155 @@ function Invoke-AppButton([System.Diagnostics.Process]$App, [System.Windows.Auto
     }
     [TbhPro8Native]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero)
     [TbhPro8Native]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero)
+}
+
+function Select-LayoutChoice($App, $Root, [string]$Control, [string]$Part) {
+    $combo = Wait-For { Find-AppControl $App $Root $Control } "Missing $Control in the packaged Layout Properties."
+    $bounds = $combo.Current.BoundingRectangle
+    Invoke-AppPoint $App ($bounds.Right - 8) ($bounds.Top + $bounds.Height / 2)
+    $condition = [System.Windows.Automation.PropertyCondition]::new(
+        [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
+        [System.Windows.Automation.ControlType]::ListItem)
+    $item = Wait-For {
+        $active = [System.Windows.Automation.AutomationElement]::FromHandle([TbhPro8Native]::GetForegroundWindow())
+        foreach ($parent in @($active, $root)) {
+            foreach ($row in $parent.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condition)) {
+                if (-not $row.Current.IsOffscreen -and $row.Current.Name -match ('^' + [regex]::Escape($Part) + '(\s|$)')) {
+                    return $row
+                }
+            }
+        }
+    } "The $Control popup did not list $Part."
+    Start-Sleep -Milliseconds ([System.Windows.Forms.SystemInformation]::DoubleClickTime + 60)
+    Invoke-AppButton $App $item -Physical
+}
+
+function Read-Dt4Project([string]$Path) {
+    $zip = [IO.Compression.ZipFile]::OpenRead($Path)
+    try {
+        $read = {
+            param($name)
+            $reader = [IO.StreamReader]::new($zip.GetEntry($name).Open())
+            try { $reader.ReadToEnd() } finally { $reader.Dispose() }
+        }
+        $all = & $read 'connectors.json' | ConvertFrom-Json
+        $connector = @($all | Where-Object { $_.label -ceq 'C101' })
+        if ($connector.Count -ne 1) { throw 'Expected exactly one saved C101.' }
+        @{ Connector = $connector[0]; OtherConnectors = @($all | Where-Object { $_.label -cne 'C101' }); Wires = (& $read 'wires.json'); Library = (& $read 'library.json') }
+    } finally { $zip.Dispose() }
+}
+
+function Start-Dt4Application([string]$Path) {
+    $process = Start-Process -FilePath $Exe -ArgumentList ('"' + $Path + '"') -WorkingDirectory (Split-Path -Parent $Exe) -PassThru
+    $null = $process.Handle
+    try {
+        $handle = Wait-For {
+            $process.Refresh()
+            if ($process.HasExited) { throw 'The portable executable exited during C3 startup.' }
+            if ($process.MainWindowHandle -ne [IntPtr]::Zero -and $process.MainWindowTitle.Contains($PreviewName) -and
+                $process.MainWindowTitle.Contains([IO.Path]::GetFileName($Path))) { $process.MainWindowHandle }
+        } 'The packaged application did not open the requested C3 project.'
+        $null = [TbhPro8Native]::SetForegroundWindow($handle)
+        $null = Wait-For { [TbhPro8Native]::GetForegroundWindow() -eq $handle } 'The C3 project failed to take focus.'
+        @{ Process = $process; Root = [System.Windows.Automation.AutomationElement]::FromHandle($handle) }
+    } catch {
+        if (-not $process.HasExited) { Stop-Process -Id $process.Id }
+        throw
+    }
+}
+
+function Select-Dt4Layout($App, $Root, $Calibration) {
+    Invoke-AppButton $App (Wait-For { Find-AppControl $App $Root 'Layout' } 'The Layout tab is missing.') -Physical
+    $view = Wait-For { Find-AppControl $App $Root 'Layout editor' } 'The Layout canvas is missing.'
+    Send-AppKeys $App '^0'
+    Start-Sleep -Milliseconds 200
+    $bounds = $view.Current.BoundingRectangle
+    $factor = [Math]::Min($bounds.Width / $Calibration.width, $bounds.Height / $Calibration.height)
+    $x = $bounds.Left + $bounds.Width / 2 + $Calibration.offsetX * $factor
+    $y = $bounds.Top + $bounds.Height / 2 + $Calibration.offsetY * $factor
+    foreach ($delta in @(@(0,0), @(8,0), @(-8,0), @(0,8), @(0,-8), @(14,0), @(-14,0))) {
+        Invoke-AppPoint $App ($x + $delta[0] * $factor) ($y + $delta[1] * $factor)
+        Start-Sleep -Milliseconds 230
+        if ((Find-AppControl $App $Root 'Layout item represents') -and (Find-AppControl $App $Root 'Housing variant')) { return }
+    }
+    throw "The physical click at ($([int]$x), $([int]$y)) did not select the left C101 node."
+}
+
+function Verify-Dt4Layout {
+    $calibration = Get-Content -Raw -LiteralPath $LayoutCalibration | ConvertFrom-Json
+    $scaleLabel = [int][Math]::Round($calibration.scale * 100)
+    $folder = Join-Path $env:RUNNER_TEMP "portable-129-dt4-$scaleLabel"
+    New-Item -ItemType Directory -Force -Path $folder | Out-Null
+    $copy = Join-Path $folder 'CatalogReview128_DT4.tbh'
+    $saved = Join-Path $folder 'DT4_Switched.tbh'
+    Copy-Item -LiteralPath $LayoutFixture -Destination $copy -Force
+    $original = Read-Dt4Project $copy
+    if ($original.Connector.partNumber -cne 'DT06-4S' -or $original.Connector.bootPartNumber) { throw 'C3 must start with a standard, unbooted C101.' }
+    $state = Start-Dt4Application $copy
+    try {
+        $app = $state.Process
+        $root = $state.Root
+        Select-Dt4Layout $app $root $calibration
+        foreach ($action in @('Stay','Escape','Switch')) {
+            Select-LayoutChoice $app $root 'Housing variant' 'DT06-4S-E008'
+            $change = Wait-For { Find-AppControl $app $root 'Switch to DT06-4S-E008' } 'The E008 row did not open its confirmation.'
+            $stay = Find-AppControl $app $root 'Stay with DT06-4S'
+            if (-not $stay) { throw 'The confirmation did not identify the existing standard housing.' }
+            if ($action -eq 'Stay') { Invoke-AppButton $app $stay -Physical }
+            elseif ($action -eq 'Escape') { Send-AppKeys $app '{ESC}' }
+            else {
+                Save-AppScreenshot $app (Join-Path $Evidence "129-packaged-c3-confirmation-$scaleLabel.png")
+                Invoke-AppButton $app $change -Physical
+            }
+            $null = Wait-For { [TbhPro8Native]::GetForegroundWindow() -eq $app.MainWindowHandle } 'C3 confirmation did not return focus.'
+            Send-AppKeys $app '^s'
+            $expected = if ($action -eq 'Switch') { 'DT06-4S-E008' } else { 'DT06-4S' }
+            $null = Wait-For { (Read-Dt4Project $copy).Connector.partNumber -ceq $expected } "The $action path did not save $expected."
+        }
+        $beforeBoot = Read-Dt4Project $copy
+        if ($beforeBoot.Connector.bootPartNumber) { throw 'The adapter switch unexpectedly assigned a boot.' }
+        Send-AppKeys $app '^z'
+        Send-AppKeys $app '^s'
+        $null = Wait-For { (Read-Dt4Project $copy).Connector.partNumber -ceq 'DT06-4S' } 'Undo did not restore the standard housing.'
+        Send-AppKeys $app '^y'
+        Send-AppKeys $app '^s'
+        $null = Wait-For { (Read-Dt4Project $copy).Connector.partNumber -ceq 'DT06-4S-E008' } 'Redo did not restore the adapter.'
+        Select-LayoutChoice $app $root 'Connector boot' 'RBT-DT4'
+        Send-AppKeys $app '^+s'
+        $null = Wait-For {
+            $foreground = [System.Windows.Automation.AutomationElement]::FromHandle([TbhPro8Native]::GetForegroundWindow())
+            $foreground.Current.Name -like 'Save*'
+        } 'Save As did not open.'
+        [System.Windows.Forms.Clipboard]::SetText($saved)
+        Send-AppKeys $app '%n'
+        Send-AppKeys $app '^a^v{ENTER}'
+        $null = Wait-For { Test-Path -LiteralPath $saved } 'Save As did not write the C3 copy.'
+        $actual = Read-Dt4Project $saved
+        if ($actual.Connector.partNumber -cne 'DT06-4S-E008' -or $actual.Connector.bootPartNumber -cne 'RBT-DT4' -or
+            $actual.Connector.notes -cne $original.Connector.notes -or $actual.Wires -cne $original.Wires -or
+            (ConvertTo-Json -InputObject $actual.Connector.pins -Depth 8 -Compress) -cne (ConvertTo-Json -InputObject $original.Connector.pins -Depth 8 -Compress) -or
+            (ConvertTo-Json -InputObject $actual.OtherConnectors -Depth 8 -Compress) -cne (ConvertTo-Json -InputObject $original.OtherConnectors -Depth 8 -Compress) -or
+            $actual.Library -notmatch 'DT06-4S-E008') { throw 'The native Save As did not preserve the expected C101 data and library snapshot.' }
+        Save-AppScreenshot $app (Join-Path $Evidence "129-packaged-c3-layout-$scaleLabel.png")
+        if (-not $app.CloseMainWindow() -or -not $app.WaitForExit(5000)) { throw 'The first C3 application did not close normally.' }
+        $state = Start-Dt4Application $saved
+        $app = $state.Process
+        $root = $state.Root
+        Select-Dt4Layout $app $root $calibration
+        Invoke-AppButton $app (Wait-For { Find-AppControl $app $root 'BOM' } 'Missing BOM tab.') -Physical
+        Invoke-AppButton $app (Wait-For { Find-AppControl $app $root 'Parts' } 'Missing Parts BOM tab.') -Physical
+        foreach ($number in @('DT06-4S-E008','RBT-DT4')) {
+            $null = Wait-For { Find-AppControl $app $root $number } "The reopened BOM did not list $number."
+        }
+        Save-AppScreenshot $app (Join-Path $Evidence "129-packaged-c3-bom-$scaleLabel.png")
+        "Offline staged EXE at ${scaleLabel}% exercised physical C101 and combo clicks, Stay, Escape, Switch, Undo/Redo, optional boot, Save As, restart, and the Parts BOM. Connectors, pins and wires checked in the saved project." |
+            Tee-Object -FilePath (Join-Path $Evidence "129-packaged-c3-$scaleLabel.txt")
+    } finally {
+        if ($app -and -not $app.HasExited) {
+            $null = $app.CloseMainWindow()
+            if (-not $app.WaitForExit(3000)) { Stop-Process -Id $app.Id }
+        }
+    }
 }
 
 function Save-AppScreenshot([System.Diagnostics.Process]$App, [string]$Path) {
@@ -186,14 +343,14 @@ function Verify-SplitCatalog([System.Diagnostics.Process]$App, $Root) {
     Send-AppKeys $App 'l'
     $search = Wait-For { Find-AppControl $App $Root 'Search parts and sources' } 'Parts Library did not open.'
     $expect = [ordered]@{ dtm = 34; dtm0 = 24; dtm04 = 12; dtm06 = 12; 'dtm04-4' = 1; 'dtm04-4P' = 1; dtm4 = 3 }
-    if ($PreviewName -in @('CatalogReview1.27','CatalogReview1.28')) {
+    if ($PreviewName -in @('CatalogReview1.27','CatalogReview1.28','CatalogReview1.29')) {
         $expect['dtm'] = 36
         $expect['dtm0'] = 25
         $expect['dtm06'] = 13
         $expect['dtm4'] = 4
         $expect['DTM06-4S-E007'] = 1
     }
-    if ($PreviewName -eq 'CatalogReview1.28') {
+    if ($PreviewName -in @('CatalogReview1.28','CatalogReview1.29')) {
         $expect['dtm'] = 61
         $expect['dtm0'] = 29
         $expect['dtm04'] = 13
@@ -280,7 +437,7 @@ function Verify-SplitCatalog([System.Diagnostics.Process]$App, $Root) {
         (Find-AppControl $App $Root 'Product photo status') -and -not (Find-AppControl $App $Root 'Pinout status')
     } 'The clamp failed to use a standalone product-photo pane.'
     Save-AppScreenshot $App (Join-Path $Evidence '26-packaged-clamp-photo-state.png')
-    if ($PreviewName -eq 'CatalogReview1.28') {
+    if ($PreviewName -in @('CatalogReview1.28','CatalogReview1.29')) {
         Search-PortableCatalog $App $search 'DT06-4S-E008'
         Select-PortableCatalogRow $App $Root 'DT06-4S-E008'
         $face = Wait-For { Find-AppControl $App $Root 'Enlarge verified pinout' } 'The verified E008 wire-entry view did not appear.'
@@ -298,9 +455,78 @@ function Verify-SplitCatalog([System.Diagnostics.Process]$App, $Root) {
         Tee-Object -FilePath (Join-Path $Evidence 'packaged-photo-search-verification.txt')
 }
 
+function Verify-OfflinePhotoBatch([System.Diagnostics.Process]$App, $Root) {
+    $folder = Join-Path $env:RUNNER_TEMP 'portable-private-photo-batch'
+    New-Item -ItemType Directory -Force -Path $folder | Out-Null
+    $manifest = Join-Path $folder 'catalog-photos.json'
+    Copy-Item -LiteralPath $LocalPhoto -Destination (Join-Path $folder 'DTM04-4P.jpg')
+    Copy-Item -LiteralPath $SecondLocalPhoto -Destination (Join-Path $folder 'WM-4P.jpg')
+    $parts = @(
+        @{ category = 'connectors'; partNumber = 'DTM04-4P'; view = 'mating' },
+        @{ category = 'contacts-seals-plugs'; partNumber = 'WM-4P'; view = 'three-quarter' }
+    )
+    foreach ($part in $parts) {
+        $part.manufacturer = 'TE Connectivity'
+        $part.file = "$($part.partNumber).jpg"
+        $part.sha256 = (Get-FileHash -LiteralPath (Join-Path $folder $part.file)).Hash
+        $part.credit = 'BuyDeutsch'
+        $part.sourceUrl = 'https://www.buydeutsch.com/products/' + $part.partNumber.ToLowerInvariant()
+        $part.permission = 'personal-use'
+        $part.scope = 'Private developer demonstration. No redistribution.'
+    }
+    @{ version = 1; photos = $parts } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $manifest -Encoding Ascii
+    Send-AppKeys $App '%e'
+    Start-Sleep -Milliseconds 150
+    Send-AppKeys $App 'l'
+    $search = Wait-For { Find-AppControl $App $Root 'Search parts and sources' } 'Parts Library did not open for the photo batch.'
+    $update = Wait-For { Find-AppControl $App $Root 'Update Library' } 'Missing Update Library button.'
+    Invoke-AppButton $App $update -Physical
+    $submenu = Wait-For { Find-AppControl $App $Root 'Install Product Photos' } 'Missing Install Product Photos submenu.'
+    Invoke-AppButton $App $submenu -Physical
+    $ellipsis = [char]0x2026
+    $choose = Wait-For { Find-AppControl $App $Root "Choose photo manifest$ellipsis" } 'Missing photo manifest action.'
+    Invoke-AppButton $App $choose -Physical
+    $null = Wait-For {
+        $foreground = [System.Windows.Automation.AutomationElement]::FromHandle([TbhPro8Native]::GetForegroundWindow())
+        $foreground.Current.Name -like 'Choose local photo manifest*'
+    } 'The local photo manifest picker did not open.'
+    [System.Windows.Forms.Clipboard]::SetText($manifest)
+    Send-AppKeys $App '%n'
+    Send-AppKeys $App '^v{ENTER}'
+    $apply = Wait-For {
+        if (Find-AppControl $App $Root 'Photo batch decisions') { Find-AppControl $App $Root 'Apply' }
+    } 'The local batch did not open its exact-part review.'
+    Save-AppScreenshot $App (Join-Path $Evidence '129-packaged-photo-batch-review.png')
+    Invoke-AppButton $App $apply -Physical
+    foreach ($part in $parts) {
+        Search-PortableCatalog $App $search $part.partNumber
+        Select-PortableCatalogRow $App $Root $part.partNumber
+        $photo = Wait-For { Find-AppControl $App $Root 'Enlarge product photo' } "The offline batch did not attach $($part.partNumber)."
+        Invoke-AppButton $App $photo -Physical
+        $null = Wait-For {
+            $foreground = [System.Windows.Automation.AutomationElement]::FromHandle([TbhPro8Native]::GetForegroundWindow())
+            $foreground.Current.Name -like "Product photo*$($part.partNumber)"
+        } "The installed $($part.partNumber) photograph did not enlarge."
+        Send-AppKeys $App '{ESC}'
+        $remove = Wait-For { Find-AppControl $App $Root 'Remove batch photos' } 'The installed photo has no removal action.'
+        Invoke-AppButton $App $remove -Physical
+        $null = Wait-For { -not (Find-AppControl $App $Root 'Enlarge product photo') } 'Removing batch photos did not clear this part.'
+    }
+    Send-AppKeys $App '{ESC}'
+    'The offline packaged application installed, enlarged and removed two exact private photos in Connectors and Contacts, Seals & Plugs. Only the review table was captured for distribution.' |
+        Tee-Object -FilePath (Join-Path $Evidence '129-packaged-photo-batch.txt')
+}
+
 $Exe = (Resolve-Path -LiteralPath $Exe).Path
 $Blank = (Resolve-Path -LiteralPath $Blank).Path
-if ($PreviewName -in @('CatalogReview1.26','CatalogReview1.27','CatalogReview1.28')) {
+# Use only the runtime plugin paths from the portable folder.
+[Environment]::SetEnvironmentVariable('QT_PLUGIN_PATH', $null, 'Process')
+[Environment]::SetEnvironmentVariable('QT_QPA_PLATFORM_PLUGIN_PATH', $null, 'Process')
+if ($LayoutOnly) {
+    Verify-Dt4Layout
+    exit
+}
+if ($PreviewName -in @('CatalogReview1.26','CatalogReview1.27','CatalogReview1.28','CatalogReview1.29')) {
     if (-not $LocalPhoto) { throw 'Supply the reviewed exact local product photo for the offline check.' }
     $LocalPhoto = (Resolve-Path -LiteralPath $LocalPhoto).Path
 }
@@ -311,10 +537,6 @@ $copy = Join-Path $copyDir 'Portable_Pro8_Check.tbh'
 Copy-Item -LiteralPath $Blank -Destination $copy
 $originalHash = (Get-FileHash -LiteralPath $Blank).Hash
 $copyHash = (Get-FileHash -LiteralPath $copy).Hash
-# The Qt setup action exports SDK plugin search paths. Only this disposable
-# process and its child should exercise the package's own qt.conf.
-[Environment]::SetEnvironmentVariable('QT_PLUGIN_PATH', $null, 'Process')
-[Environment]::SetEnvironmentVariable('QT_QPA_PLATFORM_PLUGIN_PATH', $null, 'Process')
 $app = Start-Process -FilePath $Exe -ArgumentList ('"' + $copy + '"') -WorkingDirectory (Split-Path -Parent $Exe) -PassThru
 $null = $app.Handle
 
@@ -408,7 +630,7 @@ try {
     if ((Get-FileHash -LiteralPath $Blank).Hash -ne $originalHash) { throw 'The source fixture was modified.' }
     "Packaged EXE placed and saved A/B/C, 94/94 functions, one device identity, zero wires. Original fixture unchanged." |
         Tee-Object -FilePath (Join-Path $Evidence 'packaged-pro8-workflow.txt')
-    if ($PreviewName -in @('CatalogReview1.24','CatalogReview1.25','CatalogReview1.26','CatalogReview1.27','CatalogReview1.28')) {
+    if ($PreviewName -in @('CatalogReview1.24','CatalogReview1.25','CatalogReview1.26','CatalogReview1.27','CatalogReview1.28','CatalogReview1.29')) {
         # F1 opens the same Help dialog as the direct menu actions exercised
         # by the Qt test. Use the visible tabs rather than menu mnemonic timing.
         Send-AppKeys $app '{F1}'
@@ -449,8 +671,11 @@ try {
         Set-AppTheme $app 's'
         Write-Output 'The staged Parts Library opened the exact clamp and the Jiffy housing exterior.'
     }
-    if ($PreviewName -in @('CatalogReview1.26','CatalogReview1.27','CatalogReview1.28')) {
+    if ($PreviewName -in @('CatalogReview1.26','CatalogReview1.27','CatalogReview1.28','CatalogReview1.29')) {
         Verify-SplitCatalog $app $root
+    }
+    if ($PreviewName -eq 'CatalogReview1.29') {
+        Verify-OfflinePhotoBatch $app $root
     }
 } finally {
     if (-not $app.HasExited) {
