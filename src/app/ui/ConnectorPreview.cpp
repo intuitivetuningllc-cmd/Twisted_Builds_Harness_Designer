@@ -806,6 +806,7 @@ void showConnectorPreview(Document *document, const QString &connectorId, QWidge
     caption->setTextFormat(Qt::PlainText);
     caption->setWordWrap(true);
     viewerLayout->addWidget(caption);
+    QMetaObject::Connection pinSelection;
     const auto faces = record && connectorCatalogError(*record).isEmpty() ? record->value(u"physicalFaces").toArray() : QJsonArray{};
     if (pro8Member(*c)) {
         auto *side = new QComboBox(viewer);
@@ -860,7 +861,7 @@ void showConnectorPreview(Document *document, const QString &connectorId, QWidge
         };
         QObject::connect(side, &QComboBox::currentIndexChanged, &dialog, redraw);
         QObject::connect(pinPicker, &QComboBox::currentIndexChanged, &dialog, showPin);
-        QObject::connect(scene, &QGraphicsScene::selectionChanged, &dialog, [=] {
+        pinSelection = QObject::connect(scene, &QGraphicsScene::selectionChanged, pinPicker, [=] {
             const auto selected = scene->selectedItems();
             if (selected.isEmpty())
                 return;
@@ -897,5 +898,7 @@ void showConnectorPreview(Document *document, const QString &connectorId, QWidge
     QObject::connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
     layout->addWidget(buttons);
     dialog.exec();
+    // Deleting selected scene items emits selectionChanged during teardown.
+    QObject::disconnect(pinSelection);
 }
 } // namespace tbh::app

@@ -449,6 +449,25 @@ private slots:
                 QCOMPARE(pin->currentIndex(), 1);
                 QVERIFY(details->toPlainText().contains(connector.deviceMember->instanceId));
                 QVERIFY(details->toPlainText().contains(expectedLabel(functions.at(1))));
+                if (housing == 0) {
+                    auto *expand = accessible<QPushButton>(*dialog, u"Enlarge pinout…");
+                    QVERIFY(expand);
+                    bool enlarged = false;
+                    QTimer::singleShot(0, dialog, [&] {
+                        auto *full = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+                        QVERIFY(full && full != dialog);
+                        const auto closeFull = qScopeGuard([&] { full->reject(); });
+                        enlarged = accessible<QGraphicsView>(*full, u"PRO 8 connector pin picture") == picture
+                            && accessible<QComboBox>(*full, u"PRO 8 device pin") == pin;
+                        QTest::keyClick(pin, Qt::Key_Down);
+                    });
+                    expand->click();
+                    QVERIFY(enlarged);
+                    QCOMPARE(accessible<QGraphicsView>(*dialog, u"PRO 8 connector pin picture"), picture);
+                    QCOMPARE(pin->currentIndex(), 2);
+                    QVERIFY(details->toPlainText().contains(expectedLabel(functions.at(2))));
+                    pin->setCurrentIndex(1);
+                }
                 if (housing < 2) {
                     QVERIFY(details->toPlainText().contains(u"Wire color: Red"_s));
                     QVERIFY(details->toPlainText().contains(u"Tracer: White"_s));

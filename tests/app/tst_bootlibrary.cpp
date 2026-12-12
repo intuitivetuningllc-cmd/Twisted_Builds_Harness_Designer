@@ -1211,7 +1211,7 @@ private slots:
         QVERIFY(picker.chosenId().isEmpty()&&!picker.canApply());
         QVERIFY(selectChoice(picker,u"c"_s));
         search->setText(u"test, alpha"_s);
-        QCOMPARE(results(picker)->count(),1);QVERIFY(!picker.canApply());QCOMPARE(picker.chosenId(),u"c"_s);
+        QCOMPARE(results(picker)->count(),1);QVERIFY(!picker.canApply() && picker.chosenId().isEmpty());
         search->setText(u"samplealias, workshop"_s);
         QCOMPARE(results(picker)->count(),1);QVERIFY(choiceItem(picker,u"b"_s)&&!picker.canApply()&&picker.chosenId().isEmpty());
         search->clear();QVERIFY(!picker.canApply());QVERIFY(selectChoice(picker,u"c"_s));
