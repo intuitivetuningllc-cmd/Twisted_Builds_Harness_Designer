@@ -17,6 +17,7 @@
 #include <QTextDocument>
 #include "ui/ProtectionDialog.h"
 #include "ui/properties/PanelWidgets.h"
+#include "ui/properties/HousingBootPanel.h"
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -388,12 +389,14 @@ LayoutNodePanel::LayoutNodePanel(Document *document, QWidget *parent)
     , m_document(document)
     , m_ref(new QComboBox(this))
     , m_segments(new QLabel(this))
+    , m_housingBoot(new HousingBootPanel(document, this))
 {
     m_ref->setToolTip(tr("What this point in the layout is: a connector, a splice, a wire end, or a "
                          "plain branch point."));
     auto *form = new QFormLayout(this);
     form->addRow(tr("Represents:"), m_ref);
     form->addRow(tr("Segments:"), m_segments);
+    form->addRow(m_housingBoot);
     connect(m_ref, &QComboBox::activated, this, &LayoutNodePanel::commit);
     HarnessModel *model = document->model();
     for (auto signal : {&HarnessModel::entityAdded, &HarnessModel::entityChanged, &HarnessModel::entityRemoved})
@@ -413,6 +416,7 @@ void LayoutNodePanel::refresh()
 {
     const Harness &h = m_document->model()->harness();
     const LayoutNode *node = m_document->model()->find<LayoutNode>(m_id);
+    m_housingBoot->setConnector(node && node->type == LayoutNodeType::Connector ? node->refId : QString());
     if (!node)
         return;
     QSet<QString> taken;

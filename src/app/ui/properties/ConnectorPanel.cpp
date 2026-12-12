@@ -15,6 +15,7 @@
 #include "ui/ConnectorPreview.h"
 #include "ui/PinPatternDialog.h"
 #include "ui/properties/PanelWidgets.h"
+#include "ui/properties/HousingBootPanel.h"
 
 #include <QCheckBox>
 #include <QClipboard>
@@ -692,6 +693,7 @@ ConnectorPanel::ConnectorPanel(Document *document, QWidget *parent)
     , m_wiredMessage(new QLabel(this))
     , m_physicalPreview(new QLabel(this))
     , m_mates(new QComboBox(this))
+    , m_housingBoot(new HousingBootPanel(document, this))
 {
     m_gender->addItem(tr("None"), int(Gender::None));
     m_gender->addItem(tr("Male"), int(Gender::Male));
@@ -806,6 +808,7 @@ ConnectorPanel::ConnectorPanel(Document *document, QWidget *parent)
     m_mates->setAccessibleName(tr("Documented mating options"));
     m_mates->setToolTip(tr("Informational documented mating options. Choosing one here does not add a connector or purchase hardware."));
     form->addRow(tr("Mating options:"), m_mates);
+    form->addRow(m_housingBoot);
     m_backshell->setAccessibleName(tr("Backshell part number"));
     m_backshell->setPlaceholderText(tr("none"));
     auto *backCompleter = new QCompleter(new QStringListModel(m_backshell), m_backshell);
@@ -905,6 +908,7 @@ void ConnectorPanel::setConnector(const QString &id)
 {
     m_id = id;
     m_pins->setConnector(id);
+    m_housingBoot->setConnector(id);
     refresh();
 }
 
@@ -1055,6 +1059,16 @@ void ConnectorPanel::commitInfoFromFields(bool explicitPick, bool manual)
     updated.gender = Gender(m_gender->currentData().toInt());
     updated.factory = m_factory->isChecked();
     updated.notes = m_notes->toPlainText();
+    // A free-text change must not silently detach a boot or move it to
+    // an unrelated part. Removal remains an explicit, undoable Boot action.
+    if ((manual || updated.partNumber != current->partNumber || updated.manufacturer != current->manufacturer)
+        && (!current->extra.value(u"bootPartNumber").toString().isEmpty()
+            || !current->extra.value(u"bootCatalogRef").toString().isEmpty())) {
+        refresh();
+        m_housingBoot->warnBootRetained();
+        return;
+    }
+    if (explicitPick && m_housingBoot->handleVariantChoice(updated.partNumber)) return;
     if (const ConnectorPart *housing = explicitPick ? m_document->model()->library().connectorPart(updated.partNumber) : nullptr) {
         if (updated.partNumber.trimmed() != current->partNumber.trimmed()
             || (explicitPick && housing->extra.value(u"catalogRef") != current->extra.value(u"catalogRef"))) {

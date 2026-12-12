@@ -456,7 +456,9 @@ private slots:
         const QString out = qEnvironmentVariable("TBH_SCREENSHOT_DIR");
         if (!out.isEmpty()) {
             doc.model()->setUserLibrary(libraryStore::defaultLibrary());
-            QVERIFY(chooseHousingField(partNumber,u"DT06-4S"_s));
+            // Capture a documented four-cavity housing from the real catalog.
+            // The synthetic DT fixture above has no verified physical map.
+            QVERIFY(chooseHousingField(partNumber,u"DTM04-4P"_s));
             panel.resize(420, 700);
             panel.show();
             QVERIFY(QTest::qWaitForWindowExposed(&panel));

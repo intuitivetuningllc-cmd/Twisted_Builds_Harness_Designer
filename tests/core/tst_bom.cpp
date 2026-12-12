@@ -3,9 +3,11 @@
 #include "bom/Bom.h"
 #include "bom/BomCsv.h"
 #include "calc/Protection.h"
+#include "model/ConnectorCatalog.h"
 #include "model/Library.h"
 #include "io/HarnessJson.h"
 
+#include <QJsonArray>
 #include <QTest>
 
 #include <algorithm>
@@ -34,6 +36,108 @@ class TestBom : public QObject
     Q_OBJECT
 
 private slots:
+    void connectorBootIdentityAndPurchase()
+    {
+        // Synthetic supplier records. An adapter is part of the housing, never a boot.
+        const QJsonArray evidence{QJsonObject{{u"url"_s, u"https://example.org/drawing"_s},
+            {u"authority"_s, u"manufacturer"_s}}};
+        const QJsonObject base{{u"schemaVersion"_s, 1}, {u"category"_s, u"connectors"_s},
+            {u"type"_s, u"connector"_s}, {u"manufacturer"_s, u"Maker"_s}, {u"partNumber"_s, u"H4"_s},
+            {u"verification"_s, u"source-backed"_s}, {u"cavityCount"_s, 4}, {u"sources"_s, evidence}};
+        auto adapter = base;
+        adapter[u"partNumber"] = u"H4-ADAPTER"_s;
+        const QJsonObject boot{{u"schemaVersion"_s, 1}, {u"category"_s, u"boots-backshells"_s},
+            {u"type"_s, u"connector-boot"_s}, {u"manufacturer"_s, u"Supplier"_s},
+            {u"partNumber"_s, u"B4"_s}, {u"verification"_s, u"source-backed"_s},
+            {u"bootKind"_s, u"straight"_s}, {u"description"_s, u"Test boot"_s}, {u"sources"_s, evidence},
+            {u"compatibleConnectors"_s, QJsonArray{u"H4-ADAPTER"_s}},
+            {u"details"_s, QJsonObject{{u"compatibleConnectorManufacturer"_s, u"Maker"_s}}}};
+        Library library;
+        library.catalogParts = {base, adapter, boot};
+        QVERIFY(assignableConnectorBoots(library, base).empty());
+        QCOMPARE(assignableConnectorBoots(library, adapter).size(), size_t(1));
+        const auto selected = catalogSelection(library, boot);
+        QCOMPARE(selected.path, CatalogSelectionPath::ConnectorBoot);
+        QCOMPARE(selected.contexts, QStringList{u"Maker H4-ADAPTER"_s});
+        auto &candidate = library.catalogParts.back();
+        candidate.remove(u"details");
+        QVERIFY(assignableConnectorBoots(library, adapter).empty());
+        candidate[u"manufacturer"] = u"Maker"_s;
+        QCOMPARE(assignableConnectorBoots(library, adapter).size(), size_t(1));
+        candidate[u"verification"] = u"conflict"_s;
+        QVERIFY(assignableConnectorBoots(library, adapter).empty());
+        candidate = boot;
+        candidate[u"compatibleConnectors"] = QJsonArray{u"H4-*"_s};
+        QVERIFY(assignableConnectorBoots(library, adapter).empty());
+        candidate = boot;
+        candidate.remove(u"bootKind");
+        QVERIFY(assignableConnectorBoots(library, adapter).empty());
+        candidate = boot;
+        for (const auto &key : {u"authority"_s, u"status"_s, u"fields"_s}) {
+            auto source = evidence.first().toObject();
+            if (key == u"authority") source[key] = u"distributor"_s;
+            if (key == u"status") source[key] = u"superseded"_s;
+            if (key == u"fields") source[key] = QJsonArray{u"color"_s};
+            candidate[u"sources"] = QJsonArray{source};
+            QVERIFY(assignableConnectorBoots(library, adapter).empty());
+        }
+        candidate = boot;
+        candidate.remove(u"sources");
+        QVERIFY(assignableConnectorBoots(library, adapter).empty());
+        candidate = boot;
+        library.catalogParts.push_back(boot);
+        QVERIFY(assignableConnectorBoots(library, adapter).empty());
+        library.catalogParts.pop_back();
+
+        Harness h;
+        for (const auto &id : {u"J1"_s, u"J2"_s, u"J3"_s}) {
+            auto c = connector(id, 4);
+            c.manufacturer = u"Maker"_s;
+            c.partNumber = u"H4-ADAPTER"_s;
+            c.extra[u"catalogRef"] = catalogReference(adapter);
+            h.connectors.push_back(c);
+        }
+        h.connectors.back().factory = true;
+        const Bom bare = buildBom(h, library);
+        QCOMPARE(bare.parts.size(), size_t(1));
+        QCOMPARE(bare.parts.front().partNumber, u"H4-ADAPTER"_s);
+        QCOMPARE(bare.parts.front().quantity, 2);
+        for (auto &c : h.connectors) {
+            c.extra[u"bootPartNumber"] = u"B4"_s;
+            c.extra[u"bootCatalogRef"] = catalogReference(boot);
+        }
+        h.connectors.front().backshellPartNumber = u"BACK"_s;
+        h.library = usedLibraryEntries(h, library);
+        QCOMPARE(h.library.catalogParts.size(), size_t(2));
+        QString error;
+        const auto saved = io::deserializeHarness(io::serializeHarness(h), &error);
+        QVERIFY2(saved, qPrintable(error));
+        QCOMPARE(saved->connectors, h.connectors);
+        const Bom installed = buildBom(*saved, saved->library);
+        const auto *line = findPart(installed, PartCategory::Boot, u"B4"_s);
+        QVERIFY(line);
+        QCOMPARE(line->quantity, 2);
+        QCOMPARE(line->references, (QStringList{u"J1"_s, u"J2"_s}));
+        QVERIFY(findPart(installed, PartCategory::Backshell, u"BACK"_s));
+        QVERIFY(sectionToCsv(installed, CsvSection::Parts, Units::Millimeters).contains(u"Connector boot,B4,"));
+
+        // A stale housing association stays recoverable, but cannot order a boot.
+        h.connectors.resize(1);
+        auto &changed = h.connectors.front();
+        changed.partNumber = u"H4"_s;
+        changed.extra[u"catalogRef"] = catalogReference(base);
+        const auto stale = usedLibraryEntries(h, library);
+        QVERIFY(catalogPartByReference(stale, catalogReference(boot)));
+        const Bom review = buildBom(h, stale);
+        QVERIFY(!findPart(review, PartCategory::Boot, u"B4"_s));
+        const auto *warning = findPart(review, PartCategory::Boot, {});
+        QVERIFY(warning && warning->description.contains(u"B4"));
+        QCOMPARE(review.flaggedCount(), 1);
+        changed.extra.remove(u"bootPartNumber");
+        changed.extra.remove(u"bootCatalogRef");
+        QCOMPARE(buildBom(h, library).flaggedCount(), 0);
+    }
+
     void helicalTapeQuantityAndRoundTrip()
     {
         Harness h = bomSample();

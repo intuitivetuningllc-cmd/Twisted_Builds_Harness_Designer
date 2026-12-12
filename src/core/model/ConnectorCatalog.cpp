@@ -96,10 +96,57 @@ const QJsonObject *documentedConnector(const Library &library, const Connector &
     return record && trusted(*record) ? record : nullptr;
 }
 
+std::vector<const QJsonObject *> assignableConnectorBoots(const Library &library,
+                                                        const QJsonObject &housing)
+{
+    std::vector<const QJsonObject *> found;
+    const auto maker = housing.value(u"manufacturer").toString().trimmed();
+    const auto number = housing.value(u"partNumber").toString().trimmed();
+    if (maker.isEmpty() || number.isEmpty() || !trusted(housing)
+        || housing.value(u"type").toString() != u"connector"
+        || !documentedConnector(library, maker, number))
+        return found;
+
+    for (const auto &part : library.catalogParts) {
+        if (part.value(u"category").toString() != u"boots-backshells"
+            || part.value(u"type").toString() != u"connector-boot" || !trusted(part))
+            continue;
+        const auto kind = part.value(u"bootKind").toString();
+        if (kind != u"straight" && kind != u"45-degree" && kind != u"90-degree")
+            continue;
+        // Accessory supplier and housing maker can differ. In that case the
+        // actual housing maker must be named explicitly, without alias guessing.
+        const auto bootMaker = part.value(u"manufacturer").toString().trimmed();
+        const auto target = part.value(u"details").toObject().value(u"compatibleConnectorManufacturer");
+        if (bootMaker.isEmpty() || !same(target.isUndefined() ? bootMaker : target.toString(), maker)
+            || part.value(u"partNumber").toString().trimmed().isEmpty())
+            continue;
+        const auto numbers = part.value(u"compatibleConnectors").toArray();
+        if (std::none_of(numbers.begin(), numbers.end(), [&](const auto &pn) { return same(pn.toString(), number); }))
+            continue;
+        const auto sources = part.value(u"sources").toArray();
+        const bool evidence = std::any_of(sources.begin(), sources.end(), [](const auto &v) {
+            const auto source = v.toObject();
+            const auto status = source.value(u"status").toString();
+            const auto fields = source.value(u"fields");
+            return source.value(u"authority").toString() == u"manufacturer"
+                && (fields.isUndefined() || fields.toArray().contains(QStringLiteral("compatibleConnectors")))
+                && status != u"blocked" && status != u"broken" && status != u"conflict" && status != u"superseded"
+                && (!source.value(u"url").toString().trimmed().isEmpty()
+                    || !source.value(u"currentUrl").toString().trimmed().isEmpty());
+        });
+        if (evidence && catalogPartByReference(library, catalogReference(part)) == &part)
+            found.push_back(&part);
+    }
+    return found;
+}
+
 std::vector<const QJsonObject *> compatibleConnectorAccessories(const Library &library,
                                                                 const QJsonObject &connector,
                                                                 QStringView type)
 {
+    if (type == u"connector-boot")
+        return assignableConnectorBoots(library, connector);
     std::vector<const QJsonObject *> found;
     for (const auto &part : library.catalogParts) {
         if (part.value(u"type").toString() != type || !trusted(part)

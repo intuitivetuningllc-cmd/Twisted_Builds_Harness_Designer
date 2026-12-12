@@ -168,7 +168,9 @@ Library defaultLibrary(QString *warning)
         || !appendReviewedPack(bundledCatalogReview125Paths().at(0),
             QStringLiteral("hd30-hdp20-reviewed-2026-12.1"), {}, 211)
         || !appendReviewedPack(bundledCatalogReview125Paths().at(1),
-            QStringLiteral("solid-jiffy-ecumaster-reviewed-2026-12.1"), {}, 20)) {
+            QStringLiteral("solid-jiffy-ecumaster-reviewed-2026-12.1"), {}, 20)
+        || !appendReviewedPack(bundledDtmBootOptionsPath(),
+            QStringLiteral("dtm-boot-options-2026-12.1"), {}, 2)) {
         if (warning) *warning = withDiagnostic(DiagnosticCode::BundledCatalogValidation,
             Tr::tr("A bundled catalog update failed validation.\n%1\n%2").arg(failedPack, packError));
         return {};
@@ -224,12 +226,17 @@ QStringList bundledCatalogReview125Paths()
             QStringLiteral(":/catalog/updates/solid-jiffy-ecumaster-reviewed-2026-12.json")};
 }
 
+QString bundledDtmBootOptionsPath()
+{
+    return QStringLiteral(":/catalog/updates/dtm-boot-options-2026-12.json");
+}
+
 QStringList bundledReviewPaths()
 {
     auto paths = bundledCatalogPaths();
     paths << bundledPro8UpdatePath() << bundledLabelMaterialsPath() << bundledDr25Path()
           << bundledDr25ExpandedPath() << bundledDtmKeyDPath() << bundledLacingPath()
-          << bundledCatalogReview124Path() << bundledCatalogReview125Paths();
+          << bundledCatalogReview124Path() << bundledCatalogReview125Paths() << bundledDtmBootOptionsPath();
     return paths;
 }
 

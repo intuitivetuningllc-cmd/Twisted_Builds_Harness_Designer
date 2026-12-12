@@ -186,6 +186,13 @@ function Verify-SplitCatalog([System.Diagnostics.Process]$App, $Root) {
     Send-AppKeys $App 'l'
     $search = Wait-For { Find-AppControl $App $Root 'Search parts and sources' } 'Parts Library did not open.'
     $expect = [ordered]@{ dtm = 34; dtm0 = 24; dtm04 = 12; dtm06 = 12; 'dtm04-4' = 1; 'dtm04-4P' = 1; dtm4 = 3 }
+    if ($PreviewName -eq 'CatalogReview1.27') {
+        $expect['dtm'] = 36
+        $expect['dtm0'] = 25
+        $expect['dtm06'] = 13
+        $expect['dtm4'] = 4
+        $expect['DTM06-4S-E007'] = 1
+    }
     foreach ($query in $expect.Keys) {
         Search-PortableCatalog $App $search $query
         $count = $expect[$query]
@@ -272,7 +279,7 @@ function Verify-SplitCatalog([System.Diagnostics.Process]$App, $Root) {
 
 $Exe = (Resolve-Path -LiteralPath $Exe).Path
 $Blank = (Resolve-Path -LiteralPath $Blank).Path
-if ($PreviewName -eq 'CatalogReview1.26') {
+if ($PreviewName -in @('CatalogReview1.26','CatalogReview1.27')) {
     if (-not $LocalPhoto) { throw 'Supply the reviewed exact local product photo for the offline check.' }
     $LocalPhoto = (Resolve-Path -LiteralPath $LocalPhoto).Path
 }
@@ -380,7 +387,7 @@ try {
     if ((Get-FileHash -LiteralPath $Blank).Hash -ne $originalHash) { throw 'The source fixture was modified.' }
     "Packaged EXE placed and saved A/B/C, 94/94 functions, one device identity, zero wires. Original fixture unchanged." |
         Tee-Object -FilePath (Join-Path $Evidence 'packaged-pro8-workflow.txt')
-    if ($PreviewName -in @('CatalogReview1.24','CatalogReview1.25','CatalogReview1.26')) {
+    if ($PreviewName -in @('CatalogReview1.24','CatalogReview1.25','CatalogReview1.26','CatalogReview1.27')) {
         # F1 opens the same Help dialog as the direct menu actions exercised
         # by the Qt test. Use the visible tabs rather than menu mnemonic timing.
         Send-AppKeys $app '{F1}'
@@ -421,7 +428,7 @@ try {
         Set-AppTheme $app 's'
         Write-Output 'The staged Parts Library opened the exact clamp and the Jiffy housing exterior.'
     }
-    if ($PreviewName -eq 'CatalogReview1.26') {
+    if ($PreviewName -in @('CatalogReview1.26','CatalogReview1.27')) {
         Verify-SplitCatalog $app $root
     }
 } finally {

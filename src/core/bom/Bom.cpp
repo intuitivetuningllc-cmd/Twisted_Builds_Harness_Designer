@@ -7,6 +7,7 @@
 #include "model/ConnectorCatalog.h"
 #include "model/Library.h"
 
+#include <QCoreApplication>
 #include <QHash>
 #include <QSet>
 
@@ -33,6 +34,11 @@ int Bom::flaggedCount() const
 }
 
 namespace {
+
+class Tr
+{
+    Q_DECLARE_TR_FUNCTIONS(tbh::bom::Bom)
+};
 
 // Legacy/manual lines group by P/N. Explicit catalog identities also retain
 // their maker/type identity so distinct stock records cannot be conflated.
@@ -306,6 +312,26 @@ Bom buildBom(const Harness &harness, const Library &library)
         parts.add(PartCategory::Connector, c.partNumber,
                   header ? c.manufacturer + QStringLiteral(" — ") + c.description : (c.description.isEmpty() ? c.manufacturer : c.description),
                   c.label, header ? c.extra.value(u"catalogRef").toString() : QString());
+        const QString bootNumber = c.extra.value(u"bootPartNumber").toString().trimmed();
+        const QString bootRef = c.extra.value(u"bootCatalogRef").toString();
+        if (!bootNumber.isEmpty() || !bootRef.isEmpty()) {
+            const auto *boot = catalogPartByReference(library, bootRef);
+            const auto *housing = documentedConnector(library, c);
+            bool exact = false;
+            if (boot && housing && boot->value(u"partNumber").toString() == bootNumber) {
+                const auto choices = assignableConnectorBoots(library, *housing);
+                exact = std::find(choices.begin(), choices.end(), boot) != choices.end();
+            }
+            if (exact) {
+                parts.add(PartCategory::Boot, bootNumber,
+                          boot->value(u"manufacturer").toString() + QStringLiteral(" — ") + boot->value(u"description").toString(),
+                          c.label, bootRef);
+            } else {
+                // Keep unresolved hardware visible without ordering an unconfirmed part.
+                parts.add(PartCategory::Boot, {}, Tr::tr("Review boot %1 for housing %2 before ordering.")
+                          .arg(bootNumber, c.partNumber), c.label, c.id);
+            }
+        }
         if (!c.backshellPartNumber.trimmed().isEmpty()) {
             const auto ref=c.extra.value(u"backshellCatalogRef").toString();
             const auto *back=catalogPartByReference(library,ref);

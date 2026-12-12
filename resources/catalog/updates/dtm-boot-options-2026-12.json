@@ -1,0 +1,481 @@
+{
+  "catalogPackVersion": "dtm-boot-options-2026-12.1",
+  "catalogParts": [
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTM06-4S-E007",
+      "family": "DEUTSCH DTM",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "Four-position socket plug with integrated shrink boot adapter (E007), size 20",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-DTM06-4S-E007.html",
+      "contacts": "female",
+      "cavityCount": 4,
+      "keyCode": "unlettered",
+      "cavities": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "color": "Gray",
+      "material": "PA GF",
+      "lengthMm": 39.89,
+      "widthMm": 17.63,
+      "heightMm": 18.85,
+      "serviceMinC": -55,
+      "serviceMaxC": 125,
+      "temperatureQualifier": "Housing operating range",
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTM04-4P",
+          "kind": "connector",
+          "sourceIndex": 1,
+          "notes": "Drawing note 4 identifies the DTM04-4P receptacle family."
+        }
+      ],
+      "physicalFaces": [
+        {
+          "view": "wire-entry",
+          "sourceIndex": 1,
+          "keying": "Latch up, looking at the numbered rear cap and wire openings.",
+          "outline": [
+            {
+              "x": 0.036,
+              "y": 0.414
+            },
+            {
+              "x": 0.056,
+              "y": 0.35
+            },
+            {
+              "x": 0.092,
+              "y": 0.304
+            },
+            {
+              "x": 0.153,
+              "y": 0.268
+            },
+            {
+              "x": 0.205,
+              "y": 0.255
+            },
+            {
+              "x": 0.245,
+              "y": 0.255
+            },
+            {
+              "x": 0.245,
+              "y": 0.118
+            },
+            {
+              "x": 0.261,
+              "y": 0.088
+            },
+            {
+              "x": 0.29,
+              "y": 0.084
+            },
+            {
+              "x": 0.36,
+              "y": 0.084
+            },
+            {
+              "x": 0.373,
+              "y": 0.045
+            },
+            {
+              "x": 0.397,
+              "y": 0.03
+            },
+            {
+              "x": 0.603,
+              "y": 0.03
+            },
+            {
+              "x": 0.627,
+              "y": 0.045
+            },
+            {
+              "x": 0.64,
+              "y": 0.084
+            },
+            {
+              "x": 0.71,
+              "y": 0.084
+            },
+            {
+              "x": 0.739,
+              "y": 0.088
+            },
+            {
+              "x": 0.755,
+              "y": 0.118
+            },
+            {
+              "x": 0.755,
+              "y": 0.255
+            },
+            {
+              "x": 0.795,
+              "y": 0.255
+            },
+            {
+              "x": 0.847,
+              "y": 0.268
+            },
+            {
+              "x": 0.908,
+              "y": 0.304
+            },
+            {
+              "x": 0.944,
+              "y": 0.35
+            },
+            {
+              "x": 0.964,
+              "y": 0.414
+            },
+            {
+              "x": 0.964,
+              "y": 0.816
+            },
+            {
+              "x": 0.944,
+              "y": 0.88
+            },
+            {
+              "x": 0.908,
+              "y": 0.928
+            },
+            {
+              "x": 0.847,
+              "y": 0.963
+            },
+            {
+              "x": 0.795,
+              "y": 0.977
+            },
+            {
+              "x": 0.205,
+              "y": 0.977
+            },
+            {
+              "x": 0.153,
+              "y": 0.963
+            },
+            {
+              "x": 0.092,
+              "y": 0.928
+            },
+            {
+              "x": 0.056,
+              "y": 0.88
+            },
+            {
+              "x": 0.036,
+              "y": 0.816
+            }
+          ],
+          "insertOutline": [
+            {
+              "x": 0.08,
+              "y": 0.425
+            },
+            {
+              "x": 0.098,
+              "y": 0.362
+            },
+            {
+              "x": 0.14,
+              "y": 0.318
+            },
+            {
+              "x": 0.205,
+              "y": 0.296
+            },
+            {
+              "x": 0.795,
+              "y": 0.296
+            },
+            {
+              "x": 0.86,
+              "y": 0.318
+            },
+            {
+              "x": 0.902,
+              "y": 0.362
+            },
+            {
+              "x": 0.92,
+              "y": 0.425
+            },
+            {
+              "x": 0.92,
+              "y": 0.763
+            },
+            {
+              "x": 0.902,
+              "y": 0.826
+            },
+            {
+              "x": 0.86,
+              "y": 0.869
+            },
+            {
+              "x": 0.795,
+              "y": 0.89
+            },
+            {
+              "x": 0.205,
+              "y": 0.89
+            },
+            {
+              "x": 0.14,
+              "y": 0.869
+            },
+            {
+              "x": 0.098,
+              "y": 0.826
+            },
+            {
+              "x": 0.08,
+              "y": 0.763
+            }
+          ],
+          "keyOutline": [
+            {
+              "x": 0.36,
+              "y": 0.255
+            },
+            {
+              "x": 0.36,
+              "y": 0.084
+            },
+            {
+              "x": 0.373,
+              "y": 0.045
+            },
+            {
+              "x": 0.397,
+              "y": 0.03
+            },
+            {
+              "x": 0.603,
+              "y": 0.03
+            },
+            {
+              "x": 0.627,
+              "y": 0.045
+            },
+            {
+              "x": 0.64,
+              "y": 0.084
+            },
+            {
+              "x": 0.64,
+              "y": 0.255
+            }
+          ],
+          "cavities": [
+            {
+              "label": "4",
+              "x": 0.31,
+              "y": 0.48
+            },
+            {
+              "label": "1",
+              "x": 0.69,
+              "y": 0.48
+            },
+            {
+              "label": "3",
+              "x": 0.31,
+              "y": 0.69
+            },
+            {
+              "label": "2",
+              "x": 0.69,
+              "y": 0.69
+            }
+          ]
+        }
+      ],
+      "details": {
+        "basePartNumber": "DTM06-4S",
+        "orderingVariant": "E007",
+        "connectorModification": "Shrink Boot Adapter",
+        "secondaryLock": "WM-4S",
+        "secondaryLockBasis": "TE ICT Connector Selector, four-cavity plug table, exact E007 row.",
+        "contactSize": "20",
+        "extendedCapWidthMm": 16.15,
+        "extendedCapHeightMm": 13.23,
+        "dimensionBasis": "Drawing A. Length follows the plug axis. The cap is noncircular. Cap dimensions are not cable diameters."
+      },
+      "sources": [
+        {
+          "title": "TE Connectivity DTM06-4S-E007",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-DTM06-4S-E007.html",
+          "locator": "Exact product, connector modification, contact and operating features",
+          "fields": [
+            "partNumber",
+            "family",
+            "contacts",
+            "cavityCount",
+            "color",
+            "material",
+            "serviceMinC",
+            "serviceMaxC",
+            "details"
+          ],
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "DEUTSCH DTM06-4S-E007 envelope drawing",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://cdn.prowireusa.com/content/datasheets/dtm/DTM06-4S-E007.pdf",
+          "locator": "Sheet 1, left numbered wire-entry view, extended cap projections and mating note 4",
+          "fields": [
+            "cavities",
+            "physicalFaces",
+            "compatibleMates",
+            "lengthMm",
+            "widthMm",
+            "heightMm",
+            "details"
+          ],
+          "lastTechnicalReview": "2026-12-12",
+          "documentNumber": "DTM06-4S-E007",
+          "revision": "A",
+          "applicableVariants": [
+            "DTM06-4S-E007"
+          ],
+          "sha256": "ded94782a81168a11ba1dddfa7cf58660bb095d1ed623787c4e2f7c4e726c572",
+          "alternateUrls": [
+            "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=DTM06-4S-E007&DocType=Customer+Drawing&PartCntxt=DTM06-4S-E007"
+          ],
+          "notes": "Manufacturer drawing reviewed via ProWire USA. Wire-entry rows 4/1 above 3/2. Normalized for identification only."
+        },
+        {
+          "title": "TE Connectivity ICT Connector Selector",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-connector-selector-en.pdf#page=30",
+          "locator": "Four-cavity DTM plug table, DTM06-4S and DTM06-4S-E007 rows",
+          "fields": [
+            "partNumber",
+            "keyCode",
+            "details"
+          ],
+          "lastTechnicalReview": "2026-12-12",
+          "applicableVariants": [
+            "DTM06-4S",
+            "DTM06-4S-E007"
+          ]
+        }
+      ],
+      "notes": "The extended cap is part of this plug. Order a boot separately if needed. Check the cable exit and installed fit."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "ProWire USA",
+      "partNumber": "RBT-DTM4",
+      "family": "DEUTSCH DTM",
+      "description": "Straight rubber boot for four-way DTM plugs with a shrink boot adapter",
+      "verification": "source-backed",
+      "productUrl": "https://www.prowireusa.com/RBT-DTM4",
+      "bootKind": "straight",
+      "material": "Flexible rubber",
+      "color": "Black",
+      "finish": "Matte black",
+      "lengthMm": 38.608,
+      "widthMm": 19.812,
+      "heightMm": 16.764,
+      "serviceMinC": -40,
+      "serviceMaxC": 125,
+      "temperatureQualifier": "ProWire boot temperature range, drawing DTM4-BT rev 0",
+      "compatibleConnectors": [
+        "DTM06-4S-E007"
+      ],
+      "details": {
+        "compatibleConnectorManufacturer": "TE Connectivity",
+        "housingOpeningWidthMm": 15.24,
+        "housingOpeningHeightMm": 12.192,
+        "cableExitIdMm": 5.842,
+        "dimensionBasis": "Drawing dimensions in inches converted to mm. Nominal uninstalled geometry only. No minimum or maximum bundle diameter is specified."
+      },
+      "sources": [
+        {
+          "title": "ProWire USA RBT-DTM4",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.prowireusa.com/RBT-DTM4",
+          "locator": "Product identity and DTM06 shrink boot lip fitment",
+          "fields": [
+            "partNumber",
+            "manufacturer",
+            "family",
+            "bootKind",
+            "compatibleConnectors"
+          ],
+          "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "ProWire USA four-way DTM rubber boot",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://cdn.prowireusa.com/content/48889/RBT-DTM4-DATASHEET.pdf",
+          "locator": "Sheet 1, RBT-DTM4 marking, modification notes, dimensioned end and side views, material and temperature",
+          "fields": [
+            "partNumber",
+            "compatibleConnectors",
+            "material",
+            "color",
+            "finish",
+            "serviceMinC",
+            "serviceMaxC",
+            "lengthMm",
+            "widthMm",
+            "heightMm",
+            "details"
+          ],
+          "lastTechnicalReview": "2026-12-12",
+          "documentNumber": "DTM4-BT",
+          "revision": "0",
+          "sha256": "7cb574095319025619ce91a72a845997223060e7178bb0343f7e3b4d8c25a0fa",
+          "applicableVariants": [
+            "RBT-DTM4"
+          ],
+          "notes": "The drawing names E007 and EE03. This record links only the exact E007 plug checked against the product listing. DTM4-BT is the drawing number."
+        },
+        {
+          "title": "ProWire USA connector boot listing for DTM06-4S-E007",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.prowireusa.com/p-37-dtm06-4s-e007.html",
+          "locator": "Connector Boots, straight rubber boot RBT-DTM4",
+          "fields": [
+            "compatibleConnectors",
+            "details"
+          ],
+          "lastTechnicalReview": "2026-12-12",
+          "applicableVariants": [
+            "DTM06-4S-E007"
+          ]
+        }
+      ],
+      "notes": "Separate slip-on boot for the extended cap. Check bundle exit and sealing before use. Do not infer a cable fit range from the nominal opening."
+    }
+  ]
+}

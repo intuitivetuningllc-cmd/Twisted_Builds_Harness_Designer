@@ -338,6 +338,9 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     packs->addAction(tr("Review All Missing Library Updates"), this, [this] {
         reviewMissingPacks(libraryStore::bundledReviewPaths(), true);
     });
+    packs->addAction(tr("Review DTM housing and boot options"), this, [this] {
+        reviewMissingPacks({libraryStore::bundledDtmBootOptionsPath()}, true);
+    });
     packs->addAction(tr("Review CatalogReview1.25 parts"), this, [this] {
         reviewMissingPacks(libraryStore::bundledCatalogReview125Paths(), true);
     });
@@ -602,6 +605,7 @@ void CatalogPage::showDetails()
         case Path::Tape: availability = tr("Available: select a branch in Layout > Manage Layers… > Add Additional Protection Layer > Library part (tape), or right-click the branch > Add Tape / Wrap… . Wrap quantity and fit require documented inputs."); break;
         case Path::Clamp: availability = tr("Available: select a Zip tie / strain relief in Layout > Review Clamp Size… . Explicit selection is independent of diameter fit."); break;
         case Path::Backshell: availability = tr("Available: select a connector assigned to %1, then Properties > Backshell > Catalog… (documented compatible choices). Documented compatibility is not universal fit.").arg(selection.contexts.join(u"; "_s)); break;
+        case Path::ConnectorBoot: availability = tr("Available for %1 in connector Properties. Select the boot separately from the housing. Check bundle diameter and installation clearance.").arg(selection.contexts.join(u"; "_s)); break;
         case Path::Label: availability = tr("Available: select a Label in Layout > Properties > Catalog… beside Part number (Choose Label Stock from Catalog). Stock selection does not set coverage or dimensions."); break;
         case Path::Tie: availability = tr("Available: select a Zip tie / strain relief in Layout > Properties > Catalog… beside Part number (Choose Cable Tie from Catalog). One placed tie is one piece; package quantity is separate."); break;
         case Path::Lacing: availability = tr("Available: select a branch in Layout > Manage Layers… > Add Installed Lacing. Measure the installed peak for bundle sizing."); break;
@@ -615,7 +619,7 @@ void CatalogPage::showDetails()
             else if (category == u"connectors")
                 availability = tr("Catalog only. The shared connector/header selector requires an unambiguous part number and documented positions. A conflicting identity or existing custom part may prevent assignment.");
             else if (category == u"boots-backshells")
-                availability = tr("Catalog only. No supported compatible backshell or dedicated molded boot assignment workflow is available for this record.");
+                availability = tr("Catalog only. No documented, unambiguous housing assignment is available for this accessory.");
             else if (category == u"splices-shield-terminations")
                 availability = tr("Catalog only. Dedicated shield/drain termination selection is not implemented.");
             else if (category == u"adhesives")

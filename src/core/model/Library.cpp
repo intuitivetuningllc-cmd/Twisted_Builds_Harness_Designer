@@ -478,15 +478,19 @@ CatalogSelection catalogSelection(const Library &library, const QJsonObject &par
     if (chosen(catalogAccessoryParts(library, AccessoryKind::Tie))) return {Path::Tie, {}};
     if (part.value(u"category").toString() == u"lacing-ties" && partType(part) == u"lacing"
         && catalogPartByReference(library, ref)) return {Path::Lacing, {}};
-    if (partType(part) == u"backshell") {
+    const bool boot = partType(part) == u"connector-boot";
+    if (partType(part) == u"backshell" || boot) {
         QStringList contexts;
+        const auto targets = partStrings(part, u"compatibleConnectors");
         for (const auto &housing : library.catalogParts) {
+            if (boot && !targets.contains(partNumber(housing), Qt::CaseInsensitive))
+                continue;
             if (!connectorTarget(housing) || documentedConnector(library, housing.value(u"manufacturer").toString(), partNumber(housing)) != &housing)
                 continue;
-            if (chosen(compatibleConnectorAccessories(library, housing, u"backshell")))
+            if (chosen(compatibleConnectorAccessories(library, housing, partType(part))))
                 contexts << housing.value(u"manufacturer").toString() + u' ' + partNumber(housing);
         }
-        if (!contexts.isEmpty()) return {Path::Backshell, contexts};
+        if (!contexts.isEmpty()) return {boot ? Path::ConnectorBoot : Path::Backshell, contexts};
     }
     return {};
 }
@@ -545,6 +549,7 @@ Library usedLibraryEntries(const Harness &harness, const Library &library)
     for (const Connector &c : harness.connectors) {
         refs.insert(c.extra.value(u"catalogRef").toString());
         refs.insert(c.extra.value(u"backshellCatalogRef").toString());
+        refs.insert(c.extra.value(u"bootCatalogRef").toString());
         if (const auto *record = documentedConnector(library, c)) {
             refs.insert(catalogReference(*record));
             for (const auto type : {QStringView(u"connector-boot"), QStringView(u"backshell"), QStringView(u"contact"),

@@ -69,6 +69,8 @@ QString categoryName(PartCategory c)
         return Tr::tr("Connector");
     case PartCategory::Backshell:
         return Tr::tr("Backshell");
+    case PartCategory::Boot:
+        return Tr::tr("Connector boot");
     case PartCategory::Terminal:
         return Tr::tr("Terminal");
     case PartCategory::Seal:

@@ -17,6 +17,7 @@ namespace tbh::app {
 class CommitTextEdit;
 class LabelTextEdit;
 class Document;
+class HousingBootPanel;
 
 // One layout segment: entered length, label, and the wires routed through it.
 class SegmentPanel : public QWidget
@@ -73,6 +74,7 @@ private:
     QString m_id;
     QComboBox *m_ref;
     QLabel *m_segments;
+    HousingBootPanel *m_housingBoot;
 };
 
 // One label or tie on the layout: text, part number, protective cover, where it sits.

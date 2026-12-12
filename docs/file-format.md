@@ -134,6 +134,13 @@ Loading fails with a message if:
 - `backshellPartNumber`, `strainReliefPartNumber` (schema 3, may be empty): the connector's
   backshell and the strain relief fitted at it (e.g. a zip tie or clamp on the backshell),
   counted in the BOM (strain relief with the layout ties).
+- `bootPartNumber` and `bootCatalogRef` are optional connector metadata preserved in
+  `Connector.extra`. Selecting a separate boot sets both fields. Removing it clears both.
+  The housing retains its full `partNumber` and `catalogRef`, including any adapter suffix.
+  Selecting an adapter alone does not add a boot to the BOM. Each explicitly selected
+  boot on a non-factory connector counts once. If its identity or housing compatibility
+  no longer resolves, the BOM flags a review line with the saved number in the description
+  and leaves its orderable number empty. The project keeps the selection for review.
 - Pin order in the array is the default schematic display order. On a standalone connector,
   pin `label` is free text. A placed device member uses its documented device pin reference
   (for example, `A2`) as the label. The reference identifies a schematic pin.
@@ -507,9 +514,16 @@ It records the catalog editor's verification against that reference.
 cannot exceed the expanded ID. Straight, angled, and inline boots have two openings.
 T and Y breakouts have three, and multi-leg breakouts have four or more.
 
-Stage 1 stores boots in the user catalog. Harness documents have no boot assignments,
-so normal harness saves have no referenced boots to embed. The optional catalog key
-defaults to empty when absent and does not require a schema change.
+The separate geometry library `bootParts` defaults to empty. The connector selector
+uses documented `connector-boot` entries from `catalogParts` and embeds the chosen
+entry in the project. A trusted straight, 45° or 90° boot record must name the
+full housing part number in `compatibleConnectors` and cite a manufacturer source
+that covers this pairing if the source lists supported fields.
+The maker defaults to the boot maker unless
+`details.compatibleConnectorManufacturer` explicitly identifies the housing maker.
+Family, appearance and diameter alone cannot establish a pairing. This choice covers
+the product pairing only. Installed diameter and routing clearance need separate checks.
+Projects without these optional fields continue to open with no boot selected.
 
 ## Parts CSV import (Parts Library > Import Parts CSV...)
 

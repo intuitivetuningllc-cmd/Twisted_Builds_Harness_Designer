@@ -42,6 +42,7 @@ add_library(tbh_app_lib STATIC
     ui/RecoveryDialog.h ui/RecoveryDialog.cpp
     ui/properties/CablePanel.h ui/properties/CablePanel.cpp
     ui/properties/ConnectorPanel.h ui/properties/ConnectorPanel.cpp
+    ui/properties/HousingBootPanel.h ui/properties/HousingBootPanel.cpp
     ui/properties/HarnessPanel.h ui/properties/HarnessPanel.cpp
     ui/properties/LayoutPanels.h ui/properties/LayoutPanels.cpp
     ui/ProtectionDialog.h ui/ProtectionDialog.cpp
@@ -77,6 +78,7 @@ qt_add_resources(tbh_app_lib "default_library"
           "${PROJECT_SOURCE_DIR}/resources/catalog/updates/catalog-review-1-24-2026-12.json"
           "${PROJECT_SOURCE_DIR}/resources/catalog/updates/hd30-hdp20-reviewed-2026-12.json"
           "${PROJECT_SOURCE_DIR}/resources/catalog/updates/solid-jiffy-ecumaster-reviewed-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/updates/dtm-boot-options-2026-12.json"
           "${PROJECT_SOURCE_DIR}/resources/icons/twisted-harness-designer.png")
 qt_add_resources(tbh_app_lib "help_diagnostics"
     PREFIX "/help"

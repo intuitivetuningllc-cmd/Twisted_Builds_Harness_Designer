@@ -29,6 +29,7 @@ namespace tbh::app {
 
 class CommitTextEdit;
 class Document;
+class HousingBootPanel;
 
 // Pins of one connector as a table; edits push undo commands.
 class PinTableModel : public QAbstractTableModel
@@ -136,6 +137,7 @@ private:
     QLabel *m_wiredMessage; // names typed in the Wired column that matched nothing
     QLabel *m_physicalPreview;
     QComboBox *m_mates;
+    HousingBootPanel *m_housingBoot;
 };
 
 } // namespace tbh::app

@@ -181,7 +181,11 @@ jobs:
           $pro8 = $results.testsuite.testcase | Where-Object { $_.name -eq 'tst_pro8placement' }
           if ($pro8.status -ne 'run' -or $pro8.failure) { throw 'Missing successful PRO 8 placement test in CTest report.' }
           @("tst_pro8placement passed in $($pro8.time) seconds on native Windows.", $pro8.'system-out') | Set-Content -LiteralPath (Join-Path $env:TBH_PRO8_EVIDENCE_DIR 'developer-test.txt')
-          Copy-Item docs/CATALOG_REVIEW_1_26.md (Join-Path $env:TBH_PRO8_EVIDENCE_DIR 'START_HERE.md')
+          Copy-Item docs/CATALOG_REVIEW_1_26.md $env:TBH_PRO8_EVIDENCE_DIR
+          Copy-Item docs/CATALOG_REVIEW_1_27.md (Join-Path $env:TBH_PRO8_EVIDENCE_DIR 'START_HERE.md')
+          foreach ($file in @('CatalogReview127_DTM.tbh','schematic-dtm-standard.png','layout-dtm-e007-booted.png')) {
+            if (-not (Test-Path -LiteralPath (Join-Path $env:TBH_PRO8_EVIDENCE_DIR $file))) { throw "Missing DTM housing evidence: $file" }
+          }
           foreach ($file in @('Pro8_Blank_Test.tbh','Pro8_Grouped_Test.tbh','Pro8_Existing_Wiring_Test.tbh','Pro8_Dual_ECU_Test.tbh','01-search-pro8.png','02-complete-ecu-result.png','02-package-review.png','03-three-connectors.png','04-base-functions.png','05-circuit-edited.png','06-reopened.png')) {
             if (-not (Test-Path -LiteralPath (Join-Path $env:TBH_PRO8_EVIDENCE_DIR $file))) { throw "Missing PRO 8 evidence: $file" }
           }
@@ -304,6 +308,8 @@ jobs:
           Copy-Item docs/CATALOG_REVIEW_1_24.md $catalogDir
           Copy-Item docs/CATALOG_REVIEW_1_24_GAPS.json $catalogDir
           Copy-Item docs/CATALOG_REVIEW_1_25.md $catalogDir
+          Copy-Item docs/CATALOG_REVIEW_1_26.md $catalogDir
+          Copy-Item docs/CATALOG_REVIEW_1_27.md $catalogDir
           Copy-Item docs/catalog-research/CATALOG_REVIEW_1_25_EVIDENCE.md $catalogDir
           Copy-Item docs/PRO8_BC_MATING_HEADERS_2026-12-08.md $catalogDir
           Copy-Item docs/PRO8_ABC_TERMINATION_2026-12-08.md $catalogDir
@@ -317,11 +323,11 @@ jobs:
           Copy-Item resources/catalog/updates/te-dtm-12-key-d-2026-12.json $updates
           Copy-Item resources/catalog/updates/catalog-review-1-24-2026-12.json $updates
           $reviewed = @(Import-Csv -LiteralPath $catalogCsv)
-          if ($reviewed.Count -ne 434) { throw "Expected 434 bundled records, found $($reviewed.Count)." }
+          if ($reviewed.Count -ne 436) { throw "Expected 436 bundled records, found $($reviewed.Count)." }
           $counts = $reviewed | Group-Object -Property Category | Sort-Object Name
           if ($counts.Count -ne 13) { throw "Expected 13 bundled categories, found $($counts.Count)." }
           $counts | Select-Object Name, Count | Format-Table | Out-String | Tee-Object -FilePath (Join-Path $catalogDir 'installed-counts.txt')
-          foreach ($pack in @('hd30-hdp20-reviewed-2026-12.json','solid-jiffy-ecumaster-reviewed-2026-12.json')) {
+          foreach ($pack in @('hd30-hdp20-reviewed-2026-12.json','solid-jiffy-ecumaster-reviewed-2026-12.json','dtm-boot-options-2026-12.json')) {
             $source = Join-Path 'resources/catalog/updates' $pack
             $definition = Get-Content -Raw -LiteralPath $source | ConvertFrom-Json
             $expected = @($definition.catalogParts | ForEach-Object { "$($_.manufacturer)|$($_.partNumber)|$($_.category)|$($_.type)" })
