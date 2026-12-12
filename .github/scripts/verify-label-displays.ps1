@@ -1,39 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 param([Parameter(Mandatory=$true)][string]$Exe,[Parameter(Mandatory=$true)][string]$Evidence)
 $ErrorActionPreference='Stop'
-if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_OS -ne 'Windows') { throw 'Hosted Windows runner only.' }
 # Temporary resolution changes on the disposable runner, never the customer's
 # desktop. Some hosted/virtual display drivers reject particular modes; record
 # the exact return code and exercise the actual available work area instead.
-Add-Type -TypeDefinition @'
-using System;
-using System.Runtime.InteropServices;
-public static class TbhLabelDisplay {
-    [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Unicode)]
-    public struct Mode {
-        [MarshalAs(UnmanagedType.ByValTStr,SizeConst=32)] public string device;
-        public short spec, driver, size, extra;
-        public int fields, posX, posY, orientation, fixedOutput;
-        public short color, duplex, yRes, tt, collate;
-        [MarshalAs(UnmanagedType.ByValTStr,SizeConst=32)] public string form;
-        public short logPixels;
-        public int bits, width, height, flags, frequency, icmMethod, icmIntent, mediaType, ditherType, reserved1, reserved2, panningWidth, panningHeight;
-    }
-    [DllImport("user32.dll",CharSet=CharSet.Unicode)]
-    public static extern bool EnumDisplaySettings(string device,int mode,ref Mode settings);
-    [DllImport("user32.dll",CharSet=CharSet.Unicode)]
-    public static extern int ChangeDisplaySettings(ref Mode settings,int flags);
-    public static Mode Current() {
-        var m=new Mode();m.size=(short)Marshal.SizeOf(typeof(Mode));
-        if(!EnumDisplaySettings(null,-1,ref m)) throw new InvalidOperationException("EnumDisplaySettings failed");
-        return m;
-    }
-    public static int TrySize(int width,int height) {
-        var m=Current();m.width=width;m.height=height;m.fields=0x180000;
-        return ChangeDisplaySettings(ref m,0);
-    }
-}
-'@
+. (Join-Path $PSScriptRoot 'windows-test-display.ps1')
 $initial=[TbhLabelDisplay]::Current()
 $report=Join-Path $Evidence 'label-display-verification-1.17.txt'
 "Initial physical mode: $($initial.width)x$($initial.height)" | Set-Content -LiteralPath $report

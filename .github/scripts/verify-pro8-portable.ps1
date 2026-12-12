@@ -59,9 +59,15 @@ function Invoke-AppButton([System.Diagnostics.Process]$App, [System.Windows.Auto
     }
     # Qt can expose a button's bounds even if its platform provider does not
     # expose Invoke. Only click a point owned by the packaged process.
-    $bounds = $Button.Current.BoundingRectangle
+    $bounds = Get-VisibleAppBounds $App $Button
     if ($bounds.IsEmpty -or -not $Button.Current.IsEnabled) { throw 'The package confirmation button is unavailable.' }
     Invoke-AppPoint $App ($bounds.X + $bounds.Width / 2) ($bounds.Y + $bounds.Height / 2)
+}
+
+function Get-VisibleAppBounds([System.Diagnostics.Process]$App, [System.Windows.Automation.AutomationElement]$Element) {
+    $monitor = [System.Windows.Forms.Screen]::FromHandle($App.MainWindowHandle).Bounds
+    $physical = [System.Windows.Rect]::new($monitor.Left, $monitor.Top, $monitor.Width, $monitor.Height)
+    [System.Windows.Rect]::Intersect($Element.Current.BoundingRectangle, $physical)
 }
 
 function Invoke-AppPoint([System.Diagnostics.Process]$App, [double]$X, [double]$Y) {
@@ -79,8 +85,10 @@ function Invoke-AppPoint([System.Diagnostics.Process]$App, [double]$X, [double]$
 
 function Select-LayoutChoice($App, $Root, [string]$Control, [string]$Part) {
     $combo = Wait-For { Find-AppControl $App $Root $Control } "Missing $Control in the packaged Layout Properties."
-    $bounds = $combo.Current.BoundingRectangle
-    Invoke-AppPoint $App ($bounds.Right - 8) ($bounds.Top + $bounds.Height / 2)
+    $bounds = Get-VisibleAppBounds $App $combo
+    if ($bounds.IsEmpty) { throw "$Control is outside the desktop." }
+    $clickX = if ($bounds.Right -lt $combo.Current.BoundingRectangle.Right) { $bounds.Left + $bounds.Width / 2 } else { $bounds.Right - 8 }
+    Invoke-AppPoint $App $clickX ($bounds.Top + $bounds.Height / 2)
     $condition = [System.Windows.Automation.PropertyCondition]::new(
         [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
         [System.Windows.Automation.ControlType]::ListItem)
@@ -150,6 +158,32 @@ function Hide-LayoutDock($App, $Root, [string]$Contents, [string]$Action) {
     $null = Wait-For { -not (Find-AppControl $App $Root $Contents) } "The $Contents dock remained visible."
 }
 
+function Find-Dt4LeftCanvasMark($Bounds, [double]$Scale) {
+    # The leftmost drawing detail in this fixture is C101. Exclude the gray
+    # workspace rulers and use the rendered screen when the maximized view is clipped.
+    $left = [int]($Bounds.Left + 46 * $Scale)
+    $top = [int]($Bounds.Top + 26 * $Scale)
+    $width = [int]($Bounds.Right - $left - 10 * $Scale)
+    $height = [int]($Bounds.Bottom - $top - 38 * $Scale)
+    if ($width -le 0 -or $height -le 0) { return }
+    $bitmap = [System.Drawing.Bitmap]::new($width, $height)
+    $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+    try {
+        $graphics.CopyFromScreen($left, $top, 0, 0, $bitmap.Size)
+        for ($x = 0; $x -lt $width; $x++) {
+            for ($y = 0; $y -lt $height; $y++) {
+                $pixel = $bitmap.GetPixel($x, $y)
+                $high = [Math]::Max($pixel.R, [Math]::Max($pixel.G, $pixel.B))
+                $low = [Math]::Min($pixel.R, [Math]::Min($pixel.G, $pixel.B))
+                if ($high -gt 100 -and ($high - $low) -gt 33) { return @{ X = $left + $x; Y = $top + $y } }
+            }
+        }
+    } finally {
+        $graphics.Dispose()
+        $bitmap.Dispose()
+    }
+}
+
 function Select-Dt4Layout($App, $Root, $Calibration) {
     # Reserve space for the canvas and Properties at either scale.
     Hide-LayoutDock $App $Root 'Project contents' '^Project$'
@@ -158,7 +192,8 @@ function Select-Dt4Layout($App, $Root, $Calibration) {
     $view = Wait-For { Find-AppControl $App $Root 'Layout editor' } 'The Layout canvas is missing.'
     Send-AppKeys $App '^0'
     Start-Sleep -Milliseconds 200
-    $bounds = $view.Current.BoundingRectangle
+    $bounds = Get-VisibleAppBounds $App $view
+    if ($bounds.IsEmpty) { throw 'The Layout canvas is outside the desktop.' }
     $factor = [Math]::Min($bounds.Width / $Calibration.width, $bounds.Height / $Calibration.height)
     $x = $bounds.Left + $bounds.Width / 2 + $Calibration.offsetX * $factor
     $y = $bounds.Top + $bounds.Height / 2 + $Calibration.offsetY * $factor
@@ -166,6 +201,15 @@ function Select-Dt4Layout($App, $Root, $Calibration) {
         Invoke-AppPoint $App ($x + $delta[0] * $factor) ($y + $delta[1] * $factor)
         Start-Sleep -Milliseconds 230
         if ((Find-AppControl $App $Root 'Layout item represents') -and (Find-AppControl $App $Root 'Housing variant')) { return }
+    }
+    $mark = Find-Dt4LeftCanvasMark $bounds $Calibration.scale
+    if ($mark) {
+        Write-Output "The clipped canvas placed the left drawing mark at ($($mark.X), $($mark.Y))."
+        foreach ($delta in @(@(2,0), @(0,0), @(4,0), @(2,2), @(2,-2), @(6,0), @(-2,0), @(4,2), @(4,-2))) {
+            Invoke-AppPoint $App ($mark.X + $delta[0]) ($mark.Y + $delta[1])
+            Start-Sleep -Milliseconds 230
+            if ((Find-AppControl $App $Root 'Layout item represents') -and (Find-AppControl $App $Root 'Housing variant')) { return }
+        }
     }
     throw "The physical click at ($([int]$x), $([int]$y)) did not select the left C101 node."
 }
@@ -258,7 +302,7 @@ function Save-AppScreenshot([System.Diagnostics.Process]$App, [string]$Path) {
     $null = [TbhPro8Native]::GetWindowThreadProcessId($foreground, [ref]$owner)
     if ($owner -ne $App.Id) { throw 'The screenshot window is not owned by the packaged application.' }
     $window = [System.Windows.Automation.AutomationElement]::FromHandle($foreground)
-    $bounds = $window.Current.BoundingRectangle
+    $bounds = Get-VisibleAppBounds $App $window
     if ($bounds.IsEmpty) { throw 'The packaged window has no visible bounds.' }
     $bitmap = [System.Drawing.Bitmap]::new([int]$bounds.Width, [int]$bounds.Height)
     $graphics = [System.Drawing.Graphics]::FromImage($bitmap)

@@ -394,6 +394,8 @@ jobs:
           $exe = (Resolve-Path -LiteralPath (Join-Path $stage 'bin/twisted-harness-designer.exe')).Path
           $photo = Join-Path $env:RUNNER_TEMP 'DTM04-4P-reference.jpg'
           $lockPhoto = Join-Path $env:RUNNER_TEMP 'WM-4P-reference.jpg'
+          . .github/scripts/windows-test-display.ps1
+          $initialMode = [TbhLabelDisplay]::Current()
           # This explicitly fetched developer fixture is private to the runner.
           # The app reads a local file and never connects to the supplier.
           try {
@@ -414,12 +416,35 @@ jobs:
             foreach ($scale in @(100, 150)) {
               $env:QT_SCALE_FACTOR = if ($scale -eq 150) { '1.5' } else { '1' }
               $calibration = Join-Path $env:RUNNER_TEMP "native-dt4-$scale.json"
-              powershell.exe -NoProfile -STA -File .github/scripts/verify-pro8-portable.ps1 -Exe $exe -Blank $blank -PreviewName $previewName -DeviceDefinition $definition -Evidence $pro8 -LayoutOnly -LayoutFixture (Join-Path $pro8 'CatalogReview128_DT4.tbh') -LayoutCalibration $calibration
+              $layoutFixture = Join-Path $pro8 'CatalogReview128_DT4.tbh'
+              if ($scale -eq 150) {
+                $displayResult = [TbhLabelDisplay]::TrySize(1920, 1080)
+                Start-Sleep -Milliseconds 500
+                $mode = [TbhLabelDisplay]::Current()
+                "150% physical desktop $($mode.width)x$($mode.height) (display mode result $displayResult)" |
+                  Tee-Object -FilePath (Join-Path $pro8 '129-packaged-display-mode.txt')
+                if ($mode.width -ne $initialMode.width -or $mode.height -ne $initialMode.height) {
+                  $calibrationDir = Join-Path $env:RUNNER_TEMP 'native-dt4-150-package-display'
+                  New-Item -ItemType Directory -Path $calibrationDir | Out-Null
+                  $listing = ctest --test-dir build/release --show-only=json-v1 | ConvertFrom-Json
+                  $testBinary = ($listing.tests | Where-Object { $_.name -eq 'tst_bootlibrary' }).command[0]
+                  $env:TBH_PRO8_EVIDENCE_DIR = $calibrationDir
+                  $env:TBH_128_DT4_FIXTURE = $layoutFixture
+                  $log = Join-Path $calibrationDir 'dt4-150-regression.txt'
+                  $test = Start-Process -FilePath $testBinary -ArgumentList 'layoutDt4MouseSwitch:stock', '-o', ('"' + $log + ',txt"') -WindowStyle Hidden -PassThru -Wait
+                  Get-Content -LiteralPath $log | Select-String '^(FAIL|PASS|Totals)'
+                  if ($test.ExitCode -ne 0) { throw 'The C3 display calibration did not pass.' }
+                  $calibration = Join-Path $calibrationDir '129-dt4-click-position.json'
+                  Remove-Item Env:TBH_128_DT4_FIXTURE, Env:TBH_PRO8_EVIDENCE_DIR
+                }
+              }
+              powershell.exe -NoProfile -STA -File .github/scripts/verify-pro8-portable.ps1 -Exe $exe -Blank $blank -PreviewName $previewName -DeviceDefinition $definition -Evidence $pro8 -LayoutOnly -LayoutFixture $layoutFixture -LayoutCalibration $calibration
               if ($LASTEXITCODE -ne 0) { $portableFailures += "C3 at $scale percent" }
             }
             if ($portableFailures.Count -ne 0) { throw ('Portable verification failed: ' + ($portableFailures -join '; ')) }
           } finally {
-            Remove-Item Env:QT_SCALE_FACTOR -ErrorAction SilentlyContinue
+            $null = [TbhLabelDisplay]::TrySize($initialMode.width, $initialMode.height)
+            Remove-Item Env:QT_SCALE_FACTOR, Env:TBH_128_DT4_FIXTURE, Env:TBH_PRO8_EVIDENCE_DIR -ErrorAction SilentlyContinue
             if ($rule) { Remove-NetFirewallRule -Name $rule.Name }
             if (Test-Path -LiteralPath $photo) { Remove-Item -LiteralPath $photo }
             if (Test-Path -LiteralPath $lockPhoto) { Remove-Item -LiteralPath $lockPhoto }
