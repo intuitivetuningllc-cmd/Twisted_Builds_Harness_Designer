@@ -21,6 +21,7 @@
 #include <QAbstractItemView>
 #include <QCompleter>
 #include <QFile>
+#include <QHash>
 #include <QRegularExpression>
 #include <QScreen>
 #include <QStandardItemModel>
@@ -1155,18 +1156,31 @@ void ConnectorPanel::filterHousings(const QString &query)
         }
     }
     const auto &library = m_document->model()->library();
-    std::vector<std::pair<int, const ConnectorPart *>> results;
+    QHash<QString, const QJsonObject *> catalogByReference;
+    catalogByReference.reserve(qsizetype(library.catalogParts.size()));
+    for (const auto &part : library.catalogParts) {
+        const auto ref = catalogReference(part);
+        // Like catalogPartByReference(), a duplicate reference is ambiguous.
+        catalogByReference[ref] = catalogByReference.contains(ref) ? nullptr : &part;
+    }
+    struct Result {
+        int score;
+        const ConnectorPart *housing;
+        const QJsonObject *record;
+    };
+    std::vector<Result> results;
+    results.reserve(library.connectorParts.size());
     for (const auto &housing : library.connectorParts) {
         const auto ref = housing.extra.value(u"catalogRef").toString();
-        const auto *record = catalogPartByReference(library, ref);
+        const auto *record = catalogByReference.value(ref);
         const QJsonObject fallback{{u"partNumber"_s, housing.partNumber}, {u"manufacturer"_s, housing.manufacturer},
             {u"family"_s, housing.family}, {u"description"_s, housing.description}};
-        if (const auto score = io::catalog::searchRelevance(record ? *record : fallback, query)) results.emplace_back(*score, &housing);
+        if (const auto score = io::catalog::searchRelevance(record ? *record : fallback, query))
+            results.push_back({*score, &housing, record});
     }
-    std::stable_sort(results.begin(), results.end(), [](const auto &a, const auto &b) { return a.first < b.first; });
-    for (const auto &[score, entry] : results) {
-        Q_UNUSED(score);
-        const auto &housing = *entry;
+    std::stable_sort(results.begin(), results.end(), [](const auto &a, const auto &b) { return a.score < b.score; });
+    for (const auto &result : results) {
+        const auto &housing = *result.housing;
         QString text = housing.partNumber;
         const QString detail = QStringList{housing.family, housing.description}
                                    .filter(QRegularExpression(u"\\S"_s))
@@ -1174,7 +1188,7 @@ void ConnectorPanel::filterHousings(const QString &query)
         if (!detail.isEmpty())
             text += u" — "_s + detail;
         if (!housing.manufacturer.isEmpty()) text += u" — "_s + housing.manufacturer;
-        if (const auto *record = catalogPartByReference(library, housing.extra.value(u"catalogRef").toString())) {
+        if (const auto *record = result.record) {
             QStringList aliases;
             for (const auto &value : record->value(u"applicationAliases").toArray()) aliases << value.toString();
             if (!aliases.isEmpty()) text += u" — "_s + aliases.join(u", "_s);

@@ -863,8 +863,16 @@ Library apply(const Library &library, const Preview &preview, const QList<int> &
 {
     if (!preview.error.isEmpty())
         return library;
-    QJsonObject root = QJsonDocument::fromJson(serializeLibrary(library)).object();
+    Library nativeLibrary = library;
+    nativeLibrary.catalogParts.clear();
+    QJsonObject root = QJsonDocument::fromJson(serializeLibrary(nativeLibrary)).object();
     auto parts = library.catalogParts;
+    QHash<QString, size_t> positions;
+    positions.reserve(qsizetype(parts.size() + preview.rows.size()));
+    for (size_t i = 0; i < parts.size(); ++i) {
+        const auto key = identity(parts[i]);
+        if (!positions.contains(key)) positions.insert(key, i);
+    }
     auto versions = library.catalogVersions;
     bool changed = false;
     for (const Row &row : preview.rows) {
@@ -895,13 +903,13 @@ Library apply(const Library &library, const Preview &preview, const QList<int> &
             if (!version.isEmpty() && !versions.contains(version)) versions.append(version);
             if (input.value(u"verification").toString() == u"reviewed")
                 input[u"verification"] = u"source-backed"_s;
-            const auto at = std::find_if(parts.begin(), parts.end(), [&](const QJsonObject &part) {
-                return identity(part) == key;
-            });
-            if (at == parts.end())
+            const auto at = positions.constFind(key);
+            if (at == positions.constEnd()) {
+                positions.insert(key, parts.size());
                 parts.push_back(std::move(input));
-            else
-                *at = std::move(input);
+            } else {
+                parts[*at] = std::move(input);
+            }
         }
         changed = true;
     }
