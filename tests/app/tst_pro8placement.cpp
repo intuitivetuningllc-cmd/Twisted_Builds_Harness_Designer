@@ -211,6 +211,11 @@ private slots:
             }
         }
         QVERIFY(doc && view && selection && panel && props && add);
+        const auto selectConnector = [&](const QString &id) {
+            Selection selected;
+            selected.connectors.insert(id);
+            selection->setSelection(selected);
+        };
         auto *partNumber = accessible<QLineEdit>(*panel, u"Connector part number");
         auto *table = accessible<QTableView>(*panel, u"Pins");
         QVERIFY(partNumber && table && partNumber->completer());
@@ -309,7 +314,7 @@ private slots:
         QVERIFY(window.openFile(grouped));
         QCOMPARE(h.connectors, edited);
         verifyGroup(h, firstInstance, false);
-        selection->setSelection(Selection{.connectors = {anchor.id}});
+        selectConnector(anchor.id);
         QVERIFY(capture(window, u"06-reopened.png"_s));
         QCOMPARE(pins->data(pins->index(1, PinTableModel::Circuit)).toString(), u"Cylinder 1 Injector"_s);
         QCOMPARE(pins->data(pins->index(1, PinTableModel::BaseFunction)).toString(), u"Injector 1"_s);
@@ -361,7 +366,7 @@ private slots:
         QVERIFY2(io::writeTbhFile(wired, existing, &error), qPrintable(error));
         QVERIFY(window.openFile(wired));
         model->setUserLibrary(libraryStore::defaultLibrary());
-        selection->setSelection(Selection{.connectors = {first.id}});
+        selectConnector(first.id);
         search(partNumber, u"pro8"_s);
         choose(partNumber, result(partNumber, QString(groupLabel)), u"Add package to Schematic"_s);
         QCOMPARE(h.connectors.size(), size_t(5));

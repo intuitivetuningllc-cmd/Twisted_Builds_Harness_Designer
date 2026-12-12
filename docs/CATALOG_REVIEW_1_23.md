@@ -12,4 +12,13 @@ Extract both ZIPs. Open `bin/twisted-harness-designer.exe` in the Windows x64 ZI
 | 6 | **File > Open…** > `Pro8_Blank_Test.tbh` > **Schematic** > **Add Connector**. Type `4-1437290-1` in **Properties > Part number**. Select the exact TE housing result and click **Use schematic positions**. | One ordinary 34-position `4-1437290-1` connector appears with blank circuits and no Base Function column. |
 | 7 | **File > Open…** > `Pro8_Dual_ECU_Test.tbh`. View **Schematic**, then **BOM > Parts**. Return to **Schematic** and reopen the same file. | Two independent A/B/C sets remain, for six connectors total. The BOM lists two each of `4-1437290-1`, `1473416-1`, and `4-1437290-0`. No extra ECU housing quantity appears when reopening. |
 
-The screenshots in the ZIP show the real Windows picker, package review, groups, pin table, circuit edit and reopened project. The synthetic projects use logical schematic positions. Manufacturer Base Functions come from the [ECUMaster EMU PRO 8 Pinout v1.0](https://ecumaster.com/files/EMU_PRO/EMU_PRO_8_Pinout_v1.0.pdf).
+The synthetic projects use logical schematic positions. Manufacturer Base Functions come from the [ECUMaster EMU PRO 8 Pinout v1.0](https://ecumaster.com/files/EMU_PRO/EMU_PRO_8_Pinout_v1.0.pdf).
+
+### Windows screenshots in the test-project ZIP
+
+- [Typing pro8](01-search-pro8.png) and [the complete ECU result](02-complete-ecu-result.png)
+- [A/B/C and their housing part numbers in the package review](02-package-review.png)
+- [All three placed connectors](03-three-connectors.png)
+- [Base Functions in the pin table](04-base-functions.png)
+- [A2 with its edited Circuit / User Label](05-circuit-edited.png)
+- [The reopened project with the saved A2 function and circuit](06-reopened.png)

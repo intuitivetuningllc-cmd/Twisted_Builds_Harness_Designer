@@ -323,11 +323,14 @@ jobs:
           }
           $pro8 = Join-Path $env:RUNNER_TEMP 'pro8-test-projects'
           & .github/scripts/verify-windows-startup.ps1 -Exe (Join-Path $stage 'bin/twisted-harness-designer.exe') -Project (Join-Path $pro8 'Pro8_Grouped_Test.tbh') -PreviewName $previewName | Tee-Object -FilePath (Join-Path $pro8 'startup-verification.txt')
+          powershell.exe -NoProfile -STA -File .github/scripts/verify-pro8-portable.ps1 -Exe (Join-Path $stage 'bin/twisted-harness-designer.exe') -Blank (Join-Path $pro8 'Pro8_Blank_Test.tbh') -PreviewName $previewName -DeviceDefinition resources/device-library/ecumaster-emu-pro-8-v1.json -Evidence $pro8
+          if ($LASTEXITCODE -ne 0) { throw 'The portable PRO 8 workflow did not pass.' }
           Copy-Item -Recurse -LiteralPath $evidence -Destination (Join-Path $catalogDir "verification")
           $sha = (git rev-parse HEAD).Trim()
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Set-Content -Path (Join-Path $stage BUILD-COMMIT.txt) -Value $sha
           Set-Content -Path (Join-Path $stage BUILD-PREVIEW.txt) -Value $previewName
+          Set-Content -Path (Join-Path $pro8 BUILD-COMMIT.txt) -Value $sha
           "WINDOWS_BUILD_SHA=$sha" >> $env:GITHUB_ENV
           "WINDOWS_PREVIEW_NAME=$previewName" >> $env:GITHUB_ENV
       - name: Upload portable Windows folder
