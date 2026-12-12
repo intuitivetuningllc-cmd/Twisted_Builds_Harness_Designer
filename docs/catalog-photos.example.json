@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "photos": [
+    {
+      "category": "connectors",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTM04-4P",
+      "file": "DTM04-4P.jpg",
+      "sha256": "REPLACE_WITH_FILE_SHA256",
+      "view": "three-quarter",
+      "credit": "REPLACE_WITH_PHOTOGRAPHER",
+      "permission": "owned",
+      "scope": "Owner-provided photograph for this local profile"
+    },
+    {
+      "category": "contacts-seals-plugs",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "WM-4P",
+      "file": "WM-4P.jpg",
+      "sha256": "REPLACE_WITH_FILE_SHA256",
+      "view": "three-quarter",
+      "credit": "REPLACE_WITH_PHOTOGRAPHER",
+      "permission": "owned",
+      "scope": "Owner-provided photograph for this local profile"
+    }
+  ]
+}

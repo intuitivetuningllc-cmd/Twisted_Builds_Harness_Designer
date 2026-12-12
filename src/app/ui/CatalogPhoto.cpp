@@ -5,6 +5,7 @@
 
 #include <QBuffer>
 #include <QCoreApplication>
+#include <QComboBox>
 #include <QCryptographicHash>
 #include <QDialog>
 #include <QDialogButtonBox>
@@ -37,19 +38,24 @@ namespace {
 using namespace Qt::StringLiterals;
 class Tr { Q_DECLARE_TR_FUNCTIONS(tbh::app::CatalogPhoto) };
 
-constexpr qint64 maxPhotoBytes = 16 * 1024 * 1024;
 constexpr qint64 maxPixels = 20 * 1000 * 1000;
 constexpr int storedEdge = 1600;
 
 QString photoPath(const QString &key)
 {
-    return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)
-        + u"/product-photos/"_s + key + u".png"_s;
+    return photoFile::root() + u'/' + key + u".png"_s;
+}
+} // namespace
+
+namespace photoFile {
+QString root()
+{
+    return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + u"/product-photos"_s;
 }
 
-QImage decodePhoto(const QByteArray &bytes)
+QImage decode(const QByteArray &bytes)
 {
-    if (bytes.isEmpty() || bytes.size() > maxPhotoBytes) return {};
+    if (bytes.isEmpty() || bytes.size() > maxBytes) return {};
     QBuffer source;
     source.setData(bytes);
     source.open(QIODevice::ReadOnly);
@@ -63,21 +69,26 @@ QImage decodePhoto(const QByteArray &bytes)
     return reader.read();
 }
 
-QByteArray readPhoto(const QString &path)
+QByteArray read(const QString &path)
 {
     QFile file(path);
-    if (!file.open(QIODevice::ReadOnly) || file.size() > maxPhotoBytes) return {};
-    return file.read(maxPhotoBytes + 1);
+    if (!file.open(QIODevice::ReadOnly) || file.size() > maxBytes) return {};
+    return file.read(maxBytes + 1);
 }
 
-QByteArray preparePhoto(const QString &path, QString &error)
+QByteArray prepare(const QString &path, QString &error)
 {
     const QFileInfo file(path);
-    if (!file.isFile() || file.size() > maxPhotoBytes) {
+    if (!file.isFile() || file.size() > maxBytes) {
         error = Tr::tr("Choose a readable local JPEG or PNG up to 16 MB.");
         return {};
     }
-    const auto image = decodePhoto(readPhoto(path));
+    return prepare(read(path), error);
+}
+
+QByteArray prepare(const QByteArray &source, QString &error)
+{
+    const auto image = decode(source);
     if (image.isNull()) {
         error = Tr::tr("The photo could not be read. Choose a valid JPEG or PNG up to 20 megapixels.");
         return {};
@@ -103,7 +114,7 @@ QByteArray preparePhoto(const QString &path, QString &error)
     return bytes;
 }
 
-QString storePhoto(const QString &path, const QByteArray &bytes)
+QString store(const QString &path, const QByteArray &bytes)
 {
     if (bytes.isEmpty()) {
         if (!QFile::exists(path) || QFile::remove(path)) return {};
@@ -115,7 +126,9 @@ QString storePhoto(const QString &path, const QByteArray &bytes)
         return Tr::tr("The local photo could not be saved. Check free space and profile permissions.");
     return {};
 }
+} // namespace photoFile
 
+namespace {
 class EditPhoto final : public QUndoCommand
 {
 public:
@@ -130,7 +143,7 @@ public:
 private:
     void apply(const QByteArray &bytes)
     {
-        const auto error = storePhoto(m_path, bytes);
+        const auto error = photoFile::store(m_path, bytes);
         if (!error.isEmpty()) setObsolete(true);
         m_notify(error);
     }
@@ -160,8 +173,9 @@ CatalogPhoto catalogPhoto(const QJsonObject &part)
 {
     const auto key = catalogPhotoKey(part);
     if (key.isEmpty()) return {};
-    if (const auto photo = decodePhoto(readPhoto(photoPath(key))); !photo.isNull())
-        return {photo, Tr::tr("User-provided photo · stored on this computer"), {}, true};
+    if (const auto photo = photoFile::decode(photoFile::read(photoPath(key))); !photo.isNull())
+        return {photo, Tr::tr("User-provided photo · stored on this computer"), {}, true, false, {}};
+    if (const auto photos = catalogBatchPhotos(key); !photos.isEmpty()) return photos.first();
 
     // A bundled image requires a reviewed manifest entry. There is no
     // fallback to URLs or images imported with a catalog record.
@@ -179,10 +193,10 @@ CatalogPhoto catalogPhoto(const QJsonObject &part)
         if (!resource.startsWith(u":/catalog-photos/") || credit.isEmpty() || license.isEmpty()
             || !io::catalog::isWebUrl(source))
             continue;
-        const auto bytes = readPhoto(resource);
+        const auto bytes = photoFile::read(resource);
         if (QCryptographicHash::hash(bytes, QCryptographicHash::Sha256).toHex() != asset.value(u"sha256").toString().toLatin1())
             continue;
-        return {decodePhoto(bytes), credit + u" · "_s + license, source, false};
+        return {photoFile::decode(bytes), credit + u" · "_s + license, source, false, false, {}};
     }
     return {};
 }
@@ -262,7 +276,15 @@ CatalogPhotoPane::CatalogPhotoPane(QUndoStack *history, QWidget *parent)
     m_enlarge->setAccessibleName(tr("Enlarge product photo"));
     connect(m_enlarge, &QPushButton::clicked, this, &CatalogPhotoPane::enlarge);
     connect(m_choose, &QPushButton::clicked, this, &CatalogPhotoPane::choose);
-    connect(m_remove, &QPushButton::clicked, this, [this] { edit({}); });
+    connect(m_remove, &QPushButton::clicked, this, [this] {
+        if (m_photo.batch) {
+            removeCatalogBatchPhotos(catalogPhotoKey(m_part), m_history, this, [pane = QPointer(this)] {
+                if (pane) pane->refresh();
+            });
+        } else {
+            edit({});
+        }
+    });
     refresh();
 }
 
@@ -284,7 +306,10 @@ void CatalogPhotoPane::refresh()
     auto *column = static_cast<QVBoxLayout *>(layout());
     column->setStretch(column->count() - 1, available ? 0 : 1);
     m_status->setText(available ? m_photo.credit : tr("Product photo unavailable"));
-    m_choose->setText(m_photo.local ? tr("Replace local photo…") : tr("Choose local photo…"));
+    m_choose->setText(m_photo.batch ? tr("Choose personal override…")
+        : m_photo.local ? tr("Replace local photo…") : tr("Choose local photo…"));
+    m_remove->setText(m_photo.batch ? tr("Remove batch photos") : tr("Remove photo"));
+    m_remove->setAccessibleName(m_remove->text());
     m_choose->setAccessibleName(m_choose->text());
     m_choose->setToolTip(tr("Photo changes are saved on this computer and can be undone in Parts Library."));
     m_choose->setVisible(m_history && !catalogPhotoKey(m_part).isEmpty());
@@ -297,7 +322,7 @@ void CatalogPhotoPane::choose()
         {}, tr("JPEG and PNG photos (*.jpg *.jpeg *.png)"));
     if (path.isEmpty()) return;
     QString error;
-    const auto bytes = preparePhoto(path, error);
+    const auto bytes = photoFile::prepare(path, error);
     if (!error.isEmpty()) {
         QMessageBox::warning(this, tr("Product photo"), error);
         return;
@@ -310,7 +335,7 @@ void CatalogPhotoPane::edit(const QByteArray &bytes)
     const auto key = catalogPhotoKey(m_part);
     if (!m_history || key.isEmpty()) return;
     const auto path = photoPath(key);
-    const auto before = readPhoto(path);
+    const auto before = photoFile::read(path);
     if (before == bytes) return;
     m_history->push(new EditPhoto(path, before, bytes, [pane = QPointer(this)](const QString &error) {
         if (!pane) return;
@@ -327,20 +352,30 @@ void CatalogPhotoPane::enlarge()
         m_part.value(u"partNumber").toString()));
     dialog.setWindowFlag(Qt::WindowMaximizeButtonHint, true);
     auto *layout = new QVBoxLayout(&dialog);
+    auto views = catalogBatchPhotos(catalogPhotoKey(m_part));
+    if (!m_photo.batch || views.isEmpty()) views.prepend(m_photo);
+    auto *choice = new QComboBox(&dialog);
+    choice->setAccessibleName(tr("Product photo view"));
+    for (const auto &view : views)
+        choice->addItem(view.view.isEmpty() ? tr("Primary photo") : view.view);
+    choice->setVisible(views.size() > 1);
+    layout->addWidget(choice);
     auto *photo = new PictureButton(&dialog);
     photo->setFocusPolicy(Qt::NoFocus);
     photo->setAccessibleName(tr("Product photograph"));
-    photo->setPicture(m_photo.image);
     layout->addWidget(photo, 1);
     auto *credit = new QLabel(&dialog);
     credit->setWordWrap(true);
-    if (m_photo.sourceUrl.isEmpty()) {
-        credit->setTextFormat(Qt::PlainText);
-        credit->setText(m_photo.credit);
-    } else {
-        credit->setText(u"<a href=\"%1\">%2</a>"_s.arg(m_photo.sourceUrl.toHtmlEscaped(), m_photo.credit.toHtmlEscaped()));
-        credit->setOpenExternalLinks(true);
-    }
+    const auto showView = [&](int index) {
+        const auto &view = views.at(index);
+        photo->setPicture(view.image);
+        credit->setTextFormat(view.sourceUrl.isEmpty() ? Qt::PlainText : Qt::RichText);
+        credit->setText(view.sourceUrl.isEmpty() ? view.credit
+            : u"<a href=\"%1\">%2</a>"_s.arg(view.sourceUrl.toHtmlEscaped(), view.credit.toHtmlEscaped()));
+        credit->setOpenExternalLinks(!view.sourceUrl.isEmpty());
+    };
+    connect(choice, &QComboBox::currentIndexChanged, &dialog, showView);
+    if (!views.isEmpty()) showView(0);
     layout->addWidget(credit);
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close, &dialog);
     connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);

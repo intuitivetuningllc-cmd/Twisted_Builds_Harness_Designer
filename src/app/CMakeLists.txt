@@ -31,7 +31,7 @@ add_library(tbh_app_lib STATIC
     ui/LabelText.h ui/LabelText.cpp
     ui/CatalogIllustration.h ui/CatalogIllustration.cpp
     ui/CatalogProductPicture.h ui/CatalogProductPicture.cpp
-    ui/CatalogPhoto.h ui/CatalogPhoto.cpp
+    ui/CatalogPhoto.h ui/CatalogPhoto.cpp ui/CatalogPhotoBatch.cpp
     ui/Format.h ui/Format.cpp
     ui/HelpDialog.h ui/HelpDialog.cpp
     ui/LibraryDialog.h ui/LibraryDialog.cpp

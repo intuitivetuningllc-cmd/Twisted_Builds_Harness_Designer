@@ -5,7 +5,9 @@
 #include <QJsonObject>
 #include <QPushButton>
 #include <QWidget>
+#include <functional>
 
+namespace tbh { struct Library; }
 class QBoxLayout;
 class QLabel;
 class QUndoStack;
@@ -19,12 +21,29 @@ struct CatalogPhoto {
     QString credit;
     QString sourceUrl;
     bool local = false;
+    bool batch = false;
+    QString view;
 };
 
 // Product photos are keyed by category, exact maker and complete ordering
 // number, in the local profile outside both the catalog and project formats.
 QString catalogPhotoKey(const QJsonObject &part);
 CatalogPhoto catalogPhoto(const QJsonObject &part);
+QList<CatalogPhoto> catalogBatchPhotos(const QString &key);
+void reviewCatalogPhotoBatch(const QString &manifest, const Library &library, QUndoStack *history,
+                             QWidget *parent, const std::function<void()> &refresh);
+void removeCatalogBatchPhotos(const QString &key, QUndoStack *history, QWidget *parent,
+                              const std::function<void()> &refresh);
+
+namespace photoFile {
+inline constexpr qint64 maxBytes = 16 * 1024 * 1024;
+QString root();
+QImage decode(const QByteArray &bytes);
+QByteArray read(const QString &path);
+QByteArray prepare(const QString &path, QString &error);
+QByteArray prepare(const QByteArray &source, QString &error);
+QString store(const QString &path, const QByteArray &bytes);
+}
 
 class PreviewPair final : public QWidget
 {

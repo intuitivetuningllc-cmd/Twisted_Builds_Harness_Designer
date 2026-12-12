@@ -403,6 +403,19 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
         reviewMissingPacks({libraryStore::bundledPro8UpdatePath()}, true);
     });
     packs->addAction(tr("Import an offline pack or CSV…"), this, &CatalogPage::importFile);
+    auto *photos = new QMenu(tr("Install Product Photos"), packs);
+    packs->addMenu(photos);
+    const auto reviewPhotos = [this](const QString &manifest) {
+        if (const auto library = m_read(); library && !manifest.isEmpty())
+            reviewCatalogPhotoBatch(manifest, *library, m_history, this, [this] { showDetails(); });
+    };
+    photos->addAction(tr("Choose photo folder…"), this, [this, reviewPhotos] {
+        const auto folder = QFileDialog::getExistingDirectory(this, tr("Choose a folder with catalog-photos.json"));
+        if (!folder.isEmpty()) reviewPhotos(QDir(folder).filePath(u"catalog-photos.json"_s));
+    });
+    photos->addAction(tr("Choose photo manifest…"), this, [this, reviewPhotos] {
+        reviewPhotos(QFileDialog::getOpenFileName(this, tr("Choose local photo manifest"), {}, tr("JSON manifests (*.json)")));
+    });
     packs->addSeparator();
     packs->addAction(tr("Library storage and backup location…"), this, [this] {
         QMessageBox::information(this, tr("Offline library storage"),
