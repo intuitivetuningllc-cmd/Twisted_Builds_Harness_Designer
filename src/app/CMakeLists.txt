@@ -73,6 +73,8 @@ qt_add_resources(tbh_app_lib "default_library"
           "${PROJECT_SOURCE_DIR}/resources/catalog/updates/lacing-materials-2026-12.json"
           "${PROJECT_SOURCE_DIR}/resources/catalog/updates/te-dtm-12-key-d-2026-12.json"
           "${PROJECT_SOURCE_DIR}/resources/catalog/updates/catalog-review-1-24-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/updates/hd30-hdp20-reviewed-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/updates/solid-jiffy-ecumaster-reviewed-2026-12.json"
           "${PROJECT_SOURCE_DIR}/resources/icons/twisted-harness-designer.png")
 qt_add_resources(tbh_app_lib "help_diagnostics"
     PREFIX "/help"

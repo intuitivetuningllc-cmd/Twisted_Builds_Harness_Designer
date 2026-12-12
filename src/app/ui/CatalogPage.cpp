@@ -307,6 +307,9 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     packs->addAction(tr("Review All Missing Library Updates"), this, [this] {
         reviewMissingPacks(libraryStore::bundledReviewPaths(), true);
     });
+    packs->addAction(tr("Review CatalogReview1.25 parts"), this, [this] {
+        reviewMissingPacks(libraryStore::bundledCatalogReview125Paths(), true);
+    });
     packs->addAction(tr("Review CatalogReview1.24 parts and drawings"), this, [this] {
         reviewMissingPacks({libraryStore::bundledCatalogReview124Path()}, true);
     });

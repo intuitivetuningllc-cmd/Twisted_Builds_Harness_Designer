@@ -164,7 +164,11 @@ Library defaultLibrary(QString *warning)
         || !appendReviewedPack(bundledLacingPath(), QStringLiteral("lacing-materials-2026-12.1"), {}, 1)
         || !appendReviewedPack(bundledCatalogReview124Path(), QStringLiteral("catalog-review-1-24-2026-12.1"),
             {QStringLiteral("4-1437290-1"), QStringLiteral("4-1437290-0"),
-             QStringLiteral("DTM04-12PD"), QStringLiteral("DTM06-4S")}, 14)) {
+             QStringLiteral("DTM04-12PD"), QStringLiteral("DTM06-4S")}, 14)
+        || !appendReviewedPack(bundledCatalogReview125Paths().at(0),
+            QStringLiteral("hd30-hdp20-reviewed-2026-12.1"), {}, 211)
+        || !appendReviewedPack(bundledCatalogReview125Paths().at(1),
+            QStringLiteral("solid-jiffy-ecumaster-reviewed-2026-12.1"), {}, 20)) {
         if (warning) *warning = withDiagnostic(DiagnosticCode::BundledCatalogValidation,
             Tr::tr("A bundled catalog update failed validation.\n%1\n%2").arg(failedPack, packError));
         return {};
@@ -214,12 +218,18 @@ QString bundledCatalogReview124Path()
     return QStringLiteral(":/catalog/updates/catalog-review-1-24-2026-12.json");
 }
 
+QStringList bundledCatalogReview125Paths()
+{
+    return {QStringLiteral(":/catalog/updates/hd30-hdp20-reviewed-2026-12.json"),
+            QStringLiteral(":/catalog/updates/solid-jiffy-ecumaster-reviewed-2026-12.json")};
+}
+
 QStringList bundledReviewPaths()
 {
     auto paths = bundledCatalogPaths();
     paths << bundledPro8UpdatePath() << bundledLabelMaterialsPath() << bundledDr25Path()
           << bundledDr25ExpandedPath() << bundledDtmKeyDPath() << bundledLacingPath()
-          << bundledCatalogReview124Path();
+          << bundledCatalogReview124Path() << bundledCatalogReview125Paths();
     return paths;
 }
 
