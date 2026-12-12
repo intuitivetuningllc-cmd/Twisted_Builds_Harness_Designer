@@ -1,5 +1,7 @@
 # Twisted Builds Harness Designer — Master Requirements and RapidHarness Review
 
+> **Current checkpoint · December 11, 2026** — CatalogReview1.23 EMU PRO 8 customer tests 1–7 passed. See §39.84 for acceptance and §39.85 for the CatalogReview1.24 assignment covering library integration and expansion, PRO 8 pictures and both Help tabs. Older checkpoints below remain historical.
+
 > **Current checkpoint — CatalogReview1.12 download blocked, December 8, 2026 (America/New_York):** The user reports Chrome **“Dangerous download blocked”** for the final Windows ZIP. **Section 39.7** records the observed delivery blocker and its unresolved cause. **CR112-01–03 are blocked/pending**, with earlier functional/build results preserved. The archive remains available on GitHub; successful tests and matching package identity do not establish malware clearance. The earlier ready-for-checks checkpoint is retained as history and is superseded by this download status. Real-parts library completion remains the primary development priority.
 
 > **Current checkpoint — CatalogReview1.12 ready for user checks, December 8, 2026 (America/New_York):** **Section 39** records developer completion; **39.6** independently verifies the final successful build, 21/21 suites per platform and available Windows download for application **650ef9d**. **CR112-01–03 await user acceptance.** Prior 1.11 text/font and Undo/Redo passes are retained. After the bounded checks, the primary task is real-parts library completion under 39.5. Earlier checkpoints remain history.
@@ -593,7 +595,7 @@ Completion entries below reflect the user's reported CatalogReview1.3/1.4 tests,
 | 040 | Show verified connector-specific cavity geometry, labels, keying, orientation and view direction, separately from the schematic block. | Partial / lookup repair reported in 1.5; user acceptance remains open. |
 | 041 | Show populated cavities with assigned wire colors and tracers; distinguish unassigned cavities. | User-approved future requirement; connector preview discussion. |
 | 042 | Provide evidence-backed mates/headers, contacts, seals, plugs, locks, boots, backshells and strain relief as usable selections. | Required; partial records/controls do not complete the workflow. |
-| 043 | Add the EMU PRO 8 device preset with A/B/C connectors and retained Base Function separate from Circuit/User Label and Wired to. | User-approved in Section 4.4 and initially deferred beyond library and stabilization. CatalogReview1.23 developer delivery is verified in §39.83.2. OPEN pending customer acceptance. |
+| 043 | ~~Add the EMU PRO 8 device preset with A/B/C connectors and retained Base Function separate from Circuit/User Label and Wired to.~~ | User-approved in Section 4.4 and initially deferred beyond library and stabilization. CatalogReview1.23 developer delivery is verified in §39.83.2. ~~OPEN pending customer acceptance.~~ **Customer PASS 7/7 in §39.84.** Connector illustrations remain separate under 040–041. |
 | 044 | Offer a first-connector starting choice: middle, left, right or bottom. | Retrieved direct user request; deferred. |
 | 045 | Complete acceptance of the A–P/0–9 square workspace grid, 25 cm/6 in key, stable growth, all-object coverage, useful overview and matching print/PDF references. | User requirement; 1.5 implementation reported, full acceptance pending; Section 3. |
 | 046 | Improve connector escape/keep-out clearance and parallel trace readability while preserving electrical endpoints and manual bends. | User request; 1.5 work reported, acceptance pending. |
@@ -5109,3 +5111,72 @@ Both downloaded archives matched GitHub's digests and embedded build commit. All
 - Test 5 starts by selecting the existing Sensor directly. Expect five connectors and one original wire after adding the separate group. Use Zoom to Fit to see both sets.
 
 Record the customer's results before the separate §39.79 Help handoff. Preserve reference 595 for the §39.83 placement notice. Issue #2 stays open.
+
+### 39.84 — CatalogReview1.23 customer acceptance • EMU PRO 8 (December 11, 2026)
+
+**Customer reported PASS on all seven numbered tests. Requirement 043 is accepted for EMU PRO 8 grouped schematic placement.** This supersedes the pending customer status in §§39.82–39.83.3. Preserve the earlier attempts, delivery evidence and limitations. [Test instructions](docs/CATALOG_REVIEW_1_23.md) · [verified build 4372291](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/48912253194).
+
+| Test | Customer result | Accepted behavior |
+|---|---|---|
+| 1 | PASS | Find the complete ECU using pro8. Cancel leaves the placeholder unchanged. |
+| 2 | PASS | One confirmation creates A, B and C with 34, 26 and 34 positions, 94 Base Functions, no extra connector and no automatic wiring. |
+| 3 | PASS | One Undo and one Redo reverse and restore the group. |
+| 4 | PASS | A2, A21 and C10 retain the expected Base Functions. The A2 and edited A21 circuit names survive reopening independently. |
+| 5 | PASS | Adding the group preserves the existing Sensor, J51, circuit and wire. |
+| 6 | PASS | Selecting a standalone TE housing still creates one ordinary connector. |
+| 7 | PASS | Two independent ECUs persist. The BOM counts two of each housing. |
+
+No repeat customer run of 1.23. The customer wants pictures for all three members in the existing DTM-style viewer, both §39.79 Help tabs and a major push to finish the library. These are new acceptance items. Keep [issue #2](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/issues/2), 040–041, 089 and other unfinished checks open.
+
+### 39.85 — Codex assignment for CatalogReview1.24 • one integrated preview (December 11, 2026)
+
+**Status — requested, awaiting implementation and verification.** Work on the fork's `feature/catalog-stage-2a`. Read AGENTS.md, CLAUDE.md, active master requirements, §36.5 and §§39.73–39.84, and the current source. Preserve uncommitted work and reconcile the latest remote master before editing. This request brings §39.79 into this preview now that §39.84 passed. The parts library remains the first priority under 089. Keep the integrated preview separate from future upstream submissions per §39.73. Use small, independently testable changes with a dependency list. No force push, upstream submission, main change, public release or issue closure. Keep project compatibility and all accepted behavior.
+
+#### 39.85.1 — Finish bundling the reviewed library and repair updates
+
+1. Recount unique records from the current resources. At the 1.23 handoff a fresh profile has 184. The DTM D-key pack adds four and proposes three replacements, producing 188. Alpha Wire 805060B brings it to 189. With both packs there are 186 source-backed and three conflict records, 179 selectable via specific designer controls and ten catalog-only across 13 categories. The built-in ECU definition is separate. Count superseding packs and migration snapshots only once. Reconcile any differences and report net new verified records separately.
+2. Use one tested offline composition for packaging, fresh profiles, confirmed Restore Defaults, Update Library, availability status and relevant pickers. Inspect src/app/CMakeLists.txt, LibraryStore::defaultLibrary and ui/CatalogPage.cpp. Ship the DTM D-key additions and reviewed enrichments plus 805060B with the application. Users must be able to get every shipped update without finding a JSON file. Keep offline pack import and export working.
+3. For existing profiles, show missing parts and changed records separately. Show **Existing** and **Incoming** together with just the changed fields first and full details available. Default changes to existing values to unchecked. Preserve custom and locked records, deliberate deletions, user edits, embedded project snapshots and any unresolved conflicts. Preview and Cancel leave data intact. Confirmed updates must persist, and repeating an accepted update must produce no duplicates or further writes. Preserve rollback, undo and backup behavior. Never reset a customer's profile during testing.
+4. Test isolated clean, 184, 185 with lacing, 188 with additions only, fully updated, locked, modified and legacy profiles. Verify the three DTM changes remain discoverable when all four additions are already present. Test the actual dialogs, dedicated lacing review, designer selection, end-to-end save/reopen and BOM. Confirm previous 1.23 projects work offline without mandatory reimport.
+
+#### 39.85.2 — Show interactive PRO 8 connector pictures
+
+Clicking A, B or C on the schematic must show the corresponding numbered picture directly in Properties. Open its large view via the thumbnail and **Physical Face / Compatible Parts** as with the DTM workflow. Support saved 1.23 groups and new placements. Provide an original, offline, scalable illustration for every role. Keep a legible reference view even if additional mechanical evidence is unavailable.
+
+[ECUMaster EMU PRO 8 Pinout v1.0](https://ecumaster.com/files/EMU_PRO/EMU_PRO_8_Pinout_v1.0.pdf) p. 1 identifies the housings and key counts. The drawings on pp. 4–6 show these row endpoints with the latch up. Rows below run from top to bottom, each read left to right in the published illustration. Center the shorter middle rows.
+
+| Role | TE housing | Positions | Key code | Upper / lower keys | Page | Reference rows |
+|---|---|---:|---:|---|---:|---|
+| A | [4-1437290-1](https://www.te.com/en/product-4-1437290-1.html) | 34 | 2 | 2 / 2 | 4 | 1–9, 10–17, 18–25, 26–34 |
+| B | [1473416-1](https://www.te.com/en/product-1473416-1.html) | 26 | 3 | 3 / 2 | 5 | 1–7, 8–13, 14–19, 20–26 |
+| C | [4-1437290-0](https://www.te.com/en/product-4-1437290-0.html) | 34 | 1 | 2 / 1 | 6 | 1–9, 10–17, 18–25, 26–34 |
+
+- Use **ECUMaster reference view — latch up** for the published numbering. The illustrations alone leave the viewing side unnamed. Verify the exact TE drawing, variant, revision, keys, molded numbering and orientation before labeling a view as mating face or wire entry. Consult the catalog sources for 2-1437285-3 rev P, sheet 3 variants for A/C, and 1473416 rev P for B. Record direct evidence per view. Do not infer a mirror, key location or viewing direction. Distinguish A and C explicitly. Keep 595 applicable wherever the side is unresolved. No unlicensed artwork.
+- Inspect ConnectorPreview.cpp and properties/ConnectorPanel.cpp. Fit dense rows without overlap, support enlargement and keyboard access, and retain existing DTM interactions. Selecting or hovering a position must identify the ECU instance, connector role, exact housing, device pin, Base Function, Circuit / User Label, Wired to and assigned wire color and tracer. Distinguish empty cavities, plugs and wires with text as well as graphics. Only show a physical cavity designation with a verified mapping.
+- Resolve by device instance, definition revision, role, exact part and stable pin identity. Use an explicit source-backed mapping for physical views. Matching by display text alone is insufficient. Never globally strip role letters or apply ECU functions to a standalone TE part. Viewing a picture cannot change a project, wire, BOM or undo history.
+- Verify all 94 functions and graphical hit areas, row endpoints, A2/B2/C2 isolation, color and tracer changes, unwired positions, a second ECU, standalone housing, 1.23 project reopening, offline use, scaling and both themes. Keep DTM04-4P and DTM06-12SD regressions. Test every supplied side against its cited drawing.
+
+#### 39.85.3 — Implement both Help tabs in this build
+
+Implement §39.79 in full in the existing Help window and as direct Help menu entries. Preserve previous Help content, shortcuts, translations, project state and undo history. Both tabs must work offline.
+
+- **Error Codes.** Keep the focused search field visible at the top. Display stable numbers alongside actual diagnostics. Retain 001–594 from [the existing reference](docs/help/CatalogReview1.22-message-reference.json), reserve 595 for the §39.83 PRO 8 notice and assign previously unnumbered conditions from 596 upward. Reconcile every message added since the snapshot. Preserve retired codes and distinguish identical text in different contexts. Use a shared registry independent of wording, localization and source lines. Show classification, area, message, meaning and corrective steps. Put each cause or missing input on its own line. Preserve existing status strings, severity, navigation and behavior. Add automated coverage for lost, duplicate and undocumented codes. Register future messages in the change that adds them.
+- **Best Workflow Practices.** Provide all eight numbered stages in §39.79, with actual controls, action, verification, related codes and recovery. Include new PRO 8 views and safe library updates. Explain absent optional materials versus installed layers with missing data, and missing versus already applied clear-cover recommendations. Walk through a sample from project creation to checked export.
+- Verify 004, 4 and #004, import conflict 107, already applied 481, distinct Locked results 108 and 373, 595, a new code, word search, no results, reset and navigation. Test the real Help menu and the full workflow on Windows, Linux and macOS.
+
+#### 39.85.4 — Expand and verify the real-parts catalog
+
+Deliver actual sourced records, physical maps and working assignments in this update. The 189 records are a baseline. Audit every §39.76 category and track additions, replacements, evidence, assignment control, availability in the installed build, project persistence and BOM use by exact identity. Continue independent work when a source cannot resolve one part.
+
+1. Start with the 92 existing connectors/headers. Only DTM04-4P and DTM06-12SD have physical maps in the combined packs. Prioritize the PRO 8, DTM06-4S, DTM04-12PD and count-only SUPERSEAL entries, then remaining DTM, DT, DTP and Autosport variants. Report exact maps separately from reference illustrations. Verify AS612-04SN mating evidence, treating AS012-04PN and AS112-04PN as leads only. Document exact compatible terminals, seals, plugs, locks, backshells, boots and strain relief, including fit restrictions.
+2. Reconcile TE 2160313004 wire OD, TE 6473423-1 keying and HellermannTyton 151-01457 clamp minimum against primary sources. Preserve competing evidence, withheld values and warnings where unresolved. Address the ten catalog-only items through proper typed selection and persistence when supported. Document any remaining blockers per part. Do not count a search hit as a usable assignment.
+3. Continue the §39.76 matrix for exact wire and shielded cable variants, protective sleeving, DR-25, RT-375 and dual-wall tubing, labels, tape, lacing and ties, terminations, splices, shield hardware, adhesives and mounts. Preserve units, source revision, nominal size, aliases, application limits and unknowns. No invented dimensions, fit claims, interchangeable parts or automatic substitutions. Verify §39.74 optional-layer behavior in affected sizing paths.
+4. Provide a before/after count by category and a machine-readable list of exact outstanding parts, field, evidence needed and next action. Separate shipped records, assignable records, verified maps, unresolved conflicts and incomplete families. Keep 089 open until the agreed scope is demonstrably covered. Report partial progress precisely.
+
+#### 39.85.5 — Verify and deliver
+
+Run relevant regressions per small change and the integrated test suite on Windows, Linux and macOS. Identify commit, runner, architecture, native GUI checks, failures, corrections and untested areas. Smoke-test the extracted Windows executable with the actual distributed resources in a clean profile. Exercise menus, file paths, scale and keyboard handling. Preserve existing 1.23 passes via developer regression tests.
+
+Deliver **CatalogReview1.24_Windows_x64.zip** and **CatalogReview1.24_Test_Projects.zip** built from the same verified commit. Provide working download links or exact local paths, sizes, SHA-256 hashes, extraction checks, build identity and CI results. Include ready-to-open synthetic projects covering a populated and a partly wired PRO 8 with tracers, two ECUs, Help diagnostics and isolated library update scenarios. Include real screenshots from the delivered build and numbered **Test | What to do | Pass if** steps with exact file names and controls. Keep new customer checks focused on changed behavior. No repeat of the seven accepted checks and no separate JSON hunt.
+
+Update this master after each batch with evidence, blockers and remaining work. Keep customer checks pending until reported. Follow AGENTS.md and 088. If developer delivery is blocked, state the precise blocker and continue independent work. When implementation, required verification, packaging and reporting for the assigned delivery are complete, the visible final reply must end with DONE on its own line.
