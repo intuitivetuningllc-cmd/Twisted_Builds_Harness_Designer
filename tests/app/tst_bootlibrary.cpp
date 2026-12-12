@@ -1717,10 +1717,21 @@ private slots:
         QVERIFY(window.openFile(fixture));
         for (auto *tabs : window.findChildren<QTabWidget *>())
             if (tabs->indexOf(layout) >= 0) tabs->setCurrentWidget(layout);
+        auto *projectDock = window.findChild<QDockWidget *>(u"projectDock"_s);
+        auto *problemsDock = window.findChild<QDockWidget *>(u"problemsDock"_s);
+        QVERIFY(projectDock && problemsDock);
+        const bool showProject = !projectDock->isHidden(), showProblems = !problemsDock->isHidden();
+        const auto restoreDocks = qScopeGuard([&] {
+            projectDock->setVisible(showProject);
+            problemsDock->setVisible(showProblems);
+        });
+        projectDock->hide();
+        problemsDock->hide();
         window.showMaximized();
         QVERIFY(QTest::qWaitForWindowExposed(&window));
         auto *view = layout->view();
         QTRY_VERIFY(view->isVisible());
+        QCoreApplication::processEvents();
         view->zoomToFit();
         const auto before = doc->model()->harness().connectors.front();
         const auto wires = doc->model()->harness().wires;
@@ -1731,7 +1742,13 @@ private slots:
         auto *item = scene->nodeItem(node->id);
         QVERIFY(item);
         const auto targetPoint = view->mapFromScene(item->mapToScene(item->labelRect().center()));
-        QVERIFY(view->viewport()->rect().contains(targetPoint));
+        const bool offscreen = QGuiApplication::platformName() == u"offscreen";
+        const auto viewport = view->viewport()->rect();
+        if (!offscreen) {
+            const auto coordinates = u"C101 at (%1, %2) in a %3 × %4 viewport at Qt scale %5"_s
+                .arg(targetPoint.x()).arg(targetPoint.y()).arg(viewport.width()).arg(viewport.height()).arg(view->devicePixelRatioF());
+            QVERIFY2(viewport.contains(targetPoint), qPrintable(coordinates));
+        }
         if (!out.isEmpty()) {
             const auto point = view->viewport()->mapTo(view, targetPoint);
             const double scale = view->devicePixelRatioF();
@@ -1742,7 +1759,17 @@ private slots:
             QVERIFY(calibration.open(QIODevice::WriteOnly));
             QVERIFY(calibration.write(QJsonDocument(location).toJson()) > 0);
         }
-        QTest::mouseClick(view->viewport(), Qt::LeftButton, {}, targetPoint);
+        if (offscreen) {
+            // The macOS offscreen plugin does not give the canvas a real pointer target.
+            // The portable Windows check exercises the actual canvas hit on both scales.
+            Selection selected;
+            selected.layoutNodes.insert(node->id);
+            auto *selection = window.findChild<SelectionModel *>();
+            QVERIFY(selection);
+            selection->setSelection(selected);
+        } else {
+            QTest::mouseClick(view->viewport(), Qt::LeftButton, {}, targetPoint);
+        }
         auto *variant = named<QComboBox>(*properties->currentWidget(), u"Housing variant"_s);
         auto *boot = named<QComboBox>(*properties->currentWidget(), u"Connector boot"_s);
         QVERIFY(variant && boot && variant->isVisible() && variant->isEnabled());

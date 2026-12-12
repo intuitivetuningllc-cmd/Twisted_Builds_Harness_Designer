@@ -450,7 +450,11 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: portable-product-selection-diagnostics
-          path: ${{ runner.temp }}/pro8-test-projects/portable-product-selection-failure.png
+          path: |
+            ${{ runner.temp }}/pro8-test-projects/portable-product-selection-failure.png
+            ${{ runner.temp }}/pro8-test-projects/129-packaged-c3-failure-*.png
+            ${{ runner.temp }}/pro8-test-projects/129-packaged-photo-batch-review.png
+            ${{ runner.temp }}/native-dt4-*/dt4-150-regression.txt
           if-no-files-found: ignore
       - name: Upload PRO 8 customer test projects and native screenshots
         if: runner.os == 'Windows'

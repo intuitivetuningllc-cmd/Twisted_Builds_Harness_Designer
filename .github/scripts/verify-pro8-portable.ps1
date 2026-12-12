@@ -132,7 +132,28 @@ function Start-Dt4Application([string]$Path) {
     }
 }
 
+function Hide-LayoutDock($App, $Root, [string]$Contents, [string]$Action) {
+    if (-not (Find-AppControl $App $Root $Contents)) { return }
+    Send-AppKeys $App '%v'
+    $condition = [System.Windows.Automation.PropertyCondition]::new(
+        [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
+        [System.Windows.Automation.ControlType]::MenuItem)
+    $entry = Wait-For {
+        $active = [System.Windows.Automation.AutomationElement]::FromHandle([TbhPro8Native]::GetForegroundWindow())
+        foreach ($parent in @($active, $Root)) {
+            foreach ($item in $parent.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condition)) {
+                if (-not $item.Current.IsOffscreen -and $item.Current.Name -match $Action) { return $item }
+            }
+        }
+    } "The View menu did not offer the $Contents dock toggle."
+    Invoke-AppButton $App $entry -Physical
+    $null = Wait-For { -not (Find-AppControl $App $Root $Contents) } "The $Contents dock remained visible."
+}
+
 function Select-Dt4Layout($App, $Root, $Calibration) {
+    # Reserve space for the canvas and Properties at either scale.
+    Hide-LayoutDock $App $Root 'Project contents' '^Project$'
+    Hide-LayoutDock $App $Root 'Problems' '^Problems(?: \(\d+\))?$'
     Invoke-AppButton $App (Wait-For { Find-AppControl $App $Root 'Layout' } 'The Layout tab is missing.') -Physical
     $view = Wait-For { Find-AppControl $App $Root 'Layout editor' } 'The Layout canvas is missing.'
     Send-AppKeys $App '^0'
@@ -218,6 +239,11 @@ function Verify-Dt4Layout {
         Save-AppScreenshot $app (Join-Path $Evidence "129-packaged-c3-bom-$scaleLabel.png")
         "Offline staged EXE at ${scaleLabel}% exercised physical C101 and combo clicks, Stay, Escape, Switch, Undo/Redo, optional boot, Save As, restart, and the Parts BOM. Connectors, pins and wires checked in the saved project." |
             Tee-Object -FilePath (Join-Path $Evidence "129-packaged-c3-$scaleLabel.txt")
+    } catch {
+        if ($app -and -not $app.HasExited) {
+            try { Save-AppScreenshot $app (Join-Path $Evidence "129-packaged-c3-failure-$scaleLabel.png") } catch { Write-Warning $_ }
+        }
+        throw
     } finally {
         if ($app -and -not $app.HasExited) {
             $null = $app.CloseMainWindow()
