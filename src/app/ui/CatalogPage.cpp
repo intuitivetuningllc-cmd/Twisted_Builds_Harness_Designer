@@ -271,6 +271,7 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     m_details->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
     m_details->setTextInteractionFlags(Qt::TextBrowserInteraction);
     connect(m_details, &QTextBrowser::anchorClicked, this, [this](const QUrl &url) {
+        if (openCatalogMateLink(url, m_library, selected(), this)) return;
         if (url == QUrl(u"tbh:catalog-pinout"_s)) {
             const auto part = selected();
             showCatalogConnectorFace(part, this);
@@ -582,6 +583,8 @@ void CatalogPage::showDetails()
         html += u"<p><b>%1</b></p>"_s.arg(tr("A verified pinout is available in Update Library. Review the existing and incoming values.").toHtmlEscaped());
     if (!pinout.isNull())
         html += u"<p><b><a href=\"tbh:catalog-pinout\">%1</a></b></p>"_s.arg(tr("Enlarge verified pinout…").toHtmlEscaped());
+    const auto mates = connector ? catalogMateLinks(m_library, part) : QString{};
+    if (!mates.isEmpty()) html += u"<h4>%1</h4>"_s.arg(tr("Compatible mating connectors and headers").toHtmlEscaped()) + mates;
     const auto preview = catalogIllustration(part);
     if (!preview.caption.isEmpty()) {
         html += u"<p><b>%1</b></p>"_s.arg(preview.caption.toHtmlEscaped());
