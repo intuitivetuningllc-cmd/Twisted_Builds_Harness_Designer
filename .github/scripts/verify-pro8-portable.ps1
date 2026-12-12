@@ -87,6 +87,37 @@ function Save-AppScreenshot([System.Diagnostics.Process]$App, [string]$Path) {
     }
 }
 
+function Find-AppControl(
+    [System.Diagnostics.Process]$App,
+    [System.Windows.Automation.AutomationElement]$MainWindow,
+    [string]$Name
+) {
+    $item = Find-ByName $MainWindow $Name
+    if ($item -and -not $item.Current.IsOffscreen) { return $item }
+    $condition = [System.Windows.Automation.PropertyCondition]::new(
+        [System.Windows.Automation.AutomationElement]::ProcessIdProperty, [int]$App.Id)
+    $windows = [System.Windows.Automation.AutomationElement]::RootElement.FindAll(
+        [System.Windows.Automation.TreeScope]::Children, $condition)
+    foreach ($window in $windows) {
+        $item = Find-ByName $window $Name
+        if ($item -and -not $item.Current.IsOffscreen) { return $item }
+    }
+}
+
+function Select-HelpTab(
+    [System.Diagnostics.Process]$App,
+    [System.Windows.Automation.AutomationElement]$MainWindow,
+    [string]$Name
+) {
+    $tab = Wait-For { Find-AppControl $App $MainWindow $Name } "Help did not expose the $Name tab."
+    $select = $null
+    if ($tab.TryGetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern, [ref]$select)) {
+        $select.Select()
+    } else {
+        Invoke-AppButton $App $tab
+    }
+}
+
 $Exe = (Resolve-Path -LiteralPath $Exe).Path
 $Blank = (Resolve-Path -LiteralPath $Blank).Path
 $definition = Get-Content -Raw -LiteralPath $DeviceDefinition | ConvertFrom-Json
@@ -194,28 +225,25 @@ try {
     "Packaged EXE placed and saved A/B/C, 94/94 functions, one device identity, zero wires. Original fixture unchanged." |
         Tee-Object -FilePath (Join-Path $Evidence 'packaged-pro8-workflow.txt')
     if ($PreviewName -eq 'CatalogReview1.24') {
-        Send-AppKeys $app '%h'
-        Send-AppKeys $app 'e'
+        # F1 opens the same Help dialog as the direct menu actions exercised
+        # by the Qt test. Use the visible tabs rather than menu mnemonic timing.
+        Send-AppKeys $app '{F1}'
+        Select-HelpTab $app $root 'Error Codes'
         $search = Wait-For {
-            $foreground = [TbhPro8Native]::GetForegroundWindow()
-            if ($foreground -ne $handle) {
-                Find-ByName ([System.Windows.Automation.AutomationElement]::FromHandle($foreground)) 'Search error codes'
-            }
-        } 'Help > Error Codes did not open the search in the packaged application.'
+            Find-AppControl $app $root 'Search error codes'
+        } 'The Error Codes tab did not expose the search in the packaged application.'
         $search.SetFocus()
         Send-AppKeys $app '107'
-        Start-Sleep -Milliseconds 350
-        Save-AppScreenshot $app (Join-Path $Evidence '12-packaged-error-codes.png')
-        Send-AppKeys $app '{ESC}'
-        $null = Wait-For { [TbhPro8Native]::GetForegroundWindow() -eq $handle } 'Help did not return focus to the packaged application.'
-        Send-AppKeys $app '%h'
-        Send-AppKeys $app 'b'
         $null = Wait-For {
-            $foreground = [TbhPro8Native]::GetForegroundWindow()
-            if ($foreground -ne $handle) {
-                Find-ByName ([System.Windows.Automation.AutomationElement]::FromHandle($foreground)) 'Best Workflow Practices walkthrough'
-            }
-        } 'Help > Best Workflow Practices did not open in the packaged application.'
+            $value = $null
+            $search.TryGetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern, [ref]$value) -and
+                $value.Current.Value -eq '107'
+        } 'Typing 107 did not update the packaged Error Codes search.'
+        Save-AppScreenshot $app (Join-Path $Evidence '12-packaged-error-codes.png')
+        Select-HelpTab $app $root 'Best Workflow Practices'
+        $null = Wait-For {
+            Find-AppControl $app $root 'Best Workflow Practices walkthrough'
+        } 'The Best Workflow Practices tab did not become visible in the packaged application.'
         Save-AppScreenshot $app (Join-Path $Evidence '13-packaged-best-workflow.png')
         Send-AppKeys $app '{ESC}'
     }
