@@ -5099,3 +5099,13 @@ The application test exercised the picker, Cancel, one-step Undo/Redo, all 94 pl
 Both downloaded archives matched GitHub's digests and embedded build commit. All 183 application archive entries and 16 test archive entries passed CRC checks. The application archive includes the x64 executable, Qt runtime, Windows plugin and MSVC runtime. The four synthetic project files were opened as archives and checked for exact connector and pin data, saved customer circuit text, device identities and wire endpoint references. All seven native screenshots were inspected. The delivery local copies are under `build/CatalogReview1.23_delivery/4372291/`.
 
 **Customer acceptance remains OPEN under 043.** Extract the Windows ZIP, launch `bin/twisted-harness-designer.exe` and use the seven numbered customer checks and screenshots in the test ZIP. [CatalogReview1.23 customer instructions](docs/CATALOG_REVIEW_1_23.md). [Issue #2](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/issues/2) remains open. The Help work in §39.79 follows customer testing.
+
+#### 39.83.3 — CatalogReview1.23 customer handoff and fixture notes
+
+**Developer delivery verified. Customer tests 1–7 pending under 043.** Both §39.83.2 downloads were independently checked against the build commit and GitHub SHA-256 digests. All archive entries passed integrity checks. The grouped project has 94 matching Base Functions. The dual project has 188 across two distinct instances. The existing-wire project retains the Sensor pin 1 circuit and its wire to J51. The customer handoff includes the two unchanged ZIPs plus a separate offline guide, `PRO8_1.23_Test_Guide.html`, with the seven Windows screenshots, pin lookup and a copyable test report.
+
+- Tests 1–3 use one unchanged new connector. Choose **ECUMaster EMU PRO 8 — Complete ECU (A+B+C)**, cancel, then select the same group again on that connector and confirm. The individual TE housing is the separate Test 6 control. No catalog pack import is needed.
+- Test 4 uses the prefilled A2 circuit shown in the saved screenshot. Leave A2 as `Cylinder 1 Injector` and enter `Crank Signal` on A21. After reopening the copy, verify both circuits alongside their original Base Functions.
+- Test 5 starts by selecting the existing Sensor directly. Expect five connectors and one original wire after adding the separate group. Use Zoom to Fit to see both sets.
+
+Record the customer's results before the separate §39.79 Help handoff. Preserve reference 595 for the §39.83 placement notice. Issue #2 stays open.
