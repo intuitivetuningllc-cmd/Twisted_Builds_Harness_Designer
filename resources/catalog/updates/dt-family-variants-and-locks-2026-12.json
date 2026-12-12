@@ -584,7 +584,7 @@
           "kind": "drawing",
           "authority": "manufacturer",
           "url": "https://www.deutschconnectors.com.au/amfile/file/download/file/440/product/16029/",
-          "locator": "Exact ordering rows on both sheets, separate standard and retention lock requirements, and wire-entry cavity order.",
+          "locator": "Exact ordering rows on both sheets, standard-type lock, retention-type lock options, and wire-entry cavity order.",
           "lastTechnicalReview": "2026-12-12",
           "documentNumber": "C-DT06-4S-XXXX",
           "revision": "B4"
@@ -631,7 +631,7 @@
         "secondaryLock": "W4S / W4S-P012 by seal construction",
         "contactSize": 16,
         "sealCode": "N",
-        "lockQualification": "Order W4S for the standard-type assembly or W4S-P012 for the retention-type assembly. Check the actual seal construction against revision B4 sheets 1 and 2."
+        "lockQualification": "Use W4S for the standard-type assembly. TE recommends W4S-P012 for the retention-type assembly and also lists W4S for that assembly. Identify the actual seal construction using B4 sheets 1 and 2."
       },
       "notes": "Choose matching contact finishes and check each wire against both the contact and the standard N-seal insulation limits.",
       "lengthMm": 30.94,
@@ -881,7 +881,7 @@
           "kind": "drawing",
           "authority": "manufacturer",
           "url": "https://www.deutschconnectors.com.au/amfile/file/download/file/440/product/16029/",
-          "locator": "Exact ordering rows on both sheets, separate standard and retention lock requirements, and wire-entry cavity order.",
+          "locator": "Exact ordering rows on both sheets, standard-type lock, retention-type lock options, and wire-entry cavity order.",
           "lastTechnicalReview": "2026-12-12",
           "documentNumber": "C-DT06-4S-XXXX",
           "revision": "B4"
@@ -932,7 +932,7 @@
         "contactSize": 16,
         "secondaryLock": "W4S / W4S-P012 by seal construction",
         "sealCode": "N",
-        "lockQualification": "Order W4S for the standard-type assembly or W4S-P012 for the retention-type assembly. Check the actual seal construction against revision B4 sheets 1 and 2.",
+        "lockQualification": "Use W4S for the standard-type assembly. TE recommends W4S-P012 for the retention-type assembly and also lists W4S for that assembly. Identify the actual seal construction using B4 sheets 1 and 2.",
         "basePartNumber": "DT06-4S"
       },
       "insulationMinMm": 2.23,
@@ -2288,7 +2288,7 @@
           "kind": "drawing",
           "authority": "manufacturer",
           "url": "https://www.deutschconnectors.com.au/amfile/file/download/file/440/product/16029/#page=2",
-          "locator": "Sheet 2 note 9 identifies the standard-type lock. Refer to sheet 1 for the retention-type lock.",
+          "locator": "Sheet 2 note 9 identifies the standard-type lock. Sheet 1 also lists it for the retention-type construction and recommends W4S-P012.",
           "lastTechnicalReview": "2026-12-12",
           "documentNumber": "C-DT06-4S-XXXX",
           "revision": "B4"
@@ -2303,7 +2303,7 @@
         "positions": 4,
         "housing": "socket plug"
       },
-      "notes": "Use with the standard-type assembly. Identify the actual seal construction using drawing revision B4 before ordering."
+      "notes": "Check the actual seal construction in revision B4. W4S is the standard-type lock. TE also allows it on the retention-type assembly and recommends W4S-P012 for that construction."
     },
     {
       "schemaVersion": 1,
@@ -2639,7 +2639,7 @@
           "kind": "drawing",
           "authority": "manufacturer",
           "url": "https://www.deutschconnectors.com.au/amfile/file/download/file/440/product/16029/",
-          "locator": "Sheet 1 Note 1 specifies this green lock for the retention-type assembly. Sheet 2 lists the standard-type lock.",
+          "locator": "Sheet 1 Note 1 recommends this green lock for the retention-type assembly. Sheet 2 lists the standard-type lock.",
           "lastTechnicalReview": "2026-12-12",
           "documentNumber": "C-DT06-4S-XXXX",
           "revision": "B4"
