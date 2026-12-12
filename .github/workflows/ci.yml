@@ -181,7 +181,7 @@ jobs:
           $pro8 = $results.testsuite.testcase | Where-Object { $_.name -eq 'tst_pro8placement' }
           if ($pro8.status -ne 'run' -or $pro8.failure) { throw 'Missing successful PRO 8 placement test in CTest report.' }
           @("tst_pro8placement passed in $($pro8.time) seconds on native Windows.", $pro8.'system-out') | Set-Content -LiteralPath (Join-Path $env:TBH_PRO8_EVIDENCE_DIR 'developer-test.txt')
-          Copy-Item docs/CATALOG_REVIEW_1_25.md (Join-Path $env:TBH_PRO8_EVIDENCE_DIR 'START_HERE.md')
+          Copy-Item docs/CATALOG_REVIEW_1_26.md (Join-Path $env:TBH_PRO8_EVIDENCE_DIR 'START_HERE.md')
           foreach ($file in @('Pro8_Blank_Test.tbh','Pro8_Grouped_Test.tbh','Pro8_Existing_Wiring_Test.tbh','Pro8_Dual_ECU_Test.tbh','01-search-pro8.png','02-complete-ecu-result.png','02-package-review.png','03-three-connectors.png','04-base-functions.png','05-circuit-edited.png','06-reopened.png')) {
             if (-not (Test-Path -LiteralPath (Join-Path $env:TBH_PRO8_EVIDENCE_DIR $file))) { throw "Missing PRO 8 evidence: $file" }
           }
@@ -190,6 +190,9 @@ jobs:
           }
           foreach ($file in @('CatalogReview125_Assignment_Test.tbh','CatalogReview125_Manufacturer_Parts.tbh','15-clamp-light.png','16-clamp-dark.png','17-jiffy-housing-dark.png')) {
             if (-not (Test-Path -LiteralPath (Join-Path $env:TBH_PRO8_EVIDENCE_DIR $file))) { throw "Missing CatalogReview1.25 evidence: $file" }
+          }
+          if (-not (Test-Path -LiteralPath (Join-Path $env:TBH_PRO8_EVIDENCE_DIR 'CatalogReview126_Connector_Views.tbh'))) {
+            throw 'Missing CatalogReview1.26 connector views project.'
           }
       - name: Diagnose Windows Qt test failures
         if: failure() && runner.os == 'Windows'
@@ -349,10 +352,24 @@ jobs:
           }
           $pro8 = Join-Path $env:RUNNER_TEMP 'pro8-test-projects'
           & .github/scripts/verify-windows-startup.ps1 -Exe (Join-Path $stage 'bin/twisted-harness-designer.exe') -Project (Join-Path $pro8 'Pro8_Grouped_Test.tbh') -PreviewName $previewName | Tee-Object -FilePath (Join-Path $pro8 'startup-verification.txt')
-          powershell.exe -NoProfile -STA -File .github/scripts/verify-pro8-portable.ps1 -Exe (Join-Path $stage 'bin/twisted-harness-designer.exe') -Blank (Join-Path $pro8 'Pro8_Blank_Test.tbh') -PreviewName $previewName -DeviceDefinition resources/device-library/ecumaster-emu-pro-8-v1.json -Evidence $pro8
-          if ($LASTEXITCODE -ne 0) { throw 'The portable PRO 8 workflow did not pass.' }
+          $exe = (Resolve-Path -LiteralPath (Join-Path $stage 'bin/twisted-harness-designer.exe')).Path
+          $photo = Join-Path $env:RUNNER_TEMP 'DTM04-4P-reference.jpg'
+          # This explicitly fetched developer fixture is private to the runner.
+          # The app reads a local file and never connects to the supplier.
+          try {
+            Invoke-WebRequest -Uri 'https://www.buydeutsch.com/cdn/shop/products/DTM04-4P_Front.jpg?v=1597688667&width=1214' -OutFile $photo -MaximumRetryCount 2
+            if ((Get-FileHash -LiteralPath $photo).Hash -ne '7DDDC33827805158E7AC13BE3DDCF5AC2A6C819BE81CD2317AC4E49D8D0B31C8') {
+              throw 'The supplier photo bytes changed. Recheck exact identity before using this fixture.'
+            }
+            $rule = New-NetFirewallRule -DisplayName "TBH offline portable test $env:GITHUB_RUN_ID" -Direction Outbound -Action Block -Program $exe -Profile Any
+            powershell.exe -NoProfile -STA -File .github/scripts/verify-pro8-portable.ps1 -Exe $exe -Blank (Join-Path $pro8 'Pro8_Blank_Test.tbh') -PreviewName $previewName -DeviceDefinition resources/device-library/ecumaster-emu-pro-8-v1.json -Evidence $pro8 -LocalPhoto $photo
+            if ($LASTEXITCODE -ne 0) { throw 'The portable application workflow did not pass.' }
+          } finally {
+            if ($rule) { Remove-NetFirewallRule -Name $rule.Name }
+            if (Test-Path -LiteralPath $photo) { Remove-Item -LiteralPath $photo }
+          }
           Copy-Item -LiteralPath (Join-Path $evidence 'enlarged-dtm04-4p.png') -Destination (Join-Path $pro8 '21-verified-dtm-wire-entry.png')
-          foreach ($file in @('18-packaged-clamp-light.png','19-packaged-clamp-dark.png','20-packaged-jiffy-dark.png')) {
+          foreach ($file in @('22-packaged-dtm-light.png','23-packaged-dtm-dark.png','24-packaged-dtm-pinout.png','25-packaged-hdp20-unavailable.png','26-packaged-clamp-photo-state.png','packaged-photo-search-verification.txt')) {
             if (-not (Test-Path -LiteralPath (Join-Path $pro8 $file))) { throw "Missing portable product evidence: $file" }
           }
           Copy-Item -Recurse -LiteralPath $evidence -Destination (Join-Path $catalogDir "verification")
