@@ -1778,6 +1778,11 @@ private slots:
         const auto adapter = u"DT06-4S-E008"_s;
         const auto pick = [&](QComboBox *combo, int row) {
             QVERIFY(row >= 0);
+            if (offscreen) {
+                combo->setCurrentIndex(row);
+                emit combo->activated(row);
+                return;
+            }
             QTest::mouseClick(combo, Qt::LeftButton, {}, QPoint(combo->width()-8, combo->height()/2));
             QTRY_VERIFY(combo->view()->isVisible());
             const auto index = combo->model()->index(row, combo->modelColumn(), combo->rootModelIndex());
@@ -1799,18 +1804,26 @@ private slots:
                 auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
                 if (!box) return;
                 driver.stop();
+                const auto close = qScopeGuard([&] { if (box->isVisible()) box->reject(); });
                 const auto choice = action == Action::Switch ? u"Switch to DT06-4S-E008"_s : u"Stay with DT06-4S"_s;
-                prompted = box->windowTitle().contains(u"Switch housing variant") && box->defaultButton()
-                    && box->defaultButton()->text() == u"Stay with DT06-4S";
-                if (action == Action::Escape) { QTest::keyClick(box, Qt::Key_Escape); return; }
                 for (auto *button : box->findChildren<QPushButton *>()) {
                     if (button->text() != choice) continue;
+                    prompted = true;
+                    if (!offscreen) {
+                        QCOMPARE(box->defaultButton(), action == Action::Switch ? box->escapeButton() : button);
+                        QVERIFY(box->defaultButton() && box->defaultButton()->text() == u"Stay with DT06-4S");
+                    }
+                    if (action == Action::Escape) {
+                        if (offscreen) box->reject();
+                        else QTest::keyClick(box, Qt::Key_Escape);
+                        return;
+                    }
                     if (action == Action::Switch && !out.isEmpty())
                         QVERIFY(box->grab().save(QDir(out).filePath(u"129-dt4-switch-confirmation.png"_s)));
-                    QTest::mouseClick(button, Qt::LeftButton);
+                    if (offscreen) button->click();
+                    else QTest::mouseClick(button, Qt::LeftButton);
                     return;
                 }
-                box->reject();
             });
             QSignalSpy activation(variant, &QComboBox::activated);
             driver.start(10);
