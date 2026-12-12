@@ -35,6 +35,7 @@
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QRegularExpression>
+#include <QResizeEvent>
 #include <QSaveFile>
 #include <QScrollArea>
 #include <QScrollBar>
@@ -256,6 +257,7 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     });
     m_details->setAccessibleName(tr("Catalog part details"));
     m_details->setOpenLinks(false);
+    m_details->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
     m_details->setTextInteractionFlags(Qt::TextBrowserInteraction);
     connect(m_details, &QTextBrowser::anchorClicked, this, [this](const QUrl &url) {
         if (url == QUrl(u"tbh:catalog-pinout"_s)) {
@@ -495,7 +497,8 @@ QJsonObject CatalogPage::selected() const
 bool CatalogPage::eventFilter(QObject *watched, QEvent *event)
 {
     if (watched == m_details->viewport() && event->type() == QEvent::Resize
-        && m_productPicture->isVisible() && !selected().isEmpty()) {
+        && m_productPicture->isVisible() && !selected().isEmpty()
+        && static_cast<QResizeEvent *>(event)->size().width() != static_cast<QResizeEvent *>(event)->oldSize().width()) {
         QTimer::singleShot(0, this, [this] {
             const int scroll = m_details->verticalScrollBar()->value();
             showDetails();

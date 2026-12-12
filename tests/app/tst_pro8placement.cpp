@@ -408,10 +408,10 @@ private slots:
             return nullptr;
         }();
         QVERIFY(thumbnail && openPicture);
-        theme.setMode(Theme::Mode::Light);
+        theme.setMode(Theme::Mode::Dark);
         for (size_t housing = 0; housing < h.connectors.size(); ++housing) {
             if (housing == references.size())
-                theme.setMode(Theme::Mode::Dark);
+                theme.setMode(Theme::Mode::Light);
             const auto &connector = h.connectors[housing];
             const auto &ref = references[housing % references.size()];
             selectConnector(connector.id);

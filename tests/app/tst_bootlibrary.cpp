@@ -3770,9 +3770,25 @@ private slots:
         auto *popup=pn->completer()->popup();QVERIFY(popup->isVisible());
         QModelIndex selected;for(int i=0;i<popup->model()->rowCount();++i){auto idx=popup->model()->index(i,0);if(idx.data(Qt::UserRole).toString()==expected.at(1))selected=idx;}
         QVERIFY(selected.isValid());popup->scrollTo(selected);
-        QTimer::singleShot(0,&panel,[]{if(auto *box=qobject_cast<QMessageBox *>(QApplication::activeModalWidget())){
-            for(auto *b:box->buttons())if(b->text()==u"Use schematic positions"){b->click();return;}box->reject();}});
+        QTimer approve, timeout;
+        connect(&approve, &QTimer::timeout, &panel, [&] {
+            auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+            if (!box) return;
+            approve.stop();
+            for (auto *button : box->buttons()) {
+                if (button->text() == u"Use schematic positions") { button->click(); return; }
+            }
+            box->reject();
+        });
+        timeout.setSingleShot(true);
+        connect(&timeout, &QTimer::timeout, &panel, [] {
+            if (auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) box->reject();
+        });
+        approve.start(10);
+        timeout.start(5000);
         QTest::mouseClick(popup->viewport(),Qt::LeftButton,Qt::NoModifier,popup->visualRect(selected).center());QCoreApplication::processEvents();
+        approve.stop();
+        timeout.stop();
         const auto *c=doc.model()->find<Connector>(first.id);QVERIFY(c);
         QCOMPARE(c->partNumber,expected.at(1));QCOMPARE(c->manufacturer,u"TE Connectivity"_s);QCOMPARE(c->pins.size(),size_t(26));
         const auto *record=documentedConnector(library,u"TE Connectivity"_s,expected.at(1));QVERIFY(record);
@@ -4112,9 +4128,11 @@ private slots:
             QVERIFY(details->toPlainText().contains(u"Original Twisted Builds artwork"));
             QVERIFY(details->document()->find(u"Enlarge verified pinout"_s).isNull());
             bool inspected = false;
-            QTimer::singleShot(0, &dialog, [&] {
+            QTimer driver;
+            connect(&driver, &QTimer::timeout, &dialog, [&] {
                 auto *preview = qobject_cast<QDialog *>(QApplication::activeModalWidget());
-                QVERIFY(preview);
+                if (!preview || preview == &dialog) return;
+                driver.stop();
                 const auto close = qScopeGuard([&] { preview->reject(); });
                 QVERIFY(preview->windowTitle().contains(pn));
                 auto *image = named<QWidget>(*preview, u"Product picture"_s);
@@ -4130,7 +4148,9 @@ private slots:
                 inspected = true;
             });
             button->setFocus();
+            driver.start(10);
             QTest::keyClick(button, Qt::Key_Space);
+            driver.stop();
             QVERIFY(inspected);
             QCOMPARE(table->item(table->selectedItems().front()->row(),2)->text(), pn);
         };
@@ -4205,6 +4225,12 @@ private slots:
         harness.schematic.placements[connector.id].position = {120, 80};
         harness.schematic.placements[splice.id].position = {440, 140};
         doc.model()->reset(harness);
+        QTemporaryDir temp;
+        QVERIFY(temp.isValid());
+        const auto output = qEnvironmentVariable("TBH_PRO8_EVIDENCE_DIR", temp.path());
+        QString error;
+        QVERIFY2(doc.writeCopy(QDir(output).filePath(u"CatalogReview125_Assignment_Test.tbh"_s), &error),
+                 qPrintable(error));
 
         ConnectorPanel connectorPanel(&doc);
         connectorPanel.setConnector(connector.id);
@@ -4255,11 +4281,7 @@ private slots:
         choose->click();
         QVERIFY(picked);
 
-        QTemporaryDir temp;
-        QVERIFY(temp.isValid());
-        const auto output = qEnvironmentVariable("TBH_PRO8_EVIDENCE_DIR", temp.path());
         const auto file = QDir(output).filePath(u"CatalogReview125_Manufacturer_Parts.tbh"_s);
-        QString error;
         QVERIFY2(doc.saveAs(file, &error), qPrintable(error));
         Document reopened;
         reopened.model()->setUserLibrary({});
