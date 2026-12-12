@@ -16,6 +16,10 @@ QString bundledPro8UpdatePath();
 QString bundledLabelMaterialsPath();
 QString bundledDr25Path();
 QString bundledDr25ExpandedPath();
+QString bundledLacingPath();
+QString bundledDtmKeyDPath();
+QString bundledCatalogReview124Path();
+QStringList bundledReviewPaths();
 // The user's library; the seed library if there is none yet. If the file exists but cannot
 // be read, returns the seed library and explains why in `warning` (the file is left alone).
 // CatalogReview1.7 retains the accepted CatalogReview1.6 profile and initializes only when absent.

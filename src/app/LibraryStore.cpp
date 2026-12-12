@@ -3,6 +3,7 @@
 
 #include "io/CatalogCsv.h"
 #include "io/HarnessJson.h"
+#include "model/DiagnosticCode.h"
 #include "model/Library.h"
 
 #include <QCoreApplication>
@@ -121,7 +122,47 @@ Library defaultLibrary(QString *warning)
         || range.rows.size() != 9 || std::any_of(range.rows.begin(), range.rows.end(),
             [](const auto &row) { return row.change != io::catalog::Change::Add; }))
         return rejectUpdate(Tr::tr("Unexpected DR-25 expanded range identity or conflict."));
-    return io::catalog::apply(library, range);
+    library = io::catalog::apply(library, range);
+    // These replacements are approved only for the freshly assembled defaults.
+    // The existing-profile review uses this same composition with opt-in edits.
+    const auto appendReviewedPack = [&](const QString &path, const QString &version,
+                                        QSet<QString> replacedNumbers, int expectedAdds) {
+        QFile file(path);
+        if (!file.open(QIODevice::ReadOnly))
+            return false;
+        const auto pack = io::catalog::previewPack(file.readAll(), library);
+        if (!pack.error.isEmpty() || pack.packVersion != version)
+            return false;
+        int additions = 0;
+        QList<int> replacements;
+        for (const auto &row : pack.rows) {
+            if (row.change == io::catalog::Change::Add) {
+                ++additions;
+            } else if (row.change == io::catalog::Change::Conflict
+                       && replacedNumbers.remove(row.incoming.value(u"partNumber").toString())) {
+                replacements.append(row.line);
+            } else {
+                return false;
+            }
+        }
+        if (additions != expectedAdds || !replacedNumbers.isEmpty())
+            return false;
+        const auto next = io::catalog::apply(library, pack, replacements);
+        if (next.catalogParts.size() != library.catalogParts.size() + size_t(additions))
+            return false;
+        library = next;
+        return true;
+    };
+    if (!appendReviewedPack(bundledDtmKeyDPath(), QStringLiteral("te-dtm-12-key-d-2026-12.1"),
+            {QStringLiteral("DTM04-12PD"), QStringLiteral("DTM06-12SD"), QStringLiteral("0413-204-2005")}, 4)
+        || !appendReviewedPack(bundledLacingPath(), QStringLiteral("lacing-materials-2026-12.1"), {}, 1)
+        || !appendReviewedPack(bundledCatalogReview124Path(), QStringLiteral("catalog-review-1-24-2026-12.1"),
+            {QStringLiteral("4-1437290-1"), QStringLiteral("4-1437290-0")}, 14)) {
+        if (warning) *warning = withDiagnostic(DiagnosticCode::BundledCatalogValidation,
+            Tr::tr("A bundled catalog update failed validation."));
+        return {};
+    }
+    return library;
 }
 
 QStringList bundledCatalogPaths()
@@ -151,6 +192,30 @@ QString bundledPro8UpdatePath()
     return QStringLiteral(":/catalog/updates/te-pro8-abc-termination-2026-12.json");
 }
 
+QString bundledLacingPath()
+{
+    return QStringLiteral(":/catalog/updates/lacing-materials-2026-12.json");
+}
+
+QString bundledDtmKeyDPath()
+{
+    return QStringLiteral(":/catalog/updates/te-dtm-12-key-d-2026-12.json");
+}
+
+QString bundledCatalogReview124Path()
+{
+    return QStringLiteral(":/catalog/updates/catalog-review-1-24-2026-12.json");
+}
+
+QStringList bundledReviewPaths()
+{
+    auto paths = bundledCatalogPaths();
+    paths << bundledPro8UpdatePath() << bundledLabelMaterialsPath() << bundledDr25Path()
+          << bundledDr25ExpandedPath() << bundledDtmKeyDPath() << bundledLacingPath()
+          << bundledCatalogReview124Path();
+    return paths;
+}
+
 Library loadUserLibrary(QString *warning)
 {
     QFile file(userLibraryPath());
@@ -178,12 +243,14 @@ Library loadUserLibrary(QString *warning)
             const auto at = std::find(library->catalogParts.begin(), library->catalogParts.end(), prior);
             if (!prior.isEmpty() && at != library->catalogParts.end()) {
                 QString updateError;
-                const Library defaults = defaultLibrary(&updateError);
-                const auto revised = std::find_if(defaults.catalogParts.begin(), defaults.catalogParts.end(),
-                    [&](const auto &part) { return io::catalog::identity(part) == io::catalog::identity(prior); });
-                if (updateError.isEmpty() && revised != defaults.catalogParts.end() && *revised != prior) {
+                QFile originalPack(bundledCatalogPaths().at(2));
+                const auto originalRows = originalPack.open(QIODevice::ReadOnly)
+                    ? io::catalog::previewPack(originalPack.readAll(), {}) : io::catalog::Preview{};
+                const auto revised = std::find_if(originalRows.rows.begin(), originalRows.rows.end(),
+                    [&](const auto &row) { return io::catalog::identity(row.incoming) == io::catalog::identity(prior); });
+                if (originalRows.error.isEmpty() && revised != originalRows.rows.end() && revised->incoming != prior) {
                     const auto original = *at;
-                    *at = *revised;
+                    *at = revised->incoming;
                     if (!saveUserLibrary(*library, &updateError)) *at = original;
                 }
                 if (!updateError.isEmpty() && warning) *warning = updateError;

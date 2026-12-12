@@ -1,0 +1,1670 @@
+{
+  "catalogPackVersion": "catalog-review-1-24-2026-12.1",
+  "catalogParts": [
+    {
+      "schemaVersion": 1,
+      "category": "wires-cables",
+      "type": "wire",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2161213004",
+      "family": "RAYCHEM SPEC 55",
+      "description": "55A0111-16-2 hook-up wire",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-2161213004.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity 2161213004",
+          "url": "https://www.te.com/en/product-2161213004.html",
+          "locator": "Exact product features"
+        }
+      ],
+      "color": "Red",
+      "conductorCount": 1,
+      "serviceMinC": -65,
+      "serviceMaxC": 150,
+      "applicationAliases": [
+        "55A0111-16-2"
+      ],
+      "details": {
+        "gauge": "16 AWG",
+        "insulatedOdMm": 1.73,
+        "dimensionBasis": "Listed insulation outside diameter (.068 in)."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2298287-1",
+      "family": "DEUTSCH DTM",
+      "description": "DTM06-4S-E003 female plug housing with end cap",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-2298287-1.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity 2298287-1",
+          "url": "https://www.te.com/en/product-2298287-1.html",
+          "locator": "Exact product features"
+        }
+      ],
+      "color": "Gray",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "applicationAliases": [
+        "DTM06-4S-E003"
+      ],
+      "contacts": "female",
+      "cavityCount": 4,
+      "notes": "Exact end-cap variant. Physical map and accessories require variant-specific evidence."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "4-1437290-1",
+      "family": "AMP SUPERSEAL 1.0",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-4-1437290-1.html",
+      "manufacturerAliases": [
+        "AMP"
+      ],
+      "description": "34-position female-terminal housing, code 2",
+      "contacts": "female",
+      "serviceMinC": -40,
+      "serviceMaxC": 125,
+      "temperatureQualifier": "Listed operating range",
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "6437288-2",
+          "kind": "header",
+          "sourceIndex": 1,
+          "notes": "Upper-lock right-angle header"
+        },
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "2-6437285-6",
+          "kind": "header",
+          "sourceIndex": 1,
+          "notes": "Lower-lock right-angle header"
+        },
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "2-6447232-4",
+          "kind": "header",
+          "sourceIndex": 1,
+          "notes": "Upper-lock vertical header"
+        }
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity 4-1437290-1",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-4-1437290-1.html",
+          "locator": "Product features"
+        },
+        {
+          "title": "TE SUPERSEAL 1.0 connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=9",
+          "locator": "Pin header and receptacle matching table"
+        },
+        {
+          "title": "ECUMaster EMU PRO 8 Pinout v1.0",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://ecumaster.com/files/EMU_PRO/EMU_PRO_8_Pinout_v1.0.pdf",
+          "locator": "Page 1 connector part numbers; connector A pin table",
+          "revision": "1.0",
+          "fields": [
+            "partNumber",
+            "cavityCount",
+            "applicationAliases",
+            "details"
+          ]
+        },
+        {
+          "title": "TE/Tyco SUPER SEAL connector plug housing instruction sheet",
+          "kind": "application",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=411-78017&DocType=Specification+Or+Standard&PartCntxt=3-1447221-3",
+          "locator": "Page 1 section 1 exact applicable products; pages 2-3 contact/plug insertion checks; page 5 section 6 housing handling",
+          "fields": [
+            "terminals",
+            "plugs",
+            "details"
+          ],
+          "applicableVariants": [
+            "4-1437290-1",
+            "1473416-1",
+            "4-1437290-0",
+            "3-1447221-3",
+            "3-1447221-4",
+            "3-1447221-5",
+            "4-1437284-3"
+          ],
+          "lastTechnicalReview": "2026-12-08",
+          "documentNumber": "411-78017",
+          "revision": "O",
+          "alternateUrls": [
+            "https://www.corsa-technic.com/item_docs/411-78017_O.pdf"
+          ],
+          "notes": "Original manufacturer instruction sheet dated 10 OCT 2001, visually reviewed from mirror; direct local TE download returned HTTP 403. Exact accessory eligibility, not unrestricted sealed wire fit."
+        },
+        {
+          "title": "TE SUPER SEAL 34-position plug housing assembly drawing",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=2-1437285-3&DocType=Customer+Drawing&PartCntxt=4-1437290-1",
+          "locator": "Sheet 3 of 4 (mirror PDF page 4), section A–A, numbered right end projection, note 4 and exact variant table",
+          "fields": [
+            "details",
+            "cavities",
+            "physicalFaces"
+          ],
+          "applicableVariants": [
+            "4-1437290-1",
+            "4-1437290-0"
+          ],
+          "lastTechnicalReview": "2026-12-08",
+          "documentNumber": "2-1437285-3",
+          "revision": "P",
+          "alternateUrls": [
+            "https://datasheet.octopart.com/2-1437285-3-TE-Connectivity-datasheet-37988398.pdf#page=4"
+          ],
+          "notes": "Section A–A puts the wire-seal bushing on the right, matching the numbered end projection. The opposite contact end is unnumbered. Mating keys are identified separately in note 4."
+        },
+        {
+          "title": "TE SUPERSEAL 1.0 connector product specification",
+          "kind": "application",
+          "authority": "manufacturer",
+          "documentNumber": "108-78140",
+          "revision": "A9",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=108-78140&DocType=Specification+Or+Standard&PartCntxt=3-1447221-5",
+          "locator": "Page 1 section 2 drawing precedence; page 2 section 3.3 D applicable conditions; page 21 product types (exact three housings, -3/-4 contacts and hole plug; -5 absent)",
+          "fields": [
+            "details"
+          ],
+          "applicableVariants": [
+            "4-1437290-1",
+            "1473416-1",
+            "4-1437290-0",
+            "3-1447221-3",
+            "3-1447221-4",
+            "4-1437284-3"
+          ],
+          "lastTechnicalReview": "2026-12-08",
+          "notes": "11 OCT 2021. Product specification general conditions do not establish every conductor/OD/cavity combination. -5 is named in 411-78017 and has a standalone crimp spec, but is not listed here and 0.3 mm2 is outside the general product conditions."
+        }
+      ],
+      "cavityCount": 34,
+      "keyCode": "2",
+      "applicationAliases": [
+        "ECUMaster EMU PRO 8",
+        "EMU PRO 8 connector A"
+      ],
+      "details": {
+        "deviceReference": "ECUMaster EMU PRO 8 connector A",
+        "deviceKeying": "2 top, 2 bottom",
+        "terminationAccessoryEvidence": {
+          "sourceIndex": 3,
+          "terminals": [
+            "3-1447221-3",
+            "3-1447221-4",
+            "3-1447221-5"
+          ],
+          "cavityPlugs": [
+            "4-1437284-3"
+          ],
+          "qualification": "Exact assembly hardware eligibility. Consult conductor-specific crimp bands and housing position/seal restrictions; no automatic sealed-fit approval. 108-78140 A9 lists -3/-4 and the plug, but not -5; the latter is named in 411-78017 and by ECUMaster; sealed 0.3 mm2 qualification remains Unknown."
+        },
+        "housingWireEvidence": {
+          "sourceIndex": 4,
+          "wireExamples": [
+            {
+              "wireType": "AVSS",
+              "conductorMinMm2": 0.5,
+              "conductorMaxMm2": 0.85,
+              "insulationMinMm": 1.6,
+              "insulationMaxMm": 1.9,
+              "positions": "All"
+            },
+            {
+              "wireType": "AVSS",
+              "conductorAreaMm2": 1.25,
+              "insulationMinMm": 2,
+              "insulationMaxMm": 2.2,
+              "manufacturerPositions": [
+                1,
+                9,
+                10,
+                17,
+                18,
+                25,
+                26,
+                34
+              ]
+            }
+          ],
+          "notes": "Drawing note 3 wire examples and insertable positions, NOT ECUMaster device pin references or a complete physical cavity map. Apply in conjunction with exact contact application rows. 0.3, 0.35, 1.0 ISO thin-wall and other undocumented combinations remain Unknown for sealed housing fit."
+        },
+        "sealArrangement": {
+          "arrangement": "Preassembled rear family-seal bushing and mating sealing ring",
+          "separatelyOrderableSeal": "Unknown",
+          "addLoosePerWireSeal": false,
+          "sourceIndex": 4,
+          "handlingSourceIndex": 3,
+          "material": "Silicone rubber (red-brown) specified on referenced assembly drawing",
+          "basis": "Exact A/C variants on 2-1437285-3 revision P sheet 3, section A-A and note 2."
+        },
+        "productSpecificationEvidence": {
+          "sourceIndex": 5,
+          "listedExactPart": true,
+          "generalConductorMinMm2": 0.5,
+          "generalConductorMaxMm2": 1.25,
+          "generalInsulationMinMm": 1.6,
+          "generalInsulationMaxMm": 2.2,
+          "qualification": "General product specification conditions only; exact drawing takes precedence and conductor-specific application rows and cavity restrictions still apply. Not a flat automatic-fit envelope."
+        }
+      },
+      "notes": "ECUMaster device pin references are not claimed to be molded housing cavity labels. Device preset and exact physical arrangement remain unverified/deferred.",
+      "terminals": [
+        "3-1447221-3",
+        "3-1447221-4",
+        "3-1447221-5"
+      ],
+      "plugs": [
+        "4-1437284-3"
+      ],
+      "cavities": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "27",
+        "28",
+        "29",
+        "30",
+        "31",
+        "32",
+        "33",
+        "34"
+      ],
+      "physicalFaces": [
+        {
+          "view": "wire-entry",
+          "sourceIndex": 4,
+          "keying": "Latch up; exact variant mating key count 2 upper / 2 lower (separate note 4 view).",
+          "outline": [
+            {
+              "x": 0.03,
+              "y": 0.38
+            },
+            {
+              "x": 0.08,
+              "y": 0.26
+            },
+            {
+              "x": 0.17,
+              "y": 0.21
+            },
+            {
+              "x": 0.27,
+              "y": 0.21
+            },
+            {
+              "x": 0.27,
+              "y": 0.08
+            },
+            {
+              "x": 0.73,
+              "y": 0.08
+            },
+            {
+              "x": 0.73,
+              "y": 0.21
+            },
+            {
+              "x": 0.83,
+              "y": 0.21
+            },
+            {
+              "x": 0.92,
+              "y": 0.26
+            },
+            {
+              "x": 0.97,
+              "y": 0.38
+            },
+            {
+              "x": 0.97,
+              "y": 0.73
+            },
+            {
+              "x": 0.92,
+              "y": 0.85
+            },
+            {
+              "x": 0.83,
+              "y": 0.9
+            },
+            {
+              "x": 0.66,
+              "y": 0.9
+            },
+            {
+              "x": 0.66,
+              "y": 0.96
+            },
+            {
+              "x": 0.34,
+              "y": 0.96
+            },
+            {
+              "x": 0.34,
+              "y": 0.9
+            },
+            {
+              "x": 0.17,
+              "y": 0.9
+            },
+            {
+              "x": 0.08,
+              "y": 0.85
+            },
+            {
+              "x": 0.03,
+              "y": 0.73
+            }
+          ],
+          "insertOutline": [
+            {
+              "x": 0.16,
+              "y": 0.34
+            },
+            {
+              "x": 0.84,
+              "y": 0.34
+            },
+            {
+              "x": 0.84,
+              "y": 0.79
+            },
+            {
+              "x": 0.16,
+              "y": 0.79
+            }
+          ],
+          "keyOutline": [
+            {
+              "x": 0.27,
+              "y": 0.08
+            },
+            {
+              "x": 0.73,
+              "y": 0.08
+            },
+            {
+              "x": 0.73,
+              "y": 0.27
+            },
+            {
+              "x": 0.27,
+              "y": 0.27
+            }
+          ],
+          "cavities": [
+            {
+              "label": "1",
+              "x": 0.192,
+              "y": 0.41
+            },
+            {
+              "label": "2",
+              "x": 0.269,
+              "y": 0.41
+            },
+            {
+              "label": "3",
+              "x": 0.346,
+              "y": 0.41
+            },
+            {
+              "label": "4",
+              "x": 0.423,
+              "y": 0.41
+            },
+            {
+              "label": "5",
+              "x": 0.5,
+              "y": 0.41
+            },
+            {
+              "label": "6",
+              "x": 0.577,
+              "y": 0.41
+            },
+            {
+              "label": "7",
+              "x": 0.654,
+              "y": 0.41
+            },
+            {
+              "label": "8",
+              "x": 0.731,
+              "y": 0.41
+            },
+            {
+              "label": "9",
+              "x": 0.808,
+              "y": 0.41
+            },
+            {
+              "label": "10",
+              "x": 0.2305,
+              "y": 0.5
+            },
+            {
+              "label": "11",
+              "x": 0.3075,
+              "y": 0.5
+            },
+            {
+              "label": "12",
+              "x": 0.3845,
+              "y": 0.5
+            },
+            {
+              "label": "13",
+              "x": 0.4615,
+              "y": 0.5
+            },
+            {
+              "label": "14",
+              "x": 0.5385,
+              "y": 0.5
+            },
+            {
+              "label": "15",
+              "x": 0.6155,
+              "y": 0.5
+            },
+            {
+              "label": "16",
+              "x": 0.6925,
+              "y": 0.5
+            },
+            {
+              "label": "17",
+              "x": 0.7695,
+              "y": 0.5
+            },
+            {
+              "label": "18",
+              "x": 0.2305,
+              "y": 0.6
+            },
+            {
+              "label": "19",
+              "x": 0.3075,
+              "y": 0.6
+            },
+            {
+              "label": "20",
+              "x": 0.3845,
+              "y": 0.6
+            },
+            {
+              "label": "21",
+              "x": 0.4615,
+              "y": 0.6
+            },
+            {
+              "label": "22",
+              "x": 0.5385,
+              "y": 0.6
+            },
+            {
+              "label": "23",
+              "x": 0.6155,
+              "y": 0.6
+            },
+            {
+              "label": "24",
+              "x": 0.6925,
+              "y": 0.6
+            },
+            {
+              "label": "25",
+              "x": 0.7695,
+              "y": 0.6
+            },
+            {
+              "label": "26",
+              "x": 0.192,
+              "y": 0.69
+            },
+            {
+              "label": "27",
+              "x": 0.269,
+              "y": 0.69
+            },
+            {
+              "label": "28",
+              "x": 0.346,
+              "y": 0.69
+            },
+            {
+              "label": "29",
+              "x": 0.423,
+              "y": 0.69
+            },
+            {
+              "label": "30",
+              "x": 0.5,
+              "y": 0.69
+            },
+            {
+              "label": "31",
+              "x": 0.577,
+              "y": 0.69
+            },
+            {
+              "label": "32",
+              "x": 0.654,
+              "y": 0.69
+            },
+            {
+              "label": "33",
+              "x": 0.731,
+              "y": 0.69
+            },
+            {
+              "label": "34",
+              "x": 0.808,
+              "y": 0.69
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "4-1437290-0",
+      "family": "AMP SUPERSEAL 1.0",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-4-1437290-0.html",
+      "sources": [
+        {
+          "title": "TE Connectivity 4-1437290-0",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-4-1437290-0.html",
+          "locator": "Product features"
+        },
+        {
+          "title": "ECUMaster EMU PRO 8 Pinout v1.0",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://ecumaster.com/files/EMU_PRO/EMU_PRO_8_Pinout_v1.0.pdf",
+          "locator": "Page 1 connector part numbers; connector C pin table",
+          "revision": "1.0",
+          "fields": [
+            "partNumber",
+            "cavityCount",
+            "applicationAliases",
+            "details"
+          ]
+        },
+        {
+          "title": "TE SUPERSEAL 1.0 Connectors for Industrial & Commercial Transportation",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "documentNumber": "ict-superseal1p0-cat-a4-1-1773985-2-en",
+          "revision": "12-2025",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=9",
+          "locator": "Page 9, potting headers and plugs, 34-position rows for 4-1437290-0; 60-position compound header rows",
+          "fields": [
+            "compatibleMates",
+            "keyCode",
+            "details"
+          ],
+          "applicableVariants": [
+            "4-1437290-0",
+            "6437288-1",
+            "2-6437285-5",
+            "2-6447232-3",
+            "6437288-3",
+            "6437288-5"
+          ],
+          "lastTechnicalReview": "2026-12-08"
+        },
+        {
+          "title": "TE customer drawing - SUPER SEAL connector plug housing 34-position double",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "documentNumber": "2-1437285-3",
+          "revision": "P",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=2-1437285-3&DocType=Customer+Drawing&PartCntxt=4-1437290-0",
+          "alternateUrls": [
+            "https://datasheet.octopart.com/2-1437285-3-TE-Connectivity-datasheet-37988398.pdf#page=4"
+          ],
+          "locator": "Sheet 3 of 4 (mirror PDF page 4), section A–A, numbered right end projection, note 4 and exact variant table",
+          "fields": [
+            "compatibleMates",
+            "details",
+            "cavities",
+            "physicalFaces"
+          ],
+          "applicableVariants": [
+            "4-1437290-0",
+            "6437288-1",
+            "2-6437285-5",
+            "2-6447232-3",
+            "6437288-3",
+            "6437288-5",
+            "1437288-1",
+            "2-1437285-5",
+            "2-1447232-3",
+            "1437288-3",
+            "1437288-5"
+          ],
+          "lastTechnicalReview": "2026-12-08",
+          "notes": "Section A–A puts the wire-seal bushing on the right, matching the numbered end projection. The opposite contact end is unnumbered. Mating keys are identified separately in note 4."
+        },
+        {
+          "title": "TE Automotive Terminals & Connectors catalog",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/automotive/jpn/180525_AutomotiveConnector_web.pdf#page=96",
+          "locator": "Page 96, model-number table, 60-position lower-lock row 6437288-5 with 4-1437290-0 and 3-1437290-7",
+          "fields": [
+            "details"
+          ],
+          "lastTechnicalReview": "2026-12-08",
+          "notes": "Corroborates the exact C housing in the 60-position lower-lock row; current 12-2025 potting table prints a disputed abbreviated housing number there."
+        },
+        {
+          "title": "TE Connectivity 6437288-3",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-6437288-3.html",
+          "locator": "Product features: 60 positions, right-angle PCB orientation, 4 rows",
+          "fields": [
+            "details"
+          ],
+          "applicableVariants": [
+            "6437288-3"
+          ],
+          "lastTechnicalReview": "2026-12-08"
+        },
+        {
+          "title": "TE Connectivity 6437288-5",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-6437288-5.html",
+          "locator": "Product features: 60 positions, right-angle PCB orientation, 4 rows",
+          "fields": [
+            "details"
+          ],
+          "applicableVariants": [
+            "6437288-5"
+          ],
+          "lastTechnicalReview": "2026-12-08"
+        },
+        {
+          "title": "TE/Tyco SUPER SEAL connector plug housing instruction sheet",
+          "kind": "application",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=411-78017&DocType=Specification+Or+Standard&PartCntxt=3-1447221-3",
+          "locator": "Page 1 section 1 exact applicable products; pages 2-3 contact/plug insertion checks; page 5 section 6 housing handling",
+          "fields": [
+            "terminals",
+            "plugs",
+            "details"
+          ],
+          "applicableVariants": [
+            "4-1437290-1",
+            "1473416-1",
+            "4-1437290-0",
+            "3-1447221-3",
+            "3-1447221-4",
+            "3-1447221-5",
+            "4-1437284-3"
+          ],
+          "lastTechnicalReview": "2026-12-08",
+          "documentNumber": "411-78017",
+          "revision": "O",
+          "alternateUrls": [
+            "https://www.corsa-technic.com/item_docs/411-78017_O.pdf"
+          ],
+          "notes": "Original manufacturer instruction sheet dated 10 OCT 2001, visually reviewed from mirror; direct local TE download returned HTTP 403. Exact accessory eligibility, not unrestricted sealed wire fit."
+        },
+        {
+          "title": "TE SUPER SEAL 34-position plug housing assembly drawing",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=2-1437285-3&DocType=Customer+Drawing&PartCntxt=4-1437290-0",
+          "locator": "Sheet 3 of 4 (mirror PDF page 4), section A-A, notes 2 and 3, exact 4-1437290-0/-1 variants",
+          "fields": [
+            "details"
+          ],
+          "applicableVariants": [
+            "4-1437290-1",
+            "4-1437290-0"
+          ],
+          "lastTechnicalReview": "2026-12-08",
+          "documentNumber": "2-1437285-3",
+          "revision": "P",
+          "alternateUrls": [
+            "https://datasheet.octopart.com/2-1437285-3-TE-Connectivity-datasheet-37988398.pdf#page=4"
+          ],
+          "notes": "Original TE drawing visually checked. 34-position applicability only; 1473416 rev P note 1 refers to this drawing for other features but its position numbers are not transferable."
+        },
+        {
+          "title": "TE SUPERSEAL 1.0 connector product specification",
+          "kind": "application",
+          "authority": "manufacturer",
+          "documentNumber": "108-78140",
+          "revision": "A9",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=108-78140&DocType=Specification+Or+Standard&PartCntxt=3-1447221-5",
+          "locator": "Page 1 section 2 drawing precedence; page 2 section 3.3 D applicable conditions; page 21 product types (exact three housings, -3/-4 contacts and hole plug; -5 absent)",
+          "fields": [
+            "details"
+          ],
+          "applicableVariants": [
+            "4-1437290-1",
+            "1473416-1",
+            "4-1437290-0",
+            "3-1447221-3",
+            "3-1447221-4",
+            "4-1437284-3"
+          ],
+          "lastTechnicalReview": "2026-12-08",
+          "notes": "11 OCT 2021. Product specification general conditions do not establish every conductor/OD/cavity combination. -5 is named in 411-78017 and has a standalone crimp spec, but is not listed here and 0.3 mm2 is outside the general product conditions."
+        }
+      ],
+      "manufacturerAliases": [
+        "AMP"
+      ],
+      "contacts": "female",
+      "description": "34-position female-terminal housing, code 1",
+      "cavityCount": 34,
+      "keyCode": "1",
+      "applicationAliases": [
+        "ECUMaster EMU PRO 8",
+        "EMU PRO 8 connector C"
+      ],
+      "details": {
+        "deviceReference": "ECUMaster EMU PRO 8 connector C",
+        "deviceKeying": "2 top, 1 bottom",
+        "compoundHeaderEvidence": [
+          {
+            "partNumber": "6437288-3",
+            "totalPositions": 60,
+            "housingPositions": 34,
+            "otherHousing": "3-1437290-7",
+            "otherPositions": 26,
+            "keying": "Code 1",
+            "locking": "Upper",
+            "pcbMountOrientation": "Right angle",
+            "sourceIndex": 2,
+            "drawingSourceIndex": 3,
+            "notes": "Compound 26+34 header; not a single-housing choice.",
+            "productSourceIndex": 5
+          },
+          {
+            "partNumber": "6437288-5",
+            "totalPositions": 60,
+            "housingPositions": 34,
+            "otherHousing": "3-1437290-7",
+            "otherPositions": 26,
+            "keying": "Code 1",
+            "locking": "Lower",
+            "pcbMountOrientation": "Right angle",
+            "sourceIndex": 4,
+            "drawingSourceIndex": 3,
+            "notes": "Compound header. 12-2025 table prints 4-143790-0; exact C relationship corroborated in the TE housing drawing and 2018 automotive catalog. Not added to compatibleMates.",
+            "productSourceIndex": 6
+          }
+        ],
+        "drawingEraMateEvidence": {
+          "sourceIndex": 3,
+          "partNumbers": [
+            "1437288-1",
+            "2-1437285-5",
+            "2-1447232-3",
+            "1437288-3",
+            "1437288-5"
+          ],
+          "notes": "Drawing explicitly lists these older 34/60-position cap assemblies. Current exact product pages for single headers unavailable; lifecycle and complete attributes unknown, not added as selectable records."
+        },
+        "terminationAccessoryEvidence": {
+          "sourceIndex": 7,
+          "terminals": [
+            "3-1447221-3",
+            "3-1447221-4",
+            "3-1447221-5"
+          ],
+          "cavityPlugs": [
+            "4-1437284-3"
+          ],
+          "qualification": "Exact assembly hardware eligibility. Consult conductor-specific crimp bands and housing position/seal restrictions; no automatic sealed-fit approval. 108-78140 A9 lists -3/-4 and the plug, but not -5; the latter is named in 411-78017 and by ECUMaster; sealed 0.3 mm2 qualification remains Unknown."
+        },
+        "housingWireEvidence": {
+          "sourceIndex": 8,
+          "wireExamples": [
+            {
+              "wireType": "AVSS",
+              "conductorMinMm2": 0.5,
+              "conductorMaxMm2": 0.85,
+              "insulationMinMm": 1.6,
+              "insulationMaxMm": 1.9,
+              "positions": "All"
+            },
+            {
+              "wireType": "AVSS",
+              "conductorAreaMm2": 1.25,
+              "insulationMinMm": 2,
+              "insulationMaxMm": 2.2,
+              "manufacturerPositions": [
+                1,
+                9,
+                10,
+                17,
+                18,
+                25,
+                26,
+                34
+              ]
+            }
+          ],
+          "notes": "Drawing note 3 wire examples and insertable positions, NOT ECUMaster device pin references or a complete physical cavity map. Apply in conjunction with exact contact application rows. 0.3, 0.35, 1.0 ISO thin-wall and other undocumented combinations remain Unknown for sealed housing fit."
+        },
+        "sealArrangement": {
+          "arrangement": "Preassembled rear family-seal bushing and mating sealing ring",
+          "separatelyOrderableSeal": "Unknown",
+          "addLoosePerWireSeal": false,
+          "sourceIndex": 8,
+          "handlingSourceIndex": 7,
+          "material": "Silicone rubber (red-brown) specified on referenced assembly drawing",
+          "basis": "Exact A/C variants on 2-1437285-3 revision P sheet 3, section A-A and note 2."
+        },
+        "productSpecificationEvidence": {
+          "sourceIndex": 9,
+          "listedExactPart": true,
+          "generalConductorMinMm2": 0.5,
+          "generalConductorMaxMm2": 1.25,
+          "generalInsulationMinMm": 1.6,
+          "generalInsulationMaxMm": 2.2,
+          "qualification": "General product specification conditions only; exact drawing takes precedence and conductor-specific application rows and cavity restrictions still apply. Not a flat automatic-fit envelope."
+        }
+      },
+      "notes": "ECUMaster device pin references are not claimed to be molded housing cavity labels. Device preset and exact physical arrangement remain unverified/deferred.",
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "6437288-1",
+          "kind": "header",
+          "sourceIndex": 2,
+          "notes": "34 positions, 4 rows, upper locking, right angle board header. TE matching table key 1; exact product page confirms orientation."
+        },
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "2-6437285-5",
+          "kind": "header",
+          "sourceIndex": 2,
+          "notes": "34 positions, 4 rows, lower locking, right angle board header. TE matching table key 1; exact product page confirms orientation."
+        },
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "2-6447232-3",
+          "kind": "header",
+          "sourceIndex": 2,
+          "notes": "34 positions, 4 rows, upper locking, vertical board header. TE matching table key 1; exact product page confirms orientation."
+        }
+      ],
+      "terminals": [
+        "3-1447221-3",
+        "3-1447221-4",
+        "3-1447221-5"
+      ],
+      "plugs": [
+        "4-1437284-3"
+      ],
+      "cavities": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "27",
+        "28",
+        "29",
+        "30",
+        "31",
+        "32",
+        "33",
+        "34"
+      ],
+      "physicalFaces": [
+        {
+          "view": "wire-entry",
+          "sourceIndex": 3,
+          "keying": "Latch up; exact variant mating key count 2 upper / 1 lower (separate note 4 view).",
+          "outline": [
+            {
+              "x": 0.03,
+              "y": 0.38
+            },
+            {
+              "x": 0.08,
+              "y": 0.26
+            },
+            {
+              "x": 0.17,
+              "y": 0.21
+            },
+            {
+              "x": 0.27,
+              "y": 0.21
+            },
+            {
+              "x": 0.27,
+              "y": 0.08
+            },
+            {
+              "x": 0.73,
+              "y": 0.08
+            },
+            {
+              "x": 0.73,
+              "y": 0.21
+            },
+            {
+              "x": 0.83,
+              "y": 0.21
+            },
+            {
+              "x": 0.92,
+              "y": 0.26
+            },
+            {
+              "x": 0.97,
+              "y": 0.38
+            },
+            {
+              "x": 0.97,
+              "y": 0.73
+            },
+            {
+              "x": 0.92,
+              "y": 0.85
+            },
+            {
+              "x": 0.83,
+              "y": 0.9
+            },
+            {
+              "x": 0.66,
+              "y": 0.9
+            },
+            {
+              "x": 0.66,
+              "y": 0.96
+            },
+            {
+              "x": 0.34,
+              "y": 0.96
+            },
+            {
+              "x": 0.34,
+              "y": 0.9
+            },
+            {
+              "x": 0.17,
+              "y": 0.9
+            },
+            {
+              "x": 0.08,
+              "y": 0.85
+            },
+            {
+              "x": 0.03,
+              "y": 0.73
+            }
+          ],
+          "insertOutline": [
+            {
+              "x": 0.16,
+              "y": 0.34
+            },
+            {
+              "x": 0.84,
+              "y": 0.34
+            },
+            {
+              "x": 0.84,
+              "y": 0.79
+            },
+            {
+              "x": 0.16,
+              "y": 0.79
+            }
+          ],
+          "keyOutline": [
+            {
+              "x": 0.27,
+              "y": 0.08
+            },
+            {
+              "x": 0.73,
+              "y": 0.08
+            },
+            {
+              "x": 0.73,
+              "y": 0.27
+            },
+            {
+              "x": 0.27,
+              "y": 0.27
+            }
+          ],
+          "cavities": [
+            {
+              "label": "1",
+              "x": 0.192,
+              "y": 0.41
+            },
+            {
+              "label": "2",
+              "x": 0.269,
+              "y": 0.41
+            },
+            {
+              "label": "3",
+              "x": 0.346,
+              "y": 0.41
+            },
+            {
+              "label": "4",
+              "x": 0.423,
+              "y": 0.41
+            },
+            {
+              "label": "5",
+              "x": 0.5,
+              "y": 0.41
+            },
+            {
+              "label": "6",
+              "x": 0.577,
+              "y": 0.41
+            },
+            {
+              "label": "7",
+              "x": 0.654,
+              "y": 0.41
+            },
+            {
+              "label": "8",
+              "x": 0.731,
+              "y": 0.41
+            },
+            {
+              "label": "9",
+              "x": 0.808,
+              "y": 0.41
+            },
+            {
+              "label": "10",
+              "x": 0.2305,
+              "y": 0.5
+            },
+            {
+              "label": "11",
+              "x": 0.3075,
+              "y": 0.5
+            },
+            {
+              "label": "12",
+              "x": 0.3845,
+              "y": 0.5
+            },
+            {
+              "label": "13",
+              "x": 0.4615,
+              "y": 0.5
+            },
+            {
+              "label": "14",
+              "x": 0.5385,
+              "y": 0.5
+            },
+            {
+              "label": "15",
+              "x": 0.6155,
+              "y": 0.5
+            },
+            {
+              "label": "16",
+              "x": 0.6925,
+              "y": 0.5
+            },
+            {
+              "label": "17",
+              "x": 0.7695,
+              "y": 0.5
+            },
+            {
+              "label": "18",
+              "x": 0.2305,
+              "y": 0.6
+            },
+            {
+              "label": "19",
+              "x": 0.3075,
+              "y": 0.6
+            },
+            {
+              "label": "20",
+              "x": 0.3845,
+              "y": 0.6
+            },
+            {
+              "label": "21",
+              "x": 0.4615,
+              "y": 0.6
+            },
+            {
+              "label": "22",
+              "x": 0.5385,
+              "y": 0.6
+            },
+            {
+              "label": "23",
+              "x": 0.6155,
+              "y": 0.6
+            },
+            {
+              "label": "24",
+              "x": 0.6925,
+              "y": 0.6
+            },
+            {
+              "label": "25",
+              "x": 0.7695,
+              "y": 0.6
+            },
+            {
+              "label": "26",
+              "x": 0.192,
+              "y": 0.69
+            },
+            {
+              "label": "27",
+              "x": 0.269,
+              "y": 0.69
+            },
+            {
+              "label": "28",
+              "x": 0.346,
+              "y": 0.69
+            },
+            {
+              "label": "29",
+              "x": 0.423,
+              "y": 0.69
+            },
+            {
+              "label": "30",
+              "x": 0.5,
+              "y": 0.69
+            },
+            {
+              "label": "31",
+              "x": 0.577,
+              "y": 0.69
+            },
+            {
+              "label": "32",
+              "x": 0.654,
+              "y": 0.69
+            },
+            {
+              "label": "33",
+              "x": 0.731,
+              "y": 0.69
+            },
+            {
+              "label": "34",
+              "x": 0.808,
+              "y": 0.69
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "terminal",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "0460-215-16141",
+      "family": "DEUTSCH size 16",
+      "description": "Size 16 solid nickel-plated pin contact for 14 AWG",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-0460-215-16141.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity 0460-215-16141",
+          "url": "https://www.te.com/en/product-0460-215-16141.html",
+          "locator": "Exact product features"
+        }
+      ],
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "wireFrom": "14 AWG",
+      "wireTo": "14 AWG",
+      "barrel": "closed",
+      "plating": "Nickel",
+      "details": {
+        "contactSize": "16",
+        "contactForm": "pin"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "terminal",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "0462-209-16141",
+      "family": "DEUTSCH size 16",
+      "description": "Size 16 solid nickel-plated socket contact for 14 AWG",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-0462-209-16141.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity 0462-209-16141",
+          "url": "https://www.te.com/en/product-0462-209-16141.html",
+          "locator": "Exact product features"
+        }
+      ],
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "wireFrom": "14 AWG",
+      "wireTo": "14 AWG",
+      "barrel": "closed",
+      "plating": "Nickel",
+      "details": {
+        "contactSize": "16",
+        "contactForm": "socket"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "sleeving",
+      "type": "self-wrap-sleeve",
+      "manufacturer": "Techflex",
+      "partNumber": "F6N0.25BK",
+      "family": "Flexo F6",
+      "description": "Black 1/4-inch nominal self-wrapping PET sleeving",
+      "verification": "source-backed",
+      "productUrl": "https://www.techflex.com/general-purpose/flexo-f6?product_selected=F6N0.25BK",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Techflex F6N0.25BK",
+          "url": "https://www.techflex.com/general-purpose/flexo-f6?product_selected=F6N0.25BK",
+          "locator": "F6N0.25 size row, maximum wall and black (BK) color"
+        }
+      ],
+      "color": "Black",
+      "material": "PET",
+      "nominalDiameterMm": 6.35,
+      "details": {
+        "maximumWallMm": 0.635,
+        "dimensionBasis": "Nominal diameter; maximum wall is the stock dimension."
+      },
+      "notes": "Check wrap overlap and assembled fit at installation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "backshell",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "1011-235-0405",
+      "family": "DEUTSCH DT",
+      "description": "Straight four-position backshell for DT06-4S",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-1011-235-0405.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity 1011-235-0405",
+          "url": "https://www.te.com/en/product-1011-235-0405.html",
+          "locator": "Exact product features"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=107",
+          "locator": "Page 107, DT backshell table, 1011-235-0405 and DT06-4S"
+        }
+      ],
+      "color": "Black",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "compatibleConnectors": [
+        "DT06-4S"
+      ],
+      "details": {
+        "angleDeg": 180
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "heat-shrink",
+      "type": "shrink-tubing",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "NB12034001",
+      "family": "RAYCHEM ATUM",
+      "description": "ATUM-9/3-0-SP black adhesive-lined heat shrink",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-NB12034001.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity NB12034001",
+          "url": "https://www.te.com/en/product-NB12034001.html",
+          "locator": "Exact product features"
+        }
+      ],
+      "color": "Black",
+      "expandedMm": 9,
+      "recoveredMm": 3,
+      "walls": 2,
+      "optical": "opaque",
+      "applicationAliases": [
+        "ATUM-9/3-0-SP"
+      ],
+      "construction": "Dual wall",
+      "details": {
+        "shrinkRatio": "3:1"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "labels-markers",
+      "type": "continuous-label",
+      "manufacturer": "DYMO",
+      "partNumber": "18438",
+      "family": "RHINO Industrial Vinyl",
+      "description": "Red continuous vinyl label cartridge, 12 mm",
+      "verification": "source-backed",
+      "productUrl": "https://download.dymo.com/dymo/Sell%20Sheets/Rhino_6000_Product_Sheet_US.pdf#page=2",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "DYMO 18438",
+          "url": "https://download.dymo.com/dymo/Sell%20Sheets/Rhino_6000_Product_Sheet_US.pdf#page=2",
+          "locator": "Sheet 2 vinyl ordering table, red 12 mm by 18 ft"
+        }
+      ],
+      "color": "Red",
+      "material": "Vinyl",
+      "widthMm": 12,
+      "packageLengthMm": 5486.4,
+      "details": {
+        "stockWidthMm": 12,
+        "printer": "RHINO 6000"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "tape-wrap",
+      "type": "tape",
+      "manufacturer": "3M",
+      "partNumber": "7100005959",
+      "family": "Scotch 2228",
+      "description": "Black rubber mastic electrical tape, 2 in × 3 ft",
+      "verification": "source-backed",
+      "productUrl": "https://www.3m.com/3M/en_US/p/dc/v000180613/",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "3M 7100005959",
+          "url": "https://www.3m.com/3M/en_US/p/dc/v000180613/",
+          "locator": "Exact product features"
+        }
+      ],
+      "color": "Black",
+      "tapeWidthMm": 50.8,
+      "packageLengthMm": 914.4,
+      "tapeThicknessMm": 1.65,
+      "details": {
+        "dimensionBasis": "Stock thickness without release liner. Application compression varies."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "lacing-ties",
+      "type": "tie",
+      "manufacturer": "HellermannTyton",
+      "partNumber": "111-03011",
+      "family": "T30R",
+      "description": "Black PA66 inside-serrated cable tie",
+      "verification": "source-backed",
+      "productUrl": "https://www.hellermanntyton.com/products/cable-ties-inside-serrated/t30r/111-03011",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "HellermannTyton 111-03011",
+          "url": "https://www.hellermanntyton.com/products/cable-ties-inside-serrated/t30r/111-03011",
+          "locator": "Exact product features"
+        }
+      ],
+      "material": "PA66",
+      "color": "Black",
+      "lengthMm": 150,
+      "widthMm": 3.5,
+      "applicationMinMm": 1.5,
+      "applicationMaxMm": 35,
+      "breakStrengthN": 135,
+      "details": {
+        "strengthQualifier": "Minimum tensile strength"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "crimp-terminations",
+      "type": "ring",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "60772-2",
+      "family": "Open-barrel ring tongue",
+      "description": "Tin-plated uninsulated ring for #10 stud",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-60772-2.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity 60772-2",
+          "url": "https://www.te.com/en/product-60772-2.html",
+          "locator": "Exact product features"
+        }
+      ],
+      "studMm": 5,
+      "wireFrom": "18 AWG",
+      "wireTo": "14 AWG",
+      "insulationMinMm": 2.54,
+      "insulationMaxMm": 3.56,
+      "barrel": "open",
+      "plating": "Tin",
+      "insulated": false,
+      "lengthMm": 18.54,
+      "serviceMinC": -40,
+      "serviceMaxC": 110
+    },
+    {
+      "schemaVersion": 1,
+      "category": "splices-shield-terminations",
+      "type": "splice",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "CN1020-000",
+      "family": "RAYCHEM Cold Applied Splices",
+      "description": "D-436-36-COLD in-line splice",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-CN1020-000.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity CN1020-000",
+          "url": "https://www.te.com/en/product-CN1020-000.html",
+          "locator": "Exact product features"
+        }
+      ],
+      "wireFrom": "26 AWG",
+      "wireTo": "20 AWG",
+      "lengthMm": 38.1,
+      "applicationAliases": [
+        "D-436-36-COLD"
+      ],
+      "details": {
+        "conductorAreaMinMm2": 0.15,
+        "conductorAreaMaxMm2": 0.61
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "adhesives",
+      "type": "adhesive",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "583393-000",
+      "family": "RAYCHEM S1125",
+      "description": "S1125-KIT-5 two-part epoxy adhesive",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-583393-000.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity 583393-000",
+          "url": "https://www.te.com/en/product-583393-000.html",
+          "locator": "Exact product features"
+        }
+      ],
+      "applicationAliases": [
+        "S1125-KIT-5"
+      ],
+      "construction": "Two-part epoxy",
+      "serviceMaxC": 150,
+      "details": {
+        "cureConditions": "20 °C for 24 h or 85 °C for 1 h",
+        "workingTimeMin": 90
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "mounting-hardware",
+      "type": "clamp",
+      "manufacturer": "HellermannTyton",
+      "partNumber": "151-01493",
+      "family": "Ratchet P-Clamp C",
+      "description": "RCC90SM10 short 90° M10 ratchet clamp",
+      "verification": "source-backed",
+      "productUrl": "https://www.hellermanntyton.com/binaries/content/assets/downloads/com/15-brochures/ht_ratchet_p_clamp_brochure_com.pdf#page=19",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "HellermannTyton 151-01493",
+          "url": "https://www.hellermanntyton.com/binaries/content/assets/downloads/com/15-brochures/ht_ratchet_p_clamp_brochure_com.pdf#page=19",
+          "locator": "Page 19 C series table, RCC90SM10 / 151-01493"
+        }
+      ],
+      "applicationMinMm": 19.4,
+      "applicationMaxMm": 36,
+      "studMm": 10.29,
+      "color": "Black",
+      "applicationAliases": [
+        "RCC90SM10"
+      ],
+      "material": "PA66HIRHSUV, steel, zinc",
+      "details": {
+        "mountAngleDeg": 90,
+        "studDesignation": "M10"
+      }
+    }
+  ]
+}

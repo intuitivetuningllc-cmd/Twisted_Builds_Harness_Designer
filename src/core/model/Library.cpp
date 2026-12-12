@@ -455,6 +455,8 @@ CatalogSelection catalogSelection(const Library &library, const QJsonObject &par
     if (chosen(catalogClampParts(library))) return {Path::Clamp, {}};
     if (chosen(catalogAccessoryParts(library, AccessoryKind::Label))) return {Path::Label, {}};
     if (chosen(catalogAccessoryParts(library, AccessoryKind::Tie))) return {Path::Tie, {}};
+    if (part.value(u"category").toString() == u"lacing-ties" && partType(part) == u"lacing"
+        && catalogPartByReference(library, ref)) return {Path::Lacing, {}};
     if (partType(part) == u"backshell") {
         QStringList contexts;
         for (const auto &housing : library.catalogParts) {

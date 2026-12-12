@@ -5,6 +5,7 @@
 
 #include "LibraryStore.h"
 #include "io/PartsCsv.h"
+#include "model/DiagnosticCode.h"
 #include "model/Library.h"
 
 #include <QCheckBox>
@@ -303,13 +304,11 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     auto *packs = new QMenu(bundled);
     auto openPack = [this](const QString &path) { reviewMissingPacks({path}); };
     const auto bundledPaths = libraryStore::bundledCatalogPaths();
-    packs->addAction(tr("Review All Missing Library Updates"), this, [this, bundledPaths] {
-        auto paths = bundledPaths;
-        paths.append(libraryStore::bundledPro8UpdatePath());
-        paths.append(libraryStore::bundledLabelMaterialsPath());
-        paths.append(libraryStore::bundledDr25Path());
-        paths.append(libraryStore::bundledDr25ExpandedPath());
-        reviewMissingPacks(paths);
+    packs->addAction(tr("Review All Missing Library Updates"), this, [this] {
+        reviewMissingPacks(libraryStore::bundledReviewPaths(), true);
+    });
+    packs->addAction(tr("Review CatalogReview1.24 parts and drawings"), this, [this] {
+        reviewMissingPacks({libraryStore::bundledCatalogReview124Path()}, true);
     });
     packs->addSeparator();
     packs->addAction(tr("Review missing Nomex sleeving records"), this, [openPack, bundledPaths] {
@@ -334,25 +333,19 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
         openPack(libraryStore::bundledLabelMaterialsPath());
     });
     packs->addAction(tr("Review missing installed lacing materials"), this, [openPack] {
-        openPack(QStringLiteral(":/catalog/updates/lacing-materials-2026-12.json"));
+        openPack(libraryStore::bundledLacingPath());
+    });
+    packs->addAction(tr("Review DTM 12-way D-key parts and updates"), this, [this] {
+        reviewMissingPacks({libraryStore::bundledDtmKeyDPath()}, true);
     });
     packs->addAction(tr("Review missing DR-25 full size range"), this, [openPack] {
         openPack(libraryStore::bundledDr25ExpandedPath());
     });
     packs->addAction(tr("Review DR-25 size and dimensional update"), this, [this] {
-        QFile file(libraryStore::bundledDr25Path());
-        if (!file.open(QIODevice::ReadOnly)) { QMessageBox::warning(this, tr("Library update failed"), file.errorString()); return; }
-        reviewImport(file.readAll(), true, false, false);
+        reviewMissingPacks({libraryStore::bundledDr25Path()}, true);
     });
     packs->addAction(tr("Review Pro8 connector and termination update"), this, [this] {
-        QFile file(libraryStore::bundledPro8UpdatePath());
-        if (!file.open(QIODevice::ReadOnly)) {
-            QMessageBox::warning(this, tr("Library update failed"), file.errorString());
-            return;
-        }
-        // This cumulative pack includes changed housings, not just missing
-        // identities. Use the normal explicit import/conflict preview.
-        reviewImport(file.readAll(), true, false, false);
+        reviewMissingPacks({libraryStore::bundledPro8UpdatePath()}, true);
     });
     packs->addAction(tr("Import an offline pack or CSV…"), this, &CatalogPage::importFile);
     packs->addSeparator();
@@ -558,6 +551,7 @@ void CatalogPage::showDetails()
         case Path::Backshell: availability = tr("Available: select a connector assigned to %1, then Properties > Backshell > Catalog… (documented compatible choices). Documented compatibility is not universal fit.").arg(selection.contexts.join(u"; "_s)); break;
         case Path::Label: availability = tr("Available: select a Label in Layout > Properties > Catalog… beside Part number (Choose Label Stock from Catalog). Stock selection does not set coverage or dimensions."); break;
         case Path::Tie: availability = tr("Available: select a Zip tie / strain relief in Layout > Properties > Catalog… beside Part number (Choose Cable Tie from Catalog). One placed tie is one piece; package quantity is separate."); break;
+        case Path::Lacing: availability = tr("Available: select a branch in Layout > Manage Layers… > Add Installed Lacing. Measure the installed peak for bundle sizing."); break;
         case Path::None: {
             const auto type = part.value(u"type").toString();
             const auto category = part.value(u"category").toString();
@@ -745,6 +739,10 @@ void CatalogPage::remove()
         auto after = *current;
         const QString key = cat::identity(part);
         std::erase_if(after.catalogParts, [&](const auto &entry) { return cat::identity(entry) == key; });
+        auto deleted = after.libraryExtra.value(u"deletedCatalogIdentities").toArray();
+        if (!deleted.contains(key))
+            deleted.append(key);
+        after.libraryExtra[u"deletedCatalogIdentities"] = deleted;
         change(*current, std::move(after), tr("Delete catalog part"));
     }
 }
@@ -795,7 +793,7 @@ void CatalogPage::importFile()
         QMessageBox::warning(this, tr("Import Catalog"), file.errorString());
 }
 
-void CatalogPage::reviewMissingPacks(const QStringList &paths)
+void CatalogPage::reviewMissingPacks(const QStringList &paths, bool includeChanges)
 {
     const auto current = m_read();
     if (!current) return;
@@ -836,7 +834,7 @@ void CatalogPage::reviewMissingPacks(const QStringList &paths)
         return;
     }
     auto combined = cat::previewCsv(cat::exportCsv(candidates), *current);
-    reviewPreview(*current, std::move(combined), {}, true, false);
+    reviewPreview(*current, std::move(combined), {}, true, false, includeChanges);
 }
 
 void CatalogPage::reviewImport(const QByteArray &data, bool pack, bool legacy, bool missingOnly)
@@ -872,31 +870,44 @@ void CatalogPage::reviewImport(const QByteArray &data, bool pack, bool legacy, b
     reviewPreview(*current, std::move(preview), legacyProblems, missingOnly, legacy);
 }
 
-void CatalogPage::reviewPreview(const Library &current, cat::Preview preview, const QStringList &legacyProblems, bool missingOnly, bool legacy)
+void CatalogPage::reviewPreview(const Library &current, cat::Preview preview, const QStringList &legacyProblems,
+                                bool bundled, bool legacy, bool includeChanges)
 {
     if (current != m_library) m_history->clear();
     if (!preview.error.isEmpty()) {
         QMessageBox::warning(this, tr("Import Catalog"), preview.error);
         return;
     }
-    if (missingOnly) {
+    if (bundled) {
         std::erase_if(preview.rows, [&](const cat::Row &row) {
             if (row.change == cat::Change::Add) return false;
+            if (includeChanges && (row.change == cat::Change::Conflict || row.change == cat::Change::Locked))
+                return false;
             if (row.change == cat::Change::Invalid) ++preview.rejected;
             else ++preview.skipped;
             return true;
         });
         if (preview.rows.empty()) {
-            QMessageBox::information(this, tr("Bundled Catalog"), tr("No missing records. 0 records added, 0 changed, %1 skipped, %2 rejected.").arg(preview.skipped).arg(preview.rejected));
+            const QString message = includeChanges ? tr("No missing records or changed values.") : tr("No missing records.");
+            QMessageBox::information(this, tr("Bundled Catalog"),
+                message + u' ' + tr("0 records added, 0 changed, %1 skipped, %2 rejected.").arg(preview.skipped).arg(preview.rejected));
             return;
         }
+        const auto rank = [](const cat::Row &row) {
+            if (row.change == cat::Change::Add) return 0;
+            if (row.change == cat::Change::Conflict) return 1;
+            return 2;
+        };
+        std::stable_sort(preview.rows.begin(), preview.rows.end(),
+            [&](const auto &left, const auto &right) { return rank(left) < rank(right); });
     }
     QDialog dialog(this);
-    dialog.setWindowTitle(missingOnly ? tr("Review Missing Bundled Records") : tr("Review Catalog Import"));
+    dialog.setWindowTitle(includeChanges ? tr("Review Bundled Library Updates")
+        : bundled ? tr("Review Missing Bundled Records") : tr("Review Catalog Import"));
     dialog.resize(880, 540);
     auto *layout = new QVBoxLayout(&dialog);
-    auto *summary = new QLabel(missingOnly
-        ? tr("New packs are selected. Previously installed packs are unchecked to protect deliberate deletions. Review the selection before applying.")
+    auto *summary = new QLabel(bundled
+        ? tr("Missing records appear first. Changes to existing values and previously installed or removed records start unchecked.")
         : tr("New rows are selected. Existing values are kept unless you select a conflict."), &dialog);
     summary->setWordWrap(true);
     layout->addWidget(summary);
@@ -907,22 +918,28 @@ void CatalogPage::reviewPreview(const Library &current, cat::Preview preview, co
         layout->addWidget(new QLabel(tr("Pack %1").arg(preview.packVersion), &dialog));
     auto *table = new QTableWidget(0, 5, &dialog);
     table->setAccessibleName(tr("Import decisions"));
-    table->setHorizontalHeaderLabels({tr("Apply"), missingOnly ? tr("Pack") : tr("Line"), tr("Result"), tr("Part"), tr("Details")});
+    table->setHorizontalHeaderLabels({tr("Apply"), bundled ? tr("Pack") : tr("Line"), tr("Result"), tr("Part"), tr("Details")});
     table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     table->setSelectionBehavior(QAbstractItemView::SelectRows);
     table->horizontalHeader()->setStretchLastSection(true);
     layout->addWidget(table, 1);
-    auto *diff = new QPlainTextEdit(&dialog);
+    auto *diff = new QTableWidget(0, 3, &dialog);
     diff->setAccessibleName(tr("Existing and incoming values"));
-    diff->setReadOnly(true);
+    diff->setHorizontalHeaderLabels({tr("Field"), tr("Existing"), tr("Incoming")});
+    diff->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    diff->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     layout->addWidget(diff, 1);
+    auto *showAll = new QCheckBox(tr("Show unchanged fields"), &dialog);
+    layout->addWidget(showAll);
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Apply | QDialogButtonBox::Cancel, &dialog);
     layout->addWidget(buttons);
+    const auto deleted = current.libraryExtra.value(u"deletedCatalogIdentities").toArray();
     for (const auto &row : preview.rows) {
         const int index = table->rowCount();
         table->insertRow(index);
         auto *choice = new QTableWidgetItem;
         const QString version = row.incoming.value(u"packVersion").toString();
+        const bool deliberatelyDeleted = deleted.contains(cat::identity(row.incoming));
         bool previouslyInstalled = current.catalogVersions.contains(version) || std::any_of(current.catalogParts.begin(), current.catalogParts.end(), [&](const auto &p) {
             return !version.isEmpty() && p.value(u"packVersion").toString() == version;
         });
@@ -930,7 +947,8 @@ void CatalogPage::reviewPreview(const Library &current, cat::Preview preview, co
         // even if the newer pack has never been installed. Review, don't
         // preselect it merely because its approved definition changed.
         const auto pn = row.incoming.value(u"partNumber").toString();
-        if (version == u"te-pro8-abc-termination-2026-12.1") {
+        if (version == u"te-pro8-abc-termination-2026-12.1" ||
+            (version == u"catalog-review-1-24-2026-12.1" && (pn == u"4-1437290-1" || pn == u"4-1437290-0"))) {
             const auto olderPackInstalled=[&](const QString &oldVersion){
                 return current.catalogVersions.contains(oldVersion)||std::any_of(current.catalogParts.begin(),current.catalogParts.end(),[&](const auto &part){
                     return part.value(u"packVersion").toString()==oldVersion;
@@ -940,22 +958,35 @@ void CatalogPage::reviewPreview(const Library &current, cat::Preview preview, co
             const bool priorBcIdentity=pn==u"1473416-1"||pn==u"4-1437290-0"||pn==u"6473423-1"||pn==u"6473418-2"
                 ||pn==u"6437288-1"||pn==u"2-6437285-5"||pn==u"2-6447232-3";
             previouslyInstalled |= (originalHousing&&olderPackInstalled(u"te-connectors-2026-12.2"_s))
-                ||(priorBcIdentity&&olderPackInstalled(u"te-pro8-bc-mates-2026-12.1"_s));
+                ||(priorBcIdentity&&olderPackInstalled(u"te-pro8-bc-mates-2026-12.1"_s))
+                ||(originalHousing&&olderPackInstalled(u"te-pro8-abc-termination-2026-12.1"_s));
+        }
+        if (version == u"te-dtm-12-key-d-2026-12.1" &&
+            (pn == u"DTM04-12PD" || pn == u"DTM06-12SD" || pn == u"0413-204-2005")) {
+            previouslyInstalled |= std::any_of(current.catalogVersions.begin(), current.catalogVersions.end(),
+                [](const QString &v) { return v.startsWith(u"te-connectors-2026-12.") || v.startsWith(u"hardware-2026-12."); });
         }
         if (row.change == cat::Change::Add || row.change == cat::Change::Conflict)
-            choice->setCheckState(row.change == cat::Change::Add && (!missingOnly || !previouslyInstalled) ? Qt::Checked : Qt::Unchecked);
+            choice->setCheckState(row.change == cat::Change::Add &&
+                (!bundled || (!previouslyInstalled && !deliberatelyDeleted)) ? Qt::Checked : Qt::Unchecked);
         table->setItem(index, 0, choice);
-        table->setItem(index, 1, new QTableWidgetItem(missingOnly ? version : legacy ? QString() : QString::number(row.line)));
-        table->setItem(index, 2, new QTableWidgetItem(changeLabel(row.change)));
+        table->setItem(index, 1, new QTableWidgetItem(bundled ? version : legacy ? QString() : QString::number(row.line)));
+        table->setItem(index, 2, new QTableWidgetItem(bundled && row.change == cat::Change::Add ? tr("Missing")
+            : bundled && row.change == cat::Change::Conflict ? tr("Changed") : changeLabel(row.change)));
         table->setItem(index, 3, new QTableWidgetItem(partLabel(row.incoming)));
         QString message = row.message;
+        if (bundled && deliberatelyDeleted && row.change == cat::Change::Add)
+            message = tr("Previously deleted. Select this row to restore it.");
         if (row.change == cat::Change::Conflict) {
             auto before = row.existing;
             auto after = row.incoming;
             before.remove(u"packVersion");
             after.remove(u"packVersion");
             if (before == after) message = tr("Only pack version differs; existing record may be kept.");
+            message = withDiagnostic(DiagnosticCode::ImportConflict, message.isEmpty() ? tr("Existing values differ.") : message);
         }
+        if (row.change == cat::Change::Locked)
+            message = withDiagnostic(DiagnosticCode::ImportLocked, tr("The existing record is locked."));
         table->setItem(index, 4, new QTableWidgetItem(message));
     }
     for (const auto &problem : legacyProblems) {
@@ -972,30 +1003,52 @@ void CatalogPage::reviewPreview(const Library &current, cat::Preview preview, co
         return count;
     };
     connect(table, &QTableWidget::itemChanged, &dialog, [countSelection] { countSelection(); });
-    if (missingOnly) {
+    if (bundled) {
         auto *actions = new QHBoxLayout;
         auto *selectAll = new QPushButton(tr("Select All Missing"), &dialog);
         auto *deselect = new QPushButton(tr("Deselect All"), &dialog);
         actions->addWidget(selectAll); actions->addWidget(deselect); actions->addStretch();
         layout->insertLayout(layout->count()-1, actions);
         connect(selectAll, &QPushButton::clicked, &dialog, [&] {
-            for (int i=0; i<int(preview.rows.size()); ++i) if (preview.rows[size_t(i)].change == cat::Change::Add) table->item(i,0)->setCheckState(Qt::Checked);
+            for (int i=0; i<int(preview.rows.size()); ++i) {
+                const auto &row = preview.rows[size_t(i)];
+                if (row.change == cat::Change::Add && !deleted.contains(cat::identity(row.incoming)))
+                    table->item(i,0)->setCheckState(Qt::Checked);
+            }
         });
         connect(deselect, &QPushButton::clicked, &dialog, [&] {
             for (int i=0; i<int(preview.rows.size()); ++i) table->item(i,0)->setCheckState(Qt::Unchecked);
         });
     }
     countSelection();
-    connect(table, &QTableWidget::currentCellChanged, &dialog, [&](int row) {
-        if (row < 0 || size_t(row) >= preview.rows.size()) {
-            diff->clear();
+    const auto updateDiff = [&] {
+        const int row = table->currentRow();
+        diff->setRowCount(0);
+        if (row < 0 || size_t(row) >= preview.rows.size())
             return;
-        }
         const auto &entry = preview.rows[size_t(row)];
-        diff->setPlainText(tr("Existing\n%1\nIncoming\n%2")
-            .arg(QString::fromUtf8(QJsonDocument(entry.existing).toJson()),
-                 QString::fromUtf8(QJsonDocument(entry.incoming).toJson())));
-    });
+        for (const auto &field : cat::fields()) {
+            const auto key = QLatin1StringView(field.key);
+            const auto previous = entry.existing.value(key);
+            const auto incoming = entry.incoming.value(key);
+            if ((!showAll->isChecked() && previous == incoming) || (previous.isUndefined() && incoming.isUndefined()))
+                continue;
+            const int next = diff->rowCount();
+            diff->insertRow(next);
+            diff->setItem(next, 0, new QTableWidgetItem(QString::fromLatin1(field.header)));
+            for (const auto &[column, value] : {std::pair{1, previous}, std::pair{2, incoming}}) {
+                const QString displayed = value.isUndefined() ? tr("—") : displayValue(value);
+                auto *cell = new QTableWidgetItem(displayed);
+                cell->setToolTip(displayed);
+                diff->setItem(next, column, cell);
+            }
+        }
+        diff->resizeRowsToContents();
+    };
+    connect(table, &QTableWidget::currentCellChanged, &dialog, updateDiff);
+    connect(showAll, &QCheckBox::toggled, &dialog, updateDiff);
+    if (!preview.rows.empty())
+        table->setCurrentCell(0, 3);
     connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
     connect(buttons->button(QDialogButtonBox::Apply), &QPushButton::clicked, &dialog, [&] {
         if (countSelection() == 0) {
