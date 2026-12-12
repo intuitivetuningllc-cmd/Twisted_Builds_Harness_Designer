@@ -185,7 +185,7 @@ jobs:
           foreach ($file in @('Pro8_Blank_Test.tbh','Pro8_Grouped_Test.tbh','Pro8_Existing_Wiring_Test.tbh','Pro8_Dual_ECU_Test.tbh','01-search-pro8.png','02-complete-ecu-result.png','02-package-review.png','03-three-connectors.png','04-base-functions.png','05-circuit-edited.png','06-reopened.png')) {
             if (-not (Test-Path -LiteralPath (Join-Path $env:TBH_PRO8_EVIDENCE_DIR $file))) { throw "Missing PRO 8 evidence: $file" }
           }
-          foreach ($file in @('Pro8_Partly_Wired_Test.tbh','07-Pro8-A-reference.png','07-Pro8-B-reference.png','07-Pro8-C-reference.png','08-Pro8-A-wire-entry.png','08-Pro8-C-wire-entry.png','09-help-error-codes.png','10-help-best-workflow.png','11-library-update-review.png')) {
+          foreach ($file in @('Pro8_Partly_Wired_Test.tbh','CatalogReview124_Terminations_Test.tbh','07-Pro8-A-reference.png','07-Pro8-B-reference.png','07-Pro8-C-reference.png','08-Pro8-A-wire-entry.png','08-Pro8-C-wire-entry.png','09-help-error-codes.png','10-help-best-workflow.png','11-library-update-review.png')) {
             if (-not (Test-Path -LiteralPath (Join-Path $env:TBH_PRO8_EVIDENCE_DIR $file))) { throw "Missing CatalogReview1.24 evidence: $file" }
           }
       - name: Diagnose Windows Qt test failures

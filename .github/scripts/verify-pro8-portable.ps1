@@ -8,7 +8,7 @@ param(
     [Parameter(Mandatory)][string]$Evidence
 )
 $ErrorActionPreference = 'Stop'
-Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Windows.Forms, System.IO.Compression.FileSystem
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Windows.Forms, System.IO.Compression.FileSystem, System.Drawing
 Add-Type @"
 using System;
 using System.Runtime.InteropServices;
@@ -66,6 +66,25 @@ function Invoke-AppButton([System.Diagnostics.Process]$App, [System.Windows.Auto
     }
     [TbhPro8Native]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero)
     [TbhPro8Native]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero)
+}
+
+function Save-AppScreenshot([System.Diagnostics.Process]$App, [string]$Path) {
+    $foreground = [TbhPro8Native]::GetForegroundWindow()
+    [uint32]$owner = 0
+    $null = [TbhPro8Native]::GetWindowThreadProcessId($foreground, [ref]$owner)
+    if ($owner -ne $App.Id) { throw 'The screenshot window is not owned by the packaged application.' }
+    $window = [System.Windows.Automation.AutomationElement]::FromHandle($foreground)
+    $bounds = $window.Current.BoundingRectangle
+    if ($bounds.IsEmpty) { throw 'The packaged window has no visible bounds.' }
+    $bitmap = [System.Drawing.Bitmap]::new([int]$bounds.Width, [int]$bounds.Height)
+    $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+    try {
+        $graphics.CopyFromScreen([int]$bounds.X, [int]$bounds.Y, 0, 0, $bitmap.Size)
+        $bitmap.Save($Path, [System.Drawing.Imaging.ImageFormat]::Png)
+    } finally {
+        $graphics.Dispose()
+        $bitmap.Dispose()
+    }
 }
 
 $Exe = (Resolve-Path -LiteralPath $Exe).Path
@@ -174,6 +193,32 @@ try {
     if ((Get-FileHash -LiteralPath $Blank).Hash -ne $originalHash) { throw 'The source fixture was modified.' }
     "Packaged EXE placed and saved A/B/C, 94/94 functions, one device identity, zero wires. Original fixture unchanged." |
         Tee-Object -FilePath (Join-Path $Evidence 'packaged-pro8-workflow.txt')
+    if ($PreviewName -eq 'CatalogReview1.24') {
+        Send-AppKeys $app '%h'
+        Send-AppKeys $app 'e'
+        $search = Wait-For {
+            $foreground = [TbhPro8Native]::GetForegroundWindow()
+            if ($foreground -ne $handle) {
+                Find-ByName ([System.Windows.Automation.AutomationElement]::FromHandle($foreground)) 'Search error codes'
+            }
+        } 'Help > Error Codes did not open the search in the packaged application.'
+        $search.SetFocus()
+        Send-AppKeys $app '107'
+        Start-Sleep -Milliseconds 350
+        Save-AppScreenshot $app (Join-Path $Evidence '12-packaged-error-codes.png')
+        Send-AppKeys $app '{ESC}'
+        $null = Wait-For { [TbhPro8Native]::GetForegroundWindow() -eq $handle } 'Help did not return focus to the packaged application.'
+        Send-AppKeys $app '%h'
+        Send-AppKeys $app 'b'
+        $null = Wait-For {
+            $foreground = [TbhPro8Native]::GetForegroundWindow()
+            if ($foreground -ne $handle) {
+                Find-ByName ([System.Windows.Automation.AutomationElement]::FromHandle($foreground)) 'Best Workflow Practices walkthrough'
+            }
+        } 'Help > Best Workflow Practices did not open in the packaged application.'
+        Save-AppScreenshot $app (Join-Path $Evidence '13-packaged-best-workflow.png')
+        Send-AppKeys $app '{ESC}'
+    }
 } finally {
     if (-not $app.HasExited) {
         $null = $app.CloseMainWindow()
