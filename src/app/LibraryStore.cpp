@@ -9,6 +9,7 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
+#include <QHash>
 #include <QJsonDocument>
 #include <QSaveFile>
 #include <QSet>
@@ -254,6 +255,37 @@ QStringList bundledReviewPaths()
           << bundledCatalogReview124Path() << bundledCatalogReview125Paths() << bundledDtmBootOptionsPath()
           << bundledCatalogReview128Paths();
     return paths;
+}
+
+QList<QJsonObject> factoryRecordHistory(const QJsonObject &record)
+{
+    static const auto history = [] {
+        QHash<QString, QList<QJsonObject>> byIdentity;
+        for (const auto &path : bundledReviewPaths()) {
+            QFile file(path);
+            if (!file.open(QIODevice::ReadOnly)) continue;
+            const auto pack = io::catalog::previewPack(file.readAll(), {});
+            if (!pack.error.isEmpty()) continue;
+            for (const auto &row : pack.rows) {
+                if (row.change == io::catalog::Change::Add)
+                    byIdentity[io::catalog::identity(row.incoming)].append(row.incoming);
+            }
+        }
+        return byIdentity;
+    }();
+    return history.value(io::catalog::identity(record));
+}
+
+QJsonObject currentFactoryRecord(const QJsonObject &record)
+{
+    static const auto definitions = [] {
+        QHash<QString, QJsonObject> byIdentity;
+        const auto current = defaultLibrary();
+        for (const auto &part : current.catalogParts)
+            byIdentity.insert(io::catalog::identity(part), part);
+        return byIdentity;
+    }();
+    return definitions.value(io::catalog::identity(record));
 }
 
 Library loadUserLibrary(QString *warning)

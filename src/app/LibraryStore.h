@@ -23,6 +23,10 @@ QStringList bundledCatalogReview125Paths();
 QString bundledDtmBootOptionsPath();
 QStringList bundledCatalogReview128Paths();
 QStringList bundledReviewPaths();
+// Published definitions for exact comparisons, including definitions superseded
+// by later bundled packs. These records are never applied as defaults.
+QList<QJsonObject> factoryRecordHistory(const QJsonObject &record);
+QJsonObject currentFactoryRecord(const QJsonObject &record);
 // The user's library; the seed library if there is none yet. If the file exists but cannot
 // be read, returns the seed library and explains why in `warning` (the file is left alone).
 // CatalogReview1.7 retains the accepted CatalogReview1.6 profile and initializes only when absent.

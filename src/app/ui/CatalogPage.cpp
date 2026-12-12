@@ -14,6 +14,7 @@
 #include <QTextDocument>
 #include <QComboBox>
 #include <QCoreApplication>
+#include <QCryptographicHash>
 #include <QDesktopServices>
 #include <QDialog>
 #include <QDialogButtonBox>
@@ -142,6 +143,20 @@ QString changeLabel(cat::Change change)
 QString partLabel(const QJsonObject &part)
 {
     return u"%1 %2"_s.arg(part.value(u"manufacturer").toString(), part.value(u"partNumber").toString()).trimmed();
+}
+
+QString revisionFingerprint(const QJsonObject &part)
+{
+    return QString::fromLatin1(QCryptographicHash::hash(QJsonDocument(part).toJson(QJsonDocument::Compact),
+        QCryptographicHash::Sha256).toHex());
+}
+
+bool newerPinoutAvailable(const QJsonObject &part)
+{
+    if (part.value(u"category").toString() != u"connectors" || !part.value(u"physicalFaces").toArray().isEmpty())
+        return false;
+    const auto revised = libraryStore::currentFactoryRecord(part);
+    return !revised.value(u"physicalFaces").toArray().isEmpty();
 }
 
 // Read the nominal size from the existing documented designation, never
@@ -331,7 +346,7 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     button(exchange, tr("Download Templates / AI Instructions…"), &CatalogPage::downloadTemplates);
     auto *bundled = new QPushButton(tr("Update Library"), this);
     bundled->setAutoDefault(false);
-    bundled->setToolTip(tr("Review bundled records missing from your library or import an offline catalog pack."));
+    bundled->setToolTip(tr("Review new and revised factory records or import an offline catalog pack."));
     auto *packs = new QMenu(bundled);
     auto openPack = [this](const QString &path) { reviewMissingPacks({path}); };
     const auto bundledPaths = libraryStore::bundledCatalogPaths();
@@ -496,6 +511,8 @@ void CatalogPage::updateTable()
                 ? cells[column] + u" - "_s + part.value(u"family").toString() : cells[column]);
             m_table->setItem(row, column, item);
         }
+        if (newerPinoutAvailable(part))
+            m_table->item(row, 7)->setToolTip(variant + u'\n' + tr("Verified pinout available in Update Library."));
         m_table->item(row, 0)->setData(Qt::UserRole, qulonglong(i));
         m_table->item(row, 0)->setData(Qt::UserRole + 1, cat::identity(part));
     }
@@ -548,6 +565,8 @@ void CatalogPage::showDetails()
     m_pinoutPicture->setVisible(!pinout.isNull());
     m_pinoutCaption->setText(connector ? catalogPinoutCaption(part) : QString());
     QString html = u"<h3>%1</h3>"_s.arg(partLabel(part).toHtmlEscaped());
+    if (newerPinoutAvailable(part))
+        html += u"<p><b>%1</b></p>"_s.arg(tr("A verified pinout is available in Update Library. Review the existing and incoming values.").toHtmlEscaped());
     if (!pinout.isNull())
         html += u"<p><b><a href=\"tbh:catalog-pinout\">%1</a></b></p>"_s.arg(tr("Enlarge verified pinout…").toHtmlEscaped());
     const auto preview = catalogIllustration(part);
@@ -576,7 +595,9 @@ void CatalogPage::showDetails()
         QStringList info;
         for (const QString &key : {u"authority"_s, u"documentNumber"_s, u"revision"_s, u"publicationDate"_s,
                                    u"locator"_s, u"status"_s, u"lastTechnicalReview"_s}) {
-            if (!doc.value(key).toString().isEmpty())
+            if (key == u"status" && doc.value(key).toString() == u"blocked" && !pinout.isNull())
+                info << tr("Historical source access blocked. See the separate verified drawing above.").toHtmlEscaped();
+            else if (!doc.value(key).toString().isEmpty())
                 info << doc.value(key).toString().toHtmlEscaped();
         }
         html += u"<p><b>%1</b><br>%2</p>"_s.arg(title.toHtmlEscaped(), info.join(u" · "_s));
@@ -976,6 +997,15 @@ void CatalogPage::reviewPreview(const Library &current, cat::Preview preview, co
     auto *selectedCount = new QLabel(&dialog);
     selectedCount->setAccessibleName(tr("Selected import count"));
     layout->addWidget(selectedCount);
+    if (bundled) {
+        const auto count = [&](cat::Change change) {
+            return std::count_if(preview.rows.begin(), preview.rows.end(), [&](const auto &row) { return row.change == change; });
+        };
+        auto *totals = new QLabel(tr("Missing: %1   Changed: %2   Locked: %3")
+            .arg(count(cat::Change::Add)).arg(count(cat::Change::Conflict)).arg(count(cat::Change::Locked)), &dialog);
+        totals->setAccessibleName(tr("Library update totals"));
+        layout->addWidget(totals);
+    }
     if (!preview.packVersion.isEmpty())
         layout->addWidget(new QLabel(tr("Pack %1").arg(preview.packVersion), &dialog));
     auto *table = new QTableWidget(0, 5, &dialog);
@@ -996,32 +1026,38 @@ void CatalogPage::reviewPreview(const Library &current, cat::Preview preview, co
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Apply | QDialogButtonBox::Cancel, &dialog);
     layout->addWidget(buttons);
     const auto deleted = current.libraryExtra.value(u"deletedCatalogIdentities").toArray();
+    const auto imported = current.libraryExtra.value(u"importedCatalogIdentities").toArray();
+    auto declined = current.libraryExtra.value(u"declinedFactoryRevisions").toObject();
     for (const auto &row : preview.rows) {
         const int index = table->rowCount();
         table->insertRow(index);
         auto *choice = new QTableWidgetItem;
         const QString version = row.incoming.value(u"packVersion").toString();
-        const bool deliberatelyDeleted = deleted.contains(cat::identity(row.incoming));
-        bool previouslyInstalled = current.catalogVersions.contains(version) || std::any_of(current.catalogParts.begin(), current.catalogParts.end(), [&](const auto &p) {
-            return !version.isEmpty() && p.value(u"packVersion").toString() == version;
-        });
+        const auto identity = cat::identity(row.incoming);
+        const bool deliberatelyDeleted = deleted.contains(identity);
+        const auto history = bundled ? libraryStore::factoryRecordHistory(row.incoming) : QList<QJsonObject>{};
+        const auto installed = [&](const QString &packVersion) {
+            return !packVersion.isEmpty() && (current.catalogVersions.contains(packVersion)
+                || std::any_of(current.catalogParts.begin(), current.catalogParts.end(), [&](const auto &p) {
+                    return p.value(u"packVersion").toString() == packVersion;
+                }));
+        };
+        bool previouslyInstalled = installed(version)
+            || std::any_of(history.begin(), history.end(), [&](const auto &old) {
+                return installed(old.value(u"packVersion").toString());
+            });
         // A deliberate deletion of a superseded housing is still a deletion,
         // even if the newer pack has never been installed. Review, don't
         // preselect it merely because its approved definition changed.
         const auto pn = row.incoming.value(u"partNumber").toString();
         if (version == u"te-pro8-abc-termination-2026-12.1" ||
             (version == u"catalog-review-1-24-2026-12.1" && (pn == u"4-1437290-1" || pn == u"4-1437290-0"))) {
-            const auto olderPackInstalled=[&](const QString &oldVersion){
-                return current.catalogVersions.contains(oldVersion)||std::any_of(current.catalogParts.begin(),current.catalogParts.end(),[&](const auto &part){
-                    return part.value(u"packVersion").toString()==oldVersion;
-                });
-            };
             const bool originalHousing=pn==u"4-1437290-1"||pn==u"1473416-1"||pn==u"4-1437290-0";
             const bool priorBcIdentity=pn==u"1473416-1"||pn==u"4-1437290-0"||pn==u"6473423-1"||pn==u"6473418-2"
                 ||pn==u"6437288-1"||pn==u"2-6437285-5"||pn==u"2-6447232-3";
-            previouslyInstalled |= (originalHousing&&olderPackInstalled(u"te-connectors-2026-12.2"_s))
-                ||(priorBcIdentity&&olderPackInstalled(u"te-pro8-bc-mates-2026-12.1"_s))
-                ||(originalHousing&&olderPackInstalled(u"te-pro8-abc-termination-2026-12.1"_s));
+            previouslyInstalled |= (originalHousing&&installed(u"te-connectors-2026-12.2"_s))
+                ||(priorBcIdentity&&installed(u"te-pro8-bc-mates-2026-12.1"_s))
+                ||(originalHousing&&installed(u"te-pro8-abc-termination-2026-12.1"_s));
         }
         if ((version == u"te-dtm-12-key-d-2026-12.1" &&
              (pn == u"DTM04-12PD" || pn == u"DTM06-12SD" || pn == u"0413-204-2005")) ||
@@ -1033,6 +1069,10 @@ void CatalogPage::reviewPreview(const Library &current, cat::Preview preview, co
             choice->setCheckState(row.change == cat::Change::Add &&
                 (!bundled || (!previouslyInstalled && !deliberatelyDeleted)) ? Qt::Checked : Qt::Unchecked);
         choice->setData(Qt::UserRole, row.change == cat::Change::Add && !previouslyInstalled && !deliberatelyDeleted);
+        const bool previouslyDeclined = declined.value(identity).toString() == revisionFingerprint(row.incoming);
+        const bool factoryChange = bundled && row.change == cat::Change::Conflict && history.contains(row.existing)
+            && !row.existing.contains(u"native") && !imported.contains(identity);
+        choice->setData(Qt::UserRole + 1, factoryChange && !previouslyDeclined);
         table->setItem(index, 0, choice);
         table->setItem(index, 1, new QTableWidgetItem(bundled ? version : legacy ? QString() : QString::number(row.line)));
         table->setItem(index, 2, new QTableWidgetItem(bundled && row.change == cat::Change::Add ? tr("Missing")
@@ -1048,6 +1088,10 @@ void CatalogPage::reviewPreview(const Library &current, cat::Preview preview, co
             after.remove(u"packVersion");
             if (before == after) message = tr("Only pack version differs; existing record may be kept.");
             message = withDiagnostic(DiagnosticCode::ImportConflict, message.isEmpty() ? tr("Existing values differ.") : message);
+            if (bundled)
+                message += u' ' + (previouslyDeclined ? tr("Previously declined. Review and select individually to apply.")
+                    : factoryChange ? tr("Matches an earlier factory record. Eligible for safe selection.")
+                                    : tr("Customized, imported or unrecognized existing record. Review before selecting."));
         }
         if (row.change == cat::Change::Locked)
             message = withDiagnostic(DiagnosticCode::ImportLocked, tr("The existing record is locked."));
@@ -1067,11 +1111,37 @@ void CatalogPage::reviewPreview(const Library &current, cat::Preview preview, co
         return count;
     };
     connect(table, &QTableWidget::itemChanged, &dialog, [countSelection] { countSelection(); });
+    if (includeChanges) {
+        connect(table, &QTableWidget::itemChanged, &dialog, [&](QTableWidgetItem *item) {
+            if (item->column() != 0 || size_t(item->row()) >= preview.rows.size()) return;
+            const auto &row = preview.rows[size_t(item->row())];
+            if (row.change != cat::Change::Conflict) return;
+            const auto identity = cat::identity(row.incoming);
+            if (item->checkState() == Qt::Unchecked) declined[identity] = revisionFingerprint(row.incoming);
+            else declined.remove(identity);
+        });
+    }
     if (bundled) {
         auto *actions = new QHBoxLayout;
         auto *selectAll = new QPushButton(tr("Select All Missing"), &dialog);
         auto *deselect = new QPushButton(tr("Deselect All"), &dialog);
-        actions->addWidget(selectAll); actions->addWidget(deselect); actions->addStretch();
+        actions->addWidget(selectAll);
+        if (includeChanges) {
+            auto *safe = new QPushButton(tr("Select All Safe Updates"), &dialog);
+            actions->addWidget(safe);
+            connect(safe, &QPushButton::clicked, &dialog, [&] {
+                for (int i = 0; i < int(preview.rows.size()); ++i) {
+                    auto *choice = table->item(i, 0);
+                    const auto &row = preview.rows[size_t(i)];
+                    if (choice->data(Qt::UserRole).toBool()
+                        || (choice->data(Qt::UserRole + 1).toBool()
+                            && declined.value(cat::identity(row.incoming)).toString() != revisionFingerprint(row.incoming)))
+                        choice->setCheckState(Qt::Checked);
+                }
+            });
+        }
+        actions->addWidget(deselect);
+        actions->addStretch();
         layout->insertLayout(layout->count()-1, actions);
         connect(selectAll, &QPushButton::clicked, &dialog, [&] {
             for (int i=0; i<int(preview.rows.size()); ++i) {
@@ -1116,6 +1186,13 @@ void CatalogPage::reviewPreview(const Library &current, cat::Preview preview, co
     connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
     connect(buttons->button(QDialogButtonBox::Apply), &QPushButton::clicked, &dialog, [&] {
         if (countSelection() == 0) {
+            if (includeChanges && declined != current.libraryExtra.value(u"declinedFactoryRevisions").toObject()) {
+                auto next = current;
+                next.libraryExtra[u"declinedFactoryRevisions"] = declined;
+                change(current, std::move(next), tr("Remember declined library revisions"));
+                dialog.accept();
+                return;
+            }
             const int rejected = preview.rejected + int(legacyProblems.size())
                 + int(std::count_if(preview.rows.begin(), preview.rows.end(), [](const auto &row) {
                     return row.change == cat::Change::Invalid;
@@ -1136,7 +1213,7 @@ void CatalogPage::reviewPreview(const Library &current, cat::Preview preview, co
             if (!checked && row.change == cat::Change::Add)
                 row.change = cat::Change::Invalid;
         }
-        const auto next = cat::apply(current, decisions, replaceLines);
+        auto next = cat::apply(current, decisions, replaceLines);
         // Count actual record differences rather than selected checkboxes. An
         // imported verification claim, for example, may normalize to an existing record.
         QHash<QString, QJsonObject> before, after;
@@ -1159,6 +1236,16 @@ void CatalogPage::reviewPreview(const Library &current, cat::Preview preview, co
                 tr("0 records added, 0 changed, %1 skipped, %2 rejected. The library was not changed.")
                     .arg(skipped).arg(rejected));
             return;
+        }
+        if (includeChanges && declined != current.libraryExtra.value(u"declinedFactoryRevisions").toObject())
+            next.libraryExtra[u"declinedFactoryRevisions"] = declined;
+        if (!bundled) {
+            auto imports = imported;
+            for (auto it = after.cbegin(); it != after.cend(); ++it) {
+                if (it.value() != before.value(it.key()) && !imports.contains(it.key()))
+                    imports.append(it.key());
+            }
+            if (imports != imported) next.libraryExtra[u"importedCatalogIdentities"] = imports;
         }
         change(current, next, tr("Import catalog"));
         QMessageBox::information(&dialog, tr("Library update reviewed"),
