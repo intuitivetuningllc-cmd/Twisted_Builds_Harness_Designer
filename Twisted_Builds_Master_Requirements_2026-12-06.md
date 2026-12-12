@@ -1,5 +1,7 @@
 # Twisted Builds Harness Designer — Master Requirements and RapidHarness Review
 
+> **Current checkpoint · December 12, 2026** — CatalogReview1.25 customer results are **6/6 PASS** in §39.93. The DTM prefix defect and the request for a real product photo alongside a verified pinout are new follow-ups. §39.94 defines the next fork preview, CatalogReview1.26. Earlier checkpoint headings are historical.
+
 > **Current checkpoint · December 12, 2026** — CatalogReview1.25 is ready for six customer checks in §39.92. Both packages match build `bb94b81`. The bundled library now has 434 distinct records. §39.92 corrects the §39.91 splice breakdown. The 1.23 and 1.24 results remain 7/7 PASS each. Previous checkpoint headings are historical.
 
 > **Current checkpoint · December 12, 2026** — CatalogReview1.24 customer acceptance is **7/7 PASS** (§39.89). §39.90 is the next assignment for CatalogReview1.25. Continue 089 and improve product recognition under 093. Previous pending status is superseded for these seven tests only.
@@ -5406,3 +5408,57 @@ The §39.91 Splices & Shield Terminations row originally reported five selectabl
 | 6 | Search Help → Error Codes for 107. | The text explains clicking the part name, comparing Existing and Incoming side by side and leaving Apply unchecked to keep existing values. | Pending |
 
 **Remaining work.** Collect the six results before the next customer handoff. Continue §39.86 and §39.91 library work, including the 81 exact-part exceptions, 37 patterns, HD30/HDP20 fit and drawing evidence, PRO 8 B wire-entry evidence and wider product picture coverage. The long-term 3,000–4,000 target and 550 diagnostic mapping or retirement reviews remain open.
+
+### 39.93 — CatalogReview1.25 customer acceptance and new findings (December 12, 2026)
+
+**~~Awaiting six customer results in §39.92~~ — 6/6 PASS reported by the customer.** This supersedes the pending status of those six checks on [build bb94b81](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/48986085272). Keep the 1.23 and 1.24 results at 7/7 PASS each. The two follow-ups below do not reopen any accepted test. No repeat of 1.25 is requested.
+
+| Test | Result | Accepted check from §39.92 |
+|---|---|---|
+| 1 | PASS | Parts Library update and persistence. No starting profile or update count was reported. |
+| 2 | PASS | Six specified catalog lookups, including both nine-position P064 housings. |
+| 3 | PASS | P064 and JS-12-00 assignment, BOM and save/reopen. |
+| 4 | PASS | Clamp picture controls, themes and variants. |
+| 5 | PASS | JS-12-00 picture and DTM04-4P pinout. Customer requests a side-by-side photo and pinout for connectors and real product photos across the other categories. |
+| 6 | PASS | Help 107 on reviewing import conflicts. |
+
+**New search defect.** Parts Library screenshots with All categories and Any verification show `dtm` → 34, `dtm0` → 0, `dtm04` → 3 (DTM04-4P, DTM06-4S, 2298287-1). The middle image shows D-T-M-zero. The message also says `dmt0`, a different spelling. Preserve exact identifiers. A family tooltip remains on the empty grid in the second image. In [searchRelevance in CatalogCsv.cpp at 1.25](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/bb94b81b383ae1dd5eab14a2e5988913c9e19519/src/core/io/CatalogCsv.cpp#L641-L696), the family/count match consumes the digits and returns before the part-number prefix check. This interprets 0 as zero positions and 04 as four. In the 434 distinct installed records from the 15 bundled packs, 24 manufacturer part numbers start with DTM0, 12 with DTM04 and 12 with DTM06. These are reference counts on the 1.25 data, never constants for customer libraries.
+
+**Refinement to 093.** The requested identification view pairs a real product photograph with a separate, legible and independently verified pinout. This supersedes prior guidance allowing representative artwork as the primary product picture. For the 12 other categories show a real photo where available. Keep technical drawings accessible in their own role. The customer's example shows the DigiKey listing for [HDP26-24-9SN](https://www.te.com/en/product-HDP26-24-9SN.html). TE lists contact sizes 4, 8 and 12. [HDP26-24-91SN-P064](https://www.te.com/en/product-HDP26-24-91SN-P064.html) specifies 8, 12 and 16. Both have nine positions. They are distinct and must never inherit each other's photo, geometry, key or pin mapping. The example sets the visual goal. No supplier screenshot or redistribution permission is included in this record.
+
+### 39.94 — CatalogReview1.26 assignment for Codex (December 12, 2026)
+
+**Queued for implementation.** Use the fork's `feature/catalog-stage-2a` and preserve all local work, accepted projects and customer edits. Reconcile the current remote master before editing. Read AGENTS.md, CLAUDE.md, docs/PROJECT_PLAN.md, §§14.4, 39.73, 39.86 and 39.90–39.94. Continue library work under 089 and picture work under 093. Use small, independently reviewable changes for search, photo support, viewer layout, evidence and packaging. Keep [issue #2](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/issues/2) open. No main change, force push, upstream PR or release.
+
+#### 39.94.1 — Preserve leading zeros when searching for part numbers
+
+1. Reproduce the sequence in §39.93 before fixing the shared matcher. In src/core/io/CatalogCsv.cpp resolve literal manufacturer-number prefixes ahead of ambiguous position-count shortcuts. Keep exact whole numbers and documented keyed variants working. Apply the same interpretation to DT, DTM and DTP. Handle incremental typing, trailing hyphens, case, pasting, deleting and clearing. Match the part's own identifier. A match buried in a description, mate, source, accessory or compatibility list must not add a row for a literal prefix.
+2. Preserve intentional family/count queries, P/S contact shortcuts, aliases, manufacturer terms, key filters, active category and verification filters, RT-375 and PRO 8 search. Keep genuine DMT identifiers searchable. Do not silently rewrite `dmt0` to `dtm0`. An optional suggestion on an empty result must require a user choice.
+3. Exercise Parts Library (CatalogPage), applicable CatalogPicker choosers and the schematic ConnectorPanel, including native records with different metadata. Remove stale row tooltip, details, image, selection and activation targets when a result disappears. Retain explicit selection where it remains valid. Typing alone must not assign a part. Add core and Qt regressions including keyboard navigation, Backspace and exact results in tst_catalogcsv and tst_bootlibrary.
+
+| Query | Expected on unchanged, unfiltered 1.25 stock |
+|---|---|
+| dtm | 34 related records across categories |
+| dtm0 | 24 own part numbers starting DTM0 |
+| dtm04 and dtm04- | 12 DTM04 housings, excluding DTM06-4S and 2298287-1 |
+| dtm06 and dtm06- | 12 DTM06 housings |
+| dtm04-4 then DTM04-4P | One DTM04-4P |
+| dtm4, dtm 4 and 4, dtm | The three four-position connectors from §39.93 |
+| dtm4p | DTM04-4P only |
+| DTM04-08PA | Exact A first with previously supported related keys still available |
+
+Repeat on a custom library with added and missing rows. Derive results from actual identities and the current filters. Distinguish existing stock totals from any new additions.
+
+#### 39.94.2 — Identify products with real photographs and retain verified pinouts
+
+1. In the Parts Library details area, give the left half to **Product photo** and the right half to **Pinout** for connectors. Keep the parts table usable. Extend the same pairing to the expanded Physical Face / Compatible Parts view where applicable. Show the exact manufacturer and part number, source or credit and orientation. Preserve both full images, independent enlargement by mouse and keyboard, Esc, current selection, light/dark themes, HiDPI, resizing and a readable stacked arrangement on narrow screens. For other categories use the full image area for a real product photo.
+2. Prefer an exact, rights-cleared product photograph. Match manufacturer, complete part number, key, finish and suffix. Record the photo source, credit, redistribution basis, scope and checksum. Audit CatalogProductPicture and CatalogPage for fixed artwork credits. Label any separate existing illustration as technical reference only. Never put a generic image, drawing, rendering, invented image or similar variant in the photo pane. If no verified distributable photo is available, say “Product photo unavailable” and retain the technical view. Keep both missing states independent. Do not hide the pinout when no photograph exists.
+3. Keep the application offline. Never fetch a URL from imported data or automatically download supplier imagery. Where redistribution is unavailable, support choosing a local photo for a specific part, clearly labeled as user provided. Allow replace and remove. Keep the association local across restarts, isolated by exact identity, with no paths or private images leaking into shared projects, exports or commits. Safely handle unreadable, invalid and oversized files. Demonstrate a working photo path on an actual part and disclose the number of bundled photographs separately from local examples and illustrations.
+4. Preserve the separate verified physical-face checks in ConnectorPreview, all seven existing documented pinout views, orientation switching where documented, cavity numbers, interactive assignments, wire colors, PRO 8 A/B/C and 94 Base Functions. Keep PRO 8 B reference-only until viewing evidence is verified. Where geometry is unknown show a clear message such as “9 positions documented. Physical pinout unverified.” A picture cannot establish electrical function, compatibility or size. Never infer orientation from appearance.
+5. Test photo plus pinout, photo only, pinout only and neither. Exercise rapid selection changes and filter-to-empty to rule out stale images. Use DTM04-4P for the paired view, compare the two HDP26 variants in §39.93, and include a nonconnector such as 151-01493 or JS-12-00. Preserve existing dimensions, fit warnings, catalog updates, assignments and BOM behavior. Give multiple actionable errors separately.
+
+#### 39.94.3 — Continue the library and verify delivery
+
+- Review exact HDP20 shell-24 insert arrangements 24-9 and 24-91, including the P064 suffix. Verify the applicable TE drawing, revision, page, cavity labels, key, viewing side and scope before enabling any new pinout. Record evidence or a specific hold for each. Report coverage across all 13 categories, including exact photos, verified views, missing assets and unresolved variants. Continue the §39.92 backlog of 81 exact exceptions, 37 patterns, HD30/HDP20 fit and drawing checks, PRO 8 B orientation and 550 diagnostic reviews. The 3,000–4,000 part objective remains open.
+- Run relevant tests per change and the integrated suite on Windows, Linux and macOS. Record architectures, native versus offscreen coverage and gaps. Verify the packaged Windows x64 app offline, including a photo and the matching pinout together, an unavailable case, and search transitions. Preserve §39.92 functionality by developer regression testing. Update this master with changes, actual counts, checks, failures, corrections and remaining work.
+- Deliver CatalogReview1.26_Windows_x64.zip and CatalogReview1.26_Test_Projects.zip from the same verified build with BUILD-COMMIT.txt, SHA-256 hashes, sizes, CRC and extraction checks, exact working links or paths, ready-to-open projects if needed, actual light/dark screenshots and numbered **Test | What to do | Pass if** steps for changed behavior. Leave new customer results pending. Under 088 end the visible completed report with DONE alone on its own final line.
