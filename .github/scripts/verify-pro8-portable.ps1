@@ -237,7 +237,7 @@ function Verify-Dt4Layout {
             if ($action -eq 'Stay') { Invoke-AppButton $app $stay -Physical }
             elseif ($action -eq 'Escape') { Send-AppKeys $app '{ESC}' }
             else {
-                Save-AppScreenshot $app (Join-Path $Evidence "129-packaged-c3-confirmation-$scaleLabel.png")
+                Save-AppScreenshot $app (Join-Path $Evidence "129-packaged-c3-confirmation-$scaleLabel.png") 'Switch housing variant?'
                 Invoke-AppButton $app $change -Physical
             }
             $null = Wait-For { [TbhPro8Native]::GetForegroundWindow() -eq $app.MainWindowHandle } 'C3 confirmation did not return focus.'
@@ -296,7 +296,14 @@ function Verify-Dt4Layout {
     }
 }
 
-function Save-AppScreenshot([System.Diagnostics.Process]$App, [string]$Path) {
+function Save-AppScreenshot([System.Diagnostics.Process]$App, [string]$Path, [string]$Title) {
+    if ($Title) {
+        $null = Wait-For {
+            $active = [System.Windows.Automation.AutomationElement]::FromHandle([TbhPro8Native]::GetForegroundWindow())
+            $active -and $active.Current.Name -ceq $Title
+        } "The $Title dialog did not take focus for its screenshot."
+        Start-Sleep -Milliseconds 220
+    }
     $foreground = [TbhPro8Native]::GetForegroundWindow()
     [uint32]$owner = 0
     $null = [TbhPro8Native]::GetWindowThreadProcessId($foreground, [ref]$owner)
@@ -567,7 +574,7 @@ function Verify-OfflinePhotoBatch([System.Diagnostics.Process]$App, $Root, $Sear
     $apply = Wait-For {
         if (Find-AppControl $App $Root 'Photo batch decisions') { Find-AppControl $App $Root 'Apply' }
     } 'The local batch did not open its exact-part review.'
-    Save-AppScreenshot $App (Join-Path $Evidence '129-packaged-photo-batch-review.png')
+    Save-AppScreenshot $App (Join-Path $Evidence '129-packaged-photo-batch-review.png') 'Review product photo batch'
     Invoke-AppButton $App $apply -Physical
     foreach ($part in $parts) {
         Search-PortableCatalog $App $search $part.partNumber
