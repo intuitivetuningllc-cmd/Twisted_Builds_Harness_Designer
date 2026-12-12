@@ -29,6 +29,7 @@
 #include <QJsonArray>
 #include <QTimer>
 #include <QToolButton>
+#include <QToolTip>
 #include <QGuiApplication>
 #include <QKeyEvent>
 #include <QInputDialog>
@@ -744,7 +745,8 @@ ConnectorPanel::ConnectorPanel(Document *document, QWidget *parent)
     });
     connect(m_partNumber, &QLineEdit::textEdited, this, [this](const QString &query) {
         filterHousings(query);
-        showCompletions(m_housings, QString());
+        if (m_housings->model()->rowCount() > 0)
+            showCompletions(m_housings, QString());
     });
     connect(m_housings, qOverload<const QModelIndex &>(&QCompleter::activated), this, [this](const QModelIndex &choice) {
         if (choice.data(Qt::UserRole + 2).toBool()) {
@@ -1145,6 +1147,7 @@ void ConnectorPanel::refreshHousings()
 
 void ConnectorPanel::filterHousings(const QString &query)
 {
+    QToolTip::hideText();
     auto *items = static_cast<QStandardItemModel *>(m_housings->model());
     items->clear();
     if (matchesPro8(query)) {
@@ -1173,9 +1176,12 @@ void ConnectorPanel::filterHousings(const QString &query)
     for (const auto &housing : library.connectorParts) {
         const auto ref = housing.extra.value(u"catalogRef").toString();
         const auto *record = catalogByReference.value(ref);
-        const QJsonObject fallback{{u"partNumber"_s, housing.partNumber}, {u"manufacturer"_s, housing.manufacturer},
-            {u"family"_s, housing.family}, {u"description"_s, housing.description}};
-        if (const auto score = io::catalog::searchRelevance(record ? *record : fallback, query))
+        const auto data = record ? *record : QJsonObject{
+            {u"partNumber"_s, housing.partNumber}, {u"manufacturer"_s, housing.manufacturer},
+            {u"family"_s, housing.family}, {u"description"_s, housing.description}, {u"category"_s, u"connectors"_s},
+            {u"cavityCount"_s, int(housing.cavityLabels.size())},
+            {u"contacts"_s, housing.gender == Gender::Male ? u"male"_s : housing.gender == Gender::Female ? u"female"_s : QString{}}};
+        if (const auto score = io::catalog::searchRelevance(data, query))
             results.push_back({*score, &housing, record});
     }
     std::stable_sort(results.begin(), results.end(), [](const auto &a, const auto &b) { return a.score < b.score; });
@@ -1206,6 +1212,7 @@ void ConnectorPanel::filterHousings(const QString &query)
         item->setData(housing.extra.value(u"catalogRef").toString(), Qt::UserRole + 1);
         items->appendRow(item);
     }
+    if (items->rowCount() == 0) m_housings->popup()->hide();
 }
 
 void ConnectorPanel::openPatternDialog()

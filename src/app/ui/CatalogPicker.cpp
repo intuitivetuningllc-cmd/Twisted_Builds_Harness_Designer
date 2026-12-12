@@ -15,6 +15,7 @@
 #include <QSet>
 #include <QSignalBlocker>
 #include <QTextBrowser>
+#include <QToolTip>
 #include <QVBoxLayout>
 #include <algorithm>
 
@@ -78,6 +79,8 @@ bool CatalogPicker::canApply() const
 
 void CatalogPicker::filter()
 {
+    QToolTip::hideText();
+    const auto previous = m_chosenId;
     std::vector<std::pair<int,size_t>> matched;
     for (size_t i=0;i<m_choices.size();++i)
         if (const auto score=io::catalog::searchRelevance(m_choices[i].record,m_search->text()))
@@ -94,8 +97,12 @@ void CatalogPicker::filter()
             item->setToolTip(choice.label);
             if (choice.id==m_chosenId) m_results->setCurrentItem(item);
         }
-        if (!canApply()) m_results->setCurrentRow(-1);
+        if (!canApply()) {
+            m_chosenId.clear();
+            m_results->setCurrentRow(-1);
+        }
     }
+    if (previous != m_chosenId) emit choiceChanged();
     updateState();
 }
 
@@ -116,7 +123,7 @@ void CatalogPicker::updateState()
         tr("%1 matching choices. Click a row or highlight and press Enter to select.").arg(m_results->count());
     if (const auto *choice=chosen()) {
         text+=tr("\nSelected: %1").arg(choice->label);
-        if (!canApply()) text+=tr(" (not the current visible choice — clear the search or select a row).");
+        if (!canApply()) text+=tr(" (highlight the selected row or choose a different part).");
     } else text+=tr("\nNo part selected.");
     m_status->setText(text);
     emit stateChanged();

@@ -26,6 +26,45 @@ class TestCatalogCsv : public QObject
     Q_OBJECT
 
 private slots:
+    void orderingPrefixesKeepLeadingZeros()
+    {
+        const auto part = [](const QString &number, const QString &family, int count, const QString &contacts) {
+            return QJsonObject{{u"partNumber"_s, number}, {u"family"_s, family}, {u"cavityCount"_s, count},
+                {u"category"_s, u"connectors"_s}, {u"type"_s, u"connector"_s}, {u"manufacturer"_s, u"Test Maker"_s},
+                {u"manufacturerAliases"_s, QJsonArray{u"TM"_s}}, {u"contacts"_s, contacts}};
+        };
+        auto plug = part(u"DTM04-4P"_s, u"Fixture DTM"_s, 4, u"male"_s);
+        plug[u"keyCode"] = u"unlettered"_s;
+        const auto socket = part(u"DTM06-4S"_s, u"Fixture DTM"_s, 4, u"female"_s);
+        auto accessory = part(u"REAR-COVER"_s, u"Fixture accessories"_s, 4, {});
+        accessory[u"category"] = u"boots-backshells"_s;
+        accessory[u"description"] = u"Covers DTM04-4P, DT04-4P and DTP04-4P"_s;
+        for (const auto &query : {u"dtm0"_s, u"DTM04"_s, u"dtm04-"_s, u"dtm04-4"_s, u"dtm04-4p"_s,
+                                 u"TM dtm04-"_s, u"dtm04 key unlettered"_s}) {
+            QVERIFY2(cat::searchRelevance(plug, query), qPrintable(query));
+            QVERIFY2(!cat::searchRelevance(accessory, query), qPrintable(query));
+        }
+        QVERIFY(!cat::searchRelevance(socket, u"DTM04"_s));
+        QVERIFY(!cat::searchRelevance(plug, u"dtm04 Other"_s));
+        QVERIFY(!cat::searchRelevance(plug, u"dmt0"_s));
+        const auto genuine = part(u"DMT04-04"_s, u"DMT"_s, 4, u"male"_s);
+        QVERIFY(cat::searchRelevance(genuine, u"dmt0"_s));
+        for (const auto &query : {u"dtm4"_s, u"dtm 4"_s, u"4, dtm"_s, u"TM dtm 4"_s}) {
+            QVERIFY(cat::searchRelevance(plug, query));
+            QVERIFY(cat::searchRelevance(socket, query));
+        }
+        QVERIFY(cat::searchRelevance(plug, u"dtm4p"_s));
+        QVERIFY(!cat::searchRelevance(socket, u"dtm4p"_s));
+        for (const QString &family : {u"DT"_s,u"DTP"_s}) {
+            const auto housing = part(family + u"04-4P"_s, family, 4, u"male"_s);
+            for (const auto &prefix : {u"0"_s,u"04"_s,u"04-"_s,u"04-4"_s}) {
+                QVERIFY(cat::searchRelevance(housing, family + prefix));
+                QVERIFY(!cat::searchRelevance(accessory, family + prefix));
+                QVERIFY(!cat::searchRelevance(housing, family + u"06"_s));
+            }
+        }
+    }
+
     void sharedConnectorHeaderTargetRejectsAmbiguity()
     {
         // Synthetic fixtures only: a connector and a header with the same

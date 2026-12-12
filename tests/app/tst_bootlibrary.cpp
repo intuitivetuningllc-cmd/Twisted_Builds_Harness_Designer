@@ -953,9 +953,9 @@ private slots:
                     }
                     tapeChoices &= selectChoice(*parts,target)&&ok->isEnabled();
                     search->setText(u"no-such-tape"_s);
-                    tapeChoices &= results(*parts)->count()==0&&parts->chosenId()==target&&!ok->isEnabled();
+                    tapeChoices &= results(*parts)->count()==0&&parts->chosenId().isEmpty()&&!ok->isEnabled();
                     search->clear();
-                    tapeChoices &= results(*parts)->count()==6&&ok->isEnabled();
+                    tapeChoices &= results(*parts)->count()==6&&!ok->isEnabled()&&selectChoice(*parts,target);
                     if(const auto out=qEnvironmentVariable("TBH_CATALOG_SCREENSHOT_DIR");!out.isEmpty()){
                         search->setText(u"tesa"_s);QTest::qWait(30);
                         tapeChoices &= modal->grab().save(QDir(out).filePath(u"search-tesa-1.10.png"_s));
@@ -1121,9 +1121,9 @@ private slots:
                         search->setText(kind==AccessoryKind::Tie?u"Hellermann cable"_s:u"TE 017383"_s);
                         if(kind==AccessoryKind::Tie)offered &= choiceItem(*parts,catalogReference(*p))!=nullptr;
                         search->setText(u"no-such-part"_s);
-                        offered &= !ok->isEnabled()&&parts->chosenId()==catalogReference(*p);
+                        offered &= !ok->isEnabled()&&parts->chosenId().isEmpty();
                         search->setText(part);
-                        offered &= ok->isEnabled();
+                        offered &= !ok->isEnabled()&&selectChoice(*parts,catalogReference(*p))&&ok->isEnabled();
                         if(kind==AccessoryKind::Tie) offered=offered && info->toPlainText().contains(u"Package quantity: 100"_s);
                         if (accept) {
                             if (const auto out=qEnvironmentVariable("TBH_CATALOG_SCREENSHOT_DIR"); !out.isEmpty()) {
@@ -1224,8 +1224,8 @@ private slots:
         search->setText(u"test, alpha"_s);
         QCOMPARE(results(picker)->count(),1);QVERIFY(!picker.canApply());QCOMPARE(picker.chosenId(),u"c"_s);
         search->setText(u"samplealias, workshop"_s);
-        QCOMPARE(results(picker)->count(),1);QVERIFY(choiceItem(picker,u"b"_s)&&!picker.canApply());
-        search->clear();QVERIFY(picker.canApply());
+        QCOMPARE(results(picker)->count(),1);QVERIFY(choiceItem(picker,u"b"_s)&&!picker.canApply()&&picker.chosenId().isEmpty());
+        search->clear();QVERIFY(!picker.canApply());QVERIFY(selectChoice(picker,u"c"_s));
         results(picker)->setCurrentItem(choiceItem(picker,u"b"_s));
         QVERIFY(!picker.canApply());QCOMPARE(picker.chosenId(),u"c"_s);
 
@@ -3798,6 +3798,99 @@ private slots:
         type(u"pro8 unknown query"_s);QTest::keyClick(pn,Qt::Key_Escape);QCOMPARE(*doc.model()->find<Connector>(first.id),assigned);
         QCOMPARE(doc.undoStack()->count(),undo);doc.undoStack()->undo();QCOMPARE(*doc.model()->find<Connector>(first.id),first);
         doc.undoStack()->redo();QCOMPARE(*doc.model()->find<Connector>(first.id),assigned);
+    }
+
+    void orderingNumberPrefixesAcrossCatalogInterfaces()
+    {
+        const auto stock = libraryStore::defaultLibrary();
+        QCOMPARE(stock.catalogParts.size(), size_t(434));
+        LibraryDialog dialog(stock);
+        auto *page = dialog.findChild<CatalogPage *>();
+        QVERIFY(page);
+        auto *table = named<QTableWidget>(*page, u"Catalog results"_s);
+        auto *query = named<QLineEdit>(*page, u"Search parts and sources"_s);
+        auto *details = named<QTextBrowser>(*page, u"Catalog part details"_s);
+        QVERIFY(table && query && details);
+        const auto expect = [&](QString text, int count) {
+            query->setText(text);
+            QCOMPARE(table->rowCount(), count);
+        };
+        expect(u"dtm"_s,34);
+        QTest::keyClick(query, Qt::Key_End);
+        QTest::keyClick(query, Qt::Key_0);
+        QCOMPARE(query->text(), u"dtm0"_s);
+        QCOMPARE(table->rowCount(),24);
+        QTest::keyClick(query, Qt::Key_4);
+        QCOMPARE(table->rowCount(),12);
+        QTest::keyClick(query, Qt::Key_Minus);
+        QCOMPARE(table->rowCount(),12);
+        QTest::keyClick(query, Qt::Key_4);
+        QCOMPARE(table->rowCount(),1);
+        QCOMPARE(table->item(0,2)->text(), u"DTM04-4P"_s);
+        table->selectRow(0);
+        expect(u"DTM04-4P"_s,1);
+        QVERIFY(!table->selectedItems().isEmpty());
+        expect(u"DTM04-4PX"_s,0);
+        QVERIFY(table->selectedItems().isEmpty());
+        QVERIFY(details->toPlainText().contains(u"No matching parts"));
+        QVERIFY(!details->toPlainText().contains(u"DTM04-4P"));
+        QTest::keyClick(query, Qt::Key_End);
+        QTest::keyClick(query, Qt::Key_Backspace);
+        QCOMPARE(table->rowCount(),1);
+        QVERIFY(table->selectedItems().isEmpty());
+        expect(u"DtM06"_s,12);
+        expect(u"dtm06-"_s,12);
+        expect(u"dtm4"_s,3);
+        expect(u"dtm 4"_s,3);
+        expect(u"4, dtm"_s,3);
+        expect(u"dtm4p"_s,1);
+        expect(u"dmt0"_s,0);
+        expect({},434);
+        expect(u"DTM04-08PA"_s,4);
+        QCOMPARE(table->item(0,2)->text(), u"DTM04-08PA"_s);
+
+        auto custom = stock;
+        std::erase_if(custom.catalogParts, [](const auto &part) { return part.value(u"partNumber") == u"DTM04-4P"_s; });
+        ConnectorPart native;
+        native.partNumber = u"DTM04-4X"_s;
+        native.manufacturer = u"Fixture maker"_s;
+        native.family = u"DTM"_s;
+        native.cavityLabels = {u"1"_s, u"2"_s, u"3"_s, u"4"_s};
+        custom.connectorParts.push_back(native);
+        CatalogPicker picker(u"Prefix fixture"_s);
+        std::vector<CatalogChoice> choices;
+        for (const auto &part : io::catalog::records(custom))
+            if (part.value(u"category") == u"connectors"_s)
+                choices.push_back({part.value(u"partNumber").toString(), catalogChoiceLabel(part), part});
+        picker.setChoices(std::move(choices));
+        auto *filter = named<QLineEdit>(picker, u"Search catalog choices"_s);
+        QVERIFY(filter);
+        filter->setText(u"dtm04-4"_s);
+        QCOMPARE(results(picker)->count(),1);
+        QVERIFY(selectChoice(picker,native.partNumber));
+        filter->setText(u"dtm04"_s);
+        QVERIFY(picker.canApply());
+        filter->setText(u"dtm06"_s);
+        QVERIFY(picker.chosenId().isEmpty());
+        QVERIFY(!picker.canApply());
+
+        Document doc;
+        doc.model()->setUserLibrary(custom);
+        auto harness = testing::sample();
+        doc.model()->reset(harness);
+        ConnectorPanel panel(&doc);
+        panel.setConnector(harness.connectors.front().id);
+        auto *number = named<QLineEdit>(panel, u"Connector part number"_s);
+        QVERIFY(number && number->completer());
+        number->setText(u"dtm04-4"_s);
+        emit number->textEdited(number->text());
+        QCOMPARE(number->completer()->model()->rowCount(),1);
+        QCOMPARE(number->completer()->model()->index(0,0).data(Qt::UserRole).toString(),native.partNumber);
+        number->setText(u"dtm04-missing"_s);
+        emit number->textEdited(number->text());
+        QCOMPARE(number->completer()->model()->rowCount(),0);
+        QVERIFY(!number->completer()->popup()->isVisible());
+        QCOMPARE(doc.model()->harness().connectors, harness.connectors);
     }
 
     void pro8AllMissingPlugSearchAndAssignment()

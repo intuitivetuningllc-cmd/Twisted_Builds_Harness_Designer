@@ -47,6 +47,7 @@
 #include <QTextBrowser>
 #include <QTextCursor>
 #include <QTimer>
+#include <QToolTip>
 #include <QUndoCommand>
 #include <QUndoStack>
 #include <QUrl>
@@ -208,7 +209,6 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     filters->addWidget(m_search, 1);
     filters->addWidget(m_verification);
     filters->addWidget(m_matchCount);
-    m_matchCount->setAccessibleName(tr("Matching catalog records"));
     advanced->addWidget(m_relevance);
     m_relevance->setAutoDefault(false);
     m_relevance->hide();
@@ -407,6 +407,11 @@ void CatalogPage::reload()
 
 void CatalogPage::updateTable()
 {
+    QToolTip::hideText();
+    const auto selectedItems = m_table->selectedItems();
+    const QString selection = selectedItems.isEmpty() ? QString()
+        : m_table->item(selectedItems.front()->row(), 0)->data(Qt::UserRole + 1).toString();
+    const QSignalBlocker filling(m_table);
     m_table->setSortingEnabled(false);
     {
         const QSignalBlocker preserveWidths(m_table->horizontalHeader());
@@ -421,6 +426,7 @@ void CatalogPage::updateTable()
     bool validTemperature = false;
     const double temperature = m_temperature->text().toDouble(&validTemperature);
     if (!m_temperature->text().trimmed().isEmpty() && (!validTemperature || !std::isfinite(temperature))) {
+        showDetails();
         m_details->setPlainText(tr("Enter one numeric service temperature in °C."));
         return;
     }
@@ -475,9 +481,18 @@ void CatalogPage::updateTable()
             m_table->setItem(row, column, item);
         }
         m_table->item(row, 0)->setData(Qt::UserRole, qulonglong(i));
+        m_table->item(row, 0)->setData(Qt::UserRole + 1, cat::identity(part));
     }
     if (m_sortColumn >= 0)
         m_table->sortItems(m_sortColumn, m_sortOrder);
+    if (!selection.isEmpty()) {
+        for (int row = 0; row < m_table->rowCount(); ++row) {
+            if (m_table->item(row, 0)->data(Qt::UserRole + 1) != selection) continue;
+            m_table->setCurrentCell(row, 0);
+            m_table->selectRow(row);
+            break;
+        }
+    }
     m_matchCount->setText(tr("%n match(es)", nullptr, m_table->rowCount()));
     showDetails();
 }

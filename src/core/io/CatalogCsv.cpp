@@ -632,6 +632,30 @@ std::optional<int> searchRelevance(const QJsonObject &record, const QString &que
             return std::nullopt;
         familyQuery.replace(explicitKey.capturedStart(), explicitKey.capturedLength(), u" "_s);
     }
+    const auto matchesIdentityTerms = [&](const QStringList &terms) {
+        QStringList fields{make, family, part, record.value(u"userLabel").toString()};
+        for (const auto field : {QStringView(u"manufacturerAliases"), QStringView(u"applicationAliases")})
+            for (const auto &alias : record.value(field).toArray()) fields << alias.toString();
+        return std::all_of(terms.begin(), terms.end(), [&](const QString &term) {
+            const auto normalized = compact(term);
+            return !normalized.isEmpty() && std::any_of(fields.begin(), fields.end(), [&](const QString &field) {
+                return compact(field).contains(normalized);
+            });
+        });
+    };
+    // A contiguous family followed by zero starts an ordering number.
+    // Keep the hyphen when supplied and accept optional manufacturer terms.
+    // A spaced query such as "DTM 4" continues to select by cavity count.
+    static const QRegularExpression orderingPrefix(u"^(dtm|dtp|dt)0[0-9a-z-]*$"_s);
+    auto prefixTerms = familyQuery.simplified().split(u' ', Qt::SkipEmptyParts);
+    const auto prefixTerm = std::find_if(prefixTerms.begin(), prefixTerms.end(),
+        [&](const QString &term) { return orderingPrefix.match(term).hasMatch(); });
+    if (prefixTerm != prefixTerms.end()) {
+        const QString prefix = *prefixTerm;
+        prefixTerms.erase(prefixTerm);
+        const bool ownNumberMatches = prefix.contains(u'-') ? part.startsWith(prefix) : number.startsWith(prefix);
+        return ownNumberMatches && matchesIdentityTerms(prefixTerms) ? std::optional(2) : std::nullopt;
+    }
     const auto native = record.value(u"native").toObject();
     auto cavities = record.value(u"cavities").toArray();
     if (cavities.isEmpty()) cavities = native.value(u"cavityLabels").toArray();
@@ -673,16 +697,8 @@ std::optional<int> searchRelevance(const QJsonObject &record, const QString &que
         const QString name = forward.hasMatch() ? forward.captured(1) : reverse.captured(3);
         const int wanted = (forward.hasMatch() ? forward.captured(2) : reverse.captured(1)).toInt();
         const QString contact = forward.hasMatch() ? forward.captured(3) : reverse.captured(2);
-        QStringList identityFields{make, family, part, record.value(u"userLabel").toString()};
-        for (const auto field : {QStringView(u"manufacturerAliases"), QStringView(u"applicationAliases")})
-            for (const auto &alias : record.value(field).toArray()) identityFields << alias.toString();
-        const bool extrasMatch = std::all_of(extraTerms.begin(), extraTerms.end(), [&](const QString &term) {
-            return std::any_of(identityFields.begin(), identityFields.end(), [&](const QString &field) {
-                return compact(field).contains(compact(term));
-            });
-        });
         if (connector && family.split(u' ', Qt::SkipEmptyParts).contains(name)
-            && count == wanted && (contact.isEmpty() || contact == contactCode) && extrasMatch) return 3;
+            && count == wanted && (contact.isEmpty() || contact == contactCode) && matchesIdentityTerms(extraTerms)) return 3;
         return std::nullopt;
     }
     if (explicitKey.hasMatch()) {
