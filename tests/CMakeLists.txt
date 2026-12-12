@@ -26,6 +26,8 @@ tbh_add_test(tst_layout SOURCES app/tst_layout.cpp LIBS tbh_app_lib)
 tbh_add_test(tst_highlight SOURCES app/tst_highlight.cpp LIBS tbh_app_lib)
 tbh_add_test(tst_bomview SOURCES app/tst_bomview.cpp LIBS tbh_app_lib)
 tbh_add_test(tst_bootlibrary SOURCES app/tst_bootlibrary.cpp LIBS tbh_app_lib)
+tbh_add_test(tst_pro8placement SOURCES app/tst_pro8placement.cpp LIBS tbh_app_lib)
+target_compile_definitions(tst_pro8placement PRIVATE TBH_PREVIEW_NAME="${TBH_PREVIEW_NAME}")
 # Offline customer pack: only the test target embeds the delivered JSON.
 qt_add_resources(tst_bootlibrary "dtm_key_d_test_pack"
     PREFIX "/test-catalog" BASE "${PROJECT_SOURCE_DIR}/resources/catalog/updates"
@@ -36,7 +38,7 @@ qt_add_resources(tst_bootlibrary "dtm_key_d_test_pack"
 # on the same native platform used by the application. All other tests keep
 # their established platform, including offscreen layout/PDF regressions.
 if(WIN32)
-    set_tests_properties(tst_bootlibrary PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=windows")
+    set_tests_properties(tst_bootlibrary tst_pro8placement PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=windows")
 endif()
 tbh_add_test(tst_pdfexport SOURCES app/tst_pdfexport.cpp LIBS tbh_app_lib)
 tbh_add_test(tst_autosave SOURCES app/tst_autosave.cpp LIBS tbh_app_lib)

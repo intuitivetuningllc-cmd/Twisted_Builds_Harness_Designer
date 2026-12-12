@@ -1,0 +1,387 @@
+﻿// SPDX-License-Identifier: GPL-3.0-or-later
+#include "../core/Pro8Reference.h"
+#include "../core/SampleHarness.h"
+#include "Autosave.h"
+#include "Document.h"
+#include "LibraryStore.h"
+#include "SelectionModel.h"
+#include "bom/Bom.h"
+#include "io/TbhFile.h"
+#include "schematic/SchematicScene.h"
+#include "schematic/SchematicView.h"
+#include "ui/MainWindow.h"
+#include "ui/properties/ConnectorPanel.h"
+#include "ui/theme/Theme.h"
+
+#include <QAbstractItemView>
+#include <QCompleter>
+#include <QDir>
+#include <QDockWidget>
+#include <QLineEdit>
+#include <QMessageBox>
+#include <QPushButton>
+#include <QSettings>
+#include <QStandardPaths>
+#include <QTableView>
+#include <QTemporaryDir>
+#include <QTest>
+#include <QTimer>
+#include <QToolButton>
+
+#include <algorithm>
+using namespace Qt::StringLiterals;
+using namespace tbh;
+using namespace tbh::app;
+using namespace tbh::testing::pro8;
+
+namespace {
+
+constexpr auto groupLabel = u"ECUMaster EMU PRO 8 — Complete ECU (A+B+C)";
+
+template<typename Widget>
+Widget *accessible(QWidget &parent, QStringView name)
+{
+    for (auto *child : parent.findChildren<Widget *>()) {
+        if (child->accessibleName() == name)
+            return child;
+    }
+    return nullptr;
+}
+
+void search(QLineEdit *partNumber, const QString &query)
+{
+    partNumber->setFocus();
+    partNumber->selectAll();
+    QTest::keyClicks(partNumber, query);
+}
+
+QModelIndex result(QLineEdit *partNumber, const QString &text, int role = Qt::DisplayRole)
+{
+    const auto *model = partNumber->completer()->popup()->model();
+    for (int row = 0; row < model->rowCount(); ++row) {
+        const auto index = model->index(row, 0);
+        if (index.data(role).toString() == text)
+            return index;
+    }
+    return {};
+}
+
+bool capture(QWidget &widget, const QString &name)
+{
+    const auto directory = qEnvironmentVariable("TBH_PRO8_EVIDENCE_DIR");
+    return directory.isEmpty() || widget.grab().save(QDir(directory).filePath(name));
+}
+
+void choose(QLineEdit *partNumber, const QModelIndex &choice, QString button,
+            const QString &review = {}, const QStringList &expected = {})
+{
+    QVERIFY(choice.isValid());
+    auto *popup = partNumber->completer()->popup();
+    QVERIFY(popup->isVisible());
+    popup->scrollTo(choice);
+    bool confirmed = false;
+    bool reviewMatches = false;
+    QTimer driver;
+    QObject::connect(&driver, &QTimer::timeout, &driver, [&] {
+        auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+        if (!box)
+            return;
+        reviewMatches = std::all_of(expected.begin(), expected.end(), [&](const QString &text) {
+            return box->text().contains(text);
+        }) && (review.isEmpty() || capture(*box, review));
+        auto *accept = box->button(QMessageBox::Cancel);
+        for (auto *candidate : box->buttons()) {
+            if (candidate->text() == button)
+                accept = candidate;
+        }
+        confirmed = accept && (button.isEmpty() || accept->text() == button);
+        if (accept)
+            accept->click();
+        else
+            box->reject();
+    });
+    QTimer deadline;
+    deadline.setSingleShot(true);
+    QObject::connect(&deadline, &QTimer::timeout, &deadline, [] {
+        if (auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget()))
+            dialog->reject();
+    });
+    deadline.start(5000);
+    driver.start(10);
+    QTest::mouseClick(popup->viewport(), Qt::LeftButton, Qt::NoModifier, popup->visualRect(choice).center());
+    QVERIFY(confirmed);
+    QVERIFY(reviewMatches);
+}
+
+void verifyGroup(const Harness &harness, const QString &instanceId, bool expectEmptyCircuits)
+{
+    QVERIFY(!instanceId.isEmpty());
+    QSet<QString> ids, pins, roles;
+    int connectorCount = 0;
+    for (const auto &c : harness.connectors) {
+        if (!c.deviceMember || c.deviceMember->instanceId != instanceId)
+            continue;
+        ++connectorCount;
+        const auto &member = *c.deviceMember;
+        const auto expected = std::find_if(references.begin(), references.end(), [&](const auto &ref) {
+            return ref.role == member.role;
+        });
+        QVERIFY(expected != references.end());
+        QCOMPARE(c.partNumber, expected->partNumber.toString());
+        QCOMPARE(c.manufacturer, u"TE Connectivity"_s);
+        QCOMPARE(c.pins.size(), size_t(expected->count));
+        QCOMPARE(member.definitionId, u"ecumaster.emu-pro-8"_s);
+        QCOMPARE(member.definitionVersion, 1);
+        QCOMPARE(member.sourceRevision, u"1.0"_s);
+        QCOMPARE(member.sourceUrl, u"https://ecumaster.com/files/EMU_PRO/EMU_PRO_8_Pinout_v1.0.pdf"_s);
+        QCOMPARE(member.functionPage, expected->page);
+        QVERIFY(c.extra.value(u"cavityLabelsUnverified").toBool());
+        ids.insert(c.id);
+        roles.insert(member.role);
+        const auto tokens = expected->signalsByPosition.toString().split(u' ');
+        for (int row = 0; row < expected->count; ++row) {
+            const auto &pin = c.pins[size_t(row)];
+            QCOMPARE(pin.label, member.role + QString::number(row + 1));
+            QCOMPARE(pin.baseFunction, expectedLabel(tokens[row]));
+            if (expectEmptyCircuits)
+                QVERIFY(pin.circuitText.isEmpty());
+            pins.insert(pin.id);
+        }
+    }
+    QCOMPARE(connectorCount, 3);
+    QCOMPARE(ids.size(), 3);
+    QCOMPARE(roles.size(), 3);
+    QCOMPARE(pins.size(), 94);
+}
+
+void verifyBom(const HarnessModel &model, int copies)
+{
+    const auto bom = bom::buildBom(model.harness(), model.library());
+    QCOMPARE(bom.parts.size(), size_t(3));
+    for (const auto &ref : references) {
+        const auto count = std::count_if(bom.parts.begin(), bom.parts.end(), [&](const auto &line) {
+            return line.category == bom::PartCategory::Connector && line.partNumber == ref.partNumber
+                && line.quantity == copies;
+        });
+        QCOMPARE(count, 1);
+    }
+}
+
+} // namespace
+
+class TestPro8Placement : public QObject
+{
+    Q_OBJECT
+
+private slots:
+    void customerWorkflow()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        QStandardPaths::setTestModeEnabled(true);
+        QCoreApplication::setOrganizationName(u"tbh-tests"_s);
+        QCoreApplication::setApplicationName(QUuid::createUuid().toString(QUuid::WithoutBraces));
+        QCoreApplication::setApplicationDisplayName(u"Twisted Builds Harness Designer ("_s
+            + QStringLiteral(TBH_PREVIEW_NAME) + u')');
+        QSettings::setDefaultFormat(QSettings::IniFormat);
+        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, directory.path());
+        // Each run has a unique app name, so recovery cannot load a previous fixture.
+        QVERIFY(QDir(Autosave::recoveryDirectory()).entryList(QDir::Files).isEmpty());
+        const QDir output(qEnvironmentVariable("TBH_PRO8_EVIDENCE_DIR", directory.path()));
+        QVERIFY(output.exists());
+
+        Theme theme;
+        MainWindow window(&theme);
+        window.resize(1350, 950);
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        auto *doc = window.findChild<Document *>();
+        auto *view = window.findChild<SchematicView *>();
+        auto *selection = window.findChild<SelectionModel *>();
+        auto *panel = window.findChild<ConnectorPanel *>();
+        auto *props = window.findChild<QDockWidget *>(u"propertiesDock"_s);
+        auto *add = accessible<QToolButton>(window, u"Add Connector");
+        if (!add) {
+            for (auto *tool : window.findChildren<QToolButton *>()) {
+                if (tool->defaultAction() && tool->defaultAction()->text() == u"Add Connector")
+                    add = tool;
+            }
+        }
+        QVERIFY(doc && view && selection && panel && props && add);
+        auto *partNumber = accessible<QLineEdit>(*panel, u"Connector part number");
+        auto *table = accessible<QTableView>(*panel, u"Pins");
+        QVERIFY(partNumber && table && partNumber->completer());
+        auto *model = doc->model();
+        auto *undo = doc->undoStack();
+        const auto &h = model->harness();
+        const auto grouped = output.filePath(u"Pro8_Grouped_Test.tbh"_s);
+        QString error;
+        QVERIFY2(doc->writeCopy(output.filePath(u"Pro8_Blank_Test.tbh"_s), &error), qPrintable(error));
+
+        QTest::mouseClick(add, Qt::LeftButton);
+        QCOMPARE(h.connectors.size(), size_t(1));
+        const Connector anchor = h.connectors.front();
+        const auto before = h.schematic.placements;
+        props->show();
+        search(partNumber, u"pro8"_s);
+        QVERIFY(result(partNumber, QString(groupLabel)).isValid());
+        QVERIFY(capture(window, u"01-search-pro8.png"_s));
+        QVERIFY(capture(*partNumber->completer()->popup(), u"02-complete-ecu-result.png"_s));
+        choose(partNumber, result(partNumber, QString(groupLabel)), {}, u"02-package-review.png"_s,
+               {u"4-1437290-1 (34 positions)"_s, u"1473416-1 (26 positions)"_s, u"4-1437290-0 (34 positions)"_s});
+        QCOMPARE(h.connectors, std::vector<Connector>{anchor});
+        QVERIFY(h.schematic.placements == before);
+        QCOMPARE(undo->count(), 1);
+
+        for (const QString &alias : {u"pro8"_s, u"pro 8"_s, u"emu pro 8"_s, u"ecumaster pro8"_s, u"ecu master pro 8"_s}) {
+            search(partNumber, alias);
+            QVERIFY2(result(partNumber, QString(groupLabel)).isValid(), qPrintable(alias));
+            QCOMPARE(h.connectors.size(), size_t(1));
+            QTest::keyClick(partNumber, Qt::Key_Escape);
+        }
+        search(partNumber, u"pro8"_s);
+        for (const auto &ref : references)
+            QVERIFY(result(partNumber, ref.partNumber.toString(), Qt::UserRole).isValid());
+        choose(partNumber, result(partNumber, QString(groupLabel)), u"Add package to Schematic"_s);
+        QCOMPARE(undo->count(), 2);
+        QCOMPARE(h.connectors.size(), size_t(3));
+        QCOMPARE(h.connectors.front().id, anchor.id);
+        QCOMPARE(h.connectors.front().pins.front().id, anchor.pins.front().id);
+        QVERIFY(h.connectors.front().deviceMember);
+        const auto firstInstance = h.connectors.front().deviceMember->instanceId;
+        verifyGroup(h, firstInstance, true);
+        QVERIFY(h.wires.empty());
+        verifyBom(*model, 1);
+
+        const auto placed = h.connectors;
+        const auto positions = h.schematic.placements;
+        for (size_t a = 0; a < placed.size(); ++a) {
+            auto *item = view->schematicScene()->connectorItem(placed[a].id);
+            QVERIFY(item && item->isVisible());
+            for (size_t b = 0; b < a; ++b) {
+                const auto *other = view->schematicScene()->connectorItem(placed[b].id);
+                QVERIFY(!item->sceneBoundingRect().intersects(other->sceneBoundingRect()));
+            }
+        }
+        view->zoomToFit();
+        QVERIFY(capture(window, u"03-three-connectors.png"_s));
+        undo->undo();
+        QCOMPARE(h.connectors, std::vector<Connector>{anchor});
+        QVERIFY(h.schematic.placements == before);
+        undo->redo();
+        QCOMPARE(h.connectors, placed);
+        QVERIFY(h.schematic.placements == positions);
+        model->setUserLibrary(libraryStore::defaultLibrary());
+        QCOMPARE(h.connectors, placed);
+        QCOMPARE(undo->count(), 2);
+
+        window.resizeDocks({props}, {520}, Qt::Horizontal);
+        auto *pins = table->model();
+        const auto a2Base = pins->index(1, PinTableModel::BaseFunction);
+        const auto a2Circuit = pins->index(1, PinTableModel::Circuit);
+        QVERIFY(!table->isColumnHidden(PinTableModel::BaseFunction));
+        QCOMPARE(pins->data(a2Base).toString(), u"Injector 1"_s);
+        QVERIFY(!(pins->flags(a2Base) & Qt::ItemIsEditable));
+        QVERIFY(!pins->setData(a2Base, u"Wrong"_s));
+        QVERIFY(pins->data(pins->index(1, PinTableModel::Wired)).toString().isEmpty());
+        QCoreApplication::processEvents();
+        QVERIFY(capture(window, u"04-base-functions.png"_s));
+        table->setCurrentIndex(a2Circuit);
+        table->edit(a2Circuit);
+        auto *editor = table->findChild<QLineEdit *>();
+        QVERIFY(editor);
+        QTest::keyClicks(editor, u"Cylinder 1 Injector"_s);
+        QTest::keyClick(editor, Qt::Key_Return);
+        QTRY_COMPARE(pins->data(a2Circuit).toString(), u"Cylinder 1 Injector"_s);
+        QCOMPARE(pins->data(a2Base).toString(), u"Injector 1"_s);
+        QVERIFY(capture(window, u"05-circuit-edited.png"_s));
+
+        QVERIFY2(doc->saveAs(grouped, &error), qPrintable(error));
+        const auto edited = h.connectors;
+        model->setUserLibrary({});
+        QVERIFY(window.openFile(grouped));
+        QCOMPARE(h.connectors, edited);
+        verifyGroup(h, firstInstance, false);
+        selection->setSelection(Selection{.connectors = {anchor.id}});
+        QVERIFY(capture(window, u"06-reopened.png"_s));
+        QCOMPARE(pins->data(pins->index(1, PinTableModel::Circuit)).toString(), u"Cylinder 1 Injector"_s);
+        QCOMPARE(pins->data(pins->index(1, PinTableModel::BaseFunction)).toString(), u"Injector 1"_s);
+        QVERIFY(partNumber->isReadOnly());
+        verifyBom(*model, 1);
+
+        QTest::mouseClick(add, Qt::LeftButton);
+        const auto secondAnchor = *selection->selection().connectors.cbegin();
+        search(partNumber, u"pro 8"_s);
+        choose(partNumber, result(partNumber, QString(groupLabel)), u"Add package to Schematic"_s);
+        QCOMPARE(h.connectors.size(), size_t(6));
+        const auto *second = model->find<Connector>(secondAnchor);
+        QVERIFY(second && second->deviceMember);
+        const auto secondInstance = second->deviceMember->instanceId;
+        QVERIFY(secondInstance != firstInstance);
+        verifyGroup(h, secondInstance, true);
+        verifyGroup(h, firstInstance, false);
+        verifyBom(*model, 2);
+        QSet<QString> allIds;
+        for (const auto &c : h.connectors)
+            allIds.insert(c.id);
+        QCOMPARE(allIds.size(), 6);
+        const auto dual = output.filePath(u"Pro8_Dual_ECU_Test.tbh"_s);
+        QVERIFY2(doc->saveAs(dual, &error), qPrintable(error));
+        const auto twoDevices = h.connectors;
+        QVERIFY(window.openFile(dual));
+        QCOMPARE(h.connectors, twoDevices);
+
+        Harness existing;
+        auto first = testing::connector(u"Sensor"_s, 2);
+        auto last = testing::connector(u"J51"_s, 1);
+        first.label = u"Sensor"_s;
+        first.pins.front().circuitText = u"Customer sensor circuit"_s;
+        existing.connectors = {first, last};
+        existing.wires = {testing::wire(u"demo-wire"_s, PinRef{first.id, first.pins.front().id},
+                                        PinRef{last.id, last.pins.front().id})};
+        existing.schematic.placements[first.id].position = QPointF(0, 0);
+        existing.schematic.placements[last.id].position = QPointF(400, 0);
+        const auto wired = output.filePath(u"Pro8_Existing_Wiring_Test.tbh"_s);
+        QVERIFY2(io::writeTbhFile(wired, existing, &error), qPrintable(error));
+        QVERIFY(window.openFile(wired));
+        model->setUserLibrary(libraryStore::defaultLibrary());
+        selection->setSelection(Selection{.connectors = {first.id}});
+        search(partNumber, u"pro8"_s);
+        choose(partNumber, result(partNumber, QString(groupLabel)), u"Add package to Schematic"_s);
+        QCOMPARE(h.connectors.size(), size_t(5));
+        QCOMPARE(h.connectors[0], first);
+        QCOMPARE(h.connectors[1], last);
+        QCOMPARE(h.wires, existing.wires);
+        QVERIFY(h.schematic.placements.at(first.id) == existing.schematic.placements.at(first.id));
+        const auto groupWithWire = h.connectors;
+        undo->undo();
+        QCOMPARE(h.connectors, existing.connectors);
+        QCOMPARE(h.wires, existing.wires);
+        undo->redo();
+        QCOMPARE(h.connectors, groupWithWire);
+        QCOMPARE(h.wires, existing.wires);
+        const auto wiredCopy = directory.filePath(u"wiring-reopen.tbh"_s);
+        QVERIFY2(doc->saveAs(wiredCopy, &error), qPrintable(error));
+        QVERIFY(window.openFile(wiredCopy));
+        QCOMPARE(h.connectors, groupWithWire);
+        QCOMPARE(h.wires, existing.wires);
+
+        QTest::mouseClick(add, Qt::LeftButton);
+        const auto standaloneId = *selection->selection().connectors.cbegin();
+        search(partNumber, u"4-1437290-1"_s);
+        QVERIFY(!result(partNumber, QString(groupLabel)).isValid());
+        choose(partNumber, result(partNumber, u"4-1437290-1"_s, Qt::UserRole), u"Use schematic positions"_s);
+        const auto *standalone = model->find<Connector>(standaloneId);
+        QVERIFY(standalone && !standalone->deviceMember);
+        QCOMPARE(standalone->partNumber, u"4-1437290-1"_s);
+        QCOMPARE(standalone->pins.size(), size_t(34));
+        QVERIFY(std::all_of(standalone->pins.begin(), standalone->pins.end(), [](const Pin &pin) {
+            return pin.baseFunction.isEmpty() && pin.circuitText.isEmpty();
+        }));
+        QCOMPARE(h.connectors.size(), size_t(6));
+        QCOMPARE(h.wires, existing.wires);
+    }
+};
+
+QTEST_MAIN(TestPro8Placement)
+#include "tst_pro8placement.moc"

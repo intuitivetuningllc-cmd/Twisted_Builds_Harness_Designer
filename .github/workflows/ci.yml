@@ -167,6 +167,26 @@ jobs:
           if-no-files-found: error
       - name: Test
         run: ctest --preset release
+      - name: Generate PRO 8 test projects and native screenshots
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:QT_QPA_PLATFORM = 'windows'
+          $env:TBH_PRO8_EVIDENCE_DIR = Join-Path $env:RUNNER_TEMP 'pro8-test-projects'
+          New-Item -ItemType Directory -Path $env:TBH_PRO8_EVIDENCE_DIR | Out-Null
+          $listing = ctest --test-dir build/release --show-only=json-v1 | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { throw 'Could not read CTest manifest.' }
+          $exe = ($listing.tests | Where-Object { $_.name -eq 'tst_pro8placement' }).command[0]
+          $log = Join-Path $env:TBH_PRO8_EVIDENCE_DIR 'developer-test.txt'
+          $test = Start-Process -FilePath $exe -ArgumentList '-o', ('"' + $log + ',txt"') -WorkingDirectory (Split-Path -Parent $exe) -WindowStyle Hidden -PassThru
+          $null = $test.Handle
+          if (-not $test.WaitForExit(60000)) { Stop-Process -Id $test.Id; throw 'PRO 8 native verification timed out.' }
+          if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log }
+          if ($test.ExitCode -ne 0) { throw "PRO 8 native verification failed: $($test.ExitCode)" }
+          Copy-Item docs/CATALOG_REVIEW_1_23.md (Join-Path $env:TBH_PRO8_EVIDENCE_DIR 'START_HERE.md')
+          foreach ($file in @('Pro8_Blank_Test.tbh','Pro8_Grouped_Test.tbh','Pro8_Existing_Wiring_Test.tbh','Pro8_Dual_ECU_Test.tbh','01-search-pro8.png','02-complete-ecu-result.png','02-package-review.png','03-three-connectors.png','04-base-functions.png','05-circuit-edited.png','06-reopened.png')) {
+            if (-not (Test-Path -LiteralPath (Join-Path $env:TBH_PRO8_EVIDENCE_DIR $file))) { throw "Missing PRO 8 evidence: $file" }
+          }
       - name: Diagnose Windows Qt test failures
         if: failure() && runner.os == 'Windows'
         shell: pwsh
@@ -273,6 +293,7 @@ jobs:
           Copy-Item docs/CATALOG_REVIEW_1_20.md $catalogDir
           Copy-Item docs/CATALOG_REVIEW_1_21.md $catalogDir
           Copy-Item docs/CATALOG_REVIEW_1_22.md $catalogDir
+          Copy-Item docs/CATALOG_REVIEW_1_23.md $catalogDir
           Copy-Item docs/PRO8_BC_MATING_HEADERS_2026-12-08.md $catalogDir
           Copy-Item docs/PRO8_ABC_TERMINATION_2026-12-08.md $catalogDir
           $updates = Join-Path $catalogDir 'updates'
@@ -300,6 +321,8 @@ jobs:
           foreach ($fixture in @('Lacing_Clear_Missing.tbh','Lacing_Clear_Ready.tbh')) {
             & .github/scripts/verify-windows-startup.ps1 -Exe (Join-Path $stage 'bin/twisted-harness-designer.exe') -Project (Join-Path $prepared $fixture) -PreviewName $previewName | Tee-Object -FilePath (Join-Path $evidence ("startup-" + $fixture + ".txt"))
           }
+          $pro8 = Join-Path $env:RUNNER_TEMP 'pro8-test-projects'
+          & .github/scripts/verify-windows-startup.ps1 -Exe (Join-Path $stage 'bin/twisted-harness-designer.exe') -Project (Join-Path $pro8 'Pro8_Grouped_Test.tbh') -PreviewName $previewName | Tee-Object -FilePath (Join-Path $pro8 'startup-verification.txt')
           Copy-Item -Recurse -LiteralPath $evidence -Destination (Join-Path $catalogDir "verification")
           $sha = (git rev-parse HEAD).Trim()
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -311,8 +334,15 @@ jobs:
         if: runner.os == 'Windows'
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ env.WINDOWS_PREVIEW_NAME }}-windows-x64-${{ env.WINDOWS_BUILD_SHA }}
+          name: ${{ env.WINDOWS_PREVIEW_NAME }}_Windows_x64
           path: stage/
+          if-no-files-found: error
+      - name: Upload PRO 8 customer test projects and native screenshots
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.WINDOWS_PREVIEW_NAME }}_Test_Projects
+          path: ${{ runner.temp }}/pro8-test-projects/
           if-no-files-found: error
       - name: Upload catalog templates
         if: runner.os == 'Windows'

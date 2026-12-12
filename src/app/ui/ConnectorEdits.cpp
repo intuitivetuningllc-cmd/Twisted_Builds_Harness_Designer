@@ -54,7 +54,7 @@ bool setPins(QWidget *parent, Document *document, const QString &connectorId, st
 {
     HarnessModel *model = document->model();
     const Connector *connector = model->find<Connector>(connectorId);
-    if (!connector || connector->pins == pins)
+    if (!connector || connector->deviceMember || connector->pins == pins)
         return false;
     const auto lost = wiresLostByPinChange(model->harness(), *connector, pins);
     if (!confirmWireRemoval(parent, model->harness(), lost, Tr::tr("Removing these pins")))

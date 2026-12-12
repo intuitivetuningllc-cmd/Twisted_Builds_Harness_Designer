@@ -315,6 +315,8 @@ void MainWindow::createDocks()
     auto *properties = new PropertiesPanel(m_document, m_selection, this);
     connect(properties->connectorPanel(), &ConnectorPanel::displayChangeRequested, m_schematic,
             &SchematicView::setConnectorDisplay);
+    connect(properties->connectorPanel(), &ConnectorPanel::deviceGroupRequested, m_schematic,
+            &SchematicView::placeDeviceGroup);
     connect(properties->cablePanel(), &CablePanel::addShieldRequested, m_schematic, &SchematicView::addShieldWire);
     auto *scroll = new QScrollArea(this);
     scroll->setWidget(properties);

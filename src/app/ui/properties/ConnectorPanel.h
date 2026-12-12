@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
+#include "io/DeviceDefinition.h"
 #include "model/Library.h"
 
 #include <QAbstractTableModel>
@@ -14,8 +15,10 @@ class QComboBox;
 class QCompleter;
 class QLabel;
 class QLineEdit;
+class QPushButton;
 class QSpinBox;
 class QTableView;
+class QToolButton;
 
 namespace tbh {
 struct Connector;
@@ -35,7 +38,7 @@ class PinTableModel : public QAbstractTableModel
 public:
     // Wired: the far ends of the pin's wires; typing names there wires the pin (see
     // planPinConnections()). Plug is the cavity plug check box, PlugPart that plug's part number.
-    enum Column { Label, Circuit, Wired, Terminal, Seal, Plug, PlugPart, Notes, ColumnCount };
+    enum Column { Label, BaseFunction, Circuit, Wired, Terminal, Seal, Plug, PlugPart, Notes, ColumnCount };
 
     explicit PinTableModel(Document *document, QObject *parent = nullptr);
 
@@ -92,6 +95,7 @@ public:
 signals:
     // Collapse / scroll settings live in the schematic placement, owned by the view.
     void displayChangeRequested(const QString &connectorId, bool collapsed, int maxVisibleRows);
+    void deviceGroupRequested(const QString &connectorId, const io::DeviceDefinition &definition);
 
 private:
     bool eventFilter(QObject *watched, QEvent *event) override;
@@ -113,6 +117,8 @@ private:
     QLineEdit *m_label;
     QLineEdit *m_partNumber;
     QCompleter *m_housings; // library housings for m_partNumber
+    QToolButton *m_browse;
+    QToolButton *m_manual;
     QLineEdit *m_manufacturer;
     QLineEdit *m_backshell;
     QLabel *m_backshellStatus;
@@ -122,6 +128,7 @@ private:
     QComboBox *m_gender;
     CommitTextEdit *m_notes;
     QSpinBox *m_pinCount;
+    QPushButton *m_pattern;
     QCheckBox *m_collapsed;
     QSpinBox *m_visibleRows;
     PinTableModel *m_pins;

@@ -20,6 +20,7 @@
 #include <QClipboard>
 #include <QAbstractItemView>
 #include <QCompleter>
+#include <QFile>
 #include <QRegularExpression>
 #include <QScreen>
 #include <QStandardItemModel>
@@ -50,6 +51,26 @@
 namespace tbh::app {
 
 using namespace Qt::StringLiterals;
+
+namespace {
+const std::optional<io::DeviceDefinition> &pro8Definition()
+{
+    static const auto definition = [] {
+        QFile file(u":/device-library/ecumaster-emu-pro-8-v1.json"_s);
+        if (!file.open(QIODevice::ReadOnly))
+            return std::optional<io::DeviceDefinition>{};
+        return io::readDeviceDefinition(file.readAll());
+    }();
+    return definition;
+}
+
+bool matchesPro8(const QString &query)
+{
+    const QString compact = query.simplified().remove(u' ').toCaseFolded();
+    return compact.isEmpty() || QStringList{u"pro8"_s, u"emupro8"_s,
+        u"ecumasterpro8"_s, u"ecumasteremupro8"_s}.contains(compact);
+}
+} // namespace
 
 // ---- PinTableModel --------------------------------------------------------------
 
@@ -129,6 +150,8 @@ QVariant PinTableModel::data(const QModelIndex &index, int role) const
     switch (index.column()) {
     case Label:
         return pin.label;
+    case BaseFunction:
+        return pin.baseFunction;
     case Circuit:
         return pin.circuitText;
     case Wired:
@@ -217,6 +240,8 @@ bool PinTableModel::setCellTexts(const std::vector<std::pair<QModelIndex, QStrin
     for (const auto &[index, text] : cells) {
         if (!index.isValid() || index.row() >= int(updated.pins.size()))
             continue;
+        if (index.column() == BaseFunction || (index.column() == Label && current->deviceMember))
+            continue;
         Pin &pin = updated.pins[size_t(index.row())];
         if (index.column() == Wired) {
             if (text != data(index, Qt::EditRole).toString())
@@ -296,6 +321,9 @@ QStringList PinTableModel::wiredChoices(int row) const
 
 Qt::ItemFlags PinTableModel::flags(const QModelIndex &index) const
 {
+    const auto *connector = m_document->model()->find<Connector>(m_connectorId);
+    if (index.column() == BaseFunction || (index.column() == Label && connector && connector->deviceMember))
+        return Qt::ItemIsEnabled | Qt::ItemIsSelectable;
     if (index.column() == Plug)
         return Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsUserCheckable;
     return Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsEditable;
@@ -311,6 +339,8 @@ QVariant PinTableModel::headerData(int section, Qt::Orientation orientation, int
         return tr("Unused cavity fitted with a blind plug.");
     if (role == Qt::ToolTipRole && orientation == Qt::Horizontal && section == PlugPart)
         return tr("Cavity plug part number. Entering one marks the cavity as plugged.");
+    if (role == Qt::ToolTipRole && orientation == Qt::Horizontal && section == BaseFunction)
+        return tr("Manufacturer function from the saved device pinout. Enter your own text in Circuit / User Label.");
     if (role != Qt::DisplayRole)
         return {};
     if (orientation == Qt::Vertical)
@@ -318,8 +348,10 @@ QVariant PinTableModel::headerData(int section, Qt::Orientation orientation, int
     switch (section) {
     case Label:
         return tr("Pin");
+    case BaseFunction:
+        return tr("Base Function");
     case Circuit:
-        return tr("Circuit");
+        return tr("Circuit / User Label");
     case Wired:
         return tr("Wired to");
     case Terminal:
@@ -573,6 +605,8 @@ private:
         for (int row = top; row <= bottom; ++row) {
             QStringList values;
             for (int column = left; column <= right; ++column) {
+                if (isColumnHidden(column))
+                    continue;
                 const QModelIndex cell = model()->index(row, column);
                 values << (selectionModel()->isSelected(cell) ? pins()->cellText(cell) : QString());
             }
@@ -604,10 +638,13 @@ private:
             if (!start.isValid())
                 return;
             for (qsizetype r = 0; r < block.size(); ++r) {
-                for (qsizetype c = 0; c < block[r].size(); ++c) {
-                    const QModelIndex cell = model()->index(start.row() + int(r), start.column() + int(c));
+                int column = start.column();
+                for (const auto &text : block[r]) {
+                    while (column < model()->columnCount() && isColumnHidden(column))
+                        ++column;
+                    const QModelIndex cell = model()->index(start.row() + int(r), column++);
                     if (cell.isValid())
-                        cells.emplace_back(cell, block[r][c]);
+                        cells.emplace_back(cell, text);
                 }
             }
         }
@@ -632,6 +669,8 @@ ConnectorPanel::ConnectorPanel(Document *document, QWidget *parent)
     , m_label(new QLineEdit(this))
     , m_partNumber(new QLineEdit(this))
     , m_housings(partCompleter(new QStandardItemModel(this), m_partNumber))
+    , m_browse(new QToolButton(this))
+    , m_manual(new QToolButton(this))
     , m_manufacturer(new QLineEdit(this))
     , m_backshell(new QLineEdit(this))
     , m_backshellStatus(new QLabel(this))
@@ -641,6 +680,7 @@ ConnectorPanel::ConnectorPanel(Document *document, QWidget *parent)
     , m_gender(new QComboBox(this))
     , m_notes(new CommitTextEdit(this))
     , m_pinCount(new QSpinBox(this))
+    , m_pattern(new QPushButton(tr("Pin labels..."), this))
     , m_collapsed(new QCheckBox(tr("Collapsed"), this))
     , m_visibleRows(new QSpinBox(this))
     , m_pins(new PinTableModel(document, this))
@@ -659,10 +699,9 @@ ConnectorPanel::ConnectorPanel(Document *document, QWidget *parent)
     m_visibleRows->setKeyboardTracking(false);
     m_visibleRows->setToolTip(tr("Rows shown before the connector box scrolls. Useful for large connectors."));
 
-    auto *pattern = new QPushButton(tr("Pin labels..."), this);
     auto *pinsRow = new QHBoxLayout;
     pinsRow->addWidget(m_pinCount, 1);
-    pinsRow->addWidget(pattern);
+    pinsRow->addWidget(m_pattern);
     auto *displayRow = new QHBoxLayout;
     displayRow->addWidget(m_collapsed);
     displayRow->addWidget(new QLabel(tr("Visible rows:"), this));
@@ -675,18 +714,16 @@ ConnectorPanel::ConnectorPanel(Document *document, QWidget *parent)
     m_partNumber->setAccessibleName(tr("Connector part number"));
     m_partNumber->setToolTip(tr("Search maker, family, part number or application aliases, then select an exact result. "
                                 "Use Custom to enter a manual part number. An unselected search changes nothing."));
-    auto *browse = new QToolButton(this);
-    browse->setArrowType(Qt::DownArrow);
-    browse->setToolTip(tr("Show connector housings and headers in the parts library"));
-    browse->setAccessibleName(tr("Show library housings"));
+    m_browse->setArrowType(Qt::DownArrow);
+    m_browse->setToolTip(tr("Show connector housings, headers and device groups"));
+    m_browse->setAccessibleName(tr("Show library housings"));
     auto *partNumberRow = new QHBoxLayout;
     partNumberRow->addWidget(m_partNumber, 1);
-    partNumberRow->addWidget(browse);
-    auto *manual = new QToolButton(this);
-    manual->setText(tr("Custom…"));
-    manual->setAccessibleName(tr("Enter custom connector part number"));
-    partNumberRow->addWidget(manual);
-    connect(manual, &QToolButton::clicked, this, [this] {
+    partNumberRow->addWidget(m_browse);
+    m_manual->setText(tr("Custom…"));
+    m_manual->setAccessibleName(tr("Enter custom connector part number"));
+    partNumberRow->addWidget(m_manual);
+    connect(m_manual, &QToolButton::clicked, this, [this] {
         const auto *current = m_document->model()->find<Connector>(m_id);
         if (!current) return;
         bool ok = false;
@@ -697,7 +734,7 @@ ConnectorPanel::ConnectorPanel(Document *document, QWidget *parent)
         commitInfoFromFields(false, true);
         refresh();
     });
-    connect(browse, &QToolButton::clicked, this, [this] {
+    connect(m_browse, &QToolButton::clicked, this, [this] {
         m_partNumber->setFocus();
         filterHousings({});
         showCompletions(m_housings, QString());
@@ -707,6 +744,13 @@ ConnectorPanel::ConnectorPanel(Document *document, QWidget *parent)
         showCompletions(m_housings, QString());
     });
     connect(m_housings, qOverload<const QModelIndex &>(&QCompleter::activated), this, [this](const QModelIndex &choice) {
+        if (choice.data(Qt::UserRole + 2).toBool()) {
+            m_housings->popup()->hide();
+            if (const auto &definition = pro8Definition(); definition)
+                emit deviceGroupRequested(m_id, *definition);
+            refresh();
+            return;
+        }
         const auto pn = choice.data(Qt::UserRole).toString();
         const auto ref = choice.data(Qt::UserRole + 1).toString();
         const auto *housing = m_document->model()->library().connectorPart(pn);
@@ -783,6 +827,9 @@ ConnectorPanel::ConnectorPanel(Document *document, QWidget *parent)
     form->addRow(tr("Display:"), displayRow);
 
     m_table->setModel(m_pins);
+    m_table->setColumnHidden(PinTableModel::BaseFunction, true);
+    m_table->setColumnWidth(PinTableModel::Label, 50);
+    m_table->setColumnWidth(PinTableModel::Circuit, 132);
     m_table->setItemDelegate(new PinCellDelegate(m_table, m_pins));
     m_table->setToolTip(tr("Select several cells to fill them at once: type a value, paste one with "
                            "Ctrl+V, or press Delete to clear them. Ctrl+C copies the selected cells."));
@@ -797,7 +844,7 @@ ConnectorPanel::ConnectorPanel(Document *document, QWidget *parent)
     connect(m_document->undoStack(), &QUndoStack::indexChanged, m_wiredMessage, &QWidget::hide);
     m_table->setAccessibleName(tr("Pins"));
     m_pinCount->setAccessibleName(tr("Pin count"));
-    pattern->setAccessibleDescription(tr("Fill pin labels from a pattern such as A1-A8, B1-B8"));
+    m_pattern->setAccessibleDescription(tr("Fill pin labels from a pattern such as A1-A8, B1-B8"));
     m_collapsed->setAccessibleName(tr("Collapse connector box"));
     m_visibleRows->setAccessibleName(tr("Visible rows before the connector box scrolls"));
     m_table->verticalHeader()->setDefaultSectionSize(22);
@@ -819,7 +866,7 @@ ConnectorPanel::ConnectorPanel(Document *document, QWidget *parent)
         if (!changePinCount(this, m_document, m_id, count))
             refresh();
     });
-    connect(pattern, &QPushButton::clicked, this, &ConnectorPanel::openPatternDialog);
+    connect(m_pattern, &QPushButton::clicked, this, &ConnectorPanel::openPatternDialog);
     connect(m_collapsed, &QCheckBox::clicked, this, [this](bool on) {
         emit displayChangeRequested(m_id, on, m_visibleRows->value());
     });
@@ -866,6 +913,16 @@ void ConnectorPanel::refresh()
     m_gender->setCurrentIndex(m_gender->findData(int(c->gender)));
     m_notes->setTextIfDifferent(c->notes);
     m_pinCount->setValue(int(c->pins.size()));
+    const bool mapped = c->deviceMember.has_value();
+    m_partNumber->setReadOnly(mapped);
+    m_manufacturer->setReadOnly(mapped);
+    m_browse->setEnabled(!mapped);
+    m_manual->setEnabled(!mapped);
+    m_pinCount->setEnabled(!mapped);
+    m_pattern->setEnabled(!mapped);
+    m_table->setColumnHidden(PinTableModel::BaseFunction, !mapped);
+    if (mapped && m_table->columnWidth(PinTableModel::BaseFunction) < 100)
+        m_table->setColumnWidth(PinTableModel::BaseFunction, 154);
     const SchematicPlacement *p = m_document->model()->placement(m_id);
     m_collapsed->setChecked(p && p->collapsed);
     m_visibleRows->setValue(p ? p->maxVisibleRows : 0);
@@ -975,6 +1032,8 @@ void ConnectorPanel::commitInfoFromFields(bool explicitPick, bool manual)
     const Connector *current = m_document->model()->find<Connector>(m_id);
     if (!current)
         return;
+    if (current->deviceMember && (explicitPick || manual))
+        return;
     Connector updated = *current;
     updated.label = m_label->text();
     updated.partNumber = explicitPick || manual ? m_partNumber->text() : current->partNumber;
@@ -1080,6 +1139,14 @@ void ConnectorPanel::filterHousings(const QString &query)
 {
     auto *items = static_cast<QStandardItemModel *>(m_housings->model());
     items->clear();
+    if (matchesPro8(query)) {
+        if (const auto &definition = pro8Definition(); definition) {
+            auto *group = new QStandardItem(tr("%1 %2 — Complete ECU (A+B+C)")
+                                               .arg(definition->manufacturer, definition->name));
+            group->setData(true, Qt::UserRole + 2);
+            items->appendRow(group);
+        }
+    }
     const auto &library = m_document->model()->library();
     std::vector<std::pair<int, const ConnectorPart *>> results;
     for (const auto &housing : library.connectorParts) {

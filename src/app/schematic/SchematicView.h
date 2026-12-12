@@ -6,11 +6,16 @@
 #include "schematic/SchematicItems.h"
 #include "ui/CanvasView.h"
 
+#include <QHash>
 #include <map>
 #include <optional>
 
 class QGraphicsPathItem;
 class QMenu;
+
+namespace tbh::io {
+struct DeviceDefinition;
+}
 
 namespace tbh::app {
 
@@ -43,6 +48,7 @@ public:
     void setSnapToGrid(bool on);
 
     void addConnector();
+    void placeDeviceGroup(const QString &anchorId, const io::DeviceDefinition &definition);
     void addSplice();
     // Adds a free end (flying lead, eyelet...) at the view center, ready to be wired.
     // `symbol` and `label` preset it, e.g. an eyelet drawn as a ground ("GND").
@@ -180,6 +186,7 @@ private:
     Document *m_document;
     SelectionModel *m_selection;
     SchematicScene *m_scene;
+    QHash<QString, Connector> m_blankConnectors;
     Tool m_tool = Tool::Select;
 
     // Wire drawing.

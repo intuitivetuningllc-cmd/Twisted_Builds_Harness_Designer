@@ -223,7 +223,10 @@ QRectF ConnectorItem::circuitCellRect(int row) const
 }
 
 QRectF ConnectorItem::collapseRect() const { return QRectF(4, 6, 18, 18); }
-QRectF ConnectorItem::titleRect() const { return QRectF(24, 4, kWidth - 24 - 100, 22); }
+QRectF ConnectorItem::titleRect() const
+{
+    return QRectF(24, 4, kWidth - 24 - (m_connector.deviceMember ? 10 : 100), 22);
+}
 QRectF ConnectorItem::minusRect() const { return QRectF(kWidth - 94, 12, 22, 22); }
 QRectF ConnectorItem::countRect() const { return QRectF(kWidth - 70, 12, 40, 22); }
 QRectF ConnectorItem::plusRect() const { return QRectF(kWidth - 28, 12, 22, 22); }
@@ -233,12 +236,14 @@ ConnectorItem::Hit ConnectorItem::hitTest(const QPointF &p) const
     if (p.y() < kHeaderHeight) {
         if (collapseRect().contains(p))
             return {Part::Collapse};
-        if (minusRect().contains(p))
-            return {Part::Minus};
-        if (countRect().contains(p))
-            return {Part::Count};
-        if (plusRect().contains(p))
-            return {Part::Plus};
+        if (!m_connector.deviceMember) {
+            if (minusRect().contains(p))
+                return {Part::Minus};
+            if (countRect().contains(p))
+                return {Part::Count};
+            if (plusRect().contains(p))
+                return {Part::Plus};
+        }
         return {Part::Title};
     }
     const int first = isScrollMode() ? m_firstRow : 0;
@@ -298,7 +303,8 @@ bool ConnectorItem::rowMatches(int row) const
         return false;
     const Pin &pin = m_connector.pins[size_t(row)];
     return pin.label.contains(m_search, Qt::CaseInsensitive)
-           || pin.circuitText.contains(m_search, Qt::CaseInsensitive);
+           || pin.circuitText.contains(m_search, Qt::CaseInsensitive)
+           || pin.baseFunction.contains(m_search, Qt::CaseInsensitive);
 }
 
 std::vector<int> ConnectorItem::searchMatches() const
@@ -384,17 +390,20 @@ void ConnectorItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *opt
             arrow << c.topLeft() << c.topRight() << QPointF(c.center().x(), c.bottom());
         painter->drawPolygon(arrow);
 
-        // [ - ]  N  [ + ]
         font.setPixelSize(12);
         painter->setFont(font);
-        for (const QRectF &r : {minusRect(), plusRect()}) {
-            painter->setPen(QPen(border, 1));
-            painter->setBrush(pal.color(QPalette::Button));
-            painter->drawRoundedRect(r, 3, 3);
+        if (!m_connector.deviceMember) {
+            // [ - ]  N  [ + ] for connectors with an editable pin count.
+            for (const QRectF &r : {minusRect(), plusRect()}) {
+                painter->setPen(QPen(border, 1));
+                painter->setBrush(pal.color(QPalette::Button));
+                painter->drawRoundedRect(r, 3, 3);
+            }
+            painter->setPen(text);
+            painter->drawText(minusRect(), Qt::AlignCenter, QStringLiteral("−"));
+            painter->drawText(plusRect(), Qt::AlignCenter, QStringLiteral("+"));
         }
         painter->setPen(text);
-        painter->drawText(minusRect(), Qt::AlignCenter, QStringLiteral("−"));
-        painter->drawText(plusRect(), Qt::AlignCenter, QStringLiteral("+"));
         painter->setPen(QPen(border, 1));
         painter->setBrush(base);
         painter->drawRect(countRect());
@@ -454,10 +463,11 @@ void ConnectorItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *opt
                 painter->drawText(QRectF(6, r.top(), kLabelColumn - 10, kRowHeight),
                                   Qt::AlignLeft | Qt::AlignVCenter,
                                   metrics.elidedText(pin.label, Qt::ElideRight, int(kLabelColumn - 10)));
+                const bool showFunction = !pin.isCavityPlug && pin.circuitText.isEmpty() && !pin.baseFunction.isEmpty();
                 const QString circuit = pin.isCavityPlug && pin.circuitText.isEmpty()
                                             ? QApplication::translate("tbh::app::ConnectorItem", "(plug)")
-                                            : pin.circuitText;
-                painter->setPen(pin.isCavityPlug ? mix(rowText, base, 0.5) : rowText);
+                                            : (showFunction ? pin.baseFunction : pin.circuitText);
+                painter->setPen(pin.isCavityPlug || showFunction ? mix(rowText, base, 0.35) : rowText);
                 painter->drawText(QRectF(kLabelColumn + 6, r.top(), kWidth - kLabelColumn - 12, kRowHeight),
                                   Qt::AlignLeft | Qt::AlignVCenter,
                                   metrics.elidedText(circuit, Qt::ElideRight, int(kWidth - kLabelColumn - 12)));

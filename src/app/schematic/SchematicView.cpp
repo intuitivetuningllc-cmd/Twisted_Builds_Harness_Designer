@@ -9,6 +9,7 @@
 #include "commands/EditOps.h"
 #include "commands/EntityCommands.h"
 #include "commands/UndoBatch.h"
+#include "io/DeviceDefinition.h"
 #include "io/HarnessJson.h"
 #include "layout/LayoutItems.h"
 #include "model/Fragment.h"
@@ -36,6 +37,7 @@
 #include <QMenu>
 #include <QMessageBox>
 #include <QMimeData>
+#include <QPushButton>
 #include <QScrollBar>
 #include <QSettings>
 #include <QTimer>
@@ -73,6 +75,7 @@ SchematicView::SchematicView(Document *document, SelectionModel *selection, QWid
     connect(document->model(), &HarnessModel::harnessReset, this, [this] {
         closeEditor();
         cancelWire();
+        m_blankConnectors.clear();
         m_pasteCount = 0;
         fitWhenShown();
     });
@@ -858,6 +861,8 @@ void SchematicView::editPinCell(const QString &connectorId, int row, int column)
     m_scene->itemMoved(item);
     ensureVisible(item->mapRectToScene(item->rowRect(row)), 40, 40);
     const Pin &pin = item->connector().pins[size_t(row)];
+    if (column == 0 && item->connector().deviceMember)
+        column = 1;
     const QRectF cell = column == 0 ? item->labelCellRect(row) : item->circuitCellRect(row);
     const QString pinId = pin.id;
     editText(item->mapRectToScene(cell), column == 0 ? pin.label : pin.circuitText,
@@ -928,7 +933,7 @@ void SchematicView::editConnectorTitle(const QString &connectorId)
 void SchematicView::editPinCount(const QString &connectorId)
 {
     ConnectorItem *item = m_scene->connectorItem(connectorId);
-    if (!item)
+    if (!item || item->connector().deviceMember)
         return;
     editText(item->mapRectToScene(item->countRect()), QString::number(item->rowCount()),
              [this, connectorId](const QString &value, Nav) {
@@ -1064,11 +1069,145 @@ void SchematicView::addConnector()
         unoccupiedPosition(SchematicScene::snapped(viewCenterSnapped() - QPointF(ConnectorItem::kWidth / 2, 40)));
     placement.sheetId = m_scene->currentSheet();
     const QString id = connector.id;
+    m_blankConnectors.insert(id, connector);
     m_document->undoStack()->push(new AddEntityCommand<Connector>(
         m_document->model(), std::move(connector), {{id, placement}}, tr("Add connector")));
     Selection selection;
     selection.connectors.insert(id);
     m_selection->setSelection(selection);
+}
+
+void SchematicView::placeDeviceGroup(const QString &anchorId, const io::DeviceDefinition &definition)
+{
+    auto *model = m_document->model();
+    const auto *anchor = model->find<Connector>(anchorId);
+    const auto *anchorItem = m_scene->connectorItem(anchorId);
+    const QString sheet = m_scene->currentSheet();
+    if (!anchor || anchor->deviceMember || !anchorItem || !anchorItem->isVisible())
+        return;
+
+    const Harness &harness = model->harness();
+    const auto *anchorPlacement = model->placement(anchorId);
+    const auto original = m_blankConnectors.constFind(anchorId);
+    const Connector reviewedAnchor = *anchor;
+    const bool reuse = original != m_blankConnectors.cend() && *original == *anchor && anchorPlacement
+        && anchorPlacement->alsoOn.empty() && anchorPlacement->extra.isEmpty()
+        && !anchorPlacement->collapsed && anchorPlacement->maxVisibleRows == 0
+        && std::none_of(harness.wires.begin(), harness.wires.end(), [&](const Wire &wire) {
+            return wireEndItemId(wire.endA) == anchorId || wireEndItemId(wire.endB) == anchorId;
+        }) && std::none_of(harness.layoutNodes.begin(), harness.layoutNodes.end(), [&](const LayoutNode &node) {
+            return node.refId == anchorId
+                || std::find(node.sharedRefIds.begin(), node.sharedRefIds.end(), anchorId) != node.sharedRefIds.end();
+        });
+
+    QStringList members;
+    for (const auto &member : definition.connectors) {
+        members << tr("Connector %1: %2 (%3 positions)")
+                       .arg(member.role, member.housingPartNumber).arg(member.pins.size());
+    }
+    const QString deviceName = definition.manufacturer + u' ' + definition.name;
+    const QString title = tr("Add %1 to Schematic").arg(deviceName);
+    QMessageBox review(QMessageBox::Question, title,
+        tr("%1 — pinout revision %2\n%3").arg(deviceName, definition.source.revision, members.join(u'\n')),
+        QMessageBox::Cancel, this);
+    review.setInformativeText(
+        (reuse ? tr("The empty connector will become the first member of the group.")
+               : tr("The selected connector and its wiring will be kept. A separate group will be added."))
+        + u'\n' + tr("Pins are schematic references. Physical cavity orientation is unverified."));
+    auto *place = review.addButton(tr("Add package to Schematic"), QMessageBox::AcceptRole);
+    review.setDefaultButton(QMessageBox::Cancel);
+    review.exec();
+    if (review.clickedButton() != place)
+        return;
+
+    // The modal review must still refer to the same connector and sheet.
+    anchor = model->find<Connector>(anchorId);
+    anchorPlacement = model->placement(anchorId);
+    if (!anchor || *anchor != reviewedAnchor || m_scene->connectorItem(anchorId) != anchorItem
+        || m_scene->currentSheet() != sheet || (reuse && !anchorPlacement))
+        return;
+
+    // Reserve space for the whole group, including leads, even if the source
+    // anchor was placed right next to (or on top of) another connector.
+    constexpr qreal step = ConnectorItem::kWidth + 70;
+    constexpr qreal leadMargin = ConnectorItem::kStubLength + 4;
+    qreal rows = 0;
+    for (const auto &member : definition.connectors)
+        rows = std::max(rows, qreal(member.pins.size()));
+    const QRectF footprint(-leadMargin, -4, step * (definition.connectors.size() - 1)
+        + ConnectorItem::kWidth + 2 * leadMargin, ConnectorItem::kHeaderHeight + rows * ConnectorItem::kRowHeight + 8);
+    QPointF origin = anchorItem->pos();
+    for (auto *item : m_scene->items()) {
+        if (!item->isVisible() || (reuse && item == anchorItem) || !dynamic_cast<PlacedItem *>(item))
+            continue;
+        const QRectF bounds = item->sceneBoundingRect();
+        const QRectF target = footprint.translated(origin);
+        if (bounds.top() < target.bottom() && bounds.bottom() > target.top()
+            && bounds.right() > target.left())
+            origin.setX(std::max(origin.x(), bounds.right() + leadMargin + 40));
+    }
+    if (origin != anchorItem->pos() && m_scene->snapToGrid())
+        origin = SchematicScene::snapped(origin);
+
+    const auto labelFor = [&](int instance, const QString &role) {
+        return instance == 1 ? tr("%1 Conn %2").arg(deviceName, role)
+                             : tr("%1 %2 Conn %3").arg(deviceName).arg(instance).arg(role);
+    };
+    int number = 1;
+    while (std::any_of(harness.connectors.begin(), harness.connectors.end(), [&](const Connector &c) {
+        return std::any_of(definition.connectors.begin(), definition.connectors.end(), [&](const auto &member) {
+            return c.label == labelFor(number, member.role);
+        });
+    })) {
+        ++number;
+    }
+
+    const QString instanceId = newId();
+    const QString undoText = tr("Place %1 group").arg(deviceName);
+    auto command = std::make_unique<QUndoCommand>(undoText);
+    QString firstId;
+    int column = 0;
+    for (const auto &member : definition.connectors) {
+        const bool useAnchor = reuse && column == 0;
+        Connector c;
+        c.id = useAnchor ? anchorId : newId();
+        c.label = labelFor(number, member.role);
+        c.partNumber = member.housingPartNumber;
+        c.manufacturer = member.housingManufacturer;
+        c.extra[u"cavityLabelsUnverified"] = true;
+        c.deviceMember = DeviceMembership{instanceId, definition.id, definition.definitionVersion,
+            member.role, definition.source.revision, definition.source.url.toString(), member.functionPage, {}};
+        c.pins.reserve(member.pins.size());
+        for (const auto &position : member.pins) {
+            Pin pin;
+            pin.id = useAnchor && c.pins.empty() ? anchor->pins.front().id : newId();
+            pin.label = member.role + QString::number(position.position);
+            pin.baseFunction = position.baseFunction;
+            c.pins.push_back(std::move(pin));
+        }
+        const QString id = c.id;
+        SchematicPlacement placement;
+        placement.sheetId = sheet;
+        placement.position = origin + QPointF(step * column, 0);
+        if (column++ == 0)
+            firstId = id;
+        if (useAnchor) {
+            new UpdateEntityCommand<Connector>(model, std::move(c), undoText, command.get());
+            if (placement.position != anchorPlacement->position) {
+                auto moved = *anchorPlacement;
+                moved.position = placement.position;
+                new SetPlacementsCommand(model, {{id, moved}}, undoText, command.get());
+            }
+        } else {
+            new AddEntityCommand<Connector>(model, std::move(c), {{id, placement}}, undoText, command.get());
+        }
+    }
+    m_document->undoStack()->push(command.release());
+    // Leave Connector A's pin table available without another selection step.
+    Selection selection;
+    selection.connectors = {firstId};
+    m_selection->setSelection(selection);
+    zoomToFit();
 }
 
 void SchematicView::addSplice()
