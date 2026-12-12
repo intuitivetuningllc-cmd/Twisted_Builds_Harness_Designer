@@ -126,8 +126,8 @@ void addPartProblems(const Harness &harness, const Library &library, std::vector
                 wiresAt[free->freeEndId].push_back(&w);
         }
     }
-    auto report = [&](const QString &itemId, const QString &message) {
-        problems.push_back({Problem::Kind::PartMismatch, itemId, message});
+    auto report = [&](const QString &itemId, DiagnosticCode code, const QString &message) {
+        problems.push_back({Problem::Kind::PartMismatch, itemId, message, {}, code});
     };
     auto checkSize = [&](const QString &itemId, const QString &where, const PinPart &part,
                          const std::vector<const Wire *> &wires) {
@@ -143,7 +143,8 @@ void addPartProblems(const Harness &harness, const Library &library, std::vector
         const Fit fit = wireSizeFit(part, gauge);
         if (fit != Fit::TooSmall && fit != Fit::TooLarge)
             return;
-        report(itemId, wires.size() == 1
+        report(itemId, wires.size() == 1 ? DiagnosticCode::TerminalWireSize : DiagnosticCode::TerminalCombinedWireSize,
+                wires.size() == 1
                            ? Tr::tr("%1: terminal %2 takes %3; its wire %4 is %5.")
                                  .arg(where, part.partNumber, sizeRangeText(part), wireName(*wires.front()),
                                       gaugeText(gauge))
@@ -160,7 +161,9 @@ void addPartProblems(const Harness &harness, const Library &library, std::vector
             return;
         const Fit fit = insulationFit(part, *od);
         if (fit == Fit::TooSmall || fit == Fit::TooLarge)
-            report(itemId, Tr::tr("%1: %2 %3 takes insulation %4; wire %5 is %6.")
+            report(itemId, part.kind == PinPartKind::Terminal ? DiagnosticCode::TerminalInsulationDiameter
+                                                            : DiagnosticCode::SealInsulationDiameter,
+                           Tr::tr("%1: %2 %3 takes insulation %4; wire %5 is %6.")
                                .arg(where, kindName(part.kind), part.partNumber, diameterRangeText(part),
                                     wireName(*wires.front()), millimeters(*od)));
     };
@@ -190,9 +193,13 @@ void addPartProblems(const Harness &harness, const Library &library, std::vector
                         return record->value(u"partNumber").toString().compare(partNumber, Qt::CaseInsensitive) == 0;
                     });
                 }
-                if (housing && !housing->parts(kind).contains(partNumber) && !exactDocumented)
-                    report(c.id, Tr::tr("%1: %2 %3 is not listed for housing %4.")
+                if (housing && !housing->parts(kind).contains(partNumber) && !exactDocumented) {
+                    const auto code = kind == PinPartKind::Terminal ? DiagnosticCode::TerminalNotListedForHousing
+                        : kind == PinPartKind::Seal ? DiagnosticCode::SealNotListedForHousing
+                        : DiagnosticCode::PlugNotListedForHousing;
+                    report(c.id, code, Tr::tr("%1: %2 %3 is not listed for housing %4.")
                                      .arg(where, kindName(kind), partNumber, housing->partNumber));
+                }
                 const PinPart *part = library.pinPart(kind, partNumber);
                 if (!part)
                     continue;

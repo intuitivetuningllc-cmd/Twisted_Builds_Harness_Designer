@@ -9,37 +9,15 @@ namespace tbh {
 // descriptions are bundled in the Help registry. Assign a new code at the point
 // where its condition is known, before localization or interpolation.
 enum class DiagnosticCode {
-    WireEndOutsideLayout = 1,
-    WireRouteMissing = 2,
-    WireOverrideInvalid = 3,
-    NoLayoutConnector = 4,
-    DuplicateCircuit = 5,
-    SegmentNeedsLength = 6,
-    CableRoutesDiffer = 7,
-    CableDiameterMissing = 8,
-    OptionalTapeReview = 16,
-    OptionalLacingReview = 17,
-    ImportConflict = 107,
-    ImportLocked = 108,
-    LockedProtection = 373,
-    ClearCoverAlreadyApplied = 481,
-    ExportBuildPackageFailed = 594,
-    DeviceReferenceOrientation = 595,
-    BundledCatalogValidation = 596,
-    DeviceJson = 597,
-    DeviceSchema = 598,
-    DeviceFields = 599,
-    DeviceIdentity = 600,
-    DeviceSourceFields = 601,
-    DeviceSourceIdentity = 602,
-    DeviceNoHousing = 603,
-    DeviceHousingFields = 604,
-    DeviceRepeatedRole = 605,
-    DeviceHousingIdentity = 606,
-    DevicePositionCount = 607,
-    DevicePinFields = 608,
-    DeviceRepeatedPin = 609,
-    DeviceMissingPin = 610,
+#define TBH_DIAGNOSTIC(name, value) name = value,
+#include "model/DiagnosticCodes.inc"
+#undef TBH_DIAGNOSTIC
+};
+
+inline constexpr DiagnosticCode registeredDiagnosticCodes[]{
+#define TBH_DIAGNOSTIC(name, value) DiagnosticCode::name,
+#include "model/DiagnosticCodes.inc"
+#undef TBH_DIAGNOSTIC
 };
 
 inline QString diagnosticNumber(DiagnosticCode code)

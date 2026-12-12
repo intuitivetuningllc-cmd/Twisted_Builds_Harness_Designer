@@ -888,7 +888,7 @@ bool MainWindow::saveTo(const QString &path)
 {
     QString error;
     if (!m_document->saveAs(path, &error)) {
-        QMessageBox::critical(this, tr("Save failed"), error);
+        QMessageBox::critical(this, tr("Save failed"), withDiagnostic(DiagnosticCode::ProjectSaveFailed, error));
         return false;
     }
     addRecentFile(path);

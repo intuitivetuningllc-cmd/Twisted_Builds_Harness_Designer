@@ -494,19 +494,19 @@ std::vector<Problem> findProblems(const Harness &harness, const Library &library
             const QString name = s.label.isEmpty() ? Tr::tr("(unlabeled)") : s.label;
             problems.push_back({Problem::Kind::SleevingTooSmall, s.id,
                                 Tr::tr("%1 %2 on %3: ASSIGNED SLEEVE SIZE TOO SMALL.")
-                                    .arg(sleeving->family, sleeving->sizeLabel, name)});
+                                    .arg(sleeving->family, sleeving->sizeLabel, name), {}, DiagnosticCode::SleeveTooSmall});
         }
-        if(!sleeving&&!s.sleevingId.isEmpty())problems.push_back({Problem::Kind::SleevingTooSmall,s.id,Tr::tr("MISSING ASSIGNED SLEEVE RECORD: %1").arg(s.sleevingId)});
+        if(!sleeving&&!s.sleevingId.isEmpty())problems.push_back({Problem::Kind::SleevingTooSmall,s.id,Tr::tr("MISSING ASSIGNED SLEEVE RECORD: %1").arg(s.sleevingId), {}, DiagnosticCode::SleeveRecordMissing});
         if(sleeving&&stack.primaryFit==SleevingFit::Unknown)
-            problems.push_back({Problem::Kind::SleevingTooSmall,s.id,Tr::tr("%1: MISSING SLEEVE DIMENSIONAL DATA").arg(sleeving->sizeLabel)});
+            problems.push_back({Problem::Kind::SleevingTooSmall,s.id,Tr::tr("%1: MISSING SLEEVE DIMENSIONAL DATA").arg(sleeving->sizeLabel), {}, DiagnosticCode::SleeveDimensionsMissing});
         if(sleeving&&stack.primaryFit!=SleevingFit::TooSmall&&stack.primaryFit!=SleevingFit::Unknown&&stack.primaryFit!=SleevingFit::Fits)
-            problems.push_back({Problem::Kind::SleevingTooSmall,s.id,Tr::tr("%1: ASSIGNED SLEEVE OUTSIDE USABLE RANGE").arg(sleeving->sizeLabel)});
+            problems.push_back({Problem::Kind::SleevingTooSmall,s.id,Tr::tr("%1: ASSIGNED SLEEVE OUTSIDE USABLE RANGE").arg(sleeving->sizeLabel), {}, DiagnosticCode::SleeveOutsideFitRange});
         if(sleeving&&sleeving->family.endsWith(u"RAYCHEM DR-25")&&std::any_of(s.protectionLayers.begin(),s.protectionLayers.end(),[](const auto &l){return l.tapeOverlapPercent&&belowPrimarySleeve(l);}))
-            problems.push_back({Problem::Kind::ProtectionLayerReview,s.id,Tr::tr("REVIEW DR-25 PREPARATION: TE INSTALLATION GUIDANCE CALLS FOR REMOVING ADHESIVE TAPE FROM THE SUBSTRATE.")});
+            problems.push_back({Problem::Kind::ProtectionLayerReview,s.id,Tr::tr("REVIEW DR-25 PREPARATION: TE INSTALLATION GUIDANCE CALLS FOR REMOVING ADHESIVE TAPE FROM THE SUBSTRATE."), {}, DiagnosticCode::Dr25PreparationReview});
         if (sleeving && sleeving->id == u"seed-hs2-1-2" && sleeving->approximate)
-            problems.push_back({Problem::Kind::ProtectionLayerReview,s.id,Tr::tr("LEGACY GENERIC APPROXIMATE SLEEVE: NO MANUFACTURER PART MAPPING. REVIEW OR EXPLICITLY REASSIGN.")});
+            problems.push_back({Problem::Kind::ProtectionLayerReview,s.id,Tr::tr("LEGACY GENERIC APPROXIMATE SLEEVE: NO MANUFACTURER PART MAPPING. REVIEW OR EXPLICITLY REASSIGN."), {}, DiagnosticCode::LegacySleeveReview});
         if(sleeving&&sleeving->kind==SleevingKind::HeatShrink)
-            problems.push_back({Problem::Kind::ProtectionLayerReview,s.id,Tr::tr("%1: REVIEW INSTALLATION PATH AND RECOVERY").arg(sleeving->sizeLabel)});
+            problems.push_back({Problem::Kind::ProtectionLayerReview,s.id,Tr::tr("%1: REVIEW INSTALLATION PATH AND RECOVERY").arg(sleeving->sizeLabel), {}, DiagnosticCode::SleeveInstallationReview});
         for (size_t i = 0; i < stack.layers.size(); ++i) {
             const auto &f = stack.layers[i];
             const auto &layer = s.protectionLayers[i];
@@ -519,24 +519,25 @@ std::vector<Problem> findProblems(const Harness &harness, const Library &library
             };
             QStringList reasons;
             if (!f.coverageFits)
-                reasons << Tr::tr("Installed coverage exceeds the defined branch length.");
+                reasons << withDiagnostic(DiagnosticCode::LayerCoverageExceedsBranch, Tr::tr("Installed coverage exceeds the defined branch length."));
             if (f.installationConflict)
-                reasons << Tr::tr("The part cannot pass the entered installation clearance.");
+                reasons << withDiagnostic(DiagnosticCode::LayerInstallationClearance, Tr::tr("The part cannot pass the entered installation clearance."));
             if(isInstalledLacing(layer)) reasons<<f.sizingGuidance;
             else if (layer.tapeOverlapPercent) {
-                if (f.tapeQuantityUnknown) reasons << Tr::tr("Tape cut estimate is unavailable.");
+                if (f.tapeQuantityUnknown) reasons << withDiagnostic(DiagnosticCode::TapeCutEstimateMissing, Tr::tr("Tape cut estimate is unavailable."));
             } else if (f.fit == SleevingFit::Unknown)
-                reasons << Tr::tr("Fit is unknown.");
+                reasons << withDiagnostic(DiagnosticCode::LayerFitUnknown, Tr::tr("Fit is unknown."));
             else if (f.fit != SleevingFit::Fits)
-                reasons << Tr::tr("The part is outside the local fit limits.");
+                reasons << withDiagnostic(DiagnosticCode::LayerOutsideFitRange, Tr::tr("The part is outside the local fit limits."));
             if (f.lockChanged)
-                reasons << Tr::tr("Locked baseline changed. Prior maximum OD %1, current %2.")
-                               .arg(mm(layer.lockedUnderlayMm), mm(f.maximumUnderlayMm));
+                reasons << withDiagnostic(DiagnosticCode::LayerLockChanged,
+                    Tr::tr("Locked baseline changed. Prior maximum OD %1, current %2.")
+                        .arg(mm(layer.lockedUnderlayMm), mm(f.maximumUnderlayMm)));
             if (f.unverifiedPart)
-                reasons << Tr::tr("The assigned part dimensions are unverified.");
+                reasons << withDiagnostic(DiagnosticCode::LayerDimensionsUnverified, Tr::tr("The assigned part dimensions are unverified."));
             if (layer.cutLengthOverrideMm && f.cutLengthMm + 1e-7 < f.calculatedCutLengthMm)
-                reasons << Tr::tr("Manual cut length %1 is below the calculated %2.")
-                               .arg(mm(f.cutLengthMm), mm(f.calculatedCutLengthMm));
+                reasons << withDiagnostic(DiagnosticCode::LayerCutLengthTooShort, Tr::tr("Manual cut length %1 is below the calculated %2.")
+                               .arg(mm(f.cutLengthMm), mm(f.calculatedCutLengthMm)));
             if ((f.estimatedUnderlay || f.installationUnconfirmed || !reasons.isEmpty())
                 && !f.sizingGuidance.isEmpty() && !reasons.contains(f.sizingGuidance))
                 reasons << f.sizingGuidance;
@@ -545,7 +546,8 @@ std::vector<Problem> findProblems(const Harness &harness, const Library &library
             problems.push_back({Problem::Kind::ProtectionLayerReview, s.id,
                                 Tr::tr("%1 · layer %2 · %3 · %4 to %5 from A. %6")
                                     .arg(layoutBranchLabel(harness, s)).arg(i + 1)
-                                    .arg(partLabel, mm(f.interval.startMm), mm(f.interval.endMm), reasons.join(u' ').toUpper()), layer.id});
+                                    .arg(partLabel, mm(f.interval.startMm), mm(f.interval.endMm), reasons.join(u'\n').toUpper()),
+                                layer.id, DiagnosticCode::ProtectionLayerReview});
         }
     }
     for (const auto &a : harness.accessories) {
@@ -564,7 +566,11 @@ std::vector<Problem> findProblems(const Harness &harness, const Library &library
                     else if(type==u"clamp") message=Tr::tr("Clamp %1 on %2: %3. Review Clamp Size; assigned part retained.").arg(a.partNumber,layoutBranchLabel(harness,*s),
                         fit==SleevingFit::Unknown?Tr::tr("diameter fit unknown"):Tr::tr("outside documented diameter range"));
                     else message=Tr::tr("Strain relief %1 on %2: exact stock or diameter fit unknown; assigned part retained.").arg(a.partNumber,layoutBranchLabel(harness,*s));
-                    problems.push_back({Problem::Kind::AccessoryReview,a.id,message});
+                    const auto code = type == u"tie" ? DiagnosticCode::TieDiameterFitUnknown :
+                        type != u"clamp" ? DiagnosticCode::StrainReliefStockUnknown :
+                        fit == SleevingFit::Unknown ? DiagnosticCode::ClampDiameterFitUnknown :
+                        DiagnosticCode::ClampOutsideDiameterRange;
+                    problems.push_back({Problem::Kind::AccessoryReview,a.id,message,{},code});
                 }
             }
             continue;
@@ -613,7 +619,8 @@ std::vector<Problem> findProblems(const Harness &harness, const Library &library
             }
             if(info.value(u"legendText").isString()&&a.text!=info.value(u"legendText").toString())reasons<<Tr::tr("Printed legend changed; remeasure it.");
             if(!reasons.isEmpty())problems.push_back({Problem::Kind::AccessoryReview,a.id,
-                Tr::tr("Label %1 on %2: %3 Review Size Label / Clear Cover.").arg(a.text,layoutBranchLabel(harness,*segment),reasons.join(u' ').toUpper())});
+                Tr::tr("Label %1 on %2: %3 Review Size Label / Clear Cover.").arg(a.text,layoutBranchLabel(harness,*segment),reasons.join(u'\n').toUpper()),
+                {}, DiagnosticCode::LabelReview});
             continue;
         }
         if(a.coverSleevingId.isEmpty())continue;
@@ -631,7 +638,8 @@ std::vector<Problem> findProblems(const Harness &harness, const Library &library
         if (info.value(u"legendText").isString() && a.text != info.value(u"legendText").toString())
             reason += Tr::tr(" Printed legend changed; remeasure it.");
         if (!reason.isEmpty()) problems.push_back({Problem::Kind::AccessoryReview, a.id,
-            Tr::tr("Label %1 on %2: %3 Review Size Label / Clear Cover.").arg(a.text, layoutBranchLabel(harness, *segment), reason)});
+            Tr::tr("Label %1 on %2: %3 Review Size Label / Clear Cover.").arg(a.text, layoutBranchLabel(harness, *segment), reason),
+            {}, DiagnosticCode::LabelReview});
     }
     return problems;
 }

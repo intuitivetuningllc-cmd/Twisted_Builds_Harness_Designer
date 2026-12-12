@@ -347,7 +347,7 @@ HelpDialog::HelpDialog(const std::vector<ShortcutEntry> &shortcuts, Page start, 
         "<ol>"
         "<li><b>Create and save the project.</b> Use <i>File &gt; New</i>, then <i>File &gt; Save As</i>. "
         "Set <i>Edit &gt; Preferences &gt; Units for current harness</i>. With nothing selected, set end allowances, service loop, rounding and waste in Properties. "
-        "Verify the units and saved filename. For <a href='help:266'>266</a> keep unsaved work open and check the destination.</li>"
+        "Verify the units and saved filename. For <a href='help:490'>490</a> keep unsaved work open and check the destination.</li>"
         "<li><b>Review parts and pin references.</b> Use <i>Edit &gt; Parts Library &gt; Update Library &gt; Review All Missing Library Updates</i>. "
         "Read Existing and Incoming before opting into changes, then Apply and click OK to save. Choose the exact housing in <i>Schematic &gt; Properties &gt; Part number</i>, "
         "then select terminals, seals and plugs in the pin table. For an EMU PRO 8, choose the named complete ECU, then open <i>Physical Face / Compatible Parts</i>. "
