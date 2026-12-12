@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ui/ConnectorPreview.h"
+#include "ui/CatalogPhoto.h"
 
 #include "Document.h"
 #include "LibraryStore.h"
@@ -632,6 +633,15 @@ QImage catalogConnectorFaceIllustration(const QJsonObject &record)
     return image;
 }
 
+QString catalogPinoutCaption(const QJsonObject &record)
+{
+    const auto faces = verifiedCatalogFaces(record);
+    if (!faces.isEmpty()) return faceCaption(record, faces.first().toObject());
+    const int count = record.value(u"cavityCount").toInt(int(record.value(u"cavities").toArray().size()));
+    return count > 0 ? Tr::tr("%1 positions documented. Physical pinout unverified.").arg(count)
+                     : Tr::tr("Verified physical pinout unavailable.");
+}
+
 void showCatalogConnectorFace(const QJsonObject &record, QWidget *parent)
 {
     const auto faces = verifiedCatalogFaces(record);
@@ -746,37 +756,78 @@ void showConnectorPreview(Document *document, const QString &connectorId, QWidge
     if (!c)
         return;
     const auto *record = documentedConnector(model->library(), *c);
+    const auto *identity = catalogConnectorRecord(model->library(), *c);
+    const auto photoPart = identity ? *identity : QJsonObject{
+        {QStringLiteral("manufacturer"), c->manufacturer}, {QStringLiteral("partNumber"), c->partNumber},
+        {QStringLiteral("category"), QStringLiteral("connectors")}};
     QDialog dialog(parent);
     dialog.setWindowTitle(Tr::tr("Physical connector and compatible parts — %1").arg(c->label));
-    dialog.resize(650, 720);
+    dialog.resize(930, 745);
+    dialog.setWindowFlag(Qt::WindowMaximizeButtonHint, true);
     auto *layout = new QVBoxLayout(&dialog);
-    auto *caption = new QLabel(c->partNumber, &dialog);
+    auto *title = new QLabel(Tr::tr("%1 — %2").arg(c->manufacturer, c->partNumber), &dialog);
+    title->setTextFormat(Qt::PlainText);
+    title->setWordWrap(true);
+    layout->addWidget(title);
+    auto *photo = new CatalogPhotoPane(nullptr, &dialog);
+    photo->setPart(photoPart);
+    auto *pinout = new QWidget(&dialog);
+    pinout->setAccessibleName(Tr::tr("Pinout pane"));
+    auto *pinoutLayout = new QVBoxLayout(pinout);
+    pinoutLayout->setContentsMargins(0,0,0,0);
+    pinoutLayout->addWidget(new QLabel(Tr::tr("Pinout"), pinout));
+    auto *viewer = new QWidget(pinout);
+    auto *viewerLayout = new QVBoxLayout(viewer);
+    viewerLayout->setContentsMargins(0,0,0,0);
+    pinoutLayout->addWidget(viewer, 1);
+    auto *enlarge = new QPushButton(Tr::tr("Enlarge pinout…"), pinout);
+    enlarge->setAutoDefault(false);
+    enlarge->setAccessibleName(enlarge->text());
+    pinoutLayout->addWidget(enlarge);
+    QObject::connect(enlarge, &QPushButton::clicked, &dialog, [&] {
+        QDialog expanded(&dialog);
+        expanded.setWindowTitle(Tr::tr("Pinout — %1").arg(c->partNumber));
+        expanded.setWindowFlag(Qt::WindowMaximizeButtonHint, true);
+        auto *expandedLayout = new QVBoxLayout(&expanded);
+        pinoutLayout->removeWidget(viewer);
+        expandedLayout->addWidget(viewer, 1);
+        viewer->show();
+        auto *close = new QDialogButtonBox(QDialogButtonBox::Close, &expanded);
+        QObject::connect(close, &QDialogButtonBox::rejected, &expanded, &QDialog::reject);
+        expandedLayout->addWidget(close);
+        expanded.resize(800, 680);
+        expanded.exec();
+        expandedLayout->removeWidget(viewer);
+        pinoutLayout->insertWidget(1, viewer, 1);
+        viewer->show();
+    });
+    layout->addWidget(new PreviewPair(photo, pinout, &dialog), 4);
+    auto *caption = new QLabel(viewer);
+    caption->setTextFormat(Qt::PlainText);
     caption->setWordWrap(true);
-    layout->addWidget(caption);
+    viewerLayout->addWidget(caption);
     const auto faces = record && connectorCatalogError(*record).isEmpty() ? record->value(u"physicalFaces").toArray() : QJsonArray{};
     if (pro8Member(*c)) {
-        dialog.resize(850, 735);
-        dialog.setWindowFlag(Qt::WindowMaximizeButtonHint, true);
-        auto *side = new QComboBox(&dialog);
+        auto *side = new QComboBox(viewer);
         side->setAccessibleName(Tr::tr("PRO 8 view direction"));
         side->addItem(Tr::tr("ECUMaster reference view — latch up"));
         const auto moldedPositions = reviewedPro8WireEntry(*c);
         if (!moldedPositions.isEmpty())
             side->addItem(Tr::tr("TE wire-entry view — latch up"));
-        layout->addWidget(side);
+        viewerLayout->addWidget(side);
         auto *scene = new QGraphicsScene(&dialog);
-        auto *view = new CatalogFaceView(scene, &dialog);
+        auto *view = new CatalogFaceView(scene, viewer);
         view->setAccessibleName(Tr::tr("PRO 8 connector pin picture"));
-        layout->addWidget(view, 2);
-        auto *pinPicker = new QComboBox(&dialog);
+        viewerLayout->addWidget(view, 2);
+        auto *pinPicker = new QComboBox(viewer);
         pinPicker->setAccessibleName(Tr::tr("PRO 8 device pin"));
         for (const auto &pin : c->pins)
             pinPicker->addItem(pin.label + QStringLiteral(" · ") + pin.baseFunction, pin.id);
-        layout->addWidget(pinPicker);
-        auto *pinDetails = new QTextBrowser(&dialog);
+        viewerLayout->addWidget(pinPicker);
+        auto *pinDetails = new QTextBrowser(viewer);
         pinDetails->setAccessibleName(Tr::tr("PRO 8 selected pin details"));
         pinDetails->setMinimumHeight(102);
-        layout->addWidget(pinDetails, 1);
+        viewerLayout->addWidget(pinDetails, 1);
         const auto showPin = [=](int index) {
             const auto *connector = model->find<Connector>(connectorId);
             if (!connector || index < 0 || index >= int(connector->pins.size()))
@@ -819,23 +870,23 @@ void showConnectorPreview(Document *document, const QString &connectorId, QWidge
         });
         redraw();
     } else if (!faces.isEmpty()) {
-        auto *selector = new QComboBox(&dialog);
+        auto *selector = new QComboBox(viewer);
         for (const auto &entry : faces)
             selector->addItem(entry.toObject().value(u"view").toString() == u"mating" ? Tr::tr("Mating face") : Tr::tr("Wire-entry face"));
-        layout->addWidget(selector);
+        viewerLayout->addWidget(selector);
         auto *scene = new QGraphicsScene(&dialog);
-        auto *view = new QGraphicsView(scene, &dialog);
-        view->setMinimumHeight(305);
-        view->setRenderHint(QPainter::Antialiasing);
-        layout->addWidget(view);
+        auto *view = new CatalogFaceView(scene, viewer);
+        viewerLayout->addWidget(view, 1);
         const auto refresh = [=] {
             const auto face = faces.at(selector->currentIndex()).toObject();
             drawFace(*scene, model->harness(), *c, face);
             caption->setText(faceCaption(*record, face));
+            view->fitFace();
         };
         QObject::connect(selector, &QComboBox::currentIndexChanged, &dialog, refresh);
         refresh();
     } else {
+        enlarge->hide();
         caption->setText(Tr::tr("Physical pinout unavailable. %1").arg(connectorUnavailable(model->library(), *c, record)));
     }
     auto *details = new QTextBrowser(&dialog);

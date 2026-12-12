@@ -31,6 +31,7 @@ add_library(tbh_app_lib STATIC
     ui/LabelText.h ui/LabelText.cpp
     ui/CatalogIllustration.h ui/CatalogIllustration.cpp
     ui/CatalogProductPicture.h ui/CatalogProductPicture.cpp
+    ui/CatalogPhoto.h ui/CatalogPhoto.cpp
     ui/Format.h ui/Format.cpp
     ui/HelpDialog.h ui/HelpDialog.cpp
     ui/LibraryDialog.h ui/LibraryDialog.cpp
@@ -82,6 +83,10 @@ qt_add_resources(tbh_app_lib "help_diagnostics"
     BASE "${PROJECT_SOURCE_DIR}/docs/help"
     FILES "${PROJECT_SOURCE_DIR}/docs/help/CatalogReview1.22-message-reference.json"
           "${PROJECT_SOURCE_DIR}/docs/help/CatalogReview1.24-message-additions.json")
+qt_add_resources(tbh_app_lib "catalog_photos"
+    PREFIX "/catalog-photos"
+    BASE "${PROJECT_SOURCE_DIR}/resources/catalog-photos"
+    FILES "${PROJECT_SOURCE_DIR}/resources/catalog-photos/index.json")
 target_link_libraries(tbh_app_lib PUBLIC tbh_core Qt6::Widgets)
 tbh_set_warnings(tbh_app_lib)
 

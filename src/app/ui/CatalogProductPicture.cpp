@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ui/CatalogProductPicture.h"
+#include "ui/CatalogIllustration.h"
 
 #include <QCoreApplication>
 #include <QDialog>
@@ -423,10 +424,18 @@ CatalogProductPicture catalogProductPicture(const QJsonObject &part)
 
 void showCatalogProductPicture(const QJsonObject &part, QWidget *parent)
 {
-    const auto picture = catalogProductPicture(part);
+    auto picture = catalogProductPicture(part);
+    if (picture.image.isNull()) {
+        const auto fallback = catalogIllustration(part);
+        if (fallback.kind != IllustrationKind::Representative) return;
+        picture.image = fallback.image;
+        picture.scope = fallback.caption;
+        picture.referenceUrl = fallback.sourceUrl;
+        picture.referenceLocator = Tr::tr("Technical documentation for this part");
+    }
     if (picture.image.isNull()) return;
     QDialog dialog(parent);
-    dialog.setWindowTitle(Tr::tr("Product picture — %1").arg(part.value(u"partNumber").toString()));
+    dialog.setWindowTitle(Tr::tr("Technical reference illustration — %1").arg(part.value(u"partNumber").toString()));
     auto *layout = new QVBoxLayout(&dialog);
     auto *view = new PictureView(picture.image, &dialog);
     layout->addWidget(view, 1);
@@ -437,7 +446,8 @@ void showCatalogProductPicture(const QJsonObject &part, QWidget *parent)
         picture.referenceLocator.toHtmlEscaped()), &dialog);
     source->setWordWrap(true);
     source->setOpenExternalLinks(true);
-    layout->addWidget(source);
+    if (!picture.referenceUrl.isEmpty()) layout->addWidget(source);
+    else source->hide();
     auto *credit = new QLabel(Tr::tr("Original Twisted Builds artwork (GPL-3.0-or-later). Use the technical source for measurements and fit."), &dialog);
     credit->setWordWrap(true);
     layout->addWidget(credit);

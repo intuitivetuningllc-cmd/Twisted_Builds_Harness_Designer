@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ui/CatalogPage.h"
 #include "ui/CatalogIllustration.h"
+#include "ui/CatalogPhoto.h"
 #include "ui/CatalogProductPicture.h"
 #include "ui/ConnectorPreview.h"
 
@@ -10,14 +11,12 @@
 #include "model/Library.h"
 
 #include <QCheckBox>
-#include <QBuffer>
 #include <QTextDocument>
 #include <QComboBox>
 #include <QCoreApplication>
 #include <QDesktopServices>
 #include <QDialog>
 #include <QDialogButtonBox>
-#include <QEvent>
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -35,10 +34,8 @@
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QRegularExpression>
-#include <QResizeEvent>
 #include <QSaveFile>
 #include <QScrollArea>
-#include <QScrollBar>
 #include <QSet>
 #include <QSettings>
 #include <QSignalBlocker>
@@ -46,7 +43,6 @@
 #include <QTableWidget>
 #include <QTextBrowser>
 #include <QTextCursor>
-#include <QTimer>
 #include <QToolTip>
 #include <QUndoCommand>
 #include <QUndoStack>
@@ -271,21 +267,35 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     auto *detailPane = new QWidget(this);
     auto *detailLayout = new QVBoxLayout(detailPane);
     detailLayout->setContentsMargins(0, 0, 0, 0);
-    m_productPicture = new QPushButton(tr("Enlarge product picture…"), detailPane);
-    m_productPicture->setAccessibleName(tr("Enlarge product picture"));
-    m_productPicture->setAutoDefault(false);
-    m_productPicture->hide();
-    connect(m_productPicture, &QPushButton::clicked, this, [this] {
-        showCatalogProductPicture(selected(), this);
+    m_identityLabel = new QLabel(detailPane);
+    m_identityLabel->setTextFormat(Qt::PlainText);
+    m_identityLabel->setWordWrap(true);
+    detailLayout->addWidget(m_identityLabel);
+    m_photo = new CatalogPhotoPane(m_history, detailPane);
+    m_pinout = new QWidget(detailPane);
+    m_pinout->setAccessibleName(tr("Pinout pane"));
+    auto *pinoutLayout = new QVBoxLayout(m_pinout);
+    pinoutLayout->setContentsMargins(0,0,0,0);
+    pinoutLayout->addWidget(new QLabel(tr("Pinout"), m_pinout));
+    m_pinoutPicture = new PictureButton(m_pinout);
+    m_pinoutPicture->setAccessibleName(tr("Enlarge verified pinout"));
+    connect(m_pinoutPicture, &QPushButton::clicked, this, [this] {
+        showCatalogConnectorFace(selected(), this);
     });
-    detailLayout->addWidget(m_productPicture);
+    pinoutLayout->addWidget(m_pinoutPicture, 1);
+    m_pinoutCaption = new QLabel(m_pinout);
+    m_pinoutCaption->setAccessibleName(tr("Pinout status"));
+    m_pinoutCaption->setWordWrap(true);
+    m_pinoutCaption->setTextFormat(Qt::PlainText);
+    pinoutLayout->addWidget(m_pinoutCaption);
+    m_identification = new PreviewPair(m_photo, m_pinout, detailPane);
+    detailLayout->addWidget(m_identification, 1);
     detailLayout->addWidget(m_details, 1);
-    m_details->viewport()->installEventFilter(this);
     auto *split = new QSplitter(Qt::Horizontal, this);
     split->addWidget(m_table);
     split->addWidget(detailPane);
-    split->setStretchFactor(0, 3);
-    split->setStretchFactor(1, 2);
+    split->setStretchFactor(0, 1);
+    split->setStretchFactor(1, 1);
     split->restoreState(QSettings().value(u"catalog/detailsSplitter"_s).toByteArray());
     connect(split, &QSplitter::splitterMoved, this, [split] {
         QSettings().setValue(u"catalog/detailsSplitter"_s, split->saveState());
@@ -509,67 +519,40 @@ QJsonObject CatalogPage::selected() const
     return index < m_rows.size() ? m_rows[index] : QJsonObject{};
 }
 
-bool CatalogPage::eventFilter(QObject *watched, QEvent *event)
-{
-    if (watched == m_details->viewport() && event->type() == QEvent::Resize
-        && m_productPicture->isVisible() && !selected().isEmpty()
-        && static_cast<QResizeEvent *>(event)->size().width() != static_cast<QResizeEvent *>(event)->oldSize().width()) {
-        QTimer::singleShot(0, this, [this] {
-            const int scroll = m_details->verticalScrollBar()->value();
-            showDetails();
-            m_details->verticalScrollBar()->setValue(scroll);
-        });
-    }
-    return QWidget::eventFilter(watched, event);
-}
-
 void CatalogPage::showDetails()
 {
     const auto part = selected();
+    m_photo->setPart(part);
+    m_identityLabel->setVisible(!part.isEmpty());
+    m_identification->setVisible(!part.isEmpty());
+    m_pinoutPicture->setPicture({});
+    m_pinoutPicture->hide();
+    m_pinoutCaption->clear();
     if (part.isEmpty()) {
-        m_productPicture->hide();
         m_details->setPlainText(m_table->rowCount() == 0
             ? tr("No matching parts. Adjust the filters or add a record.")
             : tr("Select a part to view its specifications and sources."));
         return;
     }
+    m_identityLabel->setText(partLabel(part));
+    const bool connector = part.value(u"category") == u"connectors"_s;
+    m_pinout->setVisible(connector);
+    const auto pinout = connector ? catalogConnectorFaceIllustration(part) : QImage{};
+    m_pinoutPicture->setPicture(pinout);
+    m_pinoutPicture->setVisible(!pinout.isNull());
+    m_pinoutCaption->setText(connector ? catalogPinoutCaption(part) : QString());
     QString html = u"<h3>%1</h3>"_s.arg(partLabel(part).toHtmlEscaped());
-    const auto product = catalogProductPicture(part);
-    m_productPicture->setVisible(!product.image.isNull());
-    const auto preview = product.image.isNull() || part.contains(u"physicalFaces")
-        ? catalogIllustration(part) : CatalogIllustration{};
-    if (preview.kind == IllustrationKind::ExactDrawing)
+    if (!pinout.isNull())
         html += u"<p><b><a href=\"tbh:catalog-pinout\">%1</a></b></p>"_s.arg(tr("Enlarge verified pinout…").toHtmlEscaped());
-    const auto appendImage = [&](const QImage &image, const QString &target = {}) {
-        if (image.isNull()) return;
-        // The image resource is generated locally, never fetched from an
-        // imported URL. Keep its native aspect ratio at the display size.
-        const int heightLimitedWidth = qRound(232.0 * image.width() / image.height());
-        const int width = std::min(std::clamp(m_details->viewport()->width() - 28, 1, 360), heightLimitedWidth);
-        const int height = std::max(1, qRound(double(image.height()) * width / image.width()));
-        QByteArray bytes;
-        QBuffer buffer(&bytes);
-        buffer.open(QIODevice::WriteOnly);
-        if (image.save(&buffer, "PNG")) {
-            const auto tag = u"<img src=\"data:image/png;base64,%1\" width=\"%2\" height=\"%3\">"_s
-                .arg(QString::fromLatin1(bytes.toBase64())).arg(width).arg(height);
-            html += target.isEmpty() ? u"<p>%1</p>"_s.arg(tag)
-                                     : u"<p><a href=\"%1\">%2</a></p>"_s.arg(target, tag);
-        }
-    };
-    if (!product.image.isNull()) {
-        appendImage(product.image, u"tbh:catalog-product"_s);
-        html += u"<p><b>%1</b><br>%2<br>%3</p>"_s.arg(product.scope.toHtmlEscaped(),
-            link(product.referenceUrl, product.referenceLocator),
-            tr("Original Twisted Builds artwork (GPL-3.0-or-later). Use the technical source for measurements and fit.").toHtmlEscaped());
-    }
+    const auto preview = catalogIllustration(part);
     if (!preview.caption.isEmpty()) {
-        appendImage(preview.image);
         html += u"<p><b>%1</b></p>"_s.arg(preview.caption.toHtmlEscaped());
         if (cat::isWebUrl(preview.sourceUrl))
             html += u"<p>%1</p>"_s.arg(link(preview.sourceUrl,
                 preview.kind == IllustrationKind::ExactDrawing ? tr("Illustration drawing source") : tr("Part documentation (not artwork source)")));
     }
+    if (!preview.image.isNull() && pinout.isNull())
+        html += u"<p><a href=\"tbh:catalog-product\">%1</a></p>"_s.arg(tr("View technical reference illustration…").toHtmlEscaped());
     html += u"<h4>%1</h4>"_s.arg(tr("Technical documentation").toHtmlEscaped());
     QSet<QString> urls;
     auto appendLink = [&](const QString &url, const QString &label) {

@@ -19,6 +19,7 @@
 #include "ui/BootPartsPage.h"
 #include "ui/ConnectorPreview.h"
 #include "ui/CatalogPage.h"
+#include "ui/CatalogPhoto.h"
 #include "ui/CatalogPicker.h"
 #include "ui/LabelText.h"
 #include "ui/Format.h"
@@ -70,8 +71,6 @@
 #include <QClipboard>
 #include <QPainter>
 #include <QTextDocument>
-#include <QTextBlock>
-#include <QTextImageFormat>
 #include <QLineEdit>
 #include <QLocale>
 #include <QMap>
@@ -89,6 +88,7 @@
 #include <QScreen>
 #include <QSet>
 #include <QStandardPaths>
+#include <QSplitter>
 #include <QTableWidget>
 #include <QTableView>
 #include <QToolButton>
@@ -674,21 +674,10 @@ private slots:
             table->selectRow(0);
             QVERIFY(details->toPlainText().contains(u"Representative component-type illustration"_s));
             QVERIFY(details->toPlainText().contains(u"Technical documentation"_s));
-            // Inspect the actual QTextDocument image resource, not merely the HTML.
-            bool rendered = false;
-            for (auto block = details->document()->begin(); block.isValid(); block = block.next()) {
-                for (auto it = block.begin(); !it.atEnd(); ++it) {
-                    const auto fragment = it.fragment();
-                    if (!fragment.isValid() || !fragment.charFormat().isImageFormat()) continue;
-                    const auto format = fragment.charFormat().toImageFormat();
-                    const auto resource = details->document()->resource(QTextDocument::ImageResource, QUrl(format.name()));
-                    QVERIFY(resource.isValid());
-                    QVERIFY(format.width() > 0 && format.height() > 0);
-                    QVERIFY(std::abs(format.width() / format.height() - 480.0/260) < 0.02);
-                    rendered = true;
-                }
-            }
-            QVERIFY(rendered);
+            QVERIFY(!details->document()->find(u"View technical reference illustration"_s).isNull());
+            auto *photo = named<QLabel>(*page, u"Product photo status"_s);
+            QVERIFY(photo && photo->isVisible());
+            QCOMPARE(photo->text(), u"Product photo unavailable"_s);
             snapshot(u"representative-dr25.png"_s);
             search->clear();
             selectCategory(u"Tape & Wrap"_s);
@@ -4212,13 +4201,9 @@ private slots:
         };
         const auto checkDialog = [&](const QString &pn, const QString &file) {
             QVERIFY(select(pn));
-            auto *button = [&] {
-                for (auto *item : page->findChildren<QPushButton *>())
-                    if (item->text() == u"Enlarge product picture…") return item;
-                return static_cast<QPushButton *>(nullptr);
-            }();
-            QVERIFY(button && button->isVisible());
-            QVERIFY(details->toPlainText().contains(u"Original Twisted Builds artwork"));
+            const auto technical = details->document()->find(u"View technical reference illustration"_s);
+            QVERIFY(!technical.isNull());
+            QCOMPARE(technical.charFormat().anchorHref(), u"tbh:catalog-product"_s);
             QVERIFY(details->document()->find(u"Enlarge verified pinout"_s).isNull());
             bool inspected = false;
             QTimer driver;
@@ -4240,9 +4225,8 @@ private slots:
                 if (!output.isEmpty()) QVERIFY(preview->grab().save(QDir(output).filePath(file)));
                 inspected = true;
             });
-            button->setFocus();
             driver.start(10);
-            QTest::keyClick(button, Qt::Key_Space);
+            emit details->anchorClicked(QUrl(technical.charFormat().anchorHref()));
             driver.stop();
             QVERIFY(inspected);
             QCOMPARE(table->item(table->selectedItems().front()->row(),2)->text(), pn);
@@ -4257,8 +4241,232 @@ private slots:
         QVERIFY(!details->toPlainText().contains(u"Jiffy Splice"));
         search->setText(u"no-exact-record-matches"_s);
         QCOMPARE(table->rowCount(), 0);
-        QVERIFY(!details->toPlainText().contains(u"Original Twisted Builds artwork"));
+        QVERIFY(details->document()->find(u"View technical reference illustration"_s).isNull());
         QCOMPARE(dialog.library(), library);
+    }
+
+    void exactLocalProductPhotosAndIndependentPinouts()
+    {
+        const auto library = libraryStore::defaultLibrary();
+        const auto part = [&](const QString &number) {
+            for (const auto &row : library.catalogParts)
+                if (row.value(u"partNumber") == number) return row;
+            return QJsonObject{};
+        };
+        const auto dtm = part(u"DTM04-4P"_s);
+        const auto clamp = part(u"151-01493"_s);
+        const auto larger = part(u"HDP26-24-9SN"_s);
+        const auto smaller = part(u"HDP26-24-91SN-P064"_s);
+        QSet<QString> keys;
+        for (const auto &row : {dtm, clamp, larger, smaller}) {
+            const auto key = catalogPhotoKey(row);
+            QVERIFY(!key.isEmpty());
+            QVERIFY(!keys.contains(key));
+            keys.insert(key);
+        }
+        auto otherMaker = dtm;
+        otherMaker.insert(u"manufacturer"_s, u"Other manufacturer"_s);
+        QVERIFY(catalogPhotoKey(otherMaker) != catalogPhotoKey(dtm));
+        for (const auto &type : io::catalog::types()) {
+            const auto category = QString::fromLatin1(type.category);
+            auto otherCategory = dtm;
+            otherCategory.insert(u"category"_s, category);
+            if (category != u"connectors") QVERIFY(catalogPhotoKey(otherCategory) != catalogPhotoKey(dtm));
+        }
+
+        const auto name = QCoreApplication::applicationName();
+        const bool nonNative = QCoreApplication::testAttribute(Qt::AA_DontUseNativeDialogs);
+        QCoreApplication::setApplicationName(QUuid::createUuid().toString(QUuid::WithoutBraces));
+        QCoreApplication::setAttribute(Qt::AA_DontUseNativeDialogs, true);
+        const QDir photoStore(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + u"/product-photos"_s);
+        const auto restore = qScopeGuard([&] {
+            for (const auto &key : keys) QFile::remove(photoStore.filePath(key + u".png"_s));
+            QCoreApplication::setApplicationName(name);
+            QCoreApplication::setAttribute(Qt::AA_DontUseNativeDialogs, nonNative);
+        });
+        QTemporaryDir inputs;
+        QVERIFY(inputs.isValid());
+        const auto firstPath = inputs.filePath(u"private-original.png"_s);
+        const auto secondPath = inputs.filePath(u"private-replacement.jpg"_s);
+        const auto invalidPath = inputs.filePath(u"invalid.png"_s);
+        const auto oversizedPath = inputs.filePath(u"oversized.png"_s);
+        QImage testPattern(2000, 1000, QImage::Format_RGB32);
+        testPattern.fill(Qt::red);
+        testPattern.setText(u"Author"_s, u"private test metadata"_s);
+        QVERIFY(testPattern.save(firstPath));
+        testPattern.fill(Qt::blue);
+        QVERIFY(testPattern.save(secondPath));
+        {
+            QFile invalid(invalidPath);
+            QVERIFY(invalid.open(QIODevice::WriteOnly));
+            QVERIFY(invalid.write("invalid image") > 0);
+            QFile oversized(oversizedPath);
+            QVERIFY(oversized.open(QIODevice::WriteOnly));
+            QVERIFY(oversized.resize(16 * 1024 * 1024 + 1));
+        }
+        {
+            LibraryDialog dialog(library);
+            dialog.resize(1330, 760);
+            dialog.show();
+            auto *page = dialog.findChild<CatalogPage *>();
+            QVERIFY(page);
+            auto *table = named<QTableWidget>(*page, u"Catalog results"_s);
+            auto *search = named<QLineEdit>(*page, u"Search parts and sources"_s);
+            auto *photoStatus = named<QLabel>(*page, u"Product photo status"_s);
+            auto *pinoutStatus = named<QLabel>(*page, u"Pinout status"_s);
+            auto *photo = named<QPushButton>(*page, u"Enlarge product photo"_s);
+            auto *pinout = named<QPushButton>(*page, u"Enlarge verified pinout"_s);
+            auto *split = page->findChild<QSplitter *>();
+            QVERIFY(table && search && photoStatus && pinoutStatus && photo && pinout && split);
+            const auto select = [&](const QString &number) {
+                search->setText(number);
+                for (int i = 0; i < table->rowCount(); ++i) {
+                    if (table->item(i, 2)->text() != number) continue;
+                    table->selectRow(i);
+                    return true;
+                }
+                return false;
+            };
+            const auto choose = [&](const QString &path, bool replace, const QString &expectedError = {}) {
+                auto *control = named<QPushButton>(*page, replace ? u"Replace local photo…"_s : u"Choose local photo…"_s);
+                QVERIFY(control && control->isVisible());
+                bool selectedFile = false;
+                bool rejected = false;
+                QTimer driver;
+                connect(&driver, &QTimer::timeout, &dialog, [&] {
+                    auto *modal = QApplication::activeModalWidget();
+                    if (auto *browser = qobject_cast<QFileDialog *>(modal); browser && !selectedFile) {
+                        browser->selectFile(path);
+                        selectedFile = true;
+                        QMetaObject::invokeMethod(browser, "accept", Qt::QueuedConnection);
+                    } else if (auto *warning = qobject_cast<QMessageBox *>(modal)) {
+                        rejected = !expectedError.isEmpty() && warning->text().contains(expectedError);
+                        warning->reject();
+                    }
+                });
+                QTimer timeout;
+                timeout.setSingleShot(true);
+                connect(&timeout, &QTimer::timeout, &dialog, [] {
+                    if (auto *modal = qobject_cast<QDialog *>(QApplication::activeModalWidget())) modal->reject();
+                });
+                driver.start(15);
+                timeout.start(5000);
+                control->click();
+                QVERIFY(selectedFile);
+                QCOMPARE(rejected, !expectedError.isEmpty());
+            };
+            const auto open = [&](QPushButton *button, const QString &title, const QString &number) {
+                bool inspected = false;
+                QTimer::singleShot(0, &dialog, [&] {
+                    if (auto *modal = qobject_cast<QDialog *>(QApplication::activeModalWidget()); modal && modal != &dialog) {
+                        inspected = modal->windowTitle().contains(title) && modal->windowTitle().contains(number);
+                        QTest::keyClick(modal, Qt::Key_Escape);
+                    }
+                });
+                button->setFocus();
+                QTest::keyClick(button, Qt::Key_Space);
+                QVERIFY(inspected);
+                QVERIFY(!table->selectedItems().isEmpty());
+            };
+            QVERIFY(select(u"DTM04-4P"_s));
+            QVERIFY(photo->isHidden() && pinout->isVisible());
+            QCOMPARE(photoStatus->text(), u"Product photo unavailable"_s);
+            QVERIFY(pinoutStatus->text().contains(u"Wire-entry"_s));
+            choose(firstPath, false);
+            QVERIFY(photo->isVisible() && pinout->isVisible());
+            QVERIFY(photoStatus->text().contains(u"User-provided photo"_s));
+            QCOMPARE(catalogPhoto(dtm).image.size(), QSize(1600, 800));
+            QVERIFY(catalogPhoto(dtm).image.textKeys().isEmpty());
+            QVERIFY(catalogPhoto(otherMaker).image.isNull());
+            split->setSizes({420, 660});
+            QTRY_VERIFY(photo->mapToGlobal(QPoint()).x() < pinout->mapToGlobal(QPoint()).x());
+            split->setSizes({760, 295});
+            QTRY_VERIFY(photo->mapToGlobal(QPoint()).y() < pinout->mapToGlobal(QPoint()).y());
+            open(photo, u"Product photo"_s, u"DTM04-4P"_s);
+            open(pinout, u"Documented connector pinout"_s, u"DTM04-4P"_s);
+            choose(invalidPath, true, u"could not be read"_s);
+            choose(oversizedPath, true, u"16 MB"_s);
+            QCOMPARE(catalogPhoto(dtm).image.pixelColor(20,20), QColor(Qt::red));
+            choose(secondPath, true);
+            QVERIFY(catalogPhoto(dtm).image.pixelColor(20,20).blue() > 230);
+            auto *remove = named<QPushButton>(*page, u"Remove photo"_s);
+            QPushButton *undo = nullptr, *redo = nullptr;
+            for (auto *button : page->findChildren<QPushButton *>()) {
+                if (button->text() == u"Undo") undo = button;
+                if (button->text() == u"Redo") redo = button;
+            }
+            QVERIFY(remove && undo && redo);
+            remove->click();
+            QVERIFY(photo->isHidden() && pinout->isVisible());
+            undo->click();
+            QVERIFY(photo->isVisible());
+            redo->click();
+            QVERIFY(photo->isHidden());
+            undo->click();
+            QVERIFY(select(u"151-01493"_s));
+            QVERIFY(photo->isHidden() && pinout->isHidden());
+            choose(firstPath, false);
+            QVERIFY(photo->isVisible() && pinout->isHidden());
+            for (const auto &number : {u"HDP26-24-9SN"_s, u"HDP26-24-91SN-P064"_s}) {
+                QVERIFY(select(number));
+                QVERIFY(photo->isHidden() && pinout->isHidden());
+                QCOMPARE(pinoutStatus->text(), u"9 positions documented. Physical pinout unverified."_s);
+            }
+            QVERIFY(select(u"DTM04-4P"_s));
+            search->setText(u"no-exact-record-matches"_s);
+            QCOMPARE(table->rowCount(), 0);
+            QVERIFY(photoStatus->isHidden() || !photoStatus->isVisible());
+            QVERIFY(pinoutStatus->text().isEmpty());
+            QCOMPARE(dialog.library(), library);
+            QCOMPARE(io::catalog::exportCsv(dialog.library()), io::catalog::exportCsv(library));
+        }
+        QVERIFY(QFile::remove(firstPath));
+        QVERIFY(QFile::remove(secondPath));
+        QVERIFY(catalogPhoto(dtm).image.pixelColor(20,20).blue() > 230);
+        QCOMPARE(catalogPhoto(clamp).image.pixelColor(20,20), QColor(Qt::red));
+        QCOMPARE(photoStore.entryList(QDir::Files).size(), 2);
+
+        Harness harness;
+        harness.info.name = u"CatalogReview1.26 connector views (synthetic)"_s;
+        auto connector = testing::connector(u"dtm-photo-sample"_s, 4);
+        connector.label = u"DTM photo sample"_s;
+        connector.manufacturer = dtm.value(u"manufacturer").toString();
+        connector.partNumber = dtm.value(u"partNumber").toString();
+        harness.connectors.push_back(connector);
+        Document doc;
+        doc.model()->setUserLibrary(library);
+        doc.model()->reset(harness);
+        QString error;
+        const auto output = qEnvironmentVariable("TBH_PRO8_EVIDENCE_DIR");
+        const auto project = QDir(output.isEmpty() ? inputs.path() : output).filePath(u"CatalogReview126_Connector_Views.tbh"_s);
+        QVERIFY2(doc.saveAs(project, &error), qPrintable(error));
+        Document reopened;
+        reopened.model()->setUserLibrary(library);
+        QVERIFY2(reopened.open(project, &error), qPrintable(error));
+        QCOMPARE(reopened.model()->harness().connectors, harness.connectors);
+        bool paired = false, enlarged = false, returned = false;
+        QTimer::singleShot(0, &reopened, [&] {
+            auto *viewer = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            QVERIFY(viewer);
+            const auto close = qScopeGuard([&] { viewer->reject(); });
+            auto *local = named<QPushButton>(*viewer, u"Enlarge product photo"_s);
+            auto *face = viewer->findChild<QGraphicsView *>();
+            auto *details = viewer->findChild<QTextBrowser *>();
+            auto *largerFace = named<QPushButton>(*viewer, u"Enlarge pinout…"_s);
+            QVERIFY(local && local->isVisible() && face && details && largerFace);
+            paired = details->toPlainText().contains(u"DTM06-4S"_s);
+            QTimer::singleShot(0, viewer, [&] {
+                if (auto *full = qobject_cast<QDialog *>(QApplication::activeModalWidget()); full && full != viewer) {
+                    enlarged = full->findChild<QGraphicsView *>() == face;
+                    full->reject();
+                }
+            });
+            largerFace->click();
+            returned = viewer->findChild<QGraphicsView *>() == face;
+        });
+        showConnectorPreview(&reopened, connector.id, nullptr);
+        QVERIFY(paired && enlarged && returned);
+        QCOMPARE(reopened.model()->harness().connectors, harness.connectors);
     }
 
     void reviewedManufacturerCatalogRoundTrip()
