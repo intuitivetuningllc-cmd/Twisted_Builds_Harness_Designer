@@ -5462,3 +5462,55 @@ Repeat on a custom library with added and missing rows. Derive results from actu
 - Review exact HDP20 shell-24 insert arrangements 24-9 and 24-91, including the P064 suffix. Verify the applicable TE drawing, revision, page, cavity labels, key, viewing side and scope before enabling any new pinout. Record evidence or a specific hold for each. Report coverage across all 13 categories, including exact photos, verified views, missing assets and unresolved variants. Continue the §39.92 backlog of 81 exact exceptions, 37 patterns, HD30/HDP20 fit and drawing checks, PRO 8 B orientation and 550 diagnostic reviews. The 3,000–4,000 part objective remains open.
 - Run relevant tests per change and the integrated suite on Windows, Linux and macOS. Record architectures, native versus offscreen coverage and gaps. Verify the packaged Windows x64 app offline, including a photo and the matching pinout together, an unavailable case, and search transitions. Preserve §39.92 functionality by developer regression testing. Update this master with changes, actual counts, checks, failures, corrections and remaining work.
 - Deliver CatalogReview1.26_Windows_x64.zip and CatalogReview1.26_Test_Projects.zip from the same verified build with BUILD-COMMIT.txt, SHA-256 hashes, sizes, CRC and extraction checks, exact working links or paths, ready-to-open projects if needed, actual light/dark screenshots and numbered **Test | What to do | Pass if** steps for changed behavior. Leave new customer results pending. Under 088 end the visible completed report with DONE alone on its own final line.
+
+### 39.95 — CatalogReview1.26 search, photo workflow and HDP20 drawing review (December 12, 2026)
+
+The fork was fast-forwarded to the requested requirements commit `be0be60f3fc2eecbf2d8103a54b9db4a2ff6a94c` before editing. The 1.23, 1.24 and 1.25 acceptances remain recorded. §39.94 changes apply to this preview. [Issue #2](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/issues/2) remains open.
+
+**Search.** A C++ probe loaded all 434 reviewed records exported by the shipped 1.25 EXE and used the existing 1.25 matcher before the fix. On the identical records it then used the revised matcher. The shared matcher uses the part's own ordering number for leading-zero DT, DTM and DTP prefixes. The three search interfaces now clear invalid selections and hover text when results change. An explicitly selected identity stays selected while the result remains visible. Existing family, count, contact, manufacturer, key, alias and PRO 8 searches remain available.
+
+| Query | 1.25 reproduced | 1.26 on the same records |
+|---|---:|---:|
+| dtm | 34 | 34 |
+| dtm0 | 0 | 24 |
+| dtm04 | 3 | 12 |
+| dtm06 | 2 | 12 |
+| dtm04-4 | 6 | 1 |
+| dtm04-4P | 1 | 1 |
+| dtm4 | 3 | 3 |
+| dtm04- | 3 | 12 |
+| dtp04 | 4 | 4 |
+| dt04 | 4 | 24 |
+| dmt0 | 0 | 0 |
+
+**Photos and views under 093.** Parts Library and the expanded connector dialog offer independent Product photo and Pinout panes. Both have their own enlargement and stack when the space is narrow. Technical reference illustrations remain available separately. The app accepts JPEG and PNG up to 16 MB and 20 megapixels, caps the stored image at 1,600 pixels on the longest side, and associates pixel-only copies with the category, manufacturer and exact full part number in the local application data directory. Replace, Remove, Undo and Redo work in Parts Library. Existing project, catalog and export formats are unchanged. The bundled resource manifest is empty. A future entry requires the exact identity and resource path, source and credit, documented redistribution scope, and the image SHA-256. The app reads local resources and selected local files.
+
+The exact gray TE Connectivity DTM04-4P reference for the local-photo workflow came from the copy supplied by the customer via BuyDeutsch. The housing is visibly molded with **DEUTSCH DTM04-4P**. Credit goes to the BuyDeutsch product listing. File SHA-256 is `7dddc33827805158e7ac13be3ddcf5ac2a6c819be81cd2317ac4e49d8d0b31c8`. Scope is developer validation by explicit local file selection. No redistribution grant was found for the supplier pixels, so there is no bundled asset or shared screenshot containing that photo. Search and independent unavailable states can be reviewed without supplier assets. [BuyDeutsch exact part listing](https://www.buydeutsch.com/products/dtm04-4p) · [Reviewed image reference](https://www.buydeutsch.com/cdn/shop/products/DTM04-4P_Front.jpg?v=1597688667&width=1214)
+
+**HDP20 evidence under 089.** Both exact TE product entries point to drawing C-0425-014-2400. The reviewed manufacturer copy is revision H, three sheets, SHA-256 `c73f39574a1fa18a1d0d2c63f01ecbb71810f50ba39b2541a6accec45e6e817d`. Sheet 1 Note 1 identifies the rear grommet view for all sheets. Read the **SKT.** half for these two exact plug IDs. Direct TE document requests returned 403. A distributor mirror provided the TE arrangement drawing. The evidence establishes insert geometry relative to the other cavities. The generic shell drawing identifies the main polarizing key and rear alignment mark without tying all nine sockets to that key. Keep both physical views unverified until the exact shell-to-insert relationship is documented. [TE HDP26-24-9SN](https://www.te.com/en/product-HDP26-24-9SN.html) · [TE HDP26-24-91SN-P064](https://www.te.com/en/product-HDP26-24-91SN-P064.html) · [TE arrangement drawing, distributor mirror](https://www.rxelectronics.ee/datasheet/c7/hdp24-24-23sn-l015%282%29.pdf)
+
+| Exact part | Checked manufacturer evidence | Remaining evidence |
+|---|---|---|
+| HDP26-24-9SN | Sheet 1, 24-9 socket insert. Center R is #4. S at upper left and U at upper right are #8. T, V, W, X, Y and Z are #12. Top is T, middle left/right are Z/V and the bottom group is Y/X/W as drawn. The separate shell drawing C-HDP26-24-XXP/SX rev E identifies the key and series. | Exact alignment of the lettered rear insert to the main shell key or rear index. |
+| HDP26-24-91SN-P064 | Sheet 3, 24-91 socket insert. Center 1 and top 3 are #8, upper left 2 and upper right 4 are #12, and 5–9 are #16. The lower group is 9/8/7/6/5 from left to right around the perimeter as drawn. The sheet has marks by 3, 4 and 6. The exact P064 product and ordering table identify the no-jumper variant. Indexed text for TE drawing HDP26-24-91SX-P064 rev C lists the exact N variant, the main polarizing key, the indicator and the jumper deletion in Note 5. [TE exact drawing](https://www.te.com/commerce/DocumentDelivery/DDEController?Action=showdoc&DocId=Customer+Drawing%7FHDP26-24-91SX-P064%7F-%7Fpdf%7FEnglish%7FENG_CD_HDP26-24-91SX-P064_-.pdf%7FHDP26-24-91SN-P064) | Both download forms for revision C returned 403 and the renderer could only retrieve indexed text. Review the original sheet visually for exact cavity labels and the shell key reference, including the scope of the symbols on the base 24-91 drawing. |
+
+**Bundled coverage.** Counts are for the reviewed catalog baseline. “Pinouts” counts documented physical connector housings. The PRO 8 B ECU reference view stays available as functional reference only. “Photos” counts redistributable assets installed with the program. Local validation used one exact DTM04-4P photo.
+
+| Category | 1.25 | 1.26 | Assignable | Catalog only | Pinouts | Photos | Remaining work |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Wires & Cables | 4 | 4 | 3 | 1 | — | 0 | Wire OD and wider wire, cable and shield ranges |
+| Connectors | 213 | 213 | 213 | 0 | 7 | 0 | 206 housings or headers without a verified physical view, both HDP20 holds above, PRO 8 B orientation and exact mates |
+| Contacts, Seals & Plugs | 98 | 98 | 98 | 0 | — | 0 | Cavity-specific fits, loose seals, 0462-004-1631 gauge and plating exceptions |
+| Sleeving | 37 | 37 | 37 | 0 | — | 0 | More families and installed overlap evidence |
+| Boots & Backshells | 30 | 30 | 2 | 28 | — | 0 | Installed opening and overlap evidence and exact accessory fit |
+| Heat Shrink | 18 | 18 | 18 | 0 | — | 0 | Dual-wall stock and recovery and installation bounds |
+| Labels & Markers | 13 | 13 | 13 | 0 | — | 0 | Print geometry and exact stock |
+| Tape & Wrap | 6 | 6 | 6 | 0 | — | 0 | Thickness, overlap and installed material evidence |
+| Lacing & Ties | 3 | 3 | 3 | 0 | — | 0 | More orderable stock and installed stack evidence |
+| Crimp Terminations | 2 | 2 | 2 | 0 | — | 0 | Forks, ferrules and crimp windows |
+| Splices & Shield Terminations | 5 | 5 | 3 | 2 | — | 0 | Size-12 stamped pin entry and additional shield terminations |
+| Adhesives | 2 | 2 | 2 | 0 | — | 0 | Additional materials and installation process data |
+| Mounting Hardware | 3 | 3 | 3 | 0 | — | 0 | 151-01457 minimum-diameter conflict and additional mounts |
+| **Total** | **434** | **434** | **403** | **31** | **7** | **0** | **434 identities still need redistributable photographs** |
+
+**Next dependencies.** Obtain TE exact assembly views tying each insert to the indexed shell, and an exact wire-entry reference for PRO 8 B. Continue rights clearance for exact photos by identity. Review the 81 exact-part exceptions, 37 wildcard patterns and HD30/HDP20 fit in §39.92. Keep the 3,000–4,000 catalog target and 550 runtime diagnostic reviews open. Keep customer testing separate from the developer verification. [CatalogReview1.26 customer checks](docs/CATALOG_REVIEW_1_26.md)
