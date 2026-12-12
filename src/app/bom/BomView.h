@@ -35,6 +35,7 @@ private:
     void refresh();
     void commitExtra(int row);
     void addExtra();
+    void addCatalogAdhesive();
     void removeExtra();
 
     Document *m_document;

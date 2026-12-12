@@ -552,6 +552,8 @@ void CatalogPage::showDetails()
         case Path::Label: availability = tr("Available: select a Label in Layout > Properties > Catalog… beside Part number (Choose Label Stock from Catalog). Stock selection does not set coverage or dimensions."); break;
         case Path::Tie: availability = tr("Available: select a Zip tie / strain relief in Layout > Properties > Catalog… beside Part number (Choose Cable Tie from Catalog). One placed tie is one piece; package quantity is separate."); break;
         case Path::Lacing: availability = tr("Available: select a branch in Layout > Manage Layers… > Add Installed Lacing. Measure the installed peak for bundle sizing."); break;
+        case Path::Splice: availability = tr("Available: select a splice in Schematic > Properties > Choose Splice from Catalog. Check assembly compatibility before purchasing."); break;
+        case Path::Adhesive: availability = tr("Available: BOM > Other Items > Add Catalog Adhesive. Enter the quantity for your build."); break;
         case Path::None: {
             const auto type = part.value(u"type").toString();
             const auto category = part.value(u"category").toString();
@@ -961,14 +963,16 @@ void CatalogPage::reviewPreview(const Library &current, cat::Preview preview, co
                 ||(priorBcIdentity&&olderPackInstalled(u"te-pro8-bc-mates-2026-12.1"_s))
                 ||(originalHousing&&olderPackInstalled(u"te-pro8-abc-termination-2026-12.1"_s));
         }
-        if (version == u"te-dtm-12-key-d-2026-12.1" &&
-            (pn == u"DTM04-12PD" || pn == u"DTM06-12SD" || pn == u"0413-204-2005")) {
+        if ((version == u"te-dtm-12-key-d-2026-12.1" &&
+             (pn == u"DTM04-12PD" || pn == u"DTM06-12SD" || pn == u"0413-204-2005")) ||
+            (version == u"catalog-review-1-24-2026-12.1" && (pn == u"DTM04-12PD" || pn == u"DTM06-4S"))) {
             previouslyInstalled |= std::any_of(current.catalogVersions.begin(), current.catalogVersions.end(),
                 [](const QString &v) { return v.startsWith(u"te-connectors-2026-12.") || v.startsWith(u"hardware-2026-12."); });
         }
         if (row.change == cat::Change::Add || row.change == cat::Change::Conflict)
             choice->setCheckState(row.change == cat::Change::Add &&
                 (!bundled || (!previouslyInstalled && !deliberatelyDeleted)) ? Qt::Checked : Qt::Unchecked);
+        choice->setData(Qt::UserRole, row.change == cat::Change::Add && !previouslyInstalled && !deliberatelyDeleted);
         table->setItem(index, 0, choice);
         table->setItem(index, 1, new QTableWidgetItem(bundled ? version : legacy ? QString() : QString::number(row.line)));
         table->setItem(index, 2, new QTableWidgetItem(bundled && row.change == cat::Change::Add ? tr("Missing")
@@ -1011,9 +1015,9 @@ void CatalogPage::reviewPreview(const Library &current, cat::Preview preview, co
         layout->insertLayout(layout->count()-1, actions);
         connect(selectAll, &QPushButton::clicked, &dialog, [&] {
             for (int i=0; i<int(preview.rows.size()); ++i) {
-                const auto &row = preview.rows[size_t(i)];
-                if (row.change == cat::Change::Add && !deleted.contains(cat::identity(row.incoming)))
-                    table->item(i,0)->setCheckState(Qt::Checked);
+                auto *choice = table->item(i,0);
+                if (choice->data(Qt::UserRole).toBool())
+                    choice->setCheckState(Qt::Checked);
             }
         });
         connect(deselect, &QPushButton::clicked, &dialog, [&] {

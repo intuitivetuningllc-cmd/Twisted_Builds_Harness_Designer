@@ -423,6 +423,25 @@ std::vector<const QJsonObject *> catalogClampParts(const Library &library)
     });
 }
 
+std::vector<const QJsonObject *> catalogSpliceParts(const Library &library)
+{
+    return exactChoices(library, [](const auto &part) {
+        const auto verification = part.value(u"verification").toString();
+        return (verification == u"source-backed" || verification == u"reviewed")
+            && part.value(u"category").toString() == u"splices-shield-terminations"
+            && partType(part) == u"splice";
+    });
+}
+
+std::vector<const QJsonObject *> catalogAdhesives(const Library &library)
+{
+    return exactChoices(library, [](const auto &part) {
+        const auto verification = part.value(u"verification").toString();
+        return (verification == u"source-backed" || verification == u"reviewed")
+            && part.value(u"category").toString() == u"adhesives" && partType(part) == u"adhesive";
+    });
+}
+
 std::vector<const QJsonObject *> catalogAccessoryParts(const Library &library, AccessoryKind kind)
 {
     return exactChoices(library, [kind](const auto &p) {
@@ -451,6 +470,8 @@ CatalogSelection catalogSelection(const Library &library, const QJsonObject &par
     if (projected(library.pinParts)) return {Path::PinPart, {}};
     if (partType(part) == u"cable" && chosen(catalogCables(library, size_t(part.value(u"conductorCount").toInt())))) return {Path::Cable, {}};
     if (partType(part) == u"ring" && chosen(catalogRingTerminals(library))) return {Path::Ring, {}};
+    if (chosen(catalogSpliceParts(library))) return {Path::Splice, {}};
+    if (chosen(catalogAdhesives(library))) return {Path::Adhesive, {}};
     if (chosen(catalogTapeParts(library))) return {Path::Tape, {}};
     if (chosen(catalogClampParts(library))) return {Path::Clamp, {}};
     if (chosen(catalogAccessoryParts(library, AccessoryKind::Label))) return {Path::Label, {}};
@@ -541,6 +562,10 @@ Library usedLibraryEntries(const Harness &harness, const Library &library)
         refs.insert(a.extra.value(u"catalogRef").toString());
     for (const FreeEnd &f : harness.freeEnds)
         refs.insert(f.extra.value(u"catalogRef").toString());
+    for (const Splice &splice : harness.splices)
+        refs.insert(splice.extra.value(u"catalogRef").toString());
+    for (const BomExtra &item : harness.bomExtras)
+        refs.insert(item.extra.value(u"catalogRef").toString());
     for (const ConnectorPart &p : library.connectorParts) {
         if (connectors.contains(p.partNumber) && std::any_of(harness.connectors.begin(), harness.connectors.end(), [&](const Connector &c) {
             const auto ref = c.extra.value(u"catalogRef").toString();

@@ -73,7 +73,7 @@ void drawFace(QGraphicsScene &scene, const Harness &harness, const Connector &co
     polygon(u"keyOutline", QColor(141, 149, 157));
     const auto cavities = face.value(u"cavities").toArray();
     const bool dense = cavities.size() >= 26;
-    const qreal radius = dense ? 7.0 : 20.0;
+    const qreal radius = dense ? 7.0 : cavities.size() == 12 ? 15.0 : 20.0;
     const qreal bandInset = dense ? 1.0 : 2.0;
     const qreal tracerInset = dense ? 2.0 : 6.0;
     for (const auto &value : cavities) {

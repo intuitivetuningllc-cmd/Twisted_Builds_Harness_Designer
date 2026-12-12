@@ -50,6 +50,26 @@
           "title": "TE Connectivity 2298287-1",
           "url": "https://www.te.com/en/product-2298287-1.html",
           "locator": "Exact product features"
+        },
+        {
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "title": "DEUTSCH DTM06-4S-E003 envelope drawing",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=DTM06-4S-E003&DocType=Customer+Drawing&PartCntxt=2298287-1",
+          "alternateUrls": [
+            "https://sigma.octopart.com/65723227/technical_drawing/TE-Connectivity-DTM06-4S-E003.pdf#page=1"
+          ],
+          "documentNumber": "DTM06-4S-E003",
+          "revision": "A",
+          "locator": "Sheet 1 left numbered grommet projection; notes 1–4",
+          "applicableVariants": [
+            "DTM06-4S-E003"
+          ],
+          "fields": [
+            "cavities",
+            "physicalFaces",
+            "details"
+          ]
         }
       ],
       "color": "Gray",
@@ -61,7 +81,174 @@
       ],
       "contacts": "female",
       "cavityCount": 4,
-      "notes": "Exact end-cap variant. Physical map and accessories require variant-specific evidence."
+      "notes": "End-cap variant only. Check the assembly specification and the exact contact and wire combination before selecting a termination.",
+      "cavities": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "physicalFaces": [
+        {
+          "view": "wire-entry",
+          "sourceIndex": 1,
+          "keying": "Latch up, numbered grommet and end-cap side.",
+          "outline": [
+            {
+              "x": 0.06,
+              "y": 0.34
+            },
+            {
+              "x": 0.21,
+              "y": 0.27
+            },
+            {
+              "x": 0.29,
+              "y": 0.27
+            },
+            {
+              "x": 0.29,
+              "y": 0.1
+            },
+            {
+              "x": 0.71,
+              "y": 0.1
+            },
+            {
+              "x": 0.71,
+              "y": 0.27
+            },
+            {
+              "x": 0.79,
+              "y": 0.27
+            },
+            {
+              "x": 0.94,
+              "y": 0.34
+            },
+            {
+              "x": 0.98,
+              "y": 0.47
+            },
+            {
+              "x": 0.98,
+              "y": 0.73
+            },
+            {
+              "x": 0.88,
+              "y": 0.87
+            },
+            {
+              "x": 0.73,
+              "y": 0.91
+            },
+            {
+              "x": 0.27,
+              "y": 0.91
+            },
+            {
+              "x": 0.12,
+              "y": 0.87
+            },
+            {
+              "x": 0.02,
+              "y": 0.73
+            },
+            {
+              "x": 0.02,
+              "y": 0.47
+            }
+          ],
+          "insertOutline": [
+            {
+              "x": 0.13,
+              "y": 0.41
+            },
+            {
+              "x": 0.22,
+              "y": 0.34
+            },
+            {
+              "x": 0.78,
+              "y": 0.34
+            },
+            {
+              "x": 0.87,
+              "y": 0.41
+            },
+            {
+              "x": 0.87,
+              "y": 0.76
+            },
+            {
+              "x": 0.78,
+              "y": 0.82
+            },
+            {
+              "x": 0.22,
+              "y": 0.82
+            },
+            {
+              "x": 0.13,
+              "y": 0.76
+            }
+          ],
+          "keyOutline": [
+            {
+              "x": 0.29,
+              "y": 0.1
+            },
+            {
+              "x": 0.71,
+              "y": 0.1
+            },
+            {
+              "x": 0.71,
+              "y": 0.27
+            },
+            {
+              "x": 0.29,
+              "y": 0.27
+            }
+          ],
+          "cavities": [
+            {
+              "label": "4",
+              "x": 0.31,
+              "y": 0.48
+            },
+            {
+              "label": "1",
+              "x": 0.69,
+              "y": 0.48
+            },
+            {
+              "label": "3",
+              "x": 0.31,
+              "y": 0.69
+            },
+            {
+              "label": "2",
+              "x": 0.69,
+              "y": 0.69
+            }
+          ]
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTM04-4P",
+          "kind": "connector",
+          "sourceIndex": 1,
+          "notes": "Drawing note 3 identifies the DTM04-4P receptacle family."
+        }
+      ],
+      "details": {
+        "secondaryLock": "WM-4S",
+        "secondaryLockBasis": "Drawing note 1 lists WM-4S including modifications; lock ordered separately.",
+        "grommetMaterial": "VMQ"
+      }
     },
     {
       "schemaVersion": 1,
@@ -1303,7 +1490,7 @@
     {
       "schemaVersion": 1,
       "category": "contacts-seals-plugs",
-      "type": "terminal",
+      "type": "contact",
       "manufacturer": "TE Connectivity",
       "partNumber": "0460-215-16141",
       "family": "DEUTSCH size 16",
@@ -1334,7 +1521,7 @@
     {
       "schemaVersion": 1,
       "category": "contacts-seals-plugs",
-      "type": "terminal",
+      "type": "contact",
       "manufacturer": "TE Connectivity",
       "partNumber": "0462-209-16141",
       "family": "DEUTSCH size 16",
@@ -1665,6 +1852,613 @@
         "mountAngleDeg": 90,
         "studDesignation": "M10"
       }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTM06-4S",
+      "family": "DEUTSCH DTM",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-DTM06-4S.html",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "Four-position socket plug, size 20",
+      "contacts": "female",
+      "serviceMinC": -55,
+      "serviceMaxC": 125,
+      "temperatureQualifier": "Listed operating range",
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTM04-4P",
+          "kind": "connector",
+          "sourceIndex": 1
+        }
+      ],
+      "sources": [
+        {
+          "title": "TE Connectivity DTM06-4S",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-DTM06-4S.html",
+          "locator": "Product features"
+        },
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/custom/documents/ts-ict-t-c-cat-2018/docs/TS-ICT-T-C-CAT-2018.pdf#page=118",
+          "locator": "DTM series ordering table"
+        },
+        {
+          "title": "DTM06-4S drawing",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "documentNumber": "DTM06-4S",
+          "revision": "A",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=DTM06-4S&DocType=Customer+Drawing&PartCntxt=DTM06-4S",
+          "status": "blocked",
+          "notes": "Product drawing content unavailable; no physical face geometry included."
+        },
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+          "locator": "DTM series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        },
+        {
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "title": "DEUTSCH DTM06-4S envelope drawing",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=DTM06-4S&DocType=Customer+Drawing&PartCntxt=DTM06-4S",
+          "alternateUrls": [
+            "https://www.adcontact.se/amfilerating/file/download/file_id/159191/"
+          ],
+          "documentNumber": "DTM06-4S",
+          "revision": "A",
+          "locator": "Sheet 1 left numbered grommet projection; notes 3–6 and insulation table",
+          "applicableVariants": [
+            "DTM06-4S"
+          ],
+          "fields": [
+            "cavities",
+            "physicalFaces",
+            "details"
+          ]
+        }
+      ],
+      "cavityCount": 4,
+      "keyCode": "unlettered",
+      "details": {
+        "orderingVariant": "Base ordering number",
+        "secondaryLock": "WM-4S",
+        "housingInsulationRangeMm": [
+          1.35,
+          3.05
+        ],
+        "housingInsulationBasis": "DTM06-4S rev A housing table; contact-specific limits also apply."
+      },
+      "notes": "Cavity markings and physical geometry not independently verified; only schematic positions can be created after confirmation.",
+      "cavities": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "physicalFaces": [
+        {
+          "view": "wire-entry",
+          "sourceIndex": 4,
+          "keying": "Latch up, numbered grommet side.",
+          "outline": [
+            {
+              "x": 0.113,
+              "y": 0.34
+            },
+            {
+              "x": 0.245,
+              "y": 0.27
+            },
+            {
+              "x": 0.315,
+              "y": 0.27
+            },
+            {
+              "x": 0.315,
+              "y": 0.1
+            },
+            {
+              "x": 0.685,
+              "y": 0.1
+            },
+            {
+              "x": 0.685,
+              "y": 0.27
+            },
+            {
+              "x": 0.755,
+              "y": 0.27
+            },
+            {
+              "x": 0.887,
+              "y": 0.34
+            },
+            {
+              "x": 0.922,
+              "y": 0.47
+            },
+            {
+              "x": 0.922,
+              "y": 0.73
+            },
+            {
+              "x": 0.834,
+              "y": 0.87
+            },
+            {
+              "x": 0.702,
+              "y": 0.91
+            },
+            {
+              "x": 0.298,
+              "y": 0.91
+            },
+            {
+              "x": 0.166,
+              "y": 0.87
+            },
+            {
+              "x": 0.078,
+              "y": 0.73
+            },
+            {
+              "x": 0.078,
+              "y": 0.47
+            }
+          ],
+          "insertOutline": [
+            {
+              "x": 0.13,
+              "y": 0.41
+            },
+            {
+              "x": 0.22,
+              "y": 0.34
+            },
+            {
+              "x": 0.78,
+              "y": 0.34
+            },
+            {
+              "x": 0.87,
+              "y": 0.41
+            },
+            {
+              "x": 0.87,
+              "y": 0.76
+            },
+            {
+              "x": 0.78,
+              "y": 0.82
+            },
+            {
+              "x": 0.22,
+              "y": 0.82
+            },
+            {
+              "x": 0.13,
+              "y": 0.76
+            }
+          ],
+          "keyOutline": [
+            {
+              "x": 0.29,
+              "y": 0.1
+            },
+            {
+              "x": 0.71,
+              "y": 0.1
+            },
+            {
+              "x": 0.71,
+              "y": 0.27
+            },
+            {
+              "x": 0.29,
+              "y": 0.27
+            }
+          ],
+          "cavities": [
+            {
+              "label": "4",
+              "x": 0.31,
+              "y": 0.48
+            },
+            {
+              "label": "1",
+              "x": 0.69,
+              "y": 0.48
+            },
+            {
+              "label": "3",
+              "x": 0.31,
+              "y": 0.69
+            },
+            {
+              "label": "2",
+              "x": 0.69,
+              "y": 0.69
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTM04-12PD",
+      "family": "DEUTSCH DTM",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "description": "12-position pin receptacle",
+      "datasheetUrl": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+      "sources": [
+        {
+          "title": "TE Terminals and Connectors",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/Terminals%20and%20Connectors_TS-ICT-T%26CCAT.pdf#page=118",
+          "locator": "DTM series ordering table",
+          "fields": [
+            "partNumber",
+            "family",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates"
+          ],
+          "notes": "Common ordering-table variants. Does not establish stock, physical cavity markings, or interchangeability across keys or modifications."
+        },
+        {
+          "title": "TE Connectivity DTM04-12PD exact product",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-DTM04-12PD.html",
+          "locator": "Configuration, body, contact and dimension features",
+          "fields": [
+            "partNumber",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "color",
+            "details"
+          ],
+          "lastTechnicalReview": "2026-12-06",
+          "status": "reachable"
+        },
+        {
+          "title": "TE DTM receptacle assembly drawing",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "documentNumber": "DTM04-12PX",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=DTM04-12PX&DocType=Customer+Drawing&PartCntxt=DTM04-12PD",
+          "locator": "Exact product page drawing link",
+          "status": "blocked",
+          "notes": "Referenced by exact product page; download returned HTTP 403 and web rendering unavailable. No cavity geometry or revision inferred."
+        },
+        {
+          "title": "TE 12-way receptacle standard seal drawing",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "documentNumber": "DTM04-12PX-XXXX",
+          "revision": "A1",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=DTM04-12PX-XXXX&DocType=Customer+Drawing&PartCntxt=DTM04-12PD",
+          "locator": "Exact product page drawing filename ENG_CD_DTM04-12PX-XXXX_A1.pdf",
+          "status": "blocked",
+          "notes": "Revision as listed on manufacturer product page; drawing content not accessible. Related L012 and E003 drawings are different variants and not used as evidence."
+        },
+        {
+          "title": "TE exact product DTM04-12PD",
+          "kind": "product",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-DTM04-12PD.html",
+          "locator": "Configuration, contact size and type, key, service range, insulation OD and spacing",
+          "lastTechnicalReview": "2026-12-11",
+          "applicableVariants": [
+            "DTM04-12PD"
+          ]
+        },
+        {
+          "title": "DEUTSCH DTM04-12P* envelope drawing",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://www.12volts.com.au/amfile/file/download/file/726/product/14142/#page=1",
+          "locator": "Sheets 1–2: notes 3–6 and exact D-key variant on sheet 2",
+          "lastTechnicalReview": "2026-12-11",
+          "documentNumber": "DTM04-12P*",
+          "revision": "NC",
+          "publicationDate": "2004-02-19",
+          "applicableVariants": [
+            "DTM04-12PD"
+          ],
+          "notes": "Manufacturer-origin legacy drawing indexed at document mirror; download/render unavailable. Only text-supported attributes used, not molded cavity labels or geometry."
+        },
+        {
+          "title": "TE DEUTSCH DTM Series popular components",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "url": "https://www.ozautoelectrics.com/amfile/file/download/file/221/product/53724/#page=12",
+          "locator": "Page 12: DTM size 20 contact, cavity plug and 12-way wedgelock table; Key A/B/C/D configurations",
+          "lastTechnicalReview": "2026-12-11",
+          "notes": "Manufacturer-origin catalog hosted by distributor. Component table lists base Key A examples; exact D base housing drawings specify the same size 20 system and 12-way locks. No suffix variants inferred."
+        },
+        {
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "title": "DEUTSCH DTM04-12P* envelope drawing",
+          "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=DTM04-12Px&DocType=Customer+Drawing&PartCntxt=DTM04-12PD",
+          "alternateUrls": [
+            "https://www.adcontact.se/amfilerating/file/download/file_id/158895/"
+          ],
+          "documentNumber": "DTM04-12P*",
+          "revision": "NC",
+          "locator": "Sheet 1 numbered grommet end; sheet 2 exact D-key base receptacle; no end-cap variant transfer",
+          "applicableVariants": [
+            "DTM04-12PD"
+          ],
+          "fields": [
+            "cavities",
+            "physicalFaces",
+            "details"
+          ]
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "DTM06-12SD",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Same-key unmodified 12-position D pair from original order table and manufacturer envelope drawing. No other key or cap/flange modification inferred."
+        }
+      ],
+      "cavityCount": 12,
+      "contacts": "male",
+      "keyCode": "D",
+      "details": {
+        "orderingVariant": "Base ordering number",
+        "documentedRows": 2,
+        "documentedBlankPositions": 0,
+        "contactSize": "20",
+        "centerlineMm": 3.81,
+        "rowSpacingMm": 7.11,
+        "evidenceRevision": "CatalogReview1.7, 2026-12-06",
+        "cavityEvidence": "Exact legacy envelope text establishes key and size; current standard-seal drawing still not visually accessible. Cavity markings and face withheld.",
+        "secondaryWedgelock": "WM-12P",
+        "sealArrangement": "Housing drawing identifies an integral grommet; no separately orderable per-wire seal established.",
+        "housingInsulationRangeBasis": "Exact product specifies 1.35–3.05 mm compatible insulation OD; not a contact crimp or assembled sealing qualification.",
+        "housingInsulationRangeMm": [
+          1.35,
+          3.05
+        ],
+        "housingInsulationBasis": "DTM04-12P* rev NC sheet 1 housing table; contact-specific limits also apply."
+      },
+      "notes": "Wire-entry identification uses the common numbered grommet on sheet 1 and the named base D-key receptacle on sheet 2. Apply exact contact and seal limits independently.",
+      "productUrl": "https://www.te.com/en/product-DTM04-12PD.html",
+      "color": "Brown",
+      "serviceMinC": -55,
+      "serviceMaxC": 125,
+      "temperatureQualifier": "Exact housing listed operating range; actual assembly may be limited by other components.",
+      "insulationMinMm": 1.35,
+      "insulationMaxMm": 3.05,
+      "terminals": [
+        "0460-202-20141"
+      ],
+      "plugs": [
+        "0413-204-2005"
+      ],
+      "cavities": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "physicalFaces": [
+        {
+          "view": "wire-entry",
+          "sourceIndex": 7,
+          "keying": "D-key receptacle. Numbered grommet side with central molded tab at top; mating keyways are on the other end.",
+          "outline": [
+            {
+              "x": 0.04,
+              "y": 0.29
+            },
+            {
+              "x": 0.15,
+              "y": 0.29
+            },
+            {
+              "x": 0.22,
+              "y": 0.18
+            },
+            {
+              "x": 0.78,
+              "y": 0.18
+            },
+            {
+              "x": 0.85,
+              "y": 0.29
+            },
+            {
+              "x": 0.96,
+              "y": 0.29
+            },
+            {
+              "x": 0.96,
+              "y": 0.74
+            },
+            {
+              "x": 0.85,
+              "y": 0.74
+            },
+            {
+              "x": 0.78,
+              "y": 0.86
+            },
+            {
+              "x": 0.22,
+              "y": 0.86
+            },
+            {
+              "x": 0.15,
+              "y": 0.74
+            },
+            {
+              "x": 0.04,
+              "y": 0.74
+            }
+          ],
+          "insertOutline": [
+            {
+              "x": 0.12,
+              "y": 0.31
+            },
+            {
+              "x": 0.19,
+              "y": 0.25
+            },
+            {
+              "x": 0.81,
+              "y": 0.25
+            },
+            {
+              "x": 0.88,
+              "y": 0.31
+            },
+            {
+              "x": 0.88,
+              "y": 0.72
+            },
+            {
+              "x": 0.81,
+              "y": 0.79
+            },
+            {
+              "x": 0.19,
+              "y": 0.79
+            },
+            {
+              "x": 0.12,
+              "y": 0.72
+            }
+          ],
+          "keyOutline": [
+            {
+              "x": 0.43,
+              "y": 0.16
+            },
+            {
+              "x": 0.57,
+              "y": 0.16
+            },
+            {
+              "x": 0.57,
+              "y": 0.25
+            },
+            {
+              "x": 0.43,
+              "y": 0.25
+            }
+          ],
+          "cavities": [
+            {
+              "label": "12",
+              "x": 0.2,
+              "y": 0.39
+            },
+            {
+              "label": "11",
+              "x": 0.32,
+              "y": 0.39
+            },
+            {
+              "label": "10",
+              "x": 0.44,
+              "y": 0.39
+            },
+            {
+              "label": "9",
+              "x": 0.56,
+              "y": 0.39
+            },
+            {
+              "label": "8",
+              "x": 0.68,
+              "y": 0.39
+            },
+            {
+              "label": "7",
+              "x": 0.8,
+              "y": 0.39
+            },
+            {
+              "label": "1",
+              "x": 0.2,
+              "y": 0.65
+            },
+            {
+              "label": "2",
+              "x": 0.32,
+              "y": 0.65
+            },
+            {
+              "label": "3",
+              "x": 0.44,
+              "y": 0.65
+            },
+            {
+              "label": "4",
+              "x": 0.56,
+              "y": 0.65
+            },
+            {
+              "label": "5",
+              "x": 0.68,
+              "y": 0.65
+            },
+            {
+              "label": "6",
+              "x": 0.8,
+              "y": 0.65
+            }
+          ]
+        }
+      ]
     }
   ]
 }

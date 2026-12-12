@@ -106,11 +106,13 @@ public:
 
 private:
     void commit();
+    void chooseSplice();
 
     Document *m_document;
     QString m_id;
     QLineEdit *m_label;
     QLineEdit *m_partNumber;
+    QPushButton *m_catalog;
     QComboBox *m_symbol;
 };
 

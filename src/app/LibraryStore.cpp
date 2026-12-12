@@ -125,12 +125,18 @@ Library defaultLibrary(QString *warning)
     library = io::catalog::apply(library, range);
     // These replacements are approved only for the freshly assembled defaults.
     // The existing-profile review uses this same composition with opt-in edits.
+    QString failedPack;
+    QString packError;
     const auto appendReviewedPack = [&](const QString &path, const QString &version,
                                         QSet<QString> replacedNumbers, int expectedAdds) {
+        failedPack = version;
         QFile file(path);
-        if (!file.open(QIODevice::ReadOnly))
+        if (!file.open(QIODevice::ReadOnly)) {
+            packError = file.errorString();
             return false;
+        }
         const auto pack = io::catalog::previewPack(file.readAll(), library);
+        packError = pack.error.isEmpty() ? Tr::tr("Unexpected bundled catalog identities or record counts.") : pack.error;
         if (!pack.error.isEmpty() || pack.packVersion != version)
             return false;
         int additions = 0;
@@ -157,9 +163,10 @@ Library defaultLibrary(QString *warning)
             {QStringLiteral("DTM04-12PD"), QStringLiteral("DTM06-12SD"), QStringLiteral("0413-204-2005")}, 4)
         || !appendReviewedPack(bundledLacingPath(), QStringLiteral("lacing-materials-2026-12.1"), {}, 1)
         || !appendReviewedPack(bundledCatalogReview124Path(), QStringLiteral("catalog-review-1-24-2026-12.1"),
-            {QStringLiteral("4-1437290-1"), QStringLiteral("4-1437290-0")}, 14)) {
+            {QStringLiteral("4-1437290-1"), QStringLiteral("4-1437290-0"),
+             QStringLiteral("DTM04-12PD"), QStringLiteral("DTM06-4S")}, 14)) {
         if (warning) *warning = withDiagnostic(DiagnosticCode::BundledCatalogValidation,
-            Tr::tr("A bundled catalog update failed validation."));
+            Tr::tr("A bundled catalog update failed validation.\n%1\n%2").arg(failedPack, packError));
         return {};
     }
     return library;

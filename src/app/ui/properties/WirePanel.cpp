@@ -7,6 +7,7 @@
 #include "model/Queries.h"
 #include "model/Library.h"
 #include "calc/Bundle.h"
+#include "ui/CatalogPicker.h"
 #include "ui/Format.h"
 #include "ui/properties/PanelWidgets.h"
 
@@ -484,15 +485,19 @@ SplicePanel::SplicePanel(Document *document, QWidget *parent)
     , m_document(document)
     , m_label(new QLineEdit(this))
     , m_partNumber(new QLineEdit(this))
+    , m_catalog(new QPushButton(tr("Choose Splice from Catalog…"), this))
     , m_symbol(symbolCombo(this))
 {
     auto *form = new QFormLayout(this);
     form->addRow(tr("&Label:"), m_label);
     form->addRow(tr("&Part number:"), m_partNumber);
+    form->addRow(QString(), m_catalog);
     form->addRow(tr("S&ymbol:"), m_symbol);
     connect(m_symbol, &QComboBox::activated, this, &SplicePanel::commit);
     connect(m_label, &QLineEdit::editingFinished, this, &SplicePanel::commit);
     connect(m_partNumber, &QLineEdit::editingFinished, this, &SplicePanel::commit);
+    connect(m_catalog, &QPushButton::clicked, this, &SplicePanel::chooseSplice);
+    connect(document->model(), &HarnessModel::libraryChanged, this, &SplicePanel::refresh);
     connect(document->model(), &HarnessModel::entityChanged, this, [this](EntityKind kind, const QString &id) {
         if (kind == EntityKind::Splice && id == m_id)
             refresh();
@@ -513,6 +518,7 @@ void SplicePanel::refresh()
     const QSignalBlocker b1(m_label), b2(m_partNumber), b3(m_symbol);
     m_label->setText(s->label);
     m_partNumber->setText(s->partNumber);
+    m_catalog->setEnabled(!catalogSpliceParts(m_document->model()->library()).empty());
     m_symbol->setCurrentIndex(m_symbol->findData(int(s->symbol)));
 }
 
@@ -524,10 +530,44 @@ void SplicePanel::commit()
     Splice updated = *current;
     updated.label = m_label->text();
     updated.partNumber = m_partNumber->text();
+    if (updated.partNumber != current->partNumber)
+        updated.extra.remove(u"catalogRef");
     updated.symbol = SchematicSymbol(m_symbol->currentData().toInt());
     if (updated != *current)
         m_document->undoStack()->push(
             new UpdateEntityCommand<Splice>(m_document->model(), updated, tr("Edit splice")));
+}
+
+void SplicePanel::chooseSplice()
+{
+    auto *model = m_document->model();
+    const auto *splice = model->find<Splice>(m_id);
+    if (!splice)
+        return;
+    const Splice before = *splice;
+    std::vector<CatalogChoice> choices;
+    for (const auto *record : catalogSpliceParts(model->library()))
+        choices.push_back({catalogReference(*record), catalogChoiceLabel(*record), *record});
+    const auto chosen = chooseCatalogPart(this, tr("Choose Splice from Catalog"),
+        tr("Review the exact part and its application limits for your assembly."),
+        tr("Splice catalog choices"), tr("Splice source and size"), std::move(choices),
+        before.extra.value(u"catalogRef").toString(), [this](const auto &choice) {
+            const auto &record = choice.record;
+            return tr("<p>%1</p><p>Listed wire range %2 to %3. Check the full splice configuration in the manufacturer instructions.</p>%4")
+                .arg(catalogChoiceLabel(record).toHtmlEscaped(), record.value(u"wireFrom").toString().toHtmlEscaped(),
+                    record.value(u"wireTo").toString().toHtmlEscaped(), catalogSourceLinks(record));
+        });
+    const auto *current = model->find<Splice>(before.id);
+    if (!chosen || !current || *current != before)
+        return;
+    const auto *part = catalogPartByReference(model->library(), *chosen);
+    if (!part)
+        return;
+    Splice updated = before;
+    updated.partNumber = part->value(u"partNumber").toString();
+    updated.extra[u"catalogRef"] = *chosen;
+    if (updated != before)
+        m_document->undoStack()->push(new UpdateEntityCommand<Splice>(model, updated, tr("Select catalog splice")));
 }
 
 } // namespace tbh::app

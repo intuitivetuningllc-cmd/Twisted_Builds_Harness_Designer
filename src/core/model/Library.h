@@ -26,7 +26,9 @@ std::vector<const QJsonObject *> catalogClampParts(const Library &library);
 std::vector<const QJsonObject *> catalogAccessoryParts(const Library &library, AccessoryKind kind);
 // Resolve an explicitly assigned record; never guess from a part number alone.
 const QJsonObject *catalogPartByReference(const Library &library, const QString &reference);
-enum class CatalogSelectionPath { None, Wire, Sleeving, Connector, PinPart, Cable, Ring, Tape, Clamp, Backshell, Label, Tie, Lacing };
+enum class CatalogSelectionPath { None, Wire, Sleeving, Connector, PinPart, Cable, Ring, Tape, Clamp, Backshell, Label, Tie, Lacing, Splice, Adhesive };
+std::vector<const QJsonObject *> catalogSpliceParts(const Library &library);
+std::vector<const QJsonObject *> catalogAdhesives(const Library &library);
 struct CatalogSelection {
     CatalogSelectionPath path = CatalogSelectionPath::None;
     QStringList contexts; // documented compatible housings, for backshells

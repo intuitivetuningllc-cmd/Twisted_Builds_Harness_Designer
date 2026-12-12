@@ -31,6 +31,8 @@
 #include "ui/ProtectionDialog.h"
 #include "ui/properties/ConnectorPanel.h"
 #include "ui/properties/LayoutPanels.h"
+#include "ui/properties/WirePanel.h"
+#include "bom/BomView.h"
 #include "bom/Bom.h"
 #include "bom/BomCsv.h"
 #include "calc/Protection.h"
@@ -115,7 +117,8 @@ Library catalogReview123()
         library.catalogVersions.removeAll(version);
         std::erase_if(library.catalogParts, [&](const auto &part) { return part.value(u"packVersion") == version; });
     }
-    const QSet<QString> restore{u"4-1437290-1"_s, u"4-1437290-0"_s, u"DTM04-12PD"_s, u"DTM06-12SD"_s, u"0413-204-2005"_s};
+    const QSet<QString> restore{u"4-1437290-1"_s, u"4-1437290-0"_s, u"DTM04-12PD"_s,
+        u"DTM06-12SD"_s, u"DTM06-4S"_s, u"0413-204-2005"_s};
     const auto base = libraryStore::bundledCatalogPaths();
     for (const auto &path : {base.at(2), base.at(4), libraryStore::bundledPro8UpdatePath()}) {
         QFile file(path);
@@ -534,7 +537,9 @@ private slots:
             if (art.kind == IllustrationKind::ExactDrawing) {
                 ++exact;
                 const auto pn = record.value(u"partNumber").toString();
-                QVERIFY(pn == u"DTM04-4P" || pn == u"DTM06-12SD" || pn == u"4-1437290-1" || pn == u"4-1437290-0");
+                const QSet<QString> mapped{u"DTM04-4P"_s,u"DTM06-12SD"_s,u"4-1437290-1"_s,u"4-1437290-0"_s,
+                    u"DTM04-12PD"_s,u"DTM06-4S"_s,u"2298287-1"_s};
+                QVERIFY(mapped.contains(pn));
                 QVERIFY(art.caption.contains(u"Exact part"_s));
             } else if (art.kind == IllustrationKind::Representative) {
                 ++representative;
@@ -552,8 +557,8 @@ private slots:
                     different = art.image.pixel(x,y) != pixel;
             QVERIFY(different);
         }
-        QCOMPARE(exact, 4);
-        QCOMPARE(representative, 199);
+        QCOMPARE(exact, 7);
+        QCOMPARE(representative, 196);
         QCOMPARE(unavailable, 0);
         QJsonObject unknown{{u"category"_s,u"mounting-hardware"_s},{u"type"_s,u"hardware"_s}};
         const auto missing = catalogIllustration(unknown);
@@ -643,8 +648,8 @@ private slots:
             QCOMPARE(fontSizes.value(u"4"_s), 26);
             search->setText(u"DTM04-12PD"_s);
             table->selectRow(0);
-            QVERIFY(details->document()->find(u"Enlarge verified pinout"_s).isNull());
-            QVERIFY(details->toPlainText().contains(u"Representative housing"_s));
+            QVERIFY(!details->document()->find(u"Enlarge verified pinout"_s).isNull());
+            QVERIFY(details->toPlainText().contains(u"Exact part"_s));
             QVERIFY(dialog.library() == baseline);
             search->clear();
             selectCategory(u"Heat Shrink"_s);
@@ -734,7 +739,7 @@ private slots:
     void countOnlyTwelvePositionPendingCancelAndAccept()
     {
         Document doc;
-        doc.model()->setUserLibrary(libraryStore::defaultLibrary());
+        doc.model()->setUserLibrary(catalogReview123());
         Harness h;
         auto first = testing::connector(u"a"_s, 2);
         first.pins.front().label = u"Custom label"_s;
@@ -853,11 +858,10 @@ private slots:
         QCOMPARE(raw.catalogParts.size(),size_t(203));
         QCOMPARE(sourceBacked,200);
         QCOMPARE(conflicts,3);
-        QCOMPARE(counts.value(int(Path::None)),12);
-        QCOMPARE(int(raw.catalogParts.size()) - counts.value(int(Path::None)),191);
+        QCOMPARE(counts.value(int(Path::None)),9);
+        QCOMPARE(int(raw.catalogParts.size()) - counts.value(int(Path::None)),194);
         const QSet<QString> expected{u"2160313004"_s,u"DTM4S-BT"_s,u"259472-000"_s,u"975754-000"_s,
-            u"090186-000"_s,u"346656-000"_s,u"775210-000"_s,u"878677-000"_s,
-            u"DTM12P-BT"_s,u"DTM12S-BT"_s,u"CN1020-000"_s,u"583393-000"_s};
+            u"090186-000"_s,u"346656-000"_s,u"775210-000"_s,u"DTM12P-BT"_s,u"DTM12S-BT"_s};
         QCOMPARE(withheld,expected);
         LibraryDialog library(raw);
         auto *page = library.findChild<CatalogPage *>();
@@ -3899,7 +3903,7 @@ private slots:
             legacy, laced(legacy), cat::apply(legacy, withDtm), reviewed, libraryStore::defaultLibrary()};
         const std::array sizes{184,185,188,189,203};
         const std::array adds{19,18,15,14,0};
-        const std::array changed{5,5,5,2,0};
+        const std::array changed{6,6,6,4,0};
         QString error;
         const auto versionOf = [](const QJsonObject &p) { return p.value(u"packVersion").toString(); };
         for (size_t i = 0; i < cases.size(); ++i) {
@@ -3960,8 +3964,78 @@ private slots:
         }
         const auto fullyUpdated = cases.back();
         QCOMPARE(std::count_if(fullyUpdated.catalogParts.begin(), fullyUpdated.catalogParts.end(),
-            [&](const auto &part) { return versionOf(part) == u"catalog-review-1-24-2026-12.1"; }), 16);
+            [&](const auto &part) { return versionOf(part) == u"catalog-review-1-24-2026-12.1"; }), 18);
         QVERIFY(QFile::remove(libraryStore::userLibraryPath()));
+    }
+
+    void catalogSpliceAndAdhesiveRoundTrip()
+    {
+        Document doc;
+        doc.model()->setUserLibrary(libraryStore::defaultLibrary());
+        Harness harness;
+        Splice splice;
+        splice.id = u"splice-test"_s;
+        splice.label = u"Bench splice"_s;
+        harness.splices.push_back(splice);
+        doc.model()->reset(harness);
+        SplicePanel panel(&doc);
+        panel.setSplice(splice.id);
+        BomView bomPanel(&doc);
+        const auto pick = [](QWidget &parent, const QString &button, const QString &number) {
+            auto *control = [&]() -> QPushButton * {
+                for (auto *candidate : parent.findChildren<QPushButton *>())
+                    if (candidate->text() == button) return candidate;
+                return nullptr;
+            }();
+            QVERIFY(control);
+            bool selected = false;
+            QTimer::singleShot(0, &parent, [&] {
+                auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+                QVERIFY(dialog);
+                const auto close = qScopeGuard([&] { if (!selected) dialog->reject(); });
+                auto *picker = dialog->findChild<CatalogPicker *>();
+                auto *buttons = dialog->findChild<QDialogButtonBox *>();
+                QVERIFY(picker && buttons);
+                auto *search = named<QLineEdit>(*picker,u"Search catalog choices"_s);
+                QVERIFY(search);
+                search->setText(number);
+                auto *list = results(*picker);
+                QCOMPARE(list->count(), 1);
+                QVERIFY(selectChoice(*picker, list->item(0)->data(Qt::UserRole).toString()));
+                QVERIFY(buttons->button(QDialogButtonBox::Ok)->isEnabled());
+                selected = true;
+                buttons->button(QDialogButtonBox::Ok)->click();
+            });
+            control->click();
+            QVERIFY(selected);
+        };
+        pick(panel, u"Choose Splice from Catalog…"_s, u"CN1020-000"_s);
+        pick(bomPanel, u"Add Catalog Adhesive…"_s, u"583393-000"_s);
+        const auto &assigned = doc.model()->harness();
+        QCOMPARE(assigned.splices.front().partNumber, u"CN1020-000"_s);
+        QCOMPARE(assigned.bomExtras.size(), size_t(1));
+        QCOMPARE(assigned.bomExtras.front().partNumber, u"583393-000"_s);
+        const auto bom = bom::buildBom(assigned, doc.model()->library());
+        QVERIFY(std::any_of(bom.parts.begin(), bom.parts.end(), [](const auto &row) {
+            return row.partNumber == u"CN1020-000" && row.quantity == 1;
+        }));
+        QCOMPARE(bom.extras.front().quantity, 1.0);
+        QTemporaryDir directory;
+        QString error;
+        const auto output = qEnvironmentVariable("TBH_PRO8_EVIDENCE_DIR", directory.path());
+        const auto filename = QDir(output).filePath(u"CatalogReview124_Terminations_Test.tbh"_s);
+        QVERIFY2(doc.saveAs(filename, &error), qPrintable(error));
+        Document reopened;
+        reopened.model()->setUserLibrary({});
+        QVERIFY2(reopened.open(filename, &error), qPrintable(error));
+        const auto &saved = reopened.model()->harness();
+        QCOMPARE(saved.splices, assigned.splices);
+        QCOMPARE(saved.bomExtras, assigned.bomExtras);
+        for (const auto &id : {saved.splices.front().extra.value(u"catalogRef").toString(),
+                              saved.bomExtras.front().extra.value(u"catalogRef").toString()}) {
+            QVERIFY(!id.isEmpty());
+            QVERIFY(catalogPartByReference(reopened.model()->library(), id));
+        }
     }
 
     void dtmKeyDOfflinePackCustomerWorkflow()
@@ -4524,25 +4598,11 @@ private slots:
         panel.setConnector(female.id);
         auto *part = named<QLineEdit>(panel, u"Connector part number"_s);
         QVERIFY(part);
-        bool prompted = false;
-        QTimer::singleShot(0, &panel, [&] {
-            if (auto *message = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
-                prompted = message->text().contains(u"positions documented"_s)
-                    && message->text().contains(u"not been verified"_s);
-                const auto buttons = message->buttons();
-                const auto use = std::find_if(buttons.begin(), buttons.end(), [](const auto *button) {
-                    return button->text() == u"Use schematic positions";
-                });
-                if (use != buttons.end()) (*use)->click();
-                else message->reject();
-            }
-        });
         QVERIFY(chooseHousingField(part,u"DTM06-4S"_s));
-        QVERIFY(prompted);
         h = doc.model()->harness();
         QCOMPARE(h.connectors[1].partNumber, u"DTM06-4S"_s);
         QCOMPARE(h.connectors[1].pins.size(), size_t(4));
-        QVERIFY(h.connectors[1].extra.value(u"cavityLabelsUnverified").toBool());
+        QVERIFY(!h.connectors[1].extra.value(u"cavityLabelsUnverified").toBool());
         h.connectors[1].pins.front().terminalPartNumber = u"0462-201-2031"_s;
         Wire wire = testing::wire(u"w"_s, PinRef{male.id, male.pins.front().id},
             PinRef{female.id, h.connectors[1].pins.front().id});
@@ -4573,7 +4633,7 @@ private slots:
         QCOMPARE(restored.connectors[0].partNumber, male.partNumber);
         QCOMPARE(restored.connectors[1].partNumber, u"DTM06-4S"_s);
         QCOMPARE(restored.connectors[0].pins.front().terminalPartNumber, u"0460-202-2031"_s);
-        QVERIFY(restored.connectors[1].extra.value(u"cavityLabelsUnverified").toBool());
+        QVERIFY(!restored.connectors[1].extra.value(u"cavityLabelsUnverified").toBool());
         QCOMPARE(restored.layoutSegments.front().lengthMm, 300.0);
         const auto after = bom::buildBom(restored, reopened.model()->library());
         QCOMPARE(after.wires.size(), before.wires.size());

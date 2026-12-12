@@ -4,6 +4,8 @@
 #include "Document.h"
 #include "bom/BomCsv.h"
 #include "commands/EntityCommands.h"
+#include "model/Library.h"
+#include "ui/CatalogPicker.h"
 #include "ui/Format.h"
 #include "ui/WireColors.h"
 #include "ui/properties/PanelWidgets.h"
@@ -122,9 +124,11 @@ BomView::BomView(Document *document, QWidget *parent)
 
     auto *extrasPage = new QWidget(this);
     auto *addButton = new QPushButton(tr("Add Item"), extrasPage);
+    auto *addAdhesive = new QPushButton(tr("Add Catalog Adhesive…"), extrasPage);
     auto *removeButton = new QPushButton(tr("Remove Item"), extrasPage);
     auto *extrasButtons = new QHBoxLayout;
     extrasButtons->addWidget(addButton);
+    extrasButtons->addWidget(addAdhesive);
     extrasButtons->addWidget(removeButton);
     extrasButtons->addStretch();
     auto *extrasLayout = new QVBoxLayout(extrasPage);
@@ -151,6 +155,7 @@ BomView::BomView(Document *document, QWidget *parent)
 
     connect(exportButton, &QPushButton::clicked, this, &BomView::exportCsv);
     connect(addButton, &QPushButton::clicked, this, &BomView::addExtra);
+    connect(addAdhesive, &QPushButton::clicked, this, &BomView::addCatalogAdhesive);
     connect(removeButton, &QPushButton::clicked, this, &BomView::removeExtra);
     connect(m_extras, &QTableWidget::itemChanged, this, [this](QTableWidgetItem *item) {
         if (!m_filling)
@@ -321,6 +326,8 @@ void BomView::commitExtra(int row)
     auto text = [&](int column) { return m_extras->item(row, column) ? m_extras->item(row, column)->text().trimmed() : QString(); };
     BomExtra updated = *current;
     updated.partNumber = text(ExPart);
+    if (updated.partNumber != current->partNumber)
+        updated.extra.remove(u"catalogRef");
     updated.description = text(ExDescription);
     updated.unit = text(ExUnit);
     updated.notes = text(ExNotes);
@@ -342,6 +349,30 @@ void BomView::addExtra()
     BomExtra extra{newId(), {}, tr("New item"), 1.0, tr("ea"), {}, {}};
     m_document->undoStack()->push(
         new AddEntityCommand<BomExtra>(m_document->model(), std::move(extra), {}, tr("Add BOM item")));
+}
+
+void BomView::addCatalogAdhesive()
+{
+    auto *model = m_document->model();
+    std::vector<CatalogChoice> choices;
+    for (const auto *record : catalogAdhesives(model->library()))
+        choices.push_back({catalogReference(*record), catalogChoiceLabel(*record), *record});
+    const auto chosen = chooseCatalogPart(this, tr("Add Catalog Adhesive"),
+        tr("Choose the adhesive to include in Other Items. Set the quantity and unit after selection."),
+        tr("Adhesive catalog choices"), tr("Adhesive source details"), std::move(choices), {},
+        [](const auto &choice) {
+            return QStringLiteral("<p>%1</p>%2").arg(catalogChoiceLabel(choice.record).toHtmlEscaped(),
+                                                    catalogSourceLinks(choice.record));
+        });
+    if (!chosen)
+        return;
+    const auto *part = catalogPartByReference(model->library(), *chosen);
+    if (!part)
+        return;
+    BomExtra extra{newId(), part->value(u"partNumber").toString(), part->value(u"description").toString(),
+                   1.0, tr("ea"), {}, {}};
+    extra.extra[u"catalogRef"] = *chosen;
+    m_document->undoStack()->push(new AddEntityCommand<BomExtra>(model, std::move(extra), {}, tr("Add catalog adhesive")));
 }
 
 void BomView::removeExtra()
