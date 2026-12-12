@@ -2833,7 +2833,6 @@
           "revision": "B1"
         }
       ],
-      "contacts": "female",
       "plating": "Nickel",
       "wireFrom": "16 AWG",
       "wireTo": "20 AWG",
@@ -2846,6 +2845,7 @@
       ],
       "details": {
         "contactSize": 16,
+        "contactGender": "female",
         "conductorAreaRangeMm2": [
           0.5,
           1.5
@@ -2898,7 +2898,6 @@
           "revision": "B1"
         }
       ],
-      "contacts": "female",
       "plating": "Gold",
       "wireFrom": "16 AWG",
       "wireTo": "20 AWG",
@@ -2911,6 +2910,7 @@
       ],
       "details": {
         "contactSize": 16,
+        "contactGender": "female",
         "conductorAreaRangeMm2": [
           0.5,
           1.5
@@ -2963,7 +2963,6 @@
           "revision": "C1"
         }
       ],
-      "contacts": "male",
       "plating": "Nickel",
       "wireFrom": "16 AWG",
       "wireTo": "20 AWG",
@@ -2974,6 +2973,7 @@
       ],
       "details": {
         "contactSize": 16,
+        "contactGender": "male",
         "conductorAreaRangeMm2": [
           0.5,
           1.5
@@ -3026,7 +3026,6 @@
           "revision": "C1"
         }
       ],
-      "contacts": "male",
       "plating": "Gold",
       "wireFrom": "16 AWG",
       "wireTo": "20 AWG",
@@ -3037,6 +3036,7 @@
       ],
       "details": {
         "contactSize": 16,
+        "contactGender": "male",
         "conductorAreaRangeMm2": [
           0.5,
           1.5

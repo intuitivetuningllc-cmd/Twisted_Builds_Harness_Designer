@@ -1387,6 +1387,7 @@ private slots:
                             lockedSeen = rows->item(i,4)->text().contains(u"locked", Qt::CaseInsensitive);
                         } else if (first && label.endsWith(u"DT06-4S")) {
                             check->setCheckState(Qt::Checked);
+                            rows->setCurrentCell(i, 3);
                             ++optIn;
                         }
                     }

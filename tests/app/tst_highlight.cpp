@@ -542,7 +542,7 @@ private slots:
         QVERIFY(dt);
         QCOMPARE(dt->gender, Gender::Female);
         QCOMPARE(dt->cavityLabels.size(), 4);
-        QVERIFY(dt->extra.value(u"cavityLabelsUnverified").toBool());
+        QVERIFY(!dt->extra.value(u"cavityLabelsUnverified").toBool());
 
         QFile::remove(libraryStore::userLibraryPath());
         QString warning;
