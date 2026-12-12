@@ -408,14 +408,16 @@ jobs:
             $rule = New-NetFirewallRule -DisplayName "TBH offline portable test $env:GITHUB_RUN_ID" -Direction Outbound -Action Block -Program $exe -Profile Any
             $blank = Join-Path $pro8 'Pro8_Blank_Test.tbh'
             $definition = 'resources/device-library/ecumaster-emu-pro-8-v1.json'
+            $portableFailures = @()
             powershell.exe -NoProfile -STA -File .github/scripts/verify-pro8-portable.ps1 -Exe $exe -Blank $blank -PreviewName $previewName -DeviceDefinition $definition -Evidence $pro8 -LocalPhoto $photo -SecondLocalPhoto $lockPhoto
-            if ($LASTEXITCODE -ne 0) { throw 'The portable application workflow did not pass.' }
+            if ($LASTEXITCODE -ne 0) { $portableFailures += 'Catalog, PRO 8 and photo workflow' }
             foreach ($scale in @(100, 150)) {
               $env:QT_SCALE_FACTOR = if ($scale -eq 150) { '1.5' } else { '1' }
               $calibration = Join-Path $env:RUNNER_TEMP "native-dt4-$scale.json"
               powershell.exe -NoProfile -STA -File .github/scripts/verify-pro8-portable.ps1 -Exe $exe -Blank $blank -PreviewName $previewName -DeviceDefinition $definition -Evidence $pro8 -LayoutOnly -LayoutFixture (Join-Path $pro8 'CatalogReview128_DT4.tbh') -LayoutCalibration $calibration
-              if ($LASTEXITCODE -ne 0) { throw "The portable C3 workflow did not pass at $scale percent." }
+              if ($LASTEXITCODE -ne 0) { $portableFailures += "C3 at $scale percent" }
             }
+            if ($portableFailures.Count -ne 0) { throw ('Portable verification failed: ' + ($portableFailures -join '; ')) }
           } finally {
             Remove-Item Env:QT_SCALE_FACTOR -ErrorAction SilentlyContinue
             if ($rule) { Remove-NetFirewallRule -Name $rule.Name }

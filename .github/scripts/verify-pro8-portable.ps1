@@ -475,13 +475,16 @@ function Verify-SplitCatalog([System.Diagnostics.Process]$App, $Root) {
         Save-AppScreenshot $App (Join-Path $Evidence '27-packaged-dt4-e008-pinout.png')
         Send-AppKeys $App '{ESC}'
     }
-    Send-AppKeys $App '{ESC}'
-    Set-AppTheme $App 's'
     'Staged EXE with outbound network blocked passed all seven search counts, selected and enlarged the exact local DTM04-4P photo, enlarged its independent verified wire-entry view, cleared stale results and removed the photo. Supplier photo pixels excluded from shared screenshots.' |
         Tee-Object -FilePath (Join-Path $Evidence 'packaged-photo-search-verification.txt')
+    if ($PreviewName -eq 'CatalogReview1.29') {
+        Verify-OfflinePhotoBatch $App $Root $search
+    }
+    Send-AppKeys $App '{ESC}'
+    Set-AppTheme $App 's'
 }
 
-function Verify-OfflinePhotoBatch([System.Diagnostics.Process]$App, $Root) {
+function Verify-OfflinePhotoBatch([System.Diagnostics.Process]$App, $Root, $Search) {
     $folder = Join-Path $env:RUNNER_TEMP 'portable-private-photo-batch'
     New-Item -ItemType Directory -Force -Path $folder | Out-Null
     $manifest = Join-Path $folder 'catalog-photos.json'
@@ -501,10 +504,7 @@ function Verify-OfflinePhotoBatch([System.Diagnostics.Process]$App, $Root) {
         $part.scope = 'Private developer demonstration. No redistribution.'
     }
     @{ version = 1; photos = $parts } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $manifest -Encoding Ascii
-    Send-AppKeys $App '%e'
-    Start-Sleep -Milliseconds 150
-    Send-AppKeys $App 'l'
-    $search = Wait-For { Find-AppControl $App $Root 'Search parts and sources' } 'Parts Library did not open for the photo batch.'
+    $null = Wait-For { Find-AppControl $App $Root 'Search parts and sources' } 'Parts Library lost focus before photo import.'
     $update = Wait-For { Find-AppControl $App $Root 'Update Library' } 'Missing Update Library button.'
     Invoke-AppButton $App $update -Physical
     $submenu = Wait-For { Find-AppControl $App $Root 'Install Product Photos' } 'Missing Install Product Photos submenu.'
@@ -518,7 +518,8 @@ function Verify-OfflinePhotoBatch([System.Diagnostics.Process]$App, $Root) {
     } 'The local photo manifest picker did not open.'
     [System.Windows.Forms.Clipboard]::SetText($manifest)
     Send-AppKeys $App '%n'
-    Send-AppKeys $App '^v{ENTER}'
+    Send-AppKeys $App '^v'
+    Send-AppKeys $App '{ENTER}'
     $apply = Wait-For {
         if (Find-AppControl $App $Root 'Photo batch decisions') { Find-AppControl $App $Root 'Apply' }
     } 'The local batch did not open its exact-part review.'
@@ -538,7 +539,6 @@ function Verify-OfflinePhotoBatch([System.Diagnostics.Process]$App, $Root) {
         Invoke-AppButton $App $remove -Physical
         $null = Wait-For { -not (Find-AppControl $App $Root 'Enlarge product photo') } 'Removing batch photos did not clear this part.'
     }
-    Send-AppKeys $App '{ESC}'
     'The offline packaged application installed, enlarged and removed two exact private photos in Connectors and Contacts, Seals & Plugs. Only the review table was captured for distribution.' |
         Tee-Object -FilePath (Join-Path $Evidence '129-packaged-photo-batch.txt')
 }
@@ -699,9 +699,6 @@ try {
     }
     if ($PreviewName -in @('CatalogReview1.26','CatalogReview1.27','CatalogReview1.28','CatalogReview1.29')) {
         Verify-SplitCatalog $app $root
-    }
-    if ($PreviewName -eq 'CatalogReview1.29') {
-        Verify-OfflinePhotoBatch $app $root
     }
 } finally {
     if (-not $app.HasExited) {
