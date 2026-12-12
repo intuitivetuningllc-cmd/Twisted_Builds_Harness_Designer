@@ -6,6 +6,7 @@
 #include "LibraryStore.h"
 #include "SelectionModel.h"
 #include "bom/Bom.h"
+#include "commands/EntityCommands.h"
 #include "io/TbhFile.h"
 #include "model/DiagnosticCode.h"
 #include "schematic/SchematicScene.h"
@@ -399,8 +400,7 @@ private slots:
                 if (problems->item(row)->text().contains(prefix)) return true;
             return false;
         };
-        QTRY_VERIFY(containsDiagnostic(u"[004]"_s));
-        QVERIFY(containsDiagnostic(u"[001]"_s));
+        QTRY_VERIFY(containsDiagnostic(u"[004]"_s) && containsDiagnostic(u"[001]"_s));
         auto *thumbnail = accessible<QLabel>(*panel, u"Physical connector preview");
         auto *openPicture = [&]() -> QPushButton * {
             for (auto *button : panel->findChildren<QPushButton *>())
@@ -408,7 +408,10 @@ private slots:
             return nullptr;
         }();
         QVERIFY(thumbnail && openPicture);
+        theme.setMode(Theme::Mode::Light);
         for (size_t housing = 0; housing < h.connectors.size(); ++housing) {
+            if (housing == references.size())
+                theme.setMode(Theme::Mode::Dark);
             const auto &connector = h.connectors[housing];
             const auto &ref = references[housing % references.size()];
             selectConnector(connector.id);
@@ -478,6 +481,7 @@ private slots:
         }
         QCOMPARE(h, beforePictures);
         QCOMPARE(undo->count(), commandCount);
+        theme.setMode(Theme::Mode::Light);
 
         for (const QString &entry : {u"Error Codes"_s, u"Best Workflow Practices"_s}) {
             auto *action = [&]() -> QAction * {
@@ -546,6 +550,35 @@ private slots:
         }
         QCOMPARE(h, beforePictures);
         QCOMPARE(undo->count(), commandCount);
+
+        // Reopen the same connector after changing its actual wire and changing
+        // the theme. The picture must use the selected instance's live wire.
+        Wire recolored = h.wires.front();
+        recolored.baseColor = u"BLU"_s;
+        recolored.stripeColor = u"YEL"_s;
+        undo->push(new UpdateEntityCommand<Wire>(model, recolored, u"Change fixture wire colors"_s));
+        theme.setMode(Theme::Mode::Dark);
+        selectConnector(h.connectors.front().id);
+        bool recolorVerified = false;
+        QTimer::singleShot(0, &window, [&] {
+            auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            QVERIFY(dialog);
+            const auto close = qScopeGuard([&] { dialog->reject(); });
+            auto *pin = accessible<QComboBox>(*dialog, u"PRO 8 device pin");
+            auto *details = accessible<QTextBrowser>(*dialog, u"PRO 8 selected pin details");
+            QVERIFY(pin && details);
+            pin->setCurrentIndex(1);
+            QVERIFY(details->toPlainText().contains(u"Wire color: Blue"_s));
+            QVERIFY(details->toPlainText().contains(u"Tracer: Yellow"_s));
+            QVERIFY(capture(*dialog, u"14-Pro8-A-dark-theme.png"_s));
+            recolorVerified = true;
+        });
+        openPicture->click();
+        QVERIFY(recolorVerified);
+        QCOMPARE(undo->count(), commandCount + 1);
+        undo->undo();
+        QCOMPARE(h, beforePictures);
+        theme.setMode(Theme::Mode::Light);
 
         Harness existing;
         auto first = testing::connector(u"Sensor"_s, 2);
