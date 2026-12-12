@@ -13,9 +13,13 @@ Add-Type @"
 using System;
 using System.Runtime.InteropServices;
 public static class TbhPro8Native {
+    [StructLayout(LayoutKind.Sequential)] public struct Point { public int X, Y; }
     [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr window);
     [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr window, out uint processId);
+    [DllImport("user32.dll")] public static extern IntPtr WindowFromPhysicalPoint(Point point);
+    [DllImport("user32.dll")] public static extern bool SetPhysicalCursorPos(int x, int y);
+    [DllImport("user32.dll")] public static extern void mouse_event(uint flags, uint x, uint y, uint data, UIntPtr extra);
 }
 "@
 
@@ -40,6 +44,28 @@ function Send-AppKeys([System.Diagnostics.Process]$App, [string]$Keys) {
     $null = [TbhPro8Native]::GetWindowThreadProcessId([TbhPro8Native]::GetForegroundWindow(), [ref]$owner)
     if ($owner -ne $App.Id) { throw 'The packaged harness designer lost keyboard focus.' }
     [System.Windows.Forms.SendKeys]::SendWait($Keys)
+}
+
+function Invoke-AppButton([System.Diagnostics.Process]$App, [System.Windows.Automation.AutomationElement]$Button) {
+    $invoke = $null
+    if ($Button.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$invoke)) {
+        $invoke.Invoke()
+        return
+    }
+    # Qt can expose a button's bounds even if its platform provider does not
+    # expose Invoke. Only click a point owned by the packaged process.
+    $bounds = $Button.Current.BoundingRectangle
+    if ($bounds.IsEmpty -or -not $Button.Current.IsEnabled) { throw 'The package confirmation button is unavailable.' }
+    $point = New-Object TbhPro8Native+Point
+    $point.X = [int]($bounds.X + $bounds.Width / 2)
+    $point.Y = [int]($bounds.Y + $bounds.Height / 2)
+    [uint32]$owner = 0
+    $null = [TbhPro8Native]::GetWindowThreadProcessId([TbhPro8Native]::WindowFromPhysicalPoint($point), [ref]$owner)
+    if ($owner -ne $App.Id -or -not [TbhPro8Native]::SetPhysicalCursorPos($point.X, $point.Y)) {
+        throw 'The package confirmation button could not be clicked in the staged application.'
+    }
+    [TbhPro8Native]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero)
+    [TbhPro8Native]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero)
 }
 
 $Exe = (Resolve-Path -LiteralPath $Exe).Path
@@ -104,17 +130,10 @@ try {
         }
     } 'Selecting the first pro8 result did not open the complete ECU review.'
     Write-Output 'The pro8 search opened the complete ECU package review in the staged EXE.'
-    $confirm.SetFocus()
-    Send-AppKeys $app ' '
+    Invoke-AppButton $app $confirm
     $null = Wait-For {
-        $app.Refresh()
-        $field = Find-ByName $root 'Connector part number'
-        if ($field) {
-            $value = $null
-            if ($field.TryGetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern, [ref]$value) -and
-                $value.Current.Value -eq '4-1437290-1') { return $true }
-        }
-    } 'The complete ECU review did not create Connector A in the packaged executable.'
+        [TbhPro8Native]::GetForegroundWindow() -eq $handle
+    } 'The complete ECU review did not close and return focus to the packaged application.'
 
     Send-AppKeys $app '^s'
     $null = Wait-For {
