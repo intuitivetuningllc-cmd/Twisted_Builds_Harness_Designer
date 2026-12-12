@@ -793,6 +793,11 @@ ConnectorPanel::ConnectorPanel(Document *document, QWidget *parent)
     m_physicalPreview->setWordWrap(true);
     m_physicalPreview->setAlignment(Qt::AlignHCenter);
     m_physicalPreview->setTextFormat(Qt::RichText);
+    m_physicalPreview->setTextInteractionFlags(Qt::LinksAccessibleByMouse | Qt::LinksAccessibleByKeyboard);
+    connect(m_physicalPreview, &QLabel::linkActivated, this, [this](const QString &link) {
+        if (link == u"show-face")
+            showConnectorPreview(m_document, m_id, this);
+    });
     form->addRow(m_physicalPreview);
     form->addRow(physical);
     m_mates->setAccessibleName(tr("Documented mating options"));

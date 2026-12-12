@@ -2,10 +2,13 @@
 #include "ui/ConnectorPreview.h"
 
 #include "Document.h"
+#include "LibraryStore.h"
 #include "calc/Protection.h"
 #include "calc/WireLength.h"
 #include "io/CatalogCsv.h"
+#include "io/DeviceDefinition.h"
 #include "model/ConnectorCatalog.h"
+#include "model/DiagnosticCode.h"
 #include "model/Queries.h"
 #include "ui/WireColors.h"
 
@@ -15,6 +18,7 @@
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QFont>
+#include <QFile>
 #include <QGraphicsScene>
 #include <QGraphicsView>
 #include <QGraphicsItem>
@@ -25,12 +29,14 @@
 #include <QPainterPath>
 #include <QPolygonF>
 #include <QResizeEvent>
+#include <QSignalBlocker>
 #include <QTextBrowser>
 #include <QTransform>
 #include <QVBoxLayout>
 #include <QUrl>
 
 #include <algorithm>
+#include <array>
 #include <tuple>
 
 namespace tbh::app {
@@ -65,7 +71,12 @@ void drawFace(QGraphicsScene &scene, const Harness &harness, const Connector &co
     polygon(u"outline", QColor(198, 204, 210));
     polygon(u"insertOutline", QColor(237, 239, 241));
     polygon(u"keyOutline", QColor(141, 149, 157));
-    for (const auto &value : face.value(u"cavities").toArray()) {
+    const auto cavities = face.value(u"cavities").toArray();
+    const bool dense = cavities.size() >= 26;
+    const qreal radius = dense ? 7.0 : 20.0;
+    const qreal bandInset = dense ? 1.0 : 2.0;
+    const qreal tracerInset = dense ? 2.0 : 6.0;
+    for (const auto &value : cavities) {
         const auto cavity = value.toObject();
         const auto label = cavity.value(u"label").toString();
         const QPointF at = pos(cavity);
@@ -94,7 +105,7 @@ void drawFace(QGraphicsScene &scene, const Harness &harness, const Connector &co
             text << Tr::tr("Cavity label absent or ambiguous in this design");
         else if (wires.empty())
             text << (pin->isCavityPlug ? Tr::tr("Plugged cavity") : Tr::tr("No assigned wire"));
-        const QRectF circle(at - QPointF(20, 20), QSizeF(40, 40));
+        const QRectF circle(at - QPointF(radius, radius), QSizeF(radius * 2, radius * 2));
         auto *background = scene.addEllipse(circle, QPen(Qt::darkGray, 1.5),
             ambiguous || !pin ? QColor(247, 209, 136) : QColor(248, 248, 248));
         const int count = int(wires.size());
@@ -103,7 +114,7 @@ void drawFace(QGraphicsScene &scene, const Harness &harness, const Connector &co
             QColor base = wireColor(w.baseColor);
             if (!base.isValid())
                 base = Qt::lightGray;
-            const QRectF band = circle.adjusted(2, 2, -2, -2);
+            const QRectF band = circle.adjusted(bandInset, bandInset, -bandInset, -bandInset);
             QPainterPath sector;
             sector.moveTo(at);
             sector.arcTo(band, 90.0 + 360.0 * i / count, 360.0 / count);
@@ -112,9 +123,10 @@ void drawFace(QGraphicsScene &scene, const Harness &harness, const Connector &co
             const QColor tracer = wireColor(w.stripeColor);
             if (tracer.isValid()) {
                 QPainterPath stripe;
-                stripe.arcMoveTo(band.adjusted(6, 6, -6, -6), 90.0 + 360.0 * i / count);
-                stripe.arcTo(band.adjusted(6, 6, -6, -6), 90.0 + 360.0 * i / count, 360.0 / count);
-                auto *stripeItem = scene.addPath(stripe, QPen(tracer, 4));
+                const auto stripeBand = band.adjusted(tracerInset, tracerInset, -tracerInset, -tracerInset);
+                stripe.arcMoveTo(stripeBand, 90.0 + 360.0 * i / count);
+                stripe.arcTo(stripeBand, 90.0 + 360.0 * i / count, 360.0 / count);
+                auto *stripeItem = scene.addPath(stripe, QPen(tracer, dense ? 1.5 : 4.0));
                 stripeItem->setToolTip(describeWire(harness, w));
             }
             const QString description = describeWire(harness, w)
@@ -129,7 +141,12 @@ void drawFace(QGraphicsScene &scene, const Harness &harness, const Connector &co
         }
         auto *number = scene.addSimpleText(label);
         number->setBrush(Qt::black);
-        number->setPos(at.x() - number->boundingRect().width() / 2, at.y() + 20);
+        if (dense) {
+            QFont font = number->font();
+            font.setPixelSize(8);
+            number->setFont(font);
+        }
+        number->setPos(at.x() - number->boundingRect().width() / 2, at.y() + radius);
         number->setToolTip(detail);
     }
 }
@@ -274,6 +291,200 @@ protected:
         fitFace();
     }
 };
+
+const io::DeviceConnectorDefinition *pro8Member(const Connector &connector)
+{
+    static const auto definition = [] {
+        QFile file(QStringLiteral(":/device-library/ecumaster-emu-pro-8-v1.json"));
+        return file.open(QIODevice::ReadOnly) ? io::readDeviceDefinition(file.readAll())
+                                               : std::optional<io::DeviceDefinition>{};
+    }();
+    if (!definition || !connector.deviceMember)
+        return nullptr;
+    const auto &saved = *connector.deviceMember;
+    if (saved.instanceId.isEmpty() || saved.definitionId != definition->id ||
+        saved.definitionVersion != definition->definitionVersion || saved.sourceRevision != definition->source.revision ||
+        saved.sourceUrl != definition->source.url.toString())
+        return nullptr;
+    const auto &members = definition->connectors;
+    const auto member = std::find_if(members.begin(), members.end(), [&](const auto &candidate) {
+        return candidate.role == saved.role && candidate.housingPartNumber == connector.partNumber &&
+               candidate.housingManufacturer == connector.manufacturer && candidate.functionPage == saved.functionPage;
+    });
+    if (member == members.end() || connector.pins.size() != member->pins.size())
+        return nullptr;
+    for (size_t i = 0; i < connector.pins.size(); ++i) {
+        const auto &pin = connector.pins[i];
+        const auto &definitionPin = member->pins[i];
+        if (pin.id.isEmpty() || pin.label != saved.role + QString::number(definitionPin.position) ||
+            pin.baseFunction != definitionPin.baseFunction)
+            return nullptr;
+    }
+    return &*member;
+}
+
+QString pro8PinDetails(const Harness &harness, const Connector &connector, const Pin &pin)
+{
+    const PinRef ref{connector.id, pin.id};
+    const QString none = Tr::tr("None");
+    QStringList detail{
+        connector.label + QStringLiteral(" · ") + connector.partNumber,
+        Tr::tr("Device pin %1 · ECU instance %2").arg(pin.label, connector.deviceMember->instanceId),
+        Tr::tr("Base Function: %1").arg(pin.baseFunction),
+        Tr::tr("Circuit / User Label: %1").arg(pin.circuitText.isEmpty() ? none : pin.circuitText),
+    };
+    int wires = 0;
+    for (const auto &wire : harness.wires) {
+        const auto *a = std::get_if<PinRef>(&wire.endA);
+        const auto *b = std::get_if<PinRef>(&wire.endB);
+        if ((!a || *a != ref) && (!b || *b != ref))
+            continue;
+        const auto &destination = a && *a == ref ? wire.endB : wire.endA;
+        detail << Tr::tr("Wired to: %1 · Wire color: %2 · Tracer: %3")
+                    .arg(describeWireEnd(harness, destination), wire.baseColor.isEmpty() ? none : wire.baseColor,
+                         wire.stripeColor.isEmpty() ? none : wire.stripeColor);
+        ++wires;
+    }
+    if (wires == 0)
+        detail << (pin.isCavityPlug ? Tr::tr("Plugged cavity · Wired to: None")
+                                   : Tr::tr("Empty cavity · Wired to: None"));
+    return detail.join(u'\n');
+}
+
+// ECUMaster pinout v1.0, pp. 4–6. Each middle row is centered between
+// the pins above it. This artwork uses logical positions and normalized spacing.
+// No molded location is inferred for B from the generic 34-way TE drawing.
+void drawPro8Face(QGraphicsScene &scene, const Harness &harness,
+                  const Connector &connector, const QJsonArray &moldedPositions = {})
+{
+    const bool shortHousing = connector.deviceMember->role == u"B";
+    const std::array<int, 4> rows = shortHousing ? std::array{7, 6, 6, 7} : std::array{9, 8, 8, 9};
+    const QColor ink(36, 56, 68), body(211, 221, 227), liner(244, 248, 250);
+    const qreal width = 64 + 43 * rows.front();
+    scene.clear();
+    scene.setSceneRect(0, 0, width, 264);
+    scene.setBackgroundBrush(Qt::white);
+    const auto rounded = [&](const QRectF &rect, qreal radius, const QColor &color) {
+        QPainterPath path;
+        path.addRoundedRect(rect, radius, radius);
+        scene.addPath(path, QPen(ink, 2), color);
+    };
+    rounded(QRectF(width / 2 - 48, 14, 96, 54), 9, body);
+    rounded(QRectF(5, 43, width - 10, 201), 25, body);
+    rounded(QRectF(18, 56, width - 36, 175), 18, liner);
+    const auto identity = QStringLiteral("%1  ·  %2").arg(connector.deviceMember->role, connector.partNumber);
+    auto *header = scene.addSimpleText(identity);
+    header->setBrush(ink);
+    header->setPos(width / 2 - header->boundingRect().width() / 2, 19);
+    size_t index = 0;
+    for (size_t row = 0; row < rows.size(); ++row) {
+        for (int column = 0; column < rows[row]; ++column, ++index) {
+            const Pin &pin = connector.pins[index];
+            const auto cavity = moldedPositions.isEmpty() ? QJsonObject{} : moldedPositions.at(qsizetype(index)).toObject();
+            const QPointF at = cavity.isEmpty()
+                ? QPointF(width / 2 + (column - (rows[row] - 1) / 2.0) * 43, 78 + row * 42)
+                : QPointF(width / 2 + (cavity.value(u"x").toDouble() - 0.5) * 558,
+                          78 + (cavity.value(u"y").toDouble() - 0.41) * 450);
+            const QRectF circle(at - QPointF(13, 13), QSizeF(26, 26));
+            auto *marker = scene.addEllipse(circle, QPen(ink, 1.7), pin.isCavityPlug ? body : QColor(Qt::white));
+            marker->setFlag(QGraphicsItem::ItemIsSelectable);
+            marker->setData(0, pin.id);
+            const auto detail = pro8PinDetails(harness, connector, pin);
+            marker->setToolTip(detail);
+
+            std::vector<const Wire *> wires;
+            const PinRef ref{connector.id, pin.id};
+            for (const auto &wire : harness.wires) {
+                const auto *a = std::get_if<PinRef>(&wire.endA);
+                const auto *b = std::get_if<PinRef>(&wire.endB);
+                if ((a && *a == ref) || (b && *b == ref))
+                    wires.push_back(&wire);
+            }
+            const auto decorate = [&](QGraphicsItem *item) {
+                item->setAcceptedMouseButtons(Qt::NoButton);
+                item->setToolTip(detail);
+            };
+            const auto band = circle.adjusted(3, 3, -3, -3);
+            for (size_t i = 0; i < wires.size(); ++i) {
+                const qreal span = 360.0 / wires.size();
+                const qreal start = 90.0 + i * span;
+                QPainterPath sector;
+                sector.moveTo(at);
+                sector.arcTo(band, start, span);
+                sector.closeSubpath();
+                const QColor fill = wireColor(wires[i]->baseColor);
+                decorate(scene.addPath(sector, Qt::NoPen, fill.isValid() ? fill : QColor(Qt::lightGray)));
+                const QColor tracer = wireColor(wires[i]->stripeColor);
+                if (tracer.isValid()) {
+                    const QRectF stripeBand = band.adjusted(3, 3, -3, -3);
+                    QPainterPath stripe;
+                    stripe.arcMoveTo(stripeBand, start);
+                    stripe.arcTo(stripeBand, start, span);
+                    decorate(scene.addPath(stripe, QPen(tracer, 3)));
+                }
+            }
+            if (pin.isCavityPlug && wires.empty())
+                decorate(scene.addLine(at.x() - 7, at.y(), at.x() + 7, at.y(), QPen(ink, 2)));
+            auto *label = scene.addSimpleText(cavity.isEmpty() ? pin.label : cavity.value(u"label").toString());
+            label->setBrush(ink);
+            label->setPos(at.x() - label->boundingRect().width() / 2, at.y() + 12);
+            decorate(label);
+        }
+    }
+}
+
+QJsonArray reviewedPro8WireEntry(const Connector &connector)
+{
+    // The immutable drawing evidence can supplement old project snapshots
+    // without replacing their embedded entries or writing to the user library.
+    static const auto reviewed = [] {
+        QFile file(libraryStore::bundledCatalogReview124Path());
+        return file.open(QIODevice::ReadOnly) ? io::catalog::previewPack(file.readAll(), {}) : io::catalog::Preview{};
+    }();
+    if (!reviewed.error.isEmpty())
+        return {};
+    for (const auto &row : reviewed.rows) {
+        const auto &part = row.incoming;
+        if (part.value(u"partNumber").toString() != connector.partNumber)
+            continue;
+        for (const auto &value : verifiedCatalogFaces(part)) {
+            const auto face = value.toObject();
+            const auto source = part.value(u"sources").toArray().at(face.value(u"sourceIndex").toInt()).toObject();
+            const auto positions = face.value(u"cavities").toArray();
+            if (face.value(u"view").toString() != u"wire-entry" ||
+                source.value(u"documentNumber").toString() != u"2-1437285-3" ||
+                source.value(u"revision").toString() != u"P" || positions.size() != qsizetype(connector.pins.size()))
+                continue;
+            for (qsizetype i = 0; i < positions.size(); ++i)
+                if (positions.at(i).toObject().value(u"label").toString() != QString::number(i + 1))
+                    return {};
+            return positions;
+        }
+    }
+    return {};
+}
+
+QImage faceThumbnail(QGraphicsScene &scene, int imageSize)
+{
+    const QRectF rect = scene.sceneRect();
+    const qreal width = std::max(imageSize, 1);
+    const qreal height = width * rect.height() / std::max(rect.width(), 1.0);
+    QImage image(qRound(width * 2), std::max(1, qRound(height * 2)), QImage::Format_ARGB32_Premultiplied);
+    image.fill(Qt::white);
+    QPainter painter(&image);
+    painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
+    scene.render(&painter);
+    return image;
+}
+
+QString imageDataUrl(const QImage &image)
+{
+    QByteArray bytes;
+    QBuffer buffer(&bytes);
+    buffer.open(QIODevice::WriteOnly);
+    image.save(&buffer, "PNG");
+    return QStringLiteral("data:image/png;base64,%1").arg(QString::fromLatin1(bytes.toBase64()));
+}
 
 QString availableParts(const Harness &harness, const Library &library, const Connector &c, const QJsonObject *record)
 {
@@ -499,6 +710,15 @@ QString connectorPreviewTooltip(Document *document, const QString &connectorId, 
     const auto *c = model->find<Connector>(connectorId);
     if (!c)
         return {};
+    if (pro8Member(*c)) {
+        QGraphicsScene scene;
+        drawPro8Face(scene, model->harness(), *c);
+        const int width = std::max(imageSize, 255);
+        return QStringLiteral("<p>%1</p><a href='show-face'><img width='%2' src='%3'></a><p>%4</p>")
+            .arg(c->partNumber.toHtmlEscaped()).arg(width)
+            .arg(imageDataUrl(faceThumbnail(scene, width)),
+                 Tr::tr("ECUMaster reference view — latch up").toHtmlEscaped());
+    }
     const auto *record = documentedConnector(model->library(), *c);
     auto faces = record && connectorCatalogError(*record).isEmpty() ? record->value(u"physicalFaces").toArray() : QJsonArray{};
     if (faces.isEmpty())
@@ -534,7 +754,71 @@ void showConnectorPreview(Document *document, const QString &connectorId, QWidge
     caption->setWordWrap(true);
     layout->addWidget(caption);
     const auto faces = record && connectorCatalogError(*record).isEmpty() ? record->value(u"physicalFaces").toArray() : QJsonArray{};
-    if (!faces.isEmpty()) {
+    if (pro8Member(*c)) {
+        dialog.resize(850, 735);
+        dialog.setWindowFlag(Qt::WindowMaximizeButtonHint, true);
+        auto *side = new QComboBox(&dialog);
+        side->setAccessibleName(Tr::tr("PRO 8 view direction"));
+        side->addItem(Tr::tr("ECUMaster reference view — latch up"));
+        const auto moldedPositions = reviewedPro8WireEntry(*c);
+        if (!moldedPositions.isEmpty())
+            side->addItem(Tr::tr("TE wire-entry view — latch up"));
+        layout->addWidget(side);
+        auto *scene = new QGraphicsScene(&dialog);
+        auto *view = new CatalogFaceView(scene, &dialog);
+        view->setAccessibleName(Tr::tr("PRO 8 connector pin picture"));
+        layout->addWidget(view, 2);
+        auto *pinPicker = new QComboBox(&dialog);
+        pinPicker->setAccessibleName(Tr::tr("PRO 8 device pin"));
+        for (const auto &pin : c->pins)
+            pinPicker->addItem(pin.label + QStringLiteral(" · ") + pin.baseFunction, pin.id);
+        layout->addWidget(pinPicker);
+        auto *pinDetails = new QTextBrowser(&dialog);
+        pinDetails->setAccessibleName(Tr::tr("PRO 8 selected pin details"));
+        pinDetails->setMinimumHeight(102);
+        layout->addWidget(pinDetails, 1);
+        const auto showPin = [=](int index) {
+            const auto *connector = model->find<Connector>(connectorId);
+            if (!connector || index < 0 || index >= int(connector->pins.size()))
+                return;
+            const auto &pin = connector->pins[size_t(index)];
+            QString detail = pro8PinDetails(model->harness(), *connector, pin);
+            if (side->currentIndex() == 1)
+                detail.prepend(Tr::tr("Molded cavity %1 (wire-entry view)\n")
+                    .arg(moldedPositions.at(index).toObject().value(u"label").toString()));
+            pinDetails->setPlainText(detail);
+            const QSignalBlocker blocker(scene);
+            for (auto *item : scene->items())
+                if (item->flags().testFlag(QGraphicsItem::ItemIsSelectable))
+                    item->setSelected(item->data(0).toString() == pin.id);
+        };
+        const auto redraw = [=] {
+            const auto *connector = model->find<Connector>(connectorId);
+            if (!connector || !pro8Member(*connector))
+                return;
+            const bool wireEntry = side->currentIndex() == 1;
+            caption->setText(wireEntry
+                ? Tr::tr("%1 · TE 2-1437285-3 rev P, sheet 3 · wire-entry view, latch up").arg(connector->partNumber)
+                : Tr::tr("%1 · ECUMaster Pinout v1.0 p. %2 · latch up\n%3")
+                    .arg(connector->partNumber).arg(connector->deviceMember->functionPage)
+                    .arg(withDiagnostic(DiagnosticCode::DeviceReferenceOrientation,
+                         Tr::tr("ECUMaster reference view. Confirm the physical side for this housing."))));
+            drawPro8Face(*scene, model->harness(), *connector, wireEntry ? moldedPositions : QJsonArray{});
+            showPin(pinPicker->currentIndex());
+            view->fitFace();
+        };
+        QObject::connect(side, &QComboBox::currentIndexChanged, &dialog, redraw);
+        QObject::connect(pinPicker, &QComboBox::currentIndexChanged, &dialog, showPin);
+        QObject::connect(scene, &QGraphicsScene::selectionChanged, &dialog, [=] {
+            const auto selected = scene->selectedItems();
+            if (selected.isEmpty())
+                return;
+            const int index = pinPicker->findData(selected.back()->data(0));
+            if (index >= 0)
+                pinPicker->setCurrentIndex(index);
+        });
+        redraw();
+    } else if (!faces.isEmpty()) {
         auto *selector = new QComboBox(&dialog);
         for (const auto &entry : faces)
             selector->addItem(entry.toObject().value(u"view").toString() == u"mating" ? Tr::tr("Mating face") : Tr::tr("Wire-entry face"));

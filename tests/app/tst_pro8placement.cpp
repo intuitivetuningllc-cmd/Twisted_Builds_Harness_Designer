@@ -10,6 +10,7 @@
 #include "schematic/SchematicScene.h"
 #include "schematic/SchematicView.h"
 #include "ui/MainWindow.h"
+#include "ui/HelpDialog.h"
 #include "ui/properties/ConnectorPanel.h"
 #include "ui/theme/Theme.h"
 
@@ -17,17 +18,26 @@
 #include <QAction>
 #include <QApplication>
 #include <QCompleter>
+#include <QComboBox>
 #include <QDir>
 #include <QDockWidget>
+#include <QGraphicsItem>
+#include <QGraphicsScene>
+#include <QGraphicsView>
+#include <QLabel>
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QPixmap>
 #include <QPushButton>
 #include <QSettings>
+#include <QScopeGuard>
 #include <QStandardPaths>
+#include <QTabWidget>
 #include <QTableView>
+#include <QTableWidget>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QTextBrowser>
 #include <QTimer>
 #include <QToolButton>
 
@@ -368,6 +378,147 @@ private slots:
         QVERIFY(window.openFile(dual));
         QCOMPARE(h.connectors, twoDevices);
 
+        Harness illustrated = h;
+        const auto &a = illustrated.connectors[0];
+        const auto &b = illustrated.connectors[1];
+        auto demo = testing::wire(u"picture-fixture-wire"_s, PinRef{a.id, a.pins[1].id}, PinRef{b.id, b.pins[1].id});
+        demo.baseColor = u"Red"_s;
+        demo.stripeColor = u"White"_s;
+        illustrated.wires.push_back(demo);
+        const auto partlyWired = output.filePath(u"Pro8_Partly_Wired_Test.tbh"_s);
+        QVERIFY2(io::writeTbhFile(partlyWired, illustrated, &error), qPrintable(error));
+        QVERIFY(window.openFile(partlyWired));
+        const auto beforePictures = h;
+        const int commandCount = undo->count();
+        auto *thumbnail = accessible<QLabel>(*panel, u"Physical connector preview");
+        auto *openPicture = [&]() -> QPushButton * {
+            for (auto *button : panel->findChildren<QPushButton *>())
+                if (button->text().startsWith(u"Physical Face / Compatible Parts"_s)) return button;
+            return nullptr;
+        }();
+        QVERIFY(thumbnail && openPicture);
+        for (size_t housing = 0; housing < h.connectors.size(); ++housing) {
+            const auto &connector = h.connectors[housing];
+            const auto &ref = references[housing % references.size()];
+            selectConnector(connector.id);
+            QVERIFY(thumbnail->text().contains(u"show-face"_s));
+            bool examined = false;
+            QTimer::singleShot(0, &window, [&] {
+                auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+                QVERIFY(dialog);
+                const auto close = qScopeGuard([&] { dialog->reject(); });
+                auto *directions = accessible<QComboBox>(*dialog, u"PRO 8 view direction");
+                auto *picture = accessible<QGraphicsView>(*dialog, u"PRO 8 connector pin picture");
+                auto *pin = accessible<QComboBox>(*dialog, u"PRO 8 device pin");
+                auto *details = accessible<QTextBrowser>(*dialog, u"PRO 8 selected pin details");
+                QVERIFY(directions && picture && pin && details);
+                QCOMPARE(directions->count(), ref.role == u"B" ? 1 : 2);
+                QCOMPARE(pin->count(), ref.count);
+                const auto functions = ref.signalsByPosition.toString().split(u' ');
+                QMap<QString, QPointF> positions;
+                for (const auto *item : picture->scene()->items()) {
+                    if (item->flags().testFlag(QGraphicsItem::ItemIsSelectable))
+                        positions.insert(item->data(0).toString(), item->sceneBoundingRect().center());
+                }
+                QCOMPARE(positions.size(), ref.count);
+                for (int i = 0; i < pin->count(); ++i) {
+                    const auto id = connector.pins[size_t(i)].id;
+                    QVERIFY(positions.contains(id));
+                    const QPoint click = picture->mapFromScene(positions.value(id));
+                    QVERIFY(picture->viewport()->rect().contains(click));
+                    QTest::mouseClick(picture->viewport(), Qt::LeftButton, Qt::NoModifier, click);
+                    QCOMPARE(pin->currentData().toString(), id);
+                    QVERIFY(details->toPlainText().contains(expectedLabel(functions.at(i))));
+                }
+                pin->setCurrentIndex(0);
+                QTest::keyClick(pin, Qt::Key_Down);
+                QCOMPARE(pin->currentIndex(), 1);
+                QVERIFY(details->toPlainText().contains(connector.deviceMember->instanceId));
+                QVERIFY(details->toPlainText().contains(expectedLabel(functions.at(1))));
+                if (housing < 2) {
+                    QVERIFY(details->toPlainText().contains(u"Wire color: Red"_s));
+                    QVERIFY(details->toPlainText().contains(u"Tracer: White"_s));
+                } else {
+                    QVERIFY(details->toPlainText().contains(u"Wired to: None"_s));
+                }
+                if (housing < references.size())
+                    QVERIFY(capture(*dialog, u"07-Pro8-%1-reference.png"_s.arg(ref.role)));
+                if (directions->count() == 2) {
+                    directions->setCurrentIndex(1);
+                    QVERIFY(details->toPlainText().contains(u"Molded cavity 2"_s));
+                    if (housing < references.size())
+                        QVERIFY(capture(*dialog, u"08-Pro8-%1-wire-entry.png"_s.arg(ref.role)));
+                }
+                examined = true;
+            });
+            if (housing == 0)
+                emit thumbnail->linkActivated(u"show-face"_s);
+            else
+                openPicture->click();
+            QVERIFY(examined);
+        }
+        QCOMPARE(h, beforePictures);
+        QCOMPARE(undo->count(), commandCount);
+
+        for (const QString &entry : {u"Error Codes"_s, u"Best Workflow Practices"_s}) {
+            auto *action = [&]() -> QAction * {
+                for (auto *candidate : window.findChildren<QAction *>()) {
+                    auto title = candidate->text();
+                    if (title.remove(u'&') == entry) return candidate;
+                }
+                return nullptr;
+            }();
+            QVERIFY(action);
+            bool tested = false;
+            QTimer::singleShot(0, &window, [&] {
+                auto *help = qobject_cast<HelpDialog *>(QApplication::activeModalWidget());
+                QVERIFY(help);
+                const auto close = qScopeGuard([&] { help->reject(); });
+                auto *tabs = help->findChild<QTabWidget *>();
+                QVERIFY(tabs);
+                QCOMPARE(tabs->tabText(tabs->currentIndex()), entry);
+                if (entry == u"Error Codes") {
+                    auto *query = accessible<QLineEdit>(*help, u"Search error codes");
+                    auto *results = accessible<QTableWidget>(*help, u"Error code results");
+                    QVERIFY(query && results);
+                    QCOMPARE(results->rowCount(), 596);
+                    for (int i = 0; i < results->rowCount(); ++i) {
+                        QCOMPARE(results->item(i,0)->text().toInt(), i + 1);
+                        const auto record = results->item(i,0)->data(Qt::UserRole).toJsonObject();
+                        for (const auto field : {u"area", u"classification", u"message", u"explanation"})
+                            QVERIFY(!record.value(field).toString().isEmpty());
+                    }
+                    for (const QString &code : {u"004"_s,u"4"_s,u"#004"_s,u"107"_s,u"108"_s,u"373"_s,u"481"_s,u"595"_s,u"596"_s}) {
+                        query->setText(code);
+                        QCOMPARE(results->rowCount(), 1);
+                        QCOMPARE(results->item(0,0)->text().toInt(), QString(code).remove(u'#').toInt());
+                    }
+                    query->setText(u"Locked"_s);
+                    QVERIFY(results->rowCount() > 1);
+                    query->setText(u"zzzz-unmatched"_s);
+                    QCOMPARE(results->rowCount(), 0);
+                    query->clear();
+                    QCOMPARE(results->rowCount(), 596);
+                    query->setText(u"107"_s);
+                    QVERIFY(capture(*help, u"09-help-error-codes.png"_s));
+                } else {
+                    auto *walkthrough = accessible<QTextBrowser>(*help, u"Best Workflow Practices walkthrough");
+                    QVERIFY(walkthrough);
+                    QCOMPARE(walkthrough->toHtml().count(u"<li"_s), 8);
+                    QVERIFY(walkthrough->toPlainText().contains(u"Export Build Package"_s));
+                    QVERIFY(capture(*help, u"10-help-best-workflow.png"_s));
+                    emit walkthrough->anchorClicked(QUrl(u"help:481"_s));
+                    QCOMPARE(tabs->tabText(tabs->currentIndex()), u"Error Codes"_s);
+                    QCOMPARE(accessible<QLineEdit>(*help, u"Search error codes")->text(), u"481"_s);
+                }
+                tested = true;
+            });
+            action->trigger();
+            QVERIFY(tested);
+        }
+        QCOMPARE(h, beforePictures);
+        QCOMPARE(undo->count(), commandCount);
+
         Harness existing;
         auto first = testing::connector(u"Sensor"_s, 2);
         auto last = testing::connector(u"J51"_s, 1);
@@ -407,7 +558,12 @@ private slots:
         const auto standaloneId = *selection->selection().connectors.cbegin();
         search(partNumber, u"4-1437290-1"_s);
         QVERIFY(!result(partNumber, QString(groupLabel)).isValid());
-        choose(partNumber, result(partNumber, u"4-1437290-1"_s, Qt::UserRole), u"Use schematic positions"_s);
+        const auto housingChoice = result(partNumber, u"4-1437290-1"_s, Qt::UserRole);
+        QVERIFY(housingChoice.isValid());
+        auto *housingPopup = partNumber->completer()->popup();
+        housingPopup->scrollTo(housingChoice);
+        QTest::mouseClick(housingPopup->viewport(), Qt::LeftButton, Qt::NoModifier,
+                         housingPopup->visualRect(housingChoice).center());
         const auto *standalone = model->find<Connector>(standaloneId);
         QVERIFY(standalone && !standalone->deviceMember);
         QCOMPARE(standalone->partNumber, u"4-1437290-1"_s);
