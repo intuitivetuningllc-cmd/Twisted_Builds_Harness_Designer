@@ -1,0 +1,531 @@
+{
+  "catalogPackVersion": "te-solid-contacts-jiffy-research-2026-12.1",
+  "catalogParts": [
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "0460-002-1631",
+      "category": "contacts-seals-plugs",
+      "type": "contact",
+      "family": "DEUTSCH Common Contacts",
+      "verification": "source-backed",
+      "description": "Size 16 solid pin contact",
+      "construction": "Solid crimp",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH Connector Solid Contacts",
+          "url": "https://www.te.com/en/product-CAT-D48-ST273.html",
+          "locator": "Exact part-number row: 0460-002-1631"
+        }
+      ],
+      "details": {
+        "contactSize": "16",
+        "contactForm": "pin",
+        "wireGaugeAwg": [
+          16,
+          18
+        ],
+        "conductorRangeAsListed": ".75 – 1.5 mm²",
+        "interfacePlatingAsListed": "Palladium Nickel (PdNi)",
+        "manufacturerDescription": "PIN, SOLID, SIZE 16, 16-18AWG, PD/NI/AU"
+      },
+      "notes": "Exact TE family-listing row. Individual crimp tool, housing compatibility and OD requirements must be checked. No automatic fit asserted.",
+      "serviceMinC": -55,
+      "serviceMaxC": 150,
+      "temperatureQualifier": "TE family listing exact row; assembly limits may differ."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "0460-010-20141",
+      "category": "contacts-seals-plugs",
+      "type": "contact",
+      "family": "DEUTSCH Common Contacts",
+      "verification": "source-backed",
+      "description": "Size 20 solid pin contact",
+      "construction": "Solid crimp",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH Connector Solid Contacts",
+          "url": "https://www.te.com/en/product-CAT-D48-ST273.html",
+          "locator": "Exact part-number row: 0460-010-20141"
+        }
+      ],
+      "details": {
+        "contactSize": "20",
+        "contactForm": "pin",
+        "wireGaugeAwg": [
+          16,
+          18
+        ],
+        "conductorRangeAsListed": ".75 – 1.5 mm²",
+        "interfacePlatingAsListed": "Nickel (Ni)",
+        "manufacturerDescription": "PIN, SOLID, SIZE 20, 16-18AWG, NI"
+      },
+      "notes": "Exact TE family-listing row. Individual crimp tool, housing compatibility and OD requirements must be checked. No automatic fit asserted.",
+      "serviceMinC": -55,
+      "serviceMaxC": 125,
+      "temperatureQualifier": "TE family listing exact row; assembly limits may differ."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "0460-010-2031",
+      "category": "contacts-seals-plugs",
+      "type": "contact",
+      "family": "DEUTSCH Common Contacts",
+      "verification": "source-backed",
+      "description": "Size 20 solid pin contact",
+      "construction": "Solid crimp",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH Connector Solid Contacts",
+          "url": "https://www.te.com/en/product-CAT-D48-ST273.html",
+          "locator": "Exact part-number row: 0460-010-2031"
+        }
+      ],
+      "details": {
+        "contactSize": "20",
+        "contactForm": "pin",
+        "wireGaugeAwg": [
+          16,
+          18
+        ],
+        "conductorRangeAsListed": ".75 – 1.5 mm²",
+        "interfacePlatingAsListed": "Gold (Au)",
+        "manufacturerDescription": "PIN, SOLID, SIZE 20, 16-18AWG, AU"
+      },
+      "notes": "Exact TE family-listing row. Individual crimp tool, housing compatibility and OD requirements must be checked. No automatic fit asserted.",
+      "serviceMinC": -55,
+      "serviceMaxC": 150,
+      "temperatureQualifier": "TE family listing exact row; assembly limits may differ."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "0460-215-1631",
+      "category": "contacts-seals-plugs",
+      "type": "contact",
+      "family": "DEUTSCH Common Contacts",
+      "verification": "source-backed",
+      "description": "Size 16 solid pin contact",
+      "construction": "Solid crimp",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH Connector Solid Contacts",
+          "url": "https://www.te.com/en/product-CAT-D48-ST273.html",
+          "locator": "Exact part-number row: 0460-215-1631"
+        }
+      ],
+      "details": {
+        "contactSize": "16",
+        "contactForm": "pin",
+        "wireGaugeAwg": [
+          14
+        ],
+        "conductorRangeAsListed": "2 mm²",
+        "interfacePlatingAsListed": "Gold (Au)",
+        "manufacturerDescription": "PIN, SOLID, SIZE 16, 14AWG, AU"
+      },
+      "notes": "Exact TE family-listing row. Individual crimp tool, housing compatibility and OD requirements must be checked. No automatic fit asserted.",
+      "serviceMinC": -55,
+      "serviceMaxC": 150,
+      "temperatureQualifier": "TE family listing exact row; assembly limits may differ."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "0460-220-1231",
+      "category": "contacts-seals-plugs",
+      "type": "contact",
+      "family": "DEUTSCH Common Contacts",
+      "verification": "source-backed",
+      "description": "Size 12 solid pin contact",
+      "construction": "Solid crimp",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH Connector Solid Contacts",
+          "url": "https://www.te.com/en/product-CAT-D48-ST273.html",
+          "locator": "Exact part-number row: 0460-220-1231"
+        }
+      ],
+      "details": {
+        "contactSize": "12",
+        "contactForm": "pin",
+        "wireGaugeAwg": [
+          12,
+          14
+        ],
+        "conductorRangeAsListed": "3 – 2 mm²",
+        "interfacePlatingAsListed": "Palladium Nickel (PdNi)",
+        "manufacturerDescription": "PIN, SOLID, SIZE 12,12-14AWG, AU"
+      },
+      "notes": "Exact TE family-listing row. Individual crimp tool, housing compatibility and OD requirements must be checked. No automatic fit asserted."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "0460-247-16141",
+      "category": "contacts-seals-plugs",
+      "type": "contact",
+      "family": "DEUTSCH Common Contacts",
+      "verification": "source-backed",
+      "description": "Size 16 solid pin contact",
+      "construction": "Solid crimp",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH Connector Solid Contacts",
+          "url": "https://www.te.com/en/product-CAT-D48-ST273.html",
+          "locator": "Exact part-number row: 0460-247-16141"
+        }
+      ],
+      "details": {
+        "contactSize": "16",
+        "contactForm": "pin",
+        "wireGaugeAwg": [
+          16,
+          20
+        ],
+        "conductorRangeAsListed": ".5 – 1.5 mm²",
+        "interfacePlatingAsListed": "Nickel (Ni)",
+        "manufacturerDescription": "PIN, SOLID, SIZE 16, 16-20AWG, EXT, NI"
+      },
+      "notes": "Exact TE family-listing row. Individual crimp tool, housing compatibility and OD requirements must be checked. No automatic fit asserted.",
+      "serviceMinC": -55,
+      "serviceMaxC": 125,
+      "temperatureQualifier": "TE family listing exact row; assembly limits may differ."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "0460-247-1631",
+      "category": "contacts-seals-plugs",
+      "type": "contact",
+      "family": "DEUTSCH Common Contacts",
+      "verification": "source-backed",
+      "description": "Size 16 solid pin contact",
+      "construction": "Solid crimp",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH Connector Solid Contacts",
+          "url": "https://www.te.com/en/product-CAT-D48-ST273.html",
+          "locator": "Exact part-number row: 0460-247-1631"
+        }
+      ],
+      "details": {
+        "contactSize": "16",
+        "contactForm": "pin",
+        "wireGaugeAwg": [
+          16,
+          20
+        ],
+        "conductorRangeAsListed": ".5 – 1.5 mm²",
+        "interfacePlatingAsListed": "Gold (Au)",
+        "manufacturerDescription": "PIN, SOLID, SIZE 16, 16-20AWG, EXT, AU"
+      },
+      "notes": "Exact TE family-listing row. Individual crimp tool, housing compatibility and OD requirements must be checked. No automatic fit asserted.",
+      "serviceMinC": -55,
+      "serviceMaxC": 150,
+      "temperatureQualifier": "TE family listing exact row; assembly limits may differ."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "0460-256-12233",
+      "category": "contacts-seals-plugs",
+      "type": "contact",
+      "family": "DEUTSCH Common Contacts",
+      "verification": "source-backed",
+      "description": "Size 12 solid pin contact",
+      "construction": "Solid crimp",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH Connector Solid Contacts",
+          "url": "https://www.te.com/en/product-CAT-D48-ST273.html",
+          "locator": "Exact part-number row: 0460-256-12233"
+        }
+      ],
+      "details": {
+        "contactSize": "12",
+        "contactForm": "pin",
+        "wireGaugeAwg": [
+          16,
+          18
+        ],
+        "conductorRangeAsListed": ".75 – 1.5 mm²",
+        "interfacePlatingAsListed": "Palladium Nickel (PdNi)",
+        "manufacturerDescription": "PIN, SOLID, SIZE 12,16-18AWG,PD/NI/AU"
+      },
+      "notes": "Exact TE family-listing row. Individual crimp tool, housing compatibility and OD requirements must be checked. No automatic fit asserted."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "0460-264-16141",
+      "category": "contacts-seals-plugs",
+      "type": "contact",
+      "family": "DEUTSCH Common Contacts",
+      "verification": "source-backed",
+      "description": "Size 16 solid pin contact",
+      "construction": "Solid crimp",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH Connector Solid Contacts",
+          "url": "https://www.te.com/en/product-CAT-D48-ST273.html",
+          "locator": "Exact part-number row: 0460-264-16141"
+        }
+      ],
+      "details": {
+        "contactSize": "16",
+        "contactForm": "pin",
+        "wireGaugeAwg": [
+          16,
+          20
+        ],
+        "conductorRangeAsListed": ".5 – 1.5 mm²",
+        "interfacePlatingAsListed": "Nickel (Ni)",
+        "manufacturerDescription": "PIN, SOLID, SIZE 16, 16-20AWG, NI"
+      },
+      "notes": "Exact TE family-listing row. Individual crimp tool, housing compatibility and OD requirements must be checked. No automatic fit asserted."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "0462-203-12141",
+      "category": "contacts-seals-plugs",
+      "type": "contact",
+      "family": "DEUTSCH Common Contacts",
+      "verification": "source-backed",
+      "description": "Size 12 solid socket contact",
+      "construction": "Solid crimp",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH Connector Solid Contacts",
+          "url": "https://www.te.com/en/product-CAT-D48-ST273.html",
+          "locator": "Exact part-number row: 0462-203-12141"
+        }
+      ],
+      "details": {
+        "contactSize": "12",
+        "contactForm": "socket",
+        "wireGaugeAwg": [
+          12,
+          14
+        ],
+        "conductorRangeAsListed": "3 – 2 mm²",
+        "interfacePlatingAsListed": "Nickel (Ni)",
+        "manufacturerDescription": "SOC, SOLID, SIZE 12, 12-14AWG, NI"
+      },
+      "notes": "Exact TE family-listing row. Individual crimp tool, housing compatibility and OD requirements must be checked. No automatic fit asserted."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "0462-209-1631",
+      "category": "contacts-seals-plugs",
+      "type": "contact",
+      "family": "DEUTSCH Common Contacts",
+      "verification": "source-backed",
+      "description": "Size 16 solid socket contact",
+      "construction": "Solid crimp",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH Connector Solid Contacts",
+          "url": "https://www.te.com/en/product-CAT-D48-ST273.html",
+          "locator": "Exact part-number row: 0462-209-1631"
+        }
+      ],
+      "details": {
+        "contactSize": "16",
+        "contactForm": "socket",
+        "wireGaugeAwg": [
+          14
+        ],
+        "conductorRangeAsListed": "2 mm²",
+        "interfacePlatingAsListed": "Gold (Au)",
+        "manufacturerDescription": "SOC, SOLID, SIZE 16, 14AWG, AU"
+      },
+      "notes": "Exact TE family-listing row. Individual crimp tool, housing compatibility and OD requirements must be checked. No automatic fit asserted.",
+      "serviceMinC": -55,
+      "serviceMaxC": 150,
+      "temperatureQualifier": "TE family listing exact row; assembly limits may differ."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "0462-210-1231",
+      "category": "contacts-seals-plugs",
+      "type": "contact",
+      "family": "DEUTSCH Common Contacts",
+      "verification": "source-backed",
+      "description": "Size 12 solid socket contact",
+      "construction": "Solid crimp",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH Connector Solid Contacts",
+          "url": "https://www.te.com/en/product-CAT-D48-ST273.html",
+          "locator": "Exact part-number row: 0462-210-1231"
+        }
+      ],
+      "details": {
+        "contactSize": "12",
+        "contactForm": "socket",
+        "wireGaugeAwg": [
+          12,
+          14
+        ],
+        "conductorRangeAsListed": "3 – 2 mm²",
+        "interfacePlatingAsListed": "Palladium Nickel (PdNi)",
+        "manufacturerDescription": "SOC, SOLID, SIZE 12, 12-14AWG, AU"
+      },
+      "notes": "Exact TE family-listing row. Individual crimp tool, housing compatibility and OD requirements must be checked. No automatic fit asserted."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "0462-221-1631",
+      "category": "contacts-seals-plugs",
+      "type": "contact",
+      "family": "DEUTSCH Common Contacts",
+      "verification": "source-backed",
+      "description": "Size 16 solid socket contact",
+      "construction": "Solid crimp",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE DEUTSCH Connector Solid Contacts",
+          "url": "https://www.te.com/en/product-CAT-D48-ST273.html",
+          "locator": "Exact part-number row: 0462-221-1631"
+        }
+      ],
+      "details": {
+        "contactSize": "16",
+        "contactForm": "socket",
+        "wireGaugeAwg": [
+          16,
+          20
+        ],
+        "conductorRangeAsListed": ".5 – 1.5 mm²",
+        "interfacePlatingAsListed": "Gold (Au)",
+        "manufacturerDescription": "SOC, SOLID, SIZE 16, 16-20AWG, EXT, AU"
+      },
+      "notes": "Exact TE family-listing row. Individual crimp tool, housing compatibility and OD requirements must be checked. No automatic fit asserted."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "JS-12-00",
+      "family": "DEUTSCH Jiffy Splice",
+      "category": "splices-shield-terminations",
+      "type": "splice",
+      "description": "Size 12 Jiffy Splice housing",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE Jiffy Splice Series Brief",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ts-ict-splice-a4.pdf#page=2",
+          "locator": "Page 2 Common Part Numbers table"
+        }
+      ],
+      "details": {
+        "contactSize": "12"
+      },
+      "notes": "Housing and contacts are separate items; confirm exact contact and seal combination."
+    },
+    {
+      "schemaVersion": 1,
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "JS-16-00",
+      "family": "DEUTSCH Jiffy Splice",
+      "category": "splices-shield-terminations",
+      "type": "splice",
+      "description": "Size 16 Jiffy Splice housing",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE Jiffy Splice Series Brief",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ts-ict-splice-a4.pdf#page=2",
+          "locator": "Page 2 Common Part Numbers table"
+        }
+      ],
+      "details": {
+        "contactSize": "16"
+      },
+      "notes": "Housing and contacts are separate items; confirm exact contact and seal combination."
+    }
+  ]
+}
