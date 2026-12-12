@@ -1038,7 +1038,8 @@ static bool editLabelDraft(Document *document, const LayoutAccessory &original, 
             compactCover=coverRecommendation;
         }
         if(recommended&&suggestedCover==a.coverSleevingId){
-            coverRecommendation+=Tr::tr("\nRECOMMENDED PART ALREADY APPLIED");
+            coverRecommendation += u'\n' + withDiagnostic(DiagnosticCode::ClearCoverAlreadyApplied,
+                Tr::tr("RECOMMENDED PART ALREADY APPLIED"));
             // Keep the eligible compact row readable at the default height.
             if(!compactCover.isEmpty())compactCover+=Tr::tr(" - ALREADY APPLIED");
         }

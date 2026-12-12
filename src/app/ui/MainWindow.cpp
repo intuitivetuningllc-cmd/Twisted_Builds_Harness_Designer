@@ -16,6 +16,7 @@
 #include "ui/HelpDialog.h"
 #include "ui/LibraryDialog.h"
 #include "model/Queries.h"
+#include "model/DiagnosticCode.h"
 #include "model/Library.h"
 #include "layout/LayoutView.h"
 #include "schematic/SchematicView.h"
@@ -645,6 +646,8 @@ void MainWindow::createMenus()
     help->addAction(tr("&Keyboard Shortcuts"), QKeySequence(Qt::CTRL | Qt::Key_Slash), this,
                     [this] { showHelp(HelpDialog::Page::Shortcuts); });
     help->addAction(tr("&Mouse"), this, [this] { showHelp(HelpDialog::Page::Mouse); });
+    help->addAction(tr("&Error Codes"), this, [this] { showHelp(HelpDialog::Page::ErrorCodes); });
+    help->addAction(tr("&Best Workflow Practices"), this, [this] { showHelp(HelpDialog::Page::Workflow); });
     help->addSeparator();
     help->addAction(tr("&About"), this, &MainWindow::showAbout);
 
@@ -875,7 +878,7 @@ void MainWindow::exportPdf()
     QString error;
     const int sheets = exportBuildPackage(*m_document->model(), path, options, &error);
     if (sheets == 0) {
-        QMessageBox::critical(this, tr("Export failed"), error);
+        QMessageBox::critical(this, tr("Export failed"), withDiagnostic(DiagnosticCode::ExportBuildPackageFailed, error));
         return;
     }
     statusBar()->showMessage(tr("Exported %n sheet(s) to %1", nullptr, sheets).arg(QDir::toNativeSeparators(path)), 8000);

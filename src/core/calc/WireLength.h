@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
+#include "model/DiagnosticCode.h"
+
 // Wire routing through the layout graph and wire length (PROJECT_PLAN.md 5.5, 8.1).
 
 #include "model/Harness.h"
@@ -179,6 +181,7 @@ struct Problem
     QString itemId; // wire, segment, connector, free end or cable id
     QString message;
     QString layerId = {}; // for protection checks that can open the exact layer
+    std::optional<DiagnosticCode> code{};
 };
 
 // Issues the user should fix: unrouted wires, segments without a length, assigned

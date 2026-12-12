@@ -1113,7 +1113,8 @@ void SchematicView::placeDeviceGroup(const QString &anchorId, const io::DeviceDe
     review.setInformativeText(
         (reuse ? tr("The empty connector will become the first member of the group.")
                : tr("The selected connector and its wiring will be kept. A separate group will be added."))
-        + u'\n' + tr("Pins are schematic references. Physical cavity orientation is unverified."));
+        + u'\n' + withDiagnostic(DiagnosticCode::DeviceReferenceOrientation,
+            tr("Pins are schematic references. Physical cavity orientation is unverified.")));
     auto *place = review.addButton(tr("Add package to Schematic"), QMessageBox::AcceptRole);
     review.setDefaultButton(QMessageBox::Cancel);
     review.exec();

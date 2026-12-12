@@ -74,6 +74,11 @@ qt_add_resources(tbh_app_lib "default_library"
           "${PROJECT_SOURCE_DIR}/resources/icons/twisted-harness-designer.png")
 target_link_libraries(tbh_app_lib PUBLIC tbh_core Qt6::Widgets)
 tbh_set_warnings(tbh_app_lib)
+qt_add_resources(tbh_app_lib "help_diagnostics"
+    PREFIX "/help"
+    BASE "${PROJECT_SOURCE_DIR}/docs/help"
+    FILES "${PROJECT_SOURCE_DIR}/docs/help/CatalogReview1.22-message-reference.json"
+          "${PROJECT_SOURCE_DIR}/docs/help/CatalogReview1.24-message-additions.json")
 
 set(TBH_PACKAGING_DIR "${PROJECT_SOURCE_DIR}/packaging")
 set(TBH_ICON_DIR "${PROJECT_SOURCE_DIR}/resources/icons")

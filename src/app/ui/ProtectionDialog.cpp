@@ -72,7 +72,7 @@ QString sizingLabel(ProtectionSizing mode, bool branchLocked)
     switch (mode) {
     case ProtectionSizing::Automatic: return Tr::tr("Automatic");
     case ProtectionSizing::Manual: return Tr::tr("Manual");
-    case ProtectionSizing::Locked: return Tr::tr("Locked");
+    case ProtectionSizing::Locked: return withDiagnostic(DiagnosticCode::LockedProtection, Tr::tr("Locked"));
     }
     return {};
 }

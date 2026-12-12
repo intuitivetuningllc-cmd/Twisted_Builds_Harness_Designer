@@ -189,7 +189,9 @@ void ProblemsPanel::refresh()
     for (const auto &p : problems) {
         const auto target = locateProblem(*model, p, m_scene);
         const bool optional=p.kind==calc::Problem::Kind::OptionalTapeReview||p.kind==calc::Problem::Kind::OptionalLacingReview;
-        auto *item = new QListWidgetItem(optional?style()->standardIcon(QStyle::SP_MessageBoxInformation):icon, target.location.isEmpty() ? p.message : target.location + u'\n' + p.message, this);
+        const QString message = p.code ? withDiagnostic(*p.code, p.message) : p.message;
+        auto *item = new QListWidgetItem(optional?style()->standardIcon(QStyle::SP_MessageBoxInformation):icon,
+            target.location.isEmpty() ? message : target.location + u'\n' + message, this);
         item->setData(Qt::UserRole, int(p.kind));
         item->setData(Qt::UserRole + 1, p.itemId);
         item->setData(Qt::UserRole + 2, p.layerId);

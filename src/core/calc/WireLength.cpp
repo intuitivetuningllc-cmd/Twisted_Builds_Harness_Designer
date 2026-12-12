@@ -419,8 +419,11 @@ std::vector<Problem> findProblems(const Harness &harness, const Library &library
         if (route.status == RouteStatus::Ok)
             continue;
         const QString reason = routeStatusReason(harness, w, route.status);
+        const auto code = route.status == RouteStatus::NoPath ? DiagnosticCode::WireRouteMissing
+            : route.status == RouteStatus::InvalidOverride ? DiagnosticCode::WireOverrideInvalid
+            : DiagnosticCode::WireEndOutsideLayout;
         problems.push_back({Problem::Kind::UnroutedWire, w.id,
-                            Tr::tr("Wire %1 is not routed: %2.").arg(describeWire(harness, w), reason)});
+                            Tr::tr("Wire %1 is not routed: %2.").arg(describeWire(harness, w), reason), {}, code});
     }
     // Isolated schematic connectors have no wire warning to point out missing layout placement.
     for (const auto &c : harness.connectors) {
@@ -432,7 +435,7 @@ std::vector<Problem> findProblems(const Harness &harness, const Library &library
         });
         if (!inLayout && !wired && harness.schematic.placements.contains(c.id))
             problems.push_back({Problem::Kind::ConnectorNotInLayout, c.id,
-                                Tr::tr("%1 — connector is not placed in Layout.").arg(c.label)});
+                                Tr::tr("%1 — connector is not placed in Layout.").arg(c.label), {}, DiagnosticCode::NoLayoutConnector});
     }
     addPartProblems(harness, library, problems);
     QHash<QString, int> circuitUses;
@@ -441,14 +444,14 @@ std::vector<Problem> findProblems(const Harness &harness, const Library &library
         if (!id.isEmpty() && ++circuitUses[id.toCaseFolded()] == 2) {
             // Reported once per id, on the second wire that uses it.
             problems.push_back({Problem::Kind::DuplicateCircuitId, w.id,
-                                Tr::tr("Circuit ID %1 is used by more than one wire.").arg(id)});
+                                Tr::tr("Circuit ID %1 is used by more than one wire.").arg(id), {}, DiagnosticCode::DuplicateCircuit});
         }
     }
     for (const LayoutSegment &s : harness.layoutSegments) {
         if (s.lengthMm <= 0) {
             const QString name = s.label.isEmpty() ? Tr::tr("(unlabeled)") : s.label;
             problems.push_back({Problem::Kind::SegmentWithoutLength, s.id,
-                                Tr::tr("Layout segment %1 has no length.").arg(name)});
+                                Tr::tr("Layout segment %1 has no length.").arg(name), {}, DiagnosticCode::SegmentNeedsLength});
         }
     }
     for (const Cable &c : harness.cables) {
@@ -465,13 +468,13 @@ std::vector<Problem> findProblems(const Harness &harness, const Library &library
             problems.push_back({Problem::Kind::CableSplit, c.id,
                                 Tr::tr("The wires of twisted cable %1 take different routes in the layout, "
                                        "so the twist would split.")
-                                    .arg(name)});
+                                    .arg(name), {}, DiagnosticCode::CableRoutesDiffer});
         }
         if (c.source == CableSource::Bought && !c.jacketOdMm) {
             problems.push_back({Problem::Kind::CableWithoutDiameter, c.id,
                                 Tr::tr("Bought cable %1 has no jacket diameter; bundle sizes count its "
                                        "wires one by one.")
-                                    .arg(name)});
+                                    .arg(name), {}, DiagnosticCode::CableDiameterMissing});
         }
     }
     const auto usage = wiresBySegment(harness, graph);
@@ -484,8 +487,8 @@ std::vector<Problem> findProblems(const Harness &harness, const Library &library
         if(!sleeveChoiceSignature(s).isEmpty()){
             const bool tape=std::any_of(s.protectionLayers.begin(),s.protectionLayers.end(),[](const auto &l){return l.tapeOverlapPercent.has_value();});
             const bool lace=std::any_of(s.protectionLayers.begin(),s.protectionLayers.end(),[](const auto &l){return isInstalledLacing(l);});
-            if(!tape&&!s.extra.value(u"optionalTapeNotRequired").toBool())problems.push_back({Problem::Kind::OptionalTapeReview,s.id,Tr::tr("NO TAPE ASSIGNED ? REVIEW IF REQUIRED")});
-            if(!lace&&!s.extra.value(u"optionalLaceNotRequired").toBool())problems.push_back({Problem::Kind::OptionalLacingReview,s.id,Tr::tr("NO LACING ASSIGNED ? REVIEW IF REQUIRED")});
+            if(!tape&&!s.extra.value(u"optionalTapeNotRequired").toBool())problems.push_back({Problem::Kind::OptionalTapeReview,s.id,Tr::tr("NO TAPE ASSIGNED ? REVIEW IF REQUIRED"), {}, DiagnosticCode::OptionalTapeReview});
+            if(!lace&&!s.extra.value(u"optionalLaceNotRequired").toBool())problems.push_back({Problem::Kind::OptionalLacingReview,s.id,Tr::tr("NO LACING ASSIGNED ? REVIEW IF REQUIRED"), {}, DiagnosticCode::OptionalLacingReview});
         }
         if (sleeving && stack.primaryFit == SleevingFit::TooSmall) {
             const QString name = s.label.isEmpty() ? Tr::tr("(unlabeled)") : s.label;

@@ -1,0 +1,20 @@
+﻿{
+  "entries": [
+    {
+      "code": "595",
+      "section": "Schematic & layout",
+      "area": "EMU PRO 8 connector reference",
+      "classification": "Review",
+      "message": "Physical cavity orientation is unverified.",
+      "explanation": "The ECUMaster reference picture identifies the ECU pins with the latch up. Select a separately documented physical view when available. Match the full housing part number and verify the viewing side on the exact TE drawing before identifying a molded cavity."
+    },
+    {
+      "code": "596",
+      "section": "Catalog & imports",
+      "area": "Bundled library validation",
+      "classification": "Error",
+      "message": "A bundled catalog update failed validation.",
+      "explanation": "The application could not assemble the included library records. Keep the current Parts Library open without saving changes. Check the application ZIP and its SHA-256, extract a fresh copy, then retry Update Library."
+    }
+  ]
+}
