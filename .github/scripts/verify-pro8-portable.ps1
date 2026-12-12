@@ -51,6 +51,10 @@ $copy = Join-Path $copyDir 'Portable_Pro8_Check.tbh'
 Copy-Item -LiteralPath $Blank -Destination $copy
 $originalHash = (Get-FileHash -LiteralPath $Blank).Hash
 $copyHash = (Get-FileHash -LiteralPath $copy).Hash
+# The Qt setup action exports SDK plugin search paths. Only this disposable
+# process and its child should exercise the package's own qt.conf.
+[Environment]::SetEnvironmentVariable('QT_PLUGIN_PATH', $null, 'Process')
+[Environment]::SetEnvironmentVariable('QT_QPA_PLATFORM_PLUGIN_PATH', $null, 'Process')
 $app = Start-Process -FilePath $Exe -ArgumentList ('"' + $copy + '"') -WorkingDirectory (Split-Path -Parent $Exe) -PassThru
 $null = $app.Handle
 
@@ -67,7 +71,8 @@ try {
     foreach ($name in @('Qt6Core.dll','Qt6Gui.dll','Qt6Widgets.dll','qwindows.dll')) {
         $module = @($app.Modules | Where-Object { $_.ModuleName -eq $name })
         if ($module.Count -ne 1 -or -not $module[0].FileName.StartsWith($stageRoot, [StringComparison]::OrdinalIgnoreCase)) {
-            throw "Portable runtime module $name was not loaded from the staged application."
+            $paths = $module.FileName -join ', '
+            throw "Portable runtime module $name was not loaded from the staged application. Loaded paths: [$paths]"
         }
     }
     Write-Output 'The staged application loaded its own Qt runtime and Windows platform plugin.'
@@ -98,6 +103,7 @@ try {
             if ($button) { return $button }
         }
     } 'Selecting the first pro8 result did not open the complete ECU review.'
+    Write-Output 'The pro8 search opened the complete ECU package review in the staged EXE.'
     $confirm.SetFocus()
     Send-AppKeys $app ' '
     $null = Wait-For {
@@ -114,12 +120,13 @@ try {
     $null = Wait-For {
         (Get-FileHash -LiteralPath $copy).Hash -ne $copyHash
     } 'The packaged application did not save the grouped project.'
+    Write-Output 'The staged EXE confirmed the group and saved the synthetic project.'
     $zip = [IO.Compression.ZipFile]::OpenRead($copy)
     try {
         $reader = [IO.StreamReader]::new($zip.GetEntry('connectors.json').Open())
-        try { $connectors = @($reader.ReadToEnd() | ConvertFrom-Json) } finally { $reader.Dispose() }
+        try { $connectors = ConvertFrom-Json -InputObject $reader.ReadToEnd() } finally { $reader.Dispose() }
         $reader = [IO.StreamReader]::new($zip.GetEntry('wires.json').Open())
-        try { $wires = @($reader.ReadToEnd() | ConvertFrom-Json) } finally { $reader.Dispose() }
+        try { $wires = ConvertFrom-Json -InputObject $reader.ReadToEnd() } finally { $reader.Dispose() }
     } finally {
         $zip.Dispose()
     }
