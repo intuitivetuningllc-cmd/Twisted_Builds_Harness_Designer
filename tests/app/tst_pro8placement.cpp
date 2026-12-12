@@ -14,11 +14,14 @@
 #include "ui/theme/Theme.h"
 
 #include <QAbstractItemView>
+#include <QAction>
+#include <QApplication>
 #include <QCompleter>
 #include <QDir>
 #include <QDockWidget>
 #include <QLineEdit>
 #include <QMessageBox>
+#include <QPixmap>
 #include <QPushButton>
 #include <QSettings>
 #include <QStandardPaths>
@@ -181,7 +184,7 @@ private slots:
         QStandardPaths::setTestModeEnabled(true);
         QCoreApplication::setOrganizationName(u"tbh-tests"_s);
         QCoreApplication::setApplicationName(QUuid::createUuid().toString(QUuid::WithoutBraces));
-        QCoreApplication::setApplicationDisplayName(u"Twisted Builds Harness Designer ("_s
+        QApplication::setApplicationDisplayName(u"Twisted Builds Harness Designer ("_s
             + QStringLiteral(TBH_PREVIEW_NAME) + u')');
         QSettings::setDefaultFormat(QSettings::IniFormat);
         QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, directory.path());
@@ -233,7 +236,8 @@ private slots:
         QVERIFY(h.schematic.placements == before);
         QCOMPARE(undo->count(), 1);
 
-        for (const QString &alias : {u"pro8"_s, u"pro 8"_s, u"emu pro 8"_s, u"ecumaster pro8"_s, u"ecu master pro 8"_s}) {
+        for (const QString &alias : {u"pro8"_s, u"pro 8"_s, u"emu pro 8"_s, u"ecumaster pro8"_s,
+                                    u"ecu master pro 8"_s, u"ECUMaster, pro8"_s}) {
             search(partNumber, alias);
             QVERIFY2(result(partNumber, QString(groupLabel)).isValid(), qPrintable(alias));
             QCOMPARE(h.connectors.size(), size_t(1));
@@ -283,6 +287,9 @@ private slots:
         QCOMPARE(pins->data(a2Base).toString(), u"Injector 1"_s);
         QVERIFY(!(pins->flags(a2Base) & Qt::ItemIsEditable));
         QVERIFY(!pins->setData(a2Base, u"Wrong"_s));
+        QVERIFY(!pins->setData(pins->index(1, PinTableModel::Label), u"A200"_s));
+        QVERIFY(!table->isColumnHidden(PinTableModel::Circuit));
+        QVERIFY(!table->isColumnHidden(PinTableModel::Wired));
         QVERIFY(pins->data(pins->index(1, PinTableModel::Wired)).toString().isEmpty());
         QCoreApplication::processEvents();
         QVERIFY(capture(window, u"04-base-functions.png"_s));
@@ -325,6 +332,15 @@ private slots:
         for (const auto &c : h.connectors)
             allIds.insert(c.id);
         QCOMPARE(allIds.size(), 6);
+        for (size_t a = 0; a < h.connectors.size(); ++a) {
+            const auto *item = view->schematicScene()->connectorItem(h.connectors[a].id);
+            QVERIFY(item);
+            for (size_t b = 0; b < a; ++b) {
+                const auto *other = view->schematicScene()->connectorItem(h.connectors[b].id);
+                QVERIFY(other);
+                QVERIFY(!item->sceneBoundingRect().intersects(other->sceneBoundingRect()));
+            }
+        }
         const auto dual = output.filePath(u"Pro8_Dual_ECU_Test.tbh"_s);
         QVERIFY2(doc->saveAs(dual, &error), qPrintable(error));
         const auto twoDevices = h.connectors;

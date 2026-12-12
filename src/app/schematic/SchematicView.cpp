@@ -1137,14 +1137,18 @@ void SchematicView::placeDeviceGroup(const QString &anchorId, const io::DeviceDe
     const QRectF footprint(-leadMargin, -4, step * (definition.connectors.size() - 1)
         + ConnectorItem::kWidth + 2 * leadMargin, ConnectorItem::kHeaderHeight + rows * ConnectorItem::kRowHeight + 8);
     QPointF origin = anchorItem->pos();
+    std::vector<QRectF> obstacles;
     for (auto *item : m_scene->items()) {
         if (!item->isVisible() || (reuse && item == anchorItem) || !dynamic_cast<PlacedItem *>(item))
             continue;
-        const QRectF bounds = item->sceneBoundingRect();
-        const QRectF target = footprint.translated(origin);
-        if (bounds.top() < target.bottom() && bounds.bottom() > target.top()
-            && bounds.right() > target.left())
-            origin.setX(std::max(origin.x(), bounds.right() + leadMargin + 40));
+        obstacles.push_back(item->sceneBoundingRect().adjusted(-24, -12, 24, 12));
+    }
+    std::sort(obstacles.begin(), obstacles.end(), [](const QRectF &a, const QRectF &b) {
+        return a.left() < b.left();
+    });
+    for (const auto &bounds : obstacles) {
+        if (bounds.intersects(footprint.translated(origin)))
+            origin.setX(bounds.right() + leadMargin + kCanvasGrid);
     }
     if (origin != anchorItem->pos() && m_scene->snapToGrid())
         origin = SchematicScene::snapped(origin);

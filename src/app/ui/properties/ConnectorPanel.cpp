@@ -66,7 +66,9 @@ const std::optional<io::DeviceDefinition> &pro8Definition()
 
 bool matchesPro8(const QString &query)
 {
-    const QString compact = query.simplified().remove(u' ').toCaseFolded();
+    static const QRegularExpression separators(uR"([\s,-]+)"_s);
+    QString compact = query.toCaseFolded();
+    compact.remove(separators);
     return compact.isEmpty() || QStringList{u"pro8"_s, u"emupro8"_s,
         u"ecumasterpro8"_s, u"ecumasteremupro8"_s}.contains(compact);
 }
@@ -827,6 +829,7 @@ ConnectorPanel::ConnectorPanel(Document *document, QWidget *parent)
     form->addRow(tr("Display:"), displayRow);
 
     m_table->setModel(m_pins);
+    m_table->setColumnWidth(PinTableModel::BaseFunction, 154);
     m_table->setColumnHidden(PinTableModel::BaseFunction, true);
     m_table->setColumnWidth(PinTableModel::Label, 50);
     m_table->setColumnWidth(PinTableModel::Circuit, 132);
@@ -921,8 +924,6 @@ void ConnectorPanel::refresh()
     m_pinCount->setEnabled(!mapped);
     m_pattern->setEnabled(!mapped);
     m_table->setColumnHidden(PinTableModel::BaseFunction, !mapped);
-    if (mapped && m_table->columnWidth(PinTableModel::BaseFunction) < 100)
-        m_table->setColumnWidth(PinTableModel::BaseFunction, 154);
     const SchematicPlacement *p = m_document->model()->placement(m_id);
     m_collapsed->setChecked(p && p->collapsed);
     m_visibleRows->setValue(p ? p->maxVisibleRows : 0);

@@ -16,8 +16,8 @@ namespace tbh {
 Harness extractFragment(const Harness &harness, const QSet<QString> &connectorIds,
                         const QSet<QString> &spliceIds, const QSet<QString> &freeEndIds = {});
 
-// Gives every connector, pin, splice, free end, wire and cable a fresh id and rewrites all references
-// and placement keys, so the fragment can be inserted next to its original.
+// Gives every connector, device instance, pin, splice, free end, wire and cable a fresh id
+// and rewrites references and placement keys so the fragment can be inserted next to its original.
 void assignNewIds(Harness &fragment);
 
 } // namespace tbh

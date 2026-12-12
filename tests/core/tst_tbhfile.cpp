@@ -3,6 +3,7 @@
 #include "io/HarnessJson.h"
 #include "io/TbhFile.h"
 #include "io/ZipArchive.h"
+#include "model/Fragment.h"
 #include "model/Harness.h"
 
 #include <QFile>
@@ -189,6 +190,60 @@ private:
     }
 
 private slots:
+    void deviceSnapshotRoundTripsWithoutLibraryAndCopiesWithNewIdentity()
+    {
+        Harness harness;
+        Connector a;
+        a.id = u"connector-a"_s;
+        a.partNumber = u"fixture-a"_s;
+        a.deviceMember = DeviceMembership{u"ecu-1"_s, u"fixture.ecu"_s, 2, u"A"_s, u"1.0"_s,
+            u"https://example.test/fixture"_s, 4, {{u"futureField"_s, true}}};
+        Pin pin;
+        pin.id = u"pin-a1"_s;
+        pin.label = u"A1"_s;
+        pin.baseFunction = u"Manufacturer function"_s;
+        pin.circuitText = u"Customer circuit"_s;
+        a.pins = {pin};
+        Connector b = a;
+        b.id = u"connector-b"_s;
+        b.partNumber = u"fixture-b"_s;
+        b.deviceMember->role = u"B"_s;
+        b.pins.front().label = u"B1"_s;
+        harness.connectors = {a, b};
+        Wire wire;
+        wire.id = u"fixture-wire"_s;
+        wire.endA = PinRef{a.id, pin.id};
+        wire.endB = PinRef{b.id, pin.id};
+        harness.wires = {wire};
+
+        QTemporaryDir temporary;
+        QVERIFY(temporary.isValid());
+        const auto path = temporary.filePath(u"device-snapshot.tbh"_s);
+        QString error;
+        QVERIFY2(io::writeTbhFile(path, harness, &error), qPrintable(error));
+        const auto reopened = io::readTbhFile(path, &error);
+        QVERIFY2(reopened, qPrintable(error));
+        QCOMPARE(reopened->connectors, harness.connectors);
+        QCOMPARE(reopened->wires, harness.wires);
+        QVERIFY(reopened->library.connectorParts.empty());
+
+        Harness copied = extractFragment(*reopened, {a.id, b.id}, {});
+        assignNewIds(copied);
+        const auto &copyA = copied.connectors[0];
+        const auto &copyB = copied.connectors[1];
+        QVERIFY(copyA.deviceMember && copyB.deviceMember);
+        QVERIFY(copyA.deviceMember->instanceId != a.deviceMember->instanceId);
+        QCOMPARE(copyA.deviceMember->instanceId, copyB.deviceMember->instanceId);
+        QCOMPARE(copyA.deviceMember->role, u"A"_s);
+        QCOMPARE(copyB.deviceMember->role, u"B"_s);
+        QCOMPARE(copyA.pins.front().baseFunction, pin.baseFunction);
+        QCOMPARE(copyA.pins.front().circuitText, pin.circuitText);
+        const PinRef copiedA{copyA.id, copyA.pins.front().id};
+        const PinRef copiedB{copyB.id, copyB.pins.front().id};
+        QCOMPARE(std::get<PinRef>(copied.wires.front().endA), copiedA);
+        QCOMPARE(std::get<PinRef>(copied.wires.front().endB), copiedB);
+    }
+
     void roundTripPreservesEverything()
     {
         const Harness original = sampleHarness();
