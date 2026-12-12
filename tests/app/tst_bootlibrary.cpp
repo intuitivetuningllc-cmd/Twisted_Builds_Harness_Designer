@@ -1929,7 +1929,7 @@ private slots:
         QCOMPARE(exact.library(), older);
         review(exact, 0, 15, 0, 15, true, false, true);
         QCOMPARE(exact.library().catalogParts, stock.catalogParts);
-        auto *history = exact.findChild<QUndoStack *>();
+        auto *history = exact.findChild<CatalogPage *>()->findChild<QUndoStack *>();
         QVERIFY(history && history->canUndo());
         history->undo();
         QCOMPARE(exact.library(), older);
@@ -5822,7 +5822,16 @@ private slots:
             if (row.change == io::catalog::Change::Conflict) conflicts.append(row.line);
         }
         QCOMPARE(conflicts.size(), qsizetype(3));
-        const auto expectedFresh = io::catalog::apply(fresh, preview, conflicts);
+        auto expectedFresh = io::catalog::apply(fresh, preview, conflicts);
+        const auto beforeImport = io::catalog::records(fresh);
+        QStringList imported;
+        for (const auto &part : io::catalog::records(expectedFresh)) {
+            if (std::find(beforeImport.begin(), beforeImport.end(), part) == beforeImport.end())
+                imported.append(io::catalog::identity(part));
+        }
+        imported.sort();
+        QCOMPARE(imported.size(), 7);
+        expectedFresh.libraryExtra[u"importedCatalogIdentities"] = QJsonArray::fromStringList(imported);
         QCOMPARE(expectedFresh.catalogParts.size(), size_t(188));
         const auto find = [](const Library &lib, const QString &pn) -> const QJsonObject * {
             const auto at = std::find_if(lib.catalogParts.begin(), lib.catalogParts.end(), [&](const auto &p) {

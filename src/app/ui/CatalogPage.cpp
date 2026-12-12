@@ -1256,12 +1256,17 @@ void CatalogPage::reviewPreview(const Library &current, cat::Preview preview, co
         if (includeChanges && declined != current.libraryExtra.value(u"declinedFactoryRevisions").toObject())
             next.libraryExtra[u"declinedFactoryRevisions"] = declined;
         if (!bundled) {
-            auto imports = imported;
+            QStringList newImports;
             for (auto it = after.cbegin(); it != after.cend(); ++it) {
-                if (it.value() != before.value(it.key()) && !imports.contains(it.key()))
-                    imports.append(it.key());
+                if (it.value() != before.value(it.key()) && !imported.contains(it.key()))
+                    newImports.append(it.key());
             }
-            if (imports != imported) next.libraryExtra[u"importedCatalogIdentities"] = imports;
+            if (!newImports.isEmpty()) {
+                newImports.sort();
+                auto imports = imported;
+                for (const auto &identity : newImports) imports.append(identity);
+                next.libraryExtra[u"importedCatalogIdentities"] = imports;
+            }
         }
         change(current, next, tr("Import catalog"));
         QMessageBox::information(&dialog, tr("Library update reviewed"),
