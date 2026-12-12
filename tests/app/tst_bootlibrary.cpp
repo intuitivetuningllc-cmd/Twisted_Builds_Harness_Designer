@@ -527,6 +527,12 @@ private slots:
                     expected.insert(u"2298287-1"_s);
                     expected.insert(u"DTM06-4S-E007"_s);
                 }
+                if (family == u"DTM" && count == 2)
+                    expected.unite({u"DTM04-2P-E007"_s,u"DTM06-2S-E007"_s});
+                if (family == u"DTM" && count == 3)
+                    expected.unite({u"DTM06-3S-E004"_s,u"DTM06-3S-E007"_s});
+                if (family == u"DT" && (count == 2 || count == 4))
+                    expected.insert(u"DT06-"_s + positions + u"S-E008"_s);
                 search->setText(family + QString::number(count));
                 QSet<QString> actual;
                 for (int row=0; row<table->rowCount(); ++row) actual.insert(table->item(row,2)->text());
@@ -557,7 +563,7 @@ private slots:
         QVERIFY(io::catalog::apply(baseline, repeat) == baseline);
         Library projected = baseline;
         addCatalogSelectorParts(projected);
-        QCOMPARE(projected.connectorParts.size(), size_t(214));
+        QCOMPARE(projected.connectorParts.size(), size_t(232));
         QVERIFY(projected.connectorPart(u"DTM04-08PB"_s)->extra.value(u"cavityLabelsUnverified").toBool());
         QVERIFY(!projected.connectorPart(u"DTM04-4P"_s)->extra.value(u"cavityLabelsUnverified").toBool());
         QCOMPARE(projected.wireTypes.size(), size_t(3));
@@ -1333,6 +1339,9 @@ private slots:
         QVERIFY(dtAdapter);
         QCOMPARE(compatibleConnectorAccessories(updated, *dtAdapter, u"contact").size(), size_t(2));
         QCOMPARE(dtAdapter->value(u"plugs").toArray(), (QJsonArray{u"114017"_s}));
+        const auto lockScope = dtAdapter->value(u"details").toObject().value(u"lockQualification").toString();
+        QVERIFY(lockScope.contains(u"W4S for the standard-type"));
+        QVERIFY(lockScope.contains(u"W4S-P012 for the retention-type"));
         const auto terminals = pinPartChoices(updated, u"DT06-4S-E008"_s, PinPartKind::Terminal);
         QVERIFY(terminals.size() >= 2);
         QCOMPARE(terminals.at(0).partNumber, u"0462-201-16141"_s);
@@ -4635,7 +4644,7 @@ private slots:
                 clamps.push_back(picture.image);
             }
         }
-        QCOMPARE(illustrated, 135);
+        QCOMPARE(illustrated, 137);
         QCOMPARE(clampAssets.size(), 3);
         Theme theme;
         const auto originalTheme = theme.mode();
@@ -5601,7 +5610,7 @@ private slots:
             auto *modal = QApplication::activeModalWidget();
             if (auto *message = qobject_cast<QMessageBox *>(modal)) {
                 if (message->text().contains(u"0 records added"_s)) emptyReported = true;
-                if (message->text().contains(u"352 record(s) added"_s)) applied = true;
+                if (message->text().contains(u"413 record(s) added"_s)) applied = true;
                 message->accept();
             } else if (auto *window = qobject_cast<QDialog *>(modal)) {
                 auto *decisions = named<QTableWidget>(*window, u"Import decisions"_s);
@@ -5615,7 +5624,7 @@ private slots:
                         ++missing;
                         decisions->item(r,0)->setCheckState(Qt::Unchecked);
                     }
-                    reviewed = missing == 352;
+                    reviewed = missing == 413;
                     phase = 1;
                     QTimer::singleShot(0, buttons->button(QDialogButtonBox::Apply), &QPushButton::click);
                 } else if (phase == 1 && emptyReported) {

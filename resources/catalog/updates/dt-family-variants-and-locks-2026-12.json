@@ -46,6 +46,16 @@
           ]
         },
         {
+          "title": "TE Connectivity drawing C-DT06-2S-XXXX",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://www.autoelectricalaustralia.com.au/amfile/file/download/file/443/product/13932/",
+          "locator": "Exact ordering row, numbered wire-entry view and updated secondary lock notes.",
+          "lastTechnicalReview": "2026-12-12",
+          "documentNumber": "C-DT06-2S-XXXX",
+          "revision": "D6"
+        },
+        {
           "title": "TE DEUTSCH DT popular components",
           "kind": "datasheet",
           "authority": "manufacturer",
@@ -87,7 +97,7 @@
         "secondaryLock": "W2S",
         "contactSize": 16,
         "sealCode": "N",
-        "lockQualification": "W2S is a separately ordered standard lock. See the manufacturer drawing for the recommended alternate W2S-P012."
+        "lockQualification": "W2S or W2S-P012 is ordered separately. Revision D6 note 1 recommends W2S-P012."
       },
       "notes": "Choose matching contact finishes and check each wire against both the contact and the standard N-seal insulation limits.",
       "lengthMm": 28.4,
@@ -289,6 +299,16 @@
           ]
         },
         {
+          "title": "TE Connectivity drawing C-DT06-2S-XXXX",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://www.autoelectricalaustralia.com.au/amfile/file/download/file/443/product/13932/",
+          "locator": "Exact ordering row, numbered wire-entry view and updated secondary lock notes.",
+          "lastTechnicalReview": "2026-12-12",
+          "documentNumber": "C-DT06-2S-XXXX",
+          "revision": "D6"
+        },
+        {
           "title": "TE DEUTSCH DT popular components",
           "kind": "datasheet",
           "authority": "manufacturer",
@@ -332,7 +352,7 @@
         "contactSize": 16,
         "secondaryLock": "W2S",
         "sealCode": "N",
-        "lockQualification": "W2S is a separately ordered standard lock. See the manufacturer drawing for the recommended alternate W2S-P012.",
+        "lockQualification": "W2S or W2S-P012 is ordered separately. Revision D6 note 1 recommends W2S-P012.",
         "basePartNumber": "DT06-2S"
       },
       "insulationMinMm": 2.23,
@@ -560,6 +580,16 @@
           ]
         },
         {
+          "title": "TE Connectivity drawing C-DT06-4S-XXXX",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://www.deutschconnectors.com.au/amfile/file/download/file/440/product/16029/",
+          "locator": "Exact ordering rows on both sheets, separate standard and retention lock requirements, and wire-entry cavity order.",
+          "lastTechnicalReview": "2026-12-12",
+          "documentNumber": "C-DT06-4S-XXXX",
+          "revision": "B4"
+        },
+        {
           "title": "TE DEUTSCH DT popular components",
           "kind": "datasheet",
           "authority": "manufacturer",
@@ -598,10 +628,10 @@
       "keyCode": "unlettered",
       "details": {
         "orderingVariant": "Base ordering number",
-        "secondaryLock": "W4S",
+        "secondaryLock": "W4S / W4S-P012 by seal construction",
         "contactSize": 16,
         "sealCode": "N",
-        "lockQualification": "W4S is a separately ordered standard lock. See the manufacturer drawing for the recommended alternate W4S-P012."
+        "lockQualification": "Order W4S for the standard-type assembly or W4S-P012 for the retention-type assembly. Check the actual seal construction against revision B4 sheets 1 and 2."
       },
       "notes": "Choose matching contact finishes and check each wire against both the contact and the standard N-seal insulation limits.",
       "lengthMm": 30.94,
@@ -847,6 +877,16 @@
           ]
         },
         {
+          "title": "TE Connectivity drawing C-DT06-4S-XXXX",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://www.deutschconnectors.com.au/amfile/file/download/file/440/product/16029/",
+          "locator": "Exact ordering rows on both sheets, separate standard and retention lock requirements, and wire-entry cavity order.",
+          "lastTechnicalReview": "2026-12-12",
+          "documentNumber": "C-DT06-4S-XXXX",
+          "revision": "B4"
+        },
+        {
           "title": "TE DEUTSCH DT popular components",
           "kind": "datasheet",
           "authority": "manufacturer",
@@ -890,9 +930,9 @@
       "details": {
         "connectorModification": "Shrink boot adapter (E008)",
         "contactSize": 16,
-        "secondaryLock": "W4S",
+        "secondaryLock": "W4S / W4S-P012 by seal construction",
         "sealCode": "N",
-        "lockQualification": "W4S is a separately ordered standard lock. See the manufacturer drawing for the recommended alternate W4S-P012.",
+        "lockQualification": "Order W4S for the standard-type assembly or W4S-P012 for the retention-type assembly. Check the actual seal construction against revision B4 sheets 1 and 2.",
         "basePartNumber": "DT06-4S"
       },
       "insulationMinMm": 2.23,
@@ -2242,6 +2282,16 @@
           "url": "https://www.te.com/en/product-CAT-D487-W416.html",
           "locator": "Exact order number and position count. Standard housing roles only.",
           "lastTechnicalReview": "2026-12-12"
+        },
+        {
+          "title": "TE Connectivity drawing C-DT06-4S-XXXX",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "url": "https://www.deutschconnectors.com.au/amfile/file/download/file/440/product/16029/#page=2",
+          "locator": "Sheet 2 note 9 identifies the standard-type lock. Refer to sheet 1 for the retention-type lock.",
+          "lastTechnicalReview": "2026-12-12",
+          "documentNumber": "C-DT06-4S-XXXX",
+          "revision": "B4"
         }
       ],
       "color": "Orange",
@@ -2253,7 +2303,7 @@
         "positions": 4,
         "housing": "socket plug"
       },
-      "notes": "Use the lock identified for the exact housing and seal revision. This is a separate catalog item."
+      "notes": "Use with the standard-type assembly. Identify the actual seal construction using drawing revision B4 before ordering."
     },
     {
       "schemaVersion": 1,
@@ -2532,12 +2582,14 @@
           "lastTechnicalReview": "2026-12-12"
         },
         {
-          "title": "TE DT06-2S-XXXX",
+          "title": "TE Connectivity drawing C-DT06-2S-XXXX",
           "kind": "drawing",
           "authority": "manufacturer",
-          "url": "https://www.lvelectronics.com/images/pdf/DT06-2S-P012.pdf",
-          "locator": "Assembly notes recommend the separately ordered seal-retention lock.",
-          "lastTechnicalReview": "2026-12-12"
+          "url": "https://www.autoelectricalaustralia.com.au/amfile/file/download/file/443/product/13932/",
+          "locator": "Note 1 recommends the separately ordered seal-retention lock.",
+          "lastTechnicalReview": "2026-12-12",
+          "documentNumber": "C-DT06-2S-XXXX",
+          "revision": "D6"
         }
       ],
       "color": "Green",
@@ -2583,12 +2635,14 @@
           "lastTechnicalReview": "2026-12-12"
         },
         {
-          "title": "TE DT06-4S-XXXX",
+          "title": "TE Connectivity drawing C-DT06-4S-XXXX",
           "kind": "drawing",
           "authority": "manufacturer",
-          "url": "https://datasheet.lcsc.com/datasheet/pdf/6d7aa862562be34cc0535ddc43d570d1.pdf?productCode=C5333568",
-          "locator": "Assembly notes recommend the separately ordered seal-retention lock.",
-          "lastTechnicalReview": "2026-12-12"
+          "url": "https://www.deutschconnectors.com.au/amfile/file/download/file/440/product/16029/",
+          "locator": "Sheet 1 Note 1 specifies this green lock for the retention-type assembly. Sheet 2 lists the standard-type lock.",
+          "lastTechnicalReview": "2026-12-12",
+          "documentNumber": "C-DT06-4S-XXXX",
+          "revision": "B4"
         }
       ],
       "color": "Green",
@@ -2601,7 +2655,7 @@
         "housing": "socket plug",
         "sealRetention": true
       },
-      "notes": "Use the lock identified for the exact housing and seal revision. This is a separate catalog item."
+      "notes": "Use with the retention-type assembly. Identify the actual seal construction using drawing revision B4 before ordering."
     },
     {
       "schemaVersion": 1,

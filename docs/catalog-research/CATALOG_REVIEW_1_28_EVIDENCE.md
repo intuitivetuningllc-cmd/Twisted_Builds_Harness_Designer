@@ -2,6 +2,8 @@
 
 Reviewed December 12, 2026. The offline pack records carry the detailed source locator, manufacturer number, exact suffix, and drawing revision where used. The new catalog has 61 additions and ten candidate updates to existing identities. Existing profiles review updates in Parts Library. The private supplier index, photographs and starter archives stay outside the repository.
 
+The latest **DT06-2S-XXXX D6** confirms the earlier two-way cavity order and W2S-P012 recommendation. **DT06-4S-XXXX B4** confirms the same four-way numbered layouts and distinguishes W4S for standard assemblies and W4S-P012 for retention-type assemblies. These assemblies can share the same order number during the transition. Check the actual seal and cap construction before choosing the four-way lock. The original drawing revisions remain attached to the normalized identification views. [TE D6 drawing, manufacturer copy](https://www.autoelectricalaustralia.com.au/amfile/file/download/file/443/product/13932/) · [TE B4 drawing, manufacturer copy](https://www.deutschconnectors.com.au/amfile/file/download/file/440/product/16029/)
+
 ## Verified additions
 
 | Family | New order numbers or distinct groups | Manufacturer evidence and scope |
