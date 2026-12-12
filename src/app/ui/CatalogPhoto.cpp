@@ -28,6 +28,7 @@
 #include <QUndoStack>
 #include <QVBoxLayout>
 
+#include <algorithm>
 #include <functional>
 #include <utility>
 
@@ -189,6 +190,8 @@ CatalogPhoto catalogPhoto(const QJsonObject &part)
 PreviewPair::PreviewPair(QWidget *left, QWidget *right, QWidget *parent)
     : QWidget(parent), m_layout(new QBoxLayout(QBoxLayout::LeftToRight, this))
 {
+    // The side-by-side layout must be allowed to shrink to its stacked width.
+    setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     m_layout->setContentsMargins(0, 0, 0, 0);
     m_layout->addWidget(left, 1);
     m_layout->addWidget(right, 1);
@@ -197,7 +200,10 @@ PreviewPair::PreviewPair(QWidget *left, QWidget *right, QWidget *parent)
 void PreviewPair::resizeEvent(QResizeEvent *event)
 {
     QWidget::resizeEvent(event);
-    m_layout->setDirection(event->size().width() < 400 ? QBoxLayout::TopToBottom : QBoxLayout::LeftToRight);
+    const int sideBySideMinimum = m_layout->itemAt(0)->minimumSize().width()
+        + m_layout->itemAt(1)->minimumSize().width() + m_layout->spacing();
+    m_layout->setDirection(event->size().width() < std::max(400, sideBySideMinimum)
+        ? QBoxLayout::TopToBottom : QBoxLayout::LeftToRight);
 }
 
 PictureButton::PictureButton(QWidget *parent) : QPushButton(parent)

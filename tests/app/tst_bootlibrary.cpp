@@ -4386,9 +4386,9 @@ private slots:
             QCOMPARE(catalogPhoto(dtm).image.size(), QSize(1600, 800));
             QVERIFY(catalogPhoto(dtm).image.textKeys().isEmpty());
             QVERIFY(catalogPhoto(otherMaker).image.isNull());
-            split->setSizes({420, 660});
+            split->setSizes({split->width() - 600, 600});
             QTRY_VERIFY(photo->mapToGlobal(QPoint()).x() < pinout->mapToGlobal(QPoint()).x());
-            split->setSizes({760, 295});
+            split->setSizes({split->width() - 300, 300});
             QTRY_VERIFY(photo->mapToGlobal(QPoint()).y() < pinout->mapToGlobal(QPoint()).y());
             open(photo, u"Product photo"_s, u"DTM04-4P"_s);
             open(pinout, u"Documented connector pinout"_s, u"DTM04-4P"_s);
