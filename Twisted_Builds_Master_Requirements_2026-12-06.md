@@ -1,5 +1,7 @@
 # Twisted Builds Harness Designer — Master Requirements and RapidHarness Review
 
+> **Current checkpoint · December 12, 2026** — CatalogReview1.25 is ready for six customer checks in §39.92. Both packages match build `bb94b81`. The bundled library now has 434 distinct records. §39.92 corrects the §39.91 splice breakdown. The 1.23 and 1.24 results remain 7/7 PASS each. Previous checkpoint headings are historical.
+
 > **Current checkpoint · December 12, 2026** — CatalogReview1.24 customer acceptance is **7/7 PASS** (§39.89). §39.90 is the next assignment for CatalogReview1.25. Continue 089 and improve product recognition under 093. Previous pending status is superseded for these seven tests only.
 
 > **Current checkpoint · December 12, 2026** — §39.88 records the independent CatalogReview1.24 delivery review and seven pending customer checks. §39.87 identifies the packaged build. The seven CatalogReview1.23 passes in §39.84 stand. Library completion remains open under 089 and §39.86. Earlier checkpoint headings are historical.
@@ -5356,7 +5358,7 @@ The clean fork feature branch fast-forwarded to `d9cbb835f34254985d059c68c931db1
 | Tape & Wrap | 6 | 6 | 6 | 0 | Thickness, overlap and installed material evidence. |
 | Lacing & Ties | 3 | 3 | 3 | 0 | More orderable stock and verified installed stack data. |
 | Crimp Terminations | 2 | 2 | 2 | 0 | Forks, ferrules and per-barrel crimp windows. |
-| Splices & Shield Terminations | 3 | 5 | 5 | 0 | Added JS-12-00 and JS-16-00 housings. The size-12 stamped pin entry and wider shield terminations remain open. |
+| Splices & Shield Terminations | 3 | 5 | 3 | 2 | Corrected in §39.92. Added JS-12-00 and JS-16-00 housings. The size-12 stamped pin entry and wider shield terminations remain open. |
 | Adhesives | 2 | 2 | 2 | 0 | Additional materials and process qualification. |
 | Mounting Hardware | 3 | 3 | 3 | 0 | 151-01457 minimum-diameter conflict and additional mount styles. |
 | **Total** | **203** | **434** | **403** | **31** | **431 source-backed identities and three preexisting conflicted profiles.** |
@@ -5379,3 +5381,28 @@ The [next CI run](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harne
 Both downloaded files matched GitHub's digests and passed CRC, extraction and build ID checks. The portable ZIP contains 192 entries, with 29 x64 PE headers checked. The test ZIP contains 38 entries, including eight intact projects and 25 screenshots. The exact extracted EXE repeated the packaged export byte for byte. Verified all 434 compiled identities, 13 category counts, and each of the 231 new records' sources and technical details against the approved packs. The blank assignment fixture and completed sample use the same P064 and Jiffy workflow and contain zero wires. The six new customer checks in START_HERE.md are pending.
 
 **Next dependency.** Review the 81 exact-part exceptions and 37 wildcard patterns in §39.86, starting with exact HD30/HDP20 insert, termination and accessory drawings. Continue the unverified PRO 8 B wire-entry view and make the reviewed PMU-24, Trombetta and AMP EFI device definitions independently reviewable when the applicable exact interfaces are substantiated. The 3,000–4,000-identity goal and previous outstanding tests remain open. See [customer instructions](docs/CATALOG_REVIEW_1_25.md) for the pending 1.25 checks.
+
+### 39.92 — CatalogReview1.25 delivery review and six customer checks (December 12, 2026)
+
+**Status.** The verified Windows x64 preview from §39.91 is ready for customer testing. All six results below are pending. Retain §39.84 and §39.89, including the accepted red wire with white tracer in Dark theme. No repeat of those checks is requested. Keep [issue #2](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/issues/2) open. This is a fork preview on `feature/catalog-stage-2a`. Keep upstream proposals small, independently reviewable and cross-platform under §39.73.
+
+**Independent verification.** Matched [run 48986085272](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/48986085272) to `bb94b81b383ae1dd5eab14a2e5988913c9e19519`. Read the job logs for Windows x64, Ubuntu 24.04 x64 and macOS 15 Intel. Each reports 23/23 passing. The alternate core-only PRO 8 job was skipped. Windows includes native Qt and packaged executable checks. Linux and macOS used offscreen Qt for the GUI suites. This review inspected the binary, saved evidence and CI logs without launching another interactive Windows session.
+
+Both ZIPs matched §39.91 and the CI artifact sizes, SHA-256 digests, all entry CRCs and BUILD-COMMIT.txt. The application has 192 entries and all 29 PE headers are x64. The projects archive has 38 entries. Parsed and checked all eight .tbh archives and verified the 25 PNGs. START_HERE.md matches the [pinned test instructions](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/bb94b81b383ae1dd5eab14a2e5988913c9e19519/docs/CATALOG_REVIEW_1_25.md) after normalizing line endings. The assignment starter has an unassigned one-position connector and an unassigned splice. The completed comparison has the nine-position P064 plug and JS-12-00. Both have no wires or BOM extras.
+
+**Catalog audit and correction.** Matched all 15 active JSON resources inside the packaged executable to the source at the build commit. The 203 earlier identities and 231 new identities have no manufacturer and part-number overlap. Both research packs together and the two reviewed packs have identical sets of proposed identities. The 231 additions are 120 connectors, 82 contacts, five plugs, eight boots, 14 backshells and two splice housings. This is the bundled baseline. Individual saved profiles may differ.
+
+The §39.91 Splices & Shield Terminations row originally reported five selectable and zero catalog-only. The [selection regression](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/blob/bb94b81b383ae1dd5eab14a2e5988913c9e19519/tests/app/tst_bootlibrary.cpp#L855-L886) withholds 346656-000 and 775210-000. The corrected row is **five total, three selectable and two catalog-only**. CN1020-000 and the two Jiffy housings are selectable. The overall counts remain 403 selectable and 31 catalog-only, consisting of one wire, 28 boots and backshells and two shield terminations.
+
+**Pictures and testing materials.** 135 records have enlargeable product illustrations. Four use part-specific artwork and 131 use representative views. Seven verified connector pinouts remain separate. The other 292 records use component-type art. The packaged 151-01493 illustration shows the strap extended, whereas the customer's reference shows the strap upright. Ask for visual feedback separately from control behavior in Test 4. The companion `CatalogReview1.25_Test_Guide.html` includes six unchanged screenshots, an offline lookup of all 231 additions, numbered steps, notes and Copy results. Checked HTML anchors, image bytes, lookup rows, filtering and report and clipboard logic. Screenshot 11 shows a legacy full-library comparison and is used only for Help 107. Its counts do not apply to the 1.25 batch.
+
+| Test | What to do | Pass if | Customer result |
+|---|---|---|---|
+| 1 | Review CatalogReview1.25 parts. If updates are offered, cancel, reopen, apply approved additions, confirm Parts Library with OK and restart. | Stock 1.24 offers 231. Accepted additions remain and are absent from the next missing list. A current fresh 434-record profile can report no changes. | Pending |
+| 2 | Check HDP26-24-91SN-P064, HDP24-24-91PN-P064, 1062-12-0166, 114019, HD30-18BT-90-BK and 2428-015-1805. | The P064 pair show nine positions each and reference each other. The other four are in their correct categories. Boot and backshell remain catalog-only. | Pending |
+| 3 | Use a working copy of CatalogReview125_Assignment_Test.tbh. Assign the P064 plug and JS-12-00, check BOM Parts, save and reopen. | Nine schematic positions and one of each housing remain. No extra contacts, tools or wires appear. | Pending |
+| 4 | Compare clamp 151-01493 in Light and Dark, resize, close with Esc, and compare 151-01439 and 151-01457. | Whole picture remains visible, row selection survives and variants are distinct. The 151-01457 diameter dispute stays visible in details. | Pending |
+| 5 | Enlarge the JS-12-00 product picture and the DTM04-4P verified pinout. | Jiffy is identified as representative with a source. The DTM shows the independent four-cavity wire-entry diagram. | Pending |
+| 6 | Search Help → Error Codes for 107. | The text explains clicking the part name, comparing Existing and Incoming side by side and leaving Apply unchecked to keep existing values. | Pending |
+
+**Remaining work.** Collect the six results before the next customer handoff. Continue §39.86 and §39.91 library work, including the 81 exact-part exceptions, 37 patterns, HD30/HDP20 fit and drawing evidence, PRO 8 B wire-entry evidence and wider product picture coverage. The long-term 3,000–4,000 target and 550 diagnostic mapping or retirement reviews remain open.
