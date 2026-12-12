@@ -4336,9 +4336,17 @@ private slots:
                 connect(&driver, &QTimer::timeout, &dialog, [&] {
                     auto *modal = QApplication::activeModalWidget();
                     if (auto *browser = qobject_cast<QFileDialog *>(modal); browser && !selectedFile) {
-                        browser->selectFile(path);
+                        auto *filename = browser->findChild<QLineEdit *>(u"fileNameEdit"_s);
+                        auto *buttons = browser->findChild<QDialogButtonBox *>();
+                        auto *open = buttons ? buttons->button(QDialogButtonBox::Open) : nullptr;
+                        if (!filename || !open) return;
+                        browser->setDirectory(inputs.path());
                         selectedFile = true;
-                        QMetaObject::invokeMethod(browser, "accept", Qt::QueuedConnection);
+                        // A reused file dialog may still be loading its directory model.
+                        QTimer::singleShot(150, browser, [filename, open, path] {
+                            filename->setText(path);
+                            QTimer::singleShot(0, open, &QPushButton::click);
+                        });
                     } else if (auto *warning = qobject_cast<QMessageBox *>(modal)) {
                         rejected = !expectedError.isEmpty() && warning->text().contains(expectedError);
                         warning->reject();

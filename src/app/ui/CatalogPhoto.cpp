@@ -249,6 +249,7 @@ CatalogPhotoPane::CatalogPhotoPane(QUndoStack *history, QWidget *parent)
     controls->addWidget(m_choose);
     controls->addWidget(m_remove);
     layout->addLayout(controls);
+    layout->addStretch();
     m_choose->setAutoDefault(false);
     m_remove->setAutoDefault(false);
     m_remove->setAccessibleName(m_remove->text());
@@ -273,6 +274,9 @@ void CatalogPhotoPane::refresh()
     m_enlarge->setText(available ? tr("Enlarge product photo") : QString());
     m_enlarge->setEnabled(available);
     m_enlarge->setVisible(available);
+    // Keep the pane heading at the top when there is no thumbnail to fill it.
+    auto *column = static_cast<QVBoxLayout *>(layout());
+    column->setStretch(column->count() - 1, available ? 0 : 1);
     m_status->setText(available ? m_photo.credit : tr("Product photo unavailable"));
     m_choose->setText(m_photo.local ? tr("Replace local photo…") : tr("Choose local photo…"));
     m_choose->setAccessibleName(m_choose->text());
