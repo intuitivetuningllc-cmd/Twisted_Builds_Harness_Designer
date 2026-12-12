@@ -4148,6 +4148,267 @@ private slots:
         QCOMPARE(dialog.library(), library);
     }
 
+    void reviewedManufacturerCatalogRoundTrip()
+    {
+        namespace cat = io::catalog;
+        const auto before = catalogReview124();
+        QCOMPARE(before.catalogParts.size(), size_t(203));
+        auto library = before;
+        for (const auto &path : libraryStore::bundledCatalogReview125Paths()) {
+            QFile pack(path);
+            QVERIFY(pack.open(QIODevice::ReadOnly));
+            const auto bytes = pack.readAll();
+            const auto preview = cat::previewPack(bytes, library);
+            QVERIFY2(preview.error.isEmpty(), qPrintable(preview.error));
+            for (const auto &row : preview.rows) QCOMPARE(row.change, cat::Change::Add);
+            library = cat::apply(library, preview);
+            const auto repeat = cat::previewPack(bytes, library);
+            QVERIFY2(repeat.error.isEmpty(), qPrintable(repeat.error));
+            for (const auto &row : repeat.rows) QCOMPARE(row.change, cat::Change::Duplicate);
+            QCOMPARE(cat::apply(library, repeat), library);
+        }
+        QCOMPARE(library, libraryStore::defaultLibrary());
+        QSet<QPair<QString,QString>> identities;
+        for (const auto &part : library.catalogParts) {
+            const auto key = qMakePair(part.value(u"manufacturer").toString().toCaseFolded(),
+                part.value(u"partNumber").toString().toCaseFolded());
+            QVERIFY(!identities.contains(key));
+            identities.insert(key);
+        }
+        QCOMPARE(identities.size(), 434);
+        QVERIFY(!identities.contains({u"te connectivity"_s,u"0462-004-1631"_s}));
+
+        const auto plug = u"HDP26-24-91SN-P064"_s;
+        const auto receptacle = u"HDP24-24-91PN-P064"_s;
+        for (const auto &pair : {qMakePair(plug, receptacle), qMakePair(receptacle, plug)}) {
+            const auto *record = documentedConnector(library, u"TE Connectivity"_s, pair.first);
+            QVERIFY(record);
+            QCOMPARE(record->value(u"cavityCount").toInt(), 9);
+            QVERIFY(record->value(u"physicalFaces").toArray().isEmpty());
+            const auto mates = record->value(u"compatibleMates").toArray();
+            QCOMPARE(mates.size(), 1);
+            QCOMPARE(mates.first().toObject().value(u"partNumber").toString(), pair.second);
+            QVERIFY(compatibleConnectorAccessories(library, *record, u"backshell").empty());
+        }
+
+        Document doc;
+        doc.model()->setUserLibrary(library);
+        Harness harness;
+        harness.info.name = u"CatalogReview1.25 manufacturer parts"_s;
+        auto connector = testing::connector(u"hdp20"_s, 1);
+        connector.label = u"HDP20 sample"_s;
+        harness.connectors.push_back(connector);
+        Splice splice;
+        splice.id = u"jiffy"_s;
+        splice.label = u"Jiffy housing sample"_s;
+        harness.splices.push_back(splice);
+        harness.schematic.placements[connector.id].position = {120, 80};
+        harness.schematic.placements[splice.id].position = {440, 140};
+        doc.model()->reset(harness);
+
+        ConnectorPanel connectorPanel(&doc);
+        connectorPanel.setConnector(connector.id);
+        auto *number = named<QLineEdit>(connectorPanel, u"Connector part number"_s);
+        QVERIFY(number);
+        bool sawNine = false;
+        QTimer::singleShot(0, &connectorPanel, [&] {
+            auto *notice = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+            QVERIFY(notice);
+            const auto close = qScopeGuard([&] { if (!sawNine) notice->reject(); });
+            QVERIFY(notice->text().contains(u"9 positions documented"));
+            for (auto *button : notice->buttons()) {
+                if (button->text() != u"Use schematic positions") continue;
+                sawNine = true;
+                button->click();
+                break;
+            }
+        });
+        QVERIFY(chooseHousingField(number, plug));
+        QVERIFY(sawNine);
+        QCOMPARE(doc.model()->harness().connectors.front().pins.size(), size_t(9));
+        QCOMPARE(doc.model()->harness().connectors.front().partNumber, plug);
+
+        SplicePanel splicePanel(&doc);
+        splicePanel.setSplice(splice.id);
+        auto *choose = named<QPushButton>(splicePanel, u"Choose Splice from Catalog…"_s);
+        if (!choose) {
+            for (auto *button : splicePanel.findChildren<QPushButton *>())
+                if (button->text() == u"Choose Splice from Catalog…") choose = button;
+        }
+        QVERIFY(choose);
+        bool picked = false;
+        QTimer::singleShot(0, &splicePanel, [&] {
+            auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            QVERIFY(dialog);
+            const auto close = qScopeGuard([&] { if (!picked) dialog->reject(); });
+            auto *picker = dialog->findChild<CatalogPicker *>();
+            auto *buttons = dialog->findChild<QDialogButtonBox *>();
+            QVERIFY(picker && buttons);
+            auto *search = named<QLineEdit>(*picker, u"Search catalog choices"_s);
+            QVERIFY(search);
+            search->setText(u"JS-12-00"_s);
+            QCOMPARE(results(*picker)->count(), 1);
+            QVERIFY(selectChoice(*picker, results(*picker)->item(0)->data(Qt::UserRole).toString()));
+            picked = true;
+            buttons->button(QDialogButtonBox::Ok)->click();
+        });
+        choose->click();
+        QVERIFY(picked);
+
+        QTemporaryDir temp;
+        QVERIFY(temp.isValid());
+        const auto output = qEnvironmentVariable("TBH_PRO8_EVIDENCE_DIR", temp.path());
+        const auto file = QDir(output).filePath(u"CatalogReview125_Manufacturer_Parts.tbh"_s);
+        QString error;
+        QVERIFY2(doc.saveAs(file, &error), qPrintable(error));
+        Document reopened;
+        reopened.model()->setUserLibrary({});
+        QVERIFY2(reopened.open(file, &error), qPrintable(error));
+        const auto &saved = reopened.model()->harness();
+        QCOMPARE(saved.connectors, doc.model()->harness().connectors);
+        QCOMPARE(saved.splices, doc.model()->harness().splices);
+        QVERIFY(saved.wires.empty());
+        for (const auto &ref : {saved.connectors.front().extra.value(u"catalogRef").toString(),
+                               saved.splices.front().extra.value(u"catalogRef").toString()})
+            QVERIFY(catalogPartByReference(reopened.model()->library(), ref));
+        const auto bom = bom::buildBom(saved, reopened.model()->library());
+        QCOMPARE(bom.parts.size(), size_t(2));
+        for (const auto &pn : {plug, u"JS-12-00"_s}) {
+            QVERIFY(std::any_of(bom.parts.begin(), bom.parts.end(), [&](const auto &row) {
+                return row.partNumber == pn && row.quantity == 1;
+            }));
+        }
+    }
+
+    void reviewedManufacturerUpdateExistingProfile()
+    {
+        namespace cat = io::catalog;
+        auto prior = catalogReview124();
+        QCOMPARE(prior.catalogParts.size(), size_t(203));
+        const auto full = libraryStore::defaultLibrary();
+        const auto part = [&](QStringView pn) {
+            const auto it = std::find_if(full.catalogParts.begin(), full.catalogParts.end(), [&](const auto &p) {
+                return p.value(u"partNumber").toString() == pn;
+            });
+            return it == full.catalogParts.end() ? QJsonObject{} : *it;
+        };
+        auto locked = part(u"HDP26-24-91SN-P064");
+        const auto removed = part(u"114018");
+        QVERIFY(!locked.isEmpty() && !removed.isEmpty());
+        locked.remove(u"packVersion");
+        locked[u"notes"] = u"Retain local housing notes"_s;
+        locked[u"locked"] = true;
+        prior.catalogParts.push_back(locked);
+        const QJsonObject custom{{u"schemaVersion"_s,1},{u"category"_s,u"contacts-seals-plugs"_s},
+            {u"type"_s,u"contact"_s},{u"manufacturer"_s,u"Fixture"_s},{u"partNumber"_s,u"CR125-LOCAL"_s}};
+        prior.catalogParts.push_back(custom);
+        prior.libraryExtra[u"deletedCatalogIdentities"] = QJsonArray{cat::identity(removed)};
+        QString error;
+        QVERIFY2(libraryStore::saveUserLibrary(prior, &error), qPrintable(error));
+        QCOMPARE(libraryStore::loadUserLibrary(&error), prior);
+        LibraryDialog library(prior);
+        auto *page = library.findChild<CatalogPage *>();
+        QVERIFY(page);
+        auto *update = named<QPushButton>(*page, u"Update Library"_s);
+        if (!update) {
+            for (auto *button : page->findChildren<QPushButton *>())
+                if (button->text() == u"Update Library") update = button;
+        }
+        QVERIFY(update && update->menu());
+        QAction *action = nullptr;
+        for (auto *item : update->menu()->actions())
+            if (item->text() == u"Review CatalogReview1.25 parts") action = item;
+        QVERIFY(action);
+        const auto inspect = [&](bool apply) {
+            bool inspected = false;
+            bool summary = false;
+            QTimer::singleShot(0, &library, [&] {
+                auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+                QVERIFY(dialog);
+                const auto close = qScopeGuard([&] { if (!inspected) dialog->reject(); });
+                auto *rows = named<QTableWidget>(*dialog, u"Import decisions"_s);
+                auto *buttons = dialog->findChild<QDialogButtonBox *>();
+                QVERIFY(rows && buttons);
+                QCOMPARE(rows->rowCount(), 231);
+                int additions = 0;
+                for (int i=0; i<rows->rowCount(); ++i) {
+                    const auto label = rows->item(i,3)->text();
+                    const bool checked = rows->item(i,0)->checkState() == Qt::Checked;
+                    if (label.contains(u"HDP26-24-91SN-P064")) {
+                        QVERIFY(rows->item(i,4)->text().contains(u"locked"));
+                        QVERIFY(!checked);
+                    } else if (label.contains(u"114018")) {
+                        QVERIFY(rows->item(i,4)->text().contains(u"Previously deleted"));
+                        QVERIFY(!checked);
+                    } else {
+                        QCOMPARE(rows->item(i,2)->text(), u"Missing"_s);
+                        QVERIFY(checked);
+                        ++additions;
+                    }
+                }
+                QCOMPARE(additions, 229);
+                inspected = true;
+                if (!apply) { dialog->reject(); return; }
+                QTimer::singleShot(0, &library, [&] {
+                    if (auto *notice = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+                        summary = notice->text().contains(u"229 record(s) added, 0 changed");
+                        notice->accept();
+                    }
+                });
+                buttons->button(QDialogButtonBox::Apply)->click();
+            });
+            action->trigger();
+            return inspected && (!apply || summary);
+        };
+        QVERIFY(inspect(false));
+        QCOMPARE(library.library(), prior);
+        QVERIFY(inspect(true));
+        QCOMPARE(libraryStore::loadUserLibrary(&error), prior);
+        library.accept();
+        QVERIFY2(libraryStore::saveUserLibrary(library.library(), &error), qPrintable(error));
+        const auto saved = libraryStore::loadUserLibrary(&error);
+        QCOMPARE(saved.catalogParts.size(), size_t(434));
+        for (const auto &record : prior.catalogParts)
+            QVERIFY(std::find(saved.catalogParts.begin(), saved.catalogParts.end(), record) != saved.catalogParts.end());
+        QVERIFY(std::none_of(saved.catalogParts.begin(), saved.catalogParts.end(), [&](const auto &p) {
+            return cat::identity(p) == cat::identity(removed);
+        }));
+        LibraryDialog reopened(saved);
+        auto *reopenedPage = reopened.findChild<CatalogPage *>();
+        QVERIFY(reopenedPage);
+        for (const auto &path : libraryStore::bundledCatalogReview125Paths()) {
+            QFile file(path);
+            QVERIFY(file.open(QIODevice::ReadOnly));
+            const auto preview = cat::previewPack(file.readAll(), saved);
+            QVERIFY2(preview.error.isEmpty(), qPrintable(preview.error));
+            // The ordinary import preview detects the same remaining deleted
+            // identity. The bundled reviewer restores it only by explicit choice.
+            for (const auto &row : preview.rows)
+                if (row.change == cat::Change::Add) QCOMPARE(cat::identity(row.incoming), cat::identity(removed));
+        }
+        QAction *repeat = nullptr;
+        for (auto *button : reopenedPage->findChildren<QPushButton *>()) {
+            if (!button->menu()) continue;
+            for (auto *item : button->menu()->actions())
+                if (item->text() == u"Review CatalogReview1.25 parts") repeat = item;
+        }
+        QVERIFY(repeat);
+        bool noDefaults = false;
+        QTimer::singleShot(0, &reopened, [&] {
+            auto *modal = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            QVERIFY(modal);
+            const auto close = qScopeGuard([&] { modal->reject(); });
+            auto *rows = named<QTableWidget>(*modal, u"Import decisions"_s);
+            QVERIFY(rows);
+            QCOMPARE(rows->rowCount(), 2);
+            noDefaults = rows->item(0,0)->checkState() != Qt::Checked && rows->item(1,0)->checkState() != Qt::Checked;
+        });
+        repeat->trigger();
+        QVERIFY(noDefaults);
+        QCOMPARE(reopened.library(), saved);
+        QVERIFY(QFile::remove(libraryStore::userLibraryPath()));
+    }
+
     void dtmKeyDOfflinePackCustomerWorkflow()
     {
         // Same delivered bytes, copied out of the test-only resource to exercise
