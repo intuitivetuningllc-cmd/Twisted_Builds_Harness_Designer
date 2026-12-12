@@ -25,6 +25,7 @@
 #include "layout/LayoutItems.h"
 #include "layout/LayoutView.h"
 #include "ui/CatalogIllustration.h"
+#include "ui/CatalogProductPicture.h"
 #include "ui/LibraryDialog.h"
 #include "ui/MainWindow.h"
 #include "ui/ProblemsPanel.h"
@@ -4055,6 +4056,96 @@ private slots:
             QVERIFY(!id.isEmpty());
             QVERIFY(catalogPartByReference(reopened.model()->library(), id));
         }
+    }
+
+    void expandableCatalogProductPictures()
+    {
+        const auto library = libraryStore::defaultLibrary();
+        const auto output = qEnvironmentVariable("TBH_PRO8_EVIDENCE_DIR");
+        int illustrated = 0;
+        QSet<QString> clampAssets;
+        QList<QImage> clamps;
+        for (const auto &part : library.catalogParts) {
+            const auto picture = catalogProductPicture(part);
+            if (picture.image.isNull()) continue;
+            ++illustrated;
+            QVERIFY(io::catalog::isWebUrl(picture.referenceUrl));
+            QVERIFY(!picture.referenceLocator.isEmpty());
+            QCOMPARE(picture.image.size(), QSize(880,460));
+            if (part.value(u"type") == u"clamp"_s) {
+                clampAssets.insert(picture.assetKey);
+                for (const auto &other : clamps) QVERIFY(other != picture.image);
+                clamps.push_back(picture.image);
+            }
+        }
+        QCOMPARE(illustrated, 135);
+        QCOMPARE(clampAssets.size(), 3);
+        Theme theme;
+        const auto originalTheme = theme.mode();
+        const auto resetTheme = qScopeGuard([&] { theme.setMode(originalTheme); });
+        LibraryDialog dialog(library);
+        dialog.resize(1130, 720);
+        dialog.show();
+        auto *page = dialog.findChild<CatalogPage *>();
+        QVERIFY(page);
+        auto *table = named<QTableWidget>(*page, u"Catalog results"_s);
+        auto *search = named<QLineEdit>(*page, u"Search parts and sources"_s);
+        auto *details = named<QTextBrowser>(*page, u"Catalog part details"_s);
+        QVERIFY(table && search && details);
+        const auto select = [&](const QString &pn) {
+            search->setText(pn);
+            for (int i=0; i<table->rowCount(); ++i) {
+                if (table->item(i,2)->text() != pn) continue;
+                table->selectRow(i);
+                return true;
+            }
+            return false;
+        };
+        const auto checkDialog = [&](const QString &pn, const QString &file) {
+            QVERIFY(select(pn));
+            auto *button = [&] {
+                for (auto *item : page->findChildren<QPushButton *>())
+                    if (item->text() == u"Enlarge product picture…") return item;
+                return static_cast<QPushButton *>(nullptr);
+            }();
+            QVERIFY(button && button->isVisible());
+            QVERIFY(details->toPlainText().contains(u"Original Twisted Builds artwork"));
+            QVERIFY(details->document()->find(u"Enlarge verified pinout"_s).isNull());
+            bool inspected = false;
+            QTimer::singleShot(0, &dialog, [&] {
+                auto *preview = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+                QVERIFY(preview);
+                const auto close = qScopeGuard([&] { preview->reject(); });
+                QVERIFY(preview->windowTitle().contains(pn));
+                auto *image = named<QWidget>(*preview, u"Product picture"_s);
+                QVERIFY(image);
+                preview->resize(410, 350);
+                QTest::qWait(30);
+                const int narrow = image->width();
+                preview->resize(740, 480);
+                QTest::qWait(30);
+                QVERIFY(image->width() > narrow);
+                QCOMPARE(image->grab().toImage().pixelColor(image->width()/2, image->height()/2).isValid(), true);
+                if (!output.isEmpty()) QVERIFY(preview->grab().save(QDir(output).filePath(file)));
+                inspected = true;
+            });
+            button->setFocus();
+            QTest::keyClick(button, Qt::Key_Space);
+            QVERIFY(inspected);
+            QCOMPARE(table->item(table->selectedItems().front()->row(),2)->text(), pn);
+        };
+        theme.setMode(Theme::Mode::Light);
+        checkDialog(u"151-01493"_s, u"15-clamp-light.png"_s);
+        theme.setMode(Theme::Mode::Dark);
+        checkDialog(u"151-01493"_s, u"16-clamp-dark.png"_s);
+        checkDialog(u"JS-12-00"_s, u"17-jiffy-housing-dark.png"_s);
+        QVERIFY(select(u"DTM04-4P"_s));
+        QVERIFY(!details->document()->find(u"Enlarge verified pinout"_s).isNull());
+        QVERIFY(!details->toPlainText().contains(u"Jiffy Splice"));
+        search->setText(u"no-exact-record-matches"_s);
+        QCOMPARE(table->rowCount(), 0);
+        QVERIFY(!details->toPlainText().contains(u"Original Twisted Builds artwork"));
+        QCOMPARE(dialog.library(), library);
     }
 
     void dtmKeyDOfflinePackCustomerWorkflow()

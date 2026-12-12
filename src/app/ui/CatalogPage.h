@@ -32,6 +32,7 @@ public:
     void reviewImport(const QByteArray &data, bool pack = false, bool legacy = false, bool missingOnly = false);
 
 private:
+    bool eventFilter(QObject *watched, QEvent *event) override;
     void updateTable();
     void showDetails();
     void edit(bool copy, bool add);
@@ -60,6 +61,7 @@ private:
     QLineEdit *m_temperature;
     QLabel *m_matchCount;
     QPushButton *m_relevance;
+    QPushButton *m_productPicture = nullptr;
     QTableWidget *m_table;
     QTextBrowser *m_details;
     int m_sortColumn = -1;
