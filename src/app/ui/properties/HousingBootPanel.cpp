@@ -29,47 +29,6 @@ QString baseNumber(const QJsonObject &record)
     return record.value(u"details").toObject().value(u"basePartNumber").toString();
 }
 
-bool linked(const QJsonObject &a, const QJsonObject &b)
-{
-    // Require a direct manufacturer-specific relationship. An ordering suffix
-    // or matching position count never implies an interchangeable housing.
-    return a.value(u"manufacturer") == b.value(u"manufacturer")
-        && a.value(u"type").toString() == u"connector" && b.value(u"type").toString() == u"connector"
-        && (baseNumber(a) == b.value(u"partNumber").toString()
-            || baseNumber(b) == a.value(u"partNumber").toString());
-}
-
-bool hasWireEntry(const QJsonObject &record)
-{
-    if (!connectorCatalogError(record).isEmpty() || record.value(u"cavities").toArray().isEmpty())
-        return false;
-    for (const auto &view : record.value(u"physicalFaces").toArray())
-        if (view.toObject().value(u"view").toString() == u"wire-entry") return true;
-    return false;
-}
-
-bool mappedPair(const QJsonObject &a, const QJsonObject &b)
-{
-    if (!linked(a, b) || !hasWireEntry(a) || !hasWireEntry(b)
-        || a.value(u"cavities") != b.value(u"cavities")
-        || a.value(u"keyCode") != b.value(u"keyCode")
-        || a.value(u"contacts") != b.value(u"contacts")
-        || a.value(u"family") != b.value(u"family")) return false;
-    const auto lock = a.value(u"details").toObject().value(u"secondaryLock").toString();
-    if (lock.isEmpty() || lock != b.value(u"details").toObject().value(u"secondaryLock").toString())
-        return false;
-    for (const auto &left : a.value(u"compatibleMates").toArray()) {
-        const auto mate = left.toObject();
-        for (const auto &right : b.value(u"compatibleMates").toArray()) {
-            const auto candidate = right.toObject();
-            if (mate.value(u"manufacturer") == candidate.value(u"manufacturer")
-                && mate.value(u"partNumber") == candidate.value(u"partNumber")
-                && mate.value(u"kind") == candidate.value(u"kind")) return true;
-        }
-    }
-    return false;
-}
-
 bool hasBoot(const Connector &c)
 {
     return !c.extra.value(u"bootPartNumber").toString().isEmpty()
@@ -185,13 +144,12 @@ void HousingBootPanel::refresh()
                                                          : tr("%1 — %2").arg(number, modification), number);
         };
         addHousing(*record);
-        for (const auto &part : library.catalogParts) {
-            if (linked(*record, part)
-                && targetRecord(library, *record, part.value(u"partNumber").toString()) == &part
-                && mappedPair(*record, part))
-                addHousing(part);
+        const ConnectorBootIndex index(library);
+        for (const auto *part : index.variants(*record)) {
+            if (targetRecord(library, *record, part->value(u"partNumber").toString()) == part)
+                addHousing(*part);
         }
-        for (const auto *boot : assignableConnectorBoots(library, *record)) {
+        for (const auto *boot : index.assignable(*record, *c)) {
             const auto number = boot->value(u"partNumber").toString();
             const auto identity = catalogReference(*boot);
             m_boot->addItem(tr("%1 — %2 (%3)").arg(number, boot->value(u"manufacturer").toString(),
@@ -254,7 +212,7 @@ void HousingBootPanel::chooseBoot(int row)
         const auto ref = m_boot->itemData(row).toString();
         const auto *part = catalogPartByReference(library, ref);
         if (!record || !part || c->deviceMember) { refresh(); return; }
-        const auto options = assignableConnectorBoots(library, *record);
+        const auto options = ConnectorBootIndex(library).assignable(*record, *c);
         if (std::find(options.begin(), options.end(), part) == options.end()) { refresh(); return; }
         edited.extra[u"bootPartNumber"] = part->value(u"partNumber");
         edited.extra[u"bootCatalogRef"] = ref;
@@ -275,13 +233,13 @@ bool HousingBootPanel::handleVariantChoice(const QString &partNumber)
     const auto *record = documentedConnector(library, *c);
     if (!record) return false;
     const auto *target = targetRecord(library, *record, partNumber);
-    if (!target || !linked(*record, *target)) return false;
+    if (!target || !linkedConnectorHousings(*record, *target)) return false;
     const auto kept = [&](const QString &reason) {
         m_variantMessage = tr("Housing remains %1. %2").arg(model->find<Connector>(m_id)->partNumber, reason);
         refresh();
         return true;
     };
-    if (!mappedPair(*record, *target) || !canSwitch(*c, *record)) {
+    if (!mappedConnectorHousings(*record, *target) || !canSwitch(*c, *record)) {
         return kept(tr("Check the verified cavity mapping, saved pin labels and assigned accessories before switching."));
     }
     const Connector before = *c;

@@ -480,6 +480,7 @@ CatalogSelection catalogSelection(const Library &library, const QJsonObject &par
         && catalogPartByReference(library, ref)) return {Path::Lacing, {}};
     const bool boot = partType(part) == u"connector-boot";
     if (partType(part) == u"backshell" || boot) {
+        const auto bootIndex = boot ? std::optional{ConnectorBootIndex(library)} : std::nullopt;
         QStringList contexts;
         const auto targets = partStrings(part, u"compatibleConnectors");
         for (const auto &housing : library.catalogParts) {
@@ -487,7 +488,11 @@ CatalogSelection catalogSelection(const Library &library, const QJsonObject &par
                 continue;
             if (!connectorTarget(housing) || documentedConnector(library, housing.value(u"manufacturer").toString(), partNumber(housing)) != &housing)
                 continue;
-            if (chosen(compatibleConnectorAccessories(library, housing, partType(part))))
+            const auto routes = bootIndex ? bootIndex->adapted(housing) : std::vector<ConnectorBootRoute>{};
+            const bool adapted = std::any_of(routes.begin(), routes.end(), [&](const auto &route) {
+                return catalogReference(*route.boot) == ref;
+            });
+            if (adapted || chosen(bootIndex ? bootIndex->exact(housing) : compatibleConnectorAccessories(library, housing, partType(part))))
                 contexts << housing.value(u"manufacturer").toString() + u' ' + partNumber(housing);
         }
         if (!contexts.isEmpty()) return {boot ? Path::ConnectorBoot : Path::Backshell, contexts};
@@ -543,6 +548,7 @@ Library usedLibraryEntries(const Harness &harness, const Library &library)
         terminals.insert(f.terminalPartNumber.trimmed());
     Library used;
     QSet<QString> refs;
+    std::optional<ConnectorBootIndex> bootIndex;
     for (const auto &segment : harness.layoutSegments)
         for (const auto &layer : segment.protectionLayers)
             refs.insert(layer.extra.value(u"installedLacingCatalogRef").toString());
@@ -552,7 +558,10 @@ Library usedLibraryEntries(const Harness &harness, const Library &library)
         refs.insert(c.extra.value(u"bootCatalogRef").toString());
         if (const auto *record = documentedConnector(library, c)) {
             refs.insert(catalogReference(*record));
-            for (const auto type : {QStringView(u"connector-boot"), QStringView(u"backshell"), QStringView(u"contact"),
+            if (!bootIndex) bootIndex.emplace(library);
+            for (const auto *boot : bootIndex->assignable(*record, c))
+                refs.insert(catalogReference(*boot));
+            for (const auto type : {QStringView(u"backshell"), QStringView(u"contact"),
                                     QStringView(u"connector-seal"), QStringView(u"cavity-plug")}) {
                 for (const auto *accessory : compatibleConnectorAccessories(library, *record, type))
                     refs.insert(catalogReference(*accessory));

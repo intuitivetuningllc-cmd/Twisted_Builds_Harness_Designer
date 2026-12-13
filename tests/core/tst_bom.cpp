@@ -36,6 +36,59 @@ class TestBom : public QObject
     Q_OBJECT
 
 private slots:
+    void bootRequiresExactSelectedBackshell()
+    {
+        const auto evidence = [](const QString &field, const QStringList &variants) {
+            return QJsonObject{{u"authority"_s, u"manufacturer"_s}, {u"url"_s, u"https://example.org/drawing"_s},
+                {u"fields"_s, QJsonArray{field}}, {u"applicableVariants"_s, QJsonArray::fromStringList(variants)}};
+        };
+        const auto record = [](const QString &category, const QString &type, const QString &number) {
+            return QJsonObject{{u"category"_s, category}, {u"type"_s, type}, {u"partNumber"_s, number},
+                {u"manufacturer"_s, u"Maker"_s}, {u"verification"_s, u"source-backed"_s}};
+        };
+        const auto housing = record(u"connectors"_s, u"connector"_s, u"H70-A"_s);
+        auto backshell = record(u"boots-backshells"_s, u"backshell"_s, u"A70"_s);
+        backshell[u"compatibleConnectors"] = QJsonArray{u"H70-A"_s};
+        backshell[u"sources"] = QJsonArray{evidence(u"compatibleConnectors"_s, {u"H70-A"_s})};
+        auto boot = record(u"boots-backshells"_s, u"connector-boot"_s, u"B70"_s);
+        boot[u"bootKind"] = u"70-degree"_s;
+        boot[u"compatibleConnectors"] = QJsonArray{u"H70-A"_s};
+        boot[u"details"] = QJsonObject{{u"requiredBackshells"_s, QJsonArray{catalogReference(backshell)}}};
+        boot[u"sources"] = QJsonArray{evidence(u"compatibleConnectors"_s, {u"H70-A"_s}),
+            evidence(u"details.requiredBackshells"_s, {u"A70"_s})};
+        Library library;
+        library.catalogParts = {housing, backshell, boot};
+        const ConnectorBootIndex boots(library);
+        QCOMPARE(boots.status(housing), ConnectorBootStatus::ViaAdapter);
+        QVERIFY(boots.exact(housing).empty());
+        QCOMPARE(boots.adapted(housing).size(), size_t(1));
+        Harness h;
+        h.connectors = {connector(u"c"_s, 2)};
+        auto &c = h.connectors.front();
+        c.partNumber = u"H70-A"_s;
+        c.manufacturer = u"Maker"_s;
+        c.extra[u"catalogRef"] = catalogReference(housing);
+        c.extra[u"bootPartNumber"] = u"B70"_s;
+        c.extra[u"bootCatalogRef"] = catalogReference(boot);
+        QVERIFY(boots.assignable(housing, c).empty());
+        QVERIFY(!findPart(buildBom(h, library), PartCategory::Boot, u"B70"_s));
+        c.backshellPartNumber = u"A70"_s;
+        QVERIFY(boots.assignable(housing, c).empty());
+        c.extra[u"backshellCatalogRef"] = catalogReference(backshell);
+        QCOMPARE(boots.assignable(housing, c).size(), size_t(1));
+        const auto ordered = buildBom(h, library);
+        const auto *bootLine = findPart(ordered, PartCategory::Boot, u"B70"_s);
+        const auto *backshellLine = findPart(ordered, PartCategory::Backshell, u"A70"_s);
+        QVERIFY(bootLine && backshellLine);
+        QCOMPARE(bootLine->quantity, 1);
+        QCOMPARE(backshellLine->quantity, 1);
+        c.backshellPartNumber = u"A70-OTHER"_s;
+        QVERIFY(boots.assignable(housing, c).empty());
+        auto ambiguous = library;
+        ambiguous.catalogParts.push_back(backshell);
+        QCOMPARE(ConnectorBootIndex(ambiguous).status(housing), ConnectorBootStatus::Unverified);
+    }
+
     void singlePoleIntegralContact()
     {
         // One wire, two one-piece connectors and zero loose terminals.

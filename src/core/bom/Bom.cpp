@@ -293,6 +293,7 @@ Bom buildBom(const Harness &harness, const Library &library)
         return endsWithFactoryWires.contains(id) && !endsWithBuiltWires.contains(id);
     };
     PartCounter parts;
+    std::optional<ConnectorBootIndex> bootIndex;
     for (const Connector &c : harness.connectors) {
         const auto *record = catalogConnectorRecord(library, c);
         const bool header = !c.extra.value(u"catalogRef").toString().isEmpty() && record
@@ -332,7 +333,8 @@ Bom buildBom(const Harness &harness, const Library &library)
             const auto *housing = documentedConnector(library, c);
             bool exact = false;
             if (boot && housing && boot->value(u"partNumber").toString() == bootNumber) {
-                const auto choices = assignableConnectorBoots(library, *housing);
+                if (!bootIndex) bootIndex.emplace(library);
+                const auto choices = bootIndex->assignable(*housing, c);
                 exact = std::find(choices.begin(), choices.end(), boot) != choices.end();
             }
             if (exact) {
