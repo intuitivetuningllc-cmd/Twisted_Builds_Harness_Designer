@@ -277,7 +277,7 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
             current->moveSection(current->visualIndex(8), current->visualIndex(7) + 1);
         } else {
             // Keep identity and connector-specific columns visible beside the detail pane.
-            const int visibleFirst[] = {2, 1, 7, 8};
+            const int visibleFirst[] = {2, 7, 8, 1};
             for (int visual = 0; visual < 4; ++visual)
                 current->moveSection(current->visualIndex(visibleFirst[visual]), visual);
         }
@@ -332,7 +332,7 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     m_pinoutCaption->setWordWrap(true);
     m_pinoutCaption->setTextFormat(Qt::PlainText);
     pinoutLayout->addWidget(m_pinoutCaption);
-    detailLayout->addWidget(m_pinout, 2);
+    detailLayout->addWidget(m_pinout, 1);
     detailLayout->addWidget(m_details, 1);
     auto *split = new QSplitter(Qt::Horizontal, this);
     split->addWidget(m_table);

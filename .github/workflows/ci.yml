@@ -406,6 +406,10 @@ jobs:
           $initialMode = [TbhLabelDisplay]::Current()
           try {
             $rule = New-NetFirewallRule -DisplayName "TBH offline portable test $env:GITHUB_RUN_ID" -Direction Outbound -Action Block -Program $exe -Profile Any
+            foreach ($fixture in @('CatalogReview130_Connector_References.tbh','CatalogReview130_DTP_Boot.tbh')) {
+              & .github/scripts/verify-windows-startup.ps1 -Exe $exe -Project (Join-Path $pro8 $fixture) -PreviewName $previewName |
+                Tee-Object -FilePath (Join-Path $pro8 ("130-startup-" + $fixture + ".txt"))
+            }
             $blank = Join-Path $pro8 'Pro8_Blank_Test.tbh'
             $definition = 'resources/device-library/ecumaster-emu-pro-8-v1.json'
             $portableFailures = @()

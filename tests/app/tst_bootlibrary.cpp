@@ -791,6 +791,9 @@ private slots:
 
     void catalogBootabilityAndPublicLinks()
     {
+        const auto testProfile = QCoreApplication::applicationName();
+        QCoreApplication::setApplicationName(testProfile + u"-bootability"_s);
+        const auto restoreProfile = qScopeGuard([&] { QCoreApplication::setApplicationName(testProfile); });
         const auto stock = libraryStore::defaultLibrary();
         const ConnectorBootIndex boots(stock);
         const auto exact = [&](const QString &pn) {
@@ -820,10 +823,7 @@ private slots:
         QVERIFY(isCatalogPublicLink(product));
         CatalogLinkRecorder recorder;
         QDesktopServices::setUrlHandler(u"https"_s, &recorder, "open");
-        const auto restore = qScopeGuard([] {
-            QDesktopServices::unsetUrlHandler(u"https"_s);
-            QSettings().remove(u"catalog/bootabilityFilter30"_s);
-        });
+        const auto restore = qScopeGuard([] { QDesktopServices::unsetUrlHandler(u"https"_s); });
         const QStringList invalid{u"file:///secret.png"_s, u"javascript:alert(1)"_s,
             u"data:image/png,a"_s, u"https://user:pass@www.te.com/"_s, u"https://127.0.0.1/"_s,
             u"https://www.te.com:8080/"_s, u"https://service.local/a"_s,
@@ -857,9 +857,12 @@ private slots:
         auto *browser = named<QTextBrowser>(*page, u"Catalog part details"_s);
         auto *filter = named<QComboBox>(*page, u"Bootability filter"_s);
         QVERIFY(search && table && browser && filter);
-        dialog.resize(1220, 820);
+        dialog.resize(1024, 720);
         dialog.show();
         page->restrictToCategory(u"connectors"_s);
+        const auto *headerView = table->horizontalHeader();
+        QCOMPARE(headerView->visualIndex(8), headerView->visualIndex(7) + 1);
+        QVERIFY(headerView->sectionViewportPosition(8) + headerView->sectionSize(8) <= table->viewport()->width());
         filter->setCurrentIndex(filter->findText(u"Yes"_s));
         search->setText(u"DTM06-4S"_s);
         QCOMPARE(table->item(0, 2)->text(), u"DTM06-4S"_s);
