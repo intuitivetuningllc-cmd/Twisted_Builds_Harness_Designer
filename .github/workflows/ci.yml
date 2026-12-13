@@ -176,7 +176,12 @@ jobs:
           New-Item -ItemType Directory -Path $env:TBH_PRO8_EVIDENCE_DIR | Out-Null
           $log = Join-Path $env:RUNNER_TEMP 'windows-ctest.xml'
           ctest --preset release --timeout 180 --output-junit "$log"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $testExit = $LASTEXITCODE
+          $bootLog = 'build/release/tests/tst_bootlibrary-report.txt'
+          if (Test-Path -LiteralPath $bootLog) {
+            Get-Content -LiteralPath $bootLog | Select-String -Pattern '^FAIL|^   Loc:|^Totals:'
+          }
+          if ($testExit -ne 0) { exit $testExit }
           [xml]$results = Get-Content -Raw -LiteralPath $log
           $pro8 = $results.testsuite.testcase | Where-Object { $_.name -eq 'tst_pro8placement' }
           if ($pro8.status -ne 'run' -or $pro8.failure) { throw 'Missing successful PRO 8 placement test in CTest report.' }
