@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ui/CatalogPicker.h"
+#include "ui/ConnectorPreview.h"
 #include "io/CatalogCsv.h"
 
 #include <QCoreApplication>
@@ -159,7 +160,7 @@ QString catalogSourceLinks(const QJsonObject &record)
     QString html;
     QSet<QString> seen;
     const auto link=[&](const QString &url,const QString &caption){
-        if (!io::catalog::isWebUrl(url)||seen.contains(url)) return;
+        if (!isCatalogPublicLink(url)||seen.contains(url)) return;
         seen.insert(url);
         html+=QStringLiteral("<p><a href=\"%1\">%2</a></p>").arg(url.toHtmlEscaped(),caption.toHtmlEscaped());
     };
@@ -189,7 +190,10 @@ std::optional<QString> chooseCatalogPart(QWidget *parent,const QString &title,co
     layout->addWidget(picker,2);
     auto *info=new QTextBrowser(&dialog);
     info->setAccessibleName(detailsName);
-    info->setOpenExternalLinks(true);
+    info->setOpenLinks(false);
+    QObject::connect(info, &QTextBrowser::anchorClicked, &dialog, [&](const QUrl &url) {
+        openCatalogPublicLink(url, &dialog);
+    });
     layout->addWidget(info,1);
     auto *buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel,&dialog);
     layout->addWidget(buttons);

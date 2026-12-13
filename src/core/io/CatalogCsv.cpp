@@ -271,7 +271,7 @@ const std::vector<Field> &fields()
             "Exact manufacturer, partNumber, kind (connector or header), sourceIndex and optional notes."},
         {"physicalFaces", "Documented physical faces JSON", V::Array, "connectors",
             "Drawing-derived normalized outline, insert, keying and labeled cavity coordinates; view and sourceIndex required."},
-        {"bootKind", "Boot kind", V::Text, "boots-backshells", "", "straight 45-degree 90-degree t-breakout y-breakout multi-leg inline-transition"},
+        {"bootKind", "Boot kind", V::Text, "boots-backshells", "", "straight 45-degree 70-degree 90-degree t-breakout y-breakout multi-leg inline-transition"},
         {"compatibleConnectors", "Compatible connectors", V::Array, "boots-backshells contacts-seals-plugs"},
         {"openings", "Openings", V::Array, "boots-backshells", "Objects with label, expandedIdMm and recoveredIdMm; diameters in mm."},
         {"adhesive", "Adhesive type"}, {"construction", "Construction"},
@@ -398,6 +398,45 @@ QString recordError(const QJsonObject &record)
         for (const QJsonValue &url : source.toObject().value(u"alternateUrls").toArray()) {
             if (!url.isString() || !isWebUrl(url.toString()))
                 return Tr::tr("Alternate source URLs must use HTTP or HTTPS.");
+        }
+    }
+    const auto details = record.value(u"details").toObject();
+    const auto backshells = details.value(u"requiredBackshells");
+    if (!backshells.isUndefined()) {
+        const auto ids = backshells.toArray();
+        QSet<QString> used;
+        if (record.value(u"type").toString() != u"connector-boot" || ids.isEmpty())
+            return Tr::tr("Required backshells must name at least one exact catalog identity on a connector boot.");
+        for (const auto &value : ids) {
+            const auto id = value.toString();
+            if (id.isEmpty() || used.contains(id))
+                return Tr::tr("Required backshell identities must be nonempty and unique.");
+            used.insert(id);
+        }
+    }
+    const auto imageLinks = details.value(u"imageLinks");
+    if (!imageLinks.isUndefined()) {
+        if (!imageLinks.isArray() || imageLinks.toArray().size() > 32)
+            return Tr::tr("Product image references must be an array of up to 32 links.");
+        for (const auto &entry : imageLinks.toArray()) {
+            const auto link = entry.toObject();
+            const auto url = link.value(u"url").toString();
+            const auto kind = link.value(u"kind").toString();
+            const auto assurance = link.value(u"evidence").toString();
+            const auto source = link.value(u"sourceIndex").toDouble(-1);
+            const bool supportedKind = assurance == u"exact"
+                && (kind == u"product-page" || kind == u"photo" || kind == u"drawing" || kind == u"cad");
+            if (link.value(u"version").toDouble() != 1 || !isWebUrl(url) || !url.startsWith(u"https://")
+                || (!supportedKind && !(assurance == u"representative" && kind == u"illustrative"))
+                || source < 0 || source >= sources.size() || std::floor(source) != source)
+                return Tr::tr("Product image references need a supported kind, an HTTPS URL and a valid evidence source.");
+            const auto evidence = sources.at(int(source)).toObject();
+            const auto scope = evidence.value(u"applicableVariants").toArray();
+            if (!scope.contains(record.value(u"partNumber")))
+                return Tr::tr("Product image evidence must name this exact manufacturer part number.");
+            const auto status = evidence.value(u"status").toString();
+            if (status == u"blocked" || status == u"broken" || status == u"conflict" || status == u"superseded")
+                return Tr::tr("Product image references cannot use a blocked, conflicting or superseded source.");
         }
     }
     const QJsonArray tests = record.value(u"thermalTests").toArray();

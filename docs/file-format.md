@@ -915,3 +915,27 @@ entered terminal numbers on both new and factory connectors. Older profiles,
 unresolved selections and records without the flag retain their usual checks.
 The existing catalog CSV and embedded JSON carry this value without a schema
 change. Older applications preserve the details but can flag a blank terminal.
+
+### Connector product links and boot evidence
+
+Optional `details.imageLinks` entries use `version: 1`, `kind`, `evidence`,
+`url` and the zero-based `sourceIndex` into the same record's `sources`. The
+source must list the full part number in `applicableVariants`. The types
+`product-page`, `photo`, `drawing` and `cad` use `exact` evidence.
+`illustrative` uses `representative`. Optional `label`, `view` and
+`attribution` are plain text. The catalog opens validated HTTPS links only
+on explicit activation. Keep personal image paths and bytes outside these
+fields and outside project snapshots.
+
+An exact boot lists its housing numbers in `compatibleConnectors` and names
+the housing manufacturer in `details.compatibleConnectorManufacturer` when
+it differs from the boot maker. Optional `details.requiredBackshells` contains
+the stable catalog references of separately selected compatible backshells.
+When this field exists, assignment requires a sourced exact housing to
+backshell to boot path and a matching selected `backshellCatalogRef`. Removing
+the backshell leaves the saved boot visible for review and blocks its
+automatic purchase line. A manufacturer exclusion uses
+`details.bootFitExcluded` only when a manufacturer source names both that
+field and the exact housing. The boot kind `70-degree` preserves the
+manufacturer's distinct exit angle. Nominal dimensions and documented
+housing compatibility alone do not verify installed bundle fit.

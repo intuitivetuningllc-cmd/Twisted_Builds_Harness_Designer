@@ -2,6 +2,7 @@
 #pragma once
 
 #include "io/CatalogCsv.h"
+#include "model/ConnectorCatalog.h"
 
 #include <QWidget>
 
@@ -18,7 +19,6 @@ class QUndoStack;
 
 namespace tbh::app {
 
-class CatalogPhotoPane;
 class PictureButton;
 
 QString catalogCategoryLabel(const QString &key);
@@ -53,21 +53,21 @@ private:
     Read m_read;
     Write m_write;
     Library m_library;
+    std::optional<ConnectorBootIndex> m_bootIndex;
     std::vector<QJsonObject> m_rows;
     QUndoStack *m_history;
     QComboBox *m_categories;
     QComboBox *m_verification;
+    QComboBox *m_bootability;
     QLineEdit *m_search;
     QLineEdit *m_manufacturer;
     QLineEdit *m_family;
     QLineEdit *m_temperature;
     QLabel *m_matchCount;
     QPushButton *m_relevance;
-    QWidget *m_identification = nullptr;
     QWidget *m_pinout = nullptr;
     QLabel *m_identityLabel = nullptr;
     QLabel *m_pinoutCaption = nullptr;
-    CatalogPhotoPane *m_photo = nullptr;
     PictureButton *m_pinoutPicture = nullptr;
     QTableWidget *m_table;
     QTextBrowser *m_details;

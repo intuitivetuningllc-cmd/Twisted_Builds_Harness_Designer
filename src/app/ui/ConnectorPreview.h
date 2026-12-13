@@ -7,7 +7,7 @@
 
 class QWidget;
 class QUrl;
-namespace tbh { struct Library; }
+namespace tbh { struct Library; class ConnectorBootIndex; enum class ConnectorBootStatus; }
 
 namespace tbh::app {
 class Document;
@@ -18,6 +18,11 @@ QString catalogPinoutCaption(const QJsonObject &record);
 // Read-only, source-documented bare-housing view; never assigns project pins.
 void showCatalogConnectorFace(const QJsonObject &record, QWidget *parent);
 QString catalogMateLinks(const Library &library, const QJsonObject &record);
+QString catalogBootStatusLabel(ConnectorBootStatus status);
+QString catalogDescriptionLinks(const Library &library, const QJsonObject &record,
+                                const ConnectorBootIndex *boots = nullptr);
+bool isCatalogPublicLink(const QString &url);
+bool openCatalogPublicLink(const QUrl &url, QWidget *parent = nullptr);
 bool openCatalogMateLink(const QUrl &url, const Library &library, const QJsonObject &record, QWidget *parent);
 QString connectorPreviewTooltip(Document *document, const QString &connectorId, int imageSize = 260);
 }

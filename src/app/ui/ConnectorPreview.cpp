@@ -28,10 +28,13 @@
 #include <QJsonArray>
 #include <QImage>
 #include <QLabel>
+#include <QMessageBox>
 #include <QPainter>
 #include <QPainterPath>
 #include <QPolygonF>
 #include <QResizeEvent>
+#include <QRegularExpression>
+#include <QSet>
 #include <QSignalBlocker>
 #include <QTextBrowser>
 #include <QTransform>
@@ -40,6 +43,7 @@
 
 #include <algorithm>
 #include <array>
+#include <optional>
 #include <tuple>
 
 namespace tbh::app {
@@ -50,7 +54,7 @@ class Tr {
 
 QString htmlLink(const QString &url, const QString &title)
 {
-    if (!io::catalog::isWebUrl(url))
+    if (!isCatalogPublicLink(url))
         return title.toHtmlEscaped();
     return QStringLiteral("<a href=\"%1\">%2</a>").arg(url.toHtmlEscaped(), title.toHtmlEscaped());
 }
@@ -74,8 +78,6 @@ void showMatePreview(const Library &library, const QJsonObject &record, QWidget 
     name->setTextFormat(Qt::PlainText);
     name->setWordWrap(true);
     layout->addWidget(name);
-    auto *photo = new CatalogPhotoPane(nullptr, &dialog);
-    photo->setPart(record);
     auto *pinout = new QWidget(&dialog);
     pinout->setAccessibleName(Tr::tr("Pinout pane"));
     auto *pinLayout = new QVBoxLayout(pinout);
@@ -95,13 +97,14 @@ void showMatePreview(const Library &library, const QJsonObject &record, QWidget 
     caption->setTextFormat(Qt::PlainText);
     caption->setWordWrap(true);
     pinLayout->addWidget(caption);
-    layout->addWidget(new PreviewPair(photo, pinout, &dialog), 3);
+    layout->addWidget(pinout, picture.isNull() ? 0 : 3);
     auto *details = new QTextBrowser(&dialog);
     details->setAccessibleName(Tr::tr("Mating connector sources"));
     details->setOpenLinks(false);
-    QString html = QStringLiteral("<p>%1</p>").arg(record.value(u"description").toString().toHtmlEscaped());
+    QString html = catalogDescriptionLinks(library, record);
+    html += QStringLiteral("<h4>%1</h4>").arg(Tr::tr("Technical references").toHtmlEscaped());
     const auto productUrl = record.value(u"productUrl").toString();
-    if (io::catalog::isWebUrl(productUrl))
+    if (isCatalogPublicLink(productUrl))
         html += QStringLiteral("<p>%1</p>").arg(htmlLink(productUrl, Tr::tr("Manufacturer product page")));
     const auto sources = record.value(u"sources").toArray();
     for (const auto &entry : sources) {
@@ -110,11 +113,9 @@ void showMatePreview(const Library &library, const QJsonObject &record, QWidget 
         html += QStringLiteral("<p>%1 · %2 · %3</p>").arg(htmlLink(link, source.value(u"title").toString(Tr::tr("Source"))),
             source.value(u"revision").toString().toHtmlEscaped(), source.value(u"locator").toString().toHtmlEscaped());
     }
-    html += catalogMateLinks(library, record);
     details->setHtml(html);
     QObject::connect(details, &QTextBrowser::anchorClicked, &dialog, [&](const QUrl &url) {
-        if (!openCatalogMateLink(url, library, record, &dialog) && io::catalog::isWebUrl(url.toString()))
-            QDesktopServices::openUrl(url);
+        if (!openCatalogMateLink(url, library, record, &dialog)) openCatalogPublicLink(url, &dialog);
     });
     layout->addWidget(details, 1);
     auto *back = new QPushButton(Tr::tr("Back"), &dialog);
@@ -561,7 +562,23 @@ QString imageDataUrl(const QImage &image)
 
 QString availableParts(const Harness &harness, const Library &library, const Connector &c, const QJsonObject *record)
 {
-    QString html;
+    const QJsonObject description = record ? *record : QJsonObject{
+        {QStringLiteral("category"), QStringLiteral("connectors")},
+        {QStringLiteral("type"), QStringLiteral("connector")}, {QStringLiteral("description"), c.description}};
+    const ConnectorBootIndex boots(library);
+    QString html = catalogDescriptionLinks(library, description, &boots);
+    html += QStringLiteral("<h4>%1</h4>").arg(Tr::tr("Technical references").toHtmlEscaped());
+    if (record) {
+        const auto drawing = record->value(u"datasheetUrl").toString();
+        if (isCatalogPublicLink(drawing))
+            html += QStringLiteral("<p>%1</p>").arg(htmlLink(drawing, Tr::tr("Datasheet")));
+        for (const auto &entry : record->value(u"sources").toArray()) {
+            const auto source = entry.toObject();
+            const auto url = source.value(u"currentUrl").toString(source.value(u"url").toString());
+            if (isCatalogPublicLink(url))
+                html += QStringLiteral("<p>%1</p>").arg(htmlLink(url, source.value(u"title").toString(Tr::tr("Source"))));
+        }
+    }
     const auto heading = [&](const QString &name) { html += QStringLiteral("<h3>%1</h3>").arg(name.toHtmlEscaped()); };
     const auto none = Tr::tr("No exact documented options in this library.");
     calc::LocalDiameter local;
@@ -594,13 +611,12 @@ QString availableParts(const Harness &harness, const Library &library, const Con
         }
         return QString();
     };
-    heading(Tr::tr("Compatible mating connectors and headers"));
-    const auto mates = record ? catalogMateLinks(library, *record) : QString{};
-    html += mates.isEmpty() ? none.toHtmlEscaped() : mates;
     for (const auto &[type, title] : {std::pair{QStringView(u"connector-boot"), Tr::tr("Compatible molded boots")},
                                      std::pair{QStringView(u"backshell"), Tr::tr("Compatible backshells")}}) {
         heading(title);
-        const auto parts = record ? compatibleConnectorAccessories(library, *record, type) : std::vector<const QJsonObject *>{};
+        const auto parts = !record ? std::vector<const QJsonObject *>{}
+            : type == u"connector-boot" ? boots.assignable(*record, c)
+            : compatibleConnectorAccessories(library, *record, type);
         for (const auto *part : parts) {
             html += QStringLiteral("<p>%1 — %2</p>").arg(htmlLink(part->value(u"productUrl").toString(),
                 part->value(u"partNumber").toString()), part->value(u"description").toString().toHtmlEscaped());
@@ -660,14 +676,166 @@ QString catalogMateLinks(const Library &library, const QJsonObject &record)
     QString html;
     for (qsizetype i = 0; i < mates.size(); ++i) {
         const auto relation = mates.at(i).toObject();
-        const auto name = relation.value(u"manufacturer").toString() + u' ' + relation.value(u"partNumber").toString();
+        QString name = relation.value(u"manufacturer").toString() + u' ' + relation.value(u"partNumber").toString();
         const auto source = sources.at(relation.value(u"sourceIndex").toInt()).toObject();
-        const auto target = exactMate(library, relation)
+        const auto *targetRecord = exactMate(library, relation);
+        const auto key = targetRecord ? targetRecord->value(u"keyCode").toString() : QString();
+        if (!key.isEmpty() && key != u"unlettered") name += Tr::tr(" (key %1)").arg(key);
+        const auto target = targetRecord
             ? QStringLiteral("<a href=\"tbh:mate/%1\">%2</a>").arg(i).arg(name.toHtmlEscaped())
             : Tr::tr("%1 — catalog preview unavailable").arg(name).toHtmlEscaped();
-        const auto evidence = htmlLink(source.value(u"currentUrl").toString(source.value(u"url").toString()), Tr::tr("Mating evidence"));
-        html += QStringLiteral("<p>%1 · %2<br>%3</p>").arg(target, evidence, relation.value(u"notes").toString().toHtmlEscaped());
+        const auto url = source.value(u"currentUrl").toString(source.value(u"url").toString());
+        const auto evidence = isCatalogPublicLink(url) ? htmlLink(url, Tr::tr("Mating evidence")) : QString();
+        if (!html.isEmpty()) html += QStringLiteral("<br>");
+        html += target;
+        if (!evidence.isEmpty()) html += QStringLiteral(" · ") + evidence;
+        if (source.value(u"status").toString() == u"conflict" || record.value(u"verification").toString() == u"conflict"
+            || (targetRecord && targetRecord->value(u"verification").toString() == u"conflict"))
+            html += QStringLiteral(" · <strong>%1</strong>").arg(Tr::tr("Conflicting evidence").toHtmlEscaped());
+        const auto notes = relation.value(u"notes").toString();
+        if (!notes.isEmpty()) html += QStringLiteral("<br>") + notes.toHtmlEscaped();
     }
+    return html;
+}
+
+bool isCatalogPublicLink(const QString &text)
+{
+    const QUrl url(text, QUrl::StrictMode);
+    if (!io::catalog::isWebUrl(text) || url.scheme() != u"https" || url.port(443) != 443
+        || url.authority().contains(u'@')) return false;
+    const auto host = url.host().toLower();
+    static const QRegularExpression publicName(QStringLiteral(R"(^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{1,62}$)"));
+    return publicName.match(host).hasMatch() && host != u"buydeutsch.com" && !host.endsWith(u".buydeutsch.com")
+        && !host.endsWith(u".localhost") && !host.endsWith(u".local") && !host.endsWith(u".internal")
+        && !host.endsWith(u".example") && !host.endsWith(u".invalid") && !host.endsWith(u".test")
+        && !host.endsWith(u".onion") && !host.endsWith(u".arpa");
+}
+
+bool openCatalogPublicLink(const QUrl &url, QWidget *parent)
+{
+    if (!isCatalogPublicLink(url.toString(QUrl::FullyEncoded))) return false;
+    const bool opened = QDesktopServices::openUrl(url);
+    if (!opened && parent)
+        QMessageBox::information(parent, Tr::tr("Open source"), Tr::tr("The browser could not open this link. Use Copy Link Location to open it manually."));
+    return opened;
+}
+
+QString catalogBootStatusLabel(ConnectorBootStatus status)
+{
+    using Status = ConnectorBootStatus;
+    switch (status) {
+    case Status::Exact: return Tr::tr("Yes");
+    case Status::ViaAdapter: return Tr::tr("Via adapter");
+    case Status::Unverified: return Tr::tr("Unverified");
+    case Status::Excluded: return Tr::tr("No");
+    case Status::Inapplicable: return Tr::tr("N/A");
+    }
+    return {};
+}
+
+QString catalogDescriptionLinks(const Library &library, const QJsonObject &record, const ConnectorBootIndex *index)
+{
+    QString html = QStringLiteral("<p>%1</p>").arg(record.value(u"description").toString().toHtmlEscaped());
+    const auto line = [&](const QString &label, const QString &body) {
+        html += QStringLiteral("<p><strong>%1</strong> &nbsp; %2</p>").arg(label.toHtmlEscaped(), body);
+    };
+    const auto details = record.value(u"details").toObject();
+    if (record.value(u"category").toString() == u"connectors") {
+        const auto mates = catalogMateLinks(library, record);
+        line(Tr::tr("Mates with"), mates.isEmpty() ? Tr::tr("No documented relationship.").toHtmlEscaped() : mates);
+        const auto localIndex = index ? std::optional<ConnectorBootIndex>{} : std::optional{ConnectorBootIndex(library)};
+        const auto &boots = index ? *index : *localIndex;
+        QStringList options;
+        const auto bootOption = [](const QJsonObject &boot) {
+            const auto pn = boot.value(u"manufacturer").toString() + u' ' + boot.value(u"partNumber").toString();
+            const auto kind = boot.value(u"bootKind").toString();
+            const auto material = boot.value(u"material").toString();
+            const auto data = boot.value(u"details").toObject();
+            const auto direction = data.value(u"exitDirection").toString(kind);
+            const auto side = data.value(u"connectionSide").toString();
+            QString result = htmlLink(boot.value(u"productUrl").toString(), pn);
+            if (!direction.isEmpty()) result += QStringLiteral(" · ") + direction.toHtmlEscaped();
+            if (!side.isEmpty()) result += QStringLiteral(" · ") + side.toHtmlEscaped();
+            if (!material.isEmpty()) result += QStringLiteral(" · ") + material.toHtmlEscaped();
+            if (data.value(u"nominalCableExitMm").isDouble())
+                result += Tr::tr(" · %1 mm nominal tail opening")
+                    .arg(data.value(u"nominalCableExitMm").toDouble()).toHtmlEscaped();
+            for (const auto &entry : boot.value(u"openings").toArray()) {
+                const auto opening = entry.toObject();
+                if (opening.value(u"expandedIdMm").isDouble() && opening.value(u"recoveredIdMm").isDouble())
+                    result += Tr::tr(" · %1 %2 mm supplied / %3 mm recovered")
+                        .arg(opening.value(u"label").toString()).arg(opening.value(u"expandedIdMm").toDouble())
+                        .arg(opening.value(u"recoveredIdMm").toDouble()).toHtmlEscaped();
+            }
+            if (boot.value(u"serviceMinC").isDouble() && boot.value(u"serviceMaxC").isDouble())
+                result += Tr::tr(" · %1 to %2 °C").arg(boot.value(u"serviceMinC").toDouble())
+                    .arg(boot.value(u"serviceMaxC").toDouble()).toHtmlEscaped();
+            if (const auto note = boot.value(u"notes").toString(); !note.isEmpty()) result += QStringLiteral("<br>") + note.toHtmlEscaped();
+            return result;
+        };
+        for (const auto *boot : boots.exact(record)) options << bootOption(*boot);
+        for (const auto &route : boots.adapted(record)) {
+            const auto back = route.backshell->value(u"manufacturer").toString() + u' '
+                + route.backshell->value(u"partNumber").toString();
+            options << Tr::tr("Via separately selected backshell %1")
+                .arg(htmlLink(route.backshell->value(u"productUrl").toString(), back))
+                + QStringLiteral(" · ") + bootOption(*route.boot);
+        }
+        for (const auto *variant : boots.variants(record)) {
+            for (const auto *boot : boots.exact(*variant))
+                options << Tr::tr("Via separately selected housing %1").arg(variant->value(u"partNumber").toString()).toHtmlEscaped()
+                    + QStringLiteral(" · ") + bootOption(*boot);
+        }
+        if (options.isEmpty()) {
+            using Status = ConnectorBootStatus;
+            const auto status = boots.status(record);
+            options << (status == Status::Excluded ? Tr::tr("Manufacturer excludes a boot for this interface.")
+                : status == Status::Inapplicable ? Tr::tr("No cable-side boot application.")
+                : details.value(u"connectorModification").toString().contains(u"boot adapter", Qt::CaseInsensitive)
+                    ? Tr::tr("Adapter documented · boot unverified.")
+                    : Tr::tr("No exact boot fit is verified.")).toHtmlEscaped();
+        }
+        line(Tr::tr("Boot options"), options.join(QStringLiteral("<br>")));
+    }
+
+    QStringList images, references;
+    QSet<QString> seen;
+    const auto link = [&](QStringList &group, const QString &url, const QString &label) {
+        if (isCatalogPublicLink(url) && !seen.contains(url)) {
+            seen.insert(url);
+            group << htmlLink(url, label);
+        }
+    };
+    const auto sources = record.value(u"sources").toArray();
+    for (const auto &value : details.value(u"imageLinks").toArray()) {
+        const auto image = value.toObject();
+        if (image.value(u"version").toInt() != 1) continue;
+        const int sourceIndex = image.value(u"sourceIndex").toInt(-1);
+        if (sourceIndex < 0 || sourceIndex >= sources.size()) continue;
+        const auto source = sources.at(sourceIndex).toObject();
+        const auto scope = source.value(u"applicableVariants").toArray();
+        const auto status = source.value(u"status").toString();
+        if (!scope.contains(record.value(u"partNumber")) || status == u"blocked" || status == u"broken"
+            || status == u"conflict" || status == u"superseded") continue;
+        const auto state = image.value(u"evidence").toString();
+        const auto kind = image.value(u"kind").toString();
+        const auto view = image.value(u"view").toString();
+        QString caption;
+        if (state == u"exact" && kind == u"product-page") caption = Tr::tr("Product page");
+        else if (state == u"exact" && kind == u"photo") caption = view.isEmpty() ? Tr::tr("Photo") : Tr::tr("Photo · %1").arg(view);
+        else if (state == u"representative" && kind == u"illustrative") caption = Tr::tr("Illustrative image");
+        else if (state == u"exact" && kind == u"drawing") caption = Tr::tr("Drawing");
+        else if (state == u"exact" && kind == u"cad") caption = Tr::tr("CAD");
+        else continue;
+        auto label = image.value(u"label").toString();
+        if (!label.isEmpty()) caption += QStringLiteral(" · ") + label;
+        auto &group = kind == u"drawing" || kind == u"cad" ? references : images;
+        link(group, image.value(u"url").toString(), caption);
+    }
+    link(images, record.value(u"productUrl").toString(), Tr::tr("Manufacturer product page"));
+    line(Tr::tr("Product images"), images.isEmpty() ? Tr::tr("No verified image or exact product page link recorded.").toHtmlEscaped()
+                                              : images.join(QStringLiteral(" · ")));
+    if (!references.isEmpty()) line(Tr::tr("Drawings and models"), references.join(QStringLiteral(" · ")));
     return html;
 }
 
@@ -780,7 +948,10 @@ void showCatalogConnectorFace(const QJsonObject &record, QWidget *parent)
     detail->setWordWrap(true);
     detail->setTextInteractionFlags(Qt::TextBrowserInteraction);
     // Only explicit, validated hyperlinks open the user's external browser.
-    detail->setOpenExternalLinks(true);
+    detail->setOpenExternalLinks(false);
+    QObject::connect(detail, &QLabel::linkActivated, &dialog, [&](const QString &url) {
+        openCatalogPublicLink(QUrl(url, QUrl::StrictMode), &dialog);
+    });
     layout->addWidget(detail);
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close, &dialog);
     QObject::connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
@@ -793,7 +964,7 @@ void showCatalogConnectorFace(const QJsonObject &record, QWidget *parent)
         const auto source = record.value(u"sources").toArray().at(face.value(u"sourceIndex").toInt()).toObject();
         QStringList links;
         const auto addLink = [&](const QString &url, const QString &text) {
-            if (io::catalog::isWebUrl(url)) links << htmlLink(url, text);
+            if (isCatalogPublicLink(url)) links << htmlLink(url, text);
         };
         addLink(source.value(u"currentUrl").toString(source.value(u"url").toString()), Tr::tr("Manufacturer drawing"));
         for (const auto &url : source.value(u"alternateUrls").toArray())
@@ -854,10 +1025,6 @@ void showConnectorPreview(Document *document, const QString &connectorId, QWidge
     if (!c)
         return;
     const auto *record = documentedConnector(model->library(), *c);
-    const auto *identity = catalogConnectorRecord(model->library(), *c);
-    const auto photoPart = identity ? *identity : QJsonObject{
-        {QStringLiteral("manufacturer"), c->manufacturer}, {QStringLiteral("partNumber"), c->partNumber},
-        {QStringLiteral("category"), QStringLiteral("connectors")}};
     QDialog dialog(parent);
     dialog.setWindowTitle(Tr::tr("Physical connector and compatible parts — %1").arg(c->label));
     dialog.resize(930, 745);
@@ -867,8 +1034,6 @@ void showConnectorPreview(Document *document, const QString &connectorId, QWidge
     title->setTextFormat(Qt::PlainText);
     title->setWordWrap(true);
     layout->addWidget(title);
-    auto *photo = new CatalogPhotoPane(nullptr, &dialog);
-    photo->setPart(photoPart);
     auto *pinout = new QWidget(&dialog);
     pinout->setAccessibleName(Tr::tr("Pinout pane"));
     auto *pinoutLayout = new QVBoxLayout(pinout);
@@ -899,7 +1064,7 @@ void showConnectorPreview(Document *document, const QString &connectorId, QWidge
         pinoutLayout->insertWidget(1, viewer, 1);
         viewer->show();
     });
-    layout->addWidget(new PreviewPair(photo, pinout, &dialog), 4);
+    layout->addWidget(pinout, 4);
     auto *caption = new QLabel(viewer);
     caption->setTextFormat(Qt::PlainText);
     caption->setWordWrap(true);
@@ -996,7 +1161,7 @@ void showConnectorPreview(Document *document, const QString &connectorId, QWidge
         if (const auto *source = documentedConnector(model->library(), *c)) {
             if (openCatalogMateLink(url, model->library(), *source, &dialog)) return;
         }
-        if (io::catalog::isWebUrl(url.toString())) QDesktopServices::openUrl(url);
+        openCatalogPublicLink(url, &dialog);
     });
     layout->addWidget(details, 1);
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close, &dialog);

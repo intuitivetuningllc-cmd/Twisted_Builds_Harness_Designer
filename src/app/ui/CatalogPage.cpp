@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ui/CatalogPage.h"
-#include "ui/CatalogIllustration.h"
 #include "ui/CatalogPhoto.h"
-#include "ui/CatalogProductPicture.h"
 #include "ui/ConnectorPreview.h"
 
 #include "LibraryStore.h"
@@ -15,7 +13,6 @@
 #include <QComboBox>
 #include <QCoreApplication>
 #include <QCryptographicHash>
-#include <QDesktopServices>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QFile>
@@ -87,7 +84,7 @@ namespace {
 
 QString link(const QString &url, const QString &name)
 {
-    return cat::isWebUrl(url) ? u"<a href=\"%1\">%2</a>"_s.arg(url.toHtmlEscaped(), name.toHtmlEscaped()) : QString();
+    return isCatalogPublicLink(url) ? u"<a href=\"%1\">%2</a>"_s.arg(url.toHtmlEscaped(), name.toHtmlEscaped()) : QString();
 }
 
 QString displayValue(const QJsonValue &value)
@@ -189,10 +186,10 @@ QString inputText(QWidget *widget)
 
 CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     : QWidget(parent), m_read(std::move(read)), m_write(std::move(write)), m_history(new QUndoStack(this)),
-      m_categories(new QComboBox(this)), m_verification(new QComboBox(this)),
+      m_categories(new QComboBox(this)), m_verification(new QComboBox(this)), m_bootability(new QComboBox(this)),
       m_search(new QLineEdit(this)), m_manufacturer(new QLineEdit(this)), m_family(new QLineEdit(this)),
       m_temperature(new QLineEdit(this)), m_matchCount(new QLabel(this)),
-      m_relevance(new QPushButton(tr("Restore relevance order"), this)), m_table(new QTableWidget(0, 8, this)),
+      m_relevance(new QPushButton(tr("Restore relevance order"), this)), m_table(new QTableWidget(0, 9, this)),
       m_details(new QTextBrowser(this))
 {
     auto *layout = new QVBoxLayout(this);
@@ -221,6 +218,19 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     filters->addWidget(m_verification);
     filters->addWidget(m_matchCount);
     advanced->addWidget(m_relevance);
+    using BootStatus = ConnectorBootStatus;
+    m_bootability->setAccessibleName(tr("Bootability filter"));
+    m_bootability->addItem(tr("Any bootability"), -1);
+    for (auto status : {BootStatus::Exact, BootStatus::ViaAdapter, BootStatus::Unverified,
+                        BootStatus::Excluded, BootStatus::Inapplicable})
+        m_bootability->addItem(catalogBootStatusLabel(status), int(status));
+    const int savedBootFilter = m_bootability->findData(QSettings().value(u"catalog/bootabilityFilter30"_s, -1));
+    m_bootability->setCurrentIndex(std::max(0, savedBootFilter));
+    advanced->addWidget(m_bootability);
+    connect(m_bootability, &QComboBox::currentIndexChanged, this, [this] {
+        QSettings().setValue(u"catalog/bootabilityFilter30"_s, m_bootability->currentData());
+        updateTable();
+    });
     m_relevance->setAutoDefault(false);
     m_relevance->hide();
     connect(m_relevance, &QPushButton::clicked, this, [this] {
@@ -241,23 +251,40 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
 
     m_table->setAccessibleName(tr("Catalog results"));
     m_table->setHorizontalHeaderLabels({tr("Category"), tr("Manufacturer"), tr("Part number"), tr("Family / nominal size"),
-                                        tr("Type"), tr("Verification"), tr("Service °C"), tr("Positions / key")});
+                                        tr("Type"), tr("Verification"), tr("Service °C"), tr("Positions / key"), tr("Bootable")});
     m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_table->setSelectionMode(QAbstractItemView::SingleSelection);
     m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_table->horizontalHeader()->setStretchLastSection(false);
     m_table->horizontalHeader()->setSectionResizeMode(QHeaderView::Interactive);
-    const int widths[] = {120, 140, 145, 160, 115, 100, 105, 175};
+    const int widths[] = {120, 140, 145, 160, 115, 100, 105, 175, 166};
     for (int col = 0; col < m_table->columnCount(); ++col)
         m_table->setColumnWidth(col, widths[col]);
-    const auto header = QSettings().value(u"catalog/resultsHeader16"_s).toByteArray();
-    if (!header.isEmpty())
+    const auto header = QSettings().value(u"catalog/resultsHeader30"_s).toByteArray();
+    if (!header.isEmpty()) {
         m_table->horizontalHeader()->restoreState(header);
+    } else {
+        QTableWidget oldTable(0, 8);
+        if (oldTable.horizontalHeader()->restoreState(QSettings().value(u"catalog/resultsHeader16"_s).toByteArray())) {
+            for (int col = 0; col < oldTable.columnCount(); ++col) {
+                oldTable.setColumnHidden(col, false);
+                m_table->setColumnWidth(col, oldTable.columnWidth(col));
+            }
+            auto *current = m_table->horizontalHeader();
+            auto *old = oldTable.horizontalHeader();
+            for (int visual = 0; visual < oldTable.columnCount(); ++visual)
+                current->moveSection(current->visualIndex(old->logicalIndex(visual)), visual);
+            current->moveSection(current->visualIndex(8), current->visualIndex(7) + 1);
+        }
+    }
     // Do not stretch the last visible section on category switch: retain each user width.
     m_table->horizontalHeader()->setStretchLastSection(false);
-    connect(m_table->horizontalHeader(), &QHeaderView::sectionResized, this, [this] {
-        QSettings().setValue(u"catalog/resultsHeader16"_s, m_table->horizontalHeader()->saveState());
-    });
+    const auto saveHeader = [this] {
+        QSettings().setValue(u"catalog/resultsHeader30"_s, m_table->horizontalHeader()->saveState());
+    };
+    connect(m_table->horizontalHeader(), &QHeaderView::sectionResized, this, saveHeader);
+    connect(m_table->horizontalHeader(), &QHeaderView::sectionMoved, this, saveHeader);
+    m_table->horizontalHeader()->setSectionsMovable(true);
     m_table->horizontalHeader()->setSectionsClickable(true);
     m_table->horizontalHeader()->setSortIndicatorShown(false);
     connect(m_table->horizontalHeader(), &QHeaderView::sectionClicked, this, [this](int column) {
@@ -275,10 +302,7 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
         if (url == QUrl(u"tbh:catalog-pinout"_s)) {
             const auto part = selected();
             showCatalogConnectorFace(part, this);
-        } else if (url == QUrl(u"tbh:catalog-product"_s)) {
-            showCatalogProductPicture(selected(), this);
-        } else if (cat::isWebUrl(url.toString(QUrl::FullyEncoded)))
-            QDesktopServices::openUrl(url);
+        } else openCatalogPublicLink(url, this);
     });
     auto *detailPane = new QWidget(this);
     auto *detailLayout = new QVBoxLayout(detailPane);
@@ -287,7 +311,6 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     m_identityLabel->setTextFormat(Qt::PlainText);
     m_identityLabel->setWordWrap(true);
     detailLayout->addWidget(m_identityLabel);
-    m_photo = new CatalogPhotoPane(m_history, detailPane);
     m_pinout = new QWidget(detailPane);
     m_pinout->setAccessibleName(tr("Pinout pane"));
     auto *pinoutLayout = new QVBoxLayout(m_pinout);
@@ -304,8 +327,7 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     m_pinoutCaption->setWordWrap(true);
     m_pinoutCaption->setTextFormat(Qt::PlainText);
     pinoutLayout->addWidget(m_pinoutCaption);
-    m_identification = new PreviewPair(m_photo, m_pinout, detailPane);
-    detailLayout->addWidget(m_identification, 1);
+    detailLayout->addWidget(m_pinout, 2);
     detailLayout->addWidget(m_details, 1);
     auto *split = new QSplitter(Qt::Horizontal, this);
     split->addWidget(m_table);
@@ -404,19 +426,6 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
         reviewMissingPacks({libraryStore::bundledPro8UpdatePath()}, true);
     });
     packs->addAction(tr("Import an offline pack or CSV…"), this, &CatalogPage::importFile);
-    auto *photos = new QMenu(tr("Install Product Photos"), packs);
-    packs->addMenu(photos);
-    const auto reviewPhotos = [this](const QString &manifest) {
-        if (const auto library = m_read(); library && !manifest.isEmpty())
-            reviewCatalogPhotoBatch(manifest, *library, m_history, this, [this] { showDetails(); });
-    };
-    photos->addAction(tr("Choose photo folder…"), this, [this, reviewPhotos] {
-        const auto folder = QFileDialog::getExistingDirectory(this, tr("Choose a folder with catalog-photos.json"));
-        if (!folder.isEmpty()) reviewPhotos(QDir(folder).filePath(u"catalog-photos.json"_s));
-    });
-    photos->addAction(tr("Choose photo manifest…"), this, [this, reviewPhotos] {
-        reviewPhotos(QFileDialog::getOpenFileName(this, tr("Choose local photo manifest"), {}, tr("JSON manifests (*.json)")));
-    });
     packs->addSeparator();
     packs->addAction(tr("Library storage and backup location…"), this, [this] {
         QMessageBox::information(this, tr("Offline library storage"),
@@ -445,6 +454,7 @@ void CatalogPage::reload()
         if (*current != m_library)
             m_history->clear();
         m_library = std::move(*current);
+        m_bootIndex.emplace(m_library);
         m_rows = cat::records(m_library);
         updateTable();
     }
@@ -462,7 +472,9 @@ void CatalogPage::updateTable()
         const QSignalBlocker preserveWidths(m_table->horizontalHeader());
         const bool showPositions = category().isEmpty() || category() == u"connectors";
         m_table->setColumnHidden(7, !showPositions);
-        if (!showPositions && m_sortColumn == 7) m_sortColumn = -1;
+        m_table->setColumnHidden(8, !showPositions);
+        m_bootability->setVisible(showPositions);
+        if (!showPositions && m_sortColumn >= 7) m_sortColumn = -1;
     }
     m_table->setRowCount(0);
     m_relevance->setVisible(m_sortColumn >= 0);
@@ -475,6 +487,7 @@ void CatalogPage::updateTable()
         m_details->setPlainText(tr("Enter one numeric service temperature in °C."));
         return;
     }
+    const int bootFilter = m_bootability->currentData().toInt();
     std::vector<std::pair<int, size_t>> matches;
     for (size_t i = 0; i < m_rows.size(); ++i) {
         const QJsonObject &part = m_rows[i];
@@ -491,6 +504,8 @@ void CatalogPage::updateTable()
             (validTemperature && (!minimum.isDouble() || !maximum.isDouble()
                                   || temperature < minimum.toDouble() || temperature > maximum.toDouble())))
             continue;
+        if (!m_bootability->isHidden() && bootFilter >= 0 && m_bootIndex &&
+            int(m_bootIndex->status(part)) != bootFilter) continue;
         if (const auto score = cat::searchRelevance(part, m_search->text()))
             matches.emplace_back(*score, i);
     }
@@ -518,7 +533,8 @@ void CatalogPage::updateTable()
                                 catalogFamilyLabel(part), part.value(u"type").toString(),
                                 part.contains(u"native") ? tr("Native record") : part.value(u"verification").toString(u"unreviewed"_s),
                                 minimum.isDouble() || maximum.isDouble()
-                                    ? u"%1 … %2"_s.arg(displayValue(minimum), displayValue(maximum)) : QString(), variant};
+                                    ? u"%1 … %2"_s.arg(displayValue(minimum), displayValue(maximum)) : QString(),
+                                variant, m_bootIndex ? catalogBootStatusLabel(m_bootIndex->status(part)) : QString()};
         for (int column = 0; column < cells.size(); ++column) {
             auto *item = new QTableWidgetItem(cells[column]);
             item->setToolTip(column == 3 && cells[column] != part.value(u"family").toString()
@@ -559,9 +575,8 @@ QJsonObject CatalogPage::selected() const
 void CatalogPage::showDetails()
 {
     const auto part = selected();
-    m_photo->setPart(part);
     m_identityLabel->setVisible(!part.isEmpty());
-    m_identification->setVisible(!part.isEmpty());
+    m_pinout->hide();
     m_pinoutPicture->setPicture({});
     m_pinoutPicture->hide();
     m_pinoutCaption->clear();
@@ -575,25 +590,15 @@ void CatalogPage::showDetails()
     const bool connector = part.value(u"category") == u"connectors"_s;
     m_pinout->setVisible(connector);
     const auto pinout = connector ? catalogConnectorFaceIllustration(part) : QImage{};
+    m_pinout->setMaximumHeight(pinout.isNull() ? m_pinout->sizeHint().height() : QWIDGETSIZE_MAX);
     m_pinoutPicture->setPicture(pinout);
     m_pinoutPicture->setVisible(!pinout.isNull());
     m_pinoutCaption->setText(connector ? catalogPinoutCaption(part) : QString());
-    QString html = u"<h3>%1</h3>"_s.arg(partLabel(part).toHtmlEscaped());
+    QString html = catalogDescriptionLinks(m_library, part, m_bootIndex ? &*m_bootIndex : nullptr);
     if (newerPinoutAvailable(part))
         html += u"<p><b>%1</b></p>"_s.arg(tr("A verified pinout is available in Update Library. Review the existing and incoming values.").toHtmlEscaped());
     if (!pinout.isNull())
         html += u"<p><b><a href=\"tbh:catalog-pinout\">%1</a></b></p>"_s.arg(tr("Enlarge verified pinout…").toHtmlEscaped());
-    const auto mates = connector ? catalogMateLinks(m_library, part) : QString{};
-    if (!mates.isEmpty()) html += u"<h4>%1</h4>"_s.arg(tr("Compatible mating connectors and headers").toHtmlEscaped()) + mates;
-    const auto preview = catalogIllustration(part);
-    if (!preview.caption.isEmpty()) {
-        html += u"<p><b>%1</b></p>"_s.arg(preview.caption.toHtmlEscaped());
-        if (cat::isWebUrl(preview.sourceUrl))
-            html += u"<p>%1</p>"_s.arg(link(preview.sourceUrl,
-                preview.kind == IllustrationKind::ExactDrawing ? tr("Illustration drawing source") : tr("Part documentation (not artwork source)")));
-    }
-    if (!preview.image.isNull() && pinout.isNull())
-        html += u"<p><a href=\"tbh:catalog-product\">%1</a></p>"_s.arg(tr("View technical reference illustration…").toHtmlEscaped());
     html += u"<h4>%1</h4>"_s.arg(tr("Technical documentation").toHtmlEscaped());
     QSet<QString> urls;
     auto appendLink = [&](const QString &url, const QString &label) {
@@ -858,6 +863,7 @@ void CatalogPage::replace(const Library &library)
 {
     m_write(library);
     m_library = library;
+    m_bootIndex.emplace(m_library);
     m_rows = cat::records(library);
     updateTable();
 }
