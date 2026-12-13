@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ui/ConnectorPreview.h"
+#include "ui/PinoutReference.h"
 #include "ui/CatalogPhoto.h"
 
 #include "Document.h"
@@ -83,10 +84,10 @@ void showMatePreview(const Library &library, const QJsonObject &record, QWidget 
     auto *pinLayout = new QVBoxLayout(pinout);
     pinLayout->setContentsMargins(0, 0, 0, 0);
     pinLayout->addWidget(new QLabel(Tr::tr("Pinout"), pinout));
-    const auto picture = catalogConnectorFaceIllustration(record);
+    const auto picture = catalogPinoutIllustration(record);
     if (!picture.isNull()) {
         auto *open = new PictureButton(pinout);
-        open->setText(Tr::tr("Enlarge verified pinout"));
+        open->setText(pinoutActionLabel(pinoutReference(record).kind));
         open->setAccessibleName(open->text());
         open->setPicture(picture);
         pinLayout->addWidget(open, 1);
@@ -140,16 +141,27 @@ void drawFace(QGraphicsScene &scene, const Harness &harness, const Connector &co
         QPolygonF points;
         for (const auto &p : face.value(key).toArray())
             points << pos(p.toObject());
-        scene.addPolygon(points, QPen(QColor(52, 59, 66), 1.5), color);
+        if (!points.isEmpty()) scene.addPolygon(points, QPen(QColor(52, 59, 66), 1.5), color);
     };
     polygon(u"outline", QColor(198, 204, 210));
     polygon(u"insertOutline", QColor(237, 239, 241));
     polygon(u"keyOutline", QColor(141, 149, 157));
     const auto cavities = face.value(u"cavities").toArray();
-    const bool dense = cavities.size() >= 26;
-    const qreal radius = dense ? 7.0 : cavities.size() == 12 ? 15.0 : 20.0;
-    const qreal bandInset = dense ? 1.0 : 2.0;
-    const qreal tracerInset = dense ? 2.0 : 6.0;
+    // Use actual projected separation. Mixed inserts and alphabetic labels
+    // cannot be spaced reliably using only the number of contacts.
+    qreal radius = 19.0;
+    for (qsizetype i = 0; i < cavities.size(); ++i) {
+        const QPointF a = pos(cavities.at(i).toObject());
+        radius = std::min(radius, std::min({a.x(), a.y(), 280-a.x(), 280-a.y()}));
+        for (qsizetype j = 0; j < i; ++j) {
+            const QPointF b = pos(cavities.at(j).toObject());
+            radius = std::min(radius, QLineF(a, b).length() * 0.43);
+        }
+    }
+    radius = std::max(radius, 2.0);
+    const bool dense = radius < 11.0;
+    const qreal bandInset = radius * 0.09;
+    const qreal tracerInset = radius * 0.24;
     for (const auto &value : cavities) {
         const auto cavity = value.toObject();
         const auto label = cavity.value(u"label").toString();
@@ -211,16 +223,25 @@ void drawFace(QGraphicsScene &scene, const Harness &harness, const Connector &co
         const QString detail = text.join(u'\n');
         background->setToolTip(detail);
         if (wires.empty() && pin && pin->isCavityPlug) {
-            scene.addLine(circle.left() + 6, at.y(), circle.right() - 6, at.y(), QPen(Qt::darkGray, 3))->setToolTip(detail);
+            scene.addLine(at.x() - radius * 0.45, at.y() + radius * 0.7, at.x() + radius * 0.45, at.y() + radius * 0.7, QPen(Qt::darkGray, 3))->setToolTip(detail);
         }
         auto *number = scene.addSimpleText(label);
-        number->setBrush(Qt::black);
-        if (dense) {
-            QFont font = number->font();
-            font.setPixelSize(8);
-            number->setFont(font);
+        QFont font = number->font();
+        font.setPixelSize(20);
+        font.setBold(true);
+        number->setFont(font);
+        number->setBrush(QColor(19, 39, 56));
+        const auto box = number->boundingRect();
+        const auto scale = std::min(radius * 1.50 / std::max(1.0, box.width()),
+                                    radius * 1.55 / std::max(1.0, box.height()));
+        number->setScale(scale);
+        number->setPos(at - box.center() * scale);
+        if (!wires.empty()) {
+            const auto inner = radius * 0.64;
+            scene.addEllipse(at.x() - inner, at.y() - inner, 2*inner, 2*inner,
+                             Qt::NoPen, Qt::white)->setToolTip(detail);
+            number->setZValue(1);
         }
-        number->setPos(at.x() - number->boundingRect().width() / 2, at.y() + radius);
         number->setToolTip(detail);
     }
 }
@@ -345,6 +366,102 @@ void drawCatalogFace(QGraphicsScene &scene, const QJsonObject &record, const QJs
         number->setPos(badge - number->boundingRect().center());
         number->setToolTip(Tr::tr("Cavity %1").arg(label));
     }
+}
+
+QString sourceDescription(const QJsonObject &source)
+{
+    QStringList parts;
+    const auto doc = source.value(u"documentNumber").toString();
+    parts << (doc.isEmpty() ? source.value(u"title").toString() : Tr::tr("Drawing %1").arg(doc));
+    const auto rev = source.value(u"revision").toString();
+    if (!rev.isEmpty()) parts << Tr::tr("revision %1").arg(rev);
+    parts << source.value(u"locator").toString();
+    return parts.join(QStringLiteral(" · "));
+}
+
+QString referenceCaption(const QJsonObject &record, const PinoutReference &ref, int index)
+{
+    if (ref.kind == PinoutKind::Pole)
+        return Tr::tr("One electrical path. No molded number or polarity assigned.");
+    if (ref.kind == PinoutKind::Labels)
+        return Tr::tr("Documented labels only. Physical positions are unverified.");
+    const auto face = ref.views.at(index).toObject();
+    if (face.contains(u"sourceIndex")) return faceCaption(record, face);
+    const auto direction = face.value(u"view").toString() == u"mating" ? Tr::tr("Mating face") : Tr::tr("Wire-entry face");
+    const auto text = QStringLiteral("%1 · %2").arg(direction, face.value(u"keying").toString());
+    return ref.kind == PinoutKind::Insert ? Tr::tr("Insert only · %1").arg(text) : text;
+}
+
+bool canOverlayWires(const QJsonObject &record, const PinoutReference &ref, const Connector &connector)
+{
+    if (ref.kind != PinoutKind::Physical || connector.extra.value(u"cavityLabelsUnverified").toBool())
+        return false;
+    // A free-text MPN can locate a diagram, but does not confirm a mapping.
+    return !record.value(u"physicalFaces").toArray().isEmpty()
+        || connector.extra.value(u"catalogRef").toString() == catalogReference(record);
+}
+
+QString projectCaption(const QJsonObject &record, const PinoutReference &ref, int index, const Connector &connector)
+{
+    auto text = referenceCaption(record, ref, index);
+    if (ref.kind == PinoutKind::Insert || (ref.kind == PinoutKind::Physical
+        && !canOverlayWires(record, ref, connector)))
+        text += Tr::tr(" Reference only. Schematic wires are not mapped to this view.");
+    return text;
+}
+
+void drawReference(QGraphicsScene &scene, const QJsonObject &record, const PinoutReference &ref,
+                   int index, const Harness *harness = nullptr, const Connector *connector = nullptr)
+{
+    if (ref.kind == PinoutKind::Physical || ref.kind == PinoutKind::Insert) {
+        const auto face = ref.views.at(index).toObject();
+        if (connector && harness && canOverlayWires(record, ref, *connector)) {
+            drawFace(scene, *harness, *connector, face);
+        } else {
+            auto display = record;
+            display[QStringLiteral("cavities")] = ref.labels;
+            drawCatalogFace(scene, display, face);
+        }
+        return;
+    }
+    scene.clear();
+    scene.setBackgroundBrush(Qt::white);
+    scene.setSceneRect(0, 0, 440, 158);
+    const QColor ink(31, 52, 69);
+    const auto text = [&](const QString &label, qreal x, qreal y, qreal width, int size) {
+        auto *item = scene.addSimpleText(label);
+        auto font = item->font();
+        font.setBold(true);
+        font.setPixelSize(size);
+        item->setFont(font);
+        item->setBrush(ink);
+        const auto rect = item->boundingRect();
+        const auto scale = std::min(1.0, width / std::max(rect.width(), 1.0));
+        item->setScale(scale);
+        item->setPos(QPointF(x, y) - rect.center() * scale);
+    };
+    if (ref.kind == PinoutKind::Labels) {
+        text(Tr::tr("Cavity labels · no position information"), 220, 38, 400, 18);
+        QStringList labels;
+        for (const auto &label : ref.labels) labels << label.toString();
+        for (qsizetype i = 0; i < labels.size(); i += 12)
+            text(labels.mid(i, 12).join(QStringLiteral("   ·   ")), 220, 89 + 30*(i/12), 398, 21);
+        scene.setSceneRect(0, 0, 440, 131 + 30*((labels.size()-1)/12));
+        return;
+    }
+    if (ref.kind != PinoutKind::Pole) return;
+    const bool socket = record.value(u"contacts").toString() == u"female";
+    const auto right = poleTerminationLabel(ref.termination);
+    const QColor copper(177, 90, 33);
+    text(Tr::tr("Single pole"), 220, 22, 400, 17);
+    scene.addLine(84, 77, 356, 77, QPen(copper, 5));
+    scene.addEllipse(69, 62, 30, 30, QPen(ink, 4), socket ? QColor(Qt::white) : copper);
+    if (ref.termination == u"Pin-to-pin")
+        scene.addEllipse(341, 62, 30, 30, QPen(ink, 4), copper);
+    else
+        scene.addRect(341, 62, 30, 30, QPen(ink, 4), QColor(235, 241, 245));
+    text(socket ? Tr::tr("Socket") : Tr::tr("Pin"), 84, 126, 155, 19);
+    text(right, 356, 126, 158, 19);
 }
 
 class CatalogFaceView final : public QGraphicsView {
@@ -511,6 +628,24 @@ QJsonArray reviewedPro8WireEntry(const Connector &connector)
 {
     // The immutable drawing evidence can supplement old project snapshots
     // without replacing their embedded entries or writing to the user library.
+    // The keyed B housing uses the 26-way sheet only. pro8Member has already
+    // checked the device role, source, base functions, labels and exact MPN.
+    if (connector.partNumber == u"1473416-1") {
+        if (!pro8Member(connector) || connector.deviceMember->role != u"B") return {};
+        static const auto b = [] {
+            const auto stock = libraryStore::defaultLibrary();
+            const auto *p = documentedConnector(stock, QStringLiteral("TE Connectivity"), QStringLiteral("1473416-1"));
+            return p ? pinoutReference(*p) : PinoutReference{};
+        }();
+        if (b.kind != PinoutKind::Physical || b.source.value(u"documentNumber").toString() != u"1473416"
+            || b.source.value(u"revision").toString() != u"P") return {};
+        const auto face = b.views.first().toObject();
+        const auto contacts = face.value(u"cavities").toArray();
+        if (face.value(u"view").toString() != u"wire-entry" || contacts.size() != 26) return {};
+        for (qsizetype i = 0; i < contacts.size(); ++i)
+            if (contacts.at(i).toObject().value(u"label").toString() != QString::number(i + 1)) return {};
+        return contacts;
+    }
     static const auto reviewed = [] {
         QFile file(libraryStore::bundledCatalogReview124Path());
         return file.open(QIODevice::ReadOnly) ? io::catalog::previewPack(file.readAll(), {}) : io::catalog::Preview{};
@@ -833,6 +968,12 @@ QString catalogDescriptionLinks(const Library &library, const QJsonObject &recor
         link(group, image.value(u"url").toString(), caption);
     }
     link(images, record.value(u"productUrl").toString(), Tr::tr("Manufacturer product page"));
+    const auto ref = pinoutReference(record);
+    if (ref.kind != PinoutKind::Unverified && !record.contains(u"physicalFaces")) {
+        const auto url = ref.source.value(u"url").toString();
+        if (isCatalogPublicLink(url))
+            line(Tr::tr("Pinout reference"), htmlLink(url, ref.source.value(u"title").toString()));
+    }
     line(Tr::tr("Product images"), images.isEmpty() ? Tr::tr("No verified image or exact product page link recorded.").toHtmlEscaped()
                                               : images.join(QStringLiteral(" · ")));
     if (!references.isEmpty()) line(Tr::tr("Drawings and models"), references.join(QStringLiteral(" · ")));
@@ -898,11 +1039,23 @@ QImage catalogConnectorFaceIllustration(const QJsonObject &record)
     return image;
 }
 
+QImage catalogPinoutIllustration(const QJsonObject &record)
+{
+    const auto ref = pinoutReference(record);
+    if (ref.kind == PinoutKind::Unverified) return {};
+    QGraphicsScene scene;
+    drawReference(scene, record, ref, 0);
+    return faceThumbnail(scene, 510);
+}
+
 QString catalogPinoutCaption(const QJsonObject &record)
 {
-    const auto faces = verifiedCatalogFaces(record);
-    if (!faces.isEmpty()) return faceCaption(record, faces.first().toObject());
+    const auto ref = pinoutReference(record);
+    if (ref.kind != PinoutKind::Unverified) return referenceCaption(record, ref, 0);
     const int count = record.value(u"cavityCount").toInt(int(record.value(u"cavities").toArray().size()));
+    if (record.value(u"type").toString() == u"header" && record.value(u"family").toString() == u"AMP SUPERSEAL 1.0"
+        && count > 0 && !record.value(u"compatibleMates").toArray().isEmpty())
+        return Tr::tr("%1 positions. Header numbering unverified. See Mates with for the plug’s own view.").arg(count);
     if (count == 1) return Tr::tr("1 position documented. Physical pinout unverified.");
     return count > 0 ? Tr::tr("%1 positions documented. Physical pinout unverified.").arg(count)
                      : Tr::tr("Verified physical pinout unavailable.");
@@ -910,8 +1063,9 @@ QString catalogPinoutCaption(const QJsonObject &record)
 
 void showCatalogConnectorFace(const QJsonObject &record, QWidget *parent)
 {
-    const auto faces = verifiedCatalogFaces(record);
-    if (faces.isEmpty()) return;
+    const auto ref = pinoutReference(record);
+    if (ref.kind == PinoutKind::Unverified) return;
+    const auto faces = ref.views;
     QDialog dialog(parent);
     dialog.setWindowTitle(Tr::tr("Documented connector pinout — %1").arg(record.value(u"partNumber").toString()));
     dialog.setWindowFlag(Qt::WindowMaximizeButtonHint, true);
@@ -957,11 +1111,14 @@ void showCatalogConnectorFace(const QJsonObject &record, QWidget *parent)
     QObject::connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
     layout->addWidget(buttons);
     const auto refresh = [&] {
-        const auto face = faces.at(selector->currentIndex()).toObject();
+        const int index = std::max(0, selector->currentIndex());
+        const auto face = faces.at(index).toObject();
         const bool wireEntry = face.value(u"view").toString() == u"wire-entry";
-        caption->setText(QStringLiteral("%1 • %2").arg(wireEntry ? Tr::tr("Wire-entry view (not mating face)") : Tr::tr("Mating view (not wire-entry face)"),
+        if (ref.kind != PinoutKind::Physical) caption->setText(referenceCaption(record, ref, index));
+        else caption->setText(QStringLiteral("%1 • %2").arg(wireEntry ? Tr::tr("Wire-entry view (not mating face)") : Tr::tr("Mating view (not wire-entry face)"),
                                                        face.value(u"keying").toString()));
-        const auto source = record.value(u"sources").toArray().at(face.value(u"sourceIndex").toInt()).toObject();
+        const auto source = face.contains(u"sourceIndex")
+            ? record.value(u"sources").toArray().at(face.value(u"sourceIndex").toInt()).toObject() : ref.source;
         QStringList links;
         const auto addLink = [&](const QString &url, const QString &text) {
             if (isCatalogPublicLink(url)) links << htmlLink(url, text);
@@ -969,13 +1126,16 @@ void showCatalogConnectorFace(const QJsonObject &record, QWidget *parent)
         addLink(source.value(u"currentUrl").toString(source.value(u"url").toString()), Tr::tr("Manufacturer drawing"));
         for (const auto &url : source.value(u"alternateUrls").toArray())
             addLink(url.toString(), Tr::tr("Alternate drawing source"));
+        for (const auto &entry : source.value(u"corroboratingSources").toArray()) {
+            const auto citation = entry.toObject();
+            addLink(citation.value(u"url").toString(), citation.value(u"locator").toString());
+        }
         addLink(record.value(u"productUrl").toString(), Tr::tr("Manufacturer product page"));
         detail->setText(QStringLiteral("<b>%1</b><br>%2<br>%3").arg(
-            Tr::tr("Drawing %1 · revision %2 · %3").arg(source.value(u"documentNumber").toString(),
-                source.value(u"revision").toString(), source.value(u"locator").toString()).toHtmlEscaped(),
+            sourceDescription(source).toHtmlEscaped(),
             links.join(QStringLiteral(" &nbsp; | &nbsp; ")),
             Tr::tr("Normalized identification geometry, not a dimensional drawing or device wiring assignment. Only source-documented views are shown. Resize or maximize to enlarge the live pinout.").toHtmlEscaped()));
-        drawCatalogFace(*scene, record, face);
+        drawReference(*scene, record, ref, index);
         view->fitFace();
     };
     QObject::connect(selector, &QComboBox::currentIndexChanged, &dialog, refresh);
@@ -999,23 +1159,15 @@ QString connectorPreviewTooltip(Document *document, const QString &connectorId, 
                  Tr::tr("ECUMaster reference view — latch up").toHtmlEscaped());
     }
     const auto *record = documentedConnector(model->library(), *c);
-    auto faces = record && connectorCatalogError(*record).isEmpty() ? record->value(u"physicalFaces").toArray() : QJsonArray{};
-    if (faces.isEmpty())
-        return Tr::tr("%1 — physical pinout unavailable. %2").arg(c->partNumber, connectorUnavailable(model->library(), *c, record));
-    const auto face = faces.first().toObject();
+    const auto ref = record ? pinoutReference(*record) : PinoutReference{};
+    if (ref.kind == PinoutKind::Unverified)
+        return Tr::tr("%1 — physical pinout unavailable. %2")
+            .arg(c->partNumber, connectorUnavailable(model->library(), *c, record)).toHtmlEscaped();
     QGraphicsScene scene;
-    drawFace(scene, model->harness(), *c, face);
-    QImage image(imageSize, imageSize, QImage::Format_ARGB32_Premultiplied);
-    image.fill(Qt::white);
-    QPainter painter(&image);
-    scene.render(&painter);
-    painter.end();
-    QByteArray bytes;
-    QBuffer buffer(&bytes);
-    buffer.open(QIODevice::WriteOnly);
-    image.save(&buffer, "PNG");
-    return QStringLiteral("<p>%1</p><img src=\"data:image/png;base64,%2\"><p>%3</p>")
-        .arg(c->partNumber.toHtmlEscaped(), QString::fromLatin1(bytes.toBase64()), faceCaption(*record, face).toHtmlEscaped());
+    drawReference(scene, *record, ref, 0, &model->harness(), c);
+    return QStringLiteral("<p>%1</p><a href='show-face'><img width='%2' src='%3'></a><p>%4</p>")
+        .arg(c->partNumber.toHtmlEscaped()).arg(imageSize)
+        .arg(imageDataUrl(faceThumbnail(scene, imageSize)), projectCaption(*record, ref, 0, *c).toHtmlEscaped());
 }
 
 void showConnectorPreview(Document *document, const QString &connectorId, QWidget *parent)
@@ -1070,7 +1222,8 @@ void showConnectorPreview(Document *document, const QString &connectorId, QWidge
     caption->setWordWrap(true);
     viewerLayout->addWidget(caption);
     QMetaObject::Connection pinSelection;
-    const auto faces = record && connectorCatalogError(*record).isEmpty() ? record->value(u"physicalFaces").toArray() : QJsonArray{};
+    const auto ref = record ? pinoutReference(*record) : PinoutReference{};
+    const auto &faces = ref.views;
     if (pro8Member(*c)) {
         auto *side = new QComboBox(viewer);
         side->setAccessibleName(Tr::tr("PRO 8 view direction"));
@@ -1113,7 +1266,8 @@ void showConnectorPreview(Document *document, const QString &connectorId, QWidge
                 return;
             const bool wireEntry = side->currentIndex() == 1;
             caption->setText(wireEntry
-                ? Tr::tr("%1 · TE 2-1437285-3 rev P, sheet 3 · wire-entry view, latch up").arg(connector->partNumber)
+                ? Tr::tr("%1 · TE 2-1437285-3 rev P, sheet %2 · wire-entry view, latch up")
+                    .arg(connector->partNumber).arg(connector->deviceMember->role == u"B" ? 4 : 3)
                 : Tr::tr("%1 · ECUMaster Pinout v1.0 p. %2 · latch up\n%3")
                     .arg(connector->partNumber).arg(connector->deviceMember->functionPage)
                     .arg(withDiagnostic(DiagnosticCode::DeviceReferenceOrientation,
@@ -1133,18 +1287,23 @@ void showConnectorPreview(Document *document, const QString &connectorId, QWidge
                 pinPicker->setCurrentIndex(index);
         });
         redraw();
-    } else if (!faces.isEmpty()) {
+    } else if (ref.kind != PinoutKind::Unverified) {
+        if (ref.kind != PinoutKind::Physical) {
+            enlarge->setText(pinoutActionLabel(ref.kind));
+            enlarge->setAccessibleName(enlarge->text());
+        }
         auto *selector = new QComboBox(viewer);
         for (const auto &entry : faces)
             selector->addItem(entry.toObject().value(u"view").toString() == u"mating" ? Tr::tr("Mating face") : Tr::tr("Wire-entry face"));
         viewerLayout->addWidget(selector);
+        selector->setVisible(faces.size() > 1);
         auto *scene = new QGraphicsScene(&dialog);
         auto *view = new CatalogFaceView(scene, viewer);
         viewerLayout->addWidget(view, 1);
         const auto refresh = [=] {
-            const auto face = faces.at(selector->currentIndex()).toObject();
-            drawFace(*scene, model->harness(), *c, face);
-            caption->setText(faceCaption(*record, face));
+            const int index = std::max(0, selector->currentIndex());
+            drawReference(*scene, *record, ref, index, &model->harness(), c);
+            caption->setText(projectCaption(*record, ref, index, *c));
             view->fitFace();
         };
         QObject::connect(selector, &QComboBox::currentIndexChanged, &dialog, refresh);

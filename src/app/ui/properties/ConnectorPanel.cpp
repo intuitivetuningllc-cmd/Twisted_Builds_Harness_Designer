@@ -13,6 +13,7 @@
 #include "ui/CatalogPicker.h"
 #include "ui/ConnectorEdits.h"
 #include "ui/ConnectorPreview.h"
+#include "ui/PinoutReference.h"
 #include "ui/PinPatternDialog.h"
 #include "ui/properties/PanelWidgets.h"
 #include "ui/properties/HousingBootPanel.h"
@@ -1070,8 +1071,13 @@ void ConnectorPanel::commitInfoFromFields(bool explicitPick, bool manual)
     }
     if (explicitPick && m_housingBoot->handleVariantChoice(updated.partNumber)) return;
     if (const ConnectorPart *housing = explicitPick ? m_document->model()->library().connectorPart(updated.partNumber) : nullptr) {
+        // A saved schematic-only housing may have gained a drawing since it was selected.
+        const auto ref = housing->extra.value(u"catalogRef");
+        const auto *record = current->extra.value(u"cavityLabelsUnverified").toBool()
+            ? catalogPartByReference(m_document->model()->library(), ref.toString()) : nullptr;
         if (updated.partNumber.trimmed() != current->partNumber.trimmed()
-            || (explicitPick && housing->extra.value(u"catalogRef") != current->extra.value(u"catalogRef"))) {
+            || ref != current->extra.value(u"catalogRef")
+            || (record && pinoutReference(*record).kind == PinoutKind::Physical)) {
             applyHousing(updated, *housing);
             return;
         }
@@ -1091,12 +1097,17 @@ void ConnectorPanel::applyHousing(Connector edited, const ConnectorPart &housing
     const Connector *current = model->find<Connector>(m_id);
     if (!current)
         return;
-    const bool logicalOnly = housing.extra.value(u"cavityLabelsUnverified").toBool();
+    bool logicalOnly = housing.extra.value(u"cavityLabelsUnverified").toBool();
+    auto cavityLabels = housing.cavityLabels;
     m_pendingHousing = housing.partNumber;
     refreshPreview();
     if (logicalOnly) {
         const bool single = housing.cavityLabels.size() == 1;
-        const auto message = single
+        const auto *part = catalogPartByReference(model->library(), housing.extra.value(u"catalogRef").toString());
+        const auto ref = part && part->value(u"partNumber").toString() == housing.partNumber
+            && part->value(u"manufacturer").toString() == housing.manufacturer ? pinoutReference(*part) : PinoutReference{};
+        const bool offered = ref.kind == PinoutKind::Physical && ref.labels.size() == cavityLabels.size();
+        auto message = single
             ? tr("1 position documented for %1. The physical cavity map is not yet available. "
                  "The molded cavity label and viewing direction have not been verified. "
                  "Using this part creates one logical schematic position and retains the existing pin label where possible. "
@@ -1107,16 +1118,35 @@ void ConnectorPanel::applyHousing(Connector edited, const ConnectorPart &housing
                  "Using this part creates logical schematic positions and retains existing pin labels where possible. "
                  "Verify the labels against the manufacturer's exact drawing before wiring or installation.")
                   .arg(housing.partNumber).arg(housing.cavityLabels.size());
+        if (offered) {
+            QStringList names;
+            for (const auto &name : ref.labels) names << name.toString();
+            message = tr("%1 · %2\nDrawing labels in schematic order\n%3\n\n"
+                         "Use drawing labels replaces pin labels in order. Existing connections stay on their pin IDs. "
+                         "Check every wired position before accepting. Use schematic positions keeps current labels where possible.")
+                      .arg(housing.partNumber, catalogPinoutCaption(*part), names.join(QStringLiteral(", ")));
+        } else if (ref.kind != PinoutKind::Unverified) {
+            const auto countText = single ? tr("1 position documented")
+                                          : tr("%1 positions documented").arg(cavityLabels.size());
+            message = tr("%1 · %2\n%3\nOnly schematic positions will be assigned. Check the exact housing drawing before wiring.")
+                      .arg(housing.partNumber, countText, catalogPinoutCaption(*part));
+        }
         QMessageBox choice(QMessageBox::Question,
             single ? tr("Use documented schematic position?") : tr("Use documented schematic positions?"),
             message, QMessageBox::NoButton, this);
+        choice.setTextFormat(Qt::PlainText);
+        auto *mapped = offered ? choice.addButton(tr("Use drawing labels"), QMessageBox::AcceptRole) : nullptr;
         auto *use = choice.addButton(single ? tr("Use schematic position") : tr("Use schematic positions"),
                                      QMessageBox::AcceptRole);
         auto *cancel = choice.addButton(QMessageBox::Cancel);
         choice.setDefaultButton(cancel);
         choice.setEscapeButton(cancel);
         choice.exec();
-        if (choice.clickedButton() != use) {
+        if (mapped && choice.clickedButton() == mapped) {
+            logicalOnly = false;
+            cavityLabels.clear();
+            for (const auto &name : ref.labels) cavityLabels << name.toString();
+        } else if (choice.clickedButton() != use) {
             m_pendingHousing.clear();
             refresh();
             return;
@@ -1146,7 +1176,7 @@ void ConnectorPanel::applyHousing(Connector edited, const ConnectorPart &housing
     std::vector<Pin> pins = resizedPins(current->pins, int(housing.cavityLabels.size()));
     if (!logicalOnly) {
         for (size_t i = 0; i < pins.size(); ++i)
-            pins[i].label = housing.cavityLabels[qsizetype(i)];
+            pins[i].label = cavityLabels[qsizetype(i)];
     }
     const auto lost = wiresLostByPinChange(model->harness(), *current, pins);
     if (!confirmWireRemoval(this, model->harness(), lost, tr("Using housing %1").arg(housing.partNumber))) {
@@ -1227,8 +1257,11 @@ void ConnectorPanel::filterHousings(const QString &query)
         }
         if (housing.extra.value(u"catalogType").toString() == u"header")
             text += tr(" — Board header");
-        if (housing.extra.value(u"cavityLabelsUnverified").toBool())
-            text += tr(" — documented positions only; cavity map unavailable");
+        if (housing.extra.value(u"cavityLabelsUnverified").toBool()) {
+            const auto kind = result.record ? pinoutReference(*result.record).kind : PinoutKind::Unverified;
+            text += kind == PinoutKind::Unverified ? tr(" — documented positions only; cavity map unavailable")
+                                                   : QStringLiteral(" — ") + pinoutFilterLabel(kind);
+        }
         if (housing.approximate)
             text = tr("%1 (approx.)").arg(text);
         auto *item = new QStandardItem(text);

@@ -409,14 +409,16 @@ function Verify-ConnectorCatalog([System.Diagnostics.Process]$App, $Root) {
         if ($theme -eq 'd') {
             Search-PortableCatalog $App $search 'HDP26-24-91SN-P064'
             Select-PortableCatalogRow $App $Root 'HDP26-24-91SN-P064'
-            $null = Wait-For { Find-AppControl $App $Root 'Pinout status' } 'The unverified pinout state was missing.'
-            if (Find-AppControl $App $Root 'Enlarge verified pinout') { throw 'The unverified P064 pinout was enabled.' }
+            $null = Wait-For { Find-AppControl $App $Root 'Pinout status' } 'The P064 pinout status was missing.'
+            $null = Wait-For { Find-AppControl $App $Root 'Enlarge insert reference' } 'The P064 rear insert reference was missing.'
+            if (Find-AppControl $App $Root 'Enlarge verified pinout') { throw 'The P064 insert was promoted to a verified housing face.' }
+            # Preserve the file name consumed by the portable artifact check.
             Save-AppScreenshot $App (Join-Path $Evidence '130-packaged-hdp20-unverified.png')
         }
         Send-AppKeys $App '{ESC}'
     }
     Set-AppTheme $App 's'
-    'Packaged Windows catalog passed the seven stock DTM search counts, Bootability filter visibility, both exact DTM wire-entry enlargements, light and dark themes, stale result clearing and the P064 unverified state with app outbound traffic blocked.' |
+    'Packaged Windows catalog passed the seven stock DTM search counts, Bootability filter visibility, both exact DTM wire-entry enlargements, light and dark themes, stale result clearing and the P064 insert-only reference with app outbound traffic blocked.' |
         Tee-Object -FilePath (Join-Path $Evidence '130-packaged-catalog.txt')
 }
 

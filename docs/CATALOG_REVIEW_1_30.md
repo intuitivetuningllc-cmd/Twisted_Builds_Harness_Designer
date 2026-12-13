@@ -1,3 +1,11 @@
+# CatalogReview1.31 | Pinout correction
+
+**Customer testing is paused.** This package includes development fixtures. Keep your existing projects and Parts Library intact. The checks below are archived from 1.30.
+
+The 1.31 pinout filter covers 116 verified faces, 134 insert diagrams, 125 single-pole references, one set of labels and 18 unverified parts. Insert diagrams preserve viewing direction without assigning wires. A previously saved connector keeps its labels unless you explicitly reselect the housing and choose **Use drawing labels**. The 1.31 coverage table and open cases are in the repository under `docs/CATALOG_REVIEW_1_31.md`.
+
+---
+
 # CatalogReview1.30
 
 Extract both ZIPs to separate folders. Start `bin/twisted-harness-designer.exe`

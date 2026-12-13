@@ -47,6 +47,7 @@ add_library(tbh_app_lib STATIC
     ui/properties/LayoutPanels.h ui/properties/LayoutPanels.cpp
     ui/ProtectionDialog.h ui/ProtectionDialog.cpp
     ui/ConnectorPreview.h ui/ConnectorPreview.cpp
+    ui/PinoutReference.h ui/PinoutReference.cpp
     ui/DrawingFrame.h ui/DrawingFrame.cpp
     ui/properties/PanelWidgets.h ui/properties/PanelWidgets.cpp
     ui/properties/PropertiesPanel.h ui/properties/PropertiesPanel.cpp
@@ -66,6 +67,7 @@ qt_add_resources(tbh_app_lib "default_library"
           "${PROJECT_SOURCE_DIR}/resources/catalog/te-components-2026-12.json"
           "${PROJECT_SOURCE_DIR}/resources/catalog/te-connectors-2026-12.json"
           "${PROJECT_SOURCE_DIR}/resources/catalog/dtm04-12pd-accepted-1.6.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/pinout-references.json"
           "${PROJECT_SOURCE_DIR}/resources/catalog/tesa-tape-2026-12.json"
           "${PROJECT_SOURCE_DIR}/resources/catalog/hardware-2026-12.json"
           "${PROJECT_SOURCE_DIR}/resources/catalog/reviewed-starter-2026-12.json"

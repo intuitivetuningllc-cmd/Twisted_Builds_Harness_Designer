@@ -61,6 +61,8 @@ private:
     QComboBox *m_categories;
     QComboBox *m_verification;
     QComboBox *m_bootability;
+    QComboBox *m_pinoutFilter;
+    std::vector<int> m_pinoutKinds;
     QLineEdit *m_search;
     QLineEdit *m_manufacturer;
     QLineEdit *m_family;

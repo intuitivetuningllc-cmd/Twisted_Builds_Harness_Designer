@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ui/CatalogPage.h"
+#include "ui/PinoutReference.h"
 #include "ui/CatalogPhoto.h"
 #include "ui/ConnectorPreview.h"
 
@@ -186,7 +187,7 @@ QString inputText(QWidget *widget)
 
 CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     : QWidget(parent), m_read(std::move(read)), m_write(std::move(write)), m_history(new QUndoStack(this)),
-      m_categories(new QComboBox(this)), m_verification(new QComboBox(this)), m_bootability(new QComboBox(this)),
+      m_categories(new QComboBox(this)), m_verification(new QComboBox(this)), m_bootability(new QComboBox(this)), m_pinoutFilter(new QComboBox(this)),
       m_search(new QLineEdit(this)), m_manufacturer(new QLineEdit(this)), m_family(new QLineEdit(this)),
       m_temperature(new QLineEdit(this)), m_matchCount(new QLabel(this)),
       m_relevance(new QPushButton(tr("Restore relevance order"), this)), m_table(new QTableWidget(0, 9, this)),
@@ -215,6 +216,14 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     m_verification->addItem(tr("Conflicting evidence"), u"conflict"_s);
     filters->addWidget(m_categories);
     filters->addWidget(m_search, 1);
+    m_pinoutFilter->setAccessibleName(tr("Pinout filter"));
+    m_pinoutFilter->setToolTip(tr("Filter by evidence for the exact connector. An insert alone cannot establish shell alignment."));
+    m_pinoutFilter->addItem(tr("Any pinout"), -1);
+    for (const auto kind : {PinoutKind::Physical, PinoutKind::Insert, PinoutKind::Pole,
+                            PinoutKind::Labels, PinoutKind::Unverified})
+        m_pinoutFilter->addItem(pinoutFilterLabel(kind), int(kind));
+    filters->addWidget(m_pinoutFilter);
+    connect(m_pinoutFilter, &QComboBox::currentIndexChanged, this, &CatalogPage::updateTable);
     filters->addWidget(m_verification);
     filters->addWidget(m_matchCount);
     advanced->addWidget(m_relevance);
@@ -469,7 +478,12 @@ void CatalogPage::refreshRecords()
     m_rows = cat::records(m_library);
     m_bootStatuses.clear();
     m_bootStatuses.reserve(m_rows.size());
-    for (const auto &row : m_rows) m_bootStatuses.push_back(m_bootIndex->status(row));
+    m_pinoutKinds.clear();
+    m_pinoutKinds.reserve(m_rows.size());
+    for (const auto &row : m_rows) {
+        m_bootStatuses.push_back(m_bootIndex->status(row));
+        m_pinoutKinds.push_back(int(pinoutReference(row).kind));
+    }
     updateTable();
 }
 
@@ -487,6 +501,7 @@ void CatalogPage::updateTable()
         m_table->setColumnHidden(7, !showPositions);
         m_table->setColumnHidden(8, !showPositions);
         m_bootability->setVisible(showPositions);
+        m_pinoutFilter->setVisible(showPositions);
         if (!showPositions && m_sortColumn >= 7) m_sortColumn = -1;
     }
     m_table->setRowCount(0);
@@ -501,6 +516,7 @@ void CatalogPage::updateTable()
         return;
     }
     const int bootFilter = m_bootability->currentData().toInt();
+    const int pinoutFilter = m_pinoutFilter->currentData().toInt();
     std::vector<std::pair<int, size_t>> matches;
     for (size_t i = 0; i < m_rows.size(); ++i) {
         const QJsonObject &part = m_rows[i];
@@ -518,6 +534,8 @@ void CatalogPage::updateTable()
                                   || temperature < minimum.toDouble() || temperature > maximum.toDouble())))
             continue;
         if (!m_bootability->isHidden() && bootFilter >= 0 && int(m_bootStatuses[i]) != bootFilter) continue;
+        if (!m_pinoutFilter->isHidden() && pinoutFilter >= 0
+            && (group != u"connectors" || m_pinoutKinds[i] != pinoutFilter)) continue;
         if (const auto score = cat::searchRelevance(part, m_search->text()))
             matches.emplace_back(*score, i);
     }
@@ -601,7 +619,11 @@ void CatalogPage::showDetails()
     m_identityLabel->setText(partLabel(part));
     const bool connector = part.value(u"category") == u"connectors"_s;
     m_pinout->setVisible(connector);
-    const auto pinout = connector ? catalogConnectorFaceIllustration(part) : QImage{};
+    const auto kind = connector ? pinoutReference(part).kind : PinoutKind::Unverified;
+    const auto action = pinoutActionLabel(kind);
+    m_pinoutPicture->setAccessibleName(action.isEmpty() ? tr("Enlarge verified pinout") : action);
+    m_pinoutPicture->setToolTip(action);
+    const auto pinout = connector ? catalogPinoutIllustration(part) : QImage{};
     m_pinout->setMaximumHeight(pinout.isNull() ? m_pinout->sizeHint().height() : QWIDGETSIZE_MAX);
     m_pinoutPicture->setPicture(pinout);
     m_pinoutPicture->setVisible(!pinout.isNull());
@@ -610,7 +632,7 @@ void CatalogPage::showDetails()
     if (newerPinoutAvailable(part))
         html += u"<p><b>%1</b></p>"_s.arg(tr("A verified pinout is available in Update Library. Review the existing and incoming values.").toHtmlEscaped());
     if (!pinout.isNull())
-        html += u"<p><b><a href=\"tbh:catalog-pinout\">%1</a></b></p>"_s.arg(tr("Enlarge verified pinout…").toHtmlEscaped());
+        html += u"<p><b><a href=\"tbh:catalog-pinout\">%1</a></b></p>"_s.arg((action + u"…"_s).toHtmlEscaped());
     html += u"<h4>%1</h4>"_s.arg(tr("Technical documentation").toHtmlEscaped());
     QSet<QString> urls;
     auto appendLink = [&](const QString &url, const QString &label) {
@@ -620,6 +642,13 @@ void CatalogPage::showDetails()
         urls.insert(url);
         html += u"<p><b>%1</b><br>%2</p>"_s.arg(anchor, url.toHtmlEscaped());
     };
+    const bool supplement = kind != PinoutKind::Unverified && part.value(u"physicalFaces").toArray().isEmpty();
+    if (supplement) {
+        const auto source = pinoutReference(part).source;
+        appendLink(source.value(u"url").toString(), tr("Open pinout reference"));
+        for (const auto &entry : source.value(u"corroboratingSources").toArray())
+            appendLink(entry.toObject().value(u"url").toString(), tr("Open supporting reference"));
+    }
     appendLink(part.value(u"productUrl").toString(), tr("Open manufacturer product page"));
     appendLink(part.value(u"datasheetUrl").toString(), tr("Open datasheet"));
     for (const auto &source : part.value(u"sources").toArray()) {
@@ -628,7 +657,7 @@ void CatalogPage::showDetails()
         QStringList info;
         for (const QString &key : {u"authority"_s, u"documentNumber"_s, u"revision"_s, u"publicationDate"_s,
                                    u"locator"_s, u"status"_s, u"lastTechnicalReview"_s}) {
-            if (key == u"status" && doc.value(key).toString() == u"blocked" && !pinout.isNull())
+            if (key == u"status" && doc.value(key).toString() == u"blocked" && kind == PinoutKind::Physical)
                 info << tr("Historical source access blocked. See the separate verified drawing above.").toHtmlEscaped();
             else if (!doc.value(key).toString().isEmpty())
                 info << doc.value(key).toString().toHtmlEscaped();
@@ -694,6 +723,8 @@ void CatalogPage::showDetails()
             availability += tr(" Tape width or thickness is unavailable; automatic wrap quantity may be unknown.");
         html += u"<p><b>%1</b></p>"_s.arg(availability.toHtmlEscaped());
     }
+    if (supplement)
+        html += u"<p>%1</p>"_s.arg(tr("Saved catalog notes below may predate the pinout reference. See the diagram above for current drawing coverage.").toHtmlEscaped());
     html += u"<h4>%1</h4><table cellspacing=\"6\">"_s.arg(tr("Specifications").toHtmlEscaped());
     for (const auto &field : cat::fields()) {
         const QLatin1StringView key(field.key);

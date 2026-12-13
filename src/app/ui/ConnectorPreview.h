@@ -14,6 +14,7 @@ class Document;
 
 void showConnectorPreview(Document *document, const QString &connectorId, QWidget *parent);
 QImage catalogConnectorFaceIllustration(const QJsonObject &record);
+QImage catalogPinoutIllustration(const QJsonObject &record);
 QString catalogPinoutCaption(const QJsonObject &record);
 // Read-only, source-documented bare-housing view; never assigns project pins.
 void showCatalogConnectorFace(const QJsonObject &record, QWidget *parent);

@@ -426,7 +426,7 @@ private slots:
                 auto *pin = accessible<QComboBox>(*dialog, u"PRO 8 device pin");
                 auto *details = accessible<QTextBrowser>(*dialog, u"PRO 8 selected pin details");
                 QVERIFY(directions && picture && pin && details);
-                QCOMPARE(directions->count(), ref.role == u"B" ? 1 : 2);
+                QCOMPARE(directions->count(), 2);
                 QCOMPARE(pin->count(), ref.count);
                 const auto functions = ref.signalsByPosition.toString().split(u' ');
                 QMap<QString, QPointF> positions;

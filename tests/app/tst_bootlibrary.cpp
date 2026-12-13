@@ -18,6 +18,7 @@
 #include "model/ConnectorCatalog.h"
 #include "ui/BootPartsPage.h"
 #include "ui/ConnectorPreview.h"
+#include "ui/PinoutReference.h"
 #include "ui/CatalogPage.h"
 #include "ui/CatalogPhoto.h"
 #include "ui/CatalogPicker.h"
@@ -888,6 +889,202 @@ private slots:
         QCOMPARE(named<QComboBox>(reopened, u"Bootability filter"_s)->currentText(), u"Yes"_s);
     }
 
+    void drawingLabelsRequireAnExplicitChoice()
+    {
+        Document doc;
+        doc.model()->setUserLibrary(libraryStore::defaultLibrary());
+        Harness h;
+        auto c = testing::connector(u"c"_s, 3);
+        c.pins[0].label = u"custom"_s;
+        h.connectors = {c, testing::connector(u"d"_s, 1)};
+        h.wires = {testing::wire(u"wire"_s, PinRef{c.id, c.pins[0].id},
+                                 PinRef{h.connectors[1].id, h.connectors[1].pins[0].id})};
+        doc.model()->reset(h);
+        ConnectorPanel panel(&doc);
+        panel.setConnector(c.id);
+        auto *pn = named<QLineEdit>(panel, u"Connector part number"_s);
+        QVERIFY(pn);
+        const auto choose = [&](const QString &action) {
+            QTimer::singleShot(0, &panel, [action] {
+                auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+                QVERIFY(box);
+                for (auto *button : box->buttons()) {
+                    if (button->text() == action) { button->click(); return; }
+                }
+                box->reject();
+                QFAIL("Expected label action missing");
+            });
+            QVERIFY(chooseHousingField(pn, u"DT06-3S"_s));
+        };
+        choose(u"Use schematic positions"_s);
+        QCOMPARE(doc.model()->find<Connector>(c.id)->pins.front().label, u"custom"_s);
+        QVERIFY(doc.model()->find<Connector>(c.id)->extra.value(u"cavityLabelsUnverified").toBool());
+        const auto logical = *doc.model()->find<Connector>(c.id);
+        choose(u"Use drawing labels"_s);
+        const auto *used = doc.model()->find<Connector>(c.id);
+        QVERIFY(!used->extra.value(u"cavityLabelsUnverified").toBool());
+        QCOMPARE(used->pins.at(0).label, u"A"_s);
+        QCOMPARE(used->pins.at(1).label, u"B"_s);
+        QCOMPARE(used->pins.at(2).label, u"C"_s);
+        QCOMPARE(used->pins.at(0).id, c.pins.at(0).id);
+        QCOMPARE(doc.model()->harness().wires, h.wires);
+        const auto preview = connectorPreviewTooltip(&doc, c.id);
+        QVERIFY(preview.contains(u"data:image/png;base64"));
+        QVERIFY(preview.contains(u"href='show-face'"));
+        QVERIFY(!preview.contains(u"Reference only"));
+        doc.undoStack()->undo();
+        QCOMPARE(*doc.model()->find<Connector>(c.id), logical);
+        QVERIFY(connectorPreviewTooltip(&doc, c.id).contains(u"Reference only"));
+        doc.undoStack()->undo();
+        QCOMPARE(*doc.model()->find<Connector>(c.id), c);
+        doc.undoStack()->redo();
+        doc.undoStack()->redo();
+        QCOMPARE(doc.model()->find<Connector>(c.id)->pins.front().label, u"A"_s);
+        QCOMPARE(doc.model()->harness().wires, h.wires);
+    }
+
+    void catalogReview131PinoutCoverage()
+    {
+        const Library stock = libraryStore::defaultLibrary();
+        QMap<PinoutKind, int> counts;
+        int records = 0;
+        for (const auto &part : stock.catalogParts) {
+            const auto ref = pinoutReference(part);
+            if (part.value(u"category").toString() != u"connectors") {
+                QVERIFY(ref.kind == PinoutKind::Unverified);
+                continue;
+            }
+            ++records;
+            ++counts[ref.kind];
+            if (ref.kind == PinoutKind::Unverified) continue;
+            const auto pn = part.value(u"partNumber").toString();
+            QVERIFY2(isCatalogPublicLink(ref.source.value(u"url").toString()), qPrintable(pn));
+            if (ref.kind == PinoutKind::Pole) {
+                QCOMPARE(part.value(u"family").toString(), u"RADLOK"_s);
+                QVERIFY(ref.labels.isEmpty() && ref.views.isEmpty());
+                QCOMPARE(part.value(u"cavityCount").toInt(), 1);
+                continue;
+            }
+            QCOMPARE(ref.labels.size(), part.value(u"cavityCount").toInt());
+            if (ref.kind == PinoutKind::Labels) continue;
+            QVERIFY2(!ref.views.isEmpty(), qPrintable(pn));
+            const auto face = ref.views.first().toObject();
+            QVERIFY2(!face.value(u"keying").toString().isEmpty(), qPrintable(pn));
+            const auto points = face.value(u"cavities").toArray();
+            QCOMPARE(points.size(), ref.labels.size());
+            QSet<QString> labels;
+            for (qsizetype i = 0; i < points.size(); ++i) {
+                const auto a = points.at(i).toObject();
+                labels.insert(a.value(u"label").toString());
+                for (qsizetype j = 0; j < i; ++j) {
+                    const auto b = points.at(j).toObject();
+                    QVERIFY2(a.value(u"x") != b.value(u"x") || a.value(u"y") != b.value(u"y"), qPrintable(pn));
+                }
+            }
+            QCOMPARE(labels.size(), points.size());
+            if (ref.kind == PinoutKind::Insert) {
+                QVERIFY2(part.value(u"physicalFaces").toArray().isEmpty(), qPrintable(pn));
+                QVERIFY(catalogPinoutCaption(part).startsWith(u"Insert only"));
+            }
+        }
+        QCOMPARE(records, 394);
+        QCOMPARE(counts[PinoutKind::Pole], 125);
+        QCOMPARE(counts[PinoutKind::Physical], 116);
+        QCOMPARE(counts[PinoutKind::Insert], 134);
+        QCOMPARE(counts[PinoutKind::Labels], 1);
+        QCOMPARE(counts[PinoutKind::Unverified], 18);
+        const auto get = [&](const QString &number) {
+            const auto *p = documentedConnector(stock, u"TE Connectivity"_s, number);
+            return p ? *p : QJsonObject{};
+        };
+        auto mixed = get(u"HDP26-24-9SN"_s);
+        QVERIFY(pinoutReference(mixed).kind == PinoutKind::Insert);
+        mixed[u"partNumber"] = u"HDP26-24-91SN-P064"_s;
+        QVERIFY(pinoutReference(mixed).kind == PinoutKind::Unverified);
+        auto previous = get(u"DTM04-4P"_s);
+        QVERIFY(pinoutReference(previous).kind == PinoutKind::Physical);
+        auto sources = previous.value(u"sources").toArray();
+        const int index = previous.value(u"physicalFaces").toArray().first().toObject().value(u"sourceIndex").toInt();
+        auto drawing = sources.at(index).toObject();
+        drawing[u"status"] = u"superseded"_s;
+        sources[index] = drawing;
+        previous[u"sources"] = sources;
+        QVERIFY(pinoutReference(previous).kind == PinoutKind::Unverified);
+        const auto topLeft = [&](const QString &pn) {
+            const auto ref = pinoutReference(get(pn));
+            return ref.views.at(0).toObject().value(u"cavities").toArray().at(0).toObject().value(u"label").toString();
+        };
+        QCOMPARE(topLeft(u"DT04-3P"_s), u"A"_s);
+        QCOMPARE(topLeft(u"DT06-3S"_s), u"B"_s);
+        // TE DTM06-08SX A2, sheet 1. Two ribs up, 1–4 above 8–5.
+        const auto eight = pinoutReference(get(u"DTM06-08SA"_s)).views.at(0).toObject().value(u"cavities").toArray();
+        QStringList byRow;
+        for (const auto &point : eight) byRow << point.toObject().value(u"label").toString();
+        QCOMPARE(byRow.join(u','), u"1,2,3,4,8,7,6,5"_s);
+        QVERIFY(eight.at(0).toObject().value(u"y").toDouble() < eight.at(4).toObject().value(u"y").toDouble());
+        QCOMPARE(topLeft(u"DTM06-08SA-E007"_s), u"4"_s);
+        QCOMPARE(topLeft(u"1473416-1"_s), u"1"_s);
+        const auto plug = get(u"DTM06-08SA"_s);
+        const auto insert = get(u"HD36-18-6SN"_s);
+        QVERIFY(pinoutReference(plug).kind == PinoutKind::Physical);
+        QVERIFY(pinoutReference(insert).kind == PinoutKind::Insert);
+        QVERIFY(!catalogPinoutIllustration(plug).isNull());
+        QVERIFY(!catalogPinoutIllustration(insert).isNull());
+        for (const auto &field : {u"manufacturer"_s, u"family"_s, u"contacts"_s, u"type"_s,
+                                  u"partNumber"_s, u"keyCode"_s, u"verification"_s, u"cavityCount"_s}) {
+            auto bad = plug;
+            bad[field] = u"mismatch"_s;
+            QVERIFY2(pinoutReference(bad).kind == PinoutKind::Unverified, qPrintable(field));
+        }
+        auto wrongLabels = plug;
+        wrongLabels[u"cavities"] = QJsonArray{u"X"_s};
+        QVERIFY(pinoutReference(wrongLabels).kind == PinoutKind::Unverified);
+        LibraryDialog dialog(stock);
+        dialog.show();
+        auto *page = dialog.findChild<CatalogPage *>();
+        QVERIFY(page);
+        auto *result = named<QTableWidget>(*page, u"Catalog results"_s);
+        auto *filter = named<QComboBox>(*page, u"Pinout filter"_s);
+        auto *boot = named<QComboBox>(*page, u"Bootability filter"_s);
+        auto *search = named<QLineEdit>(*page, u"Search parts and sources"_s);
+        QVERIFY(result && filter && boot && search);
+        boot->setCurrentIndex(0);
+        page->restrictToCategory(u"connectors"_s);
+        for (const auto kind : {PinoutKind::Physical, PinoutKind::Insert, PinoutKind::Pole,
+                                PinoutKind::Labels, PinoutKind::Unverified}) {
+            filter->setCurrentIndex(filter->findData(int(kind)));
+            QCOMPARE(result->rowCount(), counts[kind]);
+        }
+        filter->setCurrentIndex(filter->findData(int(PinoutKind::Insert)));
+        search->setText(u"HD36-18-6SN"_s);
+        int chosen = -1;
+        for (int i = 0; i < result->rowCount(); ++i)
+            if (result->item(i, 2)->text() == u"HD36-18-6SN") chosen = i;
+        QVERIFY(chosen >= 0);
+        result->selectRow(chosen);
+        auto *picture = named<QPushButton>(*page, u"Enlarge insert reference"_s);
+        QVERIFY(picture && !picture->isHidden());
+        bool opened = false;
+        QTimer::singleShot(0, page, [&] {
+            auto *modal = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            QVERIFY(modal);
+            const auto close = qScopeGuard([&] { modal->reject(); });
+            const auto *text = modal->findChild<QLabel *>(u"catalogPinoutOrientation"_s);
+            QVERIFY(text && text->text().contains(u"Insert only"));
+            QVERIFY(text->text().contains(u"unverified"));
+            opened = true;
+        });
+        picture->click();
+        QVERIFY(opened);
+        filter->setCurrentIndex(filter->findData(int(PinoutKind::Physical)));
+        QCOMPARE(result->rowCount(), 0);
+        QVERIFY(picture->isHidden());
+        search->clear();
+        page->restrictToCategory(u"heat-shrink"_s);
+        QVERIFY(filter->isHidden() && result->rowCount() > 0);
+        QCOMPARE(dialog.library(), stock);
+    }
+
     void catalogReview130CompositionAndSelectors()
     {
         const auto before = beforeCatalogReview130();
@@ -1559,7 +1756,9 @@ private slots:
         QCOMPARE(hits(u"AC-HA001636"_s), 1);
         const auto *pass = documentedConnector(stock, u"Amphenol"_s, u"RL9080-301-F1OR"_s);
         QVERIFY(pass);
-        QCOMPARE(catalogPinoutCaption(*pass), u"1 position documented. Physical pinout unverified."_s);
+        QVERIFY(pinoutReference(*pass).kind == PinoutKind::Pole);
+        QVERIFY(!catalogPinoutIllustration(*pass).isNull());
+        QVERIFY(catalogPinoutCaption(*pass).contains(u"One electrical path"));
         const auto details = pass->value(u"details").toObject();
         QCOMPARE(details.value(u"gecPartNumber").toString(), u"AC-HA001636"_s);
         QCOMPARE(details.value(u"panelFastener").toString(), u"M4"_s);
@@ -5694,8 +5893,9 @@ private slots:
         select(u"DTM04-4P"_s);
         QVERIFY(!pinout->isHidden());
         select(u"HDP26-24-91SN-P064"_s);
-        QVERIFY(pinout->isHidden());
-        QCOMPARE(status->text(), u"9 positions documented. Physical pinout unverified."_s);
+        QVERIFY(!pinout->isHidden());
+        QCOMPARE(pinout->accessibleName(), u"Enlarge insert reference"_s);
+        QVERIFY(status->text().contains(u"Insert only") && status->text().contains(u"unverified"));
         select(u"151-01493"_s);
         QVERIFY(status->parentWidget()->isHidden());
         search->setText(u"no-exact-record-matches"_s);
