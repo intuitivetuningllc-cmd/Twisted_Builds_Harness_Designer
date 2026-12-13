@@ -5868,3 +5868,9 @@ The Parts Library and Physical Face / Compatible Parts show links for exact docu
 4. **T4.** Verify DTM04-4P to DTM06-4S in Parts Library and in the `CatalogReview126_Connector_Views.tbh` schematic. Check the target's own cavity order and source, Back navigation and unchanged assignments, wires and BOM.
 
 **Checklist verification only.** Tested offline in Chromium with nine embedded build screenshots, layout checks from 320 to 1,400 pixels, result persistence, text copy/download and both modes of local ZIP creation. Checked manifest identity, file hashes and ZIP integrity. The application was not run on the customer's Windows desktop during this handoff. No customer pass is inferred.
+
+### 39.108 WebP photo compatibility in CatalogReview1.29
+
+**December 12, 2026 · Compatibility check only.** The private 1.28 browser review displays the original 1200 × 1200 ProWire USA DTM06-4S WebP directly. In desktop build `74bddcd`, [the local picker and shared decoder](src/app/ui/CatalogPhoto.cpp) accept JPEG and PNG only. [The batch importer](src/app/ui/CatalogPhotoBatch.cpp) checks the original file hash and uses that same decoder. The verified Windows ZIP lacks the WebP image plugin. For 1.29 convert WebP to PNG before import and use the converted file’s name and SHA-256 for a batch. The filename extension alone cannot change the encoded format.
+
+**Candidate improvement for 093.** Support direct still WebP selection and batch import using [Qt Image Formats](https://doc.qt.io/qt-6/qtimageformats-index.html). Package the decoder and test the actual installed builds on Windows, Linux and macOS. Preserve transparency, existing file and pixel limits, original file hash verification and the current private PNG storage. Include WebP in the checklist helper and format messages if implemented. No software changes or customer test results are implied. The four checks in §39.107 remain pending.
