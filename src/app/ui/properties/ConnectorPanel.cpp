@@ -1095,13 +1095,23 @@ void ConnectorPanel::applyHousing(Connector edited, const ConnectorPart &housing
     m_pendingHousing = housing.partNumber;
     refreshPreview();
     if (logicalOnly) {
-        QMessageBox choice(QMessageBox::Question, tr("Use documented schematic positions?"),
-            tr("%1: %2 positions documented; physical cavity map not yet available. "
-               "Exact molded cavity labels and viewing direction have not been verified. "
-               "Using this part creates logical schematic positions and retains existing pin labels where possible. "
-               "Verify the labels against the manufacturer's exact drawing before wiring or installation.")
-                .arg(housing.partNumber).arg(housing.cavityLabels.size()), QMessageBox::NoButton, this);
-        auto *use = choice.addButton(tr("Use schematic positions"), QMessageBox::AcceptRole);
+        const bool single = housing.cavityLabels.size() == 1;
+        const auto message = single
+            ? tr("1 position documented for %1. The physical cavity map is not yet available. "
+                 "The molded cavity label and viewing direction have not been verified. "
+                 "Using this part creates one logical schematic position and retains the existing pin label where possible. "
+                 "Verify the label against the manufacturer's exact drawing before wiring or installation.")
+                  .arg(housing.partNumber)
+            : tr("%1: %2 positions documented; physical cavity map not yet available. "
+                 "Exact molded cavity labels and viewing direction have not been verified. "
+                 "Using this part creates logical schematic positions and retains existing pin labels where possible. "
+                 "Verify the labels against the manufacturer's exact drawing before wiring or installation.")
+                  .arg(housing.partNumber).arg(housing.cavityLabels.size());
+        QMessageBox choice(QMessageBox::Question,
+            single ? tr("Use documented schematic position?") : tr("Use documented schematic positions?"),
+            message, QMessageBox::NoButton, this);
+        auto *use = choice.addButton(single ? tr("Use schematic position") : tr("Use schematic positions"),
+                                     QMessageBox::AcceptRole);
         auto *cancel = choice.addButton(QMessageBox::Cancel);
         choice.setDefaultButton(cancel);
         choice.setEscapeButton(cancel);

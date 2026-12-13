@@ -1306,6 +1306,7 @@ private slots:
         QCOMPARE(hits(u"AC-HA001636"_s), 1);
         const auto *pass = documentedConnector(stock, u"Amphenol"_s, u"RL9080-301-F1OR"_s);
         QVERIFY(pass);
+        QCOMPARE(catalogPinoutCaption(*pass), u"1 position documented. Physical pinout unverified."_s);
         const auto details = pass->value(u"details").toObject();
         QCOMPARE(details.value(u"gecPartNumber").toString(), u"AC-HA001636"_s);
         QCOMPARE(details.value(u"panelFastener").toString(), u"M4"_s);

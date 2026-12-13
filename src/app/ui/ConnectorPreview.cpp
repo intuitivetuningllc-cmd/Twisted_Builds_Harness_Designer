@@ -694,11 +694,15 @@ QString connectorUnavailable(const Library &library, const Connector &c, const Q
         const int count = record->value(u"cavityCount").toInt(int(labels.size()));
         const auto key = record->value(u"keyCode").toString();
         QString status = Tr::tr("%1 — exact catalog record found.").arg(c.partNumber);
-        if (count > 0) status += Tr::tr(" %1 positions documented.").arg(count);
+        if (count == 1) status += Tr::tr(" 1 position documented.");
+        else if (count > 1) status += Tr::tr(" %1 positions documented.").arg(count);
         if (!key.isEmpty() && key != u"unlettered") status += Tr::tr(" Key %1.").arg(key);
-        status += labels.isEmpty()
-            ? Tr::tr(" Molded cavity labels are not verified; schematic positions are logical only.")
-            : Tr::tr(" Cavity labels are recorded, but their physical arrangement is not verified.");
+        if (count == 1 && labels.isEmpty())
+            status += Tr::tr(" The molded cavity label is unverified. The schematic position is logical only.");
+        else
+            status += labels.isEmpty()
+                ? Tr::tr(" Molded cavity labels are not verified; schematic positions are logical only.")
+                : Tr::tr(" Cavity labels are recorded, but their physical arrangement is not verified.");
         status += Tr::tr(" Documented physical face unavailable.");
         return status;
     }
@@ -731,6 +735,7 @@ QString catalogPinoutCaption(const QJsonObject &record)
     const auto faces = verifiedCatalogFaces(record);
     if (!faces.isEmpty()) return faceCaption(record, faces.first().toObject());
     const int count = record.value(u"cavityCount").toInt(int(record.value(u"cavities").toArray().size()));
+    if (count == 1) return Tr::tr("1 position documented. Physical pinout unverified.");
     return count > 0 ? Tr::tr("%1 positions documented. Physical pinout unverified.").arg(count)
                      : Tr::tr("Verified physical pinout unavailable.");
 }
