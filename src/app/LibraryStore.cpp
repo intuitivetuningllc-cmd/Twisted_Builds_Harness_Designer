@@ -24,6 +24,11 @@ class Tr
 {
     Q_DECLARE_TR_FUNCTIONS(tbh::app::LibraryStore)
 };
+
+QString radlokPackPath()
+{
+    return QStringLiteral(":/catalog/updates/amphenol-radlok-2026-12.json");
+}
 } // namespace
 
 QString userLibraryPath()
@@ -180,7 +185,8 @@ Library defaultLibrary(QString *warning)
             {QStringLiteral("3-1437290-7"), QStringLiteral("AS612-04SN"),
              QStringLiteral("M902-2243"), QStringLiteral("M902-2244"),
              QStringLiteral("2428-004-2405"), QStringLiteral("2428-008-2405"),
-             QStringLiteral("2428-010-2405"), QStringLiteral("2428-011-2405")}, 12)) {
+             QStringLiteral("2428-010-2405"), QStringLiteral("2428-011-2405")}, 12)
+        || !appendReviewedPack(radlokPackPath(), QStringLiteral("amphenol-radlok-2026-12.1"), {}, 125)) {
         if (warning) *warning = withDiagnostic(DiagnosticCode::BundledCatalogValidation,
             Tr::tr("A bundled catalog update failed validation.\n%1\n%2").arg(failedPack, packError));
         return {};
@@ -253,7 +259,7 @@ QStringList bundledReviewPaths()
     paths << bundledPro8UpdatePath() << bundledLabelMaterialsPath() << bundledDr25Path()
           << bundledDr25ExpandedPath() << bundledDtmKeyDPath() << bundledLacingPath()
           << bundledCatalogReview124Path() << bundledCatalogReview125Paths() << bundledDtmBootOptionsPath()
-          << bundledCatalogReview128Paths();
+          << bundledCatalogReview128Paths() << radlokPackPath();
     return paths;
 }
 

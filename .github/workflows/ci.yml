@@ -349,12 +349,12 @@ jobs:
           Copy-Item resources/catalog/updates/te-dtm-12-key-d-2026-12.json $updates
           Copy-Item resources/catalog/updates/catalog-review-1-24-2026-12.json $updates
           $reviewed = @(Import-Csv -LiteralPath $catalogCsv)
-          if ($reviewed.Count -ne 497) { throw "Expected 497 bundled records, found $($reviewed.Count)." }
+          if ($reviewed.Count -ne 622) { throw "Expected 622 bundled records, found $($reviewed.Count)." }
           $counts = $reviewed | Group-Object -Property Category | Sort-Object Name
           if ($counts.Count -ne 13) { throw "Expected 13 bundled categories, found $($counts.Count)." }
           $counts | Select-Object Name, Count | Format-Table | Out-String | Tee-Object -FilePath (Join-Path $catalogDir 'installed-counts.txt')
           $reviewedIdentities = @{}
-          foreach ($pack in @('hd30-hdp20-reviewed-2026-12.json','solid-jiffy-ecumaster-reviewed-2026-12.json','dtm-boot-options-2026-12.json','dt-family-variants-and-locks-2026-12.json','superseal-autosport-hdp20-2026-12.json')) {
+          foreach ($pack in @('hd30-hdp20-reviewed-2026-12.json','solid-jiffy-ecumaster-reviewed-2026-12.json','dtm-boot-options-2026-12.json','dt-family-variants-and-locks-2026-12.json','superseal-autosport-hdp20-2026-12.json','amphenol-radlok-2026-12.json')) {
             $source = Join-Path 'resources/catalog/updates' $pack
             $definition = Get-Content -Raw -LiteralPath $source | ConvertFrom-Json
             foreach ($part in $definition.catalogParts) {

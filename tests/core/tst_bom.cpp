@@ -36,6 +36,53 @@ class TestBom : public QObject
     Q_OBJECT
 
 private slots:
+    void singlePoleIntegralContact()
+    {
+        // One wire, two one-piece connectors and zero loose terminals.
+        Library lib;
+        lib.catalogParts = {QJsonObject{
+            {u"schemaVersion"_s, 1}, {u"category"_s, u"connectors"_s}, {u"type"_s, u"connector"_s},
+            {u"manufacturer"_s, u"Maker"_s}, {u"partNumber"_s, u"FIXED-1"_s},
+            {u"verification"_s, u"source-backed"_s}, {u"cavityCount"_s, 1},
+            {u"details"_s, QJsonObject{{u"integralContact"_s, true}}},
+            {u"sources"_s, QJsonArray{QJsonObject{{u"authority"_s, u"manufacturer"_s},
+                                                   {u"url"_s, u"https://example.org/fixed"_s}}}}}};
+        auto &part = lib.catalogParts.front();
+        Harness h;
+        h.connectors = {connector(u"a"_s, 1), connector(u"b"_s, 1)};
+        for (auto &c : h.connectors) {
+            c.manufacturer = u"Maker"_s;
+            c.partNumber = u"FIXED-1"_s;
+            c.extra[u"catalogRef"] = catalogReference(part);
+        }
+        h.wires = {wire(u"w"_s, PinRef{u"a"_s, u"a1"_s}, PinRef{u"b"_s, u"b1"_s})};
+        const auto terminals = [&] {
+            int result = 0;
+            for (const auto &line : buildBom(h, lib).parts)
+                if (line.category == PartCategory::Terminal) result += line.quantity;
+            return result;
+        };
+        QCOMPARE(terminals(), 0);
+        auto &a = h.connectors.front();
+        a.factory = true;
+        QCOMPARE(terminals(), 0);
+        a.pins.front().terminalPartNumber = u"EXPLICIT"_s;
+        auto bom = buildBom(h, lib);
+        QVERIFY(findPart(bom, PartCategory::Terminal, u"EXPLICIT"_s));
+        QCOMPARE(terminals(), 1);
+        a.pins.front().terminalPartNumber.clear();
+        a.extra.remove(u"catalogRef");
+        QCOMPARE(terminals(), 1); // Manual identity keeps the normal warning.
+        part[u"verification"] = u"conflict"_s;
+        QCOMPARE(terminals(), 2);
+        part[u"verification"] = u"source-backed"_s;
+        part[u"terminals"] = QJsonArray{u"LOOSE"_s};
+        QCOMPARE(terminals(), 2);
+        part.remove(u"terminals");
+        part.remove(u"details");
+        QCOMPARE(terminals(), 2);
+    }
+
     void connectorBootIdentityAndPurchase()
     {
         // Synthetic supplier records. An adapter is part of the housing, never a boot.

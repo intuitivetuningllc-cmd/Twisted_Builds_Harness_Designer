@@ -903,3 +903,15 @@ quantities are not rewritten merely by opening a file. No new schema
 version/reset is required; previous unknown keys remain retained.
 
 Installed lacing protection layers may store optional `installedLacingCatalogRef` in their existing extra fields. This exact catalog reference is independent of `installedLacingMaterial` (readable/manual identity) and `installedLacingPeakBuildMm` / `installedLacingBuildBasis` (local assembly input). Project saves snapshot the referenced catalog record. Missing reference retains legacy manual text. No schema bump or inference from as-supplied tape dimensions.
+
+### Integral single-position contacts
+
+A connector catalog record can store the boolean `details.integralContact` in
+its existing type details. This identifies a complete assembly with its
+contact included. The BOM omits a blank terminal line only for an explicit
+`catalogRef` with a matching, sourced and trusted single-position connector,
+one schematic position and no loose terminals listed. It keeps explicitly
+entered terminal numbers on both new and factory connectors. Older profiles,
+unresolved selections and records without the flag retain their usual checks.
+The existing catalog CSV and embedded JSON carry this value without a schema
+change. Older applications preserve the details but can flag a blank terminal.

@@ -114,9 +114,19 @@ using namespace Qt::StringLiterals;
 
 namespace {
 
-Library catalogReview127()
+// Reproduce the 497-record stock catalog shipped in previews 1.28 and 1.29.
+Library catalogReview129()
 {
     auto library = libraryStore::defaultLibrary();
+    const auto version = u"amphenol-radlok-2026-12.1"_s;
+    library.catalogVersions.removeAll(version);
+    std::erase_if(library.catalogParts, [&](const auto &part) { return part.value(u"packVersion") == version; });
+    return library;
+}
+
+Library catalogReview127()
+{
+    auto library = catalogReview129();
     const QStringList newVersions{u"dt-family-variants-and-locks-2026-12.1"_s,
                                   u"superseal-autosport-hdp20-2026-12.1"_s};
     for (const auto &version : newVersions) library.catalogVersions.removeAll(version);
@@ -396,14 +406,15 @@ private slots:
     void bundledCatalogAndExistingProfile()
     {
         const auto original = libraryStore::loadUserLibrary(nullptr);
-        QCOMPARE(original.catalogParts.size(), size_t(497));
+        QCOMPARE(original.catalogParts.size(), size_t(622));
         QCOMPARE(original.catalogVersions, (QStringList{u"nomex-2026-12.1"_s, u"te-components-2026-12.1"_s,
                                                         u"te-connectors-2026-12.2"_s, u"tesa-tape-2026-12.1"_s, u"hardware-2026-12.1"_s,
                                                         u"reviewed-starter-2026-12.1"_s, u"te-pro8-abc-termination-2026-12.1"_s, u"label-materials-2026-12.1"_s,u"dr25-2026-12.1"_s,u"dr25-expanded-2026-12.1"_s,
                                                         u"te-dtm-12-key-d-2026-12.1"_s, u"lacing-materials-2026-12.1"_s, u"catalog-review-1-24-2026-12.1"_s,
                                                         u"hd30-hdp20-reviewed-2026-12.1"_s, u"solid-jiffy-ecumaster-reviewed-2026-12.1"_s,
                                                         u"dtm-boot-options-2026-12.1"_s, u"dt-family-variants-and-locks-2026-12.1"_s,
-                                                        u"superseal-autosport-hdp20-2026-12.1"_s}));
+                                                        u"superseal-autosport-hdp20-2026-12.1"_s,
+                                                        u"amphenol-radlok-2026-12.1"_s}));
         const auto *dtm = documentedConnector(original, u"DEUTSCH"_s, u"DTM04-4P"_s);
         QVERIFY(dtm);
         const auto terminals = compatibleConnectorAccessories(original, *dtm, u"contact");
@@ -489,7 +500,7 @@ private slots:
         QCOMPARE(file.write(bytes), bytes.size());
         file.close();
         QString warning;
-        QCOMPARE(libraryStore::loadUserLibrary(&warning).catalogParts.size(), size_t(497));
+        QCOMPARE(libraryStore::loadUserLibrary(&warning).catalogParts.size(), size_t(622));
         QVERIFY(!warning.isEmpty());
         QVERIFY(!libraryStore::saveUserLibrary({}, &warning));
         QVERIFY(file.open(QIODevice::ReadOnly));
@@ -503,7 +514,7 @@ private slots:
         const Library baseline = libraryStore::defaultLibrary();
         QVERIFY(baseline.wireTypes.empty() && baseline.sleevings.empty()
                 && baseline.connectorParts.empty() && baseline.pinParts.empty() && baseline.bootParts.empty());
-        QCOMPARE(baseline.catalogParts.size(), size_t(497));
+        QCOMPARE(baseline.catalogParts.size(), size_t(622));
         QSet<QString> categories;
         for (const auto &part : baseline.catalogParts) {
             categories.insert(part.value(u"category").toString());
@@ -567,7 +578,7 @@ private slots:
         QVERIFY(io::catalog::apply(baseline, repeat) == baseline);
         Library projected = baseline;
         addCatalogSelectorParts(projected);
-        QCOMPARE(projected.connectorParts.size(), size_t(232));
+        QCOMPARE(projected.connectorParts.size(), size_t(357));
         QVERIFY(projected.connectorPart(u"DTM04-08PB"_s)->extra.value(u"cavityLabelsUnverified").toBool());
         QVERIFY(!projected.connectorPart(u"DTM04-4P"_s)->extra.value(u"cavityLabelsUnverified").toBool());
         QCOMPARE(projected.wireTypes.size(), size_t(3));
@@ -596,7 +607,7 @@ private slots:
             QApplication::setFont(QFont(QStringLiteral("Segoe UI"), 9));
 #endif
         const auto baseline = libraryStore::defaultLibrary();
-        QCOMPARE(baseline.catalogParts.size(), size_t(497));
+        QCOMPARE(baseline.catalogParts.size(), size_t(622));
         int exact = 0, representative = 0, unavailable = 0;
         for (const auto &record : baseline.catalogParts) {
             const auto art = catalogIllustration(record);
@@ -625,7 +636,7 @@ private slots:
             QVERIFY(different);
         }
         QCOMPARE(exact, 13);
-        QCOMPARE(representative, 484);
+        QCOMPARE(representative, 609);
         QCOMPARE(unavailable, 0);
         QJsonObject unknown{{u"category"_s,u"mounting-hardware"_s},{u"type"_s,u"hardware"_s}};
         const auto missing = catalogIllustration(unknown);
@@ -1248,11 +1259,69 @@ private slots:
         QVERIFY(exportBuildPackage(*reopened.model(),temp.filePath(u"header-label-tie.pdf"_s),PdfExportOptions{},&error)>0);
     }
 
+    void radlokFeedThroughCatalog()
+    {
+        namespace cat = io::catalog;
+        const auto stock = libraryStore::defaultLibrary();
+        const auto before = catalogReview129();
+        QCOMPARE(before.catalogParts.size(), size_t(497));
+        QFile file(u":/catalog/updates/amphenol-radlok-2026-12.json"_s);
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        const auto bytes = file.readAll();
+        const auto preview = cat::previewPack(bytes, before);
+        QVERIFY2(preview.error.isEmpty(), qPrintable(preview.error));
+        QCOMPARE(preview.rows.size(), size_t(125)); // 54 F1 + 39 tubular + 24 stamped + 8 pins
+        QSet<QString> numbers, aliases;
+        for (const auto &row : preview.rows) {
+            QCOMPARE(row.change, cat::Change::Add);
+            const auto &part = row.incoming;
+            QCOMPARE(part.value(u"manufacturer").toString(), u"Amphenol"_s);
+            QCOMPARE(part.value(u"cavityCount").toInt(), 1);
+            QVERIFY(!part.contains(u"cavities") && !part.contains(u"physicalFaces"));
+            const auto number = part.value(u"partNumber").toString();
+            const auto alias = part.value(u"details").toObject().value(u"gecPartNumber").toString();
+            QVERIFY(!number.isEmpty() && !alias.isEmpty());
+            QVERIFY(cat::searchRelevance(part, number) == 0);
+            QVERIFY(cat::searchRelevance(part, alias).has_value());
+            numbers.insert(number);
+            aliases.insert(alias);
+        }
+        QCOMPARE(numbers.size(), 125);
+        QCOMPARE(aliases.size(), 125);
+        QCOMPARE(cat::apply(before, preview), stock);
+        const auto repeat = cat::previewPack(bytes, stock);
+        QVERIFY(repeat.error.isEmpty());
+        QCOMPARE(repeat.rows.size(), preview.rows.size());
+        for (const auto &row : repeat.rows) QCOMPARE(row.change, cat::Change::Duplicate);
+        const auto hits = [&](const QString &query) {
+            return std::count_if(stock.catalogParts.begin(), stock.catalogParts.end(),
+                [&](const auto &part) { return cat::searchRelevance(part, query).has_value(); });
+        };
+        QCOMPARE(hits(u"RADLOK"_s), 125);
+        QCOMPARE(hits(u"bulk head, Radlok"_s), 54);
+        for (auto end : {u"pin-to-pin"_s, u"pin-to-thread"_s, u"pin-to-lug"_s})
+            QCOMPARE(hits(u"radlok bulkhead "_s + end), 18); // 6 interfaces x 3 colors
+        QCOMPARE(hits(u"radlok screw pin"_s), 8);
+        QCOMPARE(hits(u"radlok plug"_s), 63);
+        QCOMPARE(hits(u"AC-HA001636"_s), 1);
+        const auto *pass = documentedConnector(stock, u"Amphenol"_s, u"RL9080-301-F1OR"_s);
+        QVERIFY(pass);
+        const auto details = pass->value(u"details").toObject();
+        QCOMPARE(details.value(u"gecPartNumber").toString(), u"AC-HA001636"_s);
+        QCOMPARE(details.value(u"panelFastener").toString(), u"M4"_s);
+        QCOMPARE(details.value(u"mountingPitchMm").toDouble(), 21.0);
+        for (const auto &row : preview.rows) {
+            const auto data = row.incoming.value(u"details").toObject();
+            if (data.contains(u"currentStatus"))
+                QVERIFY(!data.contains(u"drawingCurrentA") && !data.contains(u"ratedCurrentAt40C_A"));
+        }
+    }
+
     void catalogReview128ManufacturerUpdate()
     {
         namespace cat = io::catalog;
         using Path = CatalogSelectionPath;
-        const auto stock = libraryStore::defaultLibrary();
+        const auto stock = catalogReview129();
         const auto before = catalogReview127();
         QCOMPARE(before.catalogParts.size(), size_t(436));
         auto updated = before;
@@ -3279,7 +3348,7 @@ private slots:
         QVERIFY(!custom.isEmpty());
         std::erase_if(old.catalogParts,[](const auto &r){return r.value(u"packVersion").toString()==u"label-materials-2026-12.1";});
         old.catalogVersions.removeAll(u"label-materials-2026-12.1"_s);
-        QCOMPARE(old.catalogParts.size(),size_t(483));
+        QCOMPARE(old.catalogParts.size(),size_t(608));
         // A preexisting exact imported marker with local reviewed notes must
         // never be substituted in the missing-only action.
         custom.remove(u"packVersion");custom[u"locked"]=true;custom[u"notes"]=u"My installed marker evidence"_s;
@@ -3312,7 +3381,7 @@ private slots:
         QVERIFY(reviewed&&applied&&phase==2);
         QVERIFY(libraryStore::loadUserLibrary(&error)==old);
         dialog.accept();QVERIFY2(libraryStore::saveUserLibrary(dialog.library(),&error),qPrintable(error));
-        auto saved=libraryStore::loadUserLibrary(&error);QCOMPARE(saved.catalogParts.size(),size_t(497));
+        auto saved=libraryStore::loadUserLibrary(&error);QCOMPARE(saved.catalogParts.size(),size_t(622));
         QVERIFY(std::find(saved.catalogParts.begin(),saved.catalogParts.end(),custom)!=saved.catalogParts.end());
         for(const auto &r:old.catalogParts)QVERIFY(std::find(saved.catalogParts.begin(),saved.catalogParts.end(),r)!=saved.catalogParts.end());
         std::erase_if(saved.catalogParts,[](const auto &r){return r.value(u"partNumber").toString()==u"1805444";});
@@ -3659,7 +3728,7 @@ private slots:
         QVERIFY2(nine.error.isEmpty(),qPrintable(nine.error));QCOMPARE(nine.rows.size(),size_t(9));
         Library old=raw;
         for(const auto &row:nine.rows)std::erase_if(old.catalogParts,[&](const auto &p){return catalogReference(p)==catalogReference(row.incoming);});
-        QCOMPARE(old.catalogParts.size(),size_t(488));
+        QCOMPARE(old.catalogParts.size(),size_t(613));
         old.catalogVersions.removeAll(u"dr25-expanded-2026-12.1"_s);
         for(auto &r:old.catalogParts)if(r.value(u"partNumber").toString()==u"5039274019"){r[u"locked"]=true;r[u"notes"]=u"Preserve existing custom sleeve"_s;}
         QString err;QVERIFY(libraryStore::saveUserLibrary(old,&err));
@@ -3678,11 +3747,11 @@ private slots:
             for(int i=0;i<rows->rowCount();++i)correct &= rows->item(i,0)->checkState()==Qt::Checked;
             ++phase;QTimer::singleShot(0,buttons->button(phase==1?QDialogButtonBox::Cancel:QDialogButtonBox::Apply),&QPushButton::click);
         });
-        driver.start(10);deadline.start(5000);review->trigger();QVERIFY(correct&&phase==1&&dialog.library()==old);
+        driver.start(10);deadline.start(20000);review->trigger();QVERIFY(correct&&phase==1&&dialog.library()==old);
         review->trigger();driver.stop();deadline.stop();QVERIFY(correct&&applied&&phase==2);
         QVERIFY(libraryStore::loadUserLibrary(&err)==old);
         dialog.accept();QVERIFY(libraryStore::saveUserLibrary(dialog.library(),&err));
-        const auto updated=libraryStore::loadUserLibrary(&err);QCOMPARE(updated.catalogParts.size(),size_t(497));
+        const auto updated=libraryStore::loadUserLibrary(&err);QCOMPARE(updated.catalogParts.size(),size_t(622));
         for(const auto &r:old.catalogParts)QVERIFY(std::find(updated.catalogParts.begin(),updated.catalogParts.end(),r)!=updated.catalogParts.end());
         QVERIFY(QFile::remove(libraryStore::userLibraryPath()));
 
@@ -4873,7 +4942,7 @@ private slots:
     void orderingNumberPrefixesAcrossCatalogInterfaces()
     {
         const auto stock = libraryStore::defaultLibrary();
-        QCOMPARE(stock.catalogParts.size(), size_t(497));
+        QCOMPARE(stock.catalogParts.size(), size_t(622));
         LibraryDialog dialog(stock);
         auto *page = dialog.findChild<CatalogPage *>();
         QVERIFY(page);
@@ -4917,7 +4986,7 @@ private slots:
         expect(u"4, dtm"_s,4);
         expect(u"dtm4p"_s,1);
         expect(u"dmt0"_s,0);
-        expect({},497);
+        expect({},622);
         expect(u"DTM04-08PA"_s,4);
         QCOMPARE(table->item(0,2)->text(), u"DTM04-08PA"_s);
 
@@ -4997,7 +5066,7 @@ private slots:
         connect(&deadline,&QTimer::timeout,&dialog,[]{if(auto *modal=qobject_cast<QDialog *>(QApplication::activeModalWidget()))modal->reject();});
         connect(&driver,&QTimer::timeout,&dialog,[&]{
             auto *modal=QApplication::activeModalWidget();
-            if(auto *m=qobject_cast<QMessageBox *>(modal)){applied=m->text().contains(u"347 record(s) added, 0 changed"_s);m->accept();return;}
+            if(auto *m=qobject_cast<QMessageBox *>(modal)){applied=m->text().contains(u"472 record(s) added, 0 changed"_s);m->accept();return;}
             auto *d=qobject_cast<QDialog *>(modal);if(!d)return;
             auto *rows=named<QTableWidget>(*d,u"Import decisions"_s);auto *buttons=d->findChild<QDialogButtonBox *>();if(!rows||!buttons)return;
             if(phase>1)return;
@@ -5011,11 +5080,11 @@ private slots:
                     if(phase==1)rows->item(r,0)->setCheckState(Qt::Checked);
                 }else if(name.contains(u"4-1437284-3"_s)){++countPlug;correct &= rows->item(r,0)->checkState()==Qt::Checked;}
             }
-            previewCorrect=correct&&missing==347&&countC==1&&countPlug==1;
+            previewCorrect=correct&&missing==472&&countC==1&&countPlug==1;
             ++phase;
             QTimer::singleShot(0,buttons->button(phase==1?QDialogButtonBox::Cancel:QDialogButtonBox::Apply),&QPushButton::click);
         });
-        deadline.start(5000);driver.start(10);review->trigger();
+        deadline.start(20000);driver.start(10);review->trigger();
         QVERIFY(previewCorrect&&phase==1&&dialog.library()==old);
         review->trigger();driver.stop();deadline.stop();
         QVERIFY(previewCorrect&&applied&&phase==2);
@@ -5023,7 +5092,7 @@ private slots:
         QVERIFY(libraryStore::loadUserLibrary(&error)==old);
         dialog.accept();QVERIFY2(libraryStore::saveUserLibrary(dialog.library(),&error),qPrintable(error));
         const auto loaded=libraryStore::loadUserLibrary(&error);
-        QCOMPARE(loaded.catalogParts.size(),size_t(498));
+        QCOMPARE(loaded.catalogParts.size(),size_t(623));
         QVERIFY(std::find(loaded.catalogParts.begin(),loaded.catalogParts.end(),locked)!=loaded.catalogParts.end());
         QVERIFY(std::find(loaded.catalogParts.begin(),loaded.catalogParts.end(),custom)!=loaded.catalogParts.end());
         const auto *c=documentedConnector(loaded,u"TE Connectivity"_s,u"4-1437290-0"_s);
@@ -5100,12 +5169,12 @@ private slots:
         const auto lacingBytes = lacing.readAll();
         const auto laced = [&](const Library &before) { return cat::apply(before, cat::previewPack(lacingBytes, before)); };
         const auto reviewed = laced(cat::apply(legacy, withDtm, replacements));
-        const std::array<Library,8> cases{
+        const std::array<Library,9> cases{
             legacy, laced(legacy), cat::apply(legacy, withDtm), reviewed, catalogReview124(),
-            catalogReview126(), catalogReview127(), libraryStore::defaultLibrary()};
-        const std::array sizes{184,185,188,189,203,434,436,497};
-        const std::array adds{313,312,309,308,294,63,61,0};
-        const std::array changed{9,9,9,7,3,10,10,0};
+            catalogReview126(), catalogReview127(), catalogReview129(), libraryStore::defaultLibrary()};
+        const std::array sizes{184,185,188,189,203,434,436,497,622};
+        const std::array adds{438,437,434,433,419,188,186,125,0};
+        const std::array changed{9,9,9,7,3,10,10,0,0};
         QString error;
         const auto versionOf = [](const QJsonObject &p) { return p.value(u"packVersion").toString(); };
         for (size_t i = 0; i < cases.size(); ++i) {
@@ -6235,7 +6304,7 @@ private slots:
             auto *modal = QApplication::activeModalWidget();
             if (auto *message = qobject_cast<QMessageBox *>(modal)) {
                 if (message->text().contains(u"0 records added"_s)) emptyReported = true;
-                if (message->text().contains(u"413 record(s) added"_s)) applied = true;
+                if (message->text().contains(u"538 record(s) added"_s)) applied = true;
                 message->accept();
             } else if (auto *window = qobject_cast<QDialog *>(modal)) {
                 auto *decisions = named<QTableWidget>(*window, u"Import decisions"_s);
@@ -6249,7 +6318,7 @@ private slots:
                         ++missing;
                         decisions->item(r,0)->setCheckState(Qt::Unchecked);
                     }
-                    reviewed = missing == 413;
+                    reviewed = missing == 538; // 622 stock records minus 84 retained.
                     phase = 1;
                     QTimer::singleShot(0, buttons->button(QDialogButtonBox::Apply), &QPushButton::click);
                 } else if (phase == 1 && emptyReported) {
@@ -6261,7 +6330,7 @@ private slots:
             }
         });
         driver.start(10);
-        reviewDeadline.start(5000);
+        reviewDeadline.start(20000);
         review->trigger();
         reviewDeadline.stop();
         driver.stop();
@@ -6456,7 +6525,7 @@ private slots:
         QVERIFY2(error.isEmpty(), qPrintable(error));
         QVERIFY(catalog.wireTypes.empty());
         QVERIFY(catalog.connectorParts.empty());
-        QCOMPARE(catalog.catalogParts.size(), size_t(497));
+        QCOMPARE(catalog.catalogParts.size(), size_t(622));
         QVERIFY(QFile::exists(libraryStore::userLibraryPath()));
         catalog.bootParts = {testBoot()};
         QVERIFY2(libraryStore::saveUserLibrary(catalog, &error), qPrintable(error));

@@ -9,6 +9,7 @@
 
 #include <QCoreApplication>
 #include <QHash>
+#include <QJsonArray>
 #include <QSet>
 
 #include <algorithm>
@@ -296,13 +297,25 @@ Bom buildBom(const Harness &harness, const Library &library)
         const auto *record = catalogConnectorRecord(library, c);
         const bool header = !c.extra.value(u"catalogRef").toString().isEmpty() && record
             && record->value(u"type").toString() == u"header";
+        // A documented single-pole assembly can include the whole contact.
+        // Never infer this from the family name or a manually typed part number.
+        const bool integrated = record && !c.extra.value(u"catalogRef").toString().isEmpty()
+            && record->value(u"type").toString() == u"connector"
+            && record->value(u"details").toObject().value(u"integralContact").toBool()
+            && c.pins.size() == 1 && record->value(u"cavityCount").toInt() == 1
+            && record->value(u"terminals").toArray().isEmpty()
+            && !record->value(u"sources").toArray().isEmpty()
+            && documentedConnector(library, c) == record;
+        const auto countTerminal = [&](const Pin &pin) {
+            return !(header || integrated) || !pin.terminalPartNumber.trimmed().isEmpty();
+        };
         if (c.factory) {
-            // The housing is already there; add-on wires in its cavities still need terminals.
+            // Add-on wiring can require terminals even in a retained housing.
             for (const Pin &p : c.pins) {
                 if (p.isCavityPlug || !wiredPins.contains(c.id + QLatin1Char('/') + p.id))
                     continue;
                 const QString reference = QStringLiteral("%1 : %2").arg(c.label, p.label);
-                if (!header || !p.terminalPartNumber.trimmed().isEmpty())
+                if (countTerminal(p))
                     parts.add(PartCategory::Terminal, p.terminalPartNumber, {}, reference);
                 if (!p.sealPartNumber.trimmed().isEmpty())
                     parts.add(PartCategory::Seal, p.sealPartNumber, {}, reference);
@@ -352,9 +365,7 @@ Bom buildBom(const Harness &harness, const Library &library)
             }
             if (!wiredPins.contains(c.id + QLatin1Char('/') + p.id))
                 continue;
-            // Fixed board pins are part of a selected header. Preserve any
-            // explicitly entered terminal, but do not invent a loose contact.
-            if (!header || !p.terminalPartNumber.trimmed().isEmpty())
+            if (countTerminal(p))
                 parts.add(PartCategory::Terminal, p.terminalPartNumber, {}, reference);
             if (!p.sealPartNumber.trimmed().isEmpty())
                 parts.add(PartCategory::Seal, p.sealPartNumber, {}, reference);
