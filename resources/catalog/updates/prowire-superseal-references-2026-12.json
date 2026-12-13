@@ -1,0 +1,477 @@
+{
+  "catalogPackVersion": "prowire-superseal-references-2026-12.1",
+  "catalogParts": [
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "backshell",
+      "manufacturer": "ProWire USA",
+      "partNumber": "SSB-26BS-PA66",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "26-position boot-mount backshell",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "ProWire USA SSB-26BS-PA66",
+          "url": "https://www.prowireusa.com/26-way-superseal-backshell",
+          "locator": "Manufacturer product listing and available rubber boot ordering numbers",
+          "applicableVariants": [
+            "SSB-26BS-PA66"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "productUrl": "https://www.prowireusa.com/26-way-superseal-backshell",
+      "material": "Thermoplastic",
+      "details": {
+        "housingPositions": 26
+      },
+      "notes": "Exact backshell identity. Full housing ordering numbers and the installed boot fit remain open."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "backshell",
+      "manufacturer": "ProWire USA",
+      "partNumber": "SSB-34BS-PA66",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "34-position boot-mount backshell",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "ProWire USA SSB-34BS-PA66",
+          "url": "https://www.prowireusa.com/34-way-superseal-backshell",
+          "locator": "Manufacturer product listing and available rubber boot ordering numbers",
+          "applicableVariants": [
+            "SSB-34BS-PA66"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "productUrl": "https://www.prowireusa.com/34-way-superseal-backshell",
+      "material": "Thermoplastic",
+      "details": {
+        "housingPositions": 34
+      },
+      "notes": "Exact backshell identity. Full housing ordering numbers and the installed boot fit remain open. The product page links a drawing captioned for the 26-position part."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "backshell",
+      "manufacturer": "ProWire USA",
+      "partNumber": "34POS-BS",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "34-position boot-mount backshell",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "ProWire USA 34POS-BS",
+          "url": "https://www.prowireusa.com/34-pos-bs-34-way-superseal-backshell",
+          "locator": "Manufacturer product listing and available rubber boot ordering numbers",
+          "applicableVariants": [
+            "34POS-BS"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "productUrl": "https://www.prowireusa.com/34-pos-bs-34-way-superseal-backshell",
+      "material": "Aluminium",
+      "details": {
+        "housingPositions": 34
+      },
+      "notes": "Exact backshell identity. Full housing ordering numbers and the installed boot fit remain open."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "ProWire USA",
+      "partNumber": "SSB-2600ST",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "26-position clip-on rubber boot, Straight",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "ProWire USA 26-position boot options",
+          "url": "https://www.prowireusa.com/26-way-superseal-backshell",
+          "locator": "Boot ordering number and termination direction",
+          "applicableVariants": [
+            "SSB-2600ST"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        },
+        {
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "title": "ProWire USA SSB-2600ST drawing",
+          "url": "https://cdn.prowireusa.com/content/31527/SSB-2600ST-DRAWING.pdf",
+          "locator": "Sheet 1, exit geometry and required backshell",
+          "applicableVariants": [
+            "SSB-2600ST"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "SSB-2600ST",
+          "revision": "0"
+        }
+      ],
+      "material": "Flexible rubber",
+      "color": "Black",
+      "bootKind": "straight",
+      "details": {
+        "housingPositions": 26,
+        "cableExitAngleDeg": 180,
+        "exitDirection": "Straight",
+        "documentedBackshellNumbers": [
+          "SSB-26BS-PA66"
+        ]
+      },
+      "notes": "Reference only. The complete boot, backshell and exact housing combination needs verification. Aluminium 26POS-BS remains on hold because its product title and fit description disagree."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "ProWire USA",
+      "partNumber": "SSB-2670",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "26-position clip-on rubber boot, 70°",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "ProWire USA SSB-2670",
+          "url": "https://www.prowireusa.com/ssb-2670",
+          "locator": "Boot ordering number and termination direction",
+          "applicableVariants": [
+            "SSB-2670"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        },
+        {
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "title": "ProWire USA SSB-2670 drawing",
+          "url": "https://cdn.prowireusa.com/content/127195/SSB-2670-DRAWING-REV1.pdf",
+          "locator": "Sheet 1, exit geometry and required backshell",
+          "applicableVariants": [
+            "SSB-2670"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "SSB-2670",
+          "revision": "1"
+        }
+      ],
+      "material": "Flexible rubber",
+      "color": "Black",
+      "bootKind": "70-degree",
+      "details": {
+        "housingPositions": 26,
+        "cableExitAngleDeg": 70,
+        "exitDirection": "70°",
+        "documentedBackshellNumbers": [
+          "SSB-26BS-PA66"
+        ]
+      },
+      "notes": "Reference only. The complete boot, backshell and exact housing combination needs verification. Aluminium 26POS-BS remains on hold because its product title and fit description disagree.",
+      "productUrl": "https://www.prowireusa.com/ssb-2670"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "ProWire USA",
+      "partNumber": "SSB-2690",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "26-position clip-on rubber boot, 90°",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "ProWire USA 26-position boot options",
+          "url": "https://www.prowireusa.com/26-way-superseal-backshell",
+          "locator": "Boot ordering number and termination direction",
+          "applicableVariants": [
+            "SSB-2690"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        },
+        {
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "title": "ProWire USA SSB-2690 drawing",
+          "url": "https://www.prowireusa.com/content/31529/SSB-2690-DRAWING.pdf",
+          "locator": "Sheet 1, exit geometry and required backshell",
+          "applicableVariants": [
+            "SSB-2690"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "SSB-2690",
+          "revision": "0"
+        }
+      ],
+      "material": "Flexible rubber",
+      "color": "Black",
+      "bootKind": "90-degree",
+      "details": {
+        "housingPositions": 26,
+        "cableExitAngleDeg": 90,
+        "exitDirection": "90°",
+        "documentedBackshellNumbers": [
+          "SSB-26BS-PA66"
+        ]
+      },
+      "notes": "Reference only. The complete boot, backshell and exact housing combination needs verification. Aluminium 26POS-BS remains on hold because its product title and fit description disagree."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "ProWire USA",
+      "partNumber": "SSB-2690U",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "26-position clip-on rubber boot, 90° up/down",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "ProWire USA SSB-2690U",
+          "url": "https://www.prowireusa.com/ssb-2690u",
+          "locator": "Boot ordering number and termination direction",
+          "applicableVariants": [
+            "SSB-2690U"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "material": "Flexible rubber",
+      "color": "Black",
+      "bootKind": "90-degree",
+      "details": {
+        "housingPositions": 26,
+        "cableExitAngleDeg": 90,
+        "exitDirection": "90° up/down",
+        "documentedBackshellNumbers": [
+          "SSB-26BS-PA66"
+        ]
+      },
+      "notes": "Reference only. The complete boot, backshell and exact housing combination needs verification. Aluminium 26POS-BS remains on hold because its product title and fit description disagree.",
+      "productUrl": "https://www.prowireusa.com/ssb-2690u"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "ProWire USA",
+      "partNumber": "SSB-3400ST",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "34-position clip-on rubber boot, Straight",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "ProWire USA 34-position boot options",
+          "url": "https://www.prowireusa.com/34-way-superseal-backshell",
+          "locator": "Boot ordering number and termination direction",
+          "applicableVariants": [
+            "SSB-3400ST"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        },
+        {
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "title": "ProWire USA SSB-3400ST drawing",
+          "url": "https://cdn.prowireusa.com/content/31725/SSB-3400ST-DRAWING.pdf",
+          "locator": "Sheet 1, exit geometry and required backshell",
+          "applicableVariants": [
+            "SSB-3400ST"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "SSB-3400ST",
+          "revision": "0"
+        }
+      ],
+      "material": "Flexible rubber",
+      "color": "Black",
+      "bootKind": "straight",
+      "details": {
+        "housingPositions": 34,
+        "cableExitAngleDeg": 180,
+        "exitDirection": "Straight",
+        "documentedBackshellNumbers": [
+          "SSB-34BS-PA66",
+          "34POS-BS"
+        ]
+      },
+      "notes": "Reference only. The complete boot, backshell and exact housing combination needs verification."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "ProWire USA",
+      "partNumber": "SSB-3470",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "34-position clip-on rubber boot, 70°",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "ProWire USA SSB-3470",
+          "url": "https://www.prowireusa.com/ssb-3470",
+          "locator": "Boot ordering number and termination direction",
+          "applicableVariants": [
+            "SSB-3470"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        },
+        {
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "title": "ProWire USA SSB-3470 drawing",
+          "url": "https://cdn.prowireusa.com/content/127196/SSB-3470-DRAWING-REV1.pdf",
+          "locator": "Sheet 1, exit geometry and required backshell",
+          "applicableVariants": [
+            "SSB-3470"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "SSB-3470",
+          "revision": "1"
+        }
+      ],
+      "material": "Flexible rubber",
+      "color": "Black",
+      "bootKind": "70-degree",
+      "details": {
+        "housingPositions": 34,
+        "cableExitAngleDeg": 70,
+        "exitDirection": "70°",
+        "documentedBackshellNumbers": [
+          "SSB-34BS-PA66",
+          "34POS-BS"
+        ]
+      },
+      "notes": "Reference only. The complete boot, backshell and exact housing combination needs verification.",
+      "productUrl": "https://www.prowireusa.com/ssb-3470"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "ProWire USA",
+      "partNumber": "SSB-3490",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "34-position clip-on rubber boot, 90°",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "ProWire USA 34-position boot options",
+          "url": "https://www.prowireusa.com/34-way-superseal-backshell",
+          "locator": "Boot ordering number and termination direction",
+          "applicableVariants": [
+            "SSB-3490"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        },
+        {
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "title": "ProWire USA SSB-3490 drawing",
+          "url": "https://www.prowireusa.com/content/31723/SSB-3490-DRAWING.pdf",
+          "locator": "Sheet 1, exit geometry and required backshell",
+          "applicableVariants": [
+            "SSB-3490"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "SSB-3490",
+          "revision": "0"
+        }
+      ],
+      "material": "Flexible rubber",
+      "color": "Black",
+      "bootKind": "90-degree",
+      "details": {
+        "housingPositions": 34,
+        "cableExitAngleDeg": 90,
+        "exitDirection": "90°",
+        "documentedBackshellNumbers": [
+          "SSB-34BS-PA66",
+          "34POS-BS"
+        ]
+      },
+      "notes": "Reference only. The complete boot, backshell and exact housing combination needs verification.",
+      "serviceMinC": -20,
+      "serviceMaxC": 120,
+      "temperatureQualifier": "Manufacturer drawing operating range"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "ProWire USA",
+      "partNumber": "SSB-3490U",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "34-position clip-on rubber boot, 90° up/down",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "ProWire USA SSB-3490U",
+          "url": "https://www.prowireusa.com/ssb-3490u",
+          "locator": "Boot ordering number and termination direction",
+          "applicableVariants": [
+            "SSB-3490U"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        },
+        {
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "title": "ProWire USA SSB-3490U drawing",
+          "url": "https://www.prowireusa.com/content/127197/SSB-3490U-DRAWING-OLD.pdf",
+          "locator": "Sheet 1, exit geometry and required backshell",
+          "applicableVariants": [
+            "SSB-3490U"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "SSB-3490U",
+          "revision": "0"
+        }
+      ],
+      "material": "Flexible rubber",
+      "color": "Black",
+      "bootKind": "90-degree",
+      "details": {
+        "housingPositions": 34,
+        "cableExitAngleDeg": 90,
+        "exitDirection": "90° up/down",
+        "documentedBackshellNumbers": [
+          "SSB-34BS-PA66",
+          "34POS-BS"
+        ]
+      },
+      "notes": "Reference only. The complete boot, backshell and exact housing combination needs verification.",
+      "productUrl": "https://www.prowireusa.com/ssb-3490u",
+      "serviceMinC": -20,
+      "serviceMaxC": 120,
+      "temperatureQualifier": "Manufacturer drawing operating range"
+    }
+  ]
+}

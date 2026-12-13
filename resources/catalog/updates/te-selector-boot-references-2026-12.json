@@ -1,0 +1,2652 @@
+{
+  "catalogPackVersion": "te-selector-boot-references-2026-12.1",
+  "catalogParts": [
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "AEC40-BT-STPDWN",
+      "family": "DEUTSCH AEC",
+      "description": "AEC 40-position boot for plug or receptacle (step down design)",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=113",
+          "locator": "Page 113, AEC boot table, exact row AEC40-BT-STPDWN",
+          "applicableVariants": [
+            "AEC40-BT-STPDWN"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Black"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DRB48-60-BT",
+      "family": "DEUTSCH DRB",
+      "description": "DRB 48/60-position boot for plug or receptacle",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=113",
+          "locator": "Page 113, DRB boot table, exact row DRB48-60-BT",
+          "applicableVariants": [
+            "DRB48-60-BT"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Black"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DRB102-BT",
+      "family": "DEUTSCH DRB",
+      "description": "DRB 102/128-position boot for plug or receptacle with wire router",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=113",
+          "locator": "Page 113, DRB boot table, exact row DRB102-BT",
+          "applicableVariants": [
+            "DRB102-BT"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Black"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DRB102-BT-90DEG",
+      "family": "DEUTSCH DRB",
+      "description": "DRB 102/128-position boot for plug or receptacle with wire router (90°)",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=113",
+          "locator": "Page 113, DRB boot table, exact row DRB102-BT-90DEG",
+          "applicableVariants": [
+            "DRB102-BT-90DEG"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Black",
+      "bootKind": "90-degree"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DRC24-BT",
+      "family": "DEUTSCH DRC",
+      "description": "DRC 24-position boot for plug or receptacle with size 16 contacts",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=113",
+          "locator": "Page 113, DRC boot table, exact row DRC24-BT",
+          "applicableVariants": [
+            "DRC24-BT"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Black"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DRC24-BT-YW",
+      "family": "DEUTSCH DRC",
+      "description": "DRC 24-position boot for plug or receptacle with size 16 contacts",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=113",
+          "locator": "Page 113, DRC boot table, exact row DRC24-BT-YW",
+          "applicableVariants": [
+            "DRC24-BT-YW"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Yellow"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DRC26-24BT",
+      "family": "DEUTSCH DRC",
+      "description": "DRC 24-position boot for plug with size 20 contacts",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=113",
+          "locator": "Page 113, DRC boot table, exact row DRC26-24BT",
+          "applicableVariants": [
+            "DRC26-24BT"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Black"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DRC40-BT",
+      "family": "DEUTSCH DRC",
+      "description": "DRC 40-position boot for plug or receptacle with size 16 contacts",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=113",
+          "locator": "Page 113, DRC boot table, exact row DRC40-BT",
+          "applicableVariants": [
+            "DRC40-BT"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Black"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DRC40-BT-GRAY",
+      "family": "DEUTSCH DRC",
+      "description": "DRC 40-position boot for plug or receptacle with size 16 contacts",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=113",
+          "locator": "Page 113, DRC boot table, exact row DRC40-BT-GRAY",
+          "applicableVariants": [
+            "DRC40-BT-GRAY"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Gray"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DRC40-BT-YW",
+      "family": "DEUTSCH DRC",
+      "description": "DRC 40-position boot for plug or receptacle with size 16 contacts",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=113",
+          "locator": "Page 113, DRC boot table, exact row DRC40-BT-YW",
+          "applicableVariants": [
+            "DRC40-BT-YW"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Yellow"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DRC40-BT-90DEG",
+      "family": "DEUTSCH DRC",
+      "description": "DRC 40-position boot for plug or receptacle with size 16 contacts (90° with drain hole)",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=113",
+          "locator": "Page 113, DRC boot table, exact row DRC40-BT-90DEG",
+          "applicableVariants": [
+            "DRC40-BT-90DEG"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Black",
+      "bootKind": "90-degree"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DRC26-40BT",
+      "family": "DEUTSCH DRC",
+      "description": "DRC 40-position boot for plug with size 20 contacts",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=113",
+          "locator": "Page 113, DRC boot table, exact row DRC26-40BT",
+          "applicableVariants": [
+            "DRC26-40BT"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Black"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DRC26-50BT",
+      "family": "DEUTSCH DRC",
+      "description": "DRC 50-position boot for plug with size 20 contacts",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=113",
+          "locator": "Page 113, DRC boot table, exact row DRC26-50BT",
+          "applicableVariants": [
+            "DRC26-50BT"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Black"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DRC70-BT",
+      "family": "DEUTSCH DRC",
+      "description": "DRC 70-position boot for plug or receptacle with size 16 contacts",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=113",
+          "locator": "Page 113, DRC boot table, exact row DRC70-BT",
+          "applicableVariants": [
+            "DRC70-BT"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Black"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DT2P-BT",
+      "family": "DEUTSCH DT",
+      "description": "DT 2-position boot for receptacle",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=114",
+          "locator": "Page 114, DT boot table, exact row DT2P-BT",
+          "applicableVariants": [
+            "DT2P-BT"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DT2P-BT-BK",
+      "family": "DEUTSCH DT",
+      "description": "DT 2-position boot for receptacle",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=114",
+          "locator": "Page 114, DT boot table, exact row DT2P-BT-BK",
+          "applicableVariants": [
+            "DT2P-BT-BK"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Black"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DT2P-BT-YW",
+      "family": "DEUTSCH DT",
+      "description": "DT 2-position boot for receptacle",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=114",
+          "locator": "Page 114, DT boot table, exact row DT2P-BT-YW",
+          "applicableVariants": [
+            "DT2P-BT-YW"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Yellow"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DT2S-BT-BK",
+      "family": "DEUTSCH DT",
+      "description": "DT 2-position boot for plug",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=114",
+          "locator": "Page 114, DT boot table, exact row DT2S-BT-BK",
+          "applicableVariants": [
+            "DT2S-BT-BK"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Black"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DT2S-BT-YW",
+      "family": "DEUTSCH DT",
+      "description": "DT 2-position boot for plug",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=114",
+          "locator": "Page 114, DT boot table, exact row DT2S-BT-YW",
+          "applicableVariants": [
+            "DT2S-BT-YW"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Yellow"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DT3P-BT",
+      "family": "DEUTSCH DT",
+      "description": "DT 3-position boot for receptacle",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=114",
+          "locator": "Page 114, DT boot table, exact row DT3P-BT",
+          "applicableVariants": [
+            "DT3P-BT"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DT3P-BT-BK",
+      "family": "DEUTSCH DT",
+      "description": "DT 3-position boot for receptacle",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=114",
+          "locator": "Page 114, DT boot table, exact row DT3P-BT-BK",
+          "applicableVariants": [
+            "DT3P-BT-BK"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Black"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DT3P-BT-YW",
+      "family": "DEUTSCH DT",
+      "description": "DT 3-position boot for receptacle",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=114",
+          "locator": "Page 114, DT boot table, exact row DT3P-BT-YW",
+          "applicableVariants": [
+            "DT3P-BT-YW"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Yellow"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DT3S-BT",
+      "family": "DEUTSCH DT",
+      "description": "DT 3-position boot for plug",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=114",
+          "locator": "Page 114, DT boot table, exact row DT3S-BT",
+          "applicableVariants": [
+            "DT3S-BT"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DT3S-BT-BK",
+      "family": "DEUTSCH DT",
+      "description": "DT 3-position boot for plug",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=114",
+          "locator": "Page 114, DT boot table, exact row DT3S-BT-BK",
+          "applicableVariants": [
+            "DT3S-BT-BK"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Black"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DT3S-BT-YW",
+      "family": "DEUTSCH DT",
+      "description": "DT 3-position boot for plug",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=114",
+          "locator": "Page 114, DT boot table, exact row DT3S-BT-YW",
+          "applicableVariants": [
+            "DT3S-BT-YW"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Yellow"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DT4P-BT",
+      "family": "DEUTSCH DT",
+      "description": "DT 4-position boot for receptacle",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=114",
+          "locator": "Page 114, DT boot table, exact row DT4P-BT",
+          "applicableVariants": [
+            "DT4P-BT"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DT4P-BT-BK",
+      "family": "DEUTSCH DT",
+      "description": "DT 4-position boot for receptacle",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=114",
+          "locator": "Page 114, DT boot table, exact row DT4P-BT-BK",
+          "applicableVariants": [
+            "DT4P-BT-BK"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Black"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DT4P-BT-YW",
+      "family": "DEUTSCH DT",
+      "description": "DT 4-position boot for receptacle",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=114",
+          "locator": "Page 114, DT boot table, exact row DT4P-BT-YW",
+          "applicableVariants": [
+            "DT4P-BT-YW"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Yellow"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DT4S-BT-BK",
+      "family": "DEUTSCH DT",
+      "description": "DT 4-position boot for plug",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=114",
+          "locator": "Page 114, DT boot table, exact row DT4S-BT-BK",
+          "applicableVariants": [
+            "DT4S-BT-BK"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Black"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DT4S-BT-YW",
+      "family": "DEUTSCH DT",
+      "description": "DT 4-position boot for plug",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=114",
+          "locator": "Page 114, DT boot table, exact row DT4S-BT-YW",
+          "applicableVariants": [
+            "DT4S-BT-YW"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Yellow"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DT6P-BT",
+      "family": "DEUTSCH DT",
+      "description": "DT 6-position boot for receptacle",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=114",
+          "locator": "Page 114, DT boot table, exact row DT6P-BT",
+          "applicableVariants": [
+            "DT6P-BT"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DT6P-BT-BK",
+      "family": "DEUTSCH DT",
+      "description": "DT 6-position boot for receptacle",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=114",
+          "locator": "Page 114, DT boot table, exact row DT6P-BT-BK",
+          "applicableVariants": [
+            "DT6P-BT-BK"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Black"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DT6P-BT-YW",
+      "family": "DEUTSCH DT",
+      "description": "DT 6-position boot for receptacle",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=114",
+          "locator": "Page 114, DT boot table, exact row DT6P-BT-YW",
+          "applicableVariants": [
+            "DT6P-BT-YW"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Yellow"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DT6S-BT",
+      "family": "DEUTSCH DT",
+      "description": "DT 6-position boot for plug",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=114",
+          "locator": "Page 114, DT boot table, exact row DT6S-BT",
+          "applicableVariants": [
+            "DT6S-BT"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DT6S-BT-BK",
+      "family": "DEUTSCH DT",
+      "description": "DT 6-position boot for plug",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=114",
+          "locator": "Page 114, DT boot table, exact row DT6S-BT-BK",
+          "applicableVariants": [
+            "DT6S-BT-BK"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Black"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DT6S-BT-RED",
+      "family": "DEUTSCH DT",
+      "description": "DT 6-position boot for plug",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=114",
+          "locator": "Page 114, DT boot table, exact row DT6S-BT-RED",
+          "applicableVariants": [
+            "DT6S-BT-RED"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Red"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DT6S-BT-YW",
+      "family": "DEUTSCH DT",
+      "description": "DT 6-position boot for plug",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=114",
+          "locator": "Page 114, DT boot table, exact row DT6S-BT-YW",
+          "applicableVariants": [
+            "DT6S-BT-YW"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Yellow"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DT8P-BT",
+      "family": "DEUTSCH DT",
+      "description": "DT 8-position boot for receptacle",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=114",
+          "locator": "Page 114, DT boot table, exact row DT8P-BT",
+          "applicableVariants": [
+            "DT8P-BT"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DT8P-BT-BK",
+      "family": "DEUTSCH DT",
+      "description": "DT 8-position boot for receptacle",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=114",
+          "locator": "Page 114, DT boot table, exact row DT8P-BT-BK",
+          "applicableVariants": [
+            "DT8P-BT-BK"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Black"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DT8S-BT",
+      "family": "DEUTSCH DT",
+      "description": "DT 8-position boot for plug",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=114",
+          "locator": "Page 114, DT boot table, exact row DT8S-BT",
+          "applicableVariants": [
+            "DT8S-BT"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DT8S-BT-BK",
+      "family": "DEUTSCH DT",
+      "description": "DT 8-position boot for plug",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=114",
+          "locator": "Page 114, DT boot table, exact row DT8S-BT-BK",
+          "applicableVariants": [
+            "DT8S-BT-BK"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Black"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DT12P-BT",
+      "family": "DEUTSCH DT",
+      "description": "DT 12-position boot for receptacle",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=114",
+          "locator": "Page 114, DT boot table, exact row DT12P-BT",
+          "applicableVariants": [
+            "DT12P-BT"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DT12P-BT-BK",
+      "family": "DEUTSCH DT",
+      "description": "DT 12-position boot for receptacle",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=115",
+          "locator": "Page 115, DT boot table, exact row DT12P-BT-BK",
+          "applicableVariants": [
+            "DT12P-BT-BK"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Black"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DT12P-BT-EN",
+      "family": "DEUTSCH DT",
+      "description": "DT 12-position boot for receptacle (enhanced overlap)",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=115",
+          "locator": "Page 115, DT boot table, exact row DT12P-BT-EN",
+          "applicableVariants": [
+            "DT12P-BT-EN"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DT12P-BT-YW",
+      "family": "DEUTSCH DT",
+      "description": "DT 12-position boot for receptacle",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=115",
+          "locator": "Page 115, DT boot table, exact row DT12P-BT-YW",
+          "applicableVariants": [
+            "DT12P-BT-YW"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Yellow"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DT12S-BT",
+      "family": "DEUTSCH DT",
+      "description": "DT 12-position boot for plug",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=115",
+          "locator": "Page 115, DT boot table, exact row DT12S-BT",
+          "applicableVariants": [
+            "DT12S-BT"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DT12S-BT-BK",
+      "family": "DEUTSCH DT",
+      "description": "DT 12-position boot for plug",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=115",
+          "locator": "Page 115, DT boot table, exact row DT12S-BT-BK",
+          "applicableVariants": [
+            "DT12S-BT-BK"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Black"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DT12S-BT-YW",
+      "family": "DEUTSCH DT",
+      "description": "DT 12-position boot for plug",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=115",
+          "locator": "Page 115, DT boot table, exact row DT12S-BT-YW",
+          "applicableVariants": [
+            "DT12S-BT-YW"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Yellow"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DT12S-BT-EN",
+      "family": "DEUTSCH DT",
+      "description": "DT 12-position boot for plug (enhanced overlap)",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=115",
+          "locator": "Page 115, DT boot table, exact row DT12S-BT-EN",
+          "applicableVariants": [
+            "DT12S-BT-EN"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DTM2P-BT",
+      "family": "DEUTSCH DTM",
+      "description": "DTM 2-position boot for receptacle",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=115",
+          "locator": "Page 115, DTM boot table, exact row DTM2P-BT",
+          "applicableVariants": [
+            "DTM2P-BT"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DTM2P-BT-BK",
+      "family": "DEUTSCH DTM",
+      "description": "DTM 2-position boot for receptacle",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=115",
+          "locator": "Page 115, DTM boot table, exact row DTM2P-BT-BK",
+          "applicableVariants": [
+            "DTM2P-BT-BK"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Black"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DTM2S-BT-BK",
+      "family": "DEUTSCH DTM",
+      "description": "DTM 2-position boot for plug",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=115",
+          "locator": "Page 115, DTM boot table, exact row DTM2S-BT-BK",
+          "applicableVariants": [
+            "DTM2S-BT-BK"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Black"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DTM3P-BT",
+      "family": "DEUTSCH DTM",
+      "description": "DTM 3-position boot for receptacle",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=115",
+          "locator": "Page 115, DTM boot table, exact row DTM3P-BT",
+          "applicableVariants": [
+            "DTM3P-BT"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DTM3P-BT-BK",
+      "family": "DEUTSCH DTM",
+      "description": "DTM 3-position boot for receptacle",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=115",
+          "locator": "Page 115, DTM boot table, exact row DTM3P-BT-BK",
+          "applicableVariants": [
+            "DTM3P-BT-BK"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Black"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DTM3S-BT",
+      "family": "DEUTSCH DTM",
+      "description": "DTM 3-position boot for plug",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=115",
+          "locator": "Page 115, DTM boot table, exact row DTM3S-BT",
+          "applicableVariants": [
+            "DTM3S-BT"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DTM3S-BT-BK",
+      "family": "DEUTSCH DTM",
+      "description": "DTM 3-position boot for plug",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=115",
+          "locator": "Page 115, DTM boot table, exact row DTM3S-BT-BK",
+          "applicableVariants": [
+            "DTM3S-BT-BK"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Black"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DTM4P-BT",
+      "family": "DEUTSCH DTM",
+      "description": "DTM 4-position boot for receptacle",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=115",
+          "locator": "Page 115, DTM boot table, exact row DTM4P-BT",
+          "applicableVariants": [
+            "DTM4P-BT"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DTM4P-BT-BK",
+      "family": "DEUTSCH DTM",
+      "description": "DTM 4-position boot for receptacle",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=115",
+          "locator": "Page 115, DTM boot table, exact row DTM4P-BT-BK",
+          "applicableVariants": [
+            "DTM4P-BT-BK"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Black"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DTM4S-BT-BK",
+      "family": "DEUTSCH DTM",
+      "description": "DTM 4-position boot for plug",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=115",
+          "locator": "Page 115, DTM boot table, exact row DTM4S-BT-BK",
+          "applicableVariants": [
+            "DTM4S-BT-BK"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Black"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DTM6P-BT",
+      "family": "DEUTSCH DTM",
+      "description": "DTM 6-position boot for receptacle",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=115",
+          "locator": "Page 115, DTM boot table, exact row DTM6P-BT",
+          "applicableVariants": [
+            "DTM6P-BT"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DTM6P-BT-BK",
+      "family": "DEUTSCH DTM",
+      "description": "DTM 6-position boot for receptacle",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=115",
+          "locator": "Page 115, DTM boot table, exact row DTM6P-BT-BK",
+          "applicableVariants": [
+            "DTM6P-BT-BK"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Black"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DTM6S-BT",
+      "family": "DEUTSCH DTM",
+      "description": "DTM 6-position boot for plug",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=115",
+          "locator": "Page 115, DTM boot table, exact row DTM6S-BT",
+          "applicableVariants": [
+            "DTM6S-BT"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DTM8P-BT",
+      "family": "DEUTSCH DTM",
+      "description": "DTM 8-position boot for receptacle",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=115",
+          "locator": "Page 115, DTM boot table, exact row DTM8P-BT",
+          "applicableVariants": [
+            "DTM8P-BT"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DTM8P-BT-BK",
+      "family": "DEUTSCH DTM",
+      "description": "DTM 8-position boot for receptacle",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=115",
+          "locator": "Page 115, DTM boot table, exact row DTM8P-BT-BK",
+          "applicableVariants": [
+            "DTM8P-BT-BK"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Black"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DTM8S-BT",
+      "family": "DEUTSCH DTM",
+      "description": "DTM 8-position boot for plug",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=115",
+          "locator": "Page 115, DTM boot table, exact row DTM8S-BT",
+          "applicableVariants": [
+            "DTM8S-BT"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DTM8S-BT-BK",
+      "family": "DEUTSCH DTM",
+      "description": "DTM 8-position boot for plug",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=115",
+          "locator": "Page 115, DTM boot table, exact row DTM8S-BT-BK",
+          "applicableVariants": [
+            "DTM8S-BT-BK"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Black"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DTM12P-BT-BK",
+      "family": "DEUTSCH DTM",
+      "description": "DTM 12-position boot for receptacle",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=115",
+          "locator": "Page 115, DTM boot table, exact row DTM12P-BT-BK",
+          "applicableVariants": [
+            "DTM12P-BT-BK"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Black"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DTM12S-BT-BK",
+      "family": "DEUTSCH DTM",
+      "description": "DTM 12-position boot for plug",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=115",
+          "locator": "Page 115, DTM boot table, exact row DTM12S-BT-BK",
+          "applicableVariants": [
+            "DTM12S-BT-BK"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Black"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DTP4P-BT-EN",
+      "family": "DEUTSCH DTP",
+      "description": "DTP 4-position boot for receptacle (enhanced overlap)",
+      "verification": "conflict",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=116",
+          "locator": "Page 116, DTP boot table, exact row DTP4P-BT-EN",
+          "applicableVariants": [
+            "DTP4P-BT-EN"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        },
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity DTP4P-BT-EN",
+          "url": "https://www.te.com/en/product-DTP4P-BT-EN.html",
+          "applicableVariants": [
+            "DTP4P-BT-EN"
+          ],
+          "locator": "Item number and internal description; linked drawing title says plug",
+          "status": "conflict",
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Selector and product description say receptacle. Linked A1 drawing title says plug. Assignment is on hold pending exact geometry.",
+      "productUrl": "https://www.te.com/en/product-DTP4P-BT-EN.html",
+      "color": "Gray",
+      "material": "PVC",
+      "bootKind": "straight",
+      "serviceMinC": -29,
+      "serviceMaxC": 100
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DTV18P-BT-BK",
+      "family": "DEUTSCH DTV",
+      "description": "DTV 18-position boot for receptacle",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=116",
+          "locator": "Page 116, DTV boot table, exact row DTV18P-BT-BK",
+          "applicableVariants": [
+            "DTV18P-BT-BK"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Black"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DTV18S-BT-BK",
+      "family": "DEUTSCH DTV",
+      "description": "DTV 18-position boot for plug",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=116",
+          "locator": "Page 116, DTV boot table, exact row DTV18S-BT-BK",
+          "applicableVariants": [
+            "DTV18S-BT-BK"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Black"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "HD10-3BT",
+      "family": "DEUTSCH HD10",
+      "description": "HD10 3-position boot for plug or receptacle",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=116",
+          "locator": "Page 116, HD10 boot table, exact row HD10-3BT",
+          "applicableVariants": [
+            "HD10-3BT"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "HD10-5BT",
+      "family": "DEUTSCH HD10",
+      "description": "HD10 5-position boot for plug or receptacle",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=116",
+          "locator": "Page 116, HD10 boot table, exact row HD10-5BT",
+          "applicableVariants": [
+            "HD10-5BT"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "HD10-5BT-BK",
+      "family": "DEUTSCH HD10",
+      "description": "HD10 5-position boot for plug or receptacle",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=116",
+          "locator": "Page 116, HD10 boot table, exact row HD10-5BT-BK",
+          "applicableVariants": [
+            "HD10-5BT-BK"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Black"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "HD10-6BT",
+      "family": "DEUTSCH HD10",
+      "description": "HD10 6-position boot for plug or receptacle",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=116",
+          "locator": "Page 116, HD10 boot table, exact row HD10-6BT",
+          "applicableVariants": [
+            "HD10-6BT"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "HD10-6BT-BK",
+      "family": "DEUTSCH HD10",
+      "description": "HD10 6-position boot for plug or receptacle",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=116",
+          "locator": "Page 116, HD10 boot table, exact row HD10-6BT-BK",
+          "applicableVariants": [
+            "HD10-6BT-BK"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Black"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "HD10-9BT",
+      "family": "DEUTSCH HD10",
+      "description": "HD10 9-position boot for plug or receptacle",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=116",
+          "locator": "Page 116, HD10 boot table, exact row HD10-9BT",
+          "applicableVariants": [
+            "HD10-9BT"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "HD10-9BT-BK",
+      "family": "DEUTSCH HD10",
+      "description": "HD10 9-position boot for plug or receptacle",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ICT Connector Selector",
+          "documentNumber": "1-1773962-8",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=116",
+          "locator": "Page 116, HD10 boot table, exact row HD10-9BT-BK",
+          "applicableVariants": [
+            "HD10-9BT-BK"
+          ],
+          "fields": [
+            "partNumber",
+            "description",
+            "family"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Manufacturer-listed reference. Exact housing finish, rear interface and installed bundle fit remain unverified.",
+      "color": "Black"
+    }
+  ]
+}

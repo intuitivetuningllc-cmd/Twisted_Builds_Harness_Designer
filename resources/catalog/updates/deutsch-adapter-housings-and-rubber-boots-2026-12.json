@@ -1,0 +1,1236 @@
+{
+  "catalogPackVersion": "deutsch-adapter-housings-and-rubber-boots-2026-12.1",
+  "catalogParts": [
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DTM06-6S-E007",
+      "family": "DEUTSCH DTM",
+      "description": "6-position socket plug with shrink boot adapter",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-DTM06-6S-E007.html",
+      "cavityCount": 6,
+      "contacts": "female",
+      "keyCode": "unlettered",
+      "color": "Gray",
+      "details": {
+        "basePartNumber": "DTM06-6S",
+        "connectorModification": "Integrated shrink boot adapter",
+        "orderingVariant": "E007",
+        "secondaryLock": "WM-6S",
+        "contactSize": 20
+      },
+      "sources": [
+        {
+          "authority": "manufacturer",
+          "kind": "product",
+          "title": "TE Connectivity DTM06-6S-E007",
+          "url": "https://www.te.com/en/product-DTM06-6S-E007.html",
+          "locator": "Exact product features and adapter modification",
+          "applicableVariants": [
+            "DTM06-6S-E007"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "fields": [
+            "partNumber",
+            "details",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "color"
+          ]
+        },
+        {
+          "authority": "manufacturer",
+          "kind": "datasheet",
+          "title": "TE ICT Connector Selector",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-connector-selector-en.pdf#page=35",
+          "locator": "6-position DTM row for DTM06-6S-E007",
+          "applicableVariants": [
+            "DTM06-6S-E007"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "1-1773962-8",
+          "fields": [
+            "details"
+          ]
+        }
+      ],
+      "notes": "Select explicitly. A verified identical cavity map is required before a wired housing can switch automatically."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DTM06-08SA-E007",
+      "family": "DEUTSCH DTM",
+      "description": "8-position socket plug with shrink boot adapter",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-DTM06-08SA-E007.html",
+      "cavityCount": 8,
+      "contacts": "female",
+      "keyCode": "A",
+      "color": "Gray",
+      "details": {
+        "basePartNumber": "DTM06-08SA",
+        "connectorModification": "Integrated shrink boot adapter",
+        "orderingVariant": "E007",
+        "secondaryLock": "WM-8S",
+        "contactSize": 20
+      },
+      "sources": [
+        {
+          "authority": "manufacturer",
+          "kind": "product",
+          "title": "TE Connectivity DTM06-08SA-E007",
+          "url": "https://www.te.com/en/product-DTM06-08SA-E007.html",
+          "locator": "Exact product features and adapter modification",
+          "applicableVariants": [
+            "DTM06-08SA-E007"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "fields": [
+            "partNumber",
+            "details",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "color"
+          ]
+        },
+        {
+          "authority": "manufacturer",
+          "kind": "datasheet",
+          "title": "TE ICT Connector Selector",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-connector-selector-en.pdf#page=42",
+          "locator": "8-position DTM row for DTM06-08SA-E007",
+          "applicableVariants": [
+            "DTM06-08SA-E007"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "1-1773962-8",
+          "fields": [
+            "details"
+          ]
+        }
+      ],
+      "notes": "Select explicitly. A verified identical cavity map is required before a wired housing can switch automatically."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DTM06-12SA-E007",
+      "family": "DEUTSCH DTM",
+      "description": "12-position socket plug with shrink boot adapter",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-DTM06-12SA-E007.html",
+      "cavityCount": 12,
+      "contacts": "female",
+      "keyCode": "A",
+      "color": "Gray",
+      "details": {
+        "basePartNumber": "DTM06-12SA",
+        "connectorModification": "Integrated shrink boot adapter",
+        "orderingVariant": "E007",
+        "secondaryLock": "WM-12S",
+        "contactSize": 20
+      },
+      "sources": [
+        {
+          "authority": "manufacturer",
+          "kind": "product",
+          "title": "TE Connectivity DTM06-12SA-E007",
+          "url": "https://www.te.com/en/product-DTM06-12SA-E007.html",
+          "locator": "Exact product features and adapter modification",
+          "applicableVariants": [
+            "DTM06-12SA-E007"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "fields": [
+            "partNumber",
+            "details",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "color"
+          ]
+        },
+        {
+          "authority": "manufacturer",
+          "kind": "datasheet",
+          "title": "TE ICT Connector Selector",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-connector-selector-en.pdf#page=55",
+          "locator": "12-position DTM row for DTM06-12SA-E007",
+          "applicableVariants": [
+            "DTM06-12SA-E007"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "1-1773962-8",
+          "fields": [
+            "details"
+          ]
+        }
+      ],
+      "notes": "Select explicitly. A verified identical cavity map is required before a wired housing can switch automatically."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DT04-3P-E008",
+      "family": "DEUTSCH DT",
+      "description": "3-position pin receptacle with shrink boot adapter",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-DT04-3P-E008.html",
+      "cavityCount": 3,
+      "contacts": "male",
+      "keyCode": "unlettered",
+      "color": "Gray",
+      "details": {
+        "basePartNumber": "DT04-3P",
+        "connectorModification": "Integrated shrink boot adapter",
+        "orderingVariant": "E008",
+        "secondaryLock": "W3P",
+        "contactSize": 16
+      },
+      "sources": [
+        {
+          "authority": "manufacturer",
+          "kind": "product",
+          "title": "TE Connectivity DT04-3P-E008",
+          "url": "https://www.te.com/en/product-DT04-3P-E008.html",
+          "locator": "Exact product features and adapter modification",
+          "applicableVariants": [
+            "DT04-3P-E008"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "fields": [
+            "partNumber",
+            "details",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "color"
+          ]
+        },
+        {
+          "authority": "manufacturer",
+          "kind": "datasheet",
+          "title": "TE ICT Connector Selector",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-connector-selector-en.pdf#page=25",
+          "locator": "3-position DT row for DT04-3P-E008",
+          "applicableVariants": [
+            "DT04-3P-E008"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "1-1773962-8",
+          "fields": [
+            "details"
+          ]
+        }
+      ],
+      "notes": "Select explicitly. A verified identical cavity map is required before a wired housing can switch automatically."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DT06-6S-E008",
+      "family": "DEUTSCH DT",
+      "description": "6-position socket plug with shrink boot adapter",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-DT06-6S-E008.html",
+      "cavityCount": 6,
+      "contacts": "female",
+      "keyCode": "unlettered",
+      "color": "Gray",
+      "details": {
+        "basePartNumber": "DT06-6S",
+        "connectorModification": "Integrated shrink boot adapter",
+        "orderingVariant": "E008",
+        "secondaryLock": "W6S",
+        "contactSize": 16
+      },
+      "sources": [
+        {
+          "authority": "manufacturer",
+          "kind": "product",
+          "title": "TE Connectivity DT06-6S-E008",
+          "url": "https://www.te.com/en/product-DT06-6S-E008.html",
+          "locator": "Exact product features and adapter modification",
+          "applicableVariants": [
+            "DT06-6S-E008"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "fields": [
+            "partNumber",
+            "details",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "color"
+          ]
+        },
+        {
+          "authority": "manufacturer",
+          "kind": "datasheet",
+          "title": "TE ICT Connector Selector",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-connector-selector-en.pdf#page=33",
+          "locator": "6-position DT row for DT06-6S-E008",
+          "applicableVariants": [
+            "DT06-6S-E008"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "1-1773962-8",
+          "fields": [
+            "details"
+          ]
+        }
+      ],
+      "notes": "Select explicitly. A verified identical cavity map is required before a wired housing can switch automatically."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DT06-08SA-E008",
+      "family": "DEUTSCH DT",
+      "description": "8-position socket plug with shrink boot adapter",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-DT06-08SA-E008.html",
+      "cavityCount": 8,
+      "contacts": "female",
+      "keyCode": "A",
+      "color": "Gray",
+      "details": {
+        "basePartNumber": "DT06-08SA",
+        "connectorModification": "Integrated shrink boot adapter",
+        "orderingVariant": "E008",
+        "secondaryLock": "W8S",
+        "contactSize": 16
+      },
+      "sources": [
+        {
+          "authority": "manufacturer",
+          "kind": "product",
+          "title": "TE Connectivity DT06-08SA-E008",
+          "url": "https://www.te.com/en/product-DT06-08SA-E008.html",
+          "locator": "Exact product features and adapter modification",
+          "applicableVariants": [
+            "DT06-08SA-E008"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "fields": [
+            "partNumber",
+            "details",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "color"
+          ]
+        },
+        {
+          "authority": "manufacturer",
+          "kind": "datasheet",
+          "title": "TE ICT Connector Selector",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-connector-selector-en.pdf#page=40",
+          "locator": "8-position DT row for DT06-08SA-E008",
+          "applicableVariants": [
+            "DT06-08SA-E008"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "1-1773962-8",
+          "fields": [
+            "details"
+          ]
+        }
+      ],
+      "notes": "Select explicitly. A verified identical cavity map is required before a wired housing can switch automatically."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DT06-12SA-E008",
+      "family": "DEUTSCH DT",
+      "description": "12-position socket plug with shrink boot adapter",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-DT06-12SA-E008.html",
+      "cavityCount": 12,
+      "contacts": "female",
+      "keyCode": "A",
+      "color": "Gray",
+      "details": {
+        "basePartNumber": "DT06-12SA",
+        "connectorModification": "Integrated shrink boot adapter",
+        "orderingVariant": "E008",
+        "secondaryLock": "W12S",
+        "contactSize": 16
+      },
+      "sources": [
+        {
+          "authority": "manufacturer",
+          "kind": "product",
+          "title": "TE Connectivity DT06-12SA-E008",
+          "url": "https://www.te.com/en/product-DT06-12SA-E008.html",
+          "locator": "Exact product features and adapter modification",
+          "applicableVariants": [
+            "DT06-12SA-E008"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "fields": [
+            "partNumber",
+            "details",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "color"
+          ]
+        },
+        {
+          "authority": "manufacturer",
+          "kind": "datasheet",
+          "title": "TE ICT Connector Selector",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-connector-selector-en.pdf#page=52",
+          "locator": "12-position DT row for DT06-12SA-E008",
+          "applicableVariants": [
+            "DT06-12SA-E008"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "1-1773962-8",
+          "fields": [
+            "details"
+          ]
+        }
+      ],
+      "notes": "Select explicitly. A verified identical cavity map is required before a wired housing can switch automatically."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DTP06-2S-CE09",
+      "family": "DEUTSCH DTP",
+      "description": "2-position socket plug with shrink boot adapter",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-DTP06-2S-CE09.html",
+      "cavityCount": 2,
+      "contacts": "female",
+      "keyCode": "unlettered",
+      "color": "Black",
+      "details": {
+        "basePartNumber": "DTP06-2S",
+        "connectorModification": "Integrated shrink boot adapter",
+        "orderingVariant": "CE09",
+        "secondaryLock": "WP-2S",
+        "contactSize": 12,
+        "sealQualification": "Reduced-diameter seal"
+      },
+      "sources": [
+        {
+          "authority": "manufacturer",
+          "kind": "product",
+          "title": "TE Connectivity DTP06-2S-CE09",
+          "url": "https://www.te.com/en/product-DTP06-2S-CE09.html",
+          "locator": "Exact product features and adapter modification",
+          "applicableVariants": [
+            "DTP06-2S-CE09"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "fields": [
+            "partNumber",
+            "details",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "color"
+          ]
+        },
+        {
+          "authority": "manufacturer",
+          "kind": "datasheet",
+          "title": "TE ICT Connector Selector",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-connector-selector-en.pdf#page=19",
+          "locator": "2-position DTP row for DTP06-2S-CE09",
+          "applicableVariants": [
+            "DTP06-2S-CE09"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "1-1773962-8",
+          "fields": [
+            "details"
+          ]
+        }
+      ],
+      "notes": "Select explicitly. A verified identical cavity map is required before a wired housing can switch automatically."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DTP06-2S-EE01",
+      "family": "DEUTSCH DTP",
+      "description": "2-position socket plug with shrink boot adapter",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-DTP06-2S-EE01.html",
+      "cavityCount": 2,
+      "contacts": "female",
+      "keyCode": "unlettered",
+      "color": "Black",
+      "details": {
+        "basePartNumber": "DTP06-2S",
+        "connectorModification": "Integrated shrink boot adapter",
+        "orderingVariant": "EE01",
+        "secondaryLock": "WP-2S",
+        "contactSize": 12
+      },
+      "sources": [
+        {
+          "authority": "manufacturer",
+          "kind": "product",
+          "title": "TE Connectivity DTP06-2S-EE01",
+          "url": "https://www.te.com/en/product-DTP06-2S-EE01.html",
+          "locator": "Exact product features and adapter modification",
+          "applicableVariants": [
+            "DTP06-2S-EE01"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "fields": [
+            "partNumber",
+            "details",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "color"
+          ]
+        },
+        {
+          "authority": "manufacturer",
+          "kind": "datasheet",
+          "title": "TE ICT Connector Selector",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-connector-selector-en.pdf#page=19",
+          "locator": "2-position DTP row for DTP06-2S-EE01",
+          "applicableVariants": [
+            "DTP06-2S-EE01"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "1-1773962-8",
+          "fields": [
+            "details"
+          ]
+        }
+      ],
+      "notes": "Select explicitly. A verified identical cavity map is required before a wired housing can switch automatically."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "DTP06-4S-EE01",
+      "family": "DEUTSCH DTP",
+      "description": "4-position socket plug with shrink boot adapter",
+      "verification": "source-backed",
+      "productUrl": "https://www.te.com/en/product-DTP06-4S-EE01.html",
+      "cavityCount": 4,
+      "contacts": "female",
+      "keyCode": "unlettered",
+      "color": "Black",
+      "details": {
+        "basePartNumber": "DTP06-4S",
+        "connectorModification": "Integrated shrink boot adapter",
+        "orderingVariant": "EE01",
+        "secondaryLock": "WP-4S",
+        "contactSize": 12
+      },
+      "sources": [
+        {
+          "authority": "manufacturer",
+          "kind": "product",
+          "title": "TE Connectivity DTP06-4S-EE01",
+          "url": "https://www.te.com/en/product-DTP06-4S-EE01.html",
+          "locator": "Exact product features and adapter modification",
+          "applicableVariants": [
+            "DTP06-4S-EE01"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "fields": [
+            "partNumber",
+            "details",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "color"
+          ]
+        },
+        {
+          "authority": "manufacturer",
+          "kind": "datasheet",
+          "title": "TE ICT Connector Selector",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-connector-selector-en.pdf#page=30",
+          "locator": "4-position DTP row for DTP06-4S-EE01",
+          "applicableVariants": [
+            "DTP06-4S-EE01"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "1-1773962-8",
+          "fields": [
+            "details"
+          ]
+        }
+      ],
+      "notes": "Select explicitly. A verified identical cavity map is required before a wired housing can switch automatically."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "ProWire USA",
+      "partNumber": "RBT-DTM6",
+      "family": "DEUTSCH DTM",
+      "bootKind": "straight",
+      "description": "6-position straight flexible boot",
+      "verification": "source-backed",
+      "details": {
+        "compatibleConnectorManufacturer": "TE Connectivity",
+        "housingPositions": 6,
+        "nominalCableExitMm": 6.858
+      },
+      "sources": [
+        {
+          "authority": "manufacturer",
+          "kind": "product",
+          "title": "ProWire USA RBT-DTM6",
+          "url": "https://www.prowireusa.com/deutsch-dtm-rubber-boots",
+          "locator": "Maker-listed boot and supported adapter options",
+          "applicableVariants": [
+            "RBT-DTM6",
+            "DTM06-6S-E007"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "fields": [
+            "partNumber",
+            "bootKind"
+          ]
+        },
+        {
+          "authority": "manufacturer",
+          "kind": "drawing",
+          "title": "ProWire USA DTM6-BT",
+          "url": "https://www.prowireusa.com/content/48888/RBT-DTM6-DATASHEET.pdf",
+          "locator": "Sheet 1, integrated rear adapter and nominal tail geometry",
+          "applicableVariants": [
+            "RBT-DTM6",
+            "DTM06-6S-E007"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "DTM6-BT",
+          "revision": "0",
+          "fields": [
+            "partNumber",
+            "compatibleConnectors",
+            "details"
+          ]
+        },
+        {
+          "authority": "manufacturer",
+          "kind": "product",
+          "title": "TE Connectivity DTM06-6S-E007",
+          "url": "https://www.te.com/en/product-DTM06-6S-E007.html",
+          "locator": "Exact shape family and integrated factory shrink boot adapter",
+          "applicableVariants": [
+            "DTM06-6S-E007"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Fit only on listed adapter housing. Nominal tail diameter does not establish a cable range or bend clearance.",
+      "material": "Flexible rubber",
+      "color": "Black",
+      "serviceMinC": -40,
+      "serviceMaxC": 125,
+      "temperatureQualifier": "Manufacturer drawing operating range",
+      "compatibleConnectors": [
+        "DTM06-6S-E007"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "ProWire USA",
+      "partNumber": "RBT-DTM8",
+      "family": "DEUTSCH DTM",
+      "bootKind": "straight",
+      "description": "8-position straight flexible boot",
+      "verification": "source-backed",
+      "details": {
+        "compatibleConnectorManufacturer": "TE Connectivity",
+        "housingPositions": 8,
+        "nominalCableExitMm": 7.62
+      },
+      "sources": [
+        {
+          "authority": "manufacturer",
+          "kind": "product",
+          "title": "ProWire USA RBT-DTM8",
+          "url": "https://www.prowireusa.com/deutsch-dtm-rubber-boots",
+          "locator": "Maker-listed boot and supported adapter options",
+          "applicableVariants": [
+            "RBT-DTM8",
+            "DTM06-08SA-E007"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "fields": [
+            "partNumber",
+            "bootKind"
+          ]
+        },
+        {
+          "authority": "manufacturer",
+          "kind": "drawing",
+          "title": "ProWire USA DTM8-BT",
+          "url": "https://cdn.prowireusa.com/content/48887/RBT-DTM8-DATASHEET.pdf",
+          "locator": "Sheet 1, integrated rear adapter and nominal tail geometry",
+          "applicableVariants": [
+            "RBT-DTM8",
+            "DTM06-08SA-E007"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "DTM8-BT",
+          "revision": "0",
+          "fields": [
+            "partNumber",
+            "compatibleConnectors",
+            "details"
+          ]
+        },
+        {
+          "authority": "manufacturer",
+          "kind": "product",
+          "title": "TE Connectivity DTM06-08SA-E007",
+          "url": "https://www.te.com/en/product-DTM06-08SA-E007.html",
+          "locator": "Exact shape family and integrated factory shrink boot adapter",
+          "applicableVariants": [
+            "DTM06-08SA-E007"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Fit only on listed adapter housing. Nominal tail diameter does not establish a cable range or bend clearance.",
+      "material": "Flexible rubber",
+      "color": "Black",
+      "serviceMinC": -40,
+      "serviceMaxC": 125,
+      "temperatureQualifier": "Manufacturer drawing operating range",
+      "compatibleConnectors": [
+        "DTM06-08SA-E007"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "ProWire USA",
+      "partNumber": "RBT-DTM12",
+      "family": "DEUTSCH DTM",
+      "bootKind": "straight",
+      "description": "12-position straight flexible boot",
+      "verification": "source-backed",
+      "details": {
+        "compatibleConnectorManufacturer": "TE Connectivity",
+        "housingPositions": 12,
+        "nominalCableExitMm": 8.382
+      },
+      "sources": [
+        {
+          "authority": "manufacturer",
+          "kind": "product",
+          "title": "ProWire USA RBT-DTM12",
+          "url": "https://www.prowireusa.com/rbt-dtm12",
+          "locator": "Maker-listed boot and supported adapter options",
+          "applicableVariants": [
+            "RBT-DTM12",
+            "DTM06-12SA-E007"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "fields": [
+            "partNumber",
+            "bootKind"
+          ]
+        },
+        {
+          "authority": "manufacturer",
+          "kind": "drawing",
+          "title": "ProWire USA DTM12-BT",
+          "url": "https://cdn.prowireusa.com/content/48886/RBT-DTM12-DATASHEET.pdf",
+          "locator": "Sheet 1, integrated rear adapter and nominal tail geometry",
+          "applicableVariants": [
+            "RBT-DTM12",
+            "DTM06-12SA-E007"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "DTM12-BT",
+          "revision": "0",
+          "fields": [
+            "partNumber",
+            "compatibleConnectors",
+            "details"
+          ]
+        },
+        {
+          "authority": "manufacturer",
+          "kind": "product",
+          "title": "TE Connectivity DTM06-12SA-E007",
+          "url": "https://www.te.com/en/product-DTM06-12SA-E007.html",
+          "locator": "Exact shape family and integrated factory shrink boot adapter",
+          "applicableVariants": [
+            "DTM06-12SA-E007"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Fit only on listed adapter housing. Nominal tail diameter does not establish a cable range or bend clearance.",
+      "material": "Flexible rubber",
+      "color": "Black",
+      "productUrl": "https://www.prowireusa.com/rbt-dtm12",
+      "serviceMinC": -40,
+      "serviceMaxC": 125,
+      "temperatureQualifier": "Manufacturer drawing operating range",
+      "compatibleConnectors": [
+        "DTM06-12SA-E007"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "ProWire USA",
+      "partNumber": "RBT-DT3",
+      "family": "DEUTSCH DT",
+      "bootKind": "straight",
+      "description": "3-position straight flexible boot",
+      "verification": "source-backed",
+      "details": {
+        "compatibleConnectorManufacturer": "TE Connectivity",
+        "housingPositions": 3,
+        "nominalCableExitMm": 6.096
+      },
+      "sources": [
+        {
+          "authority": "manufacturer",
+          "kind": "product",
+          "title": "ProWire USA RBT-DT3",
+          "url": "https://www.prowireusa.com/rbt-dt3",
+          "locator": "Maker-listed boot and supported adapter options",
+          "applicableVariants": [
+            "RBT-DT3",
+            "DT04-3P-E008"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "fields": [
+            "partNumber",
+            "bootKind"
+          ]
+        },
+        {
+          "authority": "manufacturer",
+          "kind": "drawing",
+          "title": "ProWire USA RBT-DT3",
+          "url": "https://www.prowireusa.com/content/48736/RBT-DT3-DATSASHEET.pdf",
+          "locator": "Sheet 1, integrated rear adapter and nominal tail geometry",
+          "applicableVariants": [
+            "RBT-DT3",
+            "DT04-3P-E008"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "RBT-DT3",
+          "revision": "0",
+          "fields": [
+            "partNumber",
+            "compatibleConnectors",
+            "details"
+          ]
+        },
+        {
+          "authority": "manufacturer",
+          "kind": "product",
+          "title": "TE Connectivity DT04-3P-E008",
+          "url": "https://www.te.com/en/product-DT04-3P-E008.html",
+          "locator": "Exact shape family and integrated factory shrink boot adapter",
+          "applicableVariants": [
+            "DT04-3P-E008"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Fit only on listed adapter housing. Nominal tail diameter does not establish a cable range or bend clearance.",
+      "material": "Flexible rubber",
+      "color": "Black",
+      "productUrl": "https://www.prowireusa.com/rbt-dt3",
+      "serviceMinC": -40,
+      "serviceMaxC": 125,
+      "temperatureQualifier": "Manufacturer drawing operating range",
+      "compatibleConnectors": [
+        "DT04-3P-E008"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "ProWire USA",
+      "partNumber": "RBT-DT6",
+      "family": "DEUTSCH DT",
+      "bootKind": "straight",
+      "description": "6-position straight flexible boot",
+      "verification": "source-backed",
+      "details": {
+        "compatibleConnectorManufacturer": "TE Connectivity",
+        "housingPositions": 6,
+        "nominalCableExitMm": 7.874
+      },
+      "sources": [
+        {
+          "authority": "manufacturer",
+          "kind": "product",
+          "title": "ProWire USA RBT-DT6",
+          "url": "https://www.prowireusa.com/rbt-dt6",
+          "locator": "Maker-listed boot and supported adapter options",
+          "applicableVariants": [
+            "RBT-DT6",
+            "DT06-6S-E008"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "fields": [
+            "partNumber",
+            "bootKind"
+          ]
+        },
+        {
+          "authority": "manufacturer",
+          "kind": "drawing",
+          "title": "ProWire USA RBT-DT6",
+          "url": "https://cdn.prowireusa.com/content/48767/RBT-DT6-DATASHEET.pdf",
+          "locator": "Sheet 1, integrated rear adapter and nominal tail geometry",
+          "applicableVariants": [
+            "RBT-DT6",
+            "DT06-6S-E008"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "RBT-DT6",
+          "revision": "0",
+          "fields": [
+            "partNumber",
+            "compatibleConnectors",
+            "details"
+          ]
+        },
+        {
+          "authority": "manufacturer",
+          "kind": "product",
+          "title": "TE Connectivity DT06-6S-E008",
+          "url": "https://www.te.com/en/product-DT06-6S-E008.html",
+          "locator": "Exact shape family and integrated factory shrink boot adapter",
+          "applicableVariants": [
+            "DT06-6S-E008"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Fit only on listed adapter housing. Nominal tail diameter does not establish a cable range or bend clearance.",
+      "material": "Flexible rubber",
+      "color": "Black",
+      "productUrl": "https://www.prowireusa.com/rbt-dt6",
+      "serviceMinC": -40,
+      "serviceMaxC": 125,
+      "temperatureQualifier": "Manufacturer drawing operating range",
+      "compatibleConnectors": [
+        "DT06-6S-E008"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "ProWire USA",
+      "partNumber": "RBT-DT8",
+      "family": "DEUTSCH DT",
+      "bootKind": "straight",
+      "description": "8-position straight flexible boot",
+      "verification": "conflict",
+      "details": {
+        "compatibleConnectorManufacturer": "TE Connectivity",
+        "housingPositions": 8
+      },
+      "sources": [
+        {
+          "authority": "manufacturer",
+          "kind": "product",
+          "title": "ProWire USA RBT-DT8",
+          "url": "https://www.prowireusa.com/rbt-dt8",
+          "locator": "Maker-listed boot and supported adapter options",
+          "applicableVariants": [
+            "RBT-DT8"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "fields": [
+            "partNumber",
+            "bootKind"
+          ]
+        },
+        {
+          "authority": "manufacturer",
+          "kind": "drawing",
+          "title": "ProWire USA RBT-RT8",
+          "url": "https://cdn.prowireusa.com/content/48798/RBT-RT8-DATASHEET.pdf",
+          "locator": "Sheet 1, integrated rear adapter and nominal tail geometry",
+          "applicableVariants": [
+            "RBT-DT8"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "RBT-RT8",
+          "revision": "0",
+          "fields": [
+            "partNumber",
+            "compatibleConnectors",
+            "details"
+          ],
+          "status": "conflict"
+        }
+      ],
+      "notes": "Maker listing identifies RBT-DT8; linked drawing title block identifies RBT-RT8. Exact housing fit and dimensional transfer are on hold.",
+      "material": "Flexible rubber",
+      "color": "Black",
+      "productUrl": "https://www.prowireusa.com/rbt-dt8"
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "ProWire USA",
+      "partNumber": "RBT-DT12",
+      "family": "DEUTSCH DT",
+      "bootKind": "straight",
+      "description": "12-position straight flexible boot",
+      "verification": "source-backed",
+      "details": {
+        "compatibleConnectorManufacturer": "TE Connectivity",
+        "housingPositions": 12,
+        "nominalCableExitMm": 10.16
+      },
+      "sources": [
+        {
+          "authority": "manufacturer",
+          "kind": "product",
+          "title": "ProWire USA RBT-DT12",
+          "url": "https://www.prowireusa.com/rbt-dt12",
+          "locator": "Maker-listed boot and supported adapter options",
+          "applicableVariants": [
+            "RBT-DT12",
+            "DT06-12SA-E008"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "fields": [
+            "partNumber",
+            "bootKind"
+          ]
+        },
+        {
+          "authority": "manufacturer",
+          "kind": "drawing",
+          "title": "ProWire USA RBT-DT12",
+          "url": "https://cdn.prowireusa.com/content/48772/RBT-DT12-DATASHEET.pdf",
+          "locator": "Sheet 1, integrated rear adapter and nominal tail geometry",
+          "applicableVariants": [
+            "RBT-DT12",
+            "DT06-12SA-E008"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "RBT-DT12",
+          "revision": "0",
+          "fields": [
+            "partNumber",
+            "compatibleConnectors",
+            "details"
+          ]
+        },
+        {
+          "authority": "manufacturer",
+          "kind": "product",
+          "title": "TE Connectivity DT06-12SA-E008",
+          "url": "https://www.te.com/en/product-DT06-12SA-E008.html",
+          "locator": "Exact shape family and integrated factory shrink boot adapter",
+          "applicableVariants": [
+            "DT06-12SA-E008"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Fit only on listed adapter housing. Nominal tail diameter does not establish a cable range or bend clearance.",
+      "material": "Flexible rubber",
+      "color": "Black",
+      "productUrl": "https://www.prowireusa.com/rbt-dt12",
+      "serviceMinC": -40,
+      "serviceMaxC": 125,
+      "temperatureQualifier": "Manufacturer drawing operating range",
+      "compatibleConnectors": [
+        "DT06-12SA-E008"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "ProWire USA",
+      "partNumber": "RBT-DTP2",
+      "family": "DEUTSCH DTP",
+      "bootKind": "straight",
+      "description": "2-position straight flexible boot",
+      "verification": "source-backed",
+      "details": {
+        "compatibleConnectorManufacturer": "TE Connectivity",
+        "housingPositions": 2
+      },
+      "sources": [
+        {
+          "authority": "manufacturer",
+          "kind": "product",
+          "title": "ProWire USA RBT-DTP2",
+          "url": "https://www.prowireusa.com/rbt-dtp2",
+          "locator": "Maker-listed boot and supported adapter options",
+          "applicableVariants": [
+            "RBT-DTP2",
+            "DTP06-2S-CE09",
+            "DTP06-2S-EE01"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "fields": [
+            "compatibleConnectors"
+          ]
+        },
+        {
+          "authority": "manufacturer",
+          "kind": "product",
+          "title": "TE Connectivity DTP06-2S-CE09",
+          "url": "https://www.te.com/en/product-DTP06-2S-CE09.html",
+          "locator": "Exact shape family and integrated factory shrink boot adapter",
+          "applicableVariants": [
+            "DTP06-2S-CE09"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        },
+        {
+          "authority": "manufacturer",
+          "kind": "product",
+          "title": "TE Connectivity DTP06-2S-EE01",
+          "url": "https://www.te.com/en/product-DTP06-2S-EE01.html",
+          "locator": "Exact shape family and integrated factory shrink boot adapter",
+          "applicableVariants": [
+            "DTP06-2S-EE01"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Fit only on listed adapter housing. Nominal tail diameter does not establish a cable range or bend clearance.",
+      "material": "Flexible rubber",
+      "color": "Black",
+      "productUrl": "https://www.prowireusa.com/rbt-dtp2",
+      "compatibleConnectors": [
+        "DTP06-2S-CE09",
+        "DTP06-2S-EE01"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "ProWire USA",
+      "partNumber": "RBT-DTP4",
+      "family": "DEUTSCH DTP",
+      "bootKind": "straight",
+      "description": "4-position straight flexible boot",
+      "verification": "source-backed",
+      "details": {
+        "compatibleConnectorManufacturer": "TE Connectivity",
+        "housingPositions": 4
+      },
+      "sources": [
+        {
+          "authority": "manufacturer",
+          "kind": "product",
+          "title": "ProWire USA RBT-DTP4",
+          "url": "https://www.prowireusa.com/rbt-dtp4",
+          "locator": "Maker-listed boot and supported adapter options",
+          "applicableVariants": [
+            "RBT-DTP4",
+            "DTP06-4S-EE01"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "fields": [
+            "compatibleConnectors"
+          ]
+        },
+        {
+          "authority": "manufacturer",
+          "kind": "product",
+          "title": "TE Connectivity DTP06-4S-EE01",
+          "url": "https://www.te.com/en/product-DTP06-4S-EE01.html",
+          "locator": "Exact shape family and integrated factory shrink boot adapter",
+          "applicableVariants": [
+            "DTP06-4S-EE01"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "notes": "Fit only on listed adapter housing. Nominal tail diameter does not establish a cable range or bend clearance.",
+      "material": "Flexible rubber",
+      "color": "Black",
+      "productUrl": "https://www.prowireusa.com/rbt-dtp4",
+      "compatibleConnectors": [
+        "DTP06-4S-EE01"
+      ]
+    }
+  ]
+}

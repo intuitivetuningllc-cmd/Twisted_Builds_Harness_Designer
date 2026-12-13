@@ -1,0 +1,685 @@
+{
+  "catalogPackVersion": "eaton-8sta-public-2026-12.1",
+  "catalogParts": [
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "partNumber": "8STA60103PN",
+      "family": "SOURIAU 8STA",
+      "description": "Straight plug, 3 positions, shell 01, insert 03, key N",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton SOURIAU"
+      ],
+      "productUrl": "https://www.eaton.com/us/en-us/skuPage.8STA60103PN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "title": "Eaton 8STA60103PN",
+          "authority": "manufacturer",
+          "url": "https://www.eaton.com/us/en-us/skuPage.8STA60103PN.html",
+          "lastTechnicalReview": "2026-12-13",
+          "locator": "Product specifications for the full ordering number",
+          "applicableVariants": [
+            "8STA60103PN"
+          ],
+          "status": "reachable",
+          "fields": [
+            "partNumber",
+            "cavityCount",
+            "keyCode",
+            "contacts",
+            "details"
+          ]
+        },
+        {
+          "kind": "drawing",
+          "title": "SOURIAU 8STA shell 01 customer drawing",
+          "authority": "manufacturer",
+          "url": "https://www.mouser.com/pdfDocs/c00738staa_0.pdf#page=2",
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "C0073-8STA-A",
+          "revision": "F",
+          "locator": "Sheet 2, named standard plug and in-line receptacle, 01-03 layout and N polarization",
+          "applicableVariants": [
+            "8STA60103PN",
+            "8STA10103SN"
+          ],
+          "fields": [
+            "compatibleMates"
+          ]
+        }
+      ],
+      "cavityCount": 3,
+      "contacts": "male",
+      "keyCode": "N",
+      "material": "Aluminium",
+      "finish": "Black zinc nickel",
+      "serviceMinC": -55,
+      "serviceMaxC": 175,
+      "temperatureQualifier": "Manufacturer connector operating range",
+      "details": {
+        "shellSize": "01",
+        "arrangement": "01-03",
+        "contactSizeCounts": {
+          "26": 3
+        },
+        "mountingStyle": "Straight plug",
+        "termination": "Crimp",
+        "matingContactPlating": "Gold",
+        "connectorModification": "Integrated shrink boot adapter",
+        "contactDelivery": "Unloaded"
+      },
+      "notes": "Verify contact delivery when ordering. An integrated adapter does not establish the exact boot fit.",
+      "lengthMm": 16.3,
+      "widthMm": 8.6,
+      "heightMm": 8.6,
+      "compatibleMates": [
+        {
+          "manufacturer": "Eaton",
+          "partNumber": "8STA10103SN",
+          "kind": "connector",
+          "sourceIndex": 1,
+          "notes": "Shell 01, layout 03, N polarization; opposite crimp contacts."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "partNumber": "8STA60103PB",
+      "family": "SOURIAU 8STA",
+      "description": "Straight plug, 3 positions, shell 01, insert 03, key B",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton SOURIAU"
+      ],
+      "productUrl": "https://www.eaton.com/us/en-us/skuPage.8STA60103PB.html",
+      "sources": [
+        {
+          "kind": "product",
+          "title": "Eaton 8STA60103PB",
+          "authority": "manufacturer",
+          "url": "https://www.eaton.com/us/en-us/skuPage.8STA60103PB.html",
+          "lastTechnicalReview": "2026-12-13",
+          "locator": "Product specifications for the full ordering number",
+          "applicableVariants": [
+            "8STA60103PB"
+          ],
+          "status": "reachable",
+          "fields": [
+            "partNumber",
+            "cavityCount",
+            "keyCode",
+            "contacts",
+            "details"
+          ]
+        },
+        {
+          "kind": "datasheet",
+          "title": "Eaton 8STA/8TA and microComp catalog",
+          "authority": "manufacturer",
+          "url": "https://www.eaton.com/content/dam/eaton/products/wiring-devices-and-connectivity/connectors-cable-assemblies/8sta-series-lightweight-miniature-connector/eaton-motorsport-souriau-connectors-catalog-tf700-11-en-us.pdf#page=13",
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "TF700-11",
+          "locator": "Series ordering and shell identification",
+          "applicableVariants": [
+            "8STA60103PB"
+          ]
+        }
+      ],
+      "cavityCount": 3,
+      "contacts": "male",
+      "keyCode": "B",
+      "material": "Aluminium",
+      "finish": "Black zinc nickel",
+      "serviceMinC": -55,
+      "serviceMaxC": 175,
+      "temperatureQualifier": "Manufacturer connector operating range",
+      "details": {
+        "shellSize": "01",
+        "arrangement": "01-03",
+        "contactSizeCounts": {
+          "26": 3
+        },
+        "mountingStyle": "Straight plug",
+        "termination": "Crimp",
+        "matingContactPlating": "Gold",
+        "connectorModification": "Integrated shrink boot adapter",
+        "contactDelivery": "Unloaded"
+      },
+      "notes": "Verify contact delivery when ordering. An integrated adapter does not establish the exact boot fit.",
+      "lengthMm": 16.3,
+      "widthMm": 8.6,
+      "heightMm": 8.6
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "partNumber": "8STA10103SN",
+      "family": "SOURIAU 8STA",
+      "description": "In-line receptacle, 3 positions, shell 01, insert 03, key N",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton SOURIAU"
+      ],
+      "productUrl": "https://www.eaton.com/ma/en-gb/skuPage.8STA10103SN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "title": "Eaton 8STA10103SN",
+          "authority": "manufacturer",
+          "url": "https://www.eaton.com/ma/en-gb/skuPage.8STA10103SN.html",
+          "lastTechnicalReview": "2026-12-13",
+          "locator": "Product specifications for the full ordering number",
+          "applicableVariants": [
+            "8STA10103SN"
+          ],
+          "status": "reachable",
+          "fields": [
+            "partNumber",
+            "cavityCount",
+            "keyCode",
+            "contacts",
+            "details"
+          ]
+        },
+        {
+          "kind": "drawing",
+          "title": "SOURIAU 8STA shell 01 customer drawing",
+          "authority": "manufacturer",
+          "url": "https://www.mouser.com/pdfDocs/c00738staa_0.pdf#page=2",
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "C0073-8STA-A",
+          "revision": "F",
+          "locator": "Sheet 2, named standard plug and in-line receptacle, 01-03 layout and N polarization",
+          "applicableVariants": [
+            "8STA10103SN",
+            "8STA60103PN"
+          ],
+          "fields": [
+            "compatibleMates"
+          ]
+        }
+      ],
+      "cavityCount": 3,
+      "contacts": "female",
+      "keyCode": "N",
+      "material": "Aluminium",
+      "finish": "Black zinc nickel",
+      "serviceMinC": -55,
+      "serviceMaxC": 175,
+      "temperatureQualifier": "Manufacturer connector operating range",
+      "details": {
+        "shellSize": "01",
+        "arrangement": "01-03",
+        "contactSizeCounts": {
+          "26": 3
+        },
+        "mountingStyle": "In-line receptacle",
+        "termination": "Crimp",
+        "matingContactPlating": "Gold",
+        "connectorModification": "Integrated shrink boot adapter"
+      },
+      "notes": "Verify contact delivery when ordering. An integrated adapter does not establish the exact boot fit.",
+      "compatibleMates": [
+        {
+          "manufacturer": "Eaton",
+          "partNumber": "8STA60103PN",
+          "kind": "connector",
+          "sourceIndex": 1,
+          "notes": "Shell 01, layout 03, N polarization; opposite crimp contacts."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "partNumber": "8STA60235PN",
+      "family": "SOURIAU 8STA",
+      "description": "Straight plug, 3 positions, shell 02, insert 35, key N",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton SOURIAU"
+      ],
+      "productUrl": "https://www.eaton.com/us/en-us/skuPage.8STA60235PN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "title": "Eaton 8STA60235PN",
+          "authority": "manufacturer",
+          "url": "https://www.eaton.com/us/en-us/skuPage.8STA60235PN.html",
+          "lastTechnicalReview": "2026-12-13",
+          "locator": "Product specifications for the full ordering number",
+          "applicableVariants": [
+            "8STA60235PN"
+          ],
+          "status": "reachable",
+          "fields": [
+            "partNumber",
+            "cavityCount",
+            "keyCode",
+            "contacts",
+            "details"
+          ]
+        },
+        {
+          "kind": "datasheet",
+          "title": "Eaton 8STA/8TA and microComp catalog",
+          "authority": "manufacturer",
+          "url": "https://www.eaton.com/content/dam/eaton/products/wiring-devices-and-connectivity/connectors-cable-assemblies/8sta-series-lightweight-miniature-connector/eaton-motorsport-souriau-connectors-catalog-tf700-11-en-us.pdf#page=18",
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "TF700-11",
+          "locator": "Series ordering and shell identification",
+          "applicableVariants": [
+            "8STA60235PN"
+          ]
+        }
+      ],
+      "cavityCount": 3,
+      "contacts": "male",
+      "keyCode": "N",
+      "material": "Aluminium",
+      "finish": "Black zinc nickel",
+      "serviceMinC": -55,
+      "serviceMaxC": 175,
+      "temperatureQualifier": "Manufacturer connector operating range",
+      "details": {
+        "shellSize": "02",
+        "arrangement": "02-35",
+        "contactSizeCounts": {
+          "22D": 3
+        },
+        "mountingStyle": "Straight plug",
+        "termination": "Crimp",
+        "matingContactPlating": "Gold",
+        "connectorModification": "Integrated shrink boot adapter",
+        "contactDelivery": "Unloaded"
+      },
+      "notes": "Verify contact delivery when ordering. An integrated adapter does not establish the exact boot fit.",
+      "lengthMm": 17.5,
+      "widthMm": 10.4,
+      "heightMm": 10.4
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "partNumber": "8STA60605PN",
+      "family": "SOURIAU 8STA",
+      "description": "Straight plug, 5 positions, shell 06, insert 05, key N",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton SOURIAU"
+      ],
+      "productUrl": "https://www.eaton.com/us/en-us/skuPage.8STA60605PN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "title": "Eaton 8STA60605PN",
+          "authority": "manufacturer",
+          "url": "https://www.eaton.com/us/en-us/skuPage.8STA60605PN.html",
+          "lastTechnicalReview": "2026-12-13",
+          "locator": "Product specifications for the full ordering number",
+          "applicableVariants": [
+            "8STA60605PN"
+          ],
+          "status": "reachable",
+          "fields": [
+            "partNumber",
+            "cavityCount",
+            "keyCode",
+            "contacts",
+            "details"
+          ]
+        },
+        {
+          "kind": "datasheet",
+          "title": "Eaton 8STA/8TA and microComp catalog",
+          "authority": "manufacturer",
+          "url": "https://www.eaton.com/content/dam/eaton/products/wiring-devices-and-connectivity/connectors-cable-assemblies/8sta-series-lightweight-miniature-connector/eaton-motorsport-souriau-connectors-catalog-tf700-11-en-us.pdf#page=18",
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "TF700-11",
+          "locator": "Series ordering and shell identification",
+          "applicableVariants": [
+            "8STA60605PN"
+          ]
+        }
+      ],
+      "cavityCount": 5,
+      "contacts": "male",
+      "keyCode": "N",
+      "material": "Aluminium",
+      "finish": "Black zinc nickel",
+      "serviceMinC": -55,
+      "serviceMaxC": 175,
+      "temperatureQualifier": "Manufacturer connector operating range",
+      "details": {
+        "shellSize": "06",
+        "arrangement": "06-05",
+        "contactSizeCounts": {
+          "26": 5
+        },
+        "mountingStyle": "Straight plug",
+        "termination": "Crimp",
+        "matingContactPlating": "Gold",
+        "connectorModification": "Integrated shrink boot adapter",
+        "contactDelivery": "Unloaded"
+      },
+      "notes": "Verify contact delivery when ordering. An integrated adapter does not establish the exact boot fit.",
+      "lengthMm": 23.2,
+      "widthMm": 10.8,
+      "heightMm": 10.8
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "partNumber": "8STA60835PN",
+      "family": "SOURIAU 8STA",
+      "description": "Straight plug, 6 positions, shell 08, insert 35, key N",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton SOURIAU"
+      ],
+      "productUrl": "https://www.eaton.com/in/en-us/skuPage.8STA60835PN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "title": "Eaton 8STA60835PN",
+          "authority": "manufacturer",
+          "url": "https://www.eaton.com/in/en-us/skuPage.8STA60835PN.html",
+          "lastTechnicalReview": "2026-12-13",
+          "locator": "Product specifications for the full ordering number",
+          "applicableVariants": [
+            "8STA60835PN"
+          ],
+          "status": "reachable",
+          "fields": [
+            "partNumber",
+            "cavityCount",
+            "keyCode",
+            "contacts",
+            "details"
+          ]
+        },
+        {
+          "kind": "datasheet",
+          "title": "Eaton 8STA/8TA and microComp catalog",
+          "authority": "manufacturer",
+          "url": "https://www.eaton.com/content/dam/eaton/products/wiring-devices-and-connectivity/connectors-cable-assemblies/8sta-series-lightweight-miniature-connector/eaton-motorsport-souriau-connectors-catalog-tf700-11-en-us.pdf#page=18",
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "TF700-11",
+          "locator": "Series ordering and shell identification",
+          "applicableVariants": [
+            "8STA60835PN"
+          ]
+        },
+        {
+          "kind": "product",
+          "authority": "distributor",
+          "title": "Lane 8STA6-08-35PN ordering listing",
+          "url": "https://www.fclane.com/store/products/eaton-souriaur/8sta60835pn",
+          "locator": "Exact SKU, shell 08, six crimp pins, normal key. Mating leads require exact Eaton evidence.",
+          "applicableVariants": [
+            "8STA60835PN"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "cavityCount": 6,
+      "contacts": "male",
+      "keyCode": "N",
+      "material": "Aluminium",
+      "finish": "Black zinc nickel",
+      "serviceMinC": -55,
+      "serviceMaxC": 175,
+      "temperatureQualifier": "Manufacturer connector operating range",
+      "details": {
+        "shellSize": "08",
+        "arrangement": "08-35",
+        "contactSizeCounts": {
+          "22D": 6
+        },
+        "mountingStyle": "Straight plug",
+        "termination": "Crimp",
+        "matingContactPlating": "Gold",
+        "connectorModification": "Integrated shrink boot adapter"
+      },
+      "notes": "Verify contact delivery when ordering. An integrated adapter does not establish the exact boot fit."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "partNumber": "8STA61004SN",
+      "family": "SOURIAU 8STA",
+      "description": "Straight plug, 4 positions, shell 10, insert 04, key N",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton SOURIAU"
+      ],
+      "productUrl": "https://www.eaton.com/us/en-us/skuPage.8STA61004SN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "title": "Eaton 8STA61004SN",
+          "authority": "manufacturer",
+          "url": "https://www.eaton.com/us/en-us/skuPage.8STA61004SN.html",
+          "lastTechnicalReview": "2026-12-13",
+          "locator": "Product specifications for the full ordering number",
+          "applicableVariants": [
+            "8STA61004SN"
+          ],
+          "status": "reachable",
+          "fields": [
+            "partNumber",
+            "cavityCount",
+            "keyCode",
+            "contacts",
+            "details"
+          ]
+        },
+        {
+          "kind": "datasheet",
+          "title": "Eaton 8STA/8TA and microComp catalog",
+          "authority": "manufacturer",
+          "url": "https://www.eaton.com/content/dam/eaton/products/wiring-devices-and-connectivity/connectors-cable-assemblies/8sta-series-lightweight-miniature-connector/eaton-motorsport-souriau-connectors-catalog-tf700-11-en-us.pdf#page=18",
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "TF700-11",
+          "locator": "Series ordering and shell identification",
+          "applicableVariants": [
+            "8STA61004SN"
+          ]
+        }
+      ],
+      "cavityCount": 4,
+      "contacts": "female",
+      "keyCode": "N",
+      "material": "Aluminium",
+      "finish": "Black zinc nickel",
+      "serviceMinC": -55,
+      "serviceMaxC": 175,
+      "temperatureQualifier": "Manufacturer connector operating range",
+      "details": {
+        "shellSize": "10",
+        "arrangement": "10-04",
+        "contactSizeCounts": {
+          "20": 4
+        },
+        "mountingStyle": "Straight plug",
+        "termination": "Crimp",
+        "matingContactPlating": "Gold",
+        "connectorModification": "Integrated shrink boot adapter",
+        "contactDelivery": "Unloaded"
+      },
+      "notes": "Verify contact delivery when ordering. An integrated adapter does not establish the exact boot fit.",
+      "lengthMm": 33.5,
+      "widthMm": 21.5,
+      "heightMm": 21.5
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "partNumber": "8STA62016SN",
+      "family": "SOURIAU 8STA",
+      "description": "Straight plug, 16 positions, shell 20, insert 16, key N",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton SOURIAU"
+      ],
+      "productUrl": "https://www.eaton.com/us/en-us/skuPage.8STA62016SN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "title": "Eaton 8STA62016SN",
+          "authority": "manufacturer",
+          "url": "https://www.eaton.com/us/en-us/skuPage.8STA62016SN.html",
+          "lastTechnicalReview": "2026-12-13",
+          "locator": "Product specifications for the full ordering number",
+          "applicableVariants": [
+            "8STA62016SN"
+          ],
+          "status": "reachable",
+          "fields": [
+            "partNumber",
+            "cavityCount",
+            "keyCode",
+            "contacts",
+            "details"
+          ]
+        },
+        {
+          "kind": "datasheet",
+          "title": "Eaton 8STA/8TA and microComp catalog",
+          "authority": "manufacturer",
+          "url": "https://www.eaton.com/content/dam/eaton/products/wiring-devices-and-connectivity/connectors-cable-assemblies/8sta-series-lightweight-miniature-connector/eaton-motorsport-souriau-connectors-catalog-tf700-11-en-us.pdf#page=18",
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "TF700-11",
+          "locator": "Series ordering and shell identification",
+          "applicableVariants": [
+            "8STA62016SN"
+          ]
+        }
+      ],
+      "cavityCount": 16,
+      "contacts": "female",
+      "keyCode": "N",
+      "material": "Aluminium",
+      "finish": "Black zinc nickel",
+      "serviceMinC": -55,
+      "serviceMaxC": 175,
+      "temperatureQualifier": "Manufacturer connector operating range",
+      "details": {
+        "shellSize": "20",
+        "arrangement": "20-16",
+        "contactSizeCounts": {
+          "16": 16
+        },
+        "mountingStyle": "Straight plug",
+        "termination": "Crimp",
+        "matingContactPlating": "Gold",
+        "connectorModification": "Integrated shrink boot adapter",
+        "contactDelivery": "Unloaded"
+      },
+      "notes": "Verify contact delivery when ordering. An integrated adapter does not establish the exact boot fit.",
+      "lengthMm": 33.5,
+      "widthMm": 38.2,
+      "heightMm": 38.2
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "header",
+      "manufacturer": "Eaton",
+      "partNumber": "8STA21626PA499",
+      "family": "SOURIAU 8STA",
+      "description": "Oval flange header, M3 clinch nuts, 26 positions, shell 16, insert 26, key A",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton SOURIAU"
+      ],
+      "productUrl": "https://www.eaton.com/us/en-us/skuPage.8STA21626PA499.html",
+      "sources": [
+        {
+          "kind": "product",
+          "title": "Eaton 8STA21626PA499",
+          "authority": "manufacturer",
+          "url": "https://www.eaton.com/us/en-us/skuPage.8STA21626PA499.html",
+          "lastTechnicalReview": "2026-12-13",
+          "locator": "Product specifications for the full ordering number",
+          "applicableVariants": [
+            "8STA21626PA499"
+          ],
+          "status": "reachable",
+          "fields": [
+            "partNumber",
+            "cavityCount",
+            "keyCode",
+            "contacts",
+            "details",
+            "details.bootFitExcluded"
+          ]
+        },
+        {
+          "kind": "datasheet",
+          "title": "Eaton 8STA/8TA and microComp catalog",
+          "authority": "manufacturer",
+          "url": "https://www.eaton.com/content/dam/eaton/products/wiring-devices-and-connectivity/connectors-cable-assemblies/8sta-series-lightweight-miniature-connector/eaton-motorsport-souriau-connectors-catalog-tf700-11-en-us.pdf#page=27",
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "TF700-11",
+          "locator": "Series ordering and shell identification",
+          "applicableVariants": [
+            "8STA21626PA499"
+          ]
+        }
+      ],
+      "cavityCount": 26,
+      "contacts": "male",
+      "keyCode": "A",
+      "material": "Aluminium",
+      "finish": "Black zinc nickel",
+      "serviceMinC": -55,
+      "serviceMaxC": 175,
+      "temperatureQualifier": "Manufacturer connector operating range",
+      "details": {
+        "shellSize": "16",
+        "arrangement": "16-26",
+        "contactSizeCounts": {
+          "20": 26
+        },
+        "mountingStyle": "Oval flange header, M3 clinch nuts",
+        "termination": "PCB",
+        "matingContactPlating": "Gold",
+        "bootFitExcluded": true,
+        "contactDelivery": "Loaded"
+      },
+      "notes": "Loaded PCB header. Eaton expressly lists no rear backshell provision.",
+      "lengthMm": 33.5,
+      "widthMm": 30.3,
+      "heightMm": 41.4
+    }
+  ]
+}

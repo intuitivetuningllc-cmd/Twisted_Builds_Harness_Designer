@@ -1,0 +1,561 @@
+{
+  "catalogPackVersion": "te-dtp-boots-2026-12.1",
+  "catalogParts": [
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTP2P-BT",
+      "family": "DEUTSCH DTP",
+      "description": "2-way receptacle protective boot",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "productUrl": "https://www.te.com/en/product-DTP2P-BT.html",
+      "sources": [
+        {
+          "kind": "product",
+          "title": "TE Connectivity DTP2P-BT",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-DTP2P-BT.html",
+          "lastTechnicalReview": "2026-12-13",
+          "locator": "Exact ordering number, color, material and temperature",
+          "applicableVariants": [
+            "DTP2P-BT"
+          ],
+          "fields": [
+            "partNumber",
+            "color",
+            "material",
+            "serviceMinC",
+            "serviceMaxC"
+          ]
+        },
+        {
+          "kind": "datasheet",
+          "title": "TE ICT Connector Selector",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=116",
+          "lastTechnicalReview": "2026-12-13",
+          "locator": "Page 116, DTP 2-way receptacle row",
+          "documentNumber": "1-1773962-8",
+          "applicableVariants": [
+            "DTP2P-BT",
+            "DTP04-2P"
+          ],
+          "fields": [
+            "compatibleConnectors",
+            "bootKind"
+          ]
+        },
+        {
+          "kind": "drawing",
+          "title": "TE customer drawing DTP2P-BT",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-DTP2P-BT.html",
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "DTP2P-BT",
+          "revision": "A1",
+          "locator": "Drawing title and exact DTP part number, available under Documents on the product page",
+          "applicableVariants": [
+            "DTP2P-BT"
+          ]
+        },
+        {
+          "kind": "product",
+          "authority": "distributor",
+          "title": "DeutschConnector DTP fit restrictions",
+          "url": "https://www.deutschconnector.com/products/deutsch_connector_accessories/deutsch_connector_boots/deutsch_dtp_series_boots/deutsch_dtp_2-way_boots/",
+          "locator": "Exact DTP2P-BT and standard DTP04-2P fit; excludes end cap",
+          "applicableVariants": [
+            "DTP2P-BT",
+            "DTP04-2P"
+          ],
+          "fields": [
+            "compatibleConnectors"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "bootKind": "straight",
+      "compatibleConnectors": [
+        "DTP04-2P"
+      ],
+      "color": "Gray",
+      "material": "PVC",
+      "serviceMinC": -29,
+      "serviceMaxC": 100,
+      "temperatureQualifier": "Manufacturer boot operating range",
+      "details": {
+        "compatibleConnectorManufacturer": "TE Connectivity",
+        "cableExitAngleDeg": 180,
+        "connectionSide": "receptacle"
+      },
+      "notes": "Exact standard DTP04-2P only in this library. Check clearance and actual harness diameter before installation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTP2P-BT-BK",
+      "family": "DEUTSCH DTP",
+      "description": "2-way receptacle protective boot",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "productUrl": "https://www.te.com/en/product-DTP2P-BT-BK.html",
+      "sources": [
+        {
+          "kind": "product",
+          "title": "TE Connectivity DTP2P-BT-BK",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-DTP2P-BT-BK.html",
+          "lastTechnicalReview": "2026-12-13",
+          "locator": "Exact ordering number, color, material and temperature",
+          "applicableVariants": [
+            "DTP2P-BT-BK"
+          ],
+          "fields": [
+            "partNumber",
+            "color",
+            "material",
+            "serviceMinC",
+            "serviceMaxC"
+          ]
+        },
+        {
+          "kind": "datasheet",
+          "title": "TE ICT Connector Selector",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=116",
+          "lastTechnicalReview": "2026-12-13",
+          "locator": "Page 116, DTP 2-way receptacle row",
+          "documentNumber": "1-1773962-8",
+          "applicableVariants": [
+            "DTP2P-BT-BK",
+            "DTP04-2P"
+          ],
+          "fields": [
+            "compatibleConnectors",
+            "bootKind"
+          ]
+        },
+        {
+          "kind": "drawing",
+          "title": "TE customer drawing DTP2P-BT-BK",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-DTP2P-BT-BK.html",
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "DTP2P-BT-BK",
+          "revision": "A1",
+          "locator": "Drawing title and exact DTP part number, available under Documents on the product page",
+          "applicableVariants": [
+            "DTP2P-BT-BK"
+          ]
+        },
+        {
+          "kind": "product",
+          "authority": "distributor",
+          "title": "DeutschConnector DTP fit restrictions",
+          "url": "https://www.deutschconnector.com/products/deutsch_connector_accessories/deutsch_connector_boots/deutsch_dtp_series_boots/deutsch_dtp_2-way_boots/",
+          "locator": "Exact DTP2P-BT-BK and standard DTP04-2P fit; excludes end cap",
+          "applicableVariants": [
+            "DTP2P-BT-BK",
+            "DTP04-2P"
+          ],
+          "fields": [
+            "compatibleConnectors"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "bootKind": "straight",
+      "compatibleConnectors": [
+        "DTP04-2P"
+      ],
+      "color": "Black",
+      "material": "PVC",
+      "serviceMinC": -29,
+      "serviceMaxC": 100,
+      "temperatureQualifier": "Manufacturer boot operating range",
+      "details": {
+        "compatibleConnectorManufacturer": "TE Connectivity",
+        "cableExitAngleDeg": 180,
+        "connectionSide": "receptacle"
+      },
+      "notes": "Exact standard DTP04-2P only in this library. Check clearance and actual harness diameter before installation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTP2S-BT",
+      "family": "DEUTSCH DTP",
+      "description": "2-way plug protective boot",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "productUrl": "https://www.te.com/en/product-DTP2S-BT.html",
+      "sources": [
+        {
+          "kind": "product",
+          "title": "TE Connectivity DTP2S-BT",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-DTP2S-BT.html",
+          "lastTechnicalReview": "2026-12-13",
+          "locator": "Exact ordering number, color, material and temperature",
+          "applicableVariants": [
+            "DTP2S-BT"
+          ],
+          "fields": [
+            "partNumber",
+            "color",
+            "material",
+            "serviceMinC",
+            "serviceMaxC"
+          ]
+        },
+        {
+          "kind": "datasheet",
+          "title": "TE ICT Connector Selector",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=116",
+          "lastTechnicalReview": "2026-12-13",
+          "locator": "Page 116, DTP 2-way plug row",
+          "documentNumber": "1-1773962-8",
+          "applicableVariants": [
+            "DTP2S-BT",
+            "DTP06-2S"
+          ],
+          "fields": [
+            "compatibleConnectors",
+            "bootKind"
+          ]
+        },
+        {
+          "kind": "drawing",
+          "title": "TE customer drawing DTP2S-BT",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-DTP2S-BT.html",
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "DTP2S-BT",
+          "revision": "A1",
+          "locator": "Drawing title and exact DTP part number, available under Documents on the product page",
+          "applicableVariants": [
+            "DTP2S-BT"
+          ]
+        },
+        {
+          "kind": "product",
+          "authority": "distributor",
+          "title": "DeutschConnector DTP fit restrictions",
+          "url": "https://www.deutschconnector.com/products/deutsch_connector_accessories/deutsch_connector_boots/deutsch_dtp_series_boots/deutsch_dtp_2-way_boots/",
+          "locator": "Exact DTP2S-BT and standard DTP06-2S fit; excludes end cap",
+          "applicableVariants": [
+            "DTP2S-BT",
+            "DTP06-2S"
+          ],
+          "fields": [
+            "compatibleConnectors"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "bootKind": "straight",
+      "compatibleConnectors": [
+        "DTP06-2S"
+      ],
+      "color": "Gray",
+      "material": "PVC",
+      "serviceMinC": -29,
+      "serviceMaxC": 100,
+      "temperatureQualifier": "Manufacturer boot operating range",
+      "details": {
+        "compatibleConnectorManufacturer": "TE Connectivity",
+        "cableExitAngleDeg": 180,
+        "connectionSide": "plug"
+      },
+      "notes": "Exact standard DTP06-2S only in this library. Check clearance and actual harness diameter before installation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTP4P-BT",
+      "family": "DEUTSCH DTP",
+      "description": "4-way receptacle protective boot",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "productUrl": "https://www.te.com/en/product-DTP4P-BT.html",
+      "sources": [
+        {
+          "kind": "product",
+          "title": "TE Connectivity DTP4P-BT",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-DTP4P-BT.html",
+          "lastTechnicalReview": "2026-12-13",
+          "locator": "Exact ordering number, color, material and temperature",
+          "applicableVariants": [
+            "DTP4P-BT"
+          ],
+          "fields": [
+            "partNumber",
+            "color",
+            "material",
+            "serviceMinC",
+            "serviceMaxC"
+          ]
+        },
+        {
+          "kind": "datasheet",
+          "title": "TE ICT Connector Selector",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=116",
+          "lastTechnicalReview": "2026-12-13",
+          "locator": "Page 116, DTP 4-way receptacle row",
+          "documentNumber": "1-1773962-8",
+          "applicableVariants": [
+            "DTP4P-BT",
+            "DTP04-4P"
+          ],
+          "fields": [
+            "compatibleConnectors",
+            "bootKind"
+          ]
+        },
+        {
+          "kind": "drawing",
+          "title": "TE customer drawing DTP4P-BT",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-DTP4P-BT.html",
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "DTP4P-BT",
+          "revision": "A1",
+          "locator": "Drawing title and exact DTP part number, available under Documents on the product page",
+          "applicableVariants": [
+            "DTP4P-BT"
+          ]
+        },
+        {
+          "kind": "product",
+          "authority": "distributor",
+          "title": "DeutschConnector DTP fit restrictions",
+          "url": "https://www.deutschconnector.com/products/deutsch_connector_accessories/deutsch_connector_boots/deutsch_dtp_series_boots/deutsch_dtp_4-way_boots/",
+          "locator": "Exact DTP4P-BT and standard DTP04-4P fit; excludes end cap",
+          "applicableVariants": [
+            "DTP4P-BT",
+            "DTP04-4P"
+          ],
+          "fields": [
+            "compatibleConnectors"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "bootKind": "straight",
+      "compatibleConnectors": [
+        "DTP04-4P"
+      ],
+      "color": "Gray",
+      "material": "PVC",
+      "serviceMinC": -29,
+      "serviceMaxC": 100,
+      "temperatureQualifier": "Manufacturer boot operating range",
+      "details": {
+        "compatibleConnectorManufacturer": "TE Connectivity",
+        "cableExitAngleDeg": 180,
+        "connectionSide": "receptacle"
+      },
+      "notes": "Exact standard DTP04-4P only in this library. Check clearance and actual harness diameter before installation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTP4S-BT",
+      "family": "DEUTSCH DTP",
+      "description": "4-way plug protective boot",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "productUrl": "https://www.te.com/en/product-DTP4S-BT.html",
+      "sources": [
+        {
+          "kind": "product",
+          "title": "TE Connectivity DTP4S-BT",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-DTP4S-BT.html",
+          "lastTechnicalReview": "2026-12-13",
+          "locator": "Exact ordering number, color, material and temperature",
+          "applicableVariants": [
+            "DTP4S-BT"
+          ],
+          "fields": [
+            "partNumber",
+            "color",
+            "material",
+            "serviceMinC",
+            "serviceMaxC"
+          ]
+        },
+        {
+          "kind": "datasheet",
+          "title": "TE ICT Connector Selector",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=116",
+          "lastTechnicalReview": "2026-12-13",
+          "locator": "Page 116, DTP 4-way plug row",
+          "documentNumber": "1-1773962-8",
+          "applicableVariants": [
+            "DTP4S-BT",
+            "DTP06-4S"
+          ],
+          "fields": [
+            "compatibleConnectors",
+            "bootKind"
+          ]
+        },
+        {
+          "kind": "drawing",
+          "title": "TE customer drawing DTP4S-BT",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-DTP4S-BT.html",
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "DTP4S-BT",
+          "revision": "A1",
+          "locator": "Drawing title and exact DTP part number, available under Documents on the product page",
+          "applicableVariants": [
+            "DTP4S-BT"
+          ]
+        },
+        {
+          "kind": "product",
+          "authority": "distributor",
+          "title": "DeutschConnector DTP fit restrictions",
+          "url": "https://www.deutschconnector.com/products/deutsch_connector_accessories/deutsch_connector_boots/deutsch_dtp_series_boots/deutsch_dtp_4-way_boots/",
+          "locator": "Exact DTP4S-BT and standard DTP06-4S fit; excludes end cap",
+          "applicableVariants": [
+            "DTP4S-BT",
+            "DTP06-4S"
+          ],
+          "fields": [
+            "compatibleConnectors"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "bootKind": "straight",
+      "compatibleConnectors": [
+        "DTP06-4S"
+      ],
+      "color": "Gray",
+      "material": "PVC",
+      "serviceMinC": -29,
+      "serviceMaxC": 100,
+      "temperatureQualifier": "Manufacturer boot operating range",
+      "details": {
+        "compatibleConnectorManufacturer": "TE Connectivity",
+        "cableExitAngleDeg": 180,
+        "connectionSide": "plug"
+      },
+      "notes": "Exact standard DTP06-4S only in this library. Check clearance and actual harness diameter before installation."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "DTP4S-BT-EN",
+      "family": "DEUTSCH DTP",
+      "description": "4-way plug protective boot with extended tail",
+      "verification": "source-backed",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "productUrl": "https://www.te.com/en/product-DTP4S-BT-EN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "title": "TE Connectivity DTP4S-BT-EN",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-DTP4S-BT-EN.html",
+          "lastTechnicalReview": "2026-12-13",
+          "locator": "Exact ordering number, color, material and temperature",
+          "applicableVariants": [
+            "DTP4S-BT-EN"
+          ],
+          "fields": [
+            "partNumber",
+            "color",
+            "material",
+            "serviceMinC",
+            "serviceMaxC"
+          ]
+        },
+        {
+          "kind": "datasheet",
+          "title": "TE ICT Connector Selector",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/content/dam/te-com/custom/media/connector-selector/docs/ict-connector-selector-en.pdf#page=116",
+          "lastTechnicalReview": "2026-12-13",
+          "locator": "Page 116, DTP 4-way plug row",
+          "documentNumber": "1-1773962-8",
+          "applicableVariants": [
+            "DTP4S-BT-EN",
+            "DTP06-4S"
+          ],
+          "fields": [
+            "compatibleConnectors",
+            "bootKind"
+          ]
+        },
+        {
+          "kind": "drawing",
+          "title": "TE customer drawing DTP4S-BT-EN",
+          "authority": "manufacturer",
+          "url": "https://www.te.com/en/product-DTP4S-BT-EN.html",
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "DTP4S-BT-EN",
+          "revision": "A",
+          "locator": "Sheet 1, DTP 4-way plug fit and no-end-cap restriction",
+          "applicableVariants": [
+            "DTP4S-BT-EN"
+          ],
+          "alternateUrls": [
+            "https://tz.yic-electronics.com/datasheet/96/DTP4S-BT-EN.pdf#page=1"
+          ],
+          "fields": [
+            "compatibleConnectors",
+            "bootKind"
+          ]
+        }
+      ],
+      "bootKind": "straight",
+      "compatibleConnectors": [
+        "DTP06-4S"
+      ],
+      "color": "Gray",
+      "material": "PVC",
+      "serviceMinC": -29,
+      "serviceMaxC": 100,
+      "temperatureQualifier": "Manufacturer boot operating range",
+      "details": {
+        "compatibleConnectorManufacturer": "TE Connectivity",
+        "cableExitAngleDeg": 180,
+        "connectionSide": "plug"
+      },
+      "notes": "Exact standard DTP06-4S only in this library. Check clearance and actual harness diameter before installation."
+    }
+  ]
+}

@@ -1,0 +1,1210 @@
+{
+  "catalogPackVersion": "te-superseal-flange-backshells-2026-12.1",
+  "catalogParts": [
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2389578-1",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "34-position socket housing, key 1, upper locking",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE SUPERSEAL 1.0 Connectors",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=10",
+          "locator": "Page 10, flange headers and receptacles with backshell, key 1",
+          "applicableVariants": [
+            "2389578-1",
+            "2384723-3",
+            "2388688-1"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "1-1773985-2",
+          "fields": [
+            "partNumber",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates",
+            "details"
+          ]
+        }
+      ],
+      "cavityCount": 34,
+      "contacts": "female",
+      "keyCode": "1",
+      "details": {
+        "rowCount": 4,
+        "lockingVariant": "Upper"
+      },
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "2384723-3",
+          "kind": "header",
+          "sourceIndex": 0,
+          "notes": "Right angle flange header, key 1, upper locking."
+        },
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "2388688-1",
+          "kind": "header",
+          "sourceIndex": 0,
+          "notes": "Straight flange header, key 1, upper locking."
+        }
+      ],
+      "notes": "Exact page 10 variants only. No documented numbered physical pinout in this library.",
+      "manufacturerAliases": [
+        "AMP"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "header",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2384723-3",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "34-position right angle flange pin header, key 1",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE SUPERSEAL 1.0 Connectors",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=10",
+          "locator": "Page 10, flange headers and receptacles with backshell, key 1",
+          "applicableVariants": [
+            "2389578-1",
+            "2384723-3",
+            "2388688-1"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "1-1773985-2",
+          "fields": [
+            "partNumber",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates",
+            "details"
+          ]
+        }
+      ],
+      "cavityCount": 34,
+      "contacts": "male",
+      "keyCode": "1",
+      "details": {
+        "rowCount": 4,
+        "lockingVariant": "Upper",
+        "pcbMountOrientation": "Right angle"
+      },
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "2389578-1",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Cable-side key 1, upper locking."
+        }
+      ],
+      "notes": "Logical placement only. Exact verified mating receptacle is from the same page 10 table.",
+      "manufacturerAliases": [
+        "AMP"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "header",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2388688-1",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "34-position straight flange pin header, key 1",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE SUPERSEAL 1.0 Connectors",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=10",
+          "locator": "Page 10, flange headers and receptacles with backshell, key 1",
+          "applicableVariants": [
+            "2389578-1",
+            "2384723-3",
+            "2388688-1"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "1-1773985-2",
+          "fields": [
+            "partNumber",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates",
+            "details"
+          ]
+        }
+      ],
+      "cavityCount": 34,
+      "contacts": "male",
+      "keyCode": "1",
+      "details": {
+        "rowCount": 4,
+        "lockingVariant": "Upper",
+        "pcbMountOrientation": "Straight"
+      },
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "2389578-1",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Cable-side key 1, upper locking."
+        }
+      ],
+      "notes": "Logical placement only. Exact verified mating receptacle is from the same page 10 table.",
+      "manufacturerAliases": [
+        "AMP"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2389578-2",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "34-position socket housing, key 2, upper locking",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE SUPERSEAL 1.0 Connectors",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=10",
+          "locator": "Page 10, flange headers and receptacles with backshell, key 2",
+          "applicableVariants": [
+            "2389578-2",
+            "2384723-4",
+            "2388688-2"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "1-1773985-2",
+          "fields": [
+            "partNumber",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates",
+            "details"
+          ]
+        }
+      ],
+      "cavityCount": 34,
+      "contacts": "female",
+      "keyCode": "2",
+      "details": {
+        "rowCount": 4,
+        "lockingVariant": "Upper"
+      },
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "2384723-4",
+          "kind": "header",
+          "sourceIndex": 0,
+          "notes": "Right angle flange header, key 2, upper locking."
+        },
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "2388688-2",
+          "kind": "header",
+          "sourceIndex": 0,
+          "notes": "Straight flange header, key 2, upper locking."
+        }
+      ],
+      "notes": "Exact page 10 variants only. No documented numbered physical pinout in this library.",
+      "manufacturerAliases": [
+        "AMP"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "header",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2384723-4",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "34-position right angle flange pin header, key 2",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE SUPERSEAL 1.0 Connectors",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=10",
+          "locator": "Page 10, flange headers and receptacles with backshell, key 2",
+          "applicableVariants": [
+            "2389578-2",
+            "2384723-4",
+            "2388688-2"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "1-1773985-2",
+          "fields": [
+            "partNumber",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates",
+            "details"
+          ]
+        }
+      ],
+      "cavityCount": 34,
+      "contacts": "male",
+      "keyCode": "2",
+      "details": {
+        "rowCount": 4,
+        "lockingVariant": "Upper",
+        "pcbMountOrientation": "Right angle"
+      },
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "2389578-2",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Cable-side key 2, upper locking."
+        }
+      ],
+      "notes": "Logical placement only. Exact verified mating receptacle is from the same page 10 table.",
+      "manufacturerAliases": [
+        "AMP"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "header",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2388688-2",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "34-position straight flange pin header, key 2",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE SUPERSEAL 1.0 Connectors",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=10",
+          "locator": "Page 10, flange headers and receptacles with backshell, key 2",
+          "applicableVariants": [
+            "2389578-2",
+            "2384723-4",
+            "2388688-2"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "1-1773985-2",
+          "fields": [
+            "partNumber",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates",
+            "details"
+          ]
+        }
+      ],
+      "cavityCount": 34,
+      "contacts": "male",
+      "keyCode": "2",
+      "details": {
+        "rowCount": 4,
+        "lockingVariant": "Upper",
+        "pcbMountOrientation": "Straight"
+      },
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "2389578-2",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Cable-side key 2, upper locking."
+        }
+      ],
+      "notes": "Logical placement only. Exact verified mating receptacle is from the same page 10 table.",
+      "manufacturerAliases": [
+        "AMP"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2389578-3",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "34-position socket housing, key 1, double locking",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE SUPERSEAL 1.0 Connectors",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=10",
+          "locator": "Page 10, flange headers and receptacles with backshell, key 1",
+          "applicableVariants": [
+            "2389578-3",
+            "2384723-1",
+            "1-2388688-3"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "1-1773985-2",
+          "fields": [
+            "partNumber",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates",
+            "details"
+          ]
+        }
+      ],
+      "cavityCount": 34,
+      "contacts": "female",
+      "keyCode": "1",
+      "details": {
+        "rowCount": 4,
+        "lockingVariant": "Double"
+      },
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "2384723-1",
+          "kind": "header",
+          "sourceIndex": 0,
+          "notes": "Right angle flange header, key 1, double locking."
+        },
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "1-2388688-3",
+          "kind": "header",
+          "sourceIndex": 0,
+          "notes": "Straight flange header, key 1, double locking."
+        }
+      ],
+      "notes": "Exact page 10 variants only. No documented numbered physical pinout in this library.",
+      "manufacturerAliases": [
+        "AMP"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "header",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2384723-1",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "34-position right angle flange pin header, key 1",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE SUPERSEAL 1.0 Connectors",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=10",
+          "locator": "Page 10, flange headers and receptacles with backshell, key 1",
+          "applicableVariants": [
+            "2389578-3",
+            "2384723-1",
+            "1-2388688-3"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "1-1773985-2",
+          "fields": [
+            "partNumber",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates",
+            "details"
+          ]
+        }
+      ],
+      "cavityCount": 34,
+      "contacts": "male",
+      "keyCode": "1",
+      "details": {
+        "rowCount": 4,
+        "lockingVariant": "Double",
+        "pcbMountOrientation": "Right angle"
+      },
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "2389578-3",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Cable-side key 1, double locking."
+        }
+      ],
+      "notes": "Logical placement only. Exact verified mating receptacle is from the same page 10 table.",
+      "manufacturerAliases": [
+        "AMP"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "header",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "1-2388688-3",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "34-position straight flange pin header, key 1",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE SUPERSEAL 1.0 Connectors",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=10",
+          "locator": "Page 10, flange headers and receptacles with backshell, key 1",
+          "applicableVariants": [
+            "2389578-3",
+            "2384723-1",
+            "1-2388688-3"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "1-1773985-2",
+          "fields": [
+            "partNumber",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates",
+            "details"
+          ]
+        }
+      ],
+      "cavityCount": 34,
+      "contacts": "male",
+      "keyCode": "1",
+      "details": {
+        "rowCount": 4,
+        "lockingVariant": "Double",
+        "pcbMountOrientation": "Straight"
+      },
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "2389578-3",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Cable-side key 1, double locking."
+        }
+      ],
+      "notes": "Logical placement only. Exact verified mating receptacle is from the same page 10 table.",
+      "manufacturerAliases": [
+        "AMP"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2389578-4",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "34-position socket housing, key 2, double locking",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE SUPERSEAL 1.0 Connectors",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=10",
+          "locator": "Page 10, flange headers and receptacles with backshell, key 2",
+          "applicableVariants": [
+            "2389578-4",
+            "2384723-2",
+            "1-2388688-4"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "1-1773985-2",
+          "fields": [
+            "partNumber",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates",
+            "details"
+          ]
+        }
+      ],
+      "cavityCount": 34,
+      "contacts": "female",
+      "keyCode": "2",
+      "details": {
+        "rowCount": 4,
+        "lockingVariant": "Double"
+      },
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "2384723-2",
+          "kind": "header",
+          "sourceIndex": 0,
+          "notes": "Right angle flange header, key 2, double locking."
+        },
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "1-2388688-4",
+          "kind": "header",
+          "sourceIndex": 0,
+          "notes": "Straight flange header, key 2, double locking."
+        }
+      ],
+      "notes": "Exact page 10 variants only. No documented numbered physical pinout in this library.",
+      "manufacturerAliases": [
+        "AMP"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "header",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2384723-2",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "34-position right angle flange pin header, key 2",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE SUPERSEAL 1.0 Connectors",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=10",
+          "locator": "Page 10, flange headers and receptacles with backshell, key 2",
+          "applicableVariants": [
+            "2389578-4",
+            "2384723-2",
+            "1-2388688-4"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "1-1773985-2",
+          "fields": [
+            "partNumber",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates",
+            "details"
+          ]
+        }
+      ],
+      "cavityCount": 34,
+      "contacts": "male",
+      "keyCode": "2",
+      "details": {
+        "rowCount": 4,
+        "lockingVariant": "Double",
+        "pcbMountOrientation": "Right angle"
+      },
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "2389578-4",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Cable-side key 2, double locking."
+        }
+      ],
+      "notes": "Logical placement only. Exact verified mating receptacle is from the same page 10 table.",
+      "manufacturerAliases": [
+        "AMP"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "header",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "1-2388688-4",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "34-position straight flange pin header, key 2",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE SUPERSEAL 1.0 Connectors",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=10",
+          "locator": "Page 10, flange headers and receptacles with backshell, key 2",
+          "applicableVariants": [
+            "2389578-4",
+            "2384723-2",
+            "1-2388688-4"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "1-1773985-2",
+          "fields": [
+            "partNumber",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates",
+            "details"
+          ]
+        }
+      ],
+      "cavityCount": 34,
+      "contacts": "male",
+      "keyCode": "2",
+      "details": {
+        "rowCount": 4,
+        "lockingVariant": "Double",
+        "pcbMountOrientation": "Straight"
+      },
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "2389578-4",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Cable-side key 2, double locking."
+        }
+      ],
+      "notes": "Logical placement only. Exact verified mating receptacle is from the same page 10 table.",
+      "manufacturerAliases": [
+        "AMP"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2430273-1",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "34-position socket housing, key 1, lever locking",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE SUPERSEAL 1.0 Connectors",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=10",
+          "locator": "Page 10, flange headers and receptacles with lever, key 1",
+          "applicableVariants": [
+            "2430273-1",
+            "8-2384723-5",
+            "8-2388688-5"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "1-1773985-2",
+          "fields": [
+            "partNumber",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates",
+            "details"
+          ]
+        }
+      ],
+      "cavityCount": 34,
+      "contacts": "female",
+      "keyCode": "1",
+      "details": {
+        "rowCount": 4,
+        "lockingVariant": "Lever"
+      },
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "8-2384723-5",
+          "kind": "header",
+          "sourceIndex": 0,
+          "notes": "Right angle flange header, key 1, lever locking."
+        },
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "8-2388688-5",
+          "kind": "header",
+          "sourceIndex": 0,
+          "notes": "Straight flange header, key 1, lever locking."
+        }
+      ],
+      "notes": "Exact page 10 variants only. No documented numbered physical pinout in this library.",
+      "manufacturerAliases": [
+        "AMP"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "header",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "8-2384723-5",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "34-position right angle flange pin header, key 1",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE SUPERSEAL 1.0 Connectors",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=10",
+          "locator": "Page 10, flange headers and receptacles with lever, key 1",
+          "applicableVariants": [
+            "2430273-1",
+            "8-2384723-5",
+            "8-2388688-5"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "1-1773985-2",
+          "fields": [
+            "partNumber",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates",
+            "details"
+          ]
+        }
+      ],
+      "cavityCount": 34,
+      "contacts": "male",
+      "keyCode": "1",
+      "details": {
+        "rowCount": 4,
+        "lockingVariant": "Lever",
+        "pcbMountOrientation": "Right angle"
+      },
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "2430273-1",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Cable-side key 1, lever locking."
+        }
+      ],
+      "notes": "Logical placement only. Exact verified mating receptacle is from the same page 10 table.",
+      "manufacturerAliases": [
+        "AMP"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "header",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "8-2388688-5",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "34-position straight flange pin header, key 1",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE SUPERSEAL 1.0 Connectors",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=10",
+          "locator": "Page 10, flange headers and receptacles with lever, key 1",
+          "applicableVariants": [
+            "2430273-1",
+            "8-2384723-5",
+            "8-2388688-5"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "1-1773985-2",
+          "fields": [
+            "partNumber",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates",
+            "details"
+          ]
+        }
+      ],
+      "cavityCount": 34,
+      "contacts": "male",
+      "keyCode": "1",
+      "details": {
+        "rowCount": 4,
+        "lockingVariant": "Lever",
+        "pcbMountOrientation": "Straight"
+      },
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "2430273-1",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Cable-side key 1, lever locking."
+        }
+      ],
+      "notes": "Logical placement only. Exact verified mating receptacle is from the same page 10 table.",
+      "manufacturerAliases": [
+        "AMP"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2430273-2",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "34-position socket housing, key 2, lever locking",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE SUPERSEAL 1.0 Connectors",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=10",
+          "locator": "Page 10, flange headers and receptacles with lever, key 2",
+          "applicableVariants": [
+            "2430273-2",
+            "8-2384723-6",
+            "8-2388688-6"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "1-1773985-2",
+          "fields": [
+            "partNumber",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates",
+            "details"
+          ]
+        }
+      ],
+      "cavityCount": 34,
+      "contacts": "female",
+      "keyCode": "2",
+      "details": {
+        "rowCount": 4,
+        "lockingVariant": "Lever"
+      },
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "8-2384723-6",
+          "kind": "header",
+          "sourceIndex": 0,
+          "notes": "Right angle flange header, key 2, lever locking."
+        },
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "8-2388688-6",
+          "kind": "header",
+          "sourceIndex": 0,
+          "notes": "Straight flange header, key 2, lever locking."
+        }
+      ],
+      "notes": "Exact page 10 variants only. No documented numbered physical pinout in this library.",
+      "manufacturerAliases": [
+        "AMP"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "header",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "8-2384723-6",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "34-position right angle flange pin header, key 2",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE SUPERSEAL 1.0 Connectors",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=10",
+          "locator": "Page 10, flange headers and receptacles with lever, key 2",
+          "applicableVariants": [
+            "2430273-2",
+            "8-2384723-6",
+            "8-2388688-6"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "1-1773985-2",
+          "fields": [
+            "partNumber",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates",
+            "details"
+          ]
+        }
+      ],
+      "cavityCount": 34,
+      "contacts": "male",
+      "keyCode": "2",
+      "details": {
+        "rowCount": 4,
+        "lockingVariant": "Lever",
+        "pcbMountOrientation": "Right angle"
+      },
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "2430273-2",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Cable-side key 2, lever locking."
+        }
+      ],
+      "notes": "Logical placement only. Exact verified mating receptacle is from the same page 10 table.",
+      "manufacturerAliases": [
+        "AMP"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "header",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "8-2388688-6",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "34-position straight flange pin header, key 2",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE SUPERSEAL 1.0 Connectors",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=10",
+          "locator": "Page 10, flange headers and receptacles with lever, key 2",
+          "applicableVariants": [
+            "2430273-2",
+            "8-2384723-6",
+            "8-2388688-6"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "1-1773985-2",
+          "fields": [
+            "partNumber",
+            "cavityCount",
+            "contacts",
+            "keyCode",
+            "compatibleMates",
+            "details"
+          ]
+        }
+      ],
+      "cavityCount": 34,
+      "contacts": "male",
+      "keyCode": "2",
+      "details": {
+        "rowCount": 4,
+        "lockingVariant": "Lever",
+        "pcbMountOrientation": "Straight"
+      },
+      "compatibleMates": [
+        {
+          "manufacturer": "TE Connectivity",
+          "partNumber": "2430273-2",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Cable-side key 2, lever locking."
+        }
+      ],
+      "notes": "Logical placement only. Exact verified mating receptacle is from the same page 10 table.",
+      "manufacturerAliases": [
+        "AMP"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "backshell",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2389576-1",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "34-position 180° backshell for single/double latch housings",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity 2389576-1",
+          "url": "https://www.te.com/en/product-2389576-1.html",
+          "locator": "Exact part number, material and operating temperature",
+          "applicableVariants": [
+            "2389576-1"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE SUPERSEAL 1.0 Connectors",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=12",
+          "locator": "Page 12 backshell locking types, paired with the matching flange housings on page 10",
+          "applicableVariants": [
+            "2389576-1",
+            "2389578-1",
+            "2389578-2",
+            "2389578-3",
+            "2389578-4"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "1-1773985-2",
+          "fields": [
+            "compatibleConnectors"
+          ]
+        }
+      ],
+      "productUrl": "https://www.te.com/en/product-2389576-1.html",
+      "color": "Black",
+      "material": "PA 6",
+      "serviceMinC": -40,
+      "serviceMaxC": 125,
+      "compatibleConnectors": [
+        "2389578-1",
+        "2389578-2",
+        "2389578-3",
+        "2389578-4"
+      ],
+      "details": {
+        "cableExitAngleDeg": 180,
+        "lockingVariant": "single/double latch"
+      },
+      "notes": "Select as a separate backshell for a documented flange housing. No additional boot is implied.",
+      "manufacturerAliases": [
+        "AMP"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "backshell",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2389577-1",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "34-position 90° backshell for single/double latch housings",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity 2389577-1",
+          "url": "https://www.te.com/en/product-2389577-1.html",
+          "locator": "Exact part number, material and operating temperature",
+          "applicableVariants": [
+            "2389577-1"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE SUPERSEAL 1.0 Connectors",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=12",
+          "locator": "Page 12 backshell locking types, paired with the matching flange housings on page 10",
+          "applicableVariants": [
+            "2389577-1",
+            "2389578-1",
+            "2389578-2",
+            "2389578-3",
+            "2389578-4"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "1-1773985-2",
+          "fields": [
+            "compatibleConnectors"
+          ]
+        }
+      ],
+      "productUrl": "https://www.te.com/en/product-2389577-1.html",
+      "color": "Black",
+      "material": "PA 6",
+      "serviceMinC": -40,
+      "serviceMaxC": 120,
+      "compatibleConnectors": [
+        "2389578-1",
+        "2389578-2",
+        "2389578-3",
+        "2389578-4"
+      ],
+      "details": {
+        "cableExitAngleDeg": 90,
+        "lockingVariant": "single/double latch"
+      },
+      "notes": "Select as a separate backshell for a documented flange housing. No additional boot is implied.",
+      "manufacturerAliases": [
+        "AMP"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "backshell",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "2459350-1",
+      "family": "AMP SUPERSEAL 1.0",
+      "description": "34-position 90° backshell for lever housings",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity 2459350-1",
+          "url": "https://www.te.com/en/product-2459350-1.html",
+          "locator": "Exact part number, material and operating temperature",
+          "applicableVariants": [
+            "2459350-1"
+          ],
+          "lastTechnicalReview": "2026-12-13"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE SUPERSEAL 1.0 Connectors",
+          "url": "https://www.te.com/content/dam/te-com/documents/industrial-and-commercial-transportation/global/ict-superseal-cat-a4-1-1773985-2-en.pdf#page=12",
+          "locator": "Page 12 backshell locking types, paired with the matching flange housings on page 10",
+          "applicableVariants": [
+            "2459350-1",
+            "2430273-1",
+            "2430273-2"
+          ],
+          "lastTechnicalReview": "2026-12-13",
+          "documentNumber": "1-1773985-2",
+          "fields": [
+            "compatibleConnectors"
+          ]
+        }
+      ],
+      "productUrl": "https://www.te.com/en/product-2459350-1.html",
+      "color": "Black",
+      "material": "PA 6",
+      "serviceMinC": -40,
+      "serviceMaxC": 125,
+      "compatibleConnectors": [
+        "2430273-1",
+        "2430273-2"
+      ],
+      "details": {
+        "cableExitAngleDeg": 90,
+        "lockingVariant": "lever"
+      },
+      "notes": "Select as a separate backshell for a documented flange housing. No additional boot is implied.",
+      "manufacturerAliases": [
+        "AMP"
+      ]
+    }
+  ]
+}
