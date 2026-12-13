@@ -33,6 +33,7 @@
 #include "ui/ProblemsPanel.h"
 #include "ui/ProtectionDialog.h"
 #include "ui/properties/ConnectorPanel.h"
+#include "ui/properties/HousingBootPanel.h"
 #include "ui/properties/LayoutPanels.h"
 #include "ui/properties/WirePanel.h"
 #include "bom/BomView.h"
@@ -352,7 +353,7 @@ private slots:
         const Library before = document->model()->userLibrary();
         const QString libraryPath = libraryStore::userLibraryPath();
         // A directory at the destination makes the atomic replacement fail on every OS.
-        QVERIFY(QFile::remove(libraryPath));
+        QVERIFY(!QFile::exists(libraryPath));
         QVERIFY(QDir().mkpath(libraryPath));
         QAction *libraryAction = nullptr;
         for (auto *action : window.findChildren<QAction *>()) {
@@ -940,6 +941,74 @@ private slots:
                 << "direct boot pairs" << directBoots << "parts with public product links" << links;
     }
 
+    void catalogReview130InstalledDtpBoot()
+    {
+        Document doc;
+        const auto stock = libraryStore::defaultLibrary();
+        doc.model()->setUserLibrary(stock);
+        Harness h;
+        h.info.name = u"CatalogReview1.30 standard DTP boot"_s;
+        auto c = testing::connector(u"c101"_s, 4);
+        c.label = u"C101"_s;
+        c.manufacturer = u"TE Connectivity"_s;
+        c.partNumber = u"DTP06-4S"_s;
+        const auto *housing = documentedConnector(stock, c.manufacturer, c.partNumber);
+        QVERIFY(housing);
+        c.extra[u"catalogRef"] = catalogReference(*housing);
+        h.connectors.push_back(c);
+        auto end = testing::connector(u"c102"_s, 4);
+        end.label = u"C102"_s;
+        h.connectors.push_back(end);
+        h.wires = {testing::wire(u"installed-dtp"_s, PinRef{c.id, c.pins.front().id}, PinRef{end.id, end.pins.front().id})};
+        doc.model()->reset(h);
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        const QDir out(qEnvironmentVariable("TBH_PRO8_EVIDENCE_DIR", directory.path()));
+        QString error;
+        QVERIFY2(doc.saveAs(out.filePath(u"CatalogReview130_DTP_Boot.tbh"_s), &error), qPrintable(error));
+        HousingBootPanel panel(&doc);
+        panel.setConnector(c.id);
+        auto *boot = named<QComboBox>(panel, u"Connector boot"_s);
+        QVERIFY(boot);
+        QCOMPARE(boot->count(), 3); // None, standard length and extended length.
+        QCOMPARE(boot->currentText(), u"None"_s);
+        const int row = boot->findText(u"DTP4S-BT-EN"_s, Qt::MatchStartsWith);
+        QVERIFY(row > 0);
+        emit boot->activated(row);
+        const auto *current = doc.model()->find<Connector>(c.id);
+        QVERIFY(current);
+        QCOMPARE(current->partNumber, c.partNumber);
+        QCOMPARE(current->extra.value(u"bootPartNumber").toString(), u"DTP4S-BT-EN"_s);
+        QCOMPARE(doc.model()->harness().wires, h.wires);
+        if (!qEnvironmentVariable("TBH_PRO8_EVIDENCE_DIR").isEmpty()) {
+            panel.resize(440, 150);
+            panel.show();
+            QTest::qWait(30);
+            QVERIFY(panel.grab().save(out.filePath(u"130-dtp-boot-properties.png"_s)));
+        }
+        doc.undoStack()->undo();
+        QCOMPARE(*doc.model()->find<Connector>(c.id), c);
+        doc.undoStack()->redo();
+        const auto path = directory.filePath(u"reopened-dtp.tbh"_s);
+        QVERIFY2(doc.saveAs(path, &error), qPrintable(error));
+        Document reopened;
+        reopened.model()->setUserLibrary({});
+        QVERIFY2(reopened.open(path, &error), qPrintable(error));
+        const auto result = bom::buildBom(reopened.model()->harness(), reopened.model()->library());
+        const auto number = [&](QStringView value) {
+            return std::find_if(result.parts.begin(), result.parts.end(), [&](const auto &line) {
+                return line.partNumber == value;
+            });
+        };
+        auto plug = number(u"DTP06-4S"), installed = number(u"DTP4S-BT-EN");
+        QVERIFY(plug != result.parts.end() && installed != result.parts.end());
+        QCOMPARE(plug->quantity, 1);
+        QCOMPARE(installed->quantity, 1);
+        QVERIFY(number(u"DTP4S-BT") == result.parts.end());
+        const auto parts = bom::sectionToCsv(result, bom::CsvSection::Parts, Units::Millimeters);
+        QVERIFY(parts.contains(u"DTP06-4S") && parts.contains(u"DTP4S-BT-EN"));
+    }
+
     void exactHousingEvidencePreservesAcceptedProfile()
     {
         const auto baseline = catalogReview123();
@@ -962,11 +1031,18 @@ private slots:
         accepted.bootParts = {testBoot()};
         QString error;
         QVERIFY2(libraryStore::saveUserLibrary(accepted, &error), qPrintable(error));
+        const auto savedBytes = [] {
+            QFile file(libraryStore::userLibraryPath());
+            return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray{};
+        };
+        const auto originalBytes = savedBytes();
+        QVERIFY(!originalBytes.isEmpty());
         auto expected = accepted;
         expected.catalogParts[index] = *revised;
         QVERIFY(libraryStore::loadUserLibrary(&error) == expected);
         QVERIFY(error.isEmpty());
         QVERIFY(libraryStore::loadUserLibrary(&error) == expected); // idempotent
+        QCOMPARE(savedBytes(), originalBytes);
         accepted.catalogParts[index][u"userLabel"] = u"Private customer label"_s;
         accepted.catalogParts[index][u"locked"] = true;
         QVERIFY2(libraryStore::saveUserLibrary(accepted, &error), qPrintable(error));
@@ -6565,7 +6641,7 @@ private slots:
         QVERIFY(catalog.wireTypes.empty());
         QVERIFY(catalog.connectorParts.empty());
         QCOMPARE(catalog.catalogParts.size(), size_t(766));
-        QVERIFY(QFile::exists(libraryStore::userLibraryPath()));
+        QVERIFY(!QFile::exists(libraryStore::userLibraryPath()));
         catalog.bootParts = {testBoot()};
         QVERIFY2(libraryStore::saveUserLibrary(catalog, &error), qPrintable(error));
         QVERIFY(file.open(QIODevice::ReadOnly));

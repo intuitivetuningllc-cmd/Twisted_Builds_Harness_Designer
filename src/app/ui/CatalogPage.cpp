@@ -257,24 +257,29 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_table->horizontalHeader()->setStretchLastSection(false);
     m_table->horizontalHeader()->setSectionResizeMode(QHeaderView::Interactive);
-    const int widths[] = {120, 140, 145, 160, 115, 100, 105, 175, 166};
+    const int widths[] = {120, 140, 145, 160, 115, 100, 105, 175, 110};
     for (int col = 0; col < m_table->columnCount(); ++col)
         m_table->setColumnWidth(col, widths[col]);
     const auto header = QSettings().value(u"catalog/resultsHeader30"_s).toByteArray();
     if (!header.isEmpty()) {
         m_table->horizontalHeader()->restoreState(header);
     } else {
+        auto *current = m_table->horizontalHeader();
         QTableWidget oldTable(0, 8);
         if (oldTable.horizontalHeader()->restoreState(QSettings().value(u"catalog/resultsHeader16"_s).toByteArray())) {
             for (int col = 0; col < oldTable.columnCount(); ++col) {
                 oldTable.setColumnHidden(col, false);
                 m_table->setColumnWidth(col, oldTable.columnWidth(col));
             }
-            auto *current = m_table->horizontalHeader();
             auto *old = oldTable.horizontalHeader();
             for (int visual = 0; visual < oldTable.columnCount(); ++visual)
                 current->moveSection(current->visualIndex(old->logicalIndex(visual)), visual);
             current->moveSection(current->visualIndex(8), current->visualIndex(7) + 1);
+        } else {
+            // Keep identity and connector-specific columns visible beside the detail pane.
+            const int visibleFirst[] = {2, 1, 7, 8};
+            for (int visual = 0; visual < 4; ++visual)
+                current->moveSection(current->visualIndex(visibleFirst[visual]), visual);
         }
     }
     // Do not stretch the last visible section on category switch: retain each user width.
@@ -454,10 +459,18 @@ void CatalogPage::reload()
         if (*current != m_library)
             m_history->clear();
         m_library = std::move(*current);
-        m_bootIndex.emplace(m_library);
-        m_rows = cat::records(m_library);
-        updateTable();
+        refreshRecords();
     }
+}
+
+void CatalogPage::refreshRecords()
+{
+    m_bootIndex.emplace(m_library);
+    m_rows = cat::records(m_library);
+    m_bootStatuses.clear();
+    m_bootStatuses.reserve(m_rows.size());
+    for (const auto &row : m_rows) m_bootStatuses.push_back(m_bootIndex->status(row));
+    updateTable();
 }
 
 void CatalogPage::updateTable()
@@ -504,8 +517,7 @@ void CatalogPage::updateTable()
             (validTemperature && (!minimum.isDouble() || !maximum.isDouble()
                                   || temperature < minimum.toDouble() || temperature > maximum.toDouble())))
             continue;
-        if (!m_bootability->isHidden() && bootFilter >= 0 && m_bootIndex &&
-            int(m_bootIndex->status(part)) != bootFilter) continue;
+        if (!m_bootability->isHidden() && bootFilter >= 0 && int(m_bootStatuses[i]) != bootFilter) continue;
         if (const auto score = cat::searchRelevance(part, m_search->text()))
             matches.emplace_back(*score, i);
     }
@@ -534,7 +546,7 @@ void CatalogPage::updateTable()
                                 part.contains(u"native") ? tr("Native record") : part.value(u"verification").toString(u"unreviewed"_s),
                                 minimum.isDouble() || maximum.isDouble()
                                     ? u"%1 … %2"_s.arg(displayValue(minimum), displayValue(maximum)) : QString(),
-                                variant, m_bootIndex ? catalogBootStatusLabel(m_bootIndex->status(part)) : QString()};
+                                variant, catalogBootStatusLabel(m_bootStatuses[i])};
         for (int column = 0; column < cells.size(); ++column) {
             auto *item = new QTableWidgetItem(cells[column]);
             item->setToolTip(column == 3 && cells[column] != part.value(u"family").toString()
@@ -551,7 +563,7 @@ void CatalogPage::updateTable()
     if (!selection.isEmpty()) {
         for (int row = 0; row < m_table->rowCount(); ++row) {
             if (m_table->item(row, 0)->data(Qt::UserRole + 1) != selection) continue;
-            m_table->setCurrentCell(row, 0);
+            m_table->setCurrentCell(row, 2);
             m_table->selectRow(row);
             break;
         }
@@ -863,9 +875,7 @@ void CatalogPage::replace(const Library &library)
 {
     m_write(library);
     m_library = library;
-    m_bootIndex.emplace(m_library);
-    m_rows = cat::records(library);
-    updateTable();
+    refreshRecords();
 }
 
 void CatalogPage::exportCsv()

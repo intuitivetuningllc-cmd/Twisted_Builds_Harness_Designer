@@ -199,7 +199,7 @@ jobs:
           Copy-Item -LiteralPath (Join-Path $layoutHighDpi '129-dt4-click-position.json') -Destination (Join-Path $env:RUNNER_TEMP 'native-dt4-150.json')
           Remove-Item Env:QT_SCALE_FACTOR, Env:TBH_128_DT4_FIXTURE
           $env:TBH_PRO8_EVIDENCE_DIR = Split-Path -Parent $layoutFixture
-          foreach ($file in @('129-safe-factory-updates.png','129-mate-preview.png','129-dt4-switched-layout.png')) {
+          foreach ($file in @('129-safe-factory-updates.png','129-mate-preview.png','129-dt4-switched-layout.png','130-dtp-boot-properties.png','CatalogReview130_DTP_Boot.tbh','CatalogReview130_Connector_References.tbh')) {
             if (-not (Test-Path -LiteralPath (Join-Path $env:TBH_PRO8_EVIDENCE_DIR $file))) { throw "Missing application regression evidence: $file" }
           }
           foreach ($file in @('CatalogReview127_DTM.tbh','schematic-dtm-standard.png','layout-dtm-e007-booted.png')) {
@@ -216,9 +216,6 @@ jobs:
           }
           foreach ($file in @('CatalogReview125_Assignment_Test.tbh','CatalogReview125_Manufacturer_Parts.tbh')) {
             if (-not (Test-Path -LiteralPath (Join-Path $env:TBH_PRO8_EVIDENCE_DIR $file))) { throw "Missing CatalogReview1.25 evidence: $file" }
-          }
-          if (-not (Test-Path -LiteralPath (Join-Path $env:TBH_PRO8_EVIDENCE_DIR 'CatalogReview126_Connector_Views.tbh'))) {
-            throw 'Missing CatalogReview1.26 connector views project.'
           }
       - name: Diagnose Windows Qt test failures
         if: failure() && runner.os == 'Windows'
@@ -348,11 +345,26 @@ jobs:
           Copy-Item resources/catalog/updates/te-dtm-12-key-d-2026-12.json $updates
           Copy-Item resources/catalog/updates/catalog-review-1-24-2026-12.json $updates
           $reviewed = @(Import-Csv -LiteralPath $catalogCsv)
-          if ($reviewed.Count -ne 766) { throw "Expected 766 bundled records, found $($reviewed.Count)." }
           $counts = $reviewed | Group-Object -Property Category | Sort-Object Name
           if ($counts.Count -ne 13) { throw "Expected 13 bundled categories, found $($counts.Count)." }
           $counts | Select-Object Name, Count | Format-Table | Out-String | Tee-Object -FilePath (Join-Path $catalogDir 'installed-counts.txt')
-          $reviewedIdentities = @{}
+          $reviewedIdentities = [System.Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
+          foreach ($pack in @('nomex','te-components','te-connectors','tesa-tape','hardware','reviewed-starter')) {
+            $source = Join-Path 'resources/catalog' "$pack-2026-12.json"
+            $definition = Get-Content -Raw -LiteralPath $source | ConvertFrom-Json
+            foreach ($part in $definition.catalogParts) {
+              $identity = "$($part.manufacturer)|$($part.partNumber)|$($part.category)|$($part.type)"
+              $reviewedIdentities[$identity] = $definition.catalogPackVersion
+            }
+          }
+          foreach ($pack in @('te-pro8-abc-termination','label-materials','dr25','dr25-expanded','te-dtm-12-key-d','lacing-materials','catalog-review-1-24')) {
+            $source = Join-Path 'resources/catalog/updates' "$pack-2026-12.json"
+            $definition = Get-Content -Raw -LiteralPath $source | ConvertFrom-Json
+            foreach ($part in $definition.catalogParts) {
+              $identity = "$($part.manufacturer)|$($part.partNumber)|$($part.category)|$($part.type)"
+              $reviewedIdentities[$identity] = $definition.catalogPackVersion
+            }
+          }
           foreach ($pack in @('hd30-hdp20-reviewed-2026-12.json','solid-jiffy-ecumaster-reviewed-2026-12.json','dtm-boot-options-2026-12.json','dt-family-variants-and-locks-2026-12.json','superseal-autosport-hdp20-2026-12.json','amphenol-radlok-2026-12.json','dtm-product-references-2026-12.json','te-dtp-boots-2026-12.json','eaton-8sta-public-2026-12.json','te-selector-boot-references-2026-12.json','te-superseal-flange-backshells-2026-12.json','prowire-superseal-references-2026-12.json','deutsch-adapter-housings-and-rubber-boots-2026-12.json')) {
             $source = Join-Path 'resources/catalog/updates' $pack
             $definition = Get-Content -Raw -LiteralPath $source | ConvertFrom-Json
@@ -363,8 +375,7 @@ jobs:
             Copy-Item -LiteralPath $source -Destination $updates
           }
           $expected = @($reviewedIdentities.GetEnumerator() | ForEach-Object { "$($_.Key)|$($_.Value)" })
-          $versions = @($reviewedIdentities.Values | Select-Object -Unique)
-          $actual = @($reviewed | Where-Object { $_.'Catalog pack version' -cin $versions } |
+          $actual = @($reviewed |
               ForEach-Object { "$($_.Manufacturer)|$($_.'Part number')|$($_.Category)|$($_.Type)|$($_.'Catalog pack version')" })
           if ($actual.Count -ne $expected.Count -or (Compare-Object $expected $actual -CaseSensitive)) {
             throw 'Packaged catalog differs from the composed reviewed packs.'

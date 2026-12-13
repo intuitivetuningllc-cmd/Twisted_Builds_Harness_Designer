@@ -6101,3 +6101,28 @@ The customer screenshots showed 580x580 and Product photo selected, with both Do
 | DEUTSCH adapter variants and rubber boots | 19 | Ten exact modified housings and nine independently ordered boots. The six-, eight- and twelve-position DTM plug adapters have their own ordering numbers. Direct TE drawing retrieval returned HTTP 403 for those three, so verified switching and numbered faces remain pending. ProWire's `RBT-DT8` links a drawing titled `RBT-RT8`. The part remains a flagged reference without an assignable fit. [DTM six-way](https://www.te.com/en/product-DTM06-6S-E007.html) · [DT8 listing](https://www.prowireusa.com/rbt-dt8) · [DT8 drawing](https://cdn.prowireusa.com/content/48798/RBT-RT8-DATASHEET.pdf) |
 
 **Private research.** The per-row reconciliation records 50 existing and 11 newly corroborated manufacturer identities within the 1,531 ProWire rows. The remainder has individual hold or next-research fields. Seven separate known ProWire links were reconstructed from the earlier 497-record audit. The recovered TE original export yields 417 identities, 658 non-placeholder relationships, 423 customer drawing leads and 368 STEP links. The relationship audit preserves eight header-to-header holds and the earlier conflicting-key holds. None of the raw exports or photo bytes ship. The exact supplemental 48 rows, boot and backshell shortlists, 26-fit fixture, and 65-row Eaton predecessor still depend on the missing archive.
+
+**Stock inventory.** The before counts are from the real 622-record Windows export at `299ea3e`. The after counts are from the bundled offline exporter. Assignability means the projected selector offers the record in a documented applicable context.
+
+| Category | Before | After | Selectable after | Reference-only after |
+| --- | ---: | ---: | ---: | ---: |
+| Wires & Cables | 4 | 4 | 3 | 1 |
+| Connectors | 357 | 394 | 394 | 0 |
+| Contacts, Seals & Plugs | 128 | 128 | 102 | 26 |
+| Sleeving | 37 | 37 | 37 | 0 |
+| Boots & Backshells | 44 | 151 | 40 | 111 |
+| Heat Shrink | 18 | 18 | 18 | 0 |
+| Labels & Markers | 13 | 13 | 13 | 0 |
+| Tape & Wrap | 6 | 6 | 6 | 0 |
+| Lacing & Ties | 3 | 3 | 3 | 0 |
+| Crimp Terminations | 2 | 2 | 2 | 0 |
+| Splices & Shield Terminations | 5 | 5 | 3 | 2 |
+| Adhesives | 2 | 2 | 2 | 0 |
+| Mounting Hardware | 3 | 3 | 3 | 0 |
+| **Total** | **622** | **766** | **626** | **140** |
+
+The native selection audit counted 28 headers within Connectors, 13 verified faces, 269 directed mate entries, 24 exact direct housing-to-boot pairs and 354 parts with a public product reference. There are zero bundled product photos. The installed-record export SHA-256 is `c244b505255efb605127afee3af144d35e56635b216a57bbE5a21186fcc2dde1`.
+
+Reconciled Eaton TF700-11 page 51 and its 2025 catalog mirror for all 13 shells, 52 recommendations and 36 printed identifiers. Shell 01 now has the Raychem stems `204W201-25` and `224W201-25` where the earlier table had blanks. The separate 8TA shell 08 row stays outside 8STA. The full-order and dimensional review for these recommendations is still open. The private audit keeps shell geometry, candidate articles and scope separate. [Eaton TF700-11 page 51](https://www.eaton.com/content/dam/eaton/products/wiring-devices-and-connectivity/connectors-cable-assemblies/8sta-series-lightweight-miniature-connector/eaton-motorsport-souriau-connectors-catalog-tf700-11-en-us.pdf#page=51)
+
+**Verification correction.** The initial Windows CI job for `b1fec8a` passed all 23 suites in 169.23 seconds and passed the targeted 150% native layout and mate checks. Packaging stopped on an obsolete 1.26 photo-project presence check. Replaced it with the 1.30 connector-reference and DTP install projects. The same initial run passed the Linux suite. Added a native check that fresh and exact legacy profiles leave the library file untouched until an explicit save. The new DTP fixture verifies one separate `DTP4S-BT-EN` with `DTP06-4S`, unchanged wires, Undo/Redo and saved BOM. Re-run the full matrix for the corrected commit. [Initial CI run](https://github.com/intuitivetuningllc-cmd/Twisted_Builds_Harness_Designer/actions/runs/49075073410)

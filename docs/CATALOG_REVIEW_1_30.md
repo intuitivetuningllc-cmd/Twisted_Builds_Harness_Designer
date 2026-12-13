@@ -11,7 +11,8 @@ Updates** on an existing profile. The table lists Missing and Changed
 records separately. **Select All Safe Updates** also selects unchanged
 factory predecessors whose replacement is verified. Inspect the selected rows
 before **Apply**, then click **OK** in Parts Library to save. Fresh profiles
-already include the bundled packs.
+open with the bundled packs available immediately. The library file is written
+on an explicit save.
 
 ## Customer tests
 
@@ -21,6 +22,7 @@ already include the bundled packs.
 | 2 | Select `DTM06-4S`, then click **Product page · ProWire USA** under **Product images**. Return to Parts Library. Search `151-01493` and select the clamp. | The system browser opens the exact **DTM06-4S** listing only after the click. The clamp shows text references with no connector picture. No photo files are needed. |
 | 3 | In Parts Library click **Connectors**. Filter **Bootability** to **Yes** and search `DTP06-4S`. Clear the filter. Search `8STA60103PN`, then `8STA21626PA499`. Switch to **Heat Shrink**. | The standard DTP plug lists **DTP4S-BT** and **DTP4S-BT-EN**. The Eaton plug reports **Unverified** and states that its adapter is documented. The Eaton header reports **No**. The Positions / key and Bootable columns disappear on Heat Shrink and its rows remain searchable. |
 | 4 | Open `CatalogReview130_Connector_References.tbh`. In **Schematic**, select **C101**, then open **Physical Face / Compatible Parts** in Properties. Click the exact **DTM06-4S** mate and return. | The physical view and the exact mate use a single pinout each. The preview leaves C101 assigned to **DTM04-4P**. |
+| 5 | Open `CatalogReview130_DTP_Boot.tbh`. In **Schematic**, select **C101**, then choose **DTP4S-BT-EN** from **Properties > Boot**. Open **BOM > Parts**. Use **File > Save As…** to save a copy and reopen it. | The copy retains the circuit and **DTP06-4S** housing. The Parts BOM lists one **DTP06-4S** and one **DTP4S-BT-EN** for C101. |
 
 Prior accepted 1.29 checks stay accepted. The old photo-import check is
 superseded by Tests 1 and 2. Developer checks for PRO 8, Layout housing switches,

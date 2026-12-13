@@ -53,7 +53,7 @@ QString userLibraryBackupPath()
     return QFileInfo(userLibraryPath()).dir().filePath(QStringLiteral("library-catalog-review-1.6.previous.json"));
 }
 
-Library defaultLibrary(QString *warning)
+static Library composeDefaultLibrary(QString *warning)
 {
     Library library;
     for (const QString &path : bundledCatalogPaths()) {
@@ -213,6 +213,19 @@ Library defaultLibrary(QString *warning)
     return library;
 }
 
+Library defaultLibrary(QString *warning)
+{
+    // The resources are immutable. Profile edits operate on a copy of this
+    // validated stock, and the revision lookup can reuse it during catalog open.
+    static const auto bundled = [] {
+        QString error;
+        auto stock = composeDefaultLibrary(&error);
+        return std::pair{std::move(stock), error};
+    }();
+    if (warning && !bundled.second.isEmpty()) *warning = bundled.second;
+    return bundled.first;
+}
+
 QStringList bundledCatalogPaths()
 {
     return {QStringLiteral(":/catalog/nomex-2026-12.json"), QStringLiteral(":/catalog/te-components-2026-12.json"),
@@ -316,41 +329,27 @@ QJsonObject currentFactoryRecord(const QJsonObject &record)
 Library loadUserLibrary(QString *warning)
 {
     QFile file(userLibraryPath());
-    // Preserve the accepted 1.6/1.7 preview file and initialize only when absent.
-    // Older review files and stable application data are never read or removed.
-    if (!file.exists()) {
-        QString error;
-        const Library baseline = defaultLibrary(&error);
-        if (error.isEmpty()) saveUserLibrary(baseline, &error);
-        if (warning && !error.isEmpty()) *warning = error;
-        return baseline;
-    }
+    // A new profile uses factory records in memory until the user saves the library.
+    if (!file.exists()) return defaultLibrary(warning);
     QString error;
     if (!file.open(QIODevice::ReadOnly)) {
         error = file.errorString();
     } else if (auto library = io::deserializeLibrary(file.readAll(), &error)) {
         file.close();
-        // One bounded 1.7 evidence enrichment of the exact unedited 1.6 record.
-        // No default merge, reset, restoration of a deletion or replacement of
-        // any user-edited/locked record. Unchanged identities and pack versions
-        // retain their accepted CSV behavior.
+        // Retain the 1.7 evidence recovery for the exact 1.6 record in memory.
+        // The original bytes and backup remain intact until an explicit save.
         QFile priorFile(QStringLiteral(":/catalog/dtm04-12pd-accepted-1.6.json"));
         if (priorFile.open(QIODevice::ReadOnly)) {
             const auto prior = QJsonDocument::fromJson(priorFile.readAll()).object();
             const auto at = std::find(library->catalogParts.begin(), library->catalogParts.end(), prior);
             if (!prior.isEmpty() && at != library->catalogParts.end()) {
-                QString updateError;
                 QFile originalPack(bundledCatalogPaths().at(2));
                 const auto originalRows = originalPack.open(QIODevice::ReadOnly)
                     ? io::catalog::previewPack(originalPack.readAll(), {}) : io::catalog::Preview{};
                 const auto revised = std::find_if(originalRows.rows.begin(), originalRows.rows.end(),
                     [&](const auto &row) { return io::catalog::identity(row.incoming) == io::catalog::identity(prior); });
-                if (originalRows.error.isEmpty() && revised != originalRows.rows.end() && revised->incoming != prior) {
-                    const auto original = *at;
+                if (originalRows.error.isEmpty() && revised != originalRows.rows.end() && revised->incoming != prior)
                     *at = revised->incoming;
-                    if (!saveUserLibrary(*library, &updateError)) *at = original;
-                }
-                if (!updateError.isEmpty() && warning) *warning = updateError;
             }
         }
         return *library;

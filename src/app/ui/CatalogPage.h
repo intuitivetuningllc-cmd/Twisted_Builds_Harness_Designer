@@ -35,6 +35,7 @@ public:
     void reviewImport(const QByteArray &data, bool pack = false, bool legacy = false, bool missingOnly = false);
 
 private:
+    void refreshRecords();
     void updateTable();
     void showDetails();
     void edit(bool copy, bool add);
@@ -55,6 +56,7 @@ private:
     Library m_library;
     std::optional<ConnectorBootIndex> m_bootIndex;
     std::vector<QJsonObject> m_rows;
+    std::vector<ConnectorBootStatus> m_bootStatuses;
     QUndoStack *m_history;
     QComboBox *m_categories;
     QComboBox *m_verification;
