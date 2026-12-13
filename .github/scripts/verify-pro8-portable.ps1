@@ -1,4 +1,4 @@
-﻿# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Drive the staged EXE on the disposable Windows CI desktop with a copied fixture.
 param(
     [Parameter(Mandatory)][string]$Exe,
@@ -6,8 +6,6 @@ param(
     [Parameter(Mandatory)][string]$PreviewName,
     [Parameter(Mandatory)][string]$DeviceDefinition,
     [Parameter(Mandatory)][string]$Evidence,
-    [string]$LocalPhoto,
-    [string]$SecondLocalPhoto,
     [string]$LayoutFixture,
     [string]$LayoutCalibration,
     [switch]$LayoutOnly
@@ -353,47 +351,6 @@ function Select-HelpTab(
     }
 }
 
-function Show-ProductPicture([System.Diagnostics.Process]$App, $Root, [string]$Part) {
-    Send-AppKeys $App '%e'
-    Start-Sleep -Milliseconds 150
-    Send-AppKeys $App 'l'
-    $search = Wait-For {
-        Find-AppControl $App $Root 'Search parts and sources'
-    } 'The packaged Parts Library search did not open.'
-    $search.SetFocus()
-    Send-AppKeys $App '^a'
-    Send-AppKeys $App $Part
-    $row = Wait-For {
-        Find-AppControl $App $Root $Part
-    } "Parts Library did not show $Part in the staged application."
-    # Qt's table cells can expose Invoke without selecting their row. Use the
-    # displayed cell and check that the corresponding action became visible.
-    Invoke-AppButton $App $row -Physical
-    $button = Find-AppControl $App $Root 'Enlarge product picture'
-    if (-not $button) {
-        $table = Find-AppControl $App $Root 'Catalog results'
-        if ($table) {
-            $table.SetFocus()
-            Send-AppKeys $App '^{HOME}'
-            Send-AppKeys $App ' '
-        }
-        try {
-            $button = Wait-For {
-                Find-AppControl $App $Root 'Enlarge product picture'
-            } "Parts Library did not expose the product picture button for $Part."
-        } catch {
-            Save-AppScreenshot $App (Join-Path $Evidence 'portable-product-selection-failure.png')
-            throw
-        }
-    }
-    Invoke-AppButton $App $button
-    $null = Wait-For {
-        $front = [TbhPro8Native]::GetForegroundWindow()
-        $window = [System.Windows.Automation.AutomationElement]::FromHandle($front)
-        $window.Current.ProcessId -eq $App.Id -and $window.Current.Name -like "Product picture*$Part"
-    } "The packaged product picture did not open for $Part."
-}
-
 function Set-AppTheme([System.Diagnostics.Process]$App, [string]$Mnemonic) {
     Send-AppKeys $App '%v'
     Start-Sleep -Milliseconds 150
@@ -413,185 +370,54 @@ function Select-PortableCatalogRow([System.Diagnostics.Process]$App, $Root, [str
     Invoke-AppButton $App $row -Physical
 }
 
-function Verify-SplitCatalog([System.Diagnostics.Process]$App, $Root) {
-    Set-AppTheme $App 'l'
-    Send-AppKeys $App '%e'
-    Start-Sleep -Milliseconds 150
-    Send-AppKeys $App 'l'
-    $search = Wait-For { Find-AppControl $App $Root 'Search parts and sources' } 'Parts Library did not open.'
-    $expect = [ordered]@{ dtm = 34; dtm0 = 24; dtm04 = 12; dtm06 = 12; 'dtm04-4' = 1; 'dtm04-4P' = 1; dtm4 = 3 }
-    if ($PreviewName -in @('CatalogReview1.27','CatalogReview1.28','CatalogReview1.29')) {
-        $expect['dtm'] = 36
-        $expect['dtm0'] = 25
-        $expect['dtm06'] = 13
-        $expect['dtm4'] = 4
-        $expect['DTM06-4S-E007'] = 1
-    }
-    if ($PreviewName -in @('CatalogReview1.28','CatalogReview1.29')) {
-        $expect['dtm'] = 61
-        $expect['dtm0'] = 29
-        $expect['dtm04'] = 13
-        $expect['dtm06'] = 16
-        $expect['DT06-2S-E008'] = 1
-        $expect['DT06-4S-E008'] = 1
-        $expect['WM-4P'] = 1
-    }
-    foreach ($query in $expect.Keys) {
-        Search-PortableCatalog $App $search $query
-        $count = $expect[$query]
-        $display = if ($count -eq 1) { '1 match' } else { "$count matches" }
-        $null = Wait-For {
-            (Find-AppControl $App $Root $display) -or (Find-AppControl $App $Root "$count match(es)")
-        } "The staged catalog did not show $count results for $query."
-    }
+function Verify-ConnectorCatalog([System.Diagnostics.Process]$App, $Root) {
+    $expect = [ordered]@{ dtm = 86; dtm0 = 32; dtm04 = 13; dtm06 = 19; 'dtm04-4' = 1; 'dtm04-4P' = 1; dtm4 = 4 }
+    foreach ($theme in @('l', 'd')) {
+        Set-AppTheme $App $theme
+        Send-AppKeys $App '%e'
+        Start-Sleep -Milliseconds 150
+        Send-AppKeys $App 'l'
+        $search = Wait-For { Find-AppControl $App $Root 'Search parts and sources' } 'Parts Library did not open.'
+        if ($theme -eq 'l') {
+            foreach ($query in $expect.Keys) {
+                Search-PortableCatalog $App $search $query
+                $count = $expect[$query]
+                $display = if ($count -eq 1) { '1 match' } else { "$count matches" }
+                $null = Wait-For {
+                    (Find-AppControl $App $Root $display) -or (Find-AppControl $App $Root "$count match(es)")
+                } "The staged catalog did not show $count results for $query."
+            }
+            $null = Wait-For { Find-AppControl $App $Root 'Bootability filter' } 'The packaged catalog lacks the Bootable filter.'
+        }
 
-    Search-PortableCatalog $App $search 'DTM04-4P'
-    Select-PortableCatalogRow $App $Root 'DTM04-4P'
-    $null = Wait-For { Find-AppControl $App $Root 'Enlarge verified pinout' } 'The DTM pinout did not appear.'
-    Save-AppScreenshot $App (Join-Path $Evidence '22-packaged-dtm-light.png')
-    $ellipsis = [char]0x2026
-    $attach = Wait-For { Find-AppControl $App $Root "Choose local photo$ellipsis" } 'The local photo action did not appear.'
-    Invoke-AppButton $App $attach -Physical
-    $null = Wait-For {
-        $window = [System.Windows.Automation.AutomationElement]::FromHandle([TbhPro8Native]::GetForegroundWindow())
-        $window.Current.Name -like 'Choose photo of DTM04-4P*'
-    } 'The file picker did not open for DTM04-4P.'
-    [System.Windows.Forms.Clipboard]::SetText($LocalPhoto)
-    Send-AppKeys $App '%n'
-    Send-AppKeys $App '^v'
-    Send-AppKeys $App '{ENTER}'
-    $photo = Wait-For { Find-AppControl $App $Root 'Enlarge product photo' } 'The exact local DTM photo did not decode.'
-    $pinout = Wait-For { Find-AppControl $App $Root 'Enlarge verified pinout' } 'Attaching the photo removed the DTM pinout.'
-    if ($photo.Current.BoundingRectangle.Left -ge $pinout.Current.BoundingRectangle.Left -and
-        $photo.Current.BoundingRectangle.Top -ge $pinout.Current.BoundingRectangle.Top) {
-        throw 'The DTM photo is neither left of nor above its pinout.'
-    }
-    Invoke-AppButton $App $photo -Physical
-    $null = Wait-For {
-        $window = [System.Windows.Automation.AutomationElement]::FromHandle([TbhPro8Native]::GetForegroundWindow())
-        $window.Current.Name -like 'Product photo*DTM04-4P'
-    } 'The packaged photo did not enlarge independently.'
-    Send-AppKeys $App '{ESC}'
-    $null = Wait-For { Find-AppControl $App $Root 'Remove photo' } 'Closing the photo lost the selected DTM row.'
-    Search-PortableCatalog $App $search 'no-review126-parts'
-    $null = Wait-For {
-        -not (Find-AppControl $App $Root 'Enlarge product photo') -and
-        -not (Find-AppControl $App $Root 'Enlarge verified pinout')
-    } 'The empty search retained a stale connector picture.'
-    Search-PortableCatalog $App $search 'DTM04-4P'
-    Select-PortableCatalogRow $App $Root 'DTM04-4P'
-    $remove = Wait-For { Find-AppControl $App $Root 'Remove photo' } 'The exact local photo association was lost.'
-    Invoke-AppButton $App $remove -Physical
-    $null = Wait-For {
-        -not (Find-AppControl $App $Root 'Enlarge product photo') -and (Find-AppControl $App $Root 'Enlarge verified pinout')
-    } 'Removing the local image also removed its independent pinout.'
-    Send-AppKeys $App '{ESC}'
-
-    Set-AppTheme $App 'd'
-    Send-AppKeys $App '%e'
-    Start-Sleep -Milliseconds 150
-    Send-AppKeys $App 'l'
-    $search = Wait-For { Find-AppControl $App $Root 'Search parts and sources' } 'Parts Library did not reopen.'
-    Search-PortableCatalog $App $search 'DTM04-4P'
-    Select-PortableCatalogRow $App $Root 'DTM04-4P'
-    $pinout = Wait-For { Find-AppControl $App $Root 'Enlarge verified pinout' } 'The DTM pinout did not appear in dark theme.'
-    Save-AppScreenshot $App (Join-Path $Evidence '23-packaged-dtm-dark.png')
-    Invoke-AppButton $App $pinout -Physical
-    $null = Wait-For {
-        $window = [System.Windows.Automation.AutomationElement]::FromHandle([TbhPro8Native]::GetForegroundWindow())
-        $window.Current.Name -like 'Documented connector pinout*DTM04-4P'
-    } 'The packaged DTM pinout did not enlarge independently.'
-    Save-AppScreenshot $App (Join-Path $Evidence '24-packaged-dtm-pinout.png')
-    Send-AppKeys $App '{ESC}'
-    Search-PortableCatalog $App $search 'HDP26-24-91SN-P064'
-    Select-PortableCatalogRow $App $Root 'HDP26-24-91SN-P064'
-    $null = Wait-For { Find-AppControl $App $Root 'Pinout status' } 'The unknown pinout state was not displayed.'
-    if (Find-AppControl $App $Root 'Enlarge verified pinout') { throw 'The unverified P064 pinout was enabled.' }
-    Save-AppScreenshot $App (Join-Path $Evidence '25-packaged-hdp20-unavailable.png')
-    Search-PortableCatalog $App $search '151-01493'
-    Select-PortableCatalogRow $App $Root '151-01493'
-    $null = Wait-For {
-        (Find-AppControl $App $Root 'Product photo status') -and -not (Find-AppControl $App $Root 'Pinout status')
-    } 'The clamp failed to use a standalone product-photo pane.'
-    Save-AppScreenshot $App (Join-Path $Evidence '26-packaged-clamp-photo-state.png')
-    if ($PreviewName -in @('CatalogReview1.28','CatalogReview1.29')) {
-        Search-PortableCatalog $App $search 'DT06-4S-E008'
-        Select-PortableCatalogRow $App $Root 'DT06-4S-E008'
-        $face = Wait-For { Find-AppControl $App $Root 'Enlarge verified pinout' } 'The verified E008 wire-entry view did not appear.'
+        $number = if ($theme -eq 'l') { 'DTM06-4S' } else { 'DTM04-4P' }
+        Search-PortableCatalog $App $search $number
+        Select-PortableCatalogRow $App $Root $number
+        $face = Wait-For { Find-AppControl $App $Root 'Enlarge verified pinout' } "The pinout for $number did not appear."
+        if (Find-AppControl $App $Root 'Product photo status') { throw 'A legacy photo pane appeared.' }
+        $name = if ($theme -eq 'l') { 'plug-light' } else { 'mate-dark' }
+        Save-AppScreenshot $App (Join-Path $Evidence "130-packaged-dtm-$name.png")
         Invoke-AppButton $App $face -Physical
         $null = Wait-For {
             $window = [System.Windows.Automation.AutomationElement]::FromHandle([TbhPro8Native]::GetForegroundWindow())
-            $window.Current.Name -like 'Documented connector pinout*DT06-4S-E008'
-        } 'The verified E008 view did not enlarge.'
-        Save-AppScreenshot $App (Join-Path $Evidence '27-packaged-dt4-e008-pinout.png')
+            $window.Current.Name -like "Documented connector pinout*$number"
+        } "The staged pinout for $number did not enlarge."
+        Save-AppScreenshot $App (Join-Path $Evidence "130-packaged-dtm-$name-pinout.png")
+        Send-AppKeys $App '{ESC}'
+        Search-PortableCatalog $App $search 'no-review130-parts'
+        $null = Wait-For { -not (Find-AppControl $App $Root 'Enlarge verified pinout') } 'The empty search retained a stale pinout.'
+        if ($theme -eq 'd') {
+            Search-PortableCatalog $App $search 'HDP26-24-91SN-P064'
+            Select-PortableCatalogRow $App $Root 'HDP26-24-91SN-P064'
+            $null = Wait-For { Find-AppControl $App $Root 'Pinout status' } 'The unverified pinout state was missing.'
+            if (Find-AppControl $App $Root 'Enlarge verified pinout') { throw 'The unverified P064 pinout was enabled.' }
+            Save-AppScreenshot $App (Join-Path $Evidence '130-packaged-hdp20-unverified.png')
+        }
         Send-AppKeys $App '{ESC}'
     }
-    'Staged EXE with outbound network blocked passed all seven search counts, selected and enlarged the exact local DTM04-4P photo, enlarged its independent verified wire-entry view, cleared stale results and removed the photo. Supplier photo pixels excluded from shared screenshots.' |
-        Tee-Object -FilePath (Join-Path $Evidence 'packaged-photo-search-verification.txt')
-    if ($PreviewName -eq 'CatalogReview1.29') {
-        Verify-OfflinePhotoBatch $App $Root $search
-    }
-    Send-AppKeys $App '{ESC}'
     Set-AppTheme $App 's'
-}
-
-function Verify-OfflinePhotoBatch([System.Diagnostics.Process]$App, $Root, $Search) {
-    $folder = Join-Path $env:RUNNER_TEMP 'portable-private-photo-batch'
-    New-Item -ItemType Directory -Force -Path $folder | Out-Null
-    $manifest = Join-Path $folder 'catalog-photos.json'
-    Copy-Item -LiteralPath $LocalPhoto -Destination (Join-Path $folder 'DTM04-4P.jpg')
-    Copy-Item -LiteralPath $SecondLocalPhoto -Destination (Join-Path $folder 'WM-4P.jpg')
-    $parts = @(
-        @{ category = 'connectors'; partNumber = 'DTM04-4P'; view = 'mating' },
-        @{ category = 'contacts-seals-plugs'; partNumber = 'WM-4P'; view = 'three-quarter' }
-    )
-    foreach ($part in $parts) {
-        $part.manufacturer = 'TE Connectivity'
-        $part.file = "$($part.partNumber).jpg"
-        $part.sha256 = (Get-FileHash -LiteralPath (Join-Path $folder $part.file)).Hash
-        $part.credit = 'BuyDeutsch'
-        $part.sourceUrl = 'https://www.buydeutsch.com/products/' + $part.partNumber.ToLowerInvariant()
-        $part.permission = 'personal-use'
-        $part.scope = 'Private developer demonstration. No redistribution.'
-    }
-    @{ version = 1; photos = $parts } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $manifest -Encoding Ascii
-    $null = Wait-For { Find-AppControl $App $Root 'Search parts and sources' } 'Parts Library lost focus before photo import.'
-    $update = Wait-For { Find-AppControl $App $Root 'Update Library' } 'Missing Update Library button.'
-    Invoke-AppButton $App $update -Physical
-    $submenu = Wait-For { Find-AppControl $App $Root 'Install Product Photos' } 'Missing Install Product Photos submenu.'
-    Invoke-AppButton $App $submenu -Physical
-    $ellipsis = [char]0x2026
-    $choose = Wait-For { Find-AppControl $App $Root "Choose photo manifest$ellipsis" } 'Missing photo manifest action.'
-    Invoke-AppButton $App $choose -Physical
-    $null = Wait-For {
-        $foreground = [System.Windows.Automation.AutomationElement]::FromHandle([TbhPro8Native]::GetForegroundWindow())
-        $foreground.Current.Name -like 'Choose local photo manifest*'
-    } 'The local photo manifest picker did not open.'
-    [System.Windows.Forms.Clipboard]::SetText($manifest)
-    Send-AppKeys $App '%n'
-    Send-AppKeys $App '^v'
-    Send-AppKeys $App '{ENTER}'
-    $apply = Wait-For {
-        if (Find-AppControl $App $Root 'Photo batch decisions') { Find-AppControl $App $Root 'Apply' }
-    } 'The local batch did not open its exact-part review.'
-    Save-AppScreenshot $App (Join-Path $Evidence '129-packaged-photo-batch-review.png') 'Review product photo batch'
-    Invoke-AppButton $App $apply -Physical
-    foreach ($part in $parts) {
-        Search-PortableCatalog $App $search $part.partNumber
-        Select-PortableCatalogRow $App $Root $part.partNumber
-        $photo = Wait-For { Find-AppControl $App $Root 'Enlarge product photo' } "The offline batch did not attach $($part.partNumber)."
-        Invoke-AppButton $App $photo -Physical
-        $null = Wait-For {
-            $foreground = [System.Windows.Automation.AutomationElement]::FromHandle([TbhPro8Native]::GetForegroundWindow())
-            $foreground.Current.Name -like "Product photo*$($part.partNumber)"
-        } "The installed $($part.partNumber) photograph did not enlarge."
-        Send-AppKeys $App '{ESC}'
-        $remove = Wait-For { Find-AppControl $App $Root 'Remove batch photos' } 'The installed photo has no removal action.'
-        Invoke-AppButton $App $remove -Physical
-        $null = Wait-For { -not (Find-AppControl $App $Root 'Enlarge product photo') } 'Removing batch photos did not clear this part.'
-    }
-    'The offline packaged application installed, enlarged and removed two exact private photos in Connectors and Contacts, Seals & Plugs. Only the review table was captured for distribution.' |
-        Tee-Object -FilePath (Join-Path $Evidence '129-packaged-photo-batch.txt')
+    'Packaged Windows catalog passed the seven stock DTM search counts, Bootability filter visibility, both exact DTM wire-entry enlargements, light and dark themes, stale result clearing and the P064 unverified state with app outbound traffic blocked.' |
+        Tee-Object -FilePath (Join-Path $Evidence '130-packaged-catalog.txt')
 }
 
 $Exe = (Resolve-Path -LiteralPath $Exe).Path
@@ -602,10 +428,6 @@ $Blank = (Resolve-Path -LiteralPath $Blank).Path
 if ($LayoutOnly) {
     Verify-Dt4Layout
     exit
-}
-if ($PreviewName -in @('CatalogReview1.26','CatalogReview1.27','CatalogReview1.28','CatalogReview1.29')) {
-    if (-not $LocalPhoto) { throw 'Supply the reviewed exact local product photo for the offline check.' }
-    $LocalPhoto = (Resolve-Path -LiteralPath $LocalPhoto).Path
 }
 $definition = Get-Content -Raw -LiteralPath $DeviceDefinition | ConvertFrom-Json
 $copyDir = Join-Path $env:RUNNER_TEMP 'pro8-packaged-workflow'
@@ -707,7 +529,7 @@ try {
     if ((Get-FileHash -LiteralPath $Blank).Hash -ne $originalHash) { throw 'The source fixture was modified.' }
     "Packaged EXE placed and saved A/B/C, 94/94 functions, one device identity, zero wires. Original fixture unchanged." |
         Tee-Object -FilePath (Join-Path $Evidence 'packaged-pro8-workflow.txt')
-    if ($PreviewName -in @('CatalogReview1.24','CatalogReview1.25','CatalogReview1.26','CatalogReview1.27','CatalogReview1.28','CatalogReview1.29')) {
+    & {
         # F1 opens the same Help dialog as the direct menu actions exercised
         # by the Qt test. Use the visible tabs rather than menu mnemonic timing.
         Send-AppKeys $app '{F1}'
@@ -730,27 +552,7 @@ try {
         Save-AppScreenshot $app (Join-Path $Evidence '13-packaged-best-workflow.png')
         Send-AppKeys $app '{ESC}'
     }
-    if ($PreviewName -eq 'CatalogReview1.25') {
-        Set-AppTheme $app 'l'
-        Show-ProductPicture $app $root '151-01493'
-        Save-AppScreenshot $app (Join-Path $Evidence '18-packaged-clamp-light.png')
-        Send-AppKeys $app '{ESC}'
-        Send-AppKeys $app '{ESC}'
-        Set-AppTheme $app 'd'
-        Show-ProductPicture $app $root '151-01493'
-        Save-AppScreenshot $app (Join-Path $Evidence '19-packaged-clamp-dark.png')
-        Send-AppKeys $app '{ESC}'
-        Send-AppKeys $app '{ESC}'
-        Show-ProductPicture $app $root 'JS-12-00'
-        Save-AppScreenshot $app (Join-Path $Evidence '20-packaged-jiffy-dark.png')
-        Send-AppKeys $app '{ESC}'
-        Send-AppKeys $app '{ESC}'
-        Set-AppTheme $app 's'
-        Write-Output 'The staged Parts Library opened the exact clamp and the Jiffy housing exterior.'
-    }
-    if ($PreviewName -in @('CatalogReview1.26','CatalogReview1.27','CatalogReview1.28','CatalogReview1.29')) {
-        Verify-SplitCatalog $app $root
-    }
+    Verify-ConnectorCatalog $app $root
 } finally {
     if (-not $app.HasExited) {
         $null = $app.CloseMainWindow()

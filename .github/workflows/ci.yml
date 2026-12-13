@@ -181,8 +181,7 @@ jobs:
           $pro8 = $results.testsuite.testcase | Where-Object { $_.name -eq 'tst_pro8placement' }
           if ($pro8.status -ne 'run' -or $pro8.failure) { throw 'Missing successful PRO 8 placement test in CTest report.' }
           @("tst_pro8placement passed in $($pro8.time) seconds on native Windows.", $pro8.'system-out') | Set-Content -LiteralPath (Join-Path $env:TBH_PRO8_EVIDENCE_DIR 'developer-test.txt')
-          Copy-Item docs/CATALOG_REVIEW_1_29.md (Join-Path $env:TBH_PRO8_EVIDENCE_DIR 'START_HERE.md')
-          Copy-Item docs/catalog-photos.example.json $env:TBH_PRO8_EVIDENCE_DIR
+          Copy-Item docs/CATALOG_REVIEW_1_30.md (Join-Path $env:TBH_PRO8_EVIDENCE_DIR 'START_HERE.md')
           $layoutFixture = Join-Path $env:TBH_PRO8_EVIDENCE_DIR 'CatalogReview128_DT4.tbh'
           $clickPosition = Join-Path $env:TBH_PRO8_EVIDENCE_DIR '129-dt4-click-position.json'
           Copy-Item -LiteralPath $clickPosition -Destination (Join-Path $env:RUNNER_TEMP 'native-dt4-100.json')
@@ -201,7 +200,7 @@ jobs:
           Remove-Item Env:QT_SCALE_FACTOR, Env:TBH_128_DT4_FIXTURE
           $env:TBH_PRO8_EVIDENCE_DIR = Split-Path -Parent $layoutFixture
           foreach ($file in @('129-safe-factory-updates.png','129-mate-preview.png','129-dt4-switched-layout.png')) {
-            if (-not (Test-Path -LiteralPath (Join-Path $env:TBH_PRO8_EVIDENCE_DIR $file))) { throw "Missing 1.29 evidence: $file" }
+            if (-not (Test-Path -LiteralPath (Join-Path $env:TBH_PRO8_EVIDENCE_DIR $file))) { throw "Missing application regression evidence: $file" }
           }
           foreach ($file in @('CatalogReview127_DTM.tbh','schematic-dtm-standard.png','layout-dtm-e007-booted.png')) {
             if (-not (Test-Path -LiteralPath (Join-Path $env:TBH_PRO8_EVIDENCE_DIR $file))) { throw "Missing DTM housing evidence: $file" }
@@ -215,7 +214,7 @@ jobs:
           foreach ($file in @('Pro8_Partly_Wired_Test.tbh','CatalogReview124_Terminations_Test.tbh','07-Pro8-A-reference.png','07-Pro8-B-reference.png','07-Pro8-C-reference.png','08-Pro8-A-wire-entry.png','08-Pro8-C-wire-entry.png','09-help-error-codes.png','10-help-best-workflow.png','11-library-update-review.png','14-Pro8-A-dark-theme.png')) {
             if (-not (Test-Path -LiteralPath (Join-Path $env:TBH_PRO8_EVIDENCE_DIR $file))) { throw "Missing CatalogReview1.24 evidence: $file" }
           }
-          foreach ($file in @('CatalogReview125_Assignment_Test.tbh','CatalogReview125_Manufacturer_Parts.tbh','15-clamp-light.png','16-clamp-dark.png','17-jiffy-housing-dark.png')) {
+          foreach ($file in @('CatalogReview125_Assignment_Test.tbh','CatalogReview125_Manufacturer_Parts.tbh')) {
             if (-not (Test-Path -LiteralPath (Join-Path $env:TBH_PRO8_EVIDENCE_DIR $file))) { throw "Missing CatalogReview1.25 evidence: $file" }
           }
           if (-not (Test-Path -LiteralPath (Join-Path $env:TBH_PRO8_EVIDENCE_DIR 'CatalogReview126_Connector_Views.tbh'))) {
@@ -261,7 +260,7 @@ jobs:
           if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw "CTest executable not found: $exe" }
           $log = Join-Path $env:RUNNER_TEMP 'catalog-render-verification.txt'
           $env:TBH_FONT_METRICS_FILE = Join-Path $env:RUNNER_TEMP 'label-font-metrics-100.txt'
-          $test = Start-Process -FilePath $exe -ArgumentList 'catalogImagesAndCategoryHeaderPersistence', 'existingCatalogSelectionCoverage', 'selectionsHeadersLabelsTiesRoundTrip', 'catalogPickerExactIdentityAndBackshell', 'labelSizingActualDialogRoundTrip', 'labelSizingBoundedCorrections', 'labelFontHardLines', 'multilineLabelEditorAndOutputs', 'pro8BundledUpdateExplicitReview', 'pro8AllMissingPlugSearchAndAssignment', 'connectorPartNumberAliasSearch', 'labelCreationUnifiedDraftAndInitialVisibility', 'labelMaterialSearchAndConnectorGap', 'labelMaterialsExistingProfile', 'sleevingFirstPlanningAndOptionalConstruction', 'fractionalTapeUnderlayRecommendation', 'dr25ExpandedReviewAndLegacy', 'dr25NominalCatalogRows', 'positiveLabelCoverCustomerFixture', 'propertiesDockFullDr25Range', '-o', ('"' + $log + ',txt"') -WorkingDirectory (Split-Path -Parent $exe) -WindowStyle Hidden -PassThru
+          $test = Start-Process -FilePath $exe -ArgumentList 'catalogImagesAndCategoryHeaderPersistence', 'catalogBootabilityAndPublicLinks', 'existingCatalogSelectionCoverage', 'selectionsHeadersLabelsTiesRoundTrip', 'catalogPickerExactIdentityAndBackshell', 'labelSizingActualDialogRoundTrip', 'labelSizingBoundedCorrections', 'labelFontHardLines', 'multilineLabelEditorAndOutputs', 'pro8BundledUpdateExplicitReview', 'pro8AllMissingPlugSearchAndAssignment', 'connectorPartNumberAliasSearch', 'labelCreationUnifiedDraftAndInitialVisibility', 'labelMaterialSearchAndConnectorGap', 'labelMaterialsExistingProfile', 'sleevingFirstPlanningAndOptionalConstruction', 'fractionalTapeUnderlayRecommendation', 'dr25ExpandedReviewAndLegacy', 'dr25NominalCatalogRows', 'positiveLabelCoverCustomerFixture', 'propertiesDockFullDr25Range', '-o', ('"' + $log + ',txt"') -WorkingDirectory (Split-Path -Parent $exe) -WindowStyle Hidden -PassThru
           $null = $test.Handle
           if (-not $test.WaitForExit(90000)) { Stop-Process -Id $test.Id; throw 'Native catalog rendering test timed out.' }
           if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log }
@@ -334,7 +333,7 @@ jobs:
           Copy-Item docs/CATALOG_REVIEW_1_26.md $catalogDir
           Copy-Item docs/CATALOG_REVIEW_1_27.md $catalogDir
           Copy-Item docs/CATALOG_REVIEW_1_29.md $catalogDir
-          Copy-Item docs/catalog-photos.example.json $catalogDir
+          Copy-Item docs/CATALOG_REVIEW_1_30.md $catalogDir
           Copy-Item docs/catalog-research/CATALOG_REVIEW_1_28_EVIDENCE.md $catalogDir
           Copy-Item docs/catalog-research/CATALOG_REVIEW_1_25_EVIDENCE.md $catalogDir
           Copy-Item docs/PRO8_BC_MATING_HEADERS_2026-12-08.md $catalogDir
@@ -349,12 +348,12 @@ jobs:
           Copy-Item resources/catalog/updates/te-dtm-12-key-d-2026-12.json $updates
           Copy-Item resources/catalog/updates/catalog-review-1-24-2026-12.json $updates
           $reviewed = @(Import-Csv -LiteralPath $catalogCsv)
-          if ($reviewed.Count -ne 622) { throw "Expected 622 bundled records, found $($reviewed.Count)." }
+          if ($reviewed.Count -ne 766) { throw "Expected 766 bundled records, found $($reviewed.Count)." }
           $counts = $reviewed | Group-Object -Property Category | Sort-Object Name
           if ($counts.Count -ne 13) { throw "Expected 13 bundled categories, found $($counts.Count)." }
           $counts | Select-Object Name, Count | Format-Table | Out-String | Tee-Object -FilePath (Join-Path $catalogDir 'installed-counts.txt')
           $reviewedIdentities = @{}
-          foreach ($pack in @('hd30-hdp20-reviewed-2026-12.json','solid-jiffy-ecumaster-reviewed-2026-12.json','dtm-boot-options-2026-12.json','dt-family-variants-and-locks-2026-12.json','superseal-autosport-hdp20-2026-12.json','amphenol-radlok-2026-12.json')) {
+          foreach ($pack in @('hd30-hdp20-reviewed-2026-12.json','solid-jiffy-ecumaster-reviewed-2026-12.json','dtm-boot-options-2026-12.json','dt-family-variants-and-locks-2026-12.json','superseal-autosport-hdp20-2026-12.json','amphenol-radlok-2026-12.json','dtm-product-references-2026-12.json','te-dtp-boots-2026-12.json','eaton-8sta-public-2026-12.json','te-selector-boot-references-2026-12.json','te-superseal-flange-backshells-2026-12.json','prowire-superseal-references-2026-12.json','deutsch-adapter-housings-and-rubber-boots-2026-12.json')) {
             $source = Join-Path 'resources/catalog/updates' $pack
             $definition = Get-Content -Raw -LiteralPath $source | ConvertFrom-Json
             foreach ($part in $definition.catalogParts) {
@@ -376,7 +375,7 @@ jobs:
           }
           if (-not (Test-Path (Join-Path $evidence "CatalogReview120_DR25_Test.tbh"))) { throw "Missing synthetic DR-25 test project." }
           if (-not (Test-Path (Join-Path $evidence "properties-1.20-native.png"))) { throw "Missing Properties dock evidence." }
-          if (-not (Test-Path (Join-Path $evidence "representative-dr25.png"))) { throw "Catalog rendering verification screenshots missing." }
+          if (-not (Test-Path (Join-Path $evidence "130-dr25-text-references.png"))) { throw "Catalog rendering verification screenshots missing." }
           if (-not (Test-Path (Join-Path $evidence "enlarged-dtm04-4p.png"))) { throw "Enlarged pinout verification screenshot missing." }
           foreach ($rendered in @('search-tesa-1.10.png','backshell-1.10.png','label-sizing-1.10.png','multiline-label-sizing-1.11.png','multiline-label-resized-1.11.png','multiline-layout-tag-1.11.png','multiline-label-1.11.pdf','label-scale-verification.txt','label-axial-warning-1.12.png','label-fit-details-1.12.png','label-cover-lengths-1.12.png','label-apply-back-1.12.png')) {
             if (-not (Test-Path (Join-Path $evidence $rendered))) { throw "Missing native GUI verification: $rendered" }
@@ -392,27 +391,15 @@ jobs:
           & .github/scripts/verify-windows-startup.ps1 -Exe (Join-Path $stage 'bin/twisted-harness-designer.exe') -Project (Join-Path $pro8 'Pro8_Grouped_Test.tbh') -PreviewName $previewName | Tee-Object -FilePath (Join-Path $pro8 'startup-verification.txt')
           & .github/scripts/verify-windows-startup.ps1 -Exe (Join-Path $stage 'bin/twisted-harness-designer.exe') -Project (Join-Path $pro8 'CatalogReview128_DT4_Booted.tbh') -PreviewName $previewName | Tee-Object -FilePath (Join-Path $pro8 'startup-dt4-booted.txt')
           $exe = (Resolve-Path -LiteralPath (Join-Path $stage 'bin/twisted-harness-designer.exe')).Path
-          $photo = Join-Path $env:RUNNER_TEMP 'DTM04-4P-reference.jpg'
-          $lockPhoto = Join-Path $env:RUNNER_TEMP 'WM-4P-reference.jpg'
           . .github/scripts/windows-test-display.ps1
           $initialMode = [TbhLabelDisplay]::Current()
-          # This explicitly fetched developer fixture is private to the runner.
-          # The app reads a local file and never connects to the supplier.
           try {
-            Invoke-WebRequest -Uri 'https://www.buydeutsch.com/cdn/shop/products/DTM04-4P_Front.jpg?v=1597688667&width=1214' -OutFile $photo -MaximumRetryCount 2
-            if ((Get-FileHash -LiteralPath $photo).Hash -ne '7DDDC33827805158E7AC13BE3DDCF5AC2A6C819BE81CD2317AC4E49D8D0B31C8') {
-              throw 'The supplier photo bytes changed. Recheck exact identity before using this fixture.'
-            }
-            Invoke-WebRequest -Uri 'https://cdn.shopify.com/s/files/1/0083/7782/7386/products/WM-4P.jpg?v=1597692316' -OutFile $lockPhoto -MaximumRetryCount 2
-            if ((Get-FileHash -LiteralPath $lockPhoto).Hash -ne 'A49DDD5FC8618BC6FBE511D95778C354AA50C47C26E1FE8CCCF8C2CBD4BD94C3') {
-              throw 'The exact WM-4P reference photo bytes changed.'
-            }
             $rule = New-NetFirewallRule -DisplayName "TBH offline portable test $env:GITHUB_RUN_ID" -Direction Outbound -Action Block -Program $exe -Profile Any
             $blank = Join-Path $pro8 'Pro8_Blank_Test.tbh'
             $definition = 'resources/device-library/ecumaster-emu-pro-8-v1.json'
             $portableFailures = @()
-            powershell.exe -NoProfile -STA -File .github/scripts/verify-pro8-portable.ps1 -Exe $exe -Blank $blank -PreviewName $previewName -DeviceDefinition $definition -Evidence $pro8 -LocalPhoto $photo -SecondLocalPhoto $lockPhoto
-            if ($LASTEXITCODE -ne 0) { $portableFailures += 'Catalog, PRO 8 and photo workflow' }
+            powershell.exe -NoProfile -STA -File .github/scripts/verify-pro8-portable.ps1 -Exe $exe -Blank $blank -PreviewName $previewName -DeviceDefinition $definition -Evidence $pro8
+            if ($LASTEXITCODE -ne 0) { $portableFailures += 'Catalog and PRO 8 workflows' }
             foreach ($scale in @(100, 150)) {
               $env:QT_SCALE_FACTOR = if ($scale -eq 150) { '1.5' } else { '1' }
               $calibration = Join-Path $env:RUNNER_TEMP "native-dt4-$scale.json"
@@ -446,15 +433,13 @@ jobs:
             $null = [TbhLabelDisplay]::TrySize($initialMode.width, $initialMode.height)
             Remove-Item Env:QT_SCALE_FACTOR, Env:TBH_128_DT4_FIXTURE, Env:TBH_PRO8_EVIDENCE_DIR -ErrorAction SilentlyContinue
             if ($rule) { Remove-NetFirewallRule -Name $rule.Name }
-            if (Test-Path -LiteralPath $photo) { Remove-Item -LiteralPath $photo }
-            if (Test-Path -LiteralPath $lockPhoto) { Remove-Item -LiteralPath $lockPhoto }
           }
-          foreach ($file in @('129-packaged-photo-batch-review.png','129-packaged-photo-batch.txt','129-packaged-c3-100.txt','129-packaged-c3-150.txt')) {
-            if (-not (Test-Path -LiteralPath (Join-Path $pro8 $file))) { throw "Missing staged 1.29 evidence: $file" }
+          foreach ($file in @('129-packaged-c3-100.txt','129-packaged-c3-150.txt')) {
+            if (-not (Test-Path -LiteralPath (Join-Path $pro8 $file))) { throw "Missing staged C3 evidence: $file" }
           }
           Copy-Item -LiteralPath (Join-Path $evidence 'enlarged-dtm04-4p.png') -Destination (Join-Path $pro8 '21-verified-dtm-wire-entry.png')
-          foreach ($file in @('22-packaged-dtm-light.png','23-packaged-dtm-dark.png','24-packaged-dtm-pinout.png','25-packaged-hdp20-unavailable.png','26-packaged-clamp-photo-state.png','27-packaged-dt4-e008-pinout.png','packaged-photo-search-verification.txt')) {
-            if (-not (Test-Path -LiteralPath (Join-Path $pro8 $file))) { throw "Missing portable product evidence: $file" }
+          foreach ($file in @('130-packaged-dtm-plug-light.png','130-packaged-dtm-plug-light-pinout.png','130-packaged-dtm-mate-dark.png','130-packaged-dtm-mate-dark-pinout.png','130-packaged-hdp20-unverified.png','130-packaged-catalog.txt')) {
+            if (-not (Test-Path -LiteralPath (Join-Path $pro8 $file))) { throw "Missing portable catalog evidence: $file" }
           }
           Copy-Item -Recurse -LiteralPath $evidence -Destination (Join-Path $catalogDir "verification")
           $sha = (git rev-parse HEAD).Trim()
@@ -480,7 +465,6 @@ jobs:
           path: |
             ${{ runner.temp }}/pro8-test-projects/portable-product-selection-failure.png
             ${{ runner.temp }}/pro8-test-projects/129-packaged-c3-failure-*.png
-            ${{ runner.temp }}/pro8-test-projects/129-packaged-photo-batch-review.png
             ${{ runner.temp }}/native-dt4-*/dt4-150-regression.txt
           if-no-files-found: ignore
       - name: Upload PRO 8 customer test projects and native screenshots
