@@ -60,6 +60,7 @@ WirePanel::WirePanel(Document *document, QWidget *parent)
     m_base->setAccessibleName(tr("Wire color"));
     m_stripe->setAccessibleName(tr("Stripe color"));
     m_gauge->setAccessibleName(tr("Gauge"));
+    m_wireType->setAccessibleName(tr("Wire type"));
     m_lengthOverride->setAccessibleName(tr("Length override"));
     m_length->setAccessibleName(tr("Cut length"));
     m_lengthDetail->setAccessibleName(tr("How the cut length was calculated"));
@@ -159,7 +160,14 @@ WirePanel::WirePanel(Document *document, QWidget *parent)
         if (!data.isValid())
             return; // "(multiple)" placeholder
         const QString type = data.toString();
-        apply([&](Wire &w) { w.wireTypeId = type; }, tr("Set wire type"));
+        const auto *selection = m_document->model()->library().wireType(type);
+        std::optional<Gauge> exactGauge;
+        if (selection && selection->outerDiameters.size() == 1 && selection->extra.contains(u"catalogRef"))
+            exactGauge = selection->outerDiameters.front().gauge;
+        apply([&](Wire &w) {
+            w.wireTypeId = type;
+            if (exactGauge) w.gauge = *exactGauge;
+        }, tr("Set wire type"));
         rememberStyle();
     });
     connect(m_lengthOverride, &QLineEdit::editingFinished, this, [this] {

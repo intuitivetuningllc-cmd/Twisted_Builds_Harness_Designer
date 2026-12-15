@@ -365,6 +365,7 @@ void addCatalogSelectorParts(Library &library)
 
 std::vector<const QJsonObject *> catalogCables(const Library &library, size_t conductors)
 {
+    if (conductors == 0) return {};
     QHash<QString, int> counts;
     for (const auto &part : library.catalogParts) {
         if (partType(part) == u"cable")
@@ -374,7 +375,7 @@ std::vector<const QJsonObject *> catalogCables(const Library &library, size_t co
     for (const auto &part : library.catalogParts) {
         if (partType(part) == u"cable" && counts.value(partNumber(part).toCaseFolded()) == 1
             && positiveCatalogNumber(part, u"jacketMm")
-            && (!part.contains(u"conductorCount") || part.value(u"conductorCount").toDouble() == double(conductors)))
+            && part.value(u"conductorCount").toDouble() == double(conductors))
             choices.push_back(&part);
     }
     return choices;

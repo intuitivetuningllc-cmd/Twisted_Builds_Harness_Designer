@@ -658,7 +658,9 @@ void TestCatalogCsv::selectorRecordsUseSourceIdentityAndKeepEvidence()
             {"schemaVersion":1,"category":"wires-cables","type":"wire",
              "manufacturer":"Fixture","partNumber":"0005","details":{"gauge":"22 AWG","insulatedOdMm":1.7}},
             {"schemaVersion":1,"category":"wires-cables","type":"cable",
-             "manufacturer":"Fixture","partNumber":"0006","jacketMm":5.5,"conductorCount":2}
+             "manufacturer":"Fixture","partNumber":"0006","jacketMm":5.5,"conductorCount":2},
+            {"schemaVersion":1,"category":"wires-cables","type":"cable",
+             "manufacturer":"Fixture","partNumber":"0007","jacketMm":4.8}
         ]})", nullptr);
     QVERIFY(raw);
     HarnessModel model;
@@ -683,6 +685,7 @@ void TestCatalogCsv::selectorRecordsUseSourceIdentityAndKeepEvidence()
     QCOMPARE(resolved.wireTypes.front().outerDiameters.front().odMm, 1.7);
     QCOMPARE(catalogCables(resolved, 2).size(), size_t(1));
     QVERIFY(catalogCables(resolved, 3).empty());
+    QVERIFY(catalogCables(resolved, 0).empty());
 
     Harness harness;
     harness.layoutNodes = {{u"a"_s, LayoutNodeType::Branch, {}, {0, 0}, {}, {}},

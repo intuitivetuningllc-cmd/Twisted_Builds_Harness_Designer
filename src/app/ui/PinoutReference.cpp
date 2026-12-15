@@ -3,6 +3,7 @@
 #include "model/ConnectorCatalog.h"
 #include <QCoreApplication>
 #include <QFile>
+#include <QHash>
 #include <QJsonDocument>
 #include <QSet>
 
@@ -50,7 +51,61 @@ bool validMap(const QJsonObject &face, const QJsonArray &labels)
     }
     return true;
 }
+
+QJsonObject withContactProfile(QJsonObject face, const QJsonObject &profile, const QJsonObject &part)
+{
+    const auto byLabel = profile.value(u"classesByLabel").toObject();
+    const auto classes = profile.value(u"classes").toObject();
+    const auto source = profile.value(u"source").toString();
+    if (byLabel.isEmpty() || !source.startsWith(u"https://")) return face;
+
+    QJsonArray plotted;
+    QHash<QString, int> counts;
+    const auto points = face.value(u"cavities").toArray();
+    for (const auto &point : points) {
+        auto cavity = point.toObject();
+        const auto size = byLabel.value(cavity.value(u"label").toString()).toString();
+        const auto contact = classes.value(size).toObject();
+        const double diameter = contact.value(u"diameterMaxMm").toDouble();
+        const double relativeRadius = contact.value(u"displayRadius").toDouble(diameter / 2);
+        if (size.isEmpty() || !(relativeRadius > 0 && relativeRadius < 100)) return face;
+        cavity[u"contactSize"] = size;
+        cavity[u"contactType"] = contact.value(u"type");
+        cavity[u"contactGender"] = part.value(u"contacts");
+        cavity[u"contactDiameterMaxMm"] = contact.value(u"diameterMaxMm");
+        cavity[u"contactMaxA"] = contact.value(u"individualMaxA");
+        cavity[u"displayRadius"] = relativeRadius;
+        cavity[u"contactSymbol"] = QStringLiteral("proportional");
+        plotted.append(cavity);
+        ++counts[size];
+    }
+    const auto details = part.value(u"details").toObject();
+    auto declared = details.value(u"publishedCountsByContactSize").toObject();
+    if (declared.isEmpty()) declared = details.value(u"contactSizeCounts").toObject();
+    for (auto it = declared.constBegin(); it != declared.constEnd(); ++it)
+        if (counts.value(it.key().section(u' ', 0, 0)) != it.value().toInt()) return face;
+    auto enriched = face;
+    enriched[u"cavities"] = plotted;
+    if (!pinoutContactClassesMatch(enriched, byLabel)) return face;
+    enriched[u"contactSizingSource"] = source;
+    return enriched;
+}
 } // namespace
+
+bool pinoutContactClassesMatch(const QJsonObject &face, const QJsonObject &classesByLabel)
+{
+    const auto cavities = face.value(u"cavities").toArray();
+    if (cavities.isEmpty() || cavities.size() != classesByLabel.size()) return false;
+    QSet<QString> seen;
+    for (const auto &value : cavities) {
+        const auto point = value.toObject();
+        const auto label = point.value(u"label").toString();
+        const auto size = point.value(u"contactSize").toString();
+        if (seen.contains(label) || size.isEmpty() || classesByLabel.value(label) != size) return false;
+        seen.insert(label);
+    }
+    return true;
+}
 
 PinoutReference pinoutReference(const QJsonObject &part)
 {
@@ -141,7 +196,15 @@ PinoutReference pinoutReference(const QJsonObject &part)
     } else if (mode == u"insert") {
         ref.kind = PinoutKind::Insert;
     } else return {};
-    ref.views.append(face);
+    const auto profile = data.value(u"contactProfiles").toObject().value(item.value(u"contactProfile").toString()).toObject();
+    const auto enriched = withContactProfile(face, profile, part);
+    const auto sizeSource = enriched.value(u"contactSizingSource").toString();
+    if (!sizeSource.isEmpty()) {
+        auto supports = ref.source.value(u"corroboratingSources").toArray();
+        supports.append(QJsonObject{{QStringLiteral("url"), sizeSource}});
+        ref.source[u"corroboratingSources"] = supports;
+    }
+    ref.views.append(enriched);
     return ref;
 }
 

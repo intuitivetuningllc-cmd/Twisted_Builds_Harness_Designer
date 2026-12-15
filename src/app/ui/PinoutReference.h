@@ -19,6 +19,8 @@ struct PinoutReference {
 };
 
 PinoutReference pinoutReference(const QJsonObject &part);
+// Verify each plotted cavity against the case-sensitive contact class in the source table.
+bool pinoutContactClassesMatch(const QJsonObject &face, const QJsonObject &classesByLabel);
 QString pinoutFilterLabel(PinoutKind kind);
 QString pinoutActionLabel(PinoutKind kind);
 QString poleTerminationLabel(const QString &termination);

@@ -147,23 +147,31 @@ void drawFace(QGraphicsScene &scene, const Harness &harness, const Connector &co
     polygon(u"insertOutline", QColor(237, 239, 241));
     polygon(u"keyOutline", QColor(141, 149, 157));
     const auto cavities = face.value(u"cavities").toArray();
-    // Use actual projected separation. Mixed inserts and alphabetic labels
-    // cannot be spaced reliably using only the number of contacts.
-    qreal radius = 19.0;
+    if (cavities.isEmpty()) return;
+    // Fit contact symbols as a group so tightening the drawing cannot change the size ratios.
+    std::vector<qreal> relativeRadii;
+    relativeRadii.reserve(size_t(cavities.size()));
+    for (const auto &value : cavities) {
+        const auto radius = value.toObject().value(u"displayRadius").toDouble(1.0);
+        relativeRadii.push_back(radius > 0 && radius < 100 ? radius : 1.0);
+    }
+    qreal scaleToFit = 19.0 / *std::max_element(relativeRadii.cbegin(), relativeRadii.cend());
     for (qsizetype i = 0; i < cavities.size(); ++i) {
         const QPointF a = pos(cavities.at(i).toObject());
-        radius = std::min(radius, std::min({a.x(), a.y(), 280-a.x(), 280-a.y()}));
+        const qreal relativeRadius = relativeRadii[size_t(i)];
+        scaleToFit = std::min(scaleToFit, std::min({a.x(), a.y(), 280-a.x(), 280-a.y()}) / relativeRadius);
         for (qsizetype j = 0; j < i; ++j) {
             const QPointF b = pos(cavities.at(j).toObject());
-            radius = std::min(radius, QLineF(a, b).length() * 0.43);
+            scaleToFit = std::min(scaleToFit, QLineF(a, b).length() * 0.86 / (relativeRadius + relativeRadii[size_t(j)]));
         }
     }
-    radius = std::max(radius, 2.0);
-    const bool dense = radius < 11.0;
-    const qreal bandInset = radius * 0.09;
-    const qreal tracerInset = radius * 0.24;
-    for (const auto &value : cavities) {
-        const auto cavity = value.toObject();
+    if (!face.contains(u"contactSizingSource")) scaleToFit = std::max(scaleToFit, 2.0);
+    for (qsizetype index = 0; index < cavities.size(); ++index) {
+        const qreal radius = scaleToFit * relativeRadii[size_t(index)];
+        const bool dense = radius < 11.0;
+        const qreal bandInset = radius * 0.09;
+        const qreal tracerInset = radius * 0.24;
+        const auto cavity = cavities.at(index).toObject();
         const auto label = cavity.value(u"label").toString();
         const QPointF at = pos(cavity);
         const Pin *pin = nullptr;
@@ -187,6 +195,14 @@ void drawFace(QGraphicsScene &scene, const Harness &harness, const Connector &co
             }
         }
         QStringList text{Tr::tr("Cavity %1").arg(label)};
+        const auto size = cavity.value(u"contactSize").toString();
+        if (!size.isEmpty()) {
+            text << Tr::tr("Contact size #%1").arg(size);
+            const auto diameter = cavity.value(u"contactDiameterMaxMm");
+            if (diameter.isDouble()) text << Tr::tr("Published contact diameter up to %1 mm").arg(diameter.toDouble());
+            const auto amps = cavity.value(u"contactMaxA");
+            if (amps.isDouble()) text << Tr::tr("Maximum individual contact current %1 A").arg(amps.toDouble());
+        }
         if (!pin || ambiguous)
             text << Tr::tr("Cavity label absent or ambiguous in this design");
         else if (wires.empty())
@@ -194,6 +210,7 @@ void drawFace(QGraphicsScene &scene, const Harness &harness, const Connector &co
         const QRectF circle(at - QPointF(radius, radius), QSizeF(radius * 2, radius * 2));
         auto *background = scene.addEllipse(circle, QPen(Qt::darkGray, 1.5),
             ambiguous || !pin ? QColor(247, 209, 136) : QColor(248, 248, 248));
+        background->setData(0, label);
         const int count = int(wires.size());
         for (int i = 0; i < count; ++i) {
             const Wire &w = *wires[size_t(i)];
@@ -386,9 +403,15 @@ QString referenceCaption(const QJsonObject &record, const PinoutReference &ref, 
     if (ref.kind == PinoutKind::Labels)
         return Tr::tr("Documented labels only. Physical positions are unverified.");
     const auto face = ref.views.at(index).toObject();
-    if (face.contains(u"sourceIndex")) return faceCaption(record, face);
     const auto direction = face.value(u"view").toString() == u"mating" ? Tr::tr("Mating face") : Tr::tr("Wire-entry face");
-    const auto text = QStringLiteral("%1 · %2").arg(direction, face.value(u"keying").toString());
+    auto text = face.contains(u"sourceIndex") ? faceCaption(record, face)
+        : QStringLiteral("%1 · %2").arg(direction, face.value(u"keying").toString());
+    if (face.contains(u"contactSizingSource")) text += face.value(u"cavities").toArray().first().toObject().contains(u"contactDiameterMaxMm")
+        ? Tr::tr(" · Proportional contact symbols") : Tr::tr(" · Contact symbols sized by class");
+    else if (const auto details = record.value(u"details").toObject();
+             details.value(u"publishedCountsByContactSize").toObject().size() > 1
+             || details.value(u"contactSizeCounts").toObject().size() > 1)
+        text += Tr::tr(" · Contact sizes at individual positions unverified");
     return ref.kind == PinoutKind::Insert ? Tr::tr("Insert only · %1").arg(text) : text;
 }
 

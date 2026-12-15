@@ -235,6 +235,7 @@ QString inputText(QWidget *widget)
 CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     : QWidget(parent), m_read(std::move(read)), m_write(std::move(write)), m_history(new QUndoStack(this)),
       m_categories(new QComboBox(this)), m_verification(new QComboBox(this)), m_bootability(new QComboBox(this)), m_pinoutFilter(new QComboBox(this)),
+      m_supplierReferences(new QCheckBox(tr("Supplier references"), this)),
       m_search(new QLineEdit(this)), m_manufacturer(new QLineEdit(this)), m_family(new QLineEdit(this)),
       m_temperature(new QLineEdit(this)), m_matchCount(new QLabel(this)),
       m_relevance(new QPushButton(tr("Restore relevance order"), this)), m_table(new CatalogResultsTable(0, ResultsColumnCount, this)),
@@ -261,6 +262,7 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     m_verification->addItem(tr("Source-backed"), u"source-backed"_s);
     m_verification->addItem(tr("Reviewed"), u"reviewed"_s);
     m_verification->addItem(tr("Conflicting evidence"), u"conflict"_s);
+    m_verification->addItem(tr("Supplier references only"), u"supplier-reference"_s);
     filters->addWidget(m_categories);
     filters->addWidget(m_search, 1);
     m_pinoutFilter->setAccessibleName(tr("Pinout filter"));
@@ -274,6 +276,15 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     filters->addWidget(m_verification);
     filters->addWidget(m_matchCount);
     advanced->addWidget(m_relevance);
+    m_supplierReferences->setToolTip(tr("Include supplier listings that are still awaiting engineering verification."));
+    connect(m_supplierReferences, &QCheckBox::toggled, this, [this](bool enabled) {
+        if (!enabled && m_verification->currentData().toString() == u"supplier-reference") {
+            const QSignalBlocker preserveFilter(m_verification);
+            m_verification->setCurrentIndex(0);
+        }
+        refreshRecords();
+    });
+    advanced->addWidget(m_supplierReferences);
     using BootStatus = ConnectorBootStatus;
     m_bootability->setAccessibleName(tr("Bootability filter"));
     m_bootability->addItem(tr("Any bootability"), -1);
@@ -303,7 +314,12 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
         connect(edit, &QLineEdit::textChanged, this, &CatalogPage::updateTable);
     }
     connect(m_categories, &QComboBox::currentIndexChanged, this, &CatalogPage::updateTable);
-    connect(m_verification, &QComboBox::currentIndexChanged, this, &CatalogPage::updateTable);
+    connect(m_verification, &QComboBox::currentIndexChanged, this, [this] {
+        if (m_verification->currentData().toString() == u"supplier-reference" && !m_supplierReferences->isChecked())
+            m_supplierReferences->setChecked(true);
+        else
+            updateTable();
+    });
 
     m_table->setAccessibleName(tr("Catalog results"));
     m_table->setHorizontalHeaderLabels({tr("Category"), tr("Manufacturer"), tr("Part number"), tr("Family / nominal size"),
@@ -546,6 +562,21 @@ void CatalogPage::refreshRecords()
 {
     m_bootIndex.emplace(m_library);
     m_rows = cat::records(m_library);
+    m_supplierMatches.clear();
+    if (m_supplierReferences->isChecked()) {
+        QSet<QString> targets;
+        for (const auto &row : m_rows)
+            targets.insert(catalogReference(row));
+        for (const auto &value : libraryStore::bundledSupplierReferences()) {
+            auto record = value.toObject();
+            const auto target = record.value(u"matchedCatalogRef").toString();
+            if (targets.contains(target)) {
+                m_supplierMatches[target].append(record);
+                continue;
+            }
+            m_rows.push_back(std::move(record));
+        }
+    }
     m_bootStatuses.clear();
     m_bootStatuses.reserve(m_rows.size());
     m_pinoutKinds.clear();
@@ -587,6 +618,7 @@ void CatalogPage::updateTable()
     }
     const int bootFilter = m_bootability->currentData().toInt();
     const int pinoutFilter = m_pinoutFilter->currentData().toInt();
+    const auto verification = m_verification->currentData().toString();
     std::vector<std::pair<int, size_t>> matches;
     for (size_t i = 0; i < m_rows.size(); ++i) {
         const QJsonObject &part = m_rows[i];
@@ -596,8 +628,9 @@ void CatalogPage::updateTable()
         const QString family = part.value(u"family").toString();
         const auto minimum = part.value(u"serviceMinC");
         const auto maximum = part.value(u"serviceMaxC");
+        const auto linked = m_supplierMatches.isEmpty() ? QJsonArray{} : m_supplierMatches.value(catalogReference(part));
         if ((!category().isEmpty() && category() != group) ||
-            (!m_verification->currentData().toString().isEmpty() && m_verification->currentData().toString() != status) ||
+            (!verification.isEmpty() && verification != status && !(verification == u"supplier-reference" && !linked.isEmpty())) ||
             !make.contains(m_manufacturer->text(), Qt::CaseInsensitive) ||
             !family.contains(m_family->text(), Qt::CaseInsensitive) ||
             (validTemperature && (!minimum.isDouble() || !maximum.isDouble()
@@ -606,8 +639,27 @@ void CatalogPage::updateTable()
         if (!m_bootability->isHidden() && bootFilter >= 0 && int(m_bootStatuses[i]) != bootFilter) continue;
         if (!m_pinoutFilter->isHidden() && pinoutFilter >= 0
             && (group != u"connectors" || m_pinoutKinds[i] != pinoutFilter)) continue;
-        if (const auto score = cat::searchRelevance(part, m_search->text()))
-            matches.emplace_back(*score, i);
+        if (part.contains(u"referenceKey")) {
+            const auto query = m_search->text().toCaseFolded().replace(u',', u' ').simplified();
+            auto labels = part.value(u"applicationAliases").toArray();
+            labels.append(part.value(u"description"));
+            labels.append(part.value(u"family"));
+            const auto terms = query.split(u' ', Qt::SkipEmptyParts);
+            if (std::all_of(terms.cbegin(), terms.cend(), [&](const QString &term) {
+                return std::any_of(labels.begin(), labels.end(), [&](const auto &label) {
+                    return label.toString().contains(term, Qt::CaseInsensitive);
+                });
+            })) matches.emplace_back(1000, i);
+        } else {
+            auto searchable = part;
+            if (!linked.isEmpty()) {
+                auto aliases = part.value(u"applicationAliases").toArray();
+                for (const auto &link : linked)
+                    for (const auto &alias : link.toObject().value(u"applicationAliases").toArray()) aliases.append(alias);
+                searchable[u"applicationAliases"] = aliases;
+            }
+            if (const auto score = cat::searchRelevance(searchable, m_search->text())) matches.emplace_back(*score, i);
+        }
     }
     std::sort(matches.begin(), matches.end());
     for (const auto &[score, i] : matches) {
@@ -628,16 +680,20 @@ void CatalogPage::updateTable()
             if (key == u"unlettered") variant += tr(" / no lettered key");
             else if (!key.isEmpty()) variant += tr(" / Key %1").arg(key);
         }
+        const bool reference = part.contains(u"referenceKey");
+        const QString number = reference ? part.value(u"supplierCode").toString(part.value(u"referenceKey").toString())
+                                         : part.value(u"partNumber").toString();
         const QStringList cells{catalogCategoryLabel(part.value(u"category").toString()),
-                                part.value(u"manufacturer").toString(), part.value(u"partNumber").toString(),
-                                catalogFamilyLabel(part), part.value(u"type").toString(),
-                                part.contains(u"native") ? tr("Native record") : part.value(u"verification").toString(u"unreviewed"_s),
+                                part.value(u"manufacturer").toString(), number,
+                                catalogFamilyLabel(part), reference ? tr("Supplier reference") : part.value(u"type").toString(),
+                                reference ? tr("Awaiting verification") : part.contains(u"native") ? tr("Native record")
+                                    : part.value(u"verification").toString(u"unreviewed"_s),
                                 minimum.isDouble() || maximum.isDouble()
                                     ? u"%1 … %2"_s.arg(displayValue(minimum), displayValue(maximum)) : QString(),
-                                variant, catalogBootStatusLabel(m_bootStatuses[i]), part.value(u"userLabel").toString()};
+                                variant, reference ? QString() : catalogBootStatusLabel(m_bootStatuses[i]), part.value(u"userLabel").toString()};
         for (int column = 0; column < cells.size(); ++column) {
             auto *item = new QTableWidgetItem(cells[column]);
-            if (column != CustomNameColumn) item->setFlags(item->flags() & ~Qt::ItemIsEditable);
+            if (reference || column != CustomNameColumn) item->setFlags(item->flags() & ~Qt::ItemIsEditable);
             item->setToolTip(column == FamilyColumn && cells[column] != part.value(u"family").toString()
                 ? cells[column] + u" - "_s + part.value(u"family").toString() : cells[column]);
             m_table->setItem(row, column, item);
@@ -645,7 +701,7 @@ void CatalogPage::updateTable()
         if (newerPinoutAvailable(part))
             m_table->item(row, PositionsColumn)->setToolTip(variant + u'\n' + tr("Verified pinout available in Update Library."));
         m_table->item(row, 0)->setData(Qt::UserRole, qulonglong(i));
-        m_table->item(row, 0)->setData(Qt::UserRole + 1, cat::identity(part));
+        m_table->item(row, 0)->setData(Qt::UserRole + 1, reference ? part.value(u"referenceKey").toString() : cat::identity(part));
     }
     if (m_sortColumn >= 0)
         m_table->sortItems(m_sortColumn, m_sortOrder);
@@ -687,6 +743,14 @@ void CatalogPage::showDetails()
             : tr("Select a part to view its specifications and sources."));
         return;
     }
+    if (part.contains(u"referenceKey")) {
+        m_identityLabel->setText(part.value(u"description").toString().toHtmlEscaped());
+        const auto heading = tr("Supplier reference only. Engineering selection is unavailable.");
+        m_details->setHtml(u"<p><b>%1</b></p><p>%2</p><p>%3</p>"_s.arg(heading.toHtmlEscaped(),
+            part.value(u"reviewReason").toString().toHtmlEscaped(),
+            link(part.value(u"supplierUrl").toString(), tr("Open supplier reference"))));
+        return;
+    }
     m_identityLabel->setText(partLabel(part));
     const bool connector = part.value(u"category") == u"connectors"_s;
     m_pinout->setVisible(connector);
@@ -722,6 +786,10 @@ void CatalogPage::showDetails()
     }
     appendLink(part.value(u"productUrl").toString(), tr("Open manufacturer product page"));
     appendLink(part.value(u"datasheetUrl").toString(), tr("Open datasheet"));
+    for (const auto &value : m_supplierMatches.value(catalogReference(part))) {
+        const auto seller = value.toObject();
+        appendLink(seller.value(u"supplierUrl").toString(), tr("Supplier reference %1").arg(seller.value(u"supplierCode").toString()));
+    }
     for (const auto &source : part.value(u"sources").toArray()) {
         const QJsonObject doc = source.toObject();
         const QString title = doc.value(u"title").toString(tr("Source"));
@@ -830,7 +898,7 @@ void CatalogPage::showDetails()
 void CatalogPage::edit(bool copy, bool add)
 {
     QJsonObject part = add ? QJsonObject{} : selected();
-    if (!add && (part.isEmpty() || part.contains(u"native"))) {
+    if (!add && (part.isEmpty() || part.contains(u"native") || part.contains(u"referenceKey"))) {
         QMessageBox::information(this, tr("Catalog"), tr("Select a professional part. Use the existing library tabs to edit native records."));
         return;
     }
@@ -951,7 +1019,7 @@ void CatalogPage::edit(bool copy, bool add)
 void CatalogPage::remove()
 {
     const auto part = selected();
-    if (part.isEmpty() || part.contains(u"native") || part.value(u"locked").toBool())
+    if (part.isEmpty() || part.contains(u"native") || part.contains(u"referenceKey") || part.value(u"locked").toBool())
         return;
     if (const auto current = m_read()) {
         auto after = *current;

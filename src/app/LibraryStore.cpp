@@ -47,6 +47,12 @@ QStringList catalogReview132Paths()
             QStringLiteral(":/catalog/updates/te-autosport-identities-2026-12.json"),
             QStringLiteral(":/catalog/updates/te-cut-length-materials-2026-12.json")};
 }
+
+QStringList catalogReview133Paths()
+{
+    return {QStringLiteral(":/catalog/updates/bmw-e30-connectors-2026-12.json"),
+            QStringLiteral(":/catalog/updates/verified-wires-cables-2026-12.json")};
+}
 } // namespace
 
 QString userLibraryPath()
@@ -215,7 +221,10 @@ static Library composeDefaultLibrary(QString *warning)
         || !appendReviewedPack(catalogReview130Paths().at(6), QStringLiteral("deutsch-adapter-housings-and-rubber-boots-2026-12.1"), {}, 19)
         || !appendReviewedPack(catalogReview132Paths().at(0), QStringLiteral("souriau-8sta-2026-12.1"), {}, 57)
         || !appendReviewedPack(catalogReview132Paths().at(1), QStringLiteral("autosport-review-2026-12.1"), {}, 7)
-        || !appendReviewedPack(catalogReview132Paths().at(2), QStringLiteral("te-cut-length-materials-2026-12.1"), {}, 15)) {
+        || !appendReviewedPack(catalogReview132Paths().at(2), QStringLiteral("te-cut-length-materials-2026-12.1"), {}, 15)
+        || !appendReviewedPack(catalogReview133Paths().at(0), QStringLiteral("bmw-e30-connectors-2026-12.1"), {}, 5)
+        || !appendReviewedPack(catalogReview133Paths().at(1), QStringLiteral("verified-wires-cables-2026-12.1"),
+            {QStringLiteral("2160313004")}, 147)) {
         if (warning) *warning = withDiagnostic(DiagnosticCode::BundledCatalogValidation,
             Tr::tr("A bundled catalog update failed validation.\n%1\n%2").arg(failedPack, packError));
         return {};
@@ -234,6 +243,16 @@ Library defaultLibrary(QString *warning)
     }();
     if (warning && !bundled.second.isEmpty()) *warning = bundled.second;
     return bundled.first;
+}
+
+const QJsonArray &bundledSupplierReferences()
+{
+    static const auto rows = [] {
+        QFile file(QStringLiteral(":/catalog/supplier-references-2026-12.json"));
+        if (!file.open(QIODevice::ReadOnly)) return QJsonArray{};
+        return QJsonDocument::fromJson(file.readAll()).array();
+    }();
+    return rows;
 }
 
 QStringList bundledCatalogPaths()
@@ -301,7 +320,7 @@ QStringList bundledReviewPaths()
     paths << bundledPro8UpdatePath() << bundledLabelMaterialsPath() << bundledDr25Path()
           << bundledDr25ExpandedPath() << bundledDtmKeyDPath() << bundledLacingPath()
           << bundledCatalogReview124Path() << bundledCatalogReview125Paths() << bundledDtmBootOptionsPath()
-          << bundledCatalogReview128Paths() << radlokPackPath() << catalogReview130Paths() << catalogReview132Paths();
+          << bundledCatalogReview128Paths() << radlokPackPath() << catalogReview130Paths() << catalogReview132Paths() << catalogReview133Paths();
     return paths;
 }
 

@@ -388,6 +388,16 @@ function Verify-ConnectorCatalog([System.Diagnostics.Process]$App, $Root) {
                 } "The staged catalog did not show $count results for $query."
             }
             $null = Wait-For { Find-AppControl $App $Root 'Bootability filter' } 'The packaged catalog lacks the Bootable filter.'
+            if ($PreviewName -eq 'CatalogReview1.33') {
+                Search-PortableCatalog $App $search 'E30'
+                $null = Wait-For {
+                    (Find-AppControl $App $Root '61131378419') -and (Find-AppControl $App $Root '61131378417')
+                } 'The packaged catalog did not show both E30 housings.'
+                Save-AppScreenshot $App (Join-Path $Evidence '133-packaged-bmw-e30.png')
+                Search-PortableCatalog $App $search 'HELUKABEL'
+                $null = Wait-For { Find-AppControl $App $Root 'Catalog results' } 'The packaged wire inventory was unavailable.'
+                Save-AppScreenshot $App (Join-Path $Evidence '133-packaged-wire-catalog.png')
+            }
         }
 
         $number = if ($theme -eq 'l') { 'DTM06-4S' } else { 'DTM04-4P' }
@@ -414,6 +424,18 @@ function Verify-ConnectorCatalog([System.Diagnostics.Process]$App, $Root) {
             if (Find-AppControl $App $Root 'Enlarge verified pinout') { throw 'The P064 insert was promoted to a verified housing face.' }
             # Preserve the file name consumed by the portable artifact check.
             Save-AppScreenshot $App (Join-Path $Evidence '130-packaged-hdp20-unverified.png')
+        }
+        if ($PreviewName -eq 'CatalogReview1.33') {
+            Search-PortableCatalog $App $search '8STA61620PN'
+            Select-PortableCatalogRow $App $Root '8STA61620PN'
+            $eaton = Wait-For { Find-AppControl $App $Root 'Enlarge verified pinout' } 'The Eaton 16-20 pinout was unavailable.'
+            Invoke-AppButton $App $eaton -Physical
+            $null = Wait-For {
+                $window = [System.Windows.Automation.AutomationElement]::FromHandle([TbhPro8Native]::GetForegroundWindow())
+                $window.Current.Name -like 'Documented connector pinout*8STA61620PN'
+            } 'The Eaton 16-20 pinout did not enlarge.'
+            Save-AppScreenshot $App (Join-Path $Evidence "133-packaged-eaton-$theme.png")
+            Send-AppKeys $App '{ESC}'
         }
         Send-AppKeys $App '{ESC}'
     }

@@ -844,6 +844,7 @@ std::optional<int> searchRelevance(const QJsonObject &record, const QString &que
         return 7;
     QString metadata = identityText;
     for (auto it = record.begin(); it != record.end(); ++it) {
+        if (it.key() == u"packVersion") continue;
         if (it.value().isString())
             metadata += u' ' + it.value().toString();
         else if (it.value().isArray() || it.value().isObject())

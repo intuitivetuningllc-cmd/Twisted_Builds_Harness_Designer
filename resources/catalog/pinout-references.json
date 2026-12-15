@@ -1,4 +1,1088 @@
 {
+ "contactProfiles": {
+  "Eaton-14-97-29b4db78": {
+   "classes": {
+    "16": {
+     "diameterMaxMm": 1.6
+    },
+    "20": {
+     "diameterMaxMm": 1.0
+    }
+   },
+   "classesByLabel": {
+    "A": "20",
+    "B": "20",
+    "C": "16",
+    "D": "20",
+    "E": "20",
+    "F": "20",
+    "G": "16",
+    "H": "20",
+    "J": "20",
+    "K": "20",
+    "L": "16",
+    "M": "16"
+   },
+   "source": "https://www.eaton.com/content/dam/eaton/products/wiring-devices-and-connectivity/connectors-cable-assemblies/8sta-series-lightweight-miniature-connector/eaton-motorsport-souriau-connectors-catalog-tf700-11-en-us.pdf#page=48"
+  },
+  "Eaton-16-20-58f7be85": {
+   "classes": {
+    "12": {
+     "diameterMaxMm": 2.4,
+     "individualMaxA": 23,
+     "type": "Signal contact"
+    },
+    "22D": {
+     "diameterMaxMm": 0.76,
+     "individualMaxA": 5,
+     "type": "Signal contact"
+    }
+   },
+   "classesByLabel": {
+    "1": "22D",
+    "10": "22D",
+    "11": "22D",
+    "12": "22D",
+    "13": "22D",
+    "14": "22D",
+    "15": "22D",
+    "16": "22D",
+    "2": "22D",
+    "3": "22D",
+    "4": "22D",
+    "5": "22D",
+    "6": "22D",
+    "7": "22D",
+    "8": "22D",
+    "9": "22D",
+    "A": "12",
+    "B": "12",
+    "C": "12",
+    "D": "12"
+   },
+   "source": "https://www.eaton.com/content/dam/eaton/products/wiring-devices-and-connectivity/connectors-cable-assemblies/8sta-series-lightweight-miniature-connector/eaton-motorsport-souriau-connectors-catalog-tf700-11-en-us.pdf#page=48"
+  },
+  "Eaton-16-22-2120efa2": {
+   "classes": {
+    "12": {
+     "diameterMaxMm": 2.4
+    },
+    "8": {
+     "displayRadius": 1.82
+    }
+   },
+   "classesByLabel": {
+    "A": "8",
+    "B": "12",
+    "C": "8",
+    "D": "12"
+   },
+   "source": "https://www.eaton.com/content/dam/eaton/products/wiring-devices-and-connectivity/connectors-cable-assemblies/8sta-series-lightweight-miniature-connector/eaton-motorsport-souriau-connectors-catalog-tf700-11-en-us.pdf#page=48"
+  },
+  "Eaton-20-20-7436f5a2": {
+   "classes": {
+    "20": {
+     "diameterMaxMm": 1.0
+    },
+    "8": {
+     "displayRadius": 1.82
+    }
+   },
+   "classesByLabel": {
+    "A": "20",
+    "B": "20",
+    "C": "20",
+    "D": "20",
+    "E": "20",
+    "F": "20",
+    "G": "20",
+    "H": "20",
+    "J": "20",
+    "K": "20",
+    "L": "20",
+    "M": "20",
+    "N": "20",
+    "P": "20",
+    "R": "8",
+    "S": "20",
+    "T": "20",
+    "U": "20",
+    "V": "8",
+    "W": "20"
+   },
+   "source": "https://www.eaton.com/content/dam/eaton/products/wiring-devices-and-connectivity/connectors-cable-assemblies/8sta-series-lightweight-miniature-connector/eaton-motorsport-souriau-connectors-catalog-tf700-11-en-us.pdf#page=48"
+  },
+  "Eaton-20-39-7fd488b6": {
+   "classes": {
+    "16": {
+     "diameterMaxMm": 1.6
+    },
+    "20": {
+     "diameterMaxMm": 1.0
+    }
+   },
+   "classesByLabel": {
+    "A": "20",
+    "B": "20",
+    "C": "20",
+    "D": "20",
+    "E": "20",
+    "F": "20",
+    "G": "20",
+    "H": "20",
+    "J": "20",
+    "K": "20",
+    "L": "20",
+    "M": "20",
+    "N": "20",
+    "P": "20",
+    "R": "20",
+    "S": "20",
+    "T": "20",
+    "U": "20",
+    "V": "20",
+    "W": "20",
+    "X": "20",
+    "Y": "20",
+    "Z": "20",
+    "a": "20",
+    "b": "20",
+    "c": "20",
+    "d": "20",
+    "e": "20",
+    "f": "20",
+    "g": "20",
+    "h": "20",
+    "i": "20",
+    "j": "20",
+    "k": "20",
+    "m": "16",
+    "n": "20",
+    "p": "20",
+    "q": "20",
+    "r": "16"
+   },
+   "source": "https://www.eaton.com/content/dam/eaton/products/wiring-devices-and-connectivity/connectors-cable-assemblies/8sta-series-lightweight-miniature-connector/eaton-motorsport-souriau-connectors-catalog-tf700-11-en-us.pdf#page=48"
+  },
+  "Eaton-20-72-aa128312": {
+   "classes": {
+    "16": {
+     "diameterMaxMm": 1.6
+    },
+    "4": {
+     "diameterMaxMm": 5.75
+    }
+   },
+   "classesByLabel": {
+    "A": "4",
+    "B": "16",
+    "C": "16",
+    "D": "16",
+    "E": "4",
+    "F": "16",
+    "G": "16",
+    "H": "16"
+   },
+   "source": "https://www.eaton.com/content/dam/eaton/products/wiring-devices-and-connectivity/connectors-cable-assemblies/8sta-series-lightweight-miniature-connector/eaton-motorsport-souriau-connectors-catalog-tf700-11-en-us.pdf#page=48"
+  },
+  "Eaton-uniform-092f88f8": {
+   "classes": {
+    "22D": {
+     "displayRadius": 1
+    }
+   },
+   "classesByLabel": {
+    "1": "22D",
+    "10": "22D",
+    "11": "22D",
+    "12": "22D",
+    "13": "22D",
+    "2": "22D",
+    "3": "22D",
+    "4": "22D",
+    "5": "22D",
+    "6": "22D",
+    "7": "22D",
+    "8": "22D",
+    "9": "22D"
+   },
+   "source": "https://www.eaton.com/content/dam/eaton/products/wiring-devices-and-connectivity/connectors-cable-assemblies/8sta-series-lightweight-miniature-connector/eaton-motorsport-souriau-connectors-catalog-tf700-11-en-us.pdf#page=7"
+  },
+  "Eaton-uniform-3f24140f": {
+   "classes": {
+    "22D": {
+     "displayRadius": 1
+    }
+   },
+   "classesByLabel": {
+    "1": "22D",
+    "2": "22D",
+    "3": "22D",
+    "4": "22D",
+    "5": "22D",
+    "6": "22D"
+   },
+   "source": "https://www.eaton.com/content/dam/eaton/products/wiring-devices-and-connectivity/connectors-cable-assemblies/8sta-series-lightweight-miniature-connector/eaton-motorsport-souriau-connectors-catalog-tf700-11-en-us.pdf#page=6"
+  },
+  "Eaton-uniform-62429714": {
+   "classes": {
+    "22D": {
+     "displayRadius": 1
+    }
+   },
+   "classesByLabel": {
+    "A": "22D",
+    "B": "22D",
+    "C": "22D",
+    "D": "22D",
+    "E": "22D"
+   },
+   "source": "https://www.eaton.com/content/dam/eaton/products/wiring-devices-and-connectivity/connectors-cable-assemblies/8sta-series-lightweight-miniature-connector/eaton-motorsport-souriau-connectors-catalog-tf700-11-en-us.pdf#page=6"
+  },
+  "Eaton-uniform-6852025f": {
+   "classes": {
+    "22D": {
+     "displayRadius": 1
+    }
+   },
+   "classesByLabel": {
+    "1": "22D",
+    "10": "22D",
+    "11": "22D",
+    "12": "22D",
+    "13": "22D",
+    "14": "22D",
+    "15": "22D",
+    "16": "22D",
+    "17": "22D",
+    "18": "22D",
+    "19": "22D",
+    "2": "22D",
+    "20": "22D",
+    "21": "22D",
+    "22": "22D",
+    "23": "22D",
+    "24": "22D",
+    "25": "22D",
+    "26": "22D",
+    "27": "22D",
+    "28": "22D",
+    "29": "22D",
+    "3": "22D",
+    "30": "22D",
+    "31": "22D",
+    "32": "22D",
+    "33": "22D",
+    "34": "22D",
+    "35": "22D",
+    "36": "22D",
+    "37": "22D",
+    "4": "22D",
+    "5": "22D",
+    "6": "22D",
+    "7": "22D",
+    "8": "22D",
+    "9": "22D"
+   },
+   "source": "https://www.eaton.com/content/dam/eaton/products/wiring-devices-and-connectivity/connectors-cable-assemblies/8sta-series-lightweight-miniature-connector/eaton-motorsport-souriau-connectors-catalog-tf700-11-en-us.pdf#page=8"
+  },
+  "Eaton-uniform-78f9518d": {
+   "classes": {
+    "16": {
+     "displayRadius": 0.8
+    }
+   },
+   "classesByLabel": {
+    "A": "16",
+    "B": "16",
+    "C": "16",
+    "D": "16",
+    "E": "16",
+    "F": "16",
+    "G": "16",
+    "H": "16"
+   },
+   "source": "https://www.eaton.com/content/dam/eaton/products/wiring-devices-and-connectivity/connectors-cable-assemblies/8sta-series-lightweight-miniature-connector/eaton-motorsport-souriau-connectors-catalog-tf700-11-en-us.pdf#page=9"
+  },
+  "Eaton-uniform-965d916a": {
+   "classes": {
+    "20": {
+     "displayRadius": 0.6
+    }
+   },
+   "classesByLabel": {
+    "A": "20",
+    "B": "20",
+    "C": "20"
+   },
+   "source": "https://www.eaton.com/content/dam/eaton/products/wiring-devices-and-connectivity/connectors-cable-assemblies/8sta-series-lightweight-miniature-connector/eaton-motorsport-souriau-connectors-catalog-tf700-11-en-us.pdf#page=6"
+  },
+  "Eaton-uniform-c9b3ffe6": {
+   "classes": {
+    "22D": {
+     "displayRadius": 1
+    }
+   },
+   "classesByLabel": {
+    "A": "22D",
+    "B": "22D",
+    "C": "22D"
+   },
+   "source": "https://www.eaton.com/content/dam/eaton/products/wiring-devices-and-connectivity/connectors-cable-assemblies/8sta-series-lightweight-miniature-connector/eaton-motorsport-souriau-connectors-catalog-tf700-11-en-us.pdf#page=6"
+  },
+  "Eaton-uniform-d343db5f": {
+   "classes": {
+    "20": {
+     "displayRadius": 0.6
+    }
+   },
+   "classesByLabel": {
+    "A": "20",
+    "B": "20",
+    "C": "20",
+    "D": "20"
+   },
+   "source": "https://www.eaton.com/content/dam/eaton/products/wiring-devices-and-connectivity/connectors-cable-assemblies/8sta-series-lightweight-miniature-connector/eaton-motorsport-souriau-connectors-catalog-tf700-11-en-us.pdf#page=7"
+  },
+  "Eaton-uniform-dbce39e5": {
+   "classes": {
+    "20": {
+     "displayRadius": 0.6
+    }
+   },
+   "classesByLabel": {
+    "A": "20",
+    "B": "20",
+    "C": "20",
+    "D": "20",
+    "E": "20",
+    "F": "20",
+    "G": "20",
+    "H": "20",
+    "J": "20",
+    "K": "20"
+   },
+   "source": "https://www.eaton.com/content/dam/eaton/products/wiring-devices-and-connectivity/connectors-cable-assemblies/8sta-series-lightweight-miniature-connector/eaton-motorsport-souriau-connectors-catalog-tf700-11-en-us.pdf#page=7"
+  },
+  "Eaton-uniform-ee0b43b1": {
+   "classes": {
+    "22D": {
+     "displayRadius": 1
+    }
+   },
+   "classesByLabel": {
+    "1": "22D",
+    "10": "22D",
+    "11": "22D",
+    "12": "22D",
+    "13": "22D",
+    "14": "22D",
+    "15": "22D",
+    "16": "22D",
+    "17": "22D",
+    "18": "22D",
+    "19": "22D",
+    "2": "22D",
+    "20": "22D",
+    "21": "22D",
+    "22": "22D",
+    "3": "22D",
+    "4": "22D",
+    "5": "22D",
+    "6": "22D",
+    "7": "22D",
+    "8": "22D",
+    "9": "22D"
+   },
+   "source": "https://www.eaton.com/content/dam/eaton/products/wiring-devices-and-connectivity/connectors-cable-assemblies/8sta-series-lightweight-miniature-connector/eaton-motorsport-souriau-connectors-catalog-tf700-11-en-us.pdf#page=7"
+  },
+  "Eaton-uniform-eea00bb6": {
+   "classes": {
+    "22D": {
+     "displayRadius": 1
+    }
+   },
+   "classesByLabel": {
+    "A": "22D",
+    "B": "22D",
+    "C": "22D",
+    "D": "22D"
+   },
+   "source": "https://www.eaton.com/content/dam/eaton/products/wiring-devices-and-connectivity/connectors-cable-assemblies/8sta-series-lightweight-miniature-connector/eaton-motorsport-souriau-connectors-catalog-tf700-11-en-us.pdf#page=7"
+  },
+  "TE-18-14-9d663488": {
+   "classes": {
+    "16": {
+     "displayRadius": 0.8
+    }
+   },
+   "classesByLabel": {
+    "A": "16",
+    "B": "16",
+    "C": "16",
+    "D": "16",
+    "E": "16",
+    "F": "16",
+    "G": "16",
+    "H": "16",
+    "J": "16",
+    "K": "16",
+    "L": "16",
+    "M": "16",
+    "N": "16",
+    "P": "16"
+   },
+   "source": "https://docs.rs-online.com/e1cc/A700000013471695.pdf#page=1"
+  },
+  "TE-18-20-fac9d3dc": {
+   "classes": {
+    "16": {
+     "displayRadius": 0.8
+    },
+    "20": {
+     "displayRadius": 0.6
+    }
+   },
+   "classesByLabel": {
+    "1": "20",
+    "10": "20",
+    "11": "20",
+    "12": "20",
+    "13": "20",
+    "14": "20",
+    "15": "20",
+    "16": "20",
+    "17": "20",
+    "18": "20",
+    "19": "20",
+    "2": "20",
+    "20": "20",
+    "3": "16",
+    "4": "20",
+    "5": "20",
+    "6": "16",
+    "7": "20",
+    "8": "20",
+    "9": "20"
+   },
+   "source": "https://docs.rs-online.com/e1cc/A700000013471695.pdf#page=1"
+  },
+  "TE-18-21-cce32931": {
+   "classes": {
+    "20": {
+     "displayRadius": 0.6
+    }
+   },
+   "classesByLabel": {
+    "1": "20",
+    "10": "20",
+    "11": "20",
+    "12": "20",
+    "13": "20",
+    "14": "20",
+    "15": "20",
+    "16": "20",
+    "17": "20",
+    "18": "20",
+    "19": "20",
+    "2": "20",
+    "20": "20",
+    "21": "20",
+    "3": "20",
+    "4": "20",
+    "5": "20",
+    "6": "20",
+    "7": "20",
+    "8": "20",
+    "9": "20"
+   },
+   "source": "https://docs.rs-online.com/e1cc/A700000013471695.pdf#page=1"
+  },
+  "TE-18-6-6cdc23e3": {
+   "classes": {
+    "16": {
+     "displayRadius": 0.8
+    },
+    "4": {
+     "displayRadius": 1.84
+    }
+   },
+   "classesByLabel": {
+    "1": "16",
+    "2": "16",
+    "3": "4",
+    "4": "4",
+    "5": "16",
+    "6": "16"
+   },
+   "source": "https://docs.rs-online.com/e1cc/A700000013471695.pdf#page=1"
+  },
+  "TE-18-8-9e265586": {
+   "classes": {
+    "12": {
+     "displayRadius": 1.06
+    }
+   },
+   "classesByLabel": {
+    "A": "12",
+    "B": "12",
+    "C": "12",
+    "D": "12",
+    "E": "12",
+    "F": "12",
+    "G": "12",
+    "H": "12"
+   },
+   "source": "https://docs.rs-online.com/e1cc/A700000013471695.pdf#page=1"
+  },
+  "TE-24-14-11d089dc": {
+   "classes": {
+    "12": {
+     "displayRadius": 1.06
+    },
+    "16": {
+     "displayRadius": 0.8
+    },
+    "4": {
+     "displayRadius": 1.84
+    }
+   },
+   "classesByLabel": {
+    "1": "4",
+    "10": "16",
+    "11": "16",
+    "12": "16",
+    "13": "16",
+    "14": "16",
+    "2": "12",
+    "3": "16",
+    "4": "16",
+    "5": "16",
+    "6": "16",
+    "7": "16",
+    "8": "16",
+    "9": "16"
+   },
+   "source": "https://www.rxelectronics.ee/datasheet/c7/hdp24-24-23sn-l015%282%29.pdf#page=1"
+  },
+  "TE-24-16-25b78bf5": {
+   "classes": {
+    "12": {
+     "displayRadius": 1.06
+    }
+   },
+   "classesByLabel": {
+    "A": "12",
+    "B": "12",
+    "C": "12",
+    "D": "12",
+    "E": "12",
+    "F": "12",
+    "G": "12",
+    "H": "12",
+    "J": "12",
+    "K": "12",
+    "L": "12",
+    "M": "12",
+    "N": "12",
+    "P": "12",
+    "R": "12",
+    "S": "12"
+   },
+   "source": "https://www.rxelectronics.ee/datasheet/c7/hdp24-24-23sn-l015%282%29.pdf#page=1"
+  },
+  "TE-24-18-bd95c303": {
+   "classes": {
+    "12": {
+     "displayRadius": 1.06
+    },
+    "16": {
+     "displayRadius": 0.8
+    },
+    "8": {
+     "displayRadius": 1.42
+    }
+   },
+   "classesByLabel": {
+    "1": "8",
+    "10": "16",
+    "11": "16",
+    "12": "16",
+    "13": "16",
+    "14": "16",
+    "15": "16",
+    "16": "16",
+    "17": "16",
+    "18": "16",
+    "2": "16",
+    "3": "16",
+    "4": "16",
+    "5": "16",
+    "6": "12",
+    "7": "12",
+    "8": "12",
+    "9": "16"
+   },
+   "source": "https://www.rxelectronics.ee/datasheet/c7/hdp24-24-23sn-l015%282%29.pdf#page=1"
+  },
+  "TE-24-19-627c25da": {
+   "classes": {
+    "12": {
+     "displayRadius": 1.06
+    },
+    "16": {
+     "displayRadius": 0.8
+    }
+   },
+   "classesByLabel": {
+    "1": "16",
+    "10": "12",
+    "11": "16",
+    "12": "12",
+    "13": "16",
+    "14": "12",
+    "15": "16",
+    "16": "12",
+    "17": "16",
+    "18": "12",
+    "19": "16",
+    "2": "16",
+    "3": "16",
+    "4": "16",
+    "5": "16",
+    "6": "16",
+    "7": "16",
+    "8": "12",
+    "9": "16"
+   },
+   "source": "https://www.rxelectronics.ee/datasheet/c7/hdp24-24-23sn-l015%282%29.pdf#page=1"
+  },
+  "TE-24-21-c72dcbf6": {
+   "classes": {
+    "12": {
+     "displayRadius": 1.06
+    },
+    "16": {
+     "displayRadius": 0.8
+    }
+   },
+   "classesByLabel": {
+    "A": "16",
+    "B": "12",
+    "C": "16",
+    "D": "12",
+    "E": "12",
+    "F": "16",
+    "G": "12",
+    "H": "16",
+    "J": "16",
+    "K": "16",
+    "L": "16",
+    "M": "16",
+    "N": "16",
+    "P": "16",
+    "R": "16",
+    "S": "16",
+    "T": "16",
+    "U": "16",
+    "V": "16",
+    "W": "16",
+    "X": "16"
+   },
+   "source": "https://www.rxelectronics.ee/datasheet/c7/hdp24-24-23sn-l015%282%29.pdf#page=1"
+  },
+  "TE-24-23-dc37dec2": {
+   "classes": {
+    "16": {
+     "displayRadius": 0.8
+    }
+   },
+   "classesByLabel": {
+    "A": "16",
+    "B": "16",
+    "C": "16",
+    "D": "16",
+    "E": "16",
+    "F": "16",
+    "G": "16",
+    "H": "16",
+    "J": "16",
+    "K": "16",
+    "L": "16",
+    "M": "16",
+    "N": "16",
+    "O": "16",
+    "P": "16",
+    "Q": "16",
+    "R": "16",
+    "S": "16",
+    "T": "16",
+    "U": "16",
+    "V": "16",
+    "W": "16",
+    "X": "16"
+   },
+   "source": "https://www.rxelectronics.ee/datasheet/c7/hdp24-24-23sn-l015%282%29.pdf#page=2"
+  },
+  "TE-24-31-a9496948": {
+   "classes": {
+    "16": {
+     "displayRadius": 0.8
+    }
+   },
+   "classesByLabel": {
+    "1": "16",
+    "10": "16",
+    "11": "16",
+    "12": "16",
+    "13": "16",
+    "14": "16",
+    "15": "16",
+    "16": "16",
+    "17": "16",
+    "18": "16",
+    "19": "16",
+    "2": "16",
+    "20": "16",
+    "21": "16",
+    "22": "16",
+    "23": "16",
+    "24": "16",
+    "25": "16",
+    "26": "16",
+    "27": "16",
+    "28": "16",
+    "29": "16",
+    "3": "16",
+    "30": "16",
+    "31": "16",
+    "4": "16",
+    "5": "16",
+    "6": "16",
+    "7": "16",
+    "8": "16",
+    "9": "16"
+   },
+   "source": "https://www.rxelectronics.ee/datasheet/c7/hdp24-24-23sn-l015%282%29.pdf#page=2"
+  },
+  "TE-24-33-98aeb5db": {
+   "classes": {
+    "20": {
+     "displayRadius": 0.6
+    }
+   },
+   "classesByLabel": {
+    "1": "20",
+    "10": "20",
+    "11": "20",
+    "12": "20",
+    "13": "20",
+    "14": "20",
+    "15": "20",
+    "16": "20",
+    "17": "20",
+    "18": "20",
+    "19": "20",
+    "2": "20",
+    "20": "20",
+    "21": "20",
+    "22": "20",
+    "23": "20",
+    "24": "20",
+    "25": "20",
+    "26": "20",
+    "27": "20",
+    "28": "20",
+    "29": "20",
+    "3": "20",
+    "30": "20",
+    "31": "20",
+    "32": "20",
+    "33": "20",
+    "4": "20",
+    "5": "20",
+    "6": "20",
+    "7": "20",
+    "8": "20",
+    "9": "20"
+   },
+   "source": "https://www.rxelectronics.ee/datasheet/c7/hdp24-24-23sn-l015%282%29.pdf#page=2"
+  },
+  "TE-24-35-2d339cbc": {
+   "classes": {
+    "16": {
+     "displayRadius": 0.8
+    },
+    "20": {
+     "displayRadius": 0.6
+    }
+   },
+   "classesByLabel": {
+    "1": "20",
+    "10": "20",
+    "11": "16",
+    "12": "20",
+    "13": "20",
+    "14": "16",
+    "15": "20",
+    "16": "20",
+    "17": "20",
+    "18": "20",
+    "19": "20",
+    "2": "20",
+    "20": "20",
+    "21": "20",
+    "22": "20",
+    "23": "20",
+    "24": "20",
+    "25": "20",
+    "26": "20",
+    "27": "20",
+    "28": "20",
+    "29": "20",
+    "3": "20",
+    "30": "20",
+    "31": "20",
+    "32": "20",
+    "33": "20",
+    "34": "20",
+    "35": "20",
+    "4": "20",
+    "5": "20",
+    "6": "20",
+    "7": "16",
+    "8": "20",
+    "9": "20"
+   },
+   "source": "https://www.rxelectronics.ee/datasheet/c7/hdp24-24-23sn-l015%282%29.pdf#page=2"
+  },
+  "TE-24-47-5953e9b9": {
+   "classes": {
+    "16": {
+     "displayRadius": 0.8
+    },
+    "20": {
+     "displayRadius": 0.6
+    }
+   },
+   "classesByLabel": {
+    "1": "16",
+    "10": "20",
+    "11": "20",
+    "12": "20",
+    "13": "20",
+    "14": "20",
+    "15": "20",
+    "16": "20",
+    "17": "20",
+    "18": "20",
+    "19": "20",
+    "2": "20",
+    "20": "20",
+    "21": "20",
+    "22": "20",
+    "23": "20",
+    "24": "20",
+    "25": "20",
+    "26": "20",
+    "27": "20",
+    "28": "20",
+    "29": "20",
+    "3": "20",
+    "30": "20",
+    "31": "20",
+    "32": "20",
+    "33": "20",
+    "34": "16",
+    "35": "20",
+    "36": "20",
+    "37": "20",
+    "38": "20",
+    "39": "20",
+    "4": "16",
+    "40": "20",
+    "41": "20",
+    "42": "20",
+    "43": "20",
+    "44": "20",
+    "45": "20",
+    "46": "20",
+    "47": "20",
+    "5": "16",
+    "6": "16",
+    "7": "20",
+    "8": "20",
+    "9": "20"
+   },
+   "source": "https://www.rxelectronics.ee/datasheet/c7/hdp24-24-23sn-l015%282%29.pdf#page=2"
+  },
+  "TE-24-9-e277c897": {
+   "classes": {
+    "12": {
+     "displayRadius": 1.06
+    },
+    "4": {
+     "displayRadius": 1.84
+    },
+    "8": {
+     "displayRadius": 1.42
+    }
+   },
+   "classesByLabel": {
+    "R": "4",
+    "S": "8",
+    "T": "12",
+    "U": "8",
+    "V": "12",
+    "W": "12",
+    "X": "12",
+    "Y": "12",
+    "Z": "12"
+   },
+   "source": "https://www.rxelectronics.ee/datasheet/c7/hdp24-24-23sn-l015%282%29.pdf#page=1"
+  },
+  "TE-24-91-20388c49": {
+   "classes": {
+    "12": {
+     "displayRadius": 1.06
+    },
+    "16": {
+     "displayRadius": 0.8
+    },
+    "8": {
+     "displayRadius": 1.42
+    }
+   },
+   "classesByLabel": {
+    "1": "8",
+    "2": "12",
+    "3": "8",
+    "4": "12",
+    "5": "16",
+    "6": "16",
+    "7": "16",
+    "8": "16",
+    "9": "16"
+   },
+   "source": "https://www.rxelectronics.ee/datasheet/c7/hdp24-24-23sn-l015%282%29.pdf#page=3"
+  },
+  "TE-AS-10-35-3a734505": {
+   "classes": {
+    "22D": {
+     "displayRadius": 1
+    }
+   },
+   "classesByLabel": {
+    "1": "22D",
+    "10": "22D",
+    "11": "22D",
+    "12": "22D",
+    "13": "22D",
+    "2": "22D",
+    "3": "22D",
+    "4": "22D",
+    "5": "22D",
+    "6": "22D",
+    "7": "22D",
+    "8": "22D",
+    "9": "22D"
+   },
+   "source": "https://landandmaritimeapps.dla.mil/Downloads/MilSpec/Docs/MIL-STD-1560/std1560.pdf#page=183"
+  },
+  "TE-AS-10-98-56c183c4": {
+   "classes": {
+    "20": {
+     "displayRadius": 0.6
+    }
+   },
+   "classesByLabel": {
+    "A": "20",
+    "B": "20",
+    "C": "20",
+    "D": "20",
+    "E": "20",
+    "F": "20"
+   },
+   "source": "https://landandmaritimeapps.dla.mil/Downloads/MilSpec/Docs/MIL-STD-1560/std1560.pdf#page=184"
+  },
+  "TE-AS-12-35-c83aab43": {
+   "classes": {
+    "22D": {
+     "displayRadius": 1
+    }
+   },
+   "classesByLabel": {
+    "1": "22D",
+    "10": "22D",
+    "11": "22D",
+    "12": "22D",
+    "13": "22D",
+    "14": "22D",
+    "15": "22D",
+    "16": "22D",
+    "17": "22D",
+    "18": "22D",
+    "19": "22D",
+    "2": "22D",
+    "20": "22D",
+    "21": "22D",
+    "22": "22D",
+    "3": "22D",
+    "4": "22D",
+    "5": "22D",
+    "6": "22D",
+    "7": "22D",
+    "8": "22D",
+    "9": "22D"
+   },
+   "source": "https://landandmaritimeapps.dla.mil/Downloads/MilSpec/Docs/MIL-STD-1560/std1560.pdf#page=190"
+  },
+  "TE-AS-12-98-3995a0a8": {
+   "classes": {
+    "20": {
+     "displayRadius": 0.6
+    }
+   },
+   "classesByLabel": {
+    "A": "20",
+    "B": "20",
+    "C": "20",
+    "D": "20",
+    "E": "20",
+    "F": "20",
+    "G": "20",
+    "H": "20",
+    "J": "20",
+    "K": "20"
+   },
+   "source": "https://landandmaritimeapps.dla.mil/Downloads/MilSpec/Docs/MIL-STD-1560/std1560.pdf#page=191"
+  },
+  "TE-AS-14-97-94294fd9": {
+   "classes": {
+    "16": {
+     "displayRadius": 0.8
+    },
+    "20": {
+     "displayRadius": 0.6
+    }
+   },
+   "classesByLabel": {
+    "A": "20",
+    "B": "20",
+    "C": "16",
+    "D": "20",
+    "E": "20",
+    "F": "20",
+    "G": "16",
+    "H": "20",
+    "J": "20",
+    "K": "20",
+    "L": "16",
+    "M": "16"
+   },
+   "source": "https://landandmaritimeapps.dla.mil/Downloads/MilSpec/Docs/MIL-STD-1560/std1560.pdf#page=197"
+  }
+ },
  "maps": {
   "018cc259073c": {
    "cavities": [
@@ -4076,6 +5160,322 @@
     }
    ],
    "view": "wire-entry"
+  },
+  "12af639a8dee": {
+   "cavities": [
+    {
+     "label": "A",
+     "x": 0.5,
+     "y": 0.11923
+    },
+    {
+     "label": "B",
+     "x": 0.25538,
+     "y": 0.20692
+    },
+    {
+     "label": "C",
+     "x": 0.12308,
+     "y": 0.44154
+    },
+    {
+     "label": "D",
+     "x": 0.17923,
+     "y": 0.70538
+    },
+    {
+     "label": "E",
+     "x": 0.5,
+     "y": 0.76385
+    },
+    {
+     "label": "F",
+     "x": 0.82077,
+     "y": 0.70538
+    },
+    {
+     "label": "G",
+     "x": 0.87692,
+     "y": 0.44154
+    },
+    {
+     "label": "H",
+     "x": 0.74462,
+     "y": 0.20692
+    },
+    {
+     "label": "J",
+     "x": 0.37308,
+     "y": 0.52923
+    },
+    {
+     "label": "K",
+     "x": 0.62692,
+     "y": 0.52923
+    }
+   ],
+   "insertOutline": [
+    {
+     "x": 0.91,
+     "y": 0.5
+    },
+    {
+     "x": 0.90212,
+     "y": 0.57999
+    },
+    {
+     "x": 0.87879,
+     "y": 0.6569
+    },
+    {
+     "x": 0.8409,
+     "y": 0.72778
+    },
+    {
+     "x": 0.78991,
+     "y": 0.78991
+    },
+    {
+     "x": 0.72778,
+     "y": 0.8409
+    },
+    {
+     "x": 0.6569,
+     "y": 0.87879
+    },
+    {
+     "x": 0.57999,
+     "y": 0.90212
+    },
+    {
+     "x": 0.5,
+     "y": 0.91
+    },
+    {
+     "x": 0.42001,
+     "y": 0.90212
+    },
+    {
+     "x": 0.3431,
+     "y": 0.87879
+    },
+    {
+     "x": 0.27222,
+     "y": 0.8409
+    },
+    {
+     "x": 0.21009,
+     "y": 0.78991
+    },
+    {
+     "x": 0.1591,
+     "y": 0.72778
+    },
+    {
+     "x": 0.12121,
+     "y": 0.6569
+    },
+    {
+     "x": 0.09788,
+     "y": 0.57999
+    },
+    {
+     "x": 0.09,
+     "y": 0.5
+    },
+    {
+     "x": 0.09788,
+     "y": 0.42001
+    },
+    {
+     "x": 0.12121,
+     "y": 0.3431
+    },
+    {
+     "x": 0.1591,
+     "y": 0.27222
+    },
+    {
+     "x": 0.21009,
+     "y": 0.21009
+    },
+    {
+     "x": 0.27222,
+     "y": 0.1591
+    },
+    {
+     "x": 0.3431,
+     "y": 0.12121
+    },
+    {
+     "x": 0.42001,
+     "y": 0.09788
+    },
+    {
+     "x": 0.5,
+     "y": 0.09
+    },
+    {
+     "x": 0.57999,
+     "y": 0.09788
+    },
+    {
+     "x": 0.6569,
+     "y": 0.12121
+    },
+    {
+     "x": 0.72778,
+     "y": 0.1591
+    },
+    {
+     "x": 0.78991,
+     "y": 0.21009
+    },
+    {
+     "x": 0.8409,
+     "y": 0.27222
+    },
+    {
+     "x": 0.87879,
+     "y": 0.3431
+    },
+    {
+     "x": 0.90212,
+     "y": 0.42001
+    }
+   ],
+   "keying": "Broad key up on the insert reference. Check exact keyed shell alignment separately.",
+   "outline": [
+    {
+     "x": 0.949,
+     "y": 0.5
+    },
+    {
+     "x": 0.94037,
+     "y": 0.5876
+    },
+    {
+     "x": 0.91482,
+     "y": 0.67182
+    },
+    {
+     "x": 0.87333,
+     "y": 0.74945
+    },
+    {
+     "x": 0.81749,
+     "y": 0.81749
+    },
+    {
+     "x": 0.74945,
+     "y": 0.87333
+    },
+    {
+     "x": 0.67182,
+     "y": 0.91482
+    },
+    {
+     "x": 0.5876,
+     "y": 0.94037
+    },
+    {
+     "x": 0.5,
+     "y": 0.949
+    },
+    {
+     "x": 0.4124,
+     "y": 0.94037
+    },
+    {
+     "x": 0.32818,
+     "y": 0.91482
+    },
+    {
+     "x": 0.25055,
+     "y": 0.87333
+    },
+    {
+     "x": 0.18251,
+     "y": 0.81749
+    },
+    {
+     "x": 0.12667,
+     "y": 0.74945
+    },
+    {
+     "x": 0.08518,
+     "y": 0.67182
+    },
+    {
+     "x": 0.05963,
+     "y": 0.5876
+    },
+    {
+     "x": 0.051,
+     "y": 0.5
+    },
+    {
+     "x": 0.05963,
+     "y": 0.4124
+    },
+    {
+     "x": 0.08518,
+     "y": 0.32818
+    },
+    {
+     "x": 0.12667,
+     "y": 0.25055
+    },
+    {
+     "x": 0.18251,
+     "y": 0.18251
+    },
+    {
+     "x": 0.25055,
+     "y": 0.12667
+    },
+    {
+     "x": 0.32818,
+     "y": 0.08518
+    },
+    {
+     "x": 0.4124,
+     "y": 0.05963
+    },
+    {
+     "x": 0.5,
+     "y": 0.051
+    },
+    {
+     "x": 0.5876,
+     "y": 0.05963
+    },
+    {
+     "x": 0.67182,
+     "y": 0.08518
+    },
+    {
+     "x": 0.74945,
+     "y": 0.12667
+    },
+    {
+     "x": 0.81749,
+     "y": 0.18251
+    },
+    {
+     "x": 0.87333,
+     "y": 0.25055
+    },
+    {
+     "x": 0.91482,
+     "y": 0.32818
+    },
+    {
+     "x": 0.94037,
+     "y": 0.4124
+    }
+   ],
+   "view": "mating"
   },
   "12e0d1ce1e26": {
    "cavities": [
@@ -13916,6 +15316,467 @@
    ],
    "view": "wire-entry"
   },
+  "49d2d243dae4": {
+   "cavities": [
+    {
+     "label": "A",
+     "x": 0.56298,
+     "y": 0.10153
+    },
+    {
+     "label": "B",
+     "x": 0.68321,
+     "y": 0.14046
+    },
+    {
+     "label": "C",
+     "x": 0.78511,
+     "y": 0.21489
+    },
+    {
+     "label": "D",
+     "x": 0.85954,
+     "y": 0.31679
+    },
+    {
+     "label": "E",
+     "x": 0.89847,
+     "y": 0.43702
+    },
+    {
+     "label": "F",
+     "x": 0.89847,
+     "y": 0.56298
+    },
+    {
+     "label": "G",
+     "x": 0.85954,
+     "y": 0.68321
+    },
+    {
+     "label": "H",
+     "x": 0.78511,
+     "y": 0.78511
+    },
+    {
+     "label": "J",
+     "x": 0.68321,
+     "y": 0.85954
+    },
+    {
+     "label": "K",
+     "x": 0.56298,
+     "y": 0.89847
+    },
+    {
+     "label": "L",
+     "x": 0.43702,
+     "y": 0.89847
+    },
+    {
+     "label": "M",
+     "x": 0.31679,
+     "y": 0.85954
+    },
+    {
+     "label": "N",
+     "x": 0.21489,
+     "y": 0.78511
+    },
+    {
+     "label": "P",
+     "x": 0.14046,
+     "y": 0.68321
+    },
+    {
+     "label": "R",
+     "x": 0.10153,
+     "y": 0.56298
+    },
+    {
+     "label": "S",
+     "x": 0.10153,
+     "y": 0.43702
+    },
+    {
+     "label": "T",
+     "x": 0.14046,
+     "y": 0.31679
+    },
+    {
+     "label": "U",
+     "x": 0.21489,
+     "y": 0.21489
+    },
+    {
+     "label": "V",
+     "x": 0.31679,
+     "y": 0.14046
+    },
+    {
+     "label": "W",
+     "x": 0.43702,
+     "y": 0.10153
+    },
+    {
+     "label": "X",
+     "x": 0.5,
+     "y": 0.21412
+    },
+    {
+     "label": "Y",
+     "x": 0.62214,
+     "y": 0.25191
+    },
+    {
+     "label": "Z",
+     "x": 0.72481,
+     "y": 0.32634
+    },
+    {
+     "label": "a",
+     "x": 0.77137,
+     "y": 0.44466
+    },
+    {
+     "label": "b",
+     "x": 0.77137,
+     "y": 0.57176
+    },
+    {
+     "label": "c",
+     "x": 0.71031,
+     "y": 0.68321
+    },
+    {
+     "label": "d",
+     "x": 0.6084,
+     "y": 0.75687
+    },
+    {
+     "label": "e",
+     "x": 0.3916,
+     "y": 0.75687
+    },
+    {
+     "label": "f",
+     "x": 0.28969,
+     "y": 0.68321
+    },
+    {
+     "label": "g",
+     "x": 0.22863,
+     "y": 0.57176
+    },
+    {
+     "label": "h",
+     "x": 0.22863,
+     "y": 0.44466
+    },
+    {
+     "label": "i",
+     "x": 0.27519,
+     "y": 0.32634
+    },
+    {
+     "label": "j",
+     "x": 0.37786,
+     "y": 0.25191
+    },
+    {
+     "label": "k",
+     "x": 0.5,
+     "y": 0.34084
+    },
+    {
+     "label": "m",
+     "x": 0.61069,
+     "y": 0.45344
+    },
+    {
+     "label": "n",
+     "x": 0.60267,
+     "y": 0.60382
+    },
+    {
+     "label": "p",
+     "x": 0.5,
+     "y": 0.68321
+    },
+    {
+     "label": "q",
+     "x": 0.39733,
+     "y": 0.60382
+    },
+    {
+     "label": "r",
+     "x": 0.38931,
+     "y": 0.45344
+    }
+   ],
+   "insertOutline": [
+    {
+     "x": 0.91,
+     "y": 0.5
+    },
+    {
+     "x": 0.90212,
+     "y": 0.57999
+    },
+    {
+     "x": 0.87879,
+     "y": 0.6569
+    },
+    {
+     "x": 0.8409,
+     "y": 0.72778
+    },
+    {
+     "x": 0.78991,
+     "y": 0.78991
+    },
+    {
+     "x": 0.72778,
+     "y": 0.8409
+    },
+    {
+     "x": 0.6569,
+     "y": 0.87879
+    },
+    {
+     "x": 0.57999,
+     "y": 0.90212
+    },
+    {
+     "x": 0.5,
+     "y": 0.91
+    },
+    {
+     "x": 0.42001,
+     "y": 0.90212
+    },
+    {
+     "x": 0.3431,
+     "y": 0.87879
+    },
+    {
+     "x": 0.27222,
+     "y": 0.8409
+    },
+    {
+     "x": 0.21009,
+     "y": 0.78991
+    },
+    {
+     "x": 0.1591,
+     "y": 0.72778
+    },
+    {
+     "x": 0.12121,
+     "y": 0.6569
+    },
+    {
+     "x": 0.09788,
+     "y": 0.57999
+    },
+    {
+     "x": 0.09,
+     "y": 0.5
+    },
+    {
+     "x": 0.09788,
+     "y": 0.42001
+    },
+    {
+     "x": 0.12121,
+     "y": 0.3431
+    },
+    {
+     "x": 0.1591,
+     "y": 0.27222
+    },
+    {
+     "x": 0.21009,
+     "y": 0.21009
+    },
+    {
+     "x": 0.27222,
+     "y": 0.1591
+    },
+    {
+     "x": 0.3431,
+     "y": 0.12121
+    },
+    {
+     "x": 0.42001,
+     "y": 0.09788
+    },
+    {
+     "x": 0.5,
+     "y": 0.09
+    },
+    {
+     "x": 0.57999,
+     "y": 0.09788
+    },
+    {
+     "x": 0.6569,
+     "y": 0.12121
+    },
+    {
+     "x": 0.72778,
+     "y": 0.1591
+    },
+    {
+     "x": 0.78991,
+     "y": 0.21009
+    },
+    {
+     "x": 0.8409,
+     "y": 0.27222
+    },
+    {
+     "x": 0.87879,
+     "y": 0.3431
+    },
+    {
+     "x": 0.90212,
+     "y": 0.42001
+    }
+   ],
+   "keying": "Broad key up on the insert reference. Check exact keyed shell alignment separately.",
+   "outline": [
+    {
+     "x": 0.949,
+     "y": 0.5
+    },
+    {
+     "x": 0.94037,
+     "y": 0.5876
+    },
+    {
+     "x": 0.91482,
+     "y": 0.67182
+    },
+    {
+     "x": 0.87333,
+     "y": 0.74945
+    },
+    {
+     "x": 0.81749,
+     "y": 0.81749
+    },
+    {
+     "x": 0.74945,
+     "y": 0.87333
+    },
+    {
+     "x": 0.67182,
+     "y": 0.91482
+    },
+    {
+     "x": 0.5876,
+     "y": 0.94037
+    },
+    {
+     "x": 0.5,
+     "y": 0.949
+    },
+    {
+     "x": 0.4124,
+     "y": 0.94037
+    },
+    {
+     "x": 0.32818,
+     "y": 0.91482
+    },
+    {
+     "x": 0.25055,
+     "y": 0.87333
+    },
+    {
+     "x": 0.18251,
+     "y": 0.81749
+    },
+    {
+     "x": 0.12667,
+     "y": 0.74945
+    },
+    {
+     "x": 0.08518,
+     "y": 0.67182
+    },
+    {
+     "x": 0.05963,
+     "y": 0.5876
+    },
+    {
+     "x": 0.051,
+     "y": 0.5
+    },
+    {
+     "x": 0.05963,
+     "y": 0.4124
+    },
+    {
+     "x": 0.08518,
+     "y": 0.32818
+    },
+    {
+     "x": 0.12667,
+     "y": 0.25055
+    },
+    {
+     "x": 0.18251,
+     "y": 0.18251
+    },
+    {
+     "x": 0.25055,
+     "y": 0.12667
+    },
+    {
+     "x": 0.32818,
+     "y": 0.08518
+    },
+    {
+     "x": 0.4124,
+     "y": 0.05963
+    },
+    {
+     "x": 0.5,
+     "y": 0.051
+    },
+    {
+     "x": 0.5876,
+     "y": 0.05963
+    },
+    {
+     "x": 0.67182,
+     "y": 0.08518
+    },
+    {
+     "x": 0.74945,
+     "y": 0.12667
+    },
+    {
+     "x": 0.81749,
+     "y": 0.18251
+    },
+    {
+     "x": 0.87333,
+     "y": 0.25055
+    },
+    {
+     "x": 0.91482,
+     "y": 0.32818
+    },
+    {
+     "x": 0.94037,
+     "y": 0.4124
+    }
+   ],
+   "view": "mating"
+  },
   "4a9a6cc60c17": {
    "cavities": [
     {
@@ -17645,6 +19506,337 @@
    ],
    "view": "wire-entry"
   },
+  "6285c83d1ef2": {
+   "cavities": [
+    {
+     "label": "1",
+     "x": 0.5,
+     "y": 0.10532
+    },
+    {
+     "label": "2",
+     "x": 0.27021,
+     "y": 0.18085
+    },
+    {
+     "label": "3",
+     "x": 0.1266,
+     "y": 0.37872
+    },
+    {
+     "label": "4",
+     "x": 0.1266,
+     "y": 0.62128
+    },
+    {
+     "label": "5",
+     "x": 0.27021,
+     "y": 0.81915
+    },
+    {
+     "label": "6",
+     "x": 0.5,
+     "y": 0.89468
+    },
+    {
+     "label": "7",
+     "x": 0.72979,
+     "y": 0.81915
+    },
+    {
+     "label": "8",
+     "x": 0.8734,
+     "y": 0.62128
+    },
+    {
+     "label": "9",
+     "x": 0.8734,
+     "y": 0.37872
+    },
+    {
+     "label": "10",
+     "x": 0.72979,
+     "y": 0.18085
+    },
+    {
+     "label": "11",
+     "x": 0.5,
+     "y": 0.34894
+    },
+    {
+     "label": "12",
+     "x": 0.36809,
+     "y": 0.59468
+    },
+    {
+     "label": "13",
+     "x": 0.63191,
+     "y": 0.59468
+    }
+   ],
+   "insertOutline": [
+    {
+     "x": 0.91,
+     "y": 0.5
+    },
+    {
+     "x": 0.90212,
+     "y": 0.57999
+    },
+    {
+     "x": 0.87879,
+     "y": 0.6569
+    },
+    {
+     "x": 0.8409,
+     "y": 0.72778
+    },
+    {
+     "x": 0.78991,
+     "y": 0.78991
+    },
+    {
+     "x": 0.72778,
+     "y": 0.8409
+    },
+    {
+     "x": 0.6569,
+     "y": 0.87879
+    },
+    {
+     "x": 0.57999,
+     "y": 0.90212
+    },
+    {
+     "x": 0.5,
+     "y": 0.91
+    },
+    {
+     "x": 0.42001,
+     "y": 0.90212
+    },
+    {
+     "x": 0.3431,
+     "y": 0.87879
+    },
+    {
+     "x": 0.27222,
+     "y": 0.8409
+    },
+    {
+     "x": 0.21009,
+     "y": 0.78991
+    },
+    {
+     "x": 0.1591,
+     "y": 0.72778
+    },
+    {
+     "x": 0.12121,
+     "y": 0.6569
+    },
+    {
+     "x": 0.09788,
+     "y": 0.57999
+    },
+    {
+     "x": 0.09,
+     "y": 0.5
+    },
+    {
+     "x": 0.09788,
+     "y": 0.42001
+    },
+    {
+     "x": 0.12121,
+     "y": 0.3431
+    },
+    {
+     "x": 0.1591,
+     "y": 0.27222
+    },
+    {
+     "x": 0.21009,
+     "y": 0.21009
+    },
+    {
+     "x": 0.27222,
+     "y": 0.1591
+    },
+    {
+     "x": 0.3431,
+     "y": 0.12121
+    },
+    {
+     "x": 0.42001,
+     "y": 0.09788
+    },
+    {
+     "x": 0.5,
+     "y": 0.09
+    },
+    {
+     "x": 0.57999,
+     "y": 0.09788
+    },
+    {
+     "x": 0.6569,
+     "y": 0.12121
+    },
+    {
+     "x": 0.72778,
+     "y": 0.1591
+    },
+    {
+     "x": 0.78991,
+     "y": 0.21009
+    },
+    {
+     "x": 0.8409,
+     "y": 0.27222
+    },
+    {
+     "x": 0.87879,
+     "y": 0.3431
+    },
+    {
+     "x": 0.90212,
+     "y": 0.42001
+    }
+   ],
+   "keying": "Broad key up on the insert reference. Check exact keyed shell alignment separately.",
+   "outline": [
+    {
+     "x": 0.949,
+     "y": 0.5
+    },
+    {
+     "x": 0.94037,
+     "y": 0.5876
+    },
+    {
+     "x": 0.91482,
+     "y": 0.67182
+    },
+    {
+     "x": 0.87333,
+     "y": 0.74945
+    },
+    {
+     "x": 0.81749,
+     "y": 0.81749
+    },
+    {
+     "x": 0.74945,
+     "y": 0.87333
+    },
+    {
+     "x": 0.67182,
+     "y": 0.91482
+    },
+    {
+     "x": 0.5876,
+     "y": 0.94037
+    },
+    {
+     "x": 0.5,
+     "y": 0.949
+    },
+    {
+     "x": 0.4124,
+     "y": 0.94037
+    },
+    {
+     "x": 0.32818,
+     "y": 0.91482
+    },
+    {
+     "x": 0.25055,
+     "y": 0.87333
+    },
+    {
+     "x": 0.18251,
+     "y": 0.81749
+    },
+    {
+     "x": 0.12667,
+     "y": 0.74945
+    },
+    {
+     "x": 0.08518,
+     "y": 0.67182
+    },
+    {
+     "x": 0.05963,
+     "y": 0.5876
+    },
+    {
+     "x": 0.051,
+     "y": 0.5
+    },
+    {
+     "x": 0.05963,
+     "y": 0.4124
+    },
+    {
+     "x": 0.08518,
+     "y": 0.32818
+    },
+    {
+     "x": 0.12667,
+     "y": 0.25055
+    },
+    {
+     "x": 0.18251,
+     "y": 0.18251
+    },
+    {
+     "x": 0.25055,
+     "y": 0.12667
+    },
+    {
+     "x": 0.32818,
+     "y": 0.08518
+    },
+    {
+     "x": 0.4124,
+     "y": 0.05963
+    },
+    {
+     "x": 0.5,
+     "y": 0.051
+    },
+    {
+     "x": 0.5876,
+     "y": 0.05963
+    },
+    {
+     "x": 0.67182,
+     "y": 0.08518
+    },
+    {
+     "x": 0.74945,
+     "y": 0.12667
+    },
+    {
+     "x": 0.81749,
+     "y": 0.18251
+    },
+    {
+     "x": 0.87333,
+     "y": 0.25055
+    },
+    {
+     "x": 0.91482,
+     "y": 0.32818
+    },
+    {
+     "x": 0.94037,
+     "y": 0.4124
+    }
+   ],
+   "view": "mating"
+  },
   "62f82b3f2ac8": {
    "cavities": [
     {
@@ -18707,6 +20899,382 @@
     }
    ],
    "view": "wire-entry"
+  },
+  "71297b8cf707": {
+   "cavities": [
+    {
+     "label": "1",
+     "x": 0.41231,
+     "y": 0.11538
+    },
+    {
+     "label": "2",
+     "x": 0.25385,
+     "y": 0.19154
+    },
+    {
+     "label": "3",
+     "x": 0.14462,
+     "y": 0.32769
+    },
+    {
+     "label": "4",
+     "x": 0.10308,
+     "y": 0.5
+    },
+    {
+     "label": "5",
+     "x": 0.14462,
+     "y": 0.67231
+    },
+    {
+     "label": "6",
+     "x": 0.25385,
+     "y": 0.80846
+    },
+    {
+     "label": "7",
+     "x": 0.41231,
+     "y": 0.88462
+    },
+    {
+     "label": "8",
+     "x": 0.58769,
+     "y": 0.88462
+    },
+    {
+     "label": "9",
+     "x": 0.74615,
+     "y": 0.80846
+    },
+    {
+     "label": "10",
+     "x": 0.85538,
+     "y": 0.67231
+    },
+    {
+     "label": "11",
+     "x": 0.89692,
+     "y": 0.5
+    },
+    {
+     "label": "12",
+     "x": 0.85538,
+     "y": 0.32769
+    },
+    {
+     "label": "13",
+     "x": 0.74615,
+     "y": 0.19154
+    },
+    {
+     "label": "14",
+     "x": 0.58769,
+     "y": 0.11538
+    },
+    {
+     "label": "15",
+     "x": 0.41231,
+     "y": 0.29077
+    },
+    {
+     "label": "16",
+     "x": 0.27154,
+     "y": 0.44923
+    },
+    {
+     "label": "17",
+     "x": 0.31846,
+     "y": 0.64692
+    },
+    {
+     "label": "18",
+     "x": 0.5,
+     "y": 0.73462
+    },
+    {
+     "label": "19",
+     "x": 0.68154,
+     "y": 0.64692
+    },
+    {
+     "label": "20",
+     "x": 0.72846,
+     "y": 0.44923
+    },
+    {
+     "label": "21",
+     "x": 0.58769,
+     "y": 0.29077
+    },
+    {
+     "label": "22",
+     "x": 0.5,
+     "y": 0.55846
+    }
+   ],
+   "insertOutline": [
+    {
+     "x": 0.91,
+     "y": 0.5
+    },
+    {
+     "x": 0.90212,
+     "y": 0.57999
+    },
+    {
+     "x": 0.87879,
+     "y": 0.6569
+    },
+    {
+     "x": 0.8409,
+     "y": 0.72778
+    },
+    {
+     "x": 0.78991,
+     "y": 0.78991
+    },
+    {
+     "x": 0.72778,
+     "y": 0.8409
+    },
+    {
+     "x": 0.6569,
+     "y": 0.87879
+    },
+    {
+     "x": 0.57999,
+     "y": 0.90212
+    },
+    {
+     "x": 0.5,
+     "y": 0.91
+    },
+    {
+     "x": 0.42001,
+     "y": 0.90212
+    },
+    {
+     "x": 0.3431,
+     "y": 0.87879
+    },
+    {
+     "x": 0.27222,
+     "y": 0.8409
+    },
+    {
+     "x": 0.21009,
+     "y": 0.78991
+    },
+    {
+     "x": 0.1591,
+     "y": 0.72778
+    },
+    {
+     "x": 0.12121,
+     "y": 0.6569
+    },
+    {
+     "x": 0.09788,
+     "y": 0.57999
+    },
+    {
+     "x": 0.09,
+     "y": 0.5
+    },
+    {
+     "x": 0.09788,
+     "y": 0.42001
+    },
+    {
+     "x": 0.12121,
+     "y": 0.3431
+    },
+    {
+     "x": 0.1591,
+     "y": 0.27222
+    },
+    {
+     "x": 0.21009,
+     "y": 0.21009
+    },
+    {
+     "x": 0.27222,
+     "y": 0.1591
+    },
+    {
+     "x": 0.3431,
+     "y": 0.12121
+    },
+    {
+     "x": 0.42001,
+     "y": 0.09788
+    },
+    {
+     "x": 0.5,
+     "y": 0.09
+    },
+    {
+     "x": 0.57999,
+     "y": 0.09788
+    },
+    {
+     "x": 0.6569,
+     "y": 0.12121
+    },
+    {
+     "x": 0.72778,
+     "y": 0.1591
+    },
+    {
+     "x": 0.78991,
+     "y": 0.21009
+    },
+    {
+     "x": 0.8409,
+     "y": 0.27222
+    },
+    {
+     "x": 0.87879,
+     "y": 0.3431
+    },
+    {
+     "x": 0.90212,
+     "y": 0.42001
+    }
+   ],
+   "keying": "Broad key up on the insert reference. Check exact keyed shell alignment separately.",
+   "outline": [
+    {
+     "x": 0.949,
+     "y": 0.5
+    },
+    {
+     "x": 0.94037,
+     "y": 0.5876
+    },
+    {
+     "x": 0.91482,
+     "y": 0.67182
+    },
+    {
+     "x": 0.87333,
+     "y": 0.74945
+    },
+    {
+     "x": 0.81749,
+     "y": 0.81749
+    },
+    {
+     "x": 0.74945,
+     "y": 0.87333
+    },
+    {
+     "x": 0.67182,
+     "y": 0.91482
+    },
+    {
+     "x": 0.5876,
+     "y": 0.94037
+    },
+    {
+     "x": 0.5,
+     "y": 0.949
+    },
+    {
+     "x": 0.4124,
+     "y": 0.94037
+    },
+    {
+     "x": 0.32818,
+     "y": 0.91482
+    },
+    {
+     "x": 0.25055,
+     "y": 0.87333
+    },
+    {
+     "x": 0.18251,
+     "y": 0.81749
+    },
+    {
+     "x": 0.12667,
+     "y": 0.74945
+    },
+    {
+     "x": 0.08518,
+     "y": 0.67182
+    },
+    {
+     "x": 0.05963,
+     "y": 0.5876
+    },
+    {
+     "x": 0.051,
+     "y": 0.5
+    },
+    {
+     "x": 0.05963,
+     "y": 0.4124
+    },
+    {
+     "x": 0.08518,
+     "y": 0.32818
+    },
+    {
+     "x": 0.12667,
+     "y": 0.25055
+    },
+    {
+     "x": 0.18251,
+     "y": 0.18251
+    },
+    {
+     "x": 0.25055,
+     "y": 0.12667
+    },
+    {
+     "x": 0.32818,
+     "y": 0.08518
+    },
+    {
+     "x": 0.4124,
+     "y": 0.05963
+    },
+    {
+     "x": 0.5,
+     "y": 0.051
+    },
+    {
+     "x": 0.5876,
+     "y": 0.05963
+    },
+    {
+     "x": 0.67182,
+     "y": 0.08518
+    },
+    {
+     "x": 0.74945,
+     "y": 0.12667
+    },
+    {
+     "x": 0.81749,
+     "y": 0.18251
+    },
+    {
+     "x": 0.87333,
+     "y": 0.25055
+    },
+    {
+     "x": 0.91482,
+     "y": 0.32818
+    },
+    {
+     "x": 0.94037,
+     "y": 0.4124
+    }
+   ],
+   "view": "mating"
   },
   "718be60b60db": {
    "cavities": [
@@ -28667,6 +31235,332 @@
     }
    ],
    "view": "wire-entry"
+  },
+  "a7342b0ed9ae": {
+   "cavities": [
+    {
+     "label": "A",
+     "x": 0.39355,
+     "y": 0.11677
+    },
+    {
+     "label": "B",
+     "x": 0.20839,
+     "y": 0.20839
+    },
+    {
+     "label": "C",
+     "x": 0.12323,
+     "y": 0.53742
+    },
+    {
+     "label": "D",
+     "x": 0.20839,
+     "y": 0.79161
+    },
+    {
+     "label": "E",
+     "x": 0.39355,
+     "y": 0.88323
+    },
+    {
+     "label": "F",
+     "x": 0.64581,
+     "y": 0.88516
+    },
+    {
+     "label": "G",
+     "x": 0.83935,
+     "y": 0.65548
+    },
+    {
+     "label": "H",
+     "x": 0.88323,
+     "y": 0.39355
+    },
+    {
+     "label": "J",
+     "x": 0.79161,
+     "y": 0.20839
+    },
+    {
+     "label": "K",
+     "x": 0.60645,
+     "y": 0.11677
+    },
+    {
+     "label": "L",
+     "x": 0.57677,
+     "y": 0.3671
+    },
+    {
+     "label": "M",
+     "x": 0.42323,
+     "y": 0.6329
+    }
+   ],
+   "insertOutline": [
+    {
+     "x": 0.91,
+     "y": 0.5
+    },
+    {
+     "x": 0.90212,
+     "y": 0.57999
+    },
+    {
+     "x": 0.87879,
+     "y": 0.6569
+    },
+    {
+     "x": 0.8409,
+     "y": 0.72778
+    },
+    {
+     "x": 0.78991,
+     "y": 0.78991
+    },
+    {
+     "x": 0.72778,
+     "y": 0.8409
+    },
+    {
+     "x": 0.6569,
+     "y": 0.87879
+    },
+    {
+     "x": 0.57999,
+     "y": 0.90212
+    },
+    {
+     "x": 0.5,
+     "y": 0.91
+    },
+    {
+     "x": 0.42001,
+     "y": 0.90212
+    },
+    {
+     "x": 0.3431,
+     "y": 0.87879
+    },
+    {
+     "x": 0.27222,
+     "y": 0.8409
+    },
+    {
+     "x": 0.21009,
+     "y": 0.78991
+    },
+    {
+     "x": 0.1591,
+     "y": 0.72778
+    },
+    {
+     "x": 0.12121,
+     "y": 0.6569
+    },
+    {
+     "x": 0.09788,
+     "y": 0.57999
+    },
+    {
+     "x": 0.09,
+     "y": 0.5
+    },
+    {
+     "x": 0.09788,
+     "y": 0.42001
+    },
+    {
+     "x": 0.12121,
+     "y": 0.3431
+    },
+    {
+     "x": 0.1591,
+     "y": 0.27222
+    },
+    {
+     "x": 0.21009,
+     "y": 0.21009
+    },
+    {
+     "x": 0.27222,
+     "y": 0.1591
+    },
+    {
+     "x": 0.3431,
+     "y": 0.12121
+    },
+    {
+     "x": 0.42001,
+     "y": 0.09788
+    },
+    {
+     "x": 0.5,
+     "y": 0.09
+    },
+    {
+     "x": 0.57999,
+     "y": 0.09788
+    },
+    {
+     "x": 0.6569,
+     "y": 0.12121
+    },
+    {
+     "x": 0.72778,
+     "y": 0.1591
+    },
+    {
+     "x": 0.78991,
+     "y": 0.21009
+    },
+    {
+     "x": 0.8409,
+     "y": 0.27222
+    },
+    {
+     "x": 0.87879,
+     "y": 0.3431
+    },
+    {
+     "x": 0.90212,
+     "y": 0.42001
+    }
+   ],
+   "keying": "Broad key up on the insert reference. Check exact keyed shell alignment separately.",
+   "outline": [
+    {
+     "x": 0.949,
+     "y": 0.5
+    },
+    {
+     "x": 0.94037,
+     "y": 0.5876
+    },
+    {
+     "x": 0.91482,
+     "y": 0.67182
+    },
+    {
+     "x": 0.87333,
+     "y": 0.74945
+    },
+    {
+     "x": 0.81749,
+     "y": 0.81749
+    },
+    {
+     "x": 0.74945,
+     "y": 0.87333
+    },
+    {
+     "x": 0.67182,
+     "y": 0.91482
+    },
+    {
+     "x": 0.5876,
+     "y": 0.94037
+    },
+    {
+     "x": 0.5,
+     "y": 0.949
+    },
+    {
+     "x": 0.4124,
+     "y": 0.94037
+    },
+    {
+     "x": 0.32818,
+     "y": 0.91482
+    },
+    {
+     "x": 0.25055,
+     "y": 0.87333
+    },
+    {
+     "x": 0.18251,
+     "y": 0.81749
+    },
+    {
+     "x": 0.12667,
+     "y": 0.74945
+    },
+    {
+     "x": 0.08518,
+     "y": 0.67182
+    },
+    {
+     "x": 0.05963,
+     "y": 0.5876
+    },
+    {
+     "x": 0.051,
+     "y": 0.5
+    },
+    {
+     "x": 0.05963,
+     "y": 0.4124
+    },
+    {
+     "x": 0.08518,
+     "y": 0.32818
+    },
+    {
+     "x": 0.12667,
+     "y": 0.25055
+    },
+    {
+     "x": 0.18251,
+     "y": 0.18251
+    },
+    {
+     "x": 0.25055,
+     "y": 0.12667
+    },
+    {
+     "x": 0.32818,
+     "y": 0.08518
+    },
+    {
+     "x": 0.4124,
+     "y": 0.05963
+    },
+    {
+     "x": 0.5,
+     "y": 0.051
+    },
+    {
+     "x": 0.5876,
+     "y": 0.05963
+    },
+    {
+     "x": 0.67182,
+     "y": 0.08518
+    },
+    {
+     "x": 0.74945,
+     "y": 0.12667
+    },
+    {
+     "x": 0.81749,
+     "y": 0.18251
+    },
+    {
+     "x": 0.87333,
+     "y": 0.25055
+    },
+    {
+     "x": 0.91482,
+     "y": 0.32818
+    },
+    {
+     "x": 0.94037,
+     "y": 0.4124
+    }
+   ],
+   "view": "mating"
   },
   "a8864e5d13e1": {
    "cavities": [
@@ -42178,6 +45072,302 @@
    ],
    "view": "mating"
   },
+  "f525ca251f0d": {
+   "cavities": [
+    {
+     "label": "A",
+     "x": 0.5,
+     "y": 0.14894
+    },
+    {
+     "label": "B",
+     "x": 0.14894,
+     "y": 0.5
+    },
+    {
+     "label": "C",
+     "x": 0.32447,
+     "y": 0.80532
+    },
+    {
+     "label": "D",
+     "x": 0.67553,
+     "y": 0.80532
+    },
+    {
+     "label": "E",
+     "x": 0.85106,
+     "y": 0.5
+    },
+    {
+     "label": "F",
+     "x": 0.5,
+     "y": 0.5
+    }
+   ],
+   "insertOutline": [
+    {
+     "x": 0.91,
+     "y": 0.5
+    },
+    {
+     "x": 0.90212,
+     "y": 0.57999
+    },
+    {
+     "x": 0.87879,
+     "y": 0.6569
+    },
+    {
+     "x": 0.8409,
+     "y": 0.72778
+    },
+    {
+     "x": 0.78991,
+     "y": 0.78991
+    },
+    {
+     "x": 0.72778,
+     "y": 0.8409
+    },
+    {
+     "x": 0.6569,
+     "y": 0.87879
+    },
+    {
+     "x": 0.57999,
+     "y": 0.90212
+    },
+    {
+     "x": 0.5,
+     "y": 0.91
+    },
+    {
+     "x": 0.42001,
+     "y": 0.90212
+    },
+    {
+     "x": 0.3431,
+     "y": 0.87879
+    },
+    {
+     "x": 0.27222,
+     "y": 0.8409
+    },
+    {
+     "x": 0.21009,
+     "y": 0.78991
+    },
+    {
+     "x": 0.1591,
+     "y": 0.72778
+    },
+    {
+     "x": 0.12121,
+     "y": 0.6569
+    },
+    {
+     "x": 0.09788,
+     "y": 0.57999
+    },
+    {
+     "x": 0.09,
+     "y": 0.5
+    },
+    {
+     "x": 0.09788,
+     "y": 0.42001
+    },
+    {
+     "x": 0.12121,
+     "y": 0.3431
+    },
+    {
+     "x": 0.1591,
+     "y": 0.27222
+    },
+    {
+     "x": 0.21009,
+     "y": 0.21009
+    },
+    {
+     "x": 0.27222,
+     "y": 0.1591
+    },
+    {
+     "x": 0.3431,
+     "y": 0.12121
+    },
+    {
+     "x": 0.42001,
+     "y": 0.09788
+    },
+    {
+     "x": 0.5,
+     "y": 0.09
+    },
+    {
+     "x": 0.57999,
+     "y": 0.09788
+    },
+    {
+     "x": 0.6569,
+     "y": 0.12121
+    },
+    {
+     "x": 0.72778,
+     "y": 0.1591
+    },
+    {
+     "x": 0.78991,
+     "y": 0.21009
+    },
+    {
+     "x": 0.8409,
+     "y": 0.27222
+    },
+    {
+     "x": 0.87879,
+     "y": 0.3431
+    },
+    {
+     "x": 0.90212,
+     "y": 0.42001
+    }
+   ],
+   "keying": "Broad key up on the insert reference. Check exact keyed shell alignment separately.",
+   "outline": [
+    {
+     "x": 0.949,
+     "y": 0.5
+    },
+    {
+     "x": 0.94037,
+     "y": 0.5876
+    },
+    {
+     "x": 0.91482,
+     "y": 0.67182
+    },
+    {
+     "x": 0.87333,
+     "y": 0.74945
+    },
+    {
+     "x": 0.81749,
+     "y": 0.81749
+    },
+    {
+     "x": 0.74945,
+     "y": 0.87333
+    },
+    {
+     "x": 0.67182,
+     "y": 0.91482
+    },
+    {
+     "x": 0.5876,
+     "y": 0.94037
+    },
+    {
+     "x": 0.5,
+     "y": 0.949
+    },
+    {
+     "x": 0.4124,
+     "y": 0.94037
+    },
+    {
+     "x": 0.32818,
+     "y": 0.91482
+    },
+    {
+     "x": 0.25055,
+     "y": 0.87333
+    },
+    {
+     "x": 0.18251,
+     "y": 0.81749
+    },
+    {
+     "x": 0.12667,
+     "y": 0.74945
+    },
+    {
+     "x": 0.08518,
+     "y": 0.67182
+    },
+    {
+     "x": 0.05963,
+     "y": 0.5876
+    },
+    {
+     "x": 0.051,
+     "y": 0.5
+    },
+    {
+     "x": 0.05963,
+     "y": 0.4124
+    },
+    {
+     "x": 0.08518,
+     "y": 0.32818
+    },
+    {
+     "x": 0.12667,
+     "y": 0.25055
+    },
+    {
+     "x": 0.18251,
+     "y": 0.18251
+    },
+    {
+     "x": 0.25055,
+     "y": 0.12667
+    },
+    {
+     "x": 0.32818,
+     "y": 0.08518
+    },
+    {
+     "x": 0.4124,
+     "y": 0.05963
+    },
+    {
+     "x": 0.5,
+     "y": 0.051
+    },
+    {
+     "x": 0.5876,
+     "y": 0.05963
+    },
+    {
+     "x": 0.67182,
+     "y": 0.08518
+    },
+    {
+     "x": 0.74945,
+     "y": 0.12667
+    },
+    {
+     "x": 0.81749,
+     "y": 0.18251
+    },
+    {
+     "x": 0.87333,
+     "y": 0.25055
+    },
+    {
+     "x": 0.91482,
+     "y": 0.32818
+    },
+    {
+     "x": 0.94037,
+     "y": 0.4124
+    }
+   ],
+   "view": "mating"
+  },
   "f55fc9bc4e39": {
    "cavities": [
     {
@@ -45458,6 +48648,7 @@
   },
   "8STA10235SN": {
    "cavityCount": 3,
+   "contactProfile": "Eaton-uniform-c9b3ffe6",
    "contacts": "female",
    "family": "SOURIAU 8STA",
    "keyCode": "N",
@@ -45490,6 +48681,7 @@
   },
   "8STA10435PN": {
    "cavityCount": 3,
+   "contactProfile": "Eaton-uniform-c9b3ffe6",
    "contacts": "male",
    "family": "SOURIAU 8STA",
    "keyCode": "N",
@@ -45522,6 +48714,7 @@
   },
   "8STA11022SN": {
    "cavityCount": 4,
+   "contactProfile": "Eaton-uniform-eea00bb6",
    "contacts": "female",
    "family": "SOURIAU 8STA",
    "keyCode": "N",
@@ -45555,6 +48748,7 @@
   },
   "8STA11235SN": {
    "cavityCount": 22,
+   "contactProfile": "Eaton-uniform-ee0b43b1",
    "contacts": "female",
    "family": "SOURIAU 8STA",
    "keyCode": "N",
@@ -45703,6 +48897,7 @@
   },
   "8STA11497PN": {
    "cavityCount": 12,
+   "contactProfile": "Eaton-14-97-29b4db78",
    "contacts": "male",
    "family": "SOURIAU 8STA",
    "keyCode": "N",
@@ -45745,6 +48940,7 @@
   },
   "8STA12020SN": {
    "cavityCount": 20,
+   "contactProfile": "Eaton-20-20-7436f5a2",
    "contacts": "female",
    "family": "SOURIAU 8STA",
    "keyCode": "N",
@@ -45795,6 +48991,7 @@
   },
   "8STA12072SE": {
    "cavityCount": 8,
+   "contactProfile": "Eaton-20-72-aa128312",
    "contacts": "female",
    "family": "SOURIAU 8STA",
    "keyCode": "E",
@@ -45867,6 +49064,7 @@
   },
   "8STA21235PN": {
    "cavityCount": 22,
+   "contactProfile": "Eaton-uniform-ee0b43b1",
    "contacts": "male",
    "family": "SOURIAU 8STA",
    "keyCode": "N",
@@ -46048,6 +49246,7 @@
   },
   "8STA60435SN": {
    "cavityCount": 3,
+   "contactProfile": "Eaton-uniform-c9b3ffe6",
    "contacts": "female",
    "family": "SOURIAU 8STA",
    "keyCode": "N",
@@ -46148,6 +49347,7 @@
   },
   "8STA60635SA": {
    "cavityCount": 5,
+   "contactProfile": "Eaton-uniform-62429714",
    "contacts": "female",
    "family": "SOURIAU 8STA",
    "keyCode": "A",
@@ -46182,6 +49382,7 @@
   },
   "8STA60635SN": {
    "cavityCount": 5,
+   "contactProfile": "Eaton-uniform-62429714",
    "contacts": "female",
    "family": "SOURIAU 8STA",
    "keyCode": "N",
@@ -46251,6 +49452,7 @@
   },
   "8STA60835SN": {
    "cavityCount": 6,
+   "contactProfile": "Eaton-uniform-3f24140f",
    "contacts": "female",
    "family": "SOURIAU 8STA",
    "keyCode": "N",
@@ -46286,6 +49488,7 @@
   },
   "8STA60898SN": {
    "cavityCount": 3,
+   "contactProfile": "Eaton-uniform-965d916a",
    "contacts": "female",
    "family": "SOURIAU 8STA",
    "keyCode": "N",
@@ -46351,6 +49554,7 @@
   },
   "8STA61035PB": {
    "cavityCount": 13,
+   "contactProfile": "Eaton-uniform-092f88f8",
    "contacts": "male",
    "family": "SOURIAU 8STA",
    "keyCode": "B",
@@ -46393,6 +49597,7 @@
   },
   "8STA61035PN": {
    "cavityCount": 13,
+   "contactProfile": "Eaton-uniform-092f88f8",
    "contacts": "male",
    "family": "SOURIAU 8STA",
    "keyCode": "N",
@@ -46435,6 +49640,7 @@
   },
   "8STA61035SN": {
    "cavityCount": 13,
+   "contactProfile": "Eaton-uniform-092f88f8",
    "contacts": "female",
    "family": "SOURIAU 8STA",
    "keyCode": "N",
@@ -46477,6 +49683,7 @@
   },
   "8STA61235SN": {
    "cavityCount": 22,
+   "contactProfile": "Eaton-uniform-ee0b43b1",
    "contacts": "female",
    "family": "SOURIAU 8STA",
    "keyCode": "N",
@@ -46528,6 +49735,7 @@
   },
   "8STA61298PN": {
    "cavityCount": 10,
+   "contactProfile": "Eaton-uniform-dbce39e5",
    "contacts": "male",
    "family": "SOURIAU 8STA",
    "keyCode": "N",
@@ -46567,6 +49775,7 @@
   },
   "8STA61298SN": {
    "cavityCount": 10,
+   "contactProfile": "Eaton-uniform-dbce39e5",
    "contacts": "female",
    "family": "SOURIAU 8STA",
    "keyCode": "N",
@@ -46606,6 +49815,7 @@
   },
   "8STA61435PN": {
    "cavityCount": 37,
+   "contactProfile": "Eaton-uniform-6852025f",
    "contacts": "male",
    "family": "SOURIAU 8STA",
    "keyCode": "N",
@@ -46672,6 +49882,7 @@
   },
   "8STA61497PN": {
    "cavityCount": 12,
+   "contactProfile": "Eaton-14-97-29b4db78",
    "contacts": "male",
    "family": "SOURIAU 8STA",
    "keyCode": "N",
@@ -46714,6 +49925,7 @@
   },
   "8STA61608SE": {
    "cavityCount": 8,
+   "contactProfile": "Eaton-uniform-78f9518d",
    "contacts": "female",
    "family": "SOURIAU 8STA",
    "keyCode": "E",
@@ -46751,6 +49963,7 @@
   },
   "8STA61620PN": {
    "cavityCount": 20,
+   "contactProfile": "Eaton-16-20-58f7be85",
    "contacts": "male",
    "family": "SOURIAU 8STA",
    "keyCode": "N",
@@ -46801,6 +50014,7 @@
   },
   "8STA61622SN": {
    "cavityCount": 4,
+   "contactProfile": "Eaton-16-22-2120efa2",
    "contacts": "female",
    "family": "SOURIAU 8STA",
    "keyCode": "N",
@@ -46878,8 +50092,82 @@
    },
    "type": "connector"
   },
+  "8STA62039PN": {
+   "category": "connectors",
+   "cavityCount": 39,
+   "contactProfile": "Eaton-20-39-7fd488b6",
+   "contacts": "male",
+   "family": "SOURIAU 8STA",
+   "keyCode": "N",
+   "labels": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "J",
+    "K",
+    "L",
+    "M",
+    "N",
+    "P",
+    "R",
+    "S",
+    "T",
+    "U",
+    "V",
+    "W",
+    "X",
+    "Y",
+    "Z",
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "f",
+    "g",
+    "h",
+    "i",
+    "j",
+    "k",
+    "m",
+    "n",
+    "p",
+    "q",
+    "r"
+   ],
+   "manufacturer": "Eaton",
+   "map": "49d2d243dae4",
+   "mode": "insert",
+   "scope": {
+    "insertLayout": "39",
+    "publishedCountsByContactSize": {
+     "16": 2,
+     "20": 37
+    },
+    "shellSize": "20"
+   },
+   "source": {
+    "authority": "manufacturer",
+    "corroboratingSources": [
+     {
+      "url": "https://www.eaton.com/content/dam/eaton/products/wiring-devices-and-connectivity/connectors-cable-assemblies/8sta-series-lightweight-miniature-connector/eaton-souriau-pc-tail-contacts-connector-8STA-datasheet-en-us.pdf#page=16"
+     }
+    ],
+    "kind": "drawing",
+    "locator": "TF700-11 p.10, male front 20-39. Case and centers corroborated by 8STA PC Tail p.16.",
+    "title": "SOURIAU 8STA insert arrangement",
+    "url": "https://www.eaton.com/content/dam/eaton/products/wiring-devices-and-connectivity/connectors-cable-assemblies/8sta-series-lightweight-miniature-connector/eaton-motorsport-souriau-connectors-catalog-tf700-11-en-us.pdf#page=10"
+   },
+   "type": "connector"
+  },
   "8STA71004PN": {
    "cavityCount": 4,
+   "contactProfile": "Eaton-uniform-d343db5f",
    "contacts": "male",
    "family": "SOURIAU 8STA",
    "keyCode": "N",
@@ -46913,6 +50201,7 @@
   },
   "8STA71022PN": {
    "cavityCount": 4,
+   "contactProfile": "Eaton-uniform-eea00bb6",
    "contacts": "male",
    "family": "SOURIAU 8STA",
    "keyCode": "N",
@@ -46946,6 +50235,7 @@
   },
   "8STA71035SN": {
    "cavityCount": 13,
+   "contactProfile": "Eaton-uniform-092f88f8",
    "contacts": "female",
    "family": "SOURIAU 8STA",
    "keyCode": "N",
@@ -47294,6 +50584,85 @@
    },
    "type": "header"
   },
+  "AS610-35SN": {
+   "category": "connectors",
+   "cavityCount": 13,
+   "contactProfile": "TE-AS-10-35-3a734505",
+   "contacts": "female",
+   "family": "DEUTSCH AS Standard",
+   "keyCode": "N",
+   "labels": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13"
+   ],
+   "manufacturer": "TE Connectivity",
+   "map": "6285c83d1ef2",
+   "mode": "insert",
+   "scope": {
+    "arrangement": "10-35",
+    "shellSize": 10
+   },
+   "source": {
+    "authority": "manufacturer",
+    "corroboratingSources": [
+     {
+      "url": "https://landandmaritimeapps.dla.mil/Downloads/MilSpec/Docs/MIL-STD-1560/std1560.pdf#page=183"
+     }
+    ],
+    "kind": "drawing",
+    "locator": "TE AS Standard printed pp. 22-23, 10-35; p. 33 exact mating socket. MIL-STD-1560C Change 3 pp. 8/183, socket reverse.",
+    "title": "DEUTSCH AS Standard insert arrangement",
+    "url": "https://cdn.wirecare.com/assets/pdfs/pages/customer-service/catalog-deutsch-autosport.pdf#page=12"
+   },
+   "type": "connector"
+  },
+  "AS610-98SN": {
+   "category": "connectors",
+   "cavityCount": 6,
+   "contactProfile": "TE-AS-10-98-56c183c4",
+   "contacts": "female",
+   "family": "DEUTSCH AS Standard",
+   "keyCode": "N",
+   "labels": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F"
+   ],
+   "manufacturer": "TE Connectivity",
+   "map": "f525ca251f0d",
+   "mode": "insert",
+   "scope": {
+    "arrangement": "10-98",
+    "shellSize": 10
+   },
+   "source": {
+    "authority": "manufacturer",
+    "corroboratingSources": [
+     {
+      "url": "https://landandmaritimeapps.dla.mil/Downloads/MilSpec/Docs/MIL-STD-1560/std1560.pdf#page=184"
+     }
+    ],
+    "kind": "drawing",
+    "locator": "TE AS Standard printed pp. 22-23, 10-98; p. 33 exact mating socket. MIL-STD-1560C Change 3 pp. 8/184, socket reverse.",
+    "title": "DEUTSCH AS Standard insert arrangement",
+    "url": "https://cdn.wirecare.com/assets/pdfs/pages/customer-service/catalog-deutsch-autosport.pdf#page=12"
+   },
+   "type": "connector"
+  },
   "AS612-04SN": {
    "cavityCount": 4,
    "contacts": "female",
@@ -47342,6 +50711,140 @@
     "revision": "3rd edition, 03/17",
     "title": "TE Connectivity DEUTSCH Autosport technical manual",
     "url": "https://www.s-motorsport.com/docs/Deutsch_Autosport_connector_Technical_Manual.pdf#page=18"
+   },
+   "type": "connector"
+  },
+  "AS612-35SN": {
+   "category": "connectors",
+   "cavityCount": 22,
+   "contactProfile": "TE-AS-12-35-c83aab43",
+   "contacts": "female",
+   "family": "DEUTSCH AS Standard",
+   "keyCode": "N",
+   "labels": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22"
+   ],
+   "manufacturer": "TE Connectivity",
+   "map": "71297b8cf707",
+   "mode": "insert",
+   "scope": {
+    "arrangement": "12-35",
+    "shellSize": 12
+   },
+   "source": {
+    "authority": "manufacturer",
+    "corroboratingSources": [
+     {
+      "url": "https://landandmaritimeapps.dla.mil/Downloads/MilSpec/Docs/MIL-STD-1560/std1560.pdf#page=190"
+     }
+    ],
+    "kind": "drawing",
+    "locator": "TE AS Standard printed pp. 22-23, 12-35; p. 33 exact mating socket. MIL-STD-1560C Change 3 pp. 8/190, socket reverse.",
+    "title": "DEUTSCH AS Standard insert arrangement",
+    "url": "https://cdn.wirecare.com/assets/pdfs/pages/customer-service/catalog-deutsch-autosport.pdf#page=12"
+   },
+   "type": "connector"
+  },
+  "AS612-98SN": {
+   "category": "connectors",
+   "cavityCount": 10,
+   "contactProfile": "TE-AS-12-98-3995a0a8",
+   "contacts": "female",
+   "family": "DEUTSCH AS Standard",
+   "keyCode": "N",
+   "labels": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "J",
+    "K"
+   ],
+   "manufacturer": "TE Connectivity",
+   "map": "12af639a8dee",
+   "mode": "insert",
+   "scope": {
+    "arrangement": "12-98",
+    "shellSize": 12
+   },
+   "source": {
+    "authority": "manufacturer",
+    "corroboratingSources": [
+     {
+      "url": "https://landandmaritimeapps.dla.mil/Downloads/MilSpec/Docs/MIL-STD-1560/std1560.pdf#page=191"
+     }
+    ],
+    "kind": "drawing",
+    "locator": "TE AS Standard printed pp. 22-23, 12-98; p. 33 exact mating socket. MIL-STD-1560C Change 3 pp. 8/191, socket reverse.",
+    "title": "DEUTSCH AS Standard insert arrangement",
+    "url": "https://cdn.wirecare.com/assets/pdfs/pages/customer-service/catalog-deutsch-autosport.pdf#page=12"
+   },
+   "type": "connector"
+  },
+  "AS614-97SN": {
+   "category": "connectors",
+   "cavityCount": 12,
+   "contactProfile": "TE-AS-14-97-94294fd9",
+   "contacts": "female",
+   "family": "DEUTSCH AS Standard",
+   "keyCode": "N",
+   "labels": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "J",
+    "K",
+    "L",
+    "M"
+   ],
+   "manufacturer": "TE Connectivity",
+   "map": "a7342b0ed9ae",
+   "mode": "insert",
+   "scope": {
+    "arrangement": "14-97",
+    "shellSize": 14
+   },
+   "source": {
+    "authority": "manufacturer",
+    "corroboratingSources": [
+     {
+      "url": "https://landandmaritimeapps.dla.mil/Downloads/MilSpec/Docs/MIL-STD-1560/std1560.pdf#page=197"
+     }
+    ],
+    "kind": "drawing",
+    "locator": "TE AS Standard printed pp. 22-23, 14-97; p. 33 exact mating socket. MIL-STD-1560C Change 3 pp. 8/197, socket reverse.",
+    "title": "DEUTSCH AS Standard insert arrangement",
+    "url": "https://cdn.wirecare.com/assets/pdfs/pages/customer-service/catalog-deutsch-autosport.pdf#page=12"
    },
    "type": "connector"
   },
@@ -50393,6 +53896,7 @@
   },
   "HD34-18-14PE": {
    "cavityCount": 14,
+   "contactProfile": "TE-18-14-9d663488",
    "contacts": "male",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -50435,6 +53939,7 @@
   },
   "HD34-18-14PN": {
    "cavityCount": 14,
+   "contactProfile": "TE-18-14-9d663488",
    "contacts": "male",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -50477,6 +53982,7 @@
   },
   "HD34-18-20PE": {
    "cavityCount": 20,
+   "contactProfile": "TE-18-20-fac9d3dc",
    "contacts": "male",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -50526,6 +54032,7 @@
   },
   "HD34-18-20PN": {
    "cavityCount": 20,
+   "contactProfile": "TE-18-20-fac9d3dc",
    "contacts": "male",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -50575,6 +54082,7 @@
   },
   "HD34-18-21PN": {
    "cavityCount": 21,
+   "contactProfile": "TE-18-21-cce32931",
    "contacts": "male",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -50624,6 +54132,7 @@
   },
   "HD34-18-6PE": {
    "cavityCount": 6,
+   "contactProfile": "TE-18-6-6cdc23e3",
    "contacts": "male",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -50659,6 +54168,7 @@
   },
   "HD34-18-6PN": {
    "cavityCount": 6,
+   "contactProfile": "TE-18-6-6cdc23e3",
    "contacts": "male",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -50694,6 +54204,7 @@
   },
   "HD34-18-8PE": {
    "cavityCount": 8,
+   "contactProfile": "TE-18-8-9e265586",
    "contacts": "male",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -50730,6 +54241,7 @@
   },
   "HD34-18-8PN": {
    "cavityCount": 8,
+   "contactProfile": "TE-18-8-9e265586",
    "contacts": "male",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -50766,6 +54278,7 @@
   },
   "HD34-24-14PE": {
    "cavityCount": 14,
+   "contactProfile": "TE-24-14-11d089dc",
    "contacts": "male",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -50810,6 +54323,7 @@
   },
   "HD34-24-14PN": {
    "cavityCount": 14,
+   "contactProfile": "TE-24-14-11d089dc",
    "contacts": "male",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -50854,6 +54368,7 @@
   },
   "HD34-24-16PE": {
    "cavityCount": 16,
+   "contactProfile": "TE-24-16-25b78bf5",
    "contacts": "male",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -50898,6 +54413,7 @@
   },
   "HD34-24-16PN": {
    "cavityCount": 16,
+   "contactProfile": "TE-24-16-25b78bf5",
    "contacts": "male",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -50942,6 +54458,7 @@
   },
   "HD34-24-18PE": {
    "cavityCount": 18,
+   "contactProfile": "TE-24-18-bd95c303",
    "contacts": "male",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -50990,6 +54507,7 @@
   },
   "HD34-24-18PN": {
    "cavityCount": 18,
+   "contactProfile": "TE-24-18-bd95c303",
    "contacts": "male",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -51038,6 +54556,7 @@
   },
   "HD34-24-19PE": {
    "cavityCount": 19,
+   "contactProfile": "TE-24-19-627c25da",
    "contacts": "male",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -51086,6 +54605,7 @@
   },
   "HD34-24-19PN": {
    "cavityCount": 19,
+   "contactProfile": "TE-24-19-627c25da",
    "contacts": "male",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -51134,6 +54654,7 @@
   },
   "HD34-24-21PE": {
    "cavityCount": 21,
+   "contactProfile": "TE-24-21-c72dcbf6",
    "contacts": "male",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -51184,6 +54705,7 @@
   },
   "HD34-24-21PN": {
    "cavityCount": 21,
+   "contactProfile": "TE-24-21-c72dcbf6",
    "contacts": "male",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -51234,6 +54756,7 @@
   },
   "HD34-24-23PE": {
    "cavityCount": 23,
+   "contactProfile": "TE-24-23-dc37dec2",
    "contacts": "male",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -51285,6 +54808,7 @@
   },
   "HD34-24-23PN": {
    "cavityCount": 23,
+   "contactProfile": "TE-24-23-dc37dec2",
    "contacts": "male",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -51395,6 +54919,7 @@
   },
   "HD34-24-31PE": {
    "cavityCount": 31,
+   "contactProfile": "TE-24-31-a9496948",
    "contacts": "male",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -51454,6 +54979,7 @@
   },
   "HD34-24-33PN": {
    "cavityCount": 33,
+   "contactProfile": "TE-24-33-98aeb5db",
    "contacts": "male",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -51515,6 +55041,7 @@
   },
   "HD34-24-35PE": {
    "cavityCount": 35,
+   "contactProfile": "TE-24-35-2d339cbc",
    "contacts": "male",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -51579,6 +55106,7 @@
   },
   "HD34-24-35PN": {
    "cavityCount": 35,
+   "contactProfile": "TE-24-35-2d339cbc",
    "contacts": "male",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -51643,6 +55171,7 @@
   },
   "HD34-24-47PE": {
    "cavityCount": 47,
+   "contactProfile": "TE-24-47-5953e9b9",
    "contacts": "male",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -51719,6 +55248,7 @@
   },
   "HD34-24-9PE": {
    "cavityCount": 9,
+   "contactProfile": "TE-24-9-e277c897",
    "contacts": "male",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -51758,6 +55288,7 @@
   },
   "HD34-24-9PN": {
    "cavityCount": 9,
+   "contactProfile": "TE-24-9-e277c897",
    "contacts": "male",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -51797,6 +55328,7 @@
   },
   "HD36-18-14SE": {
    "cavityCount": 14,
+   "contactProfile": "TE-18-14-9d663488",
    "contacts": "female",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -51839,6 +55371,7 @@
   },
   "HD36-18-14SN": {
    "cavityCount": 14,
+   "contactProfile": "TE-18-14-9d663488",
    "contacts": "female",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -51881,6 +55414,7 @@
   },
   "HD36-18-20SE": {
    "cavityCount": 20,
+   "contactProfile": "TE-18-20-fac9d3dc",
    "contacts": "female",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -51930,6 +55464,7 @@
   },
   "HD36-18-20SN": {
    "cavityCount": 20,
+   "contactProfile": "TE-18-20-fac9d3dc",
    "contacts": "female",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -51979,6 +55514,7 @@
   },
   "HD36-18-21SN": {
    "cavityCount": 21,
+   "contactProfile": "TE-18-21-cce32931",
    "contacts": "female",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -52028,6 +55564,7 @@
   },
   "HD36-18-6SE": {
    "cavityCount": 6,
+   "contactProfile": "TE-18-6-6cdc23e3",
    "contacts": "female",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -52063,6 +55600,7 @@
   },
   "HD36-18-6SN": {
    "cavityCount": 6,
+   "contactProfile": "TE-18-6-6cdc23e3",
    "contacts": "female",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -52098,6 +55636,7 @@
   },
   "HD36-18-8SE": {
    "cavityCount": 8,
+   "contactProfile": "TE-18-8-9e265586",
    "contacts": "female",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -52134,6 +55673,7 @@
   },
   "HD36-18-8SN": {
    "cavityCount": 8,
+   "contactProfile": "TE-18-8-9e265586",
    "contacts": "female",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -52170,6 +55710,7 @@
   },
   "HD36-24-14SE": {
    "cavityCount": 14,
+   "contactProfile": "TE-24-14-11d089dc",
    "contacts": "female",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -52214,6 +55755,7 @@
   },
   "HD36-24-14SN": {
    "cavityCount": 14,
+   "contactProfile": "TE-24-14-11d089dc",
    "contacts": "female",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -52258,6 +55800,7 @@
   },
   "HD36-24-16SE": {
    "cavityCount": 16,
+   "contactProfile": "TE-24-16-25b78bf5",
    "contacts": "female",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -52302,6 +55845,7 @@
   },
   "HD36-24-16SN": {
    "cavityCount": 16,
+   "contactProfile": "TE-24-16-25b78bf5",
    "contacts": "female",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -52346,6 +55890,7 @@
   },
   "HD36-24-18SE": {
    "cavityCount": 18,
+   "contactProfile": "TE-24-18-bd95c303",
    "contacts": "female",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -52394,6 +55939,7 @@
   },
   "HD36-24-18SN": {
    "cavityCount": 18,
+   "contactProfile": "TE-24-18-bd95c303",
    "contacts": "female",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -52442,6 +55988,7 @@
   },
   "HD36-24-19SE": {
    "cavityCount": 19,
+   "contactProfile": "TE-24-19-627c25da",
    "contacts": "female",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -52490,6 +56037,7 @@
   },
   "HD36-24-19SN": {
    "cavityCount": 19,
+   "contactProfile": "TE-24-19-627c25da",
    "contacts": "female",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -52538,6 +56086,7 @@
   },
   "HD36-24-21SE": {
    "cavityCount": 21,
+   "contactProfile": "TE-24-21-c72dcbf6",
    "contacts": "female",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -52588,6 +56137,7 @@
   },
   "HD36-24-21SN": {
    "cavityCount": 21,
+   "contactProfile": "TE-24-21-c72dcbf6",
    "contacts": "female",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -52638,6 +56188,7 @@
   },
   "HD36-24-23SE": {
    "cavityCount": 23,
+   "contactProfile": "TE-24-23-dc37dec2",
    "contacts": "female",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -52689,6 +56240,7 @@
   },
   "HD36-24-23SN": {
    "cavityCount": 23,
+   "contactProfile": "TE-24-23-dc37dec2",
    "contacts": "female",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -52799,6 +56351,7 @@
   },
   "HD36-24-31SE": {
    "cavityCount": 31,
+   "contactProfile": "TE-24-31-a9496948",
    "contacts": "female",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -52858,6 +56411,7 @@
   },
   "HD36-24-33SN": {
    "cavityCount": 33,
+   "contactProfile": "TE-24-33-98aeb5db",
    "contacts": "female",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -52919,6 +56473,7 @@
   },
   "HD36-24-35SE": {
    "cavityCount": 35,
+   "contactProfile": "TE-24-35-2d339cbc",
    "contacts": "female",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -52983,6 +56538,7 @@
   },
   "HD36-24-35SN": {
    "cavityCount": 35,
+   "contactProfile": "TE-24-35-2d339cbc",
    "contacts": "female",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -53047,6 +56603,7 @@
   },
   "HD36-24-47SE": {
    "cavityCount": 47,
+   "contactProfile": "TE-24-47-5953e9b9",
    "contacts": "female",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -53123,6 +56680,7 @@
   },
   "HD36-24-9SE": {
    "cavityCount": 9,
+   "contactProfile": "TE-24-9-e277c897",
    "contacts": "female",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -53162,6 +56720,7 @@
   },
   "HD36-24-9SN": {
    "cavityCount": 9,
+   "contactProfile": "TE-24-9-e277c897",
    "contacts": "female",
    "family": "DEUTSCH HD30",
    "labels": [
@@ -53201,6 +56760,7 @@
   },
   "HDP24-18-14PE": {
    "cavityCount": 14,
+   "contactProfile": "TE-18-14-9d663488",
    "contacts": "male",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -53243,6 +56803,7 @@
   },
   "HDP24-18-14PN": {
    "cavityCount": 14,
+   "contactProfile": "TE-18-14-9d663488",
    "contacts": "male",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -53285,6 +56846,7 @@
   },
   "HDP24-18-20PE": {
    "cavityCount": 20,
+   "contactProfile": "TE-18-20-fac9d3dc",
    "contacts": "male",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -53334,6 +56896,7 @@
   },
   "HDP24-18-20PN": {
    "cavityCount": 20,
+   "contactProfile": "TE-18-20-fac9d3dc",
    "contacts": "male",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -53383,6 +56946,7 @@
   },
   "HDP24-18-21PN": {
    "cavityCount": 21,
+   "contactProfile": "TE-18-21-cce32931",
    "contacts": "male",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -53432,6 +56996,7 @@
   },
   "HDP24-18-6PE": {
    "cavityCount": 6,
+   "contactProfile": "TE-18-6-6cdc23e3",
    "contacts": "male",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -53467,6 +57032,7 @@
   },
   "HDP24-18-6PN": {
    "cavityCount": 6,
+   "contactProfile": "TE-18-6-6cdc23e3",
    "contacts": "male",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -53502,6 +57068,7 @@
   },
   "HDP24-18-8PE": {
    "cavityCount": 8,
+   "contactProfile": "TE-18-8-9e265586",
    "contacts": "male",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -53538,6 +57105,7 @@
   },
   "HDP24-18-8PN": {
    "cavityCount": 8,
+   "contactProfile": "TE-18-8-9e265586",
    "contacts": "male",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -53574,6 +57142,7 @@
   },
   "HDP24-24-14PE": {
    "cavityCount": 14,
+   "contactProfile": "TE-24-14-11d089dc",
    "contacts": "male",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -53618,6 +57187,7 @@
   },
   "HDP24-24-14PN": {
    "cavityCount": 14,
+   "contactProfile": "TE-24-14-11d089dc",
    "contacts": "male",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -53662,6 +57232,7 @@
   },
   "HDP24-24-16PE": {
    "cavityCount": 16,
+   "contactProfile": "TE-24-16-25b78bf5",
    "contacts": "male",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -53706,6 +57277,7 @@
   },
   "HDP24-24-16PN": {
    "cavityCount": 16,
+   "contactProfile": "TE-24-16-25b78bf5",
    "contacts": "male",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -53750,6 +57322,7 @@
   },
   "HDP24-24-18PE": {
    "cavityCount": 18,
+   "contactProfile": "TE-24-18-bd95c303",
    "contacts": "male",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -53798,6 +57371,7 @@
   },
   "HDP24-24-18PN": {
    "cavityCount": 18,
+   "contactProfile": "TE-24-18-bd95c303",
    "contacts": "male",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -53846,6 +57420,7 @@
   },
   "HDP24-24-19PE": {
    "cavityCount": 19,
+   "contactProfile": "TE-24-19-627c25da",
    "contacts": "male",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -53894,6 +57469,7 @@
   },
   "HDP24-24-19PN": {
    "cavityCount": 19,
+   "contactProfile": "TE-24-19-627c25da",
    "contacts": "male",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -53942,6 +57518,7 @@
   },
   "HDP24-24-21PE": {
    "cavityCount": 21,
+   "contactProfile": "TE-24-21-c72dcbf6",
    "contacts": "male",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -53992,6 +57569,7 @@
   },
   "HDP24-24-21PN": {
    "cavityCount": 21,
+   "contactProfile": "TE-24-21-c72dcbf6",
    "contacts": "male",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -54042,6 +57620,7 @@
   },
   "HDP24-24-23PE": {
    "cavityCount": 23,
+   "contactProfile": "TE-24-23-dc37dec2",
    "contacts": "male",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -54093,6 +57672,7 @@
   },
   "HDP24-24-23PN": {
    "cavityCount": 23,
+   "contactProfile": "TE-24-23-dc37dec2",
    "contacts": "male",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -54203,6 +57783,7 @@
   },
   "HDP24-24-31PE": {
    "cavityCount": 31,
+   "contactProfile": "TE-24-31-a9496948",
    "contacts": "male",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -54262,6 +57843,7 @@
   },
   "HDP24-24-33PN": {
    "cavityCount": 33,
+   "contactProfile": "TE-24-33-98aeb5db",
    "contacts": "male",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -54323,6 +57905,7 @@
   },
   "HDP24-24-35PE": {
    "cavityCount": 35,
+   "contactProfile": "TE-24-35-2d339cbc",
    "contacts": "male",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -54387,6 +57970,7 @@
   },
   "HDP24-24-35PN": {
    "cavityCount": 35,
+   "contactProfile": "TE-24-35-2d339cbc",
    "contacts": "male",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -54451,6 +58035,7 @@
   },
   "HDP24-24-47PE": {
    "cavityCount": 47,
+   "contactProfile": "TE-24-47-5953e9b9",
    "contacts": "male",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -54527,6 +58112,7 @@
   },
   "HDP24-24-91PN-P064": {
    "cavityCount": 9,
+   "contactProfile": "TE-24-91-20388c49",
    "contacts": "male",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -54566,6 +58152,7 @@
   },
   "HDP24-24-9PE": {
    "cavityCount": 9,
+   "contactProfile": "TE-24-9-e277c897",
    "contacts": "male",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -54605,6 +58192,7 @@
   },
   "HDP24-24-9PN": {
    "cavityCount": 9,
+   "contactProfile": "TE-24-9-e277c897",
    "contacts": "male",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -54644,6 +58232,7 @@
   },
   "HDP26-18-14SE": {
    "cavityCount": 14,
+   "contactProfile": "TE-18-14-9d663488",
    "contacts": "female",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -54686,6 +58275,7 @@
   },
   "HDP26-18-14SN": {
    "cavityCount": 14,
+   "contactProfile": "TE-18-14-9d663488",
    "contacts": "female",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -54728,6 +58318,7 @@
   },
   "HDP26-18-20SE": {
    "cavityCount": 20,
+   "contactProfile": "TE-18-20-fac9d3dc",
    "contacts": "female",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -54777,6 +58368,7 @@
   },
   "HDP26-18-20SN": {
    "cavityCount": 20,
+   "contactProfile": "TE-18-20-fac9d3dc",
    "contacts": "female",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -54826,6 +58418,7 @@
   },
   "HDP26-18-21SN": {
    "cavityCount": 21,
+   "contactProfile": "TE-18-21-cce32931",
    "contacts": "female",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -54875,6 +58468,7 @@
   },
   "HDP26-18-6SE": {
    "cavityCount": 6,
+   "contactProfile": "TE-18-6-6cdc23e3",
    "contacts": "female",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -54910,6 +58504,7 @@
   },
   "HDP26-18-6SN": {
    "cavityCount": 6,
+   "contactProfile": "TE-18-6-6cdc23e3",
    "contacts": "female",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -54945,6 +58540,7 @@
   },
   "HDP26-18-8SE": {
    "cavityCount": 8,
+   "contactProfile": "TE-18-8-9e265586",
    "contacts": "female",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -54981,6 +58577,7 @@
   },
   "HDP26-18-8SN": {
    "cavityCount": 8,
+   "contactProfile": "TE-18-8-9e265586",
    "contacts": "female",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -55017,6 +58614,7 @@
   },
   "HDP26-24-14SE": {
    "cavityCount": 14,
+   "contactProfile": "TE-24-14-11d089dc",
    "contacts": "female",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -55061,6 +58659,7 @@
   },
   "HDP26-24-14SN": {
    "cavityCount": 14,
+   "contactProfile": "TE-24-14-11d089dc",
    "contacts": "female",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -55105,6 +58704,7 @@
   },
   "HDP26-24-16SE": {
    "cavityCount": 16,
+   "contactProfile": "TE-24-16-25b78bf5",
    "contacts": "female",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -55149,6 +58749,7 @@
   },
   "HDP26-24-16SN": {
    "cavityCount": 16,
+   "contactProfile": "TE-24-16-25b78bf5",
    "contacts": "female",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -55193,6 +58794,7 @@
   },
   "HDP26-24-18SE": {
    "cavityCount": 18,
+   "contactProfile": "TE-24-18-bd95c303",
    "contacts": "female",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -55241,6 +58843,7 @@
   },
   "HDP26-24-18SN": {
    "cavityCount": 18,
+   "contactProfile": "TE-24-18-bd95c303",
    "contacts": "female",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -55289,6 +58892,7 @@
   },
   "HDP26-24-19SE": {
    "cavityCount": 19,
+   "contactProfile": "TE-24-19-627c25da",
    "contacts": "female",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -55337,6 +58941,7 @@
   },
   "HDP26-24-19SN": {
    "cavityCount": 19,
+   "contactProfile": "TE-24-19-627c25da",
    "contacts": "female",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -55385,6 +58990,7 @@
   },
   "HDP26-24-21SE": {
    "cavityCount": 21,
+   "contactProfile": "TE-24-21-c72dcbf6",
    "contacts": "female",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -55435,6 +59041,7 @@
   },
   "HDP26-24-21SN": {
    "cavityCount": 21,
+   "contactProfile": "TE-24-21-c72dcbf6",
    "contacts": "female",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -55485,6 +59092,7 @@
   },
   "HDP26-24-23SE": {
    "cavityCount": 23,
+   "contactProfile": "TE-24-23-dc37dec2",
    "contacts": "female",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -55536,6 +59144,7 @@
   },
   "HDP26-24-23SN": {
    "cavityCount": 23,
+   "contactProfile": "TE-24-23-dc37dec2",
    "contacts": "female",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -55646,6 +59255,7 @@
   },
   "HDP26-24-31SE": {
    "cavityCount": 31,
+   "contactProfile": "TE-24-31-a9496948",
    "contacts": "female",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -55705,6 +59315,7 @@
   },
   "HDP26-24-33SN": {
    "cavityCount": 33,
+   "contactProfile": "TE-24-33-98aeb5db",
    "contacts": "female",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -55766,6 +59377,7 @@
   },
   "HDP26-24-35SE": {
    "cavityCount": 35,
+   "contactProfile": "TE-24-35-2d339cbc",
    "contacts": "female",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -55830,6 +59442,7 @@
   },
   "HDP26-24-35SN": {
    "cavityCount": 35,
+   "contactProfile": "TE-24-35-2d339cbc",
    "contacts": "female",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -55894,6 +59507,7 @@
   },
   "HDP26-24-47SE": {
    "cavityCount": 47,
+   "contactProfile": "TE-24-47-5953e9b9",
    "contacts": "female",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -55970,6 +59584,7 @@
   },
   "HDP26-24-91SN-P064": {
    "cavityCount": 9,
+   "contactProfile": "TE-24-91-20388c49",
    "contacts": "female",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -56009,6 +59624,7 @@
   },
   "HDP26-24-9SE": {
    "cavityCount": 9,
+   "contactProfile": "TE-24-9-e277c897",
    "contacts": "female",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -56048,6 +59664,7 @@
   },
   "HDP26-24-9SN": {
    "cavityCount": 9,
+   "contactProfile": "TE-24-9-e277c897",
    "contacts": "female",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -56087,6 +59704,7 @@
   },
   "HDP26-24-9SN-L015": {
    "cavityCount": 9,
+   "contactProfile": "TE-24-9-e277c897",
    "contacts": "female",
    "family": "DEUTSCH HDP20",
    "labels": [
@@ -56127,6 +59745,7 @@
   },
   "HDP26-24-9SN-L017": {
    "cavityCount": 9,
+   "contactProfile": "TE-24-9-e277c897",
    "contacts": "female",
    "family": "DEUTSCH HDP20",
    "labels": [

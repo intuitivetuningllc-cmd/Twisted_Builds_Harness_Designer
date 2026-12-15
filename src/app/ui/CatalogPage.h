@@ -4,12 +4,14 @@
 #include "io/CatalogCsv.h"
 #include "model/ConnectorCatalog.h"
 
+#include <QHash>
 #include <QWidget>
 
 #include <functional>
 #include <optional>
 
 class QComboBox;
+class QCheckBox;
 class QLabel;
 class QLineEdit;
 class QPushButton;
@@ -56,12 +58,14 @@ private:
     Library m_library;
     std::optional<ConnectorBootIndex> m_bootIndex;
     std::vector<QJsonObject> m_rows;
+    QHash<QString, QJsonArray> m_supplierMatches;
     std::vector<ConnectorBootStatus> m_bootStatuses;
     QUndoStack *m_history;
     QComboBox *m_categories;
     QComboBox *m_verification;
     QComboBox *m_bootability;
     QComboBox *m_pinoutFilter;
+    QCheckBox *m_supplierReferences;
     std::vector<int> m_pinoutKinds;
     QLineEdit *m_search;
     QLineEdit *m_manufacturer;

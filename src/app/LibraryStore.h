@@ -2,6 +2,7 @@
 #pragma once
 
 #include "model/Harness.h"
+#include <QJsonArray>
 
 // The user's parts library file (per user, outside any harness).
 namespace tbh::app::libraryStore {
@@ -10,6 +11,8 @@ QString userLibraryPath();
 QString userLibraryBackupPath();
 // Fresh profile defaults, including the reviewed-for-distribution manufacturer packs.
 Library defaultLibrary(QString *warning = nullptr);
+// Public supplier identifiers are searchable references, outside project articles and selectors.
+const QJsonArray &bundledSupplierReferences();
 QStringList bundledCatalogPaths();
 // Cumulative, reviewed Pro8 update; separate from add-only starter packs.
 QString bundledPro8UpdatePath();

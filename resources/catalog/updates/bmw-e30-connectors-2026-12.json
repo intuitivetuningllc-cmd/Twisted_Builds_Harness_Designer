@@ -1,0 +1,233 @@
+{
+  "catalogPackVersion": "bmw-e30-connectors-2026-12.1",
+  "catalogParts": [
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "BMW",
+      "partNumber": "61131378419",
+      "family": "BMW circular 2.5 mm",
+      "description": "Yellow right-angle, two-position housing for female contacts.",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "url": "https://www.bmwpartsdeal.com/parts/bmw-plug_housing_yellow-61131378419.html",
+          "title": "Genuine BMW article listing",
+          "kind": "distributor",
+          "authority": "distributor",
+          "locator": "Exact BMW number and housing color",
+          "lastTechnicalReview": "2026-12-15"
+        },
+        {
+          "url": "https://www.bavarianspeed.com.au/products/e30-euro-ellipsoid-smiley-headlight-wiring-connectors",
+          "title": "BMW connector and repair lead listing",
+          "kind": "distributor",
+          "authority": "distributor",
+          "locator": "Individual BMW housings and 61130007446 in the application",
+          "lastTechnicalReview": "2026-12-15"
+        },
+        {
+          "url": "https://bmw.e30tuner.com/articles_eurolight.php",
+          "title": "E30 headlamp application reference",
+          "kind": "other",
+          "authority": "application",
+          "locator": "Euro ellipsoid installation and beam identification",
+          "lastTechnicalReview": "2026-12-15"
+        }
+      ],
+      "userLabel": "E30 Euro ellipsoid • Outer low beam • yellow right-angle two-way housing",
+      "contacts": "female",
+      "cavityCount": 2,
+      "purchaseUnit": "each",
+      "applicationAliases": [
+        "E30",
+        "BMW E30",
+        "Euro ellipsoid",
+        "Euro smiley",
+        "Smiley",
+        "Outside light",
+        "Outer low beam",
+        "Low beam",
+        "Outer headlight",
+        "Dipped beam",
+        "Yellow headlight connector",
+        "61 13 1 378 419"
+      ],
+      "terminals": [
+        "61130007445",
+        "61130007446"
+      ],
+      "details": {
+        "color": "Yellow",
+        "wireExitAngleDeg": 90,
+        "terminalInterfaceMm": 2.5,
+        "repairLeadsPerHousing": 2,
+        "aftermarketReference": "WR-ADA-HL-B3-E30-LOWto9006",
+        "fitEvidence": "External boot and aftermarket retention are unverified. Confirm physical cavity numbering and polarity independently."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "BMW",
+      "partNumber": "61131378417",
+      "family": "BMW circular 2.5 mm",
+      "description": "White right-angle, two-position housing for female contacts.",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "url": "https://www.bavarianspeed.com.au/products/plug-terminal-right-angle-white-61131378417",
+          "title": "Genuine BMW article listing",
+          "kind": "distributor",
+          "authority": "distributor",
+          "locator": "Exact BMW number and housing color",
+          "lastTechnicalReview": "2026-12-15"
+        },
+        {
+          "url": "https://www.bavarianspeed.com.au/products/e30-euro-ellipsoid-smiley-headlight-wiring-connectors",
+          "title": "BMW connector and repair lead listing",
+          "kind": "distributor",
+          "authority": "distributor",
+          "locator": "Individual BMW housings and 61130007446 in the application",
+          "lastTechnicalReview": "2026-12-15"
+        },
+        {
+          "url": "https://bmw.e30tuner.com/articles_eurolight.php",
+          "title": "E30 headlamp application reference",
+          "kind": "other",
+          "authority": "application",
+          "locator": "Euro ellipsoid installation and beam identification",
+          "lastTechnicalReview": "2026-12-15"
+        }
+      ],
+      "userLabel": "E30 Euro ellipsoid • Inner high beam • white right-angle two-way housing",
+      "contacts": "female",
+      "cavityCount": 2,
+      "purchaseUnit": "each",
+      "applicationAliases": [
+        "E30",
+        "BMW E30",
+        "Euro ellipsoid",
+        "Euro smiley",
+        "Smiley",
+        "Inside light",
+        "Inner high beam",
+        "High beam",
+        "Inner headlight",
+        "Main beam",
+        "White headlight connector",
+        "61 13 1 378 417"
+      ],
+      "terminals": [
+        "61130007445",
+        "61130007446"
+      ],
+      "details": {
+        "color": "White",
+        "wireExitAngleDeg": 90,
+        "terminalInterfaceMm": 2.5,
+        "repairLeadsPerHousing": 2,
+        "aftermarketReference": "WR-ADA-HL-B3-E30-HIGHto9005",
+        "fitEvidence": "External boot and aftermarket retention are unverified. Confirm physical cavity numbering and polarity independently."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "contact",
+      "manufacturer": "BMW",
+      "partNumber": "61130007445",
+      "family": "BMW circular 2.5 mm",
+      "description": "Watertight angled female repair lead. The sealed lead is one assembly.",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "url": "https://www.bmwpartsdeal.com/parts/bmw-round_receptacle_2_5_watertight-61130007445.html",
+          "title": "Genuine BMW sealed repair lead",
+          "kind": "distributor",
+          "authority": "distributor",
+          "locator": "Exact manufacturer order number and sealed 2.5 mm contact type",
+          "lastTechnicalReview": "2026-12-15"
+        }
+      ],
+      "purchaseUnit": "each",
+      "wireFrom": "0.5 mm²",
+      "wireTo": "1 mm²",
+      "details": {
+        "contactGender": "female",
+        "contactSizeMm": 2.5,
+        "sealIncluded": true,
+        "repairLeadSelection": "Both stocked ranges include 1.0 mm². Choose the intended sealed lead explicitly."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "contacts-seals-plugs",
+      "type": "contact",
+      "manufacturer": "BMW",
+      "partNumber": "61130007446",
+      "family": "BMW circular 2.5 mm",
+      "description": "Watertight angled female repair lead. The sealed lead is one assembly.",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "url": "https://www.bmwpartsdeal.com/parts/bmw-round_receptacle_2_5_watertight-61130007446.html",
+          "title": "Genuine BMW sealed repair lead",
+          "kind": "distributor",
+          "authority": "distributor",
+          "locator": "Exact manufacturer order number and sealed 2.5 mm contact type",
+          "lastTechnicalReview": "2026-12-15"
+        }
+      ],
+      "purchaseUnit": "each",
+      "wireFrom": "1 mm²",
+      "wireTo": "2.5 mm²",
+      "details": {
+        "contactGender": "female",
+        "contactSizeMm": 2.5,
+        "sealIncluded": true,
+        "repairLeadSelection": "Both stocked ranges include 1.0 mm². Choose the intended sealed lead explicitly."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "BMW",
+      "partNumber": "61131378401",
+      "family": "BMW circular 2.5 mm",
+      "description": "Natural-color straight two-position plug housing.",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "url": "https://www.pantritrading.com/bmw-wiring-cable-plug-terminal-connector-housing-2-pole-61131378401.html",
+          "title": "Genuine BMW 61131378401 distributor record",
+          "kind": "distributor",
+          "authority": "distributor",
+          "locator": "Exact straight housing and two positions",
+          "lastTechnicalReview": "2026-12-15"
+        },
+        {
+          "url": "https://www.bavarianspeed.com.au/collections/electrical/bmwoem?page=7",
+          "title": "BMW straight terminal housing listing",
+          "kind": "distributor",
+          "authority": "distributor",
+          "locator": "Individual straight white plug housing",
+          "lastTechnicalReview": "2026-12-15"
+        }
+      ],
+      "cavityCount": 2,
+      "purchaseUnit": "each",
+      "applicationAliases": [
+        "61 13 1 378 401",
+        "straight housing"
+      ],
+      "details": {
+        "wireExitAngleDeg": 180,
+        "fitEvidence": "Straight housing has separate contacts and mounting envelope."
+      }
+    }
+  ]
+}
