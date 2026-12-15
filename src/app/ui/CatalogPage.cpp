@@ -250,6 +250,10 @@ QString specifications(const QJsonObject &part, ConnectorBootStatus bootability)
             const auto label = opening.value(u"label").toString();
             add(Tr::tr("%1 supplied minimum, uncoated").arg(label), dimension(opening.value(u"expandedIdMm")));
             add(Tr::tr("%1 freely recovered maximum").arg(label), dimension(opening.value(u"recoveredIdMm")));
+            auto nominal = dimension(opening.value(u"recoveredNominalMm"));
+            if (!nominal.isEmpty() && opening.value(u"recoveryTolerancePercent").isDouble())
+                nominal += Tr::tr(" ±%1%").arg(opening.value(u"recoveryTolerancePercent").toDouble());
+            add(Tr::tr("%1 freely recovered nominal").arg(label), nominal);
             add(Tr::tr("%1 nominal molded opening").arg(label), dimension(opening.value(u"nominalIdMm")));
         }
         for (const auto &entry : spec(u"comparisonOpenings").toArray()) {
@@ -269,6 +273,7 @@ QString specifications(const QJsonObject &part, ConnectorBootStatus bootability)
         add(Tr::tr("Body length"), dimension(spec(u"lengthMm")));
         add(Tr::tr("Wall thickness"), dimension(spec(u"wallMm")));
         field(Tr::tr("Compatible connector options"), spec(u"compatibleConnectors"));
+        field(Tr::tr("Documented family application"), spec(u"familyApplication"));
         field(Tr::tr("Required hardware"), spec(u"requiredHardware"));
         field(Tr::tr("Modification requirements"), spec(u"modificationRequirements"));
         field(Tr::tr("Installed fit"), fallback(u"applicationHold", u"fitStatus"));

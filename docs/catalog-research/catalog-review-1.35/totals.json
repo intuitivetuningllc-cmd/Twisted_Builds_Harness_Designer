@@ -1,8 +1,8 @@
 {
-  "fresh_additions": 114,
+  "fresh_additions": 115,
   "revised": 38,
   "additions_by_category": {
-    "boots-backshells": 62,
+    "boots-backshells": 63,
     "splices-shield-terminations": 4,
     "heat-shrink": 2,
     "contacts-seals-plugs": 2,
@@ -32,7 +32,7 @@
     "crimp-terminations": 2,
     "splices-shield-terminations": 9,
     "connectors": 461,
-    "boots-backshells": 213,
+    "boots-backshells": 214,
     "tape-wrap": 6,
     "contacts-seals-plugs": 132,
     "mounting-hardware": 17,
@@ -84,12 +84,12 @@
   "decision_counts": {
     "E": 821,
     "A": 56,
-    "D": 54,
-    "F": 10,
+    "D": 55,
+    "F": 9,
     "G": 2,
     "B": 463,
     "C": 3
   },
-  "linked_supplier_references": 576,
-  "primary_opening_pairs": 83
+  "linked_supplier_references": 577,
+  "primary_opening_pairs": 86
 }

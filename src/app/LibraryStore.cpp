@@ -249,7 +249,7 @@ static Library composeDefaultLibrary(QString *warning)
              QStringLiteral("8STA61608SE"), QStringLiteral("8STA61620PN"), QStringLiteral("8STA61622SN"),
              QStringLiteral("8STA61818PN"), QStringLiteral("8STA61828PN"), QStringLiteral("8STA61835SN"),
              QStringLiteral("8STA71818PB"), QStringLiteral("SSB-26BS-PA66"), QStringLiteral("SSB-34BS-PA66"),
-             QStringLiteral("0462-203-12141")}, 114)) {
+             QStringLiteral("0462-203-12141")}, 115)) {
         if (warning) *warning = withDiagnostic(DiagnosticCode::BundledCatalogValidation,
             Tr::tr("A bundled catalog update failed validation.\n%1\n%2").arg(failedPack, packError));
         return {};

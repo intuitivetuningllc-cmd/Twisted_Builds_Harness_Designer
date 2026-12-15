@@ -6592,6 +6592,17 @@
           "fields": [
             "details"
           ]
+        },
+        {
+          "kind": "distributor",
+          "authority": "distributor",
+          "title": "Authorized E-Sonic 202K232-25-0",
+          "url": "https://www.e-sonic.com/en/productdetail/te-connectivity-raychem-brand/202k232250-12252837.html",
+          "locator": "Exact plain article. Distributor reports H/J supplied 25/8 mm and recovered 13.8/3.3 mm.",
+          "applicableVariants": [
+            "878798-000"
+          ],
+          "lastTechnicalReview": "2026-12-15"
         }
       ],
       "bootKind": "straight",
@@ -6613,7 +6624,7 @@
         "fitStatus": "Reference profile. Installed fit requires independent verification.",
         "bundleOpeningLabel": "J",
         "lipped": true,
-        "dimensionBasis": "Exact identity confirmed. User-supplied opening transcription awaits independent review of the complete manufacturer drawing.",
+        "dimensionBasis": "Exact TE article. The assignment supplies J 10 mm and E-Sonic supplies 8 mm. Obtain the exact uncoated drawing. Both sources give H 25/13.8 mm and J 3.3 mm recovered.",
         "comparisonOpenings": [
           {
             "label": "H",
@@ -6636,7 +6647,8 @@
             "hardware": "",
             "sourceIndex": 2
           }
-        ]
+        ],
+        "applicationHold": "Hold installed fit until the conflicting supplied J opening is resolved on the uncoated manufacturer drawing."
       }
     },
     {
@@ -9942,6 +9954,107 @@
         "orderingDesignation": "55A1151-22-MST5-9CS2275",
         "gauge": "22 AWG",
         "selectionHold": "Confirm cable jacket OD and individual shield construction from the exact customer drawing."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "boots-backshells",
+      "type": "connector-boot",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "214A521-25-0",
+      "family": "RAYCHEM 214A",
+      "description": "Historical Thermofit rectangular straight D-sub heat-shrink boot",
+      "productUrl": "https://datasheet.ersaelectronics.com/static/datasheets/te-connectivity-amp-connectors/te-connectivity-amp-connectors-214a521-25-0.pdf#page=1",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "title": "TE Connectivity 214A521-25-0",
+          "url": "https://datasheet.ersaelectronics.com/static/datasheets/te-connectivity-amp-connectors/te-connectivity-amp-connectors-214a521-25-0.pdf#page=1",
+          "locator": "February 11, 1998, table row 214A521 and note 3",
+          "applicableVariants": [
+            "214A521-25-0"
+          ],
+          "lastTechnicalReview": "2026-12-15",
+          "documentNumber": "214A511 thru 552",
+          "revision": "F"
+        }
+      ],
+      "bootKind": "straight",
+      "manufacturerAliases": [
+        "RAYCHEM"
+      ],
+      "applicationAliases": [
+        "214A521",
+        "Cannon DAD-15"
+      ],
+      "material": "Fluid resistant modified elastomer",
+      "lifecycle": "unknown",
+      "adhesive": "Purchased separately",
+      "serviceMinC": -75,
+      "serviceMaxC": 150,
+      "wallMm": 1.02,
+      "openings": [
+        {
+          "label": "H",
+          "axis": "rectangular axis",
+          "expandedIdMm": 29.2,
+          "recoveredNominalMm": 28.2,
+          "recoveryTolerancePercent": 5,
+          "sourceIndex": 0
+        },
+        {
+          "label": "J",
+          "axis": "rectangular axis",
+          "expandedIdMm": 12.2,
+          "recoveredNominalMm": 10.7,
+          "recoveryTolerancePercent": 5,
+          "sourceIndex": 0
+        },
+        {
+          "label": "K",
+          "axis": "diameter",
+          "expandedIdMm": 10.2,
+          "recoveredIdMm": 5.3,
+          "sourceIndex": 0
+        }
+      ],
+      "details": {
+        "orderingDesignation": "214A521-25-0",
+        "lipped": false,
+        "coating": "Uncoated article",
+        "bundleOpeningLabel": "K",
+        "coatingReductionMaxMm": 1.524,
+        "familyApplication": "Historical Raychem drawing references Cannon DAD-15. Exact rear extension and retention remain open.",
+        "applicationHold": "The supplied J axis is 0.49 in and 12.2 mm in Rev F. The exact conversion is 12.446 mm. Obtain a controlled disposition before dimensionally approving a DAD-15 installation.",
+        "dimensionBasis": "The original metric drawing entries are retained as reference values. The H and J freely recovered axes are nominal with ±5%; K is a round outlet with a maximum recovered limit.",
+        "drawingDimensions": [
+          {
+            "label": "J inch callout converted",
+            "mm": 12.446
+          },
+          {
+            "label": "P",
+            "mm": 38.9,
+            "tolerance": "±10%"
+          },
+          {
+            "label": "R",
+            "mm": 22.1,
+            "tolerance": "±10%"
+          },
+          {
+            "label": "S",
+            "mm": 7.87,
+            "tolerance": "±10%"
+          },
+          {
+            "label": "W",
+            "mm": 1.02,
+            "tolerance": "±20%"
+          }
+        ]
       }
     },
     {

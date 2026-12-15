@@ -121,8 +121,8 @@ using namespace Qt::StringLiterals;
 namespace {
 
 constexpr auto review135Version = u"catalog-review-1-35-2026-12.1";
-constexpr int review135StockCount = 1966;
-constexpr int review135Additions = 114;
+constexpr int review135StockCount = 1967;
+constexpr int review135Additions = 115;
 constexpr int review135WireCount = 1031;
 constexpr int review135Changes = 38;
 
@@ -704,7 +704,7 @@ private slots:
         QCOMPARE(projected.connectorParts.size(), size_t(461));
         QVERIFY(projected.connectorPart(u"DTM04-08PB"_s)->extra.value(u"cavityLabelsUnverified").toBool());
         QVERIFY(!projected.connectorPart(u"DTM04-4P"_s)->extra.value(u"cavityLabelsUnverified").toBool());
-        QCOMPARE(projected.wireTypes.size(), size_t(998));
+        QCOMPARE(projected.wireTypes.size(), size_t(1012));
         for (const auto &pn : {u"4-1437290-1"_s, u"1473416-1"_s, u"4-1437290-0"_s})
             QVERIFY(projected.connectorPart(pn));
         Library custom = baseline;
@@ -1409,7 +1409,14 @@ private slots:
             QVERIFY2(catalogPartByReference(stock, target), qPrintable(ref.toObject().value(u"referenceKey").toString()));
             ++previous;
         }
-        QCOMPARE(previous, size_t(576));
+        QCOMPARE(previous, size_t(577));
+        const auto *rectangular = find(u"214A521-25-0");
+        QVERIFY(rectangular);
+        const auto axes = rectangular->value(u"openings").toArray();
+        QCOMPARE(axes.size(), 3);
+        QVERIFY(axes.at(1).toObject().value(u"recoveredIdMm").isUndefined());
+        QCOMPARE(axes.at(1).toObject().value(u"recoveredNominalMm").toDouble(), 10.7);
+        QVERIFY(rectangular->value(u"details").toObject().value(u"applicationHold").toString().contains(u"12.446 mm"));
 
         ConnectorBootIndex index(stock);
         const auto *dtm = documentedConnector(stock, u"TE Connectivity"_s, u"DTM06-4S-E007"_s);
@@ -1440,6 +1447,23 @@ private slots:
         auto *spec = named<QTextBrowser>(libraryDialog, u"Catalog part details"_s);
         QVERIFY(search && table && spec);
         libraryDialog.show();
+        for (const auto &query : {u"202A"_s, u"202A111"_s, u"202D"_s, u"202K"_s, u"202K132"_s, u"202K232"_s,
+                                  u"222K"_s, u"222K152"_s, u"224W"_s, u"301A"_s, u"322A"_s, u"382A"_s, u"462A"_s,
+                                  u"Raychem"_s, u"DTM06-4S-E007"_s, u"DT06-4S-E008"_s, u"SUPERSEAL"_s, u"RT-375"_s}) {
+            search->setText(query);
+            QVERIFY2(table->rowCount() > 0, qPrintable(query));
+        }
+        auto *supplier = [&] {
+            for (auto *box : libraryDialog.findChildren<QCheckBox *>())
+                if (box->text().contains(u"Supplier references")) return box;
+            return static_cast<QCheckBox *>(nullptr);
+        }();
+        QVERIFY(supplier && !supplier->isChecked());
+        search->setText(u"RT-564"_s);
+        QCOMPARE(table->rowCount(), 0);
+        supplier->setChecked(true);
+        QVERIFY(table->rowCount() > 0);
+        supplier->setChecked(false);
         search->setText(u"202K132-25-0"_s);
         QVERIFY(table->rowCount() >= 1);
         QCOMPARE(table->item(0,2)->text(), u"878495-000"_s);
@@ -1450,14 +1474,17 @@ private slots:
         libraryDialog.hide();
 
         Harness harness;
+        harness.info.name = u"CatalogReview1.35 four-leg breakout"_s;
         LayoutNode junction;
         junction.id = u"branch"_s;
         junction.type = LayoutNodeType::Branch;
         harness.layoutNodes.push_back(junction);
+        const std::array positions{QPointF(-220, 0), QPointF(220, 0), QPointF(0, -170), QPointF(0, 170)};
         for (int i = 0; i < 4; ++i) {
             LayoutNode end;
             end.id = u"end-%1"_s.arg(i + 1);
             end.type = LayoutNodeType::Branch;
+            end.position = positions.at(size_t(i));
             harness.layoutNodes.push_back(end);
             LayoutSegment segment;
             segment.id = u"leg-%1"_s.arg(i + 1);

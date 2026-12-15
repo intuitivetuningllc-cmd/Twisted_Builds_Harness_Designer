@@ -353,7 +353,8 @@ jobs:
           Copy-Item docs/CATALOG_REVIEW_1_33.md $catalogDir
           Copy-Item docs/CATALOG_REVIEW_1_34.md $catalogDir
           Copy-Item docs/CATALOG_REVIEW_1_35.md $catalogDir
-          Copy-Item -Recurse docs/catalog-research/catalog-review-1.35 $catalogDir
+          $research = New-Item -ItemType Directory -Path (Join-Path $catalogDir 'catalog-research')
+          Copy-Item -Recurse docs/catalog-research/catalog-review-1.35 $research.FullName
           Copy-Item resources/catalog/supplier-references-2026-12.json $catalogDir
           Copy-Item docs/catalog-research/CATALOG_REVIEW_1_28_EVIDENCE.md $catalogDir
           Copy-Item docs/catalog-research/CATALOG_REVIEW_1_25_EVIDENCE.md $catalogDir
@@ -424,6 +425,7 @@ jobs:
           }
           $pro8 = Join-Path $env:RUNNER_TEMP 'pro8-test-projects'
           & .github/scripts/verify-windows-startup.ps1 -Exe (Join-Path $stage 'bin/twisted-harness-designer.exe') -Project (Join-Path $pro8 'Pro8_Grouped_Test.tbh') -PreviewName $previewName | Tee-Object -FilePath (Join-Path $pro8 'startup-verification.txt')
+          & .github/scripts/verify-windows-startup.ps1 -Exe (Join-Path $stage 'bin/twisted-harness-designer.exe') -Project (Join-Path $pro8 'CatalogReview1.35_Breakout_Test.tbh') -PreviewName $previewName | Tee-Object -FilePath (Join-Path $pro8 '135-breakout-startup.txt')
           & .github/scripts/verify-windows-startup.ps1 -Exe (Join-Path $stage 'bin/twisted-harness-designer.exe') -Project (Join-Path $pro8 'CatalogReview128_DT4_Booted.tbh') -PreviewName $previewName | Tee-Object -FilePath (Join-Path $pro8 'startup-dt4-booted.txt')
           $exe = (Resolve-Path -LiteralPath (Join-Path $stage 'bin/twisted-harness-designer.exe')).Path
           . .github/scripts/windows-test-display.ps1

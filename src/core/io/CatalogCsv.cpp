@@ -103,6 +103,8 @@ const Field thermalFields[] = {
 const Field openingFields[] = {
     {"label", "Opening label"}, {"expandedIdMm", "Expanded ID (mm)", V::Number},
     {"recoveredIdMm", "Recovered ID (mm)", V::Number},
+    {"recoveredNominalMm", "Nominal freely recovered opening (mm)", V::Number},
+    {"recoveryTolerancePercent", "Nominal recovery tolerance (%)", V::Number},
     {"nominalIdMm", "Molded opening ID (mm)", V::Number},
     {"axis", "Opening axis"}, {"sourceIndex", "Drawing source index", V::Integer}
 };
@@ -485,13 +487,17 @@ QString recordError(const QJsonObject &record)
         const QString label = opening.value(u"label").toString().trimmed().toCaseFolded();
         const auto expanded = opening.value(u"expandedIdMm");
         const auto recovered = opening.value(u"recoveredIdMm");
+        const auto recoveredNominal = opening.value(u"recoveredNominalMm");
+        const auto recoveryTolerance = opening.value(u"recoveryTolerancePercent");
         const auto nominal = opening.value(u"nominalIdMm");
         const auto source = opening.value(u"sourceIndex");
         if (label.isEmpty() || labels.contains(label)
             || (expanded.isDouble() && expanded.toDouble() <= 0)
             || (recovered.isDouble() && recovered.toDouble() <= 0)
+            || (recoveredNominal.isDouble() && (recoveredNominal.toDouble() <= 0 || recovered.isDouble()))
+            || (recoveryTolerance.isDouble() && (!recoveredNominal.isDouble() || recoveryTolerance.toDouble() < 0))
             || (nominal.isDouble() && nominal.toDouble() <= 0)
-            || (nominal.isDouble() && (expanded.isDouble() || recovered.isDouble()))
+            || (nominal.isDouble() && (expanded.isDouble() || recovered.isDouble() || recoveredNominal.isDouble()))
             || (source.isDouble() && (source.toDouble() < 0 || source.toDouble() >= double(sources.size())))
             || (recovered.isDouble() && expanded.isDouble() && recovered.toDouble() > expanded.toDouble()))
             return Tr::tr("Opening labels must be distinct and diameters must be positive, with recovered no larger than expanded.");
