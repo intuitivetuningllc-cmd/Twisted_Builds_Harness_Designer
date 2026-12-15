@@ -1477,6 +1477,19 @@ private slots:
             if (cavity.toObject().value(u"contactSize").toString() == u"16")
                 large.insert(cavity.toObject().value(u"label").toString());
         QCOMPARE(large, (QSet<QString>{u"m"_s, u"r"_s}));
+        const auto *sicma = documentedConnector(stock, u"FCI"_s, u"211PC249S8033"_s);
+        QVERIFY(sicma);
+        const auto sicmaFace = pinoutReference(*sicma).views.first().toObject();
+        QCOMPARE(sicmaFace.value(u"view").toString(), u"wire-entry"_s);
+        const QSet<QString> largeSicma{u"1"_s, u"8"_s, u"9"_s, u"16"_s, u"17"_s, u"24"_s};
+        const auto sicmaCavities = sicmaFace.value(u"cavities").toArray();
+        QCOMPARE(sicmaCavities.size(), 24);
+        for (const auto &point : sicmaCavities) {
+            const auto cavity = point.toObject();
+            const bool largeTerminal = largeSicma.contains(cavity.value(u"label").toString());
+            QCOMPARE(cavity.value(u"contactWidthMm").toDouble(), largeTerminal ? 2.8 : 1.5);
+            QVERIFY(cavity.value(u"contactDiameterMaxMm").isUndefined());
+        }
         // In mating views, the socket has B on the left. The pin insert has B on the right.
         const QJsonArray letters{u"A"_s, u"B"_s, u"C"_s, u"D"_s};
         for (const auto &pn : {u"AS012-04PN"_s, u"AS112-04PN"_s, u"AS212-04PN"_s, u"AS612-04SN"_s}) {

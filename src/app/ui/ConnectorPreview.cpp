@@ -197,7 +197,9 @@ void drawFace(QGraphicsScene &scene, const Harness &harness, const Connector &co
         QStringList text{Tr::tr("Cavity %1").arg(label)};
         const auto size = cavity.value(u"contactSize").toString();
         if (!size.isEmpty()) {
-            text << Tr::tr("Contact size #%1").arg(size);
+            const auto width = cavity.value(u"contactWidthMm");
+            if (width.isDouble()) text << Tr::tr("Terminal width %1 mm").arg(width.toDouble());
+            else text << Tr::tr("Contact size #%1").arg(size);
             const auto diameter = cavity.value(u"contactDiameterMaxMm");
             if (diameter.isDouble()) text << Tr::tr("Published contact diameter up to %1 mm").arg(diameter.toDouble());
             const auto amps = cavity.value(u"contactMaxA");

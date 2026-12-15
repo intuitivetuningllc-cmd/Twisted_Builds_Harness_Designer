@@ -410,6 +410,49 @@
    },
    "source": "https://www.eaton.com/content/dam/eaton/products/wiring-devices-and-connectivity/connectors-cable-assemblies/8sta-series-lightweight-miniature-connector/eaton-motorsport-souriau-connectors-catalog-tf700-11-en-us.pdf#page=7"
   },
+  "SICMA-24-FSC309602-07": {
+   "classes": {
+    "1.5": {
+     "displayRadius": 0.75,
+     "gender": "female",
+     "type": "Flat blade receptacle",
+     "widthMm": 1.5
+    },
+    "2.8": {
+     "displayRadius": 1.4,
+     "gender": "female",
+     "type": "Flat blade receptacle",
+     "widthMm": 2.8
+    }
+   },
+   "classesByLabel": {
+    "1": "2.8",
+    "10": "1.5",
+    "11": "1.5",
+    "12": "1.5",
+    "13": "1.5",
+    "14": "1.5",
+    "15": "1.5",
+    "16": "2.8",
+    "17": "2.8",
+    "18": "1.5",
+    "19": "1.5",
+    "2": "1.5",
+    "20": "1.5",
+    "21": "1.5",
+    "22": "1.5",
+    "23": "1.5",
+    "24": "2.8",
+    "3": "1.5",
+    "4": "1.5",
+    "5": "1.5",
+    "6": "1.5",
+    "7": "1.5",
+    "8": "2.8",
+    "9": "2.8"
+   },
+   "source": "https://www.delphi-connect.com/download/24w-492973.pdf#page=1"
+  },
   "TE-18-14-9d663488": {
    "classes": {
     "16": {
@@ -47261,6 +47304,7 @@
   },
   "211PC249S8033": {
    "cavityCount": 24,
+   "contactProfile": "SICMA-24-FSC309602-07",
    "family": "SICMA",
    "labels": [
     "1",
@@ -47293,6 +47337,12 @@
    "mode": "face",
    "source": {
     "authority": "manufacturer",
+    "corroboratingSources": [
+     {
+      "locator": "FCI FSC309602 rev. 07, sheet 2, exact grey housing",
+      "url": "https://www.delphi-connect.com/download/24w-492973.pdf#page=2"
+     }
+    ],
     "documentNumber": "EMU Black User Manual §3",
     "kind": "drawing",
     "locator": "Pages 4–5. The connector specification names 211PC249S8033. Section 3 shows its gray plug from the harness side.",

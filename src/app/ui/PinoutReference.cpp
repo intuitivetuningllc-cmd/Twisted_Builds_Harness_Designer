@@ -71,9 +71,12 @@ QJsonObject withContactProfile(QJsonObject face, const QJsonObject &profile, con
         if (size.isEmpty() || !(relativeRadius > 0 && relativeRadius < 100)) return face;
         cavity[u"contactSize"] = size;
         cavity[u"contactType"] = contact.value(u"type");
-        cavity[u"contactGender"] = part.value(u"contacts");
+        const auto gender = part.value(u"contacts").toString(contact.value(u"gender").toString());
+        if (!gender.isEmpty()) cavity[u"contactGender"] = gender;
         cavity[u"contactDiameterMaxMm"] = contact.value(u"diameterMaxMm");
+        cavity[u"contactWidthMm"] = contact.value(u"widthMm");
         cavity[u"contactMaxA"] = contact.value(u"individualMaxA");
+        cavity[u"contactEvidenceUrl"] = source;
         cavity[u"displayRadius"] = relativeRadius;
         cavity[u"contactSymbol"] = QStringLiteral("proportional");
         plotted.append(cavity);
