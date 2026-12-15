@@ -114,7 +114,8 @@ Bom buildBom(const Harness &harness, const Library &library)
             continue;
         const calc::WireLength length = calc::wireLength(harness, graph, w);
         const WireType *type = library.wireType(w.wireTypeId);
-        const QString typeName = type ? type->name : QString();
+        const QString unassignedFamily = w.wireTypeId.isEmpty() ? selectedWireFamily(library, w) : QString();
+        const QString typeName = type ? type->name : unassignedFamily;
 
         CutLine cut;
         cut.wireId = w.id;
@@ -136,7 +137,7 @@ Bom buildBom(const Harness &harness, const Library &library)
             continue;
 
         const WireKey key{w.baseColor.toUpper(), w.stripeColor.toUpper(), int(w.gauge.system), w.gauge.value,
-                          w.wireTypeId};
+                          w.wireTypeId.isEmpty() ? unassignedFamily : w.wireTypeId};
         auto it = wireIndex.find(key);
         if (it == wireIndex.end()) {
             it = wireIndex.emplace(key, bom.wires.size()).first;

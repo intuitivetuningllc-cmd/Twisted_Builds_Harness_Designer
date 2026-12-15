@@ -388,7 +388,7 @@ function Verify-ConnectorCatalog([System.Diagnostics.Process]$App, $Root) {
                 } "The staged catalog did not show $count results for $query."
             }
             $null = Wait-For { Find-AppControl $App $Root 'Bootability filter' } 'The packaged catalog lacks the Bootable filter.'
-            if ($PreviewName -eq 'CatalogReview1.33') {
+            if ($PreviewName -in @('CatalogReview1.33', 'CatalogReview1.34')) {
                 Search-PortableCatalog $App $search 'E30'
                 $null = Wait-For {
                     (Find-AppControl $App $Root '61131378419') -and (Find-AppControl $App $Root '61131378417')
@@ -397,6 +397,18 @@ function Verify-ConnectorCatalog([System.Diagnostics.Process]$App, $Root) {
                 Search-PortableCatalog $App $search 'HELUKABEL'
                 $null = Wait-For { Find-AppControl $App $Root 'Catalog results' } 'The packaged wire inventory was unavailable.'
                 Save-AppScreenshot $App (Join-Path $Evidence '133-packaged-wire-catalog.png')
+            }
+            if ($PreviewName -eq 'CatalogReview1.34') {
+                foreach ($entry in @(@{ Query = 'M22759/18'; Count = 260 }, @{ Query = 'M22759/32'; Count = 592 })) {
+                    Search-PortableCatalog $App $search $entry.Query
+                    $count = $entry.Count
+                    $null = Wait-For {
+                        (Find-AppControl $App $Root "$count matches") -or (Find-AppControl $App $Root "$count match(es)")
+                    } "The packaged catalog did not show $count results for $($entry.Query)."
+                }
+                Search-PortableCatalog $App $search 'M22759/32-20-29'
+                Select-PortableCatalogRow $App $Root 'M22759/32-20-29'
+                Save-AppScreenshot $App (Join-Path $Evidence '134-packaged-m22759-specifications.png')
             }
         }
 
@@ -425,7 +437,7 @@ function Verify-ConnectorCatalog([System.Diagnostics.Process]$App, $Root) {
             # Preserve the file name consumed by the portable artifact check.
             Save-AppScreenshot $App (Join-Path $Evidence '130-packaged-hdp20-unverified.png')
         }
-        if ($PreviewName -eq 'CatalogReview1.33') {
+        if ($PreviewName -in @('CatalogReview1.33', 'CatalogReview1.34')) {
             Search-PortableCatalog $App $search '8STA61620PN'
             Select-PortableCatalogRow $App $Root '8STA61620PN'
             $eaton = Wait-For { Find-AppControl $App $Root 'Enlarge verified pinout' } 'The Eaton 16-20 pinout was unavailable.'

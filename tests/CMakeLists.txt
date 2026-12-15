@@ -37,6 +37,9 @@ set_tests_properties(tst_pro8placement PROPERTIES TIMEOUT 60)
 qt_add_resources(tst_bootlibrary "dtm_key_d_test_pack"
     PREFIX "/test-catalog" BASE "${PROJECT_SOURCE_DIR}/resources/catalog/updates"
     FILES "${PROJECT_SOURCE_DIR}/resources/catalog/updates/te-dtm-12-key-d-2026-12.json")
+qt_add_resources(tst_bootlibrary "catalog_review_134_original_project"
+    PREFIX "/test-projects" BASE "${CMAKE_CURRENT_SOURCE_DIR}/fixtures"
+    FILES "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/Pro8_Partly_Wired_Test.tbh")
 # This suite now verifies installed Windows font resolution, glyph coverage
 # and native text focus. Qt 6.8's Windows offscreen plugin reports no coverage
 # even for ordinary Arial Latin glyphs; run the entire suite, without skips,

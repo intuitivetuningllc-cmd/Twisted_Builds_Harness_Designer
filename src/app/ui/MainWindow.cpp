@@ -62,6 +62,20 @@
 namespace tbh::app {
 
 namespace {
+class PropertiesScrollArea final : public QScrollArea
+{
+public:
+    using QScrollArea::QScrollArea;
+
+protected:
+    bool viewportEvent(QEvent *event) override
+    {
+        const bool handled = QScrollArea::viewportEvent(event);
+        if (event->type() == QEvent::Resize && widget())
+            widget()->setMaximumWidth(viewport()->width());
+        return handled;
+    }
+};
 
 constexpr auto kRecentFilesKey = "recentFiles";
 constexpr int kMaxRecentFiles = 10;
@@ -319,7 +333,7 @@ void MainWindow::createDocks()
     connect(properties->connectorPanel(), &ConnectorPanel::deviceGroupRequested, m_schematic,
             &SchematicView::placeDeviceGroup);
     connect(properties->cablePanel(), &CablePanel::addShieldRequested, m_schematic, &SchematicView::addShieldWire);
-    auto *scroll = new QScrollArea(this);
+    auto *scroll = new PropertiesScrollArea(this);
     scroll->setWidget(properties);
     scroll->setWidgetResizable(true);
     scroll->setFrameShape(QFrame::NoFrame);

@@ -9,6 +9,8 @@
 #include "ui/properties/WirePanel.h"
 
 #include <QLabel>
+#include <QComboBox>
+#include <QFormLayout>
 #include <QLayout>
 
 namespace tbh::app {
@@ -38,6 +40,15 @@ PropertiesPanel::PropertiesPanel(Document *document, SelectionModel *selection, 
                           static_cast<QWidget *>(m_mixed)})
         addWidget(page);
     layout()->setSizeConstraint(QLayout::SetNoConstraint);
+    for (auto *form : findChildren<QFormLayout *>()) {
+        form->setRowWrapPolicy(QFormLayout::WrapLongRows);
+        form->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
+    }
+    for (auto *combo : findChildren<QComboBox *>()) {
+        combo->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+        if (combo->minimumContentsLength() == 0)
+            combo->setMinimumContentsLength(7);
+    }
     auto policy = QSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
     policy.setHeightForWidth(true);
     setSizePolicy(policy);
@@ -53,7 +64,8 @@ QSize PropertiesPanel::sizeHint() const
 
 QSize PropertiesPanel::minimumSizeHint() const
 {
-    return currentWidget() ? currentWidget()->minimumSizeHint() : QSize();
+    const auto size = currentWidget() ? currentWidget()->minimumSizeHint() : QSize();
+    return {0, size.height()};
 }
 
 bool PropertiesPanel::hasHeightForWidth() const

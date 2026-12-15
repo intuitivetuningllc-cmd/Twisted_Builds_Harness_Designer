@@ -2,6 +2,7 @@
 #include "io/CatalogCsv.h"
 #include "model/ConnectorCatalog.h"
 #include "model/Library.h"
+#include "model/Queries.h"
 
 #include "io/HarnessJson.h"
 #include "io/PartsCsv.h"
@@ -670,6 +671,81 @@ std::optional<int> searchRelevance(const QJsonObject &record, const QString &que
     const QString make = record.value(u"manufacturer").toString().toCaseFolded();
     if (part == needle)
         return 0;
+    const auto wireDetails = record.value(u"details").toObject();
+    const bool wire = record.value(u"type").toString() == u"wire";
+    const auto designation = wire ? wireOrderingDesignation(record).toCaseFolded() : QString();
+    static const QRegularExpression standardWire(u"^(?:as|m)22759(?:/?(18|32)(?:-?[0-9]{2}(?:-?[0-9]{1,2})?)?)?$"_s);
+    static const QRegularExpression gaugeTerm(u"(?:^| )([0-9]{1,2}) *(?:awg|ga)(?= |$)"_s);
+    static const QRegularExpression shortNumber(u"^[0-9]{1,2}$"_s);
+    static const QStringList wireColors{u"black"_s, u"brown"_s, u"red"_s, u"orange"_s, u"yellow"_s,
+        u"green"_s, u"blue"_s, u"violet"_s, u"gray"_s, u"white"_s};
+    auto wireTerms = needle.split(u' ', Qt::SkipEmptyParts);
+    auto standardTerm = std::find_if(wireTerms.begin(), wireTerms.end(), [](const QString &term) {
+        return standardWire.match(term).hasMatch();
+    });
+    int wireRank = 7;
+    const bool standardQuery = standardTerm != wireTerms.end();
+    if (standardQuery) {
+        QString code = compact(*standardTerm);
+        code.replace(0, code.startsWith(u"as") ? 2 : 1, u"m"_s);
+        const QString orderCode = compact(designation);
+        const bool familyOnly = code.size() <= 8;
+        if (!wire || (!orderCode.startsWith(code) && !(familyOnly && compact(family) == code)))
+            return std::nullopt;
+        wireRank = orderCode == code ? 0 : familyOnly ? 3 : 4;
+        wireTerms.erase(standardTerm);
+    }
+    const auto gaugeMatch = gaugeTerm.match(needle);
+    if (gaugeMatch.hasMatch()) {
+        const auto expected = parseGauge(gaugeMatch.captured(1));
+        if (parseGauge(wireDetails.value(u"gauge").toString()) != expected)
+            return std::nullopt;
+        const auto gaugeWords = gaugeMatch.captured().simplified().split(u' ');
+        for (const auto &word : gaugeWords)
+            wireTerms.removeOne(word);
+    }
+    const auto stripeWord = wireTerms.indexOf(u"stripe"_s);
+    const bool wireContext = wire && (standardQuery || gaugeMatch.hasMatch() || stripeWord >= 0
+        || std::any_of(wireTerms.cbegin(), wireTerms.cend(), [](const QString &term) {
+            return wireColors.contains(term) || term == u"tefzel" || term == u"etfe";
+        }));
+    if (wireContext) {
+        const auto baseColor = wireDetails.value(u"primaryColor").toString(record.value(u"color").toString()).toCaseFolded();
+        const auto stripe = wireDetails.value(u"stripeColor").toString().toCaseFolded();
+        if (stripeWord >= 0) {
+            const auto before = wireTerms.value(stripeWord - 1);
+            const auto after = wireTerms.value(stripeWord + 1);
+            const auto stripeColor = wireColors.contains(before) ? before : wireColors.contains(after) ? after : QString();
+            if (stripe.isEmpty() || (!stripeColor.isEmpty() && stripeColor != stripe))
+                return std::nullopt;
+            wireTerms.removeAt(stripeWord);
+            wireTerms.removeOne(stripeColor);
+            wireTerms.removeAll(u"with"_s);
+            for (const auto &term : wireTerms)
+                if (wireColors.contains(term) && term != baseColor)
+                    return std::nullopt;
+        }
+        QStringList fields{part, family, make, record.value(u"userLabel").toString(),
+            record.value(u"description").toString(), record.value(u"material").toString(), designation};
+        for (const auto &alias : record.value(u"applicationAliases").toArray())
+            fields << alias.toString();
+        for (const auto &term : wireTerms) {
+            if (shortNumber.match(term).hasMatch()) {
+                if (parseGauge(wireDetails.value(u"gauge").toString()) != parseGauge(term))
+                    return std::nullopt;
+            } else if (wireColors.contains(term) && (!baseColor.isEmpty() || !stripe.isEmpty())) {
+                if (term != baseColor && term != stripe)
+                    return std::nullopt;
+            } else if (!std::any_of(fields.cbegin(), fields.cend(), [&](const QString &field) {
+                return field.contains(term, Qt::CaseInsensitive);
+            })) {
+                return std::nullopt;
+            }
+        }
+        return wireRank;
+    }
+    if (gaugeMatch.hasMatch() && wireTerms.isEmpty())
+        return 7;
     // Interpret explicit keyed family searches before free-text matching so a
     // source note mentioning other keys cannot accidentally satisfy the filter.
     const bool connector = record.value(u"category").toString() == u"connectors";

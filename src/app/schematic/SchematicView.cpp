@@ -600,6 +600,8 @@ Wire SchematicView::newWire(const WireEnd &start) const
     wire.stripeColor = style.stripeColor;
     wire.gauge = style.gauge;
     wire.wireTypeId = style.wireTypeId;
+    if (!style.wireFamily.isEmpty())
+        wire.extra[u"wireFamily"] = style.wireFamily;
     wire.schematicRouteStyle = m_newRouteStyle;
     return wire;
 }

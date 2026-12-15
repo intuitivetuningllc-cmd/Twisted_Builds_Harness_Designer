@@ -25,7 +25,7 @@ WireDiameter wireOuterDiameter(const Library &library, const Wire &wire)
 {
     if (const WireType *type = library.wireType(wire.wireTypeId)) {
         if (const auto od = type->outerDiameterMm(wire.gauge))
-            return {*od, false};
+            return {*od, type->extra.value(u"familyOdEstimate").toBool()};
     }
     return {estimatedOuterDiameterMm(wire.gauge), true};
 }

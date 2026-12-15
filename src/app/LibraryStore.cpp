@@ -53,6 +53,11 @@ QStringList catalogReview133Paths()
     return {QStringLiteral(":/catalog/updates/bmw-e30-connectors-2026-12.json"),
             QStringLiteral(":/catalog/updates/verified-wires-cables-2026-12.json")};
 }
+
+QString m22759WirePackPath()
+{
+    return QStringLiteral(":/catalog/updates/m22759-wire-designations-2026-12.json");
+}
 } // namespace
 
 QString userLibraryPath()
@@ -224,7 +229,8 @@ static Library composeDefaultLibrary(QString *warning)
         || !appendReviewedPack(catalogReview132Paths().at(2), QStringLiteral("te-cut-length-materials-2026-12.1"), {}, 15)
         || !appendReviewedPack(catalogReview133Paths().at(0), QStringLiteral("bmw-e30-connectors-2026-12.1"), {}, 5)
         || !appendReviewedPack(catalogReview133Paths().at(1), QStringLiteral("verified-wires-cables-2026-12.1"),
-            {QStringLiteral("2160313004")}, 151)) {
+            {QStringLiteral("2160313004")}, 151)
+        || !appendReviewedPack(m22759WirePackPath(), QStringLiteral("m22759-wire-designations-2026-12.1"), {}, 851)) {
         if (warning) *warning = withDiagnostic(DiagnosticCode::BundledCatalogValidation,
             Tr::tr("A bundled catalog update failed validation.\n%1\n%2").arg(failedPack, packError));
         return {};
@@ -320,7 +326,8 @@ QStringList bundledReviewPaths()
     paths << bundledPro8UpdatePath() << bundledLabelMaterialsPath() << bundledDr25Path()
           << bundledDr25ExpandedPath() << bundledDtmKeyDPath() << bundledLacingPath()
           << bundledCatalogReview124Path() << bundledCatalogReview125Paths() << bundledDtmBootOptionsPath()
-          << bundledCatalogReview128Paths() << radlokPackPath() << catalogReview130Paths() << catalogReview132Paths() << catalogReview133Paths();
+          << bundledCatalogReview128Paths() << radlokPackPath() << catalogReview130Paths()
+          << catalogReview132Paths() << catalogReview133Paths() << m22759WirePackPath();
     return paths;
 }
 

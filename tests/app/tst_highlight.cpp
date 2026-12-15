@@ -85,12 +85,17 @@ class TestHighlight : public QObject
 {
     Q_OBJECT
 
+    QTemporaryDir m_settingsDirectory;
+
 private slots:
     void initTestCase()
     {
         QStandardPaths::setTestModeEnabled(true);
         QCoreApplication::setOrganizationName(u"tbh-tests"_s);
         QCoreApplication::setApplicationName(u"tst_highlight"_s);
+        QVERIFY(m_settingsDirectory.isValid());
+        QSettings::setDefaultFormat(QSettings::IniFormat);
+        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, m_settingsDirectory.path());
         QSettings().clear();
         QDir(Autosave::recoveryDirectory()).removeRecursively(); // no recovery prompt
         QFile::remove(libraryStore::userLibraryPath());
@@ -535,7 +540,7 @@ private slots:
         const Library seed = libraryStore::defaultLibrary();
         QVERIFY(seed.wireTypes.empty() && seed.sleevings.empty());
         QVERIFY(seed.connectorParts.empty() && seed.pinParts.empty());
-        QCOMPARE(seed.catalogParts.size(), size_t(1001));
+        QCOMPARE(seed.catalogParts.size(), size_t(1852));
         Library projected = seed;
         addCatalogSelectorParts(projected);
         const ConnectorPart *dt = projected.connectorPart(u"DT06-4S"_s);

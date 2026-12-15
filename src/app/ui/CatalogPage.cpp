@@ -36,6 +36,7 @@
 #include <QRegularExpression>
 #include <QSaveFile>
 #include <QScrollArea>
+#include <QScrollBar>
 #include <QSet>
 #include <QSettings>
 #include <QSignalBlocker>
@@ -142,6 +143,143 @@ QString displayValue(const QJsonValue &value)
             return QString::fromLatin1(result, end - result);
     }
     return cat::fieldText(value);
+}
+
+QString specifications(const QJsonObject &part, ConnectorBootStatus bootability)
+{
+    const auto category = part.value(u"category").toString();
+    const auto details = part.value(u"details").toObject();
+    const auto spec = [&](QStringView key) {
+        const auto value = part.value(key);
+        return value.isUndefined() ? details.value(key) : value;
+    };
+    QString rows;
+    const auto add = [&](const QString &label, const QString &value) {
+        if (!value.trimmed().isEmpty())
+            rows += u"<tr><td width=\"39%\"><b>%1</b></td><td>%2</td></tr>"_s.arg(label.toHtmlEscaped(), value.toHtmlEscaped());
+    };
+    const auto field = [&](const QString &label, const QJsonValue &value, QStringView unit = {}) {
+        if (value.isUndefined() || value.isNull() || (value.isArray() && value.toArray().isEmpty())
+            || (value.isObject() && value.toObject().isEmpty()))
+            return;
+        QString text;
+        if (value.isBool()) {
+            text = value.toBool() ? Tr::tr("Yes") : Tr::tr("No");
+        } else if (value.isArray()) {
+            QStringList items;
+            for (const auto &item : value.toArray())
+                items << displayValue(item);
+            text = items.join(u", "_s);
+        } else {
+            text = displayValue(value);
+        }
+        if (!text.isEmpty())
+            add(label, unit.isEmpty() ? text : text + u' ' + unit.toString());
+    };
+    const auto range = [&](const QString &label, QStringView minimum, QStringView maximum, QStringView unit) {
+        const auto low = spec(minimum);
+        const auto high = spec(maximum);
+        if (low.isDouble() && high.isDouble())
+            add(label, u"%1–%2 %3"_s.arg(displayValue(low), displayValue(high), unit.toString()));
+        else if (low.isDouble())
+            add(label, Tr::tr("%1 %2 minimum").arg(displayValue(low), unit.toString()));
+        else if (high.isDouble())
+            add(label, Tr::tr("%1 %2 maximum").arg(displayValue(high), unit.toString()));
+    };
+    const auto fallback = [&](QStringView first, QStringView second) {
+        const auto value = spec(first);
+        return value.isUndefined() ? spec(second) : value;
+    };
+    if (category == u"wires-cables") {
+        const auto number = part.value(u"partNumber").toString();
+        const auto designation = wireOrderingDesignation(part);
+        add(Tr::tr("Part number"), designation.isEmpty() ? number : designation);
+        const auto makeNumber = details.value(u"manufacturerPartNumber").toString(number);
+        if (!designation.isEmpty() && makeNumber != designation)
+            add(Tr::tr("Manufacturer part number"), makeNumber);
+        add(Tr::tr("Wire family"), designation.isEmpty() ? part.value(u"family").toString() : designation.section(u'-', 0, 0));
+        field(Tr::tr("Gauge"), spec(u"gauge"));
+        field(Tr::tr("Base color"), fallback(u"primaryColor", u"color"));
+        field(Tr::tr("Stripe"), spec(u"stripeColor"));
+        field(Tr::tr("Nominal insulated OD"), spec(u"insulatedOdMm"), u"mm");
+        field(Tr::tr("Minimum insulated OD"), spec(u"insulatedOdMinMm"), u"mm");
+        field(Tr::tr("Maximum insulated OD"), spec(u"insulatedOdMaxMm"), u"mm");
+        field(Tr::tr("Cable jacket OD"), spec(u"jacketMm"), u"mm");
+        range(Tr::tr("Service temperature"), u"serviceMinC", u"serviceMaxC", u"°C");
+        field(Tr::tr("Temperature conditions"), spec(u"temperatureQualifier"));
+        field(Tr::tr("Voltage rating"), spec(u"voltageV"), u"V");
+        field(Tr::tr("Voltage conditions"), spec(u"voltageConditions"));
+        field(Tr::tr("Conductor material"), spec(u"conductorMaterial"));
+        field(Tr::tr("Strand count"), fallback(u"strandCount", u"conductorStrands"));
+        if (spec(u"strandAwg").isDouble())
+            field(Tr::tr("Strand gauge"), spec(u"strandAwg"), u"AWG");
+        else
+            field(Tr::tr("Strand gauge"), spec(u"strandGauge"));
+        field(Tr::tr("Insulation material"), fallback(u"insulationMaterial", u"material"));
+        field(Tr::tr("Conductor count"), spec(u"conductorCount"));
+        field(Tr::tr("Shielding"), spec(u"shieldType"));
+        const auto hold = spec(u"selectionHold").toString();
+        if (!hold.isEmpty())
+            add(Tr::tr("Verification status"), Tr::tr("Selection held · %1").arg(hold));
+        else if (spec(u"familyOdEstimate").toBool())
+            add(Tr::tr("Verification status"), Tr::tr("Documented planning reference"));
+        else
+            field(Tr::tr("Verification status"), spec(u"verification"));
+        field(Tr::tr("Dimensional evidence and limitations"), fallback(u"odBasis", u"dimensionBasis"));
+        field(Tr::tr("Dimensional notes"), spec(u"odResolution"));
+    } else if (category == u"connectors") {
+        field(Tr::tr("Manufacturer"), spec(u"manufacturer"));
+        field(Tr::tr("Part number"), spec(u"partNumber"));
+        field(Tr::tr("Family"), spec(u"family"));
+        field(Tr::tr("Positions"), spec(u"cavityCount"));
+        const auto sizes = fallback(u"contactSizeCounts", u"publishedCountsByContactSize").toObject();
+        QStringList contacts;
+        for (auto it = sizes.constBegin(); it != sizes.constEnd(); ++it)
+            contacts << Tr::tr("%1 × size %2").arg(displayValue(it.value()), it.key());
+        add(Tr::tr("Contact sizes and quantities"), contacts.join(u", "_s));
+        field(Tr::tr("Keying"), spec(u"keyCode"));
+        const auto sex = spec(u"contacts").toString();
+        if (sex == u"male" || sex == u"female")
+            add(Tr::tr("Contact gender"), sex == u"male" ? Tr::tr("Pins") : Tr::tr("Sockets"));
+        field(Tr::tr("Housing dimensions (mm)"), fallback(u"referenceEnvelopeMm", u"referenceDimensionsMm"));
+        field(Tr::tr("Rear boot seating diameter"), spec(u"bootSeatDiameterMm"), u"mm");
+        field(Tr::tr("Boot seating length"), spec(u"bootSeatLengthMm"), u"mm");
+        add(Tr::tr("Bootability"), catalogBootStatusLabel(bootability));
+        range(Tr::tr("Service temperature"), u"serviceMinC", u"serviceMaxC", u"°C");
+        field(Tr::tr("Rated current at 40 °C"), spec(u"ratedCurrentAt40C_A"), u"A");
+        field(Tr::tr("Drawing current rating"), spec(u"drawingCurrentA"), u"A");
+        field(Tr::tr("Sealing rating"), fallback(u"manufacturerIPRating", u"ipClassMated"));
+        field(Tr::tr("Compatible contacts"), spec(u"terminals"));
+        field(Tr::tr("Compatible seals"), spec(u"seals"));
+        field(Tr::tr("Compatible cavity plugs"), spec(u"plugs"));
+    } else {
+        const bool sleeve = category == u"heat-shrink" || category == u"sleeving";
+        if (sleeve) {
+            field(Tr::tr("Nominal size"), spec(u"nominalSize"));
+            if (!spec(u"nominalSize").isString())
+                field(Tr::tr("Nominal diameter"), spec(u"nominalDiameterMm"), u"mm");
+            field(Tr::tr("Expanded minimum ID"), spec(u"expandedMm"), u"mm");
+            field(Tr::tr("Recovered maximum ID"), spec(u"recoveredMm"), u"mm");
+            range(Tr::tr("Recommended application range"), u"applicationMinMm", u"applicationMaxMm", u"mm");
+            field(Tr::tr("Shrink ratio"), spec(u"shrinkRatio"));
+            field(Tr::tr("Recovered wall thickness"), spec(u"wallMm"), u"mm");
+            field(Tr::tr("Adhesive lining"), spec(u"adhesive"));
+            field(Tr::tr("Material"), spec(u"material"));
+            range(Tr::tr("Service temperature"), u"serviceMinC", u"serviceMaxC", u"°C");
+        }
+        static const QSet<QString> internal{u"schemaVersion"_s, u"category"_s, u"description"_s, u"userLabel"_s,
+            u"applicationAliases"_s, u"manufacturerAliases"_s, u"packVersion"_s, u"locked"_s, u"sources"_s,
+            u"thermalTests"_s, u"details"_s, u"native"_s, u"notes"_s, u"drawingNumber"_s, u"revision"_s, u"sourceLocator"_s};
+        static const QSet<QString> sleeveFields{u"nominalDiameterMm"_s, u"expandedMm"_s, u"recoveredMm"_s,
+            u"applicationMinMm"_s, u"applicationMaxMm"_s, u"wallMm"_s, u"adhesive"_s, u"material"_s,
+            u"serviceMinC"_s, u"serviceMaxC"_s};
+        for (const auto &entry : cat::fields()) {
+            const auto key = QString::fromLatin1(entry.key);
+            if (entry.type != cat::ValueType::Url && !internal.contains(key) && !(sleeve && sleeveFields.contains(key)))
+                field(QString::fromLatin1(entry.header), part.value(key));
+        }
+    }
+    return u"<h4>%1</h4><table width=\"100%\" cellspacing=\"5\">%2</table>"_s.arg(Tr::tr("Specifications"), rows);
 }
 
 bool save(QWidget *parent, const QString &title, const QString &name, const QString &filter,
@@ -471,62 +609,9 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     bundled->setAutoDefault(false);
     bundled->setToolTip(tr("Review new and revised factory records or import an offline catalog pack."));
     auto *packs = new QMenu(bundled);
-    auto openPack = [this](const QString &path) { reviewMissingPacks({path}); };
-    const auto bundledPaths = libraryStore::bundledCatalogPaths();
-    packs->addAction(tr("Review All Missing Library Updates"), this, [this] {
-        reviewMissingPacks(libraryStore::bundledReviewPaths(), true);
-    });
-    packs->addAction(tr("Review CatalogReview1.28 parts"), this, [this] {
-        reviewMissingPacks(libraryStore::bundledCatalogReview128Paths(), true);
-    });
-    packs->addAction(tr("Review DTM housing and boot options"), this, [this] {
-        reviewMissingPacks({libraryStore::bundledDtmBootOptionsPath()}, true);
-    });
-    packs->addAction(tr("Review CatalogReview1.25 parts"), this, [this] {
-        reviewMissingPacks(libraryStore::bundledCatalogReview125Paths(), true);
-    });
-    packs->addAction(tr("Review CatalogReview1.24 parts and drawings"), this, [this] {
-        reviewMissingPacks({libraryStore::bundledCatalogReview124Path()}, true);
-    });
-    packs->addSeparator();
-    packs->addAction(tr("Review missing Nomex sleeving records"), this, [openPack, bundledPaths] {
-        openPack(bundledPaths[0]);
-    });
-    packs->addAction(tr("Review missing TE Connectivity records"), this, [openPack, bundledPaths] {
-        openPack(bundledPaths[1]);
-    });
-    packs->addAction(tr("Review missing connectors and accessories"), this, [openPack, bundledPaths] {
-        openPack(bundledPaths[2]);
-    });
-    packs->addAction(tr("Review missing tesa tape records"), this, [openPack, bundledPaths] {
-        openPack(bundledPaths[3]);
-    });
-    packs->addAction(tr("Review missing contacts, plugs and mounting hardware"), this, [openPack, bundledPaths] {
-        openPack(bundledPaths[4]);
-    });
-    packs->addAction(tr("Review missing starter components"), this, [openPack, bundledPaths] {
-        openPack(bundledPaths[5]);
-    });
-    packs->addAction(tr("Review missing DYMO and TE label materials"), this, [openPack] {
-        openPack(libraryStore::bundledLabelMaterialsPath());
-    });
-    packs->addAction(tr("Review missing installed lacing materials"), this, [openPack] {
-        openPack(libraryStore::bundledLacingPath());
-    });
-    packs->addAction(tr("Review DTM 12-way D-key parts and updates"), this, [this] {
-        reviewMissingPacks({libraryStore::bundledDtmKeyDPath()}, true);
-    });
-    packs->addAction(tr("Review missing DR-25 full size range"), this, [openPack] {
-        openPack(libraryStore::bundledDr25ExpandedPath());
-    });
-    packs->addAction(tr("Review DR-25 size and dimensional update"), this, [this] {
-        reviewMissingPacks({libraryStore::bundledDr25Path()}, true);
-    });
-    packs->addAction(tr("Review Pro8 connector and termination update"), this, [this] {
-        reviewMissingPacks({libraryStore::bundledPro8UpdatePath()}, true);
-    });
+    const auto reviewAll = [this] { reviewMissingPacks(libraryStore::bundledReviewPaths(), true); };
+    packs->addAction(tr("Review All Missing Library Updates"), this, reviewAll);
     packs->addAction(tr("Import an offline pack or CSV…"), this, &CatalogPage::importFile);
-    packs->addSeparator();
     packs->addAction(tr("Library storage and backup location…"), this, [this] {
         QMessageBox::information(this, tr("Offline library storage"),
             tr("Active library:\n%1\n\nPrevious saved snapshot:\n%2\n\nClose the application and back up both files before restoring a snapshot. "
@@ -536,6 +621,11 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     bundled->setMenu(packs);
     exchange->addWidget(bundled);
     exchange->addStretch();
+    m_missingWires = new QPushButton(this);
+    m_missingWires->setAutoDefault(false);
+    connect(m_missingWires, &QPushButton::clicked, this, reviewAll);
+    layout->insertWidget(2, m_missingWires, 0, Qt::AlignLeft);
+    m_missingWires->hide();
 }
 
 QString CatalogPage::category() const { return m_categories->currentData().toString(); }
@@ -563,19 +653,25 @@ void CatalogPage::refreshRecords()
     m_bootIndex.emplace(m_library);
     m_rows = cat::records(m_library);
     m_supplierMatches.clear();
-    if (m_supplierReferences->isChecked()) {
-        QSet<QString> targets;
-        for (const auto &row : m_rows)
-            targets.insert(catalogReference(row));
-        for (const auto &value : libraryStore::bundledSupplierReferences()) {
-            auto record = value.toObject();
-            const auto target = record.value(u"matchedCatalogRef").toString();
-            if (targets.contains(target)) {
-                m_supplierMatches[target].append(record);
-                continue;
-            }
+    QSet<QString> targets, installedWires;
+    for (const auto &part : m_library.catalogParts) {
+        targets.insert(catalogReference(part));
+        if (part.value(u"category").toString() == u"wires-cables")
+            installedWires.insert(cat::identity(part));
+    }
+    const auto stock = libraryStore::defaultLibrary();
+    m_missingWireCount = int(std::count_if(stock.catalogParts.cbegin(), stock.catalogParts.cend(),
+        [&](const auto &part) {
+            return part.value(u"category").toString() == u"wires-cables" && !installedWires.contains(cat::identity(part));
+        }));
+    m_missingWires->setText(tr("Review updates · Missing wire and cable records (%1)").arg(m_missingWireCount));
+    for (const auto &value : libraryStore::bundledSupplierReferences()) {
+        auto record = value.toObject();
+        const auto target = record.value(u"matchedCatalogRef").toString();
+        if (!target.isEmpty() && targets.contains(target))
+            m_supplierMatches[target].append(record);
+        else if (m_supplierReferences->isChecked())
             m_rows.push_back(std::move(record));
-        }
     }
     m_bootStatuses.clear();
     m_bootStatuses.reserve(m_rows.size());
@@ -591,6 +687,7 @@ void CatalogPage::refreshRecords()
 void CatalogPage::updateTable()
 {
     QToolTip::hideText();
+    m_missingWires->setVisible(m_missingWireCount > 0 && (category().isEmpty() || category() == u"wires-cables"));
     const auto selectedItems = m_table->selectedItems();
     const QString selection = selectedItems.isEmpty() ? QString()
         : m_table->item(selectedItems.front()->row(), 0)->data(Qt::UserRole + 1).toString();
@@ -628,7 +725,8 @@ void CatalogPage::updateTable()
         const QString family = part.value(u"family").toString();
         const auto minimum = part.value(u"serviceMinC");
         const auto maximum = part.value(u"serviceMaxC");
-        const auto linked = m_supplierMatches.isEmpty() ? QJsonArray{} : m_supplierMatches.value(catalogReference(part));
+        const auto linked = !m_supplierReferences->isChecked() || m_supplierMatches.isEmpty()
+            ? QJsonArray{} : m_supplierMatches.value(catalogReference(part));
         if ((!category().isEmpty() && category() != group) ||
             (!verification.isEmpty() && verification != status && !(verification == u"supplier-reference" && !linked.isEmpty())) ||
             !make.contains(m_manufacturer->text(), Qt::CaseInsensitive) ||
@@ -763,7 +861,8 @@ void CatalogPage::showDetails()
     m_pinoutPicture->setPicture(pinout);
     m_pinoutPicture->setVisible(!pinout.isNull());
     m_pinoutCaption->setText(connector ? catalogPinoutCaption(part) : QString());
-    QString html = catalogDescriptionLinks(m_library, part, m_bootIndex ? &*m_bootIndex : nullptr);
+    QString html = specifications(part, m_bootIndex->status(part));
+    html += catalogDescriptionLinks(m_library, part, &*m_bootIndex);
     if (newerPinoutAvailable(part))
         html += u"<p><b>%1</b></p>"_s.arg(tr("A verified pinout is available in Update Library. Review the existing and incoming values.").toHtmlEscaped());
     if (!pinout.isNull())
@@ -814,6 +913,7 @@ void CatalogPage::showDetails()
         appendLink(url.toString(), tr("Open reference"));
     if (urls.isEmpty())
         html += u"<p>%1</p>"_s.arg(tr("No documentation links recorded.").toHtmlEscaped());
+    html += u"<h4>%1</h4>"_s.arg(tr("Additional source information").toHtmlEscaped());
     if (!part.contains(u"native")) {
         Library model = m_library;
         addCatalogSelectorParts(model);
@@ -864,19 +964,13 @@ void CatalogPage::showDetails()
     }
     if (supplement)
         html += u"<p>%1</p>"_s.arg(tr("Saved catalog notes below may predate the pinout reference. See the diagram above for current drawing coverage.").toHtmlEscaped());
-    html += u"<h4>%1</h4><table cellspacing=\"6\">"_s.arg(tr("Specifications").toHtmlEscaped());
-    for (const auto &field : cat::fields()) {
-        const QLatin1StringView key(field.key);
-        const auto value = part.value(key);
-        if (!value.isUndefined() && key != u"schemaVersion" && key != u"sources" && key != u"thermalTests"
-            && field.type != cat::ValueType::Url)
-            html += u"<tr><td><b>%1</b></td><td>%2</td></tr>"_s.arg(
-                QString::fromLatin1(field.header).toHtmlEscaped(), displayValue(value).toHtmlEscaped());
-    }
-    html += u"</table>"_s;
+    const auto notes = part.value(u"notes").toString();
+    if (!notes.isEmpty())
+        html += u"<p>%1</p>"_s.arg(notes.toHtmlEscaped());
     const auto tests = part.value(u"thermalTests").toArray();
     if (tests.isEmpty()) {
-        html += u"<p>%1</p>"_s.arg(tr("Measured thermal protection: data unavailable.").toHtmlEscaped());
+        if (part.value(u"category").toString() == u"heat-shrink")
+            html += u"<p>%1</p>"_s.arg(tr("Measured thermal protection: data unavailable.").toHtmlEscaped());
     } else {
         html += u"<h4>%1</h4>"_s.arg(tr("Measured thermal protection").toHtmlEscaped());
         for (const auto &value : tests) {
@@ -893,6 +987,7 @@ void CatalogPage::showDetails()
     }
     m_details->setHtml(html);
     m_details->moveCursor(QTextCursor::Start);
+    m_details->verticalScrollBar()->setValue(0);
 }
 
 void CatalogPage::edit(bool copy, bool add)

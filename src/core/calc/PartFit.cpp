@@ -156,6 +156,14 @@ void addPartProblems(const Harness &harness, const Library &library, std::vector
         if (wires.size() != 1)
             return;
         const WireType *type = library.wireType(wires.front()->wireTypeId);
+        if (type && type->extra.value(u"familyOdEstimate").toBool()) {
+            if (part.insulationMinMm || part.insulationMaxMm)
+                report(itemId, part.kind == PinPartKind::Terminal ? DiagnosticCode::TerminalInsulationDiameter
+                                                                : DiagnosticCode::SealInsulationDiameter,
+                    Tr::tr("%1: %2 %3 fit is unverified. Wire %4 uses an estimated family insulation diameter.")
+                        .arg(where, kindName(part.kind), part.partNumber, wireName(*wires.front())));
+            return;
+        }
         const std::optional<double> od = type ? type->outerDiameterMm(wires.front()->gauge) : std::nullopt;
         if (!od)
             return;

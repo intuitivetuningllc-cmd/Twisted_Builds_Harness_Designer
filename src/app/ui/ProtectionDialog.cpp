@@ -453,7 +453,7 @@ void manageProtectionLayers(Document *document, const QString &segmentId, QWidge
     const auto &library = model->library();
     if (tapeOnly && catalogTapeParts(library).empty()) {
         QMessageBox::information(parent, Tr::tr("No tape library records"),
-            Tr::tr("Open Parts Library > Update Library > Review missing tesa tape records (or Review All Missing Library Updates). "
+            Tr::tr("Open Parts Library > Update Library > Review All Missing Library Updates. "
                    "Select the records, click Apply, then OK in Parts Library to save. No layer was added."));
         return;
     }

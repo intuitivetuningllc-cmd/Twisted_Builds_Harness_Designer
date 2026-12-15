@@ -40,12 +40,16 @@ WirePanel::WirePanel(Document *document, QWidget *parent)
     , m_stripeCustom(new QPushButton(tr("..."), this))
     , m_gauge(new GaugeEditor(this))
     , m_wireType(new QComboBox(this))
+    , m_partNumber(new QLineEdit(this))
+    , m_article(new QComboBox(this))
+    , m_articleStatus(new QLabel(this))
+    , m_form(new QFormLayout)
     , m_outerDiameter(new QLabel(this))
     , m_length(new QLabel(this))
     , m_lengthDetail(new QLabel(this))
     , m_lengthOverride(new QLineEdit(this))
     , m_overrideUnits(new QLabel(this))
-    , m_factory(new QCheckBox(tr("&Factory wire (already there, not built)"), this))
+    , m_factory(new QCheckBox(tr("&Factory wire"), this))
 {
     m_title->setWordWrap(true);
     QFont titleFont = m_title->font();
@@ -61,6 +65,10 @@ WirePanel::WirePanel(Document *document, QWidget *parent)
     m_stripe->setAccessibleName(tr("Stripe color"));
     m_gauge->setAccessibleName(tr("Gauge"));
     m_wireType->setAccessibleName(tr("Wire type"));
+    m_partNumber->setAccessibleName(tr("Part number"));
+    m_partNumber->setReadOnly(true);
+    m_article->setAccessibleName(tr("Wire article"));
+    m_articleStatus->setWordWrap(true);
     m_lengthOverride->setAccessibleName(tr("Length override"));
     m_length->setAccessibleName(tr("Cut length"));
     m_lengthDetail->setAccessibleName(tr("How the cut length was calculated"));
@@ -87,7 +95,7 @@ WirePanel::WirePanel(Document *document, QWidget *parent)
         layout->addWidget(b);
         return layout;
     };
-    auto *form = new QFormLayout;
+    auto *form = m_form;
     form->addRow(m_title);
     form->addRow(tr("Circuit &ID:"), m_circuitId);
     form->addRow(tr("&Name:"), m_name);
@@ -95,6 +103,9 @@ WirePanel::WirePanel(Document *document, QWidget *parent)
     form->addRow(tr("Stripe:"), row(m_stripe, m_stripeCustom));
     form->addRow(tr("Gauge:"), m_gauge);
     form->addRow(tr("Wire &type:"), m_wireType);
+    form->addRow(tr("Part number:"), m_partNumber);
+    form->addRow(tr("Wire article:"), m_article);
+    form->addRow(m_articleStatus);
     form->addRow(tr("Outer diameter:"), m_outerDiameter);
     form->addRow(tr("Cut length:"), m_length);
     form->addRow(m_lengthDetail);
@@ -128,7 +139,13 @@ WirePanel::WirePanel(Document *document, QWidget *parent)
             refresh(); // invalid or "(multiple)" left empty: restore
             return;
         }
-        apply([&](Wire &w) { (stripe ? w.stripeColor : w.baseColor) = *value; },
+        apply([&](Wire &w) {
+            auto &current = stripe ? w.stripeColor : w.baseColor;
+            if (current != *value) {
+                current = *value;
+                resolveWireArticle(m_document->model()->library(), w);
+            }
+        },
               stripe ? tr("Set stripe color") : tr("Set wire color"));
         rememberStyle();
     };
@@ -152,7 +169,12 @@ WirePanel::WirePanel(Document *document, QWidget *parent)
             refresh();
             return;
         }
-        apply([&](Wire &w) { w.gauge = *gauge; }, tr("Set gauge"));
+        apply([&](Wire &w) {
+            if (w.gauge != *gauge) {
+                w.gauge = *gauge;
+                resolveWireArticle(m_document->model()->library(), w);
+            }
+        }, tr("Set gauge"));
         rememberStyle();
     };
     connect(m_wireType, &QComboBox::activated, this, [this] {
@@ -160,14 +182,21 @@ WirePanel::WirePanel(Document *document, QWidget *parent)
         if (!data.isValid())
             return; // "(multiple)" placeholder
         const QString type = data.toString();
-        const auto *selection = m_document->model()->library().wireType(type);
-        std::optional<Gauge> exactGauge;
-        if (selection && selection->outerDiameters.size() == 1 && selection->extra.contains(u"catalogRef"))
-            exactGauge = selection->outerDiameters.front().gauge;
+        const bool family = m_wireType->currentData(Qt::UserRole + 1).toBool();
         apply([&](Wire &w) {
-            w.wireTypeId = type;
-            if (exactGauge) w.gauge = *exactGauge;
+            if (family) {
+                w.extra[u"wireFamily"] = type;
+                resolveWireArticle(m_document->model()->library(), w);
+            } else {
+                w.extra.remove(u"wireFamily");
+                w.wireTypeId = type;
+            }
         }, tr("Set wire type"));
+        rememberStyle();
+    });
+    connect(m_article, &QComboBox::activated, this, [this] {
+        const auto article = m_article->currentData().toString();
+        apply([&](Wire &w) { w.wireTypeId = article; }, tr("Select wire article"));
         rememberStyle();
     });
     connect(m_lengthOverride, &QLineEdit::editingFinished, this, [this] {
@@ -284,23 +313,74 @@ void WirePanel::refresh()
     else
         m_gauge->setMixed();
     const Library &library = m_document->model()->library();
-    const bool mixedType = !same([](const Wire &w) { return w.wireTypeId; });
+    const auto selectedFamily = selectedWireFamily(library, first);
+    const auto selectedType = selectedFamily.isEmpty() ? first.wireTypeId : selectedFamily;
+    const bool mixedType = !same([&](const Wire &w) {
+        const auto family = selectedWireFamily(library, w);
+        return std::pair{family, family.isEmpty() ? w.wireTypeId : QString()};
+    });
     m_wireType->clear();
     if (mixedType)
         m_wireType->addItem(tr("(multiple)")); // no data: not applicable
     m_wireType->addItem(tr("None"), QString());
-    for (const WireType &t : library.wireTypes)
-        m_wireType->addItem(t.approximate ? tr("%1 (approx.)").arg(t.name) : t.name, t.id);
-    if (!mixedType && !first.wireTypeId.isEmpty() && !library.wireType(first.wireTypeId))
+    QSet<QString> families;
+    for (const WireType &t : library.wireTypes) {
+        const auto family = t.extra.value(u"wireFamily").toString();
+        if (family.isEmpty())
+            m_wireType->addItem(t.approximate ? tr("%1 (approx.)").arg(t.name) : t.name, t.id);
+        else
+            families.insert(family);
+    }
+    if (!selectedFamily.isEmpty())
+        families.insert(selectedFamily);
+    auto sortedFamilies = families.values();
+    sortedFamilies.sort(Qt::CaseInsensitive);
+    int typeIndex = m_wireType->findData(selectedType);
+    for (const auto &family : sortedFamilies) {
+        const int index = m_wireType->count();
+        m_wireType->addItem(family, family);
+        m_wireType->setItemData(index, true, Qt::UserRole + 1);
+        if (family == selectedFamily)
+            typeIndex = index;
+    }
+    if (!mixedType && selectedFamily.isEmpty() && !first.wireTypeId.isEmpty() && !library.wireType(first.wireTypeId)) {
+        typeIndex = m_wireType->count();
         m_wireType->addItem(tr("%1 (not in library)").arg(first.wireTypeId), first.wireTypeId);
-    m_wireType->setCurrentIndex(mixedType ? 0 : std::max(0, m_wireType->findData(first.wireTypeId)));
+    }
+    m_wireType->setCurrentIndex(mixedType ? 0 : std::max(0, typeIndex));
+    m_partNumber->clear();
+    m_article->clear();
+    m_articleStatus->clear();
+    m_form->setRowVisible(m_article, false);
+    m_articleStatus->hide();
 
     if (single) {
         const calc::WireDiameter od = calc::wireOuterDiameter(library, first);
         const WireType *type = library.wireType(first.wireTypeId);
-        QString text = formatLength(od.odMm, h.info.units);
-        if (od.estimated)
-            text += QLatin1Char(' ') + tr("(estimated from the gauge; add this type and gauge to the parts library)");
+        if (type)
+            m_partNumber->setText(type->extra.value(u"orderingDesignation").toString());
+        if (!selectedFamily.isEmpty()) {
+            const auto matches = matchingWireArticles(library, first);
+            if (matches.size() > 1) {
+                m_article->addItem(tr("Choose an exact article"), QString());
+                for (const auto *match : matches)
+                    m_article->addItem(match->name, match->id);
+                m_article->setCurrentIndex(std::max(0, m_article->findData(first.wireTypeId)));
+                m_form->setRowVisible(m_article, true);
+            } else if (!type) {
+                m_articleStatus->setText(tr("No exact listed combination for this family, gauge and colors."));
+                m_articleStatus->show();
+            }
+        }
+        const bool familyEstimate = type && type->extra.value(u"familyOdEstimate").toBool();
+        QString text = type && !m_partNumber->text().isEmpty()
+            ? tr("%1 mm (%2 in)").arg(QLocale().toString(od.odMm, 'g', 8),
+                                     QLocale().toString(od.odMm / 25.4, 'f', 3))
+            : formatLength(od.odMm, h.info.units);
+        if (familyEstimate)
+            text += QLatin1Char(' ') + tr("(family estimate)");
+        else if (od.estimated)
+            text += QLatin1Char(' ') + tr("(estimated from gauge)");
         else if (type && type->approximate)
             text += QLatin1Char(' ') + tr("(approximate library value)");
         m_outerDiameter->setText(text);
@@ -366,7 +446,8 @@ void WirePanel::rememberStyle()
     if (wires.empty())
         return;
     const Wire &w = wires.front();
-    m_document->setWireStyle({w.baseColor, w.stripeColor, w.gauge, w.wireTypeId});
+    m_document->setWireStyle({w.baseColor, w.stripeColor, w.gauge, w.wireTypeId,
+                              selectedWireFamily(m_document->model()->library(), w)});
 }
 
 // ---- FreeEndEditor -----------------------------------------------------------------
@@ -411,7 +492,7 @@ FreeEndEditor::FreeEndEditor(Document *document, QWidget *parent)
     form->setContentsMargins(0, 0, 0, 0);
     form->addRow(tr("End type:"), m_kind);
     form->addRow(tr("Terminal P/N:"), m_terminal);
-    form->addRow(QString(), m_catalogTerminal);
+    form->addRow(m_catalogTerminal);
     form->addRow(tr("Label:"), m_label);
     form->addRow(tr("Symbol:"), m_symbol);
     connect(m_kind, &QComboBox::activated, this, &FreeEndEditor::commit);

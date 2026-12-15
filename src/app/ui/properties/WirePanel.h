@@ -10,6 +10,7 @@
 
 class QCheckBox;
 class QComboBox;
+class QFormLayout;
 class QGroupBox;
 class QLabel;
 class QLineEdit;
@@ -60,6 +61,10 @@ private:
     QPushButton *m_stripeCustom;
     GaugeEditor *m_gauge;
     QComboBox *m_wireType;
+    QLineEdit *m_partNumber;
+    QComboBox *m_article;
+    QLabel *m_articleStatus;
+    QFormLayout *m_form;
     QLabel *m_outerDiameter;
     QLabel *m_length;
     QLabel *m_lengthDetail;

@@ -35,6 +35,7 @@ public:
     void reload();
     void restrictToCategory(const QString &category);
     void reviewImport(const QByteArray &data, bool pack = false, bool legacy = false, bool missingOnly = false);
+    void reviewMissingPacks(const QStringList &paths, bool includeChanges = false);
 
 private:
     void refreshRecords();
@@ -47,7 +48,6 @@ private:
     void exportCsv();
     void downloadTemplates();
     void importFile();
-    void reviewMissingPacks(const QStringList &paths, bool includeChanges = false);
     void reviewPreview(const Library &current, io::catalog::Preview preview, const QStringList &legacyProblems,
                        bool bundled, bool legacy, bool includeChanges = false);
     QString category() const;
@@ -72,6 +72,8 @@ private:
     QLineEdit *m_family;
     QLineEdit *m_temperature;
     QLabel *m_matchCount;
+    QPushButton *m_missingWires = nullptr;
+    int m_missingWireCount = 0;
     QPushButton *m_relevance;
     QWidget *m_pinout = nullptr;
     QLabel *m_identityLabel = nullptr;

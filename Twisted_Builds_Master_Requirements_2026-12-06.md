@@ -6383,3 +6383,20 @@ The delivery under `build/CatalogReview1.33_delivery` contains the matched Windo
 | `CatalogReview1.33_Review.zip` | `47e1b04a182f1fc4c1f294aabf4144a3aa4a6942a4898d010d192ea73d667bfe` |
 
 The 38 unmapped articles, four label-only references, exact shell and orientation gaps, remaining mixed contact cases, supplier eligibility and dimensional boot-fit evidence remain open. The developer preview is available for verification while customer testing stays paused.
+
+### 39.129 CatalogReview1.34 wire inventory, specifications and Properties
+
+**December 15, 2026.** CatalogReview1.34 extends the `feature/catalog-stage-2a` catalog to 32 packs. The 852-entry exact M22759 register contains 260 /18 and 592 /32 designations. The new pack adds 851 identities. The existing TE 216375-002 identity is reused. The additions include 107 confirmed TE articles, 740 documented planning references and four selection holds for color or operating-temperature conflicts. The 1,048 unsupported theoretical combinations remain excluded. [CatalogReview1.34 technical and verification guide](docs/CATALOG_REVIEW_1_34.md)
+
+| Upgrade fixture | Starting catalog | Starting wires and cables | Additions | Final catalog | Final wires and cables |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| CatalogReview1.32 stock | 845 | 5 | 1,007 | 1,852 | 1,007 |
+| CatalogReview1.33 stock | 1,001 | 156 | 851 | 1,852 | 1,007 |
+| Fresh CatalogReview1.34 stock | 1,852 | 1,007 | 0 | 1,852 | 1,007 |
+
+- The combined review checks all 32 packs from any category or search. The calculated missing-wire notice opens the same review. Apply stages records and OK saves the library. The repeat review finds zero additional identities. The optional existing SPEC 55 correction remains separately reviewable in the 1.32 fixture.
+- Exact designations are ordinary catalog records under Catalog and Wires & Cables. Supplier references are unchecked by default. Of 454 existing MilSpecWiring /32 references, 410 match exact engineering identities and 44 remain supplier-only. Manufacturer and supplier evidence stays linked to the supported identity.
+- Specifications appear first under the part identity. The connector pinout retains its own viewing controls. The wire editor resolves the article from family, gauge and colors, preserves the saved gauge, and gives a deliberate article choice when several documented articles match. Family estimates feed bundle planning with an estimate flag and leave terminal and seal insulation fit unverified.
+- The original PRO 8 A2 to B2 project is a regression fixture. Windows exercised the first frame, 360/390/540 logical-pixel dock widths, enlarged fonts, narrow-wide-narrow resizing, and connector, flying-lead, eyelet and branch Properties at device pixel ratios 1.00, 1.25 and 1.50.
+
+The previous connector geometry, installed boot-fit and supplier-eligibility holds remain active. Keep customer testing paused.

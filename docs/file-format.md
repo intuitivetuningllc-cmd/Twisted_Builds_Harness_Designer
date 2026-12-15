@@ -184,6 +184,10 @@ Loading fails with a message if:
   (`freeEndId`, an entry of `freeEnds.json`).
 - `gauge.system`: `awg` | `mm2`.
 - `stripeColor`: `""` means no stripe.
+- `wireFamily` is an optional catalog construction name such as `M22759/18`. It persists
+  when the wire has no exact article. `wireTypeId` references the selected article when one
+  has been resolved. Projects embed the referenced catalog record and its dimensional evidence
+  in `library.json`. Existing files and native wire types continue to use the same IDs.
 - `lengthOverrideMm`: omitted when there is no manual override.
 - `routeSegmentIds`: manual route override; empty means route automatically.
 - `circuitId` (schema 3): the circuit number printed on cut lists and pinouts. New wires

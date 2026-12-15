@@ -913,7 +913,10 @@ QString installedBootFitText(const calc::InstalledBootFit &fit)
 
 QString catalogDescriptionLinks(const Library &library, const QJsonObject &record, const ConnectorBootIndex *index)
 {
-    QString html = QStringLiteral("<p>%1</p>").arg(record.value(u"description").toString().toHtmlEscaped());
+    QString html;
+    const auto description = record.value(u"description").toString();
+    if (!description.isEmpty())
+        html = QStringLiteral("<h4>%1</h4><p>%2</p>").arg(Tr::tr("Description"), description.toHtmlEscaped());
     const auto line = [&](const QString &label, const QString &body) {
         html += QStringLiteral("<p><strong>%1</strong> &nbsp; %2</p>").arg(label.toHtmlEscaped(), body);
     };
@@ -1027,8 +1030,8 @@ QString catalogDescriptionLinks(const Library &library, const QJsonObject &recor
         if (isCatalogPublicLink(url))
             line(Tr::tr("Pinout reference"), htmlLink(url, ref.source.value(u"title").toString()));
     }
-    line(Tr::tr("Product images"), images.isEmpty() ? Tr::tr("No verified image or exact product page link recorded.").toHtmlEscaped()
-                                              : images.join(QStringLiteral(" · ")));
+    if (!images.isEmpty())
+        line(Tr::tr("Product images"), images.join(QStringLiteral(" · ")));
     if (!references.isEmpty()) line(Tr::tr("Drawings and models"), references.join(QStringLiteral(" · ")));
     return html;
 }

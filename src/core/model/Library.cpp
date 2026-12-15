@@ -7,6 +7,7 @@
 #include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QHash>
+#include <QRegularExpression>
 #include <QSet>
 
 #include <algorithm>
@@ -192,7 +193,35 @@ QString catalogReference(const QJsonObject &part)
         io::catalog::identity(part).toUtf8(), QCryptographicHash::Sha256).toHex());
 }
 
+QString wireOrderingDesignation(const QJsonObject &part)
+{
+    const auto designation = part.value(u"details").toObject().value(u"orderingDesignation").toString();
+    if (!designation.isEmpty())
+        return designation;
+    static const QRegularExpression exact(QStringLiteral("^M22759/(18|32)-[0-9]{2}-[0-9]{1,2}$"));
+    for (const auto &alias : part.value(u"applicationAliases").toArray()) {
+        if (exact.match(alias.toString()).hasMatch())
+            return alias.toString();
+    }
+    return {};
+}
+
 namespace {
+QString catalogWireColor(QString color)
+{
+    color = color.simplified().toCaseFolded();
+    static const QHash<QString, QString> names{
+        {QStringLiteral("blk"), QStringLiteral("black")}, {QStringLiteral("brn"), QStringLiteral("brown")},
+        {QStringLiteral("red"), QStringLiteral("red")}, {QStringLiteral("orn"), QStringLiteral("orange")},
+        {QStringLiteral("yel"), QStringLiteral("yellow")}, {QStringLiteral("grn"), QStringLiteral("green")},
+        {QStringLiteral("blu"), QStringLiteral("blue")}, {QStringLiteral("vio"), QStringLiteral("violet")},
+        {QStringLiteral("gry"), QStringLiteral("gray")}, {QStringLiteral("grey"), QStringLiteral("gray")},
+        {QStringLiteral("wht"), QStringLiteral("white")}, {QStringLiteral("pnk"), QStringLiteral("pink")},
+        {QStringLiteral("lt grn"), QStringLiteral("light green")}, {QStringLiteral("dk grn"), QStringLiteral("dark green")},
+        {QStringLiteral("lt blu"), QStringLiteral("light blue")}, {QStringLiteral("dk blu"), QStringLiteral("dark blue")}};
+    return names.value(color, color);
+}
+
 QStringList partStrings(const QJsonObject &part, QStringView key)
 {
     QStringList strings;
@@ -247,13 +276,20 @@ std::vector<const QJsonObject *> exactChoices(const Library &library, Predicate 
 void addCatalogSelectorParts(Library &library)
 {
     QHash<QString, int> numbers;
+    QSet<QString> heldWires;
     // Both housing types share a P/N-keyed legacy selector. Do not let a
     // header shadow a connector or a different maker on that shared target.
     const auto countKey = [](const QJsonObject &p) {
         return (connectorTarget(p) ? QStringLiteral("connector-target") : partType(p)) + u':' + partNumber(p).toCaseFolded();
     };
-    for (const auto &p : library.catalogParts)
+    for (const auto &p : library.catalogParts) {
         ++numbers[countKey(p)];
+        if (partType(p) == u"wire" && p.value(u"verification").toString() == u"conflict")
+            heldWires.insert(catalogReference(p));
+    }
+    std::erase_if(library.wireTypes, [&](const WireType &wire) {
+        return heldWires.contains(wire.extra.value(u"catalogRef").toString());
+    });
     // The effective library may include a previously embedded projection.
     // Suppress ambiguous projected rows, not independently entered native
     // rows or the project-owned raw snapshots.
@@ -308,15 +344,32 @@ void addCatalogSelectorParts(Library &library)
                     *found = projected;
             }
         } else if (type == u"wire") {
+            if (heldWires.contains(id))
+                continue;
             const auto details = part.value(u"details").toObject();
             const auto gauge = parseGauge(details.value(u"gauge").toString());
             const auto diameter = positiveCatalogNumber(details, u"insulatedOdMm");
             if (!gauge || !diameter)
                 continue;
             const auto basis = details.value(u"odBasis").toString();
-            const bool documentedOd = part.value(u"verification").toString() == u"source-backed" && !basis.isEmpty();
-            if (documentedOd) info[u"odBasis"] = basis;
-            const WireType projected{id, name + u' ' + pn, {{*gauge, *diameter}}, approximate && !documentedOd, info};
+            const bool estimatedOd = details.value(u"familyOdEstimate").toBool();
+            const bool documentedOd = part.value(u"verification").toString() == u"source-backed"
+                && !basis.isEmpty() && !estimatedOd;
+            const auto designation = wireOrderingDesignation(part);
+            auto wireFamily = designation.isEmpty() ? family : designation.section(u'-', 0, 0);
+            if (wireFamily == u"SAE TXL" || wireFamily == u"SAE GXL" || wireFamily == u"SAE SXL")
+                wireFamily.remove(0, 4);
+            info[u"wireFamily"] = wireFamily.isEmpty() ? brand : wireFamily;
+            info[u"orderingDesignation"] = designation.isEmpty() ? pn : designation;
+            info[u"manufacturerPartNumber"] = pn;
+            info[u"primaryColor"] = catalogWireColor(details.value(u"primaryColor").toString(part.value(u"color").toString()));
+            info[u"stripeColor"] = catalogWireColor(details.value(u"stripeColor").toString());
+            if (estimatedOd) info[u"familyOdEstimate"] = true;
+            if (!basis.isEmpty()) info[u"odBasis"] = basis;
+            QString label = designation.isEmpty() ? name + u' ' + pn : designation;
+            if (!designation.isEmpty() && pn != designation)
+                label += QStringLiteral(" (%1 %2)").arg(brand, pn);
+            const WireType projected{id, label, {{*gauge, *diameter}}, approximate && !documentedOd, info};
             const auto found = std::find_if(library.wireTypes.begin(), library.wireTypes.end(),
                 [&](const WireType &w) { return w.id == id; });
             if (found == library.wireTypes.end())
@@ -364,6 +417,47 @@ void addCatalogSelectorParts(Library &library)
             }
         }
     }
+}
+
+QString selectedWireFamily(const Library &library, const Wire &wire)
+{
+    auto family = wire.extra.value(u"wireFamily").toString();
+    if (family.isEmpty()) {
+        if (const auto *type = library.wireType(wire.wireTypeId))
+            family = type->extra.value(u"wireFamily").toString();
+    }
+    return family;
+}
+
+std::vector<const WireType *> matchingWireArticles(const Library &library, const Wire &wire)
+{
+    const auto family = selectedWireFamily(library, wire);
+    if (family.isEmpty())
+        return {};
+    const auto base = catalogWireColor(wire.baseColor);
+    const auto stripe = catalogWireColor(wire.stripeColor);
+    std::vector<const WireType *> matches;
+    for (const auto &type : library.wireTypes) {
+        if (type.extra.value(u"wireFamily").toString() == family
+            && type.extra.value(u"primaryColor").toString() == base
+            && type.extra.value(u"stripeColor").toString() == stripe
+            && type.outerDiameterMm(wire.gauge)) {
+            matches.push_back(&type);
+        }
+    }
+    return matches;
+}
+
+void resolveWireArticle(const Library &library, Wire &wire)
+{
+    const auto family = selectedWireFamily(library, wire);
+    if (family.isEmpty())
+        return;
+    wire.extra[u"wireFamily"] = family;
+    const auto matches = matchingWireArticles(library, wire);
+    if (std::any_of(matches.begin(), matches.end(), [&](const WireType *type) { return type->id == wire.wireTypeId; }))
+        return;
+    wire.wireTypeId = matches.size() == 1 ? matches.front()->id : QString();
 }
 
 std::vector<const QJsonObject *> catalogCables(const Library &library, size_t conductors)

@@ -139,6 +139,8 @@ void applyPinConnections(Document *document, const PinConnections &connections, 
             wire.stripeColor = style.stripeColor;
             wire.gauge = style.gauge;
             wire.wireTypeId = style.wireTypeId;
+            if (!style.wireFamily.isEmpty())
+                wire.extra[u"wireFamily"] = style.wireFamily;
             SchematicPlacement drawnOn;
             drawnOn.sheetId = home ? home->sheetId : QString();
             const QString sheetKey = Schematic::wireSheetKey(wire.id);

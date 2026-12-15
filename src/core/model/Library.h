@@ -19,6 +19,10 @@ Library mergeLibraries(const Library &user, const Library &embedded);
 // In-memory selector adapters. The user catalog remains the authoritative data.
 void addCatalogSelectorParts(Library &library);
 QString catalogReference(const QJsonObject &part);
+QString wireOrderingDesignation(const QJsonObject &part);
+QString selectedWireFamily(const Library &library, const Wire &wire);
+std::vector<const WireType *> matchingWireArticles(const Library &library, const Wire &wire);
+void resolveWireArticle(const Library &library, Wire &wire);
 std::vector<const QJsonObject *> catalogCables(const Library &library, size_t conductors);
 std::vector<const QJsonObject *> catalogRingTerminals(const Library &library);
 std::vector<const QJsonObject *> catalogTapeParts(const Library &library);
