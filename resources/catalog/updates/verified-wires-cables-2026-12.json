@@ -698,11 +698,11 @@
     {
       "schemaVersion": 1,
       "category": "wires-cables",
-      "type": "cable",
+      "type": "wire",
       "manufacturer": "TE Connectivity",
       "partNumber": "001839-000",
       "family": "RAYCHEM M27500",
-      "description": "55A1111-20-9-9CS2275, shielded and jacketed. Finished jacket dimension requires the exact drawing.",
+      "description": "55A1111-20-9-9CS2275, shielded and jacketed 1-conductor wire.",
       "verification": "source-backed",
       "sources": [
         {
@@ -710,7 +710,15 @@
           "title": "TE Connectivity 001839-000",
           "kind": "product",
           "authority": "manufacturer",
-          "locator": "Exact ordering identity, basic wire and service conditions",
+          "locator": "Exact ordering identity, cable construction and service conditions",
+          "lastTechnicalReview": "2026-12-15"
+        },
+        {
+          "url": "https://www.origin-ic.com/products/detail/55a1111-20-9-9cs2275/6706564",
+          "title": "55A1111-20-9-9CS2275 distributor specifications",
+          "kind": "distributor",
+          "authority": "distributor",
+          "locator": "Finished jacket OD",
           "lastTechnicalReview": "2026-12-15"
         }
       ],
@@ -719,6 +727,8 @@
       "conductorCount": 1,
       "serviceMinC": -65,
       "serviceMaxC": 150,
+      "shieldType": "Braided shield",
+      "jacketMm": 2.13,
       "applicationAliases": [
         "M27500-20SB1T23",
         "55A1111-20-9-9CS2275",
@@ -729,10 +739,13 @@
         "gauge": "20 AWG",
         "specification": "M27500-20SB1T23",
         "voltageV": 600,
-        "voltageConditions": "Manufacturer VAC rating",
         "conductorMaterial": "Tin-plated copper",
+        "strandCount": 19,
+        "strandAwg": 32,
         "insulationMaterial": "Radiation-crosslinked modified ETFE",
-        "reviewHold": "Obtain tolerance-bounded finished cable OD."
+        "insulatedOdMm": 2.13,
+        "odBasis": "Distributor specifications, nominal finished jacket OD",
+        "primaryColor": "White"
       }
     },
     {
@@ -742,7 +755,7 @@
       "manufacturer": "TE Connectivity",
       "partNumber": "325411-000",
       "family": "RAYCHEM M27500",
-      "description": "55A1121-20-9/96-9CS2275, shielded and jacketed. Finished jacket dimension requires the exact drawing.",
+      "description": "55A1121-20-9/96-9CS2275, shielded and jacketed 2-conductor cable.",
       "verification": "source-backed",
       "sources": [
         {
@@ -750,7 +763,15 @@
           "title": "TE Connectivity 325411-000",
           "kind": "product",
           "authority": "manufacturer",
-          "locator": "Exact ordering identity, basic wire and service conditions",
+          "locator": "Exact ordering identity, cable construction and service conditions",
+          "lastTechnicalReview": "2026-12-15"
+        },
+        {
+          "url": "https://pf.unikeyic.com/datasheet/ce/a5/76b5/ce/6b7acd051a21fe985bbcd6deb223fe5a.pdf#page=1",
+          "title": "55A1121-20-9/96-9CS2275 technical data",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "locator": "Finished jacket OD",
           "lastTechnicalReview": "2026-12-15"
         }
       ],
@@ -759,6 +780,8 @@
       "conductorCount": 2,
       "serviceMinC": -65,
       "serviceMaxC": 150,
+      "shieldType": "Braided shield",
+      "jacketMm": 3.43,
       "applicationAliases": [
         "M27500-20SB2T23",
         "55A1121-20-9/96-9CS2275",
@@ -769,10 +792,10 @@
         "gauge": "20 AWG",
         "specification": "M27500-20SB2T23",
         "voltageV": 600,
-        "voltageConditions": "Manufacturer VAC rating",
         "conductorMaterial": "Tin-plated copper",
-        "insulationMaterial": "Radiation-crosslinked modified ETFE",
-        "reviewHold": "Obtain tolerance-bounded finished cable OD."
+        "strandCount": 19,
+        "strandAwg": 32,
+        "insulationMaterial": "Radiation-crosslinked modified ETFE"
       }
     },
     {
@@ -782,7 +805,7 @@
       "manufacturer": "TE Connectivity",
       "partNumber": "934769-000",
       "family": "RAYCHEM M27500",
-      "description": "55A1131-20-MST3-9CS2275, shielded and jacketed. Finished jacket dimension requires the exact drawing.",
+      "description": "55A1131-20-MST3-9CS2275, shielded and jacketed 3-conductor cable.",
       "verification": "source-backed",
       "sources": [
         {
@@ -790,7 +813,15 @@
           "title": "TE Connectivity 934769-000",
           "kind": "product",
           "authority": "manufacturer",
-          "locator": "Exact ordering identity, basic wire and service conditions",
+          "locator": "Exact ordering identity, cable construction and service conditions",
+          "lastTechnicalReview": "2026-12-15"
+        },
+        {
+          "url": "https://www.vyrian.com/p/te-connectivity/55a1131-20-mst3-9cs2275/8000600191",
+          "title": "55A1131-20-MST3-9CS2275 distributor specifications",
+          "kind": "distributor",
+          "authority": "distributor",
+          "locator": "Lists a candidate diameter; finished diameter requires verification",
           "lastTechnicalReview": "2026-12-15"
         }
       ],
@@ -799,6 +830,7 @@
       "conductorCount": 3,
       "serviceMinC": -65,
       "serviceMaxC": 150,
+      "shieldType": "Braided shield",
       "applicationAliases": [
         "M27500-20SB3T23",
         "55A1131-20-MST3-9CS2275",
@@ -809,10 +841,204 @@
         "gauge": "20 AWG",
         "specification": "M27500-20SB3T23",
         "voltageV": 600,
-        "voltageConditions": "Manufacturer VAC rating",
         "conductorMaterial": "Tin-plated copper",
+        "strandCount": 19,
+        "strandAwg": 32,
         "insulationMaterial": "Radiation-crosslinked modified ETFE",
-        "reviewHold": "Obtain tolerance-bounded finished cable OD."
+        "reportedDiameterMm": 3.63,
+        "reviewHold": "The distributor lists a diameter without establishing the finished jacket OD. Obtain the manufacturer drawing."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "wires-cables",
+      "type": "wire",
+      "manufacturer": "Southwire",
+      "partNumber": "F06035",
+      "family": "SGT battery cable",
+      "description": "6 AWG flexible automotive battery cable, bare copper and PVC insulation.",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "url": "https://cabletechsupport.southwire.com/en/cablespec/download_cable/?cable=47735&country=US#page=2",
+          "title": "Southwire SPEC 50045 F06035",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "locator": "Article-specific table 1 and operating conditions",
+          "lastTechnicalReview": "2026-12-15"
+        },
+        {
+          "url": "https://www.southwire.com/medias/2410-Southwire-Transportation-Catalog-Web.pdf?context=bWFzdGVyfHJvb3R8OTM4OTg3NHxhcHBsaWNhdGlvbi9wZGZ8aDBhL2hkMy85MDgxMzU2MDkxNDIyLzI0MTBfU291dGh3aXJlX1RyYW5zcG9ydGF0aW9uX0NhdGFsb2dfV2ViLnBkZnw3NWY3NjQ4YTQ4MDc5MWQ1OTIxNjMyYmJhZjg3YWM1YjE2NzFlYTBkMGU5ZmFlMjA4MTU2ZTdkMDJiN2ZjMjI2#page=86",
+          "title": "Southwire Transportation Catalog",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "locator": "Page 86, SGT stock code, stranding and nominal diameter",
+          "lastTechnicalReview": "2026-12-15"
+        }
+      ],
+      "purchaseUnit": "meter",
+      "material": "PVC",
+      "conductorCount": 1,
+      "serviceMaxC": 80,
+      "applicationAliases": [
+        "6 AWG battery cable",
+        "SAE J1127",
+        "SPEC 50045",
+        "SGT"
+      ],
+      "details": {
+        "gauge": "6 AWG",
+        "strandCount": 133,
+        "strandAwg": 27,
+        "conductorMaterial": "Bare copper",
+        "insulatedOdMm": 7.6454,
+        "odBasis": "Published nominal OD, agreed in both manufacturer tables.",
+        "specification": "SAE J1127 SGT",
+        "voltageV": 60,
+        "voltageConditions": "60 V DC or 25 V AC maximum nominal system voltage",
+        "colorAndTemperature": "Confirm the ordered color and temperature marking before purchase. Sheet lists 80 or 105 ?C."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "wires-cables",
+      "type": "wire",
+      "manufacturer": "Southwire",
+      "partNumber": "F04022",
+      "family": "SGT battery cable",
+      "description": "4 AWG flexible automotive battery cable, bare copper and PVC insulation.",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "url": "https://cabletechsupport.southwire.com/en/cablespec/download_cable/?cable=47734&country=US#page=2",
+          "title": "Southwire SPEC 50045 F04022",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "locator": "Article-specific table 1 and operating conditions",
+          "lastTechnicalReview": "2026-12-15"
+        },
+        {
+          "url": "https://www.southwire.com/medias/2410-Southwire-Transportation-Catalog-Web.pdf?context=bWFzdGVyfHJvb3R8OTM4OTg3NHxhcHBsaWNhdGlvbi9wZGZ8aDBhL2hkMy85MDgxMzU2MDkxNDIyLzI0MTBfU291dGh3aXJlX1RyYW5zcG9ydGF0aW9uX0NhdGFsb2dfV2ViLnBkZnw3NWY3NjQ4YTQ4MDc5MWQ1OTIxNjMyYmJhZjg3YWM1YjE2NzFlYTBkMGU5ZmFlMjA4MTU2ZTdkMDJiN2ZjMjI2#page=86",
+          "title": "Southwire Transportation Catalog",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "locator": "Page 86, SGT stock code, stranding and nominal diameter",
+          "lastTechnicalReview": "2026-12-15"
+        }
+      ],
+      "purchaseUnit": "meter",
+      "material": "PVC",
+      "conductorCount": 1,
+      "serviceMaxC": 80,
+      "applicationAliases": [
+        "4 AWG battery cable",
+        "SAE J1127",
+        "SPEC 50045",
+        "SGT"
+      ],
+      "details": {
+        "gauge": "4 AWG",
+        "strandCount": 133,
+        "strandAwg": 25,
+        "conductorMaterial": "Bare copper",
+        "insulatedOdMm": 9.144,
+        "odBasis": "Larger published nominal for planning: 0.360 in in the Transportation Catalog, 0.356 in in SPEC 50045.",
+        "specification": "SAE J1127 SGT",
+        "voltageV": 60,
+        "voltageConditions": "60 V DC or 25 V AC maximum nominal system voltage",
+        "colorAndTemperature": "Confirm the ordered color and temperature marking before purchase. Sheet lists 80 or 105 ?C."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "wires-cables",
+      "type": "cable",
+      "manufacturer": "Thermo Electric Instrumentation",
+      "partNumber": "9151402",
+      "family": "Type K thermocouple",
+      "description": "FEP-insulated Chromel and Alumel unjacketed twisted pair, ANSI color code.",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "url": "https://www.thermo-electric.nl/wp-content/uploads/2023/05/E1202-Teflon-twisted-Kleur-new.pdf#page=1",
+          "title": "Thermo Electric E/1.202",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "locator": "Dimensions and exact ANSI Type K ordering table",
+          "lastTechnicalReview": "2026-12-15",
+          "documentNumber": "E/1.202",
+          "revision": "01"
+        }
+      ],
+      "purchaseUnit": "meter",
+      "material": "FEP conductor insulation",
+      "conductorCount": 2,
+      "serviceMaxC": 204,
+      "applicationAliases": [
+        "TEX/TW-24F-KK",
+        "ANSI",
+        "Type K",
+        "thermocouple wire",
+        "twisted pair"
+      ],
+      "details": {
+        "gauge": "24 AWG",
+        "conductorAreaMm2": 0.23,
+        "strandCount": 7,
+        "strandDiameterMm": 0.2,
+        "conductorMaterial": "Chromel and Alumel",
+        "finishedWidthMm": 2.2,
+        "finishedHeightMm": 1.1,
+        "lowerFlexibilityLimitC": -68,
+        "specification": "ANSI MC 96.1 and IEC 60584",
+        "hasJacket": false,
+        "reviewHold": "This nominal rectangular envelope is not a round cable jacket. Use the actual envelope for fit."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "wires-cables",
+      "type": "cable",
+      "manufacturer": "Thermo Electric Instrumentation",
+      "partNumber": "9152307",
+      "family": "Type K thermocouple",
+      "description": "FEP-insulated Chromel and Alumel unjacketed twisted pair, IEC color code.",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "url": "https://www.thermo-electric.nl/wp-content/uploads/2023/05/E1202-Teflon-twisted-Kleur-new.pdf#page=1",
+          "title": "Thermo Electric E/1.202",
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "locator": "Dimensions and exact IEC Type K ordering table",
+          "lastTechnicalReview": "2026-12-15",
+          "documentNumber": "E/1.202",
+          "revision": "01"
+        }
+      ],
+      "purchaseUnit": "meter",
+      "material": "FEP conductor insulation",
+      "conductorCount": 2,
+      "serviceMaxC": 204,
+      "applicationAliases": [
+        "TEX/TW-24F-KK",
+        "IEC",
+        "Type K",
+        "thermocouple wire",
+        "twisted pair"
+      ],
+      "details": {
+        "gauge": "24 AWG",
+        "conductorAreaMm2": 0.23,
+        "strandCount": 7,
+        "strandDiameterMm": 0.2,
+        "conductorMaterial": "Chromel and Alumel",
+        "finishedWidthMm": 2.2,
+        "finishedHeightMm": 1.1,
+        "lowerFlexibilityLimitC": -68,
+        "specification": "ANSI MC 96.1 and IEC 60584",
+        "hasJacket": false,
+        "reviewHold": "This nominal rectangular envelope is not a round cable jacket. Use the actual envelope for fit."
       }
     },
     {

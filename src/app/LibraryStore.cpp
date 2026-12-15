@@ -224,7 +224,7 @@ static Library composeDefaultLibrary(QString *warning)
         || !appendReviewedPack(catalogReview132Paths().at(2), QStringLiteral("te-cut-length-materials-2026-12.1"), {}, 15)
         || !appendReviewedPack(catalogReview133Paths().at(0), QStringLiteral("bmw-e30-connectors-2026-12.1"), {}, 5)
         || !appendReviewedPack(catalogReview133Paths().at(1), QStringLiteral("verified-wires-cables-2026-12.1"),
-            {QStringLiteral("2160313004")}, 147)) {
+            {QStringLiteral("2160313004")}, 151)) {
         if (warning) *warning = withDiagnostic(DiagnosticCode::BundledCatalogValidation,
             Tr::tr("A bundled catalog update failed validation.\n%1\n%2").arg(failedPack, packError));
         return {};

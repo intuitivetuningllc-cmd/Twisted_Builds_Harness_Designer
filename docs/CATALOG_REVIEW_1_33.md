@@ -4,11 +4,11 @@ This Windows x64 preview uses application version 0.1.1. Customer testing remain
 
 ## Catalog and wires
 
-Open **Edit > Parts Library**. The bundled catalog has 997 engineering records across the existing 13 categories. **Wires & Cables** has 152 records. Turn on **Supplier references** to search the separate offline listing index. Select **Supplier references only** to inspect the source listings. Unresolved listings show the evidence needed and are unavailable in engineering selectors. Linked listings search under the existing catalog article. Supplier 1259 leads to TE 216375-002 by wire designation.
+Open **Edit > Parts Library**. The bundled catalog has 1,001 engineering records across the existing 13 categories. **Wires & Cables** has 156 records. Turn on **Supplier references** to search the separate offline listing index. Select **Supplier references only** to inspect the source listings. Unresolved listings show the evidence needed and are unavailable in engineering selectors. Linked listings search under the existing catalog article. Supplier 1259 leads to TE 216375-002 by wire designation.
 
-Existing profiles can select **Update Library > Review All Missing Library Updates**. A 1.32 stock library receives 152 additions and one proposed wire correction. Review the factory changes before applying them. The review preserves personalized names and locked technical records. The bundled supplier index is available when opening the new app.
+Existing profiles can select **Update Library > Review All Missing Library Updates**. A 1.32 stock library receives 156 additions and one proposed wire correction. Review the factory changes before applying them. The review preserves personalized names and locked technical records. The bundled supplier index is available when opening the new app.
 
-Use **Properties > Wire type** to select a reviewed wire. HELUKABEL 28487 sets the wire gauge to 0.35 mm² and uses the published maximum insulated diameter of 1.30 mm for sizing. TE CB3729-000 is the shielded two-conductor CAN cable with a 3.63 mm nominal finished jacket. The cable selector requires a documented finished diameter and the requested conductor count.
+Use **Properties > Wire type** to select a reviewed wire. HELUKABEL 28487 sets the wire gauge to 0.35 mm² and uses the published maximum insulated diameter of 1.30 mm for sizing. The selector also includes documented Southwire battery wire and the shielded TE 001839-000 single conductor. For bought two-conductor cables, TE CB3729-000 is the shielded CAN pair with a 3.63 mm nominal finished jacket and TE 325411-000 is the 3.43 mm M27500 pair. The cable selector requires a documented finished diameter and the requested conductor count. The two listed Type K unjacketed pairs have a nonround envelope that requires a separate fit check.
 
 ## BMW fixture
 
