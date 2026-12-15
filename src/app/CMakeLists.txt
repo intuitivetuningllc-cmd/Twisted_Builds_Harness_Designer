@@ -97,6 +97,7 @@ qt_add_resources(tbh_app_lib "default_library"
           "${PROJECT_SOURCE_DIR}/resources/catalog/updates/bmw-e30-connectors-2026-12.json"
           "${PROJECT_SOURCE_DIR}/resources/catalog/updates/verified-wires-cables-2026-12.json"
           "${PROJECT_SOURCE_DIR}/resources/catalog/updates/m22759-wire-designations-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/updates/catalog-review-1-35-2026-12.json"
           "${PROJECT_SOURCE_DIR}/resources/catalog/supplier-references-2026-12.json"
           "${PROJECT_SOURCE_DIR}/resources/icons/twisted-harness-designer.png")
 qt_add_resources(tbh_app_lib "help_diagnostics"

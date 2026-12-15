@@ -118,6 +118,8 @@ struct InstalledBootFit {
 };
 
 std::vector<BootOutlet> connectorBootOutlets(const Harness &harness, const Library &library, const Connector &connector);
+InstalledBootFit evaluateBreakoutBoot(const Harness &harness, const Library &library, const LayoutNode &node,
+                                    const QJsonObject &boot);
 InstalledBootFit evaluateInstalledBoot(const QJsonObject &housing, const QJsonObject *adapter,
                                        const QJsonObject &boot, const std::vector<BootOutlet> &outlets, double marginPercent);
 

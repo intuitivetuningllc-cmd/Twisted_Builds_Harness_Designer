@@ -227,6 +227,52 @@ QString specifications(const QJsonObject &part, ConnectorBootStatus bootability)
             field(Tr::tr("Verification status"), spec(u"verification"));
         field(Tr::tr("Dimensional evidence and limitations"), fallback(u"odBasis", u"dimensionBasis"));
         field(Tr::tr("Dimensional notes"), spec(u"odResolution"));
+    } else if (spec(u"type") == u"connector-boot"_s || spec(u"type") == u"breakout-boot"_s || spec(u"type") == u"terminal-cover"_s) {
+        const auto dimension = [&](QJsonValue value) {
+            const auto mm = value.toDouble();
+            return value.isDouble() ? Tr::tr("%1 mm (%2 in)").arg(displayValue(value), QString::number(mm / 25.4, 'g', 9))
+                                    : QString();
+        };
+        field(Tr::tr("Manufacturer"), spec(u"manufacturer"));
+        field(Tr::tr("Manufacturer part number"), spec(u"partNumber"));
+        field(Tr::tr("Raychem ordering designation"), spec(u"orderingDesignation"));
+        field(Tr::tr("Boot family"), spec(u"family"));
+        field(Tr::tr("Application type"), spec(u"type"));
+        field(Tr::tr("Material"), spec(u"material"));
+        range(Tr::tr("Service temperature"), u"serviceMinC", u"serviceMaxC", u"°C");
+        field(Tr::tr("Orientation"), fallback(u"exitDirection", u"bootKind"));
+        field(Tr::tr("Retention lip"), spec(u"lipped"));
+        field(Tr::tr("Adhesive"), spec(u"adhesive"));
+        field(Tr::tr("Coating"), spec(u"coating"));
+        add(Tr::tr("Maximum coating allowance"), dimension(spec(u"coatingReductionMaxMm")));
+        for (const auto &entry : spec(u"openings").toArray()) {
+            const auto opening = entry.toObject();
+            const auto label = opening.value(u"label").toString();
+            add(Tr::tr("%1 supplied minimum, uncoated").arg(label), dimension(opening.value(u"expandedIdMm")));
+            add(Tr::tr("%1 freely recovered maximum").arg(label), dimension(opening.value(u"recoveredIdMm")));
+            add(Tr::tr("%1 nominal molded opening").arg(label), dimension(opening.value(u"nominalIdMm")));
+        }
+        for (const auto &entry : spec(u"comparisonOpenings").toArray()) {
+            const auto opening = entry.toObject();
+            const auto label = opening.value(u"label").toString();
+            add(Tr::tr("%1 supplied comparison, unverified").arg(label), dimension(opening.value(u"expandedIdMm")));
+            add(Tr::tr("%1 recovered comparison, unverified").arg(label), dimension(opening.value(u"recoveredIdMm")));
+        }
+        for (const auto &entry : spec(u"drawingDimensions").toArray()) {
+            const auto item = entry.toObject();
+            const auto label = item.value(u"label").toString();
+            auto value = dimension(item.value(u"mm"));
+            if (item.value(u"tolerance").isString())
+                value += u" · "_s + item.value(u"tolerance").toString();
+            add(label, value);
+        }
+        add(Tr::tr("Body length"), dimension(spec(u"lengthMm")));
+        add(Tr::tr("Wall thickness"), dimension(spec(u"wallMm")));
+        field(Tr::tr("Compatible connector options"), spec(u"compatibleConnectors"));
+        field(Tr::tr("Required hardware"), spec(u"requiredHardware"));
+        field(Tr::tr("Modification requirements"), spec(u"modificationRequirements"));
+        field(Tr::tr("Installed fit"), fallback(u"applicationHold", u"fitStatus"));
+        field(Tr::tr("Dimensional limitations"), spec(u"dimensionBasis"));
     } else if (category == u"connectors") {
         field(Tr::tr("Manufacturer"), spec(u"manufacturer"));
         field(Tr::tr("Part number"), spec(u"partNumber"));
@@ -931,6 +977,7 @@ void CatalogPage::showDetails()
         case Path::Clamp: availability = tr("Available: select a Zip tie / strain relief in Layout > Review Clamp Size… . Explicit selection is independent of diameter fit."); break;
         case Path::Backshell: availability = tr("Available: select a connector assigned to %1, then Properties > Backshell > Catalog… (documented compatible choices). Documented compatibility is not universal fit.").arg(selection.contexts.join(u"; "_s)); break;
         case Path::ConnectorBoot: availability = tr("Available for %1 in connector Properties. Select the boot separately from the housing. Check bundle diameter and installation clearance.").arg(selection.contexts.join(u"; "_s)); break;
+        case Path::BreakoutBoot: availability = tr("Available at a branch point in Layout Properties. Match every drawing opening to a branch. Installed fit requires separate evidence."); break;
         case Path::Label: availability = tr("Available: select a Label in Layout > Properties > Catalog… beside Part number (Choose Label Stock from Catalog). Stock selection does not set coverage or dimensions."); break;
         case Path::Tie: availability = tr("Available: select a Zip tie / strain relief in Layout > Properties > Catalog… beside Part number (Choose Cable Tie from Catalog). One placed tie is one piece; package quantity is separate."); break;
         case Path::Lacing: availability = tr("Available: select a branch in Layout > Manage Layers… > Add Installed Lacing. Measure the installed peak for bundle sizing."); break;

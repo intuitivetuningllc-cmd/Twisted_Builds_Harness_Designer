@@ -20,6 +20,11 @@ struct ConnectorBootRoute {
     const QJsonObject *backshell;
 };
 
+struct ConnectorBootApplication {
+    const QJsonObject *boot;
+    QJsonObject evidence;
+};
+
 // The backing library must stay alive and unchanged for the lifetime of the index.
 class ConnectorBootIndex
 {
@@ -29,6 +34,7 @@ public:
     std::vector<ConnectorBootRoute> adapted(const QJsonObject &housing) const;
     std::vector<const QJsonObject *> assignable(const QJsonObject &housing, const Connector &connector) const;
     std::vector<const QJsonObject *> variants(const QJsonObject &housing) const;
+    std::vector<ConnectorBootApplication> applications(const QJsonObject &housing) const;
     ConnectorBootStatus status(const QJsonObject &housing) const;
 
 private:
@@ -36,6 +42,7 @@ private:
     QHash<QString, std::vector<const QJsonObject *>> m_variants;
     QHash<QString, std::vector<const QJsonObject *>> m_boots;
     QHash<QString, std::vector<ConnectorBootRoute>> m_adapted;
+    QHash<QString, std::vector<ConnectorBootApplication>> m_applications;
 };
 
 // Exact documented product pairings only. This does not certify installed bundle fit.

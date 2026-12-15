@@ -21,7 +21,11 @@
 
 #include <QCheckBox>
 #include <QComboBox>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QDoubleSpinBox>
 #include <QMessageBox>
+#include <QMap>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -390,6 +394,10 @@ LayoutNodePanel::LayoutNodePanel(Document *document, QWidget *parent)
     , m_ref(new QComboBox(this))
     , m_segments(new QLabel(this))
     , m_housingBoot(new HousingBootPanel(document, this))
+    , m_breakout(new QGroupBox(tr("Branch breakout boot"), this))
+    , m_breakoutStatus(new QLabel(m_breakout))
+    , m_chooseBreakout(new QPushButton(tr("Choose Breakout Boot…"), m_breakout))
+    , m_removeBreakout(new QPushButton(tr("Remove breakout boot"), m_breakout))
 {
     m_ref->setAccessibleName(tr("Layout item represents"));
     m_ref->setToolTip(tr("What this point in the layout is: a connector, a splice, a wire end, or a "
@@ -398,13 +406,32 @@ LayoutNodePanel::LayoutNodePanel(Document *document, QWidget *parent)
     form->addRow(tr("Represents:"), m_ref);
     form->addRow(tr("Segments:"), m_segments);
     form->addRow(m_housingBoot);
+    auto *breakoutLayout = new QVBoxLayout(m_breakout);
+    m_breakoutStatus->setWordWrap(true);
+    m_breakoutStatus->setAccessibleName(tr("Breakout boot fit"));
+    breakoutLayout->addWidget(m_breakoutStatus);
+    breakoutLayout->addWidget(m_chooseBreakout);
+    breakoutLayout->addWidget(m_removeBreakout);
+    form->addRow(m_breakout);
     connect(m_ref, &QComboBox::activated, this, &LayoutNodePanel::commit);
+    connect(m_chooseBreakout, &QPushButton::clicked, this, &LayoutNodePanel::chooseBreakoutBoot);
+    connect(m_removeBreakout, &QPushButton::clicked, this, [this] {
+        auto *model = m_document->model();
+        const auto *node = model->find<LayoutNode>(m_id);
+        if (!node) return;
+        auto edited = *node;
+        for (const auto key : {u"breakoutCatalogRef", u"breakoutPartNumber", u"breakoutOpenings", u"breakoutMeasuredOdMm", u"breakoutIncludeInBom"})
+            edited.extra.remove(QStringView(key));
+        m_document->undoStack()->push(new UpdateEntityCommand<LayoutNode>(model, edited, tr("Remove breakout boot")));
+    });
     HarnessModel *model = document->model();
     for (auto signal : {&HarnessModel::entityAdded, &HarnessModel::entityChanged, &HarnessModel::entityRemoved})
         connect(model, signal, this, [this] {
             if (isVisible())
                 refresh();
         });
+    connect(model, &HarnessModel::libraryChanged, this, &LayoutNodePanel::refresh);
+    connect(model, &HarnessModel::settingsChanged, this, &LayoutNodePanel::refresh);
 }
 
 void LayoutNodePanel::setNode(const QString &id)
@@ -418,8 +445,10 @@ void LayoutNodePanel::refresh()
     const Harness &h = m_document->model()->harness();
     const LayoutNode *node = m_document->model()->find<LayoutNode>(m_id);
     m_housingBoot->setConnector(node && node->type == LayoutNodeType::Connector ? node->refId : QString());
-    if (!node)
+    if (!node) {
+        m_breakout->hide();
         return;
+    }
     QSet<QString> taken;
     for (const LayoutNode &n : h.layoutNodes) {
         if (n.id != m_id)
@@ -439,6 +468,139 @@ void LayoutNodePanel::refresh()
     for (const LayoutSegment &s : h.layoutSegments)
         segments += (s.nodeA == m_id || s.nodeB == m_id) ? 1 : 0;
     m_segments->setText(QString::number(segments));
+    const auto ref = node->extra.value(u"breakoutCatalogRef").toString();
+    m_breakout->setVisible((node->type == LayoutNodeType::Branch && segments >= 3) || !ref.isEmpty());
+    m_chooseBreakout->setEnabled(node->type == LayoutNodeType::Branch
+        && !catalogBreakoutBoots(m_document->model()->library(), segments).empty());
+    m_removeBreakout->setVisible(!ref.isEmpty());
+    auto status = tr("Choose a documented part and map the drawing openings to the connected branches.");
+    if (!ref.isEmpty()) {
+        if (const auto *part = catalogPartByReference(m_document->model()->library(), ref)) {
+            const auto fit = calc::evaluateBreakoutBoot(h, m_document->model()->library(), *node, *part);
+            status = tr("%1\nInstalled fit: %2").arg(catalogChoiceLabel(*part), fit.condition);
+        } else {
+            status = tr("%1\nThe saved breakout article is unavailable.").arg(node->extra.value(u"breakoutPartNumber").toString());
+        }
+    }
+    m_breakoutStatus->setText(status);
+}
+
+void LayoutNodePanel::chooseBreakoutBoot()
+{
+    auto *model = m_document->model();
+    const auto *node = model->find<LayoutNode>(m_id);
+    if (!node || node->type != LayoutNodeType::Branch)
+        return;
+    const auto id = node->id;
+    const auto prior = node->extra.value(u"breakoutCatalogRef").toString();
+    QList<const LayoutSegment *> branches;
+    for (const auto &segment : model->harness().layoutSegments) {
+        if (segment.nodeA == id || segment.nodeB == id)
+            branches << &segment;
+    }
+    std::vector<CatalogChoice> choices;
+    for (const auto *part : catalogBreakoutBoots(model->library(), branches.size()))
+        choices.push_back({catalogReference(*part), catalogChoiceLabel(*part), *part});
+    const auto selected = chooseCatalogPart(this, tr("Choose Breakout Boot"), tr("Select an article for this branch point."),
+        tr("Breakout boot choices"), tr("Breakout boot details"), std::move(choices), prior,
+        [](const CatalogChoice &choice) {
+            return tr("<p>%1</p>%2").arg(choice.record.value(u"description").toString().toHtmlEscaped(), catalogSourceLinks(choice.record));
+        });
+    if (!selected) return;
+    const auto *part = catalogPartByReference(model->library(), *selected);
+    const auto *current = model->find<LayoutNode>(id);
+    if (!part || !current) return;
+    LayoutNode edited = *current;
+    const auto labels = breakoutOpeningLabels(*part);
+    const auto partNumber = part->value(u"partNumber").toString();
+    const auto savedMap = *selected == prior ? edited.extra.value(u"breakoutOpenings").toObject() : QJsonObject{};
+    const auto savedDiameters = edited.extra.value(u"breakoutMeasuredOdMm").toObject();
+    QDialog mapping(this);
+    mapping.setWindowTitle(tr("Map Breakout Openings"));
+    auto *form = new QFormLayout(&mapping);
+    struct BranchFields {
+        QComboBox *opening;
+        QDoubleSpinBox *minimum;
+        QDoubleSpinBox *maximum;
+    };
+    QMap<QString, BranchFields> fields;
+    for (const auto &branch : model->harness().layoutSegments) {
+        if (branch.nodeA != id && branch.nodeB != id) continue;
+        auto *field = new QComboBox(&mapping);
+        field->addItem(tr("Choose opening"), QString());
+        for (const auto &label : labels) field->addItem(label, label);
+        field->setCurrentIndex(std::max(0, field->findData(savedMap.value(branch.id).toString())));
+        const auto caption = branch.label.isEmpty() ? tr("Branch %1").arg(fields.size() + 1) : branch.label;
+        field->setAccessibleName(tr("Opening for %1").arg(caption));
+        const auto previouslyMeasured = savedDiameters.value(branch.id).toObject();
+        const auto measurement = [&](const QString &name, QJsonValue saved) {
+            auto *input = new QDoubleSpinBox(&mapping);
+            input->setAccessibleName(name);
+            input->setRange(0, 1000);
+            input->setDecimals(3);
+            input->setSuffix(tr(" mm"));
+            input->setSpecialValueText(tr("Unmeasured"));
+            input->setValue(saved.toDouble());
+            return input;
+        };
+        auto *min = measurement(tr("Minimum finished OD for %1").arg(caption), previouslyMeasured.value(u"minimum"));
+        auto *max = measurement(tr("Maximum finished OD for %1").arg(caption), previouslyMeasured.value(u"maximum"));
+        auto *line = new QHBoxLayout;
+        line->addWidget(field);
+        line->addWidget(min);
+        line->addWidget(max);
+        form->addRow(caption, line);
+        fields.insert(branch.id, {field, min, max});
+    }
+    auto *include = new QCheckBox(tr("Include this article in the BOM"), &mapping);
+    include->setChecked(*selected == prior && edited.extra.value(u"breakoutIncludeInBom").toBool());
+    form->addRow(include);
+    auto *note = new QLabel(tr("For each leg, enter the measured minimum and maximum finished OD if available. Verify installation geometry before ordering."), &mapping);
+    note->setWordWrap(true);
+    form->addRow(note);
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &mapping);
+    form->addRow(buttons);
+    connect(buttons, &QDialogButtonBox::accepted, &mapping, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, &mapping, &QDialog::reject);
+    const auto readMap = [&] {
+        QJsonObject result;
+        for (auto it = fields.cbegin(); it != fields.cend(); ++it)
+            result[it.key()] = it->opening->currentData().toString();
+        return result;
+    };
+    const auto validate = [&] {
+        QSet<QString> chosen;
+        bool validDiameters = true;
+        for (const auto &field : fields) {
+            chosen.insert(field.opening->currentData().toString());
+            const double minimum = field.minimum->value(), maximum = field.maximum->value();
+            validDiameters &= (minimum == 0 && maximum == 0) || (minimum > 0 && maximum >= minimum);
+        }
+        buttons->button(QDialogButtonBox::Ok)->setEnabled(validDiameters && chosen.size() == labels.size() && !chosen.contains(QString()));
+    };
+    for (const auto &field : fields) {
+        connect(field.opening, &QComboBox::currentIndexChanged, &mapping, validate);
+        connect(field.minimum, &QDoubleSpinBox::valueChanged, &mapping, validate);
+        connect(field.maximum, &QDoubleSpinBox::valueChanged, &mapping, validate);
+    }
+    validate();
+    if (mapping.exec() != QDialog::Accepted) return;
+    edited.extra[u"breakoutCatalogRef"] = *selected;
+    edited.extra[u"breakoutPartNumber"] = partNumber;
+    edited.extra[u"breakoutOpenings"] = readMap();
+    QJsonObject measuredDiameters;
+    for (auto it = fields.cbegin(); it != fields.cend(); ++it) {
+        if (it->minimum->value() > 0)
+            measuredDiameters[it.key()] = QJsonObject{{QStringLiteral("minimum"), it->minimum->value()},
+                                                     {QStringLiteral("maximum"), it->maximum->value()}};
+    }
+    if (measuredDiameters.isEmpty()) edited.extra.remove(u"breakoutMeasuredOdMm");
+    else edited.extra[u"breakoutMeasuredOdMm"] = measuredDiameters;
+    edited.extra[u"breakoutIncludeInBom"] = include->isChecked();
+    const auto *unchanged = model->find<LayoutNode>(id);
+    const auto *stock = catalogPartByReference(model->library(), *selected);
+    if (unchanged && stock && breakoutAssignmentMatches(model->harness(), edited, *stock) && edited != *unchanged)
+        m_document->undoStack()->push(new UpdateEntityCommand<LayoutNode>(model, edited, tr("Assign breakout boot")));
 }
 
 void LayoutNodePanel::commit()

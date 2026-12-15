@@ -12,6 +12,7 @@
 #include <QStringList>
 
 #include <algorithm>
+#include <limits>
 #include <cmath>
 #include <numeric>
 #include <numbers>
@@ -656,7 +657,9 @@ SleevingFit bootBundleOpeningFit(const QJsonObject &record, const LocalDiameter 
 {
     const auto status = record.value(u"verification").toString();
     const auto label = record.value(u"details").toObject().value(u"bundleOpeningLabel").toString();
-    if (label.isEmpty() || (status != u"source-backed" && status != u"reviewed")) return SleevingFit::Unknown;
+    if (label.isEmpty() || !std::isfinite(marginPercent) || marginPercent < 0
+        || (status != u"source-backed" && status != u"reviewed"))
+        return SleevingFit::Unknown;
     for (const auto &v : record.value(u"openings").toArray()) {
         const auto opening = v.toObject();
         if (opening.value(u"label").toString() != label) continue;
@@ -664,9 +667,38 @@ SleevingFit bootBundleOpeningFit(const QJsonObject &record, const LocalDiameter 
         const double recovered = opening.value(u"recoveredIdMm").toDouble();
         if (underlay.maximumMm && expanded > 0 && expanded < *underlay.maximumMm * (1 + marginPercent / 100)) return SleevingFit::TooSmall;
         if (underlay.minimumMm && recovered > 0 && recovered >= *underlay.minimumMm) return SleevingFit::ShrinkTooLoose;
-        if (expanded > 0 && recovered > 0 && underlay.minimumMm && underlay.maximumMm && !underlay.estimated) return SleevingFit::Fits;
+        // Free recovery and uncoated supply limits do not define the permitted substrate range.
+        if (expanded > 0 && recovered > 0)
+            return applicationDiameterFit(record, underlay);
     }
     return SleevingFit::Unknown;
+}
+
+std::vector<BootOutlet> bootOutletsAtNode(const Harness &harness, const Library &library, const LayoutNode &node)
+{
+    const auto usage = wiresBySegment(harness, LayoutGraph(harness));
+    const auto mapping = node.extra.value(u"breakoutOpenings").toObject();
+    const auto measured = node.extra.value(u"breakoutMeasuredOdMm").toObject();
+    std::vector<BootOutlet> outlets;
+    for (const auto &segment : harness.layoutSegments) {
+        if (segment.nodeA != node.id && segment.nodeB != node.id)
+            continue;
+        const auto bundle = bundleDiameter(harness, library, usage.value(segment.id));
+        const double end = segment.nodeA == node.id ? 0 : segment.lengthMm;
+        const auto stack = evaluateProtection(segment, library, bundle, harness.settings.sleevingDiameterMarginPercent);
+        auto diameter = localProtectionDiameter(stack, end, end);
+        diameter.estimated = true;
+        if (node.type == LayoutNodeType::Branch) {
+            const auto measurement = measured.value(segment.id).toObject();
+            const auto low = measurement.value(u"minimum").toDouble();
+            const auto high = measurement.value(u"maximum").toDouble();
+            if (low > 0 && high >= low) diameter = {low, high, false};
+        }
+        const auto label = node.type == LayoutNodeType::Branch ? mapping.value(segment.id).toString()
+            : segment.extra.value(u"bootOpeningLabel").toString();
+        outlets.push_back({segment.id, label, diameter});
+    }
+    return outlets;
 }
 
 std::vector<BootOutlet> connectorBootOutlets(const Harness &harness, const Library &library, const Connector &connector)
@@ -674,21 +706,38 @@ std::vector<BootOutlet> connectorBootOutlets(const Harness &harness, const Libra
     const auto node = std::find_if(harness.layoutNodes.begin(), harness.layoutNodes.end(), [&](const auto &item) {
         return item.type == LayoutNodeType::Connector && item.refId == connector.id;
     });
-    if (node == harness.layoutNodes.end()) return {};
-    const auto usage = wiresBySegment(harness, LayoutGraph(harness));
-    std::vector<BootOutlet> outlets;
-    for (const auto &segment : harness.layoutSegments) {
-        if (segment.nodeA != node->id && segment.nodeB != node->id) continue;
-        const auto bundle = bundleDiameter(harness, library, usage.value(segment.id));
-        const double end = segment.nodeA == node->id ? 0 : segment.lengthMm;
-        const auto stack = evaluateProtection(segment, library, bundle, harness.settings.sleevingDiameterMarginPercent);
-        auto diameter = localProtectionDiameter(stack, end, end);
-        // The stack predicts the local envelope. It does not independently
-        // establish measured extrema or a manufacturing tolerance stack.
-        diameter.estimated = true;
-        outlets.push_back({segment.id, segment.extra.value(u"bootOpeningLabel").toString(), diameter});
+    return node == harness.layoutNodes.end() ? std::vector<BootOutlet>{} : bootOutletsAtNode(harness, library, *node);
+}
+
+InstalledBootFit evaluateBreakoutBoot(const Harness &harness, const Library &library, const LayoutNode &node,
+                                    const QJsonObject &boot)
+{
+    using Status = InstalledBootStatus;
+    if (!breakoutAssignmentMatches(harness, node, boot))
+        return {Status::Unknown, Tr::tr("Assign each drawing opening to one current branch."), {}};
+    QStringList obstructions, recovery;
+    const auto margin = harness.settings.sleevingDiameterMarginPercent;
+    const auto openings = boot.value(u"openings").toArray();
+    for (const auto &outlet : bootOutletsAtNode(harness, library, node)) {
+        for (const auto &entry : openings) {
+            const auto opening = entry.toObject();
+            if (opening.value(u"label").toString() != outlet.opening)
+                continue;
+            const auto supplied = opening.value(u"expandedIdMm").toDouble();
+            const auto recovered = opening.value(u"recoveredIdMm").toDouble();
+            if (supplied > 0 && outlet.diameter.maximumMm && supplied < *outlet.diameter.maximumMm * (1 + margin / 100))
+                obstructions << outlet.opening;
+            if (recovered > 0 && outlet.diameter.minimumMm && recovered >= *outlet.diameter.minimumMm)
+                recovery << outlet.opening;
+        }
     }
-    return outlets;
+    if (!obstructions.isEmpty())
+        return {Status::Conditional, Tr::tr("The branch OD and margin exceed the minimum uncoated supply opening at %1. Check worst-case pass-over, coating and assembly path.")
+            .arg(obstructions.join(QStringLiteral(", "))), {}};
+    if (!recovery.isEmpty())
+        return {Status::Conditional, Tr::tr("Free recovery does not demonstrate retention at %1. Confirm the allowed substrate range and sealing length.")
+            .arg(recovery.join(QStringLiteral(", "))), {}};
+    return {Status::Unknown, Tr::tr("Confirm installation clearance, coating, permitted substrate ranges, sealing length and each finished branch OD."), {}};
 }
 
 InstalledBootFit evaluateInstalledBoot(const QJsonObject &housing, const QJsonObject *adapter,
@@ -716,23 +765,39 @@ InstalledBootFit evaluateInstalledBoot(const QJsonObject &housing, const QJsonOb
         || source.value(u"kind").toString() != u"drawing" || !source.value(u"status").toString().isEmpty()
         || !drawing.startsWith(u"https://") || source.value(u"locator").toString().isEmpty())
         return {Status::Unknown, Tr::tr("Exact housing seat, pass-over and outlet limits need a manufacturer drawing."), {}};
-    if (fit.value(u"profile").toString() != u"round-shrink" || !fit.value(u"retentionVerified").toBool()
+    const auto profile = fit.value(u"profile").toString();
+    const bool rectangular = profile == u"rectangular-molded" || profile == u"rectangular-shrink";
+    if ((!rectangular && profile != u"round-shrink" && profile != u"round-molded")
+        || !fit.value(u"retentionVerified").toBool()
         || !fit.value(u"clearanceVerified").toBool() || fit.value(u"assemblySequence").toString().isEmpty())
         return {Status::Unknown, Tr::tr("Confirm the retention profile, assembly path, clocking and bend clearance."), drawing};
     const auto measure = [](const QJsonObject &item, QStringView key) { return item.value(key).toDouble(-1); };
-    const double passOver = measure(fit, u"passOverMaxMm"), supplied = measure(fit, u"suppliedMinMm");
-    const double seatMin = measure(fit, u"seatMinMm"), seatMax = measure(fit, u"seatMaxMm");
-    const double allowedMin = measure(fit, u"allowedSeatMinMm"), allowedMax = measure(fit, u"allowedSeatMaxMm");
     const double engagement = measure(fit, u"engagementMinMm"), minimum = measure(fit, u"requiredEngagementMm");
-    if (passOver <= 0 || supplied <= 0 || seatMin <= 0 || seatMax < seatMin || allowedMin <= 0 || allowedMax < allowedMin
-        || engagement <= 0 || minimum <= 0 || !std::isfinite(marginPercent) || marginPercent < 0)
+    if (engagement <= 0 || minimum <= 0 || !std::isfinite(marginPercent) || marginPercent < 0)
         return {Status::Unknown, Tr::tr("Worst-case seat, installation envelope or retained length is missing."), drawing};
-    const double clearance = supplied - passOver * (1 + marginPercent / 100);
-    if (clearance < 0)
-        return {Status::DoesNotFit, Tr::tr("Pass-over clearance is short by %1 mm after margin.").arg(-clearance), drawing};
-    if (seatMin < allowedMin || seatMax > allowedMax)
-        return {Status::DoesNotFit, Tr::tr("The seat interval %1–%2 mm is outside the allowed interval %3–%4 mm.")
-            .arg(seatMin).arg(seatMax).arg(allowedMin).arg(allowedMax), drawing};
+    const auto axes = rectangular ? fit.value(u"mountingAxes").toObject() : QJsonObject{{QStringLiteral("diameter"), fit}};
+    const QStringList requiredAxes = rectangular ? QStringList{QStringLiteral("width"), QStringLiteral("height")}
+                                                 : QStringList{QStringLiteral("diameter")};
+    const auto coating = boot.value(u"details").toObject().value(u"coating").toString();
+    const bool coated = coating.contains(u"precoat", Qt::CaseInsensitive);
+    double clearance = std::numeric_limits<double>::infinity();
+    for (const auto &name : requiredAxes) {
+        const auto axis = axes.value(name).toObject();
+        const auto passOver = measure(axis, u"passOverMaxMm");
+        const auto supplied = measure(axis, coated ? u"coatedSuppliedMinMm" : u"suppliedMinMm");
+        const auto seatMin = measure(axis, u"seatMinMm"), seatMax = measure(axis, u"seatMaxMm");
+        const auto allowedMin = measure(axis, u"allowedSeatMinMm"), allowedMax = measure(axis, u"allowedSeatMaxMm");
+        if (supplied <= 0 && coated)
+            return {Status::Unknown, Tr::tr("Controlled minimum coated opening is missing."), drawing};
+        if (passOver <= 0 || supplied <= 0 || seatMin <= 0 || seatMax < seatMin || allowedMin <= 0 || allowedMax < allowedMin)
+            return {Status::Unknown, Tr::tr("Worst-case seat and pass-over dimensions are missing for %1.").arg(name), drawing};
+        clearance = std::min(clearance, supplied - passOver * (1 + marginPercent / 100));
+        if (clearance < 0)
+            return {Status::DoesNotFit, Tr::tr("Pass-over clearance for %1 is short by %2 mm after margin.").arg(name).arg(-clearance), drawing};
+        if (seatMin < allowedMin || seatMax > allowedMax)
+            return {Status::DoesNotFit, Tr::tr("The seat %1 interval %2–%3 mm is outside the allowed interval %4–%5 mm.")
+                .arg(name).arg(seatMin).arg(seatMax).arg(allowedMin).arg(allowedMax), drawing};
+    }
     if (engagement < minimum)
         return {Status::DoesNotFit, Tr::tr("Available engagement is %1 mm. The drawing requires %2 mm.").arg(engagement).arg(minimum), drawing};
     const auto limits = fit.value(u"outlets").toArray();

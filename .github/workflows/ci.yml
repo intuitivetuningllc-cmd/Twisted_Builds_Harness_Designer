@@ -186,10 +186,13 @@ jobs:
           $pro8 = $results.testsuite.testcase | Where-Object { $_.name -eq 'tst_pro8placement' }
           if ($pro8.status -ne 'run' -or $pro8.failure) { throw 'Missing successful PRO 8 placement test in CTest report.' }
           @("tst_pro8placement passed in $($pro8.time) seconds on native Windows.", $pro8.'system-out') | Set-Content -LiteralPath (Join-Path $env:TBH_PRO8_EVIDENCE_DIR 'developer-test.txt')
-          Copy-Item docs/CATALOG_REVIEW_1_34.md (Join-Path $env:TBH_PRO8_EVIDENCE_DIR 'START_HERE.md')
+          Copy-Item docs/CATALOG_REVIEW_1_35.md (Join-Path $env:TBH_PRO8_EVIDENCE_DIR 'START_HERE.md')
           Copy-Item tests/fixtures/Pro8_Partly_Wired_Test.tbh (Join-Path $env:TBH_PRO8_EVIDENCE_DIR 'Pro8_Partly_Wired_Test.tbh')
-          foreach ($name in @('wire-inventory','m22759-18-results','m22759-32-results','tefzel-supplier-unchecked','m22759-32-20-29-specs','m22759-18-20-29-specs','wire-properties','properties-first-frame','update-library-menu','profile-upgrade-results','repeat-zero','conflicting-wire-hold')) {
+          foreach ($name in @('wire-inventory','m22759-18-results','m22759-32-results','tefzel-supplier-unchecked','m22759-32-20-29-specs','m22759-18-20-29-specs','wire-properties','properties-first-frame','update-library-menu','conflicting-wire-hold')) {
             if (-not (Test-Path (Join-Path $env:TBH_PRO8_EVIDENCE_DIR "134-$name.png"))) { throw "Missing 1.34 screenshot: $name" }
+          }
+          foreach ($name in @('135-profile-upgrade-results.png','135-repeat-zero.png','135-raychem-boot-details.png','135-breakout-opening-map.png','CatalogReview1.35_Breakout_Test.tbh')) {
+            if (-not (Test-Path (Join-Path $env:TBH_PRO8_EVIDENCE_DIR $name))) { throw "Missing 1.35 verification artifact: $name" }
           }
           if (-not (Test-Path (Join-Path $env:TBH_PRO8_EVIDENCE_DIR 'CatalogReview134_Pro8_Tefzel.tbh'))) {
             throw 'Missing 1.34 PRO 8 wire assignment fixture.'
@@ -349,6 +352,8 @@ jobs:
           Copy-Item docs/CATALOG_REVIEW_1_32.md $catalogDir
           Copy-Item docs/CATALOG_REVIEW_1_33.md $catalogDir
           Copy-Item docs/CATALOG_REVIEW_1_34.md $catalogDir
+          Copy-Item docs/CATALOG_REVIEW_1_35.md $catalogDir
+          Copy-Item -Recurse docs/catalog-research/catalog-review-1.35 $catalogDir
           Copy-Item resources/catalog/supplier-references-2026-12.json $catalogDir
           Copy-Item docs/catalog-research/CATALOG_REVIEW_1_28_EVIDENCE.md $catalogDir
           Copy-Item docs/catalog-research/CATALOG_REVIEW_1_25_EVIDENCE.md $catalogDir
@@ -384,7 +389,7 @@ jobs:
               $reviewedIdentities[$identity] = $definition.catalogPackVersion
             }
           }
-          foreach ($pack in @('hd30-hdp20-reviewed-2026-12.json','solid-jiffy-ecumaster-reviewed-2026-12.json','dtm-boot-options-2026-12.json','dt-family-variants-and-locks-2026-12.json','superseal-autosport-hdp20-2026-12.json','amphenol-radlok-2026-12.json','dtm-product-references-2026-12.json','te-dtp-boots-2026-12.json','eaton-8sta-public-2026-12.json','te-selector-boot-references-2026-12.json','te-superseal-flange-backshells-2026-12.json','prowire-superseal-references-2026-12.json','deutsch-adapter-housings-and-rubber-boots-2026-12.json','eaton-8sta-additional-2026-12.json','te-autosport-identities-2026-12.json','te-cut-length-materials-2026-12.json','bmw-e30-connectors-2026-12.json','verified-wires-cables-2026-12.json','m22759-wire-designations-2026-12.json')) {
+          foreach ($pack in @('hd30-hdp20-reviewed-2026-12.json','solid-jiffy-ecumaster-reviewed-2026-12.json','dtm-boot-options-2026-12.json','dt-family-variants-and-locks-2026-12.json','superseal-autosport-hdp20-2026-12.json','amphenol-radlok-2026-12.json','dtm-product-references-2026-12.json','te-dtp-boots-2026-12.json','eaton-8sta-public-2026-12.json','te-selector-boot-references-2026-12.json','te-superseal-flange-backshells-2026-12.json','prowire-superseal-references-2026-12.json','deutsch-adapter-housings-and-rubber-boots-2026-12.json','eaton-8sta-additional-2026-12.json','te-autosport-identities-2026-12.json','te-cut-length-materials-2026-12.json','bmw-e30-connectors-2026-12.json','verified-wires-cables-2026-12.json','m22759-wire-designations-2026-12.json','catalog-review-1-35-2026-12.json')) {
             $source = Join-Path 'resources/catalog/updates' $pack
             $definition = Get-Content -Raw -LiteralPath $source | ConvertFrom-Json
             foreach ($part in $definition.catalogParts) {

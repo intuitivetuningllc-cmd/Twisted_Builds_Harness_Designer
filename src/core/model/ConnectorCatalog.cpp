@@ -205,6 +205,36 @@ ConnectorBootIndex::ConnectorBootIndex(const Library &library)
         const auto kind = part.value(u"bootKind").toString();
         if (kind != u"straight" && kind != u"45-degree" && kind != u"70-degree" && kind != u"90-degree")
             continue;
+        const auto details = part.value(u"details").toObject();
+        const auto article = part.value(u"partNumber").toString();
+        const bool held = !details.value(u"applicationHold").toString().isEmpty()
+            || (same(part.value(u"manufacturer").toString(), QStringLiteral("TE Connectivity"))
+                && (article == u"DTP2P-BT" || article == u"DTP4P-BT"));
+        const auto sources = part.value(u"sources").toArray();
+        for (const auto &entry : details.value(u"bootApplications").toArray()) {
+            const auto application = entry.toObject();
+            const auto connector = application.value(u"connector").toString();
+            const auto key = housingKey(application.value(u"manufacturer").toString(), connector);
+            const auto *housing = m_housings.value(key);
+            if (!housing || housing->value(u"type").toString() != u"connector") continue;
+            m_applications[key].push_back({&part, application});
+            if (held || application.value(u"mount").toString() != u"direct"
+                || application.value(u"basis").toString() != u"manufacturer"
+                || !application.value(u"hardware").toString().isEmpty()
+                || housing->value(u"details").toObject().value(u"integralContact").toBool()) continue;
+            const auto sourceIndex = application.value(u"sourceIndex").toInt(-1);
+            const auto source = sourceIndex >= 0 && sourceIndex < sources.size() ? sources.at(sourceIndex).toObject() : QJsonObject{};
+            if (source.value(u"authority").toString() == u"manufacturer"
+                && source.value(u"kind").toString() == u"application"
+                && source.value(u"status").toString().isEmpty()
+                && !source.value(u"url").toString().isEmpty()
+                && source.value(u"applicableVariants").toArray().contains(connector)
+                && source.value(u"applicableVariants").toArray().contains(article))
+                m_boots[key].push_back(&part);
+        }
+        // The Rev A1 application notes disagree with the two article titles.
+        // Older project snapshots can predate the hold, so apply it at selection time.
+        if (held) continue;
         // Accessory supplier and housing maker can differ. In that case the
         // actual housing maker must be named explicitly, without alias guessing.
         const auto maker = accessoryHousingMaker(part);
@@ -223,7 +253,8 @@ ConnectorBootIndex::ConnectorBootIndex(const Library &library)
                 || !supportsAccessoryField(part, QStringLiteral("compatibleConnectors"), number, !requiresBackshell.isUndefined()))
                 continue;
             if (requiresBackshell.isUndefined()) {
-                m_boots[key].push_back(&part);
+                auto &choices = m_boots[key];
+                if (std::find(choices.begin(), choices.end(), &part) == choices.end()) choices.push_back(&part);
                 continue;
             }
             QSet<QString> required;
@@ -268,6 +299,15 @@ std::vector<ConnectorBootRoute> ConnectorBootIndex::adapted(const QJsonObject &h
     const auto *stock = m_housings.value(key);
     if (!stock || !trusted(housing) || catalogReference(*stock) != catalogReference(housing)) return {};
     return m_adapted.value(key);
+}
+
+std::vector<ConnectorBootApplication> ConnectorBootIndex::applications(const QJsonObject &housing) const
+{
+    const auto key = housingKey(housing);
+    const auto *stock = m_housings.value(key);
+    if (!stock || !trusted(housing) || catalogReference(*stock) != catalogReference(housing))
+        return {};
+    return m_applications.value(key);
 }
 
 std::vector<const QJsonObject *> ConnectorBootIndex::assignable(const QJsonObject &housing, const Connector &connector) const

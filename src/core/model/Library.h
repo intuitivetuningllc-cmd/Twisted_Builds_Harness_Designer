@@ -25,12 +25,15 @@ std::vector<const WireType *> matchingWireArticles(const Library &library, const
 void resolveWireArticle(const Library &library, Wire &wire);
 std::vector<const QJsonObject *> catalogCables(const Library &library, size_t conductors);
 std::vector<const QJsonObject *> catalogRingTerminals(const Library &library);
+QStringList breakoutOpeningLabels(const QJsonObject &part);
+std::vector<const QJsonObject *> catalogBreakoutBoots(const Library &library, qsizetype openings);
+bool breakoutAssignmentMatches(const Harness &harness, const LayoutNode &node, const QJsonObject &part);
 std::vector<const QJsonObject *> catalogTapeParts(const Library &library);
 std::vector<const QJsonObject *> catalogClampParts(const Library &library);
 std::vector<const QJsonObject *> catalogAccessoryParts(const Library &library, AccessoryKind kind);
 // Resolve an explicitly assigned record; never guess from a part number alone.
 const QJsonObject *catalogPartByReference(const Library &library, const QString &reference);
-enum class CatalogSelectionPath { None, Wire, Sleeving, Connector, PinPart, Cable, Ring, Tape, Clamp, Backshell, Label, Tie, Lacing, Splice, Adhesive, ConnectorBoot };
+enum class CatalogSelectionPath { None, Wire, Sleeving, Connector, PinPart, Cable, Ring, Tape, Clamp, Backshell, Label, Tie, Lacing, Splice, Adhesive, ConnectorBoot, BreakoutBoot };
 std::vector<const QJsonObject *> catalogSpliceParts(const Library &library);
 std::vector<const QJsonObject *> catalogAdhesives(const Library &library);
 struct CatalogSelection {

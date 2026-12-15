@@ -943,6 +943,10 @@ diameters in mm. Specify `passOverMaxMm`, `suppliedMinMm`, `seatMinMm`, `seatMax
 `requiredEngagementMm`. Each item in `outlets` needs a drawing `label` and
 `substrateMinMm` and `substrateMaxMm`. Matching multiple outlets requires an
 explicit `bootOpeningLabel` in each corresponding layout segment's extra fields.
+
+A branch point can store `breakoutCatalogRef`, `breakoutPartNumber`, `breakoutOpenings`, `breakoutMeasuredOdMm` and `breakoutIncludeInBom` on its layout node. `breakoutOpenings` maps each connected segment ID to one unique drawing label in H/J/K/L. `breakoutMeasuredOdMm` optionally gives the measured `minimum` and `maximum` finished OD in millimeters for each segment ID. Saving a project stores the exact referenced article with the project. A deleted or added leg invalidates the saved mapping until it is edited. The BOM includes one item for a valid mapping when the user explicitly includes the article.
+
+Connector boots may carry `details.bootApplications`. An application names the exact connector maker and ordering number, mounting method, evidence level, source index and any required hardware. Application evidence and dimensionally verified installation are separate. Heat-shrink `openings` store uncoated supply and free-recovery limits. Molded openings use `nominalIdMm` with an `axis` for a diameter or rectangular dimension. Entries can refer to their drawing by zero-based `sourceIndex`.
 Modeled protection-stack OD supports review. A passing installed assessment
 requires measured or tolerance-bounded OD for each outlet. Incomplete drawings,
 unconfirmed retention, and conflicting interface records remain unknown. The

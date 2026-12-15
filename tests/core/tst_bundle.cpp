@@ -94,6 +94,26 @@ private slots:
         QCOMPARE(evaluateInstalledBoot(housing, nullptr, boot, exits, 10).status, Status::Conditional);
         exits[1].opening.clear();
         QCOMPARE(evaluateInstalledBoot(housing, nullptr, boot, exits, 10).status, Status::Unknown);
+        exits[1].opening = u"B"_s;
+        exits[1].diameter = {2.0, 3.0, false};
+        const auto axis = evidence;
+        evidence[u"profile"] = u"rectangular-molded"_s;
+        evidence[u"mountingAxes"] = QJsonObject{{u"width"_s, axis}};
+        set();
+        QCOMPARE(evaluateInstalledBoot(housing, nullptr, boot, exits, 10).status, Status::Unknown);
+        auto height = axis;
+        height[u"suppliedMinMm"] = 10.0;
+        evidence[u"mountingAxes"] = QJsonObject{{u"width"_s, axis}, {u"height"_s, height}};
+        set();
+        QCOMPARE(evaluateInstalledBoot(housing, nullptr, boot, exits, 10).status, Status::DoesNotFit);
+        height[u"suppliedMinMm"] = 12.0;
+        evidence[u"mountingAxes"] = QJsonObject{{u"width"_s, axis}, {u"height"_s, height}};
+        set();
+        QCOMPARE(evaluateInstalledBoot(housing, nullptr, boot, exits, 10).status, Status::Fits);
+        auto coated = boot.value(u"details").toObject();
+        coated[u"coating"] = u"Adhesive precoat"_s;
+        boot[u"details"] = coated;
+        QCOMPARE(evaluateInstalledBoot(housing, nullptr, boot, exits, 10).status, Status::Unknown);
         housing[u"type"] = u"header"_s;
         QCOMPARE(evaluateInstalledBoot(housing, nullptr, boot, exits, 10).status, Status::NotApplicable);
     }
@@ -407,6 +427,9 @@ private slots:
         QCOMPARE(applicationDiameterFit(clamp, od), SleevingFit::Unknown);
         QJsonObject boot{{u"verification"_s, u"source-backed"_s}, {u"details"_s, QJsonObject{{u"bundleOpeningLabel"_s, u"loom"_s}}},
             {u"openings"_s, QJsonArray{QJsonObject{{u"label"_s, u"loom"_s}, {u"expandedIdMm"_s, 15}, {u"recoveredIdMm"_s, 6}}}}};
+        QCOMPARE(bootBundleOpeningFit(boot, od, 10), SleevingFit::Unknown);
+        boot[u"applicationMinMm"] = 7;
+        boot[u"applicationMaxMm"] = 12;
         QCOMPARE(bootBundleOpeningFit(boot, od, 10), SleevingFit::Fits);
         boot.remove(u"details");
         QCOMPARE(bootBundleOpeningFit(boot, od, 10), SleevingFit::Unknown);

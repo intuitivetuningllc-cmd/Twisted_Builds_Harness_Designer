@@ -9,6 +9,7 @@ class QCheckBox;
 class QComboBox;
 class QLabel;
 class QLineEdit;
+class QGroupBox;
 class QListWidget;
 class QPushButton;
 
@@ -69,12 +70,17 @@ public:
 
 private:
     void commit();
+    void chooseBreakoutBoot();
 
     Document *m_document;
     QString m_id;
     QComboBox *m_ref;
     QLabel *m_segments;
     HousingBootPanel *m_housingBoot;
+    QGroupBox *m_breakout;
+    QLabel *m_breakoutStatus;
+    QPushButton *m_chooseBreakout;
+    QPushButton *m_removeBreakout;
 };
 
 // One label or tie on the layout: text, part number, protective cover, where it sits.

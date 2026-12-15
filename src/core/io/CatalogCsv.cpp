@@ -102,13 +102,23 @@ const Field thermalFields[] = {
 
 const Field openingFields[] = {
     {"label", "Opening label"}, {"expandedIdMm", "Expanded ID (mm)", V::Number},
-    {"recoveredIdMm", "Recovered ID (mm)", V::Number}
+    {"recoveredIdMm", "Recovered ID (mm)", V::Number},
+    {"nominalIdMm", "Molded opening ID (mm)", V::Number},
+    {"axis", "Opening axis"}, {"sourceIndex", "Drawing source index", V::Integer}
 };
 
 const Field barrelFields[] = {
     {"label", "Barrel label"}, {"wireFrom", "Wire from"}, {"wireTo", "Wire to"},
     {"wireCount", "Wire count", V::Integer}, {"insulationMinMm", "Insulation min (mm)", V::Number},
     {"insulationMaxMm", "Insulation max (mm)", V::Number}
+};
+
+const Field bootApplicationFields[] = {
+    {"manufacturer", "Connector manufacturer"}, {"connector", "Exact connector"},
+    {"mount", "Mounting method", V::Text, "", "", "direct backshell adapter modification unresolved"},
+    {"basis", "Application evidence", V::Text, "", "", "manufacturer supplier conflict unresolved"},
+    {"hardware", "Required hardware"}, {"notes", "Application conditions"},
+    {"sourceIndex", "Application source index", V::Integer}
 };
 
 QJsonObject describe(const Field &field)
@@ -221,7 +231,7 @@ const std::vector<Type> &types()
         {"sleeving", "tubular-sleeve"}, {"sleeving", "expandable-sleeve"}, {"sleeving", "self-wrap-sleeve"},
         {"sleeving", "protective-sleeve"}, {"sleeving", "sleeving-size", "sleevings"},
         {"boots-backshells", "connector-boot"}, {"boots-backshells", "breakout-boot"}, {"boots-backshells", "backshell"},
-        {"boots-backshells", "boot", "bootParts"},
+        {"boots-backshells", "boot", "bootParts"}, {"boots-backshells", "terminal-cover"},
         {"heat-shrink", "shrink-tubing"},
         {"labels-markers", "continuous-label"}, {"labels-markers", "fixed-label"}, {"labels-markers", "marker"},
         {"tape-wrap", "tape"}, {"tape-wrap", "wrap"},
@@ -231,7 +241,7 @@ const std::vector<Type> &types()
         {"splices-shield-terminations", "splice"}, {"splices-shield-terminations", "solder-splice"},
         {"splices-shield-terminations", "solder-sleeve"}, {"splices-shield-terminations", "shield-termination"},
         {"adhesives", "adhesive"}, {"mounting-hardware", "clamp"}, {"mounting-hardware", "mount"},
-        {"mounting-hardware", "hardware"}
+        {"mounting-hardware", "hardware"}, {"mounting-hardware", "tool"}, {"mounting-hardware", "consumable"}
     };
     return result;
 }
@@ -451,6 +461,22 @@ QString recordError(const QJsonObject &record)
             return Tr::tr("Thermal test source index is out of range.");
     }
     const auto openings = record.value(u"openings").toArray();
+    const auto applications = details.value(u"bootApplications");
+    if (!applications.isUndefined()) {
+        if (text(record, "type") != u"connector-boot" || !applications.isArray())
+            return Tr::tr("Boot applications must be an array on a connector boot.");
+        if (const auto error = validateObjects(applications.toArray(), bootApplicationFields, Tr::tr("Boot applications"));
+            !error.isEmpty())
+            return error;
+        for (const auto &entry : applications.toArray()) {
+            const auto application = entry.toObject();
+            const int source = application.value(u"sourceIndex").toInt(-1);
+            if (source < 0 || source >= sources.size() || application.value(u"manufacturer").toString().trimmed().isEmpty()
+                || application.value(u"connector").toString().trimmed().isEmpty()
+                || application.value(u"mount").toString().isEmpty() || application.value(u"basis").toString().isEmpty())
+                return Tr::tr("Each boot application requires an exact housing, method, evidence level and source.");
+        }
+    }
     if (const QString error = validateObjects(openings, openingFields, Tr::tr("Openings")); !error.isEmpty())
         return error;
     QSet<QString> labels;
@@ -459,9 +485,14 @@ QString recordError(const QJsonObject &record)
         const QString label = opening.value(u"label").toString().trimmed().toCaseFolded();
         const auto expanded = opening.value(u"expandedIdMm");
         const auto recovered = opening.value(u"recoveredIdMm");
+        const auto nominal = opening.value(u"nominalIdMm");
+        const auto source = opening.value(u"sourceIndex");
         if (label.isEmpty() || labels.contains(label)
             || (expanded.isDouble() && expanded.toDouble() <= 0)
             || (recovered.isDouble() && recovered.toDouble() <= 0)
+            || (nominal.isDouble() && nominal.toDouble() <= 0)
+            || (nominal.isDouble() && (expanded.isDouble() || recovered.isDouble()))
+            || (source.isDouble() && (source.toDouble() < 0 || source.toDouble() >= double(sources.size())))
             || (recovered.isDouble() && expanded.isDouble() && recovered.toDouble() > expanded.toDouble()))
             return Tr::tr("Opening labels must be distinct and diameters must be positive, with recovered no larger than expanded.");
         labels.insert(label);
@@ -671,6 +702,11 @@ std::optional<int> searchRelevance(const QJsonObject &record, const QString &que
     const QString make = record.value(u"manufacturer").toString().toCaseFolded();
     if (part == needle)
         return 0;
+    if (record.value(u"category") == u"boots-backshells"_s) {
+        const auto order = record.value(u"details").toObject().value(u"orderingDesignation").toString();
+        if (!order.isEmpty() && compact(order) == key)
+            return 1;
+    }
     const auto wireDetails = record.value(u"details").toObject();
     const bool wire = record.value(u"type").toString() == u"wire";
     const auto designation = wire ? wireOrderingDesignation(record).toCaseFolded() : QString();

@@ -977,6 +977,23 @@ QString catalogDescriptionLinks(const Library &library, const QJsonObject &recor
                 options << Tr::tr("Via separately selected housing %1").arg(variant->value(u"partNumber").toString()).toHtmlEscaped()
                     + QStringLiteral(" · ") + bootOption(*boot);
         }
+        for (const auto &route : boots.applications(record)) {
+            const auto data = route.evidence;
+            const auto bootDetails = route.boot->value(u"details").toObject();
+            const auto number = bootDetails.value(u"orderingDesignation").toString(route.boot->value(u"partNumber").toString());
+            const auto sources = route.boot->value(u"sources").toArray();
+            const int sourceIndex = data.value(u"sourceIndex").toInt(-1);
+            const auto source = sourceIndex >= 0 && sourceIndex < sources.size() ? sources.at(sourceIndex).toObject() : QJsonObject{};
+            const auto url = source.value(u"currentUrl").toString(source.value(u"url").toString());
+            auto text = Tr::tr("%1 · %2 mounting · %3 evidence").arg(number, data.value(u"mount").toString(), data.value(u"basis").toString());
+            const auto hardware = data.value(u"hardware").toString();
+            if (!hardware.isEmpty()) text += Tr::tr(" · requires %1").arg(hardware);
+            const auto note = data.value(u"notes").toString();
+            options << (isCatalogPublicLink(url) ? htmlLink(url, text) : text.toHtmlEscaped())
+                + QStringLiteral("<br>") + note.toHtmlEscaped();
+        }
+        if (const auto hold = details.value(u"bootApplicationHold").toString(); !hold.isEmpty())
+            options << hold.toHtmlEscaped();
         if (options.isEmpty()) {
             using Status = ConnectorBootStatus;
             const auto status = boots.status(record);
@@ -987,6 +1004,19 @@ QString catalogDescriptionLinks(const Library &library, const QJsonObject &recor
                     : Tr::tr("No exact boot fit is verified.")).toHtmlEscaped();
         }
         line(Tr::tr("Boot options"), options.join(QStringLiteral("<br>")));
+    }
+    for (const auto &entry : details.value(u"bootApplications").toArray()) {
+        const auto data = entry.toObject();
+        const auto sources = record.value(u"sources").toArray();
+        const int sourceIndex = data.value(u"sourceIndex").toInt(-1);
+        const auto evidence = sourceIndex >= 0 && sourceIndex < sources.size() ? sources.at(sourceIndex).toObject() : QJsonObject{};
+        auto text = Tr::tr("%1 %2 · %3 mounting · %4 evidence").arg(data.value(u"manufacturer").toString(),
+            data.value(u"connector").toString(), data.value(u"mount").toString(), data.value(u"basis").toString());
+        if (const auto hardware = data.value(u"hardware").toString(); !hardware.isEmpty())
+            text += Tr::tr(" · requires %1").arg(hardware);
+        const auto url = evidence.value(u"currentUrl").toString(evidence.value(u"url").toString());
+        line(Tr::tr("Connector application"), (isCatalogPublicLink(url) ? htmlLink(url, text) : text.toHtmlEscaped())
+            + QStringLiteral("<br>") + data.value(u"notes").toString().toHtmlEscaped());
     }
 
     QStringList images, references;

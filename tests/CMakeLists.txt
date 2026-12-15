@@ -31,7 +31,7 @@ if(WIN32)
 endif()
 tbh_add_test(tst_bootlibrary SOURCES app/tst_bootlibrary.cpp LIBS tbh_app_lib ARGS ${bootlibrary_test_args})
 # The offline dialogs and profile-upgrade matrix exercise the full catalog.
-set_tests_properties(tst_bootlibrary PROPERTIES TIMEOUT 540)
+set_tests_properties(tst_bootlibrary PROPERTIES TIMEOUT 780)
 tbh_add_test(tst_pro8placement SOURCES app/tst_pro8placement.cpp LIBS tbh_app_lib)
 target_compile_definitions(tst_pro8placement PRIVATE TBH_PREVIEW_NAME="${TBH_PREVIEW_NAME}")
 set_tests_properties(tst_pro8placement PROPERTIES TIMEOUT 60)

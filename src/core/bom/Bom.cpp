@@ -386,6 +386,17 @@ Bom buildBom(const Harness &harness, const Library &library)
             continue;
         parts.add(PartCategory::Splice, s.partNumber, {}, s.label);
     }
+    for (const auto &node : harness.layoutNodes) {
+        const auto ref = node.extra.value(u"breakoutCatalogRef").toString();
+        if (ref.isEmpty()) continue;
+        const auto *boot = catalogPartByReference(library, ref);
+        const auto number = node.extra.value(u"breakoutPartNumber").toString();
+        if (boot && boot->value(u"partNumber").toString() == number
+            && node.extra.value(u"breakoutIncludeInBom").toBool() && breakoutAssignmentMatches(harness, node, *boot)) {
+            parts.add(PartCategory::Boot, number, Tr::tr("%1 — planning selection; verify installation before ordering.")
+                .arg(boot->value(u"manufacturer").toString()), node.id, ref);
+        }
+    }
     for (const LayoutAccessory &a : harness.accessories) {
         const auto ref = a.extra.value(u"catalogRef").toString();
         const auto *record = catalogPartByReference(library, ref);

@@ -58,6 +58,11 @@ QString m22759WirePackPath()
 {
     return QStringLiteral(":/catalog/updates/m22759-wire-designations-2026-12.json");
 }
+
+QString catalogReview135PackPath()
+{
+    return QStringLiteral(":/catalog/updates/catalog-review-1-35-2026-12.json");
+}
 } // namespace
 
 QString userLibraryPath()
@@ -230,7 +235,21 @@ static Library composeDefaultLibrary(QString *warning)
         || !appendReviewedPack(catalogReview133Paths().at(0), QStringLiteral("bmw-e30-connectors-2026-12.1"), {}, 5)
         || !appendReviewedPack(catalogReview133Paths().at(1), QStringLiteral("verified-wires-cables-2026-12.1"),
             {QStringLiteral("2160313004")}, 151)
-        || !appendReviewedPack(m22759WirePackPath(), QStringLiteral("m22759-wire-designations-2026-12.1"), {}, 851)) {
+        || !appendReviewedPack(m22759WirePackPath(), QStringLiteral("m22759-wire-designations-2026-12.1"), {}, 851)
+        || !appendReviewedPack(catalogReview135PackPath(), QStringLiteral("catalog-review-1-35-2026-12.1"),
+            {QStringLiteral("DTP2P-BT"), QStringLiteral("DTP4P-BT"), QStringLiteral("259472-000"),
+             QStringLiteral("975754-000"), QStringLiteral("090186-000"), QStringLiteral("DRC40-BT-GRAY"),
+             QStringLiteral("DT12P-BT-YW"), QStringLiteral("DT2S-BT-YW"), QStringLiteral("DT3P-BT-YW"),
+             QStringLiteral("DT3S-BT-YW"), QStringLiteral("DT4P-BT-YW"), QStringLiteral("DT4S-BT-YW"),
+             QStringLiteral("DT12S-BT-YW"), QStringLiteral("DT12S-BT-EN"), QStringLiteral("DTP4P-BT-EN"),
+             QStringLiteral("RBT-DT3"), QStringLiteral("RBT-DT4"), QStringLiteral("RBT-DTP4"),
+             QStringLiteral("RBT-DT8"), QStringLiteral("775210-000"), QStringLiteral("346656-000"),
+             QStringLiteral("RBT-DTM3"), QStringLiteral("RBT-DTM4"), QStringLiteral("RBT-DTM6"),
+             QStringLiteral("RBT-DTM8"), QStringLiteral("RBT-DTM12"), QStringLiteral("RBT-DT6"), QStringLiteral("RBT-DT12"),
+             QStringLiteral("8STA61608SE"), QStringLiteral("8STA61620PN"), QStringLiteral("8STA61622SN"),
+             QStringLiteral("8STA61818PN"), QStringLiteral("8STA61828PN"), QStringLiteral("8STA61835SN"),
+             QStringLiteral("8STA71818PB"), QStringLiteral("SSB-26BS-PA66"), QStringLiteral("SSB-34BS-PA66"),
+             QStringLiteral("0462-203-12141")}, 114)) {
         if (warning) *warning = withDiagnostic(DiagnosticCode::BundledCatalogValidation,
             Tr::tr("A bundled catalog update failed validation.\n%1\n%2").arg(failedPack, packError));
         return {};
@@ -327,7 +346,7 @@ QStringList bundledReviewPaths()
           << bundledDr25ExpandedPath() << bundledDtmKeyDPath() << bundledLacingPath()
           << bundledCatalogReview124Path() << bundledCatalogReview125Paths() << bundledDtmBootOptionsPath()
           << bundledCatalogReview128Paths() << radlokPackPath() << catalogReview130Paths()
-          << catalogReview132Paths() << catalogReview133Paths() << m22759WirePackPath();
+          << catalogReview132Paths() << catalogReview133Paths() << m22759WirePackPath() << catalogReview135PackPath();
     return paths;
 }
 

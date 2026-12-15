@@ -550,6 +550,55 @@ std::vector<const QJsonObject *> catalogAccessoryParts(const Library &library, A
     });
 }
 
+QStringList breakoutOpeningLabels(const QJsonObject &part)
+{
+    const auto kind = part.value(u"bootKind").toString();
+    if (partType(part) != u"breakout-boot" || (kind != u"t-breakout" && kind != u"y-breakout" && kind != u"multi-leg"))
+        return {};
+    const auto state = part.value(u"verification").toString();
+    if (state != u"reviewed" && state != u"source-backed")
+        return {};
+    QStringList labels;
+    for (const auto &entry : part.value(u"openings").toArray()) {
+        const auto opening = entry.toObject();
+        const auto label = opening.value(u"label").toString().trimmed();
+        if (label.isEmpty() || labels.contains(label, Qt::CaseInsensitive))
+            return {};
+        labels << label;
+    }
+    return (kind == u"multi-leg" ? labels.size() >= 4 : labels.size() == 3) ? labels : QStringList{};
+}
+
+std::vector<const QJsonObject *> catalogBreakoutBoots(const Library &library, qsizetype openings)
+{
+    std::vector<const QJsonObject *> result;
+    if (openings < 3)
+        return result;
+    for (const auto &part : library.catalogParts) {
+        if (breakoutOpeningLabels(part).size() == openings && catalogPartByReference(library, catalogReference(part)) == &part)
+            result.push_back(&part);
+    }
+    return result;
+}
+
+bool breakoutAssignmentMatches(const Harness &harness, const LayoutNode &node, const QJsonObject &part)
+{
+    const auto labels = breakoutOpeningLabels(part);
+    const auto mapping = node.extra.value(u"breakoutOpenings").toObject();
+    if (node.type != LayoutNodeType::Branch || labels.isEmpty() || mapping.size() != labels.size())
+        return false;
+    QSet<QString> used;
+    for (const auto &segment : harness.layoutSegments) {
+        if (segment.nodeA != node.id && segment.nodeB != node.id)
+            continue;
+        const auto label = mapping.value(segment.id).toString();
+        if (!labels.contains(label) || used.contains(label))
+            return false;
+        used.insert(label);
+    }
+    return used.size() == labels.size();
+}
+
 CatalogSelection catalogSelection(const Library &library, const QJsonObject &part)
 {
     using Path = CatalogSelectionPath;
@@ -570,6 +619,8 @@ CatalogSelection catalogSelection(const Library &library, const QJsonObject &par
     if (partType(part) == u"ring" && chosen(catalogRingTerminals(library))) return {Path::Ring, {}};
     if (chosen(catalogSpliceParts(library))) return {Path::Splice, {}};
     if (chosen(catalogAdhesives(library))) return {Path::Adhesive, {}};
+    if (!breakoutOpeningLabels(part).isEmpty() && catalogPartByReference(library, ref))
+        return {Path::BreakoutBoot, {}};
     if (chosen(catalogTapeParts(library))) return {Path::Tape, {}};
     if (chosen(catalogClampParts(library))) return {Path::Clamp, {}};
     if (chosen(catalogAccessoryParts(library, AccessoryKind::Label))) return {Path::Label, {}};
@@ -647,6 +698,8 @@ Library usedLibraryEntries(const Harness &harness, const Library &library)
     Library used;
     QSet<QString> refs;
     std::optional<ConnectorBootIndex> bootIndex;
+    for (const auto &node : harness.layoutNodes)
+        refs.insert(node.extra.value(u"breakoutCatalogRef").toString());
     for (const auto &segment : harness.layoutSegments)
         for (const auto &layer : segment.protectionLayers)
             refs.insert(layer.extra.value(u"installedLacingCatalogRef").toString());
