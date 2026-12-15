@@ -90,6 +90,24 @@ enum ResultsColumn {
     VerificationColumn, ServiceColumn, PositionsColumn, BootableColumn, CustomNameColumn, ResultsColumnCount
 };
 
+class CatalogResultsTable final : public QTableWidget
+{
+public:
+    using QTableWidget::QTableWidget;
+
+protected:
+    void keyPressEvent(QKeyEvent *event) override
+    {
+        // Qt's default edit key varies by platform. F2 is part of the catalog workflow everywhere.
+        if (event->key() == Qt::Key_F2 && event->modifiers() == Qt::NoModifier && currentColumn() == CustomNameColumn) {
+            edit(currentIndex());
+            event->accept();
+            return;
+        }
+        QTableWidget::keyPressEvent(event);
+    }
+};
+
 class CustomNameDelegate final : public QStyledItemDelegate
 {
 public:
@@ -219,7 +237,7 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
       m_categories(new QComboBox(this)), m_verification(new QComboBox(this)), m_bootability(new QComboBox(this)), m_pinoutFilter(new QComboBox(this)),
       m_search(new QLineEdit(this)), m_manufacturer(new QLineEdit(this)), m_family(new QLineEdit(this)),
       m_temperature(new QLineEdit(this)), m_matchCount(new QLabel(this)),
-      m_relevance(new QPushButton(tr("Restore relevance order"), this)), m_table(new QTableWidget(0, ResultsColumnCount, this)),
+      m_relevance(new QPushButton(tr("Restore relevance order"), this)), m_table(new CatalogResultsTable(0, ResultsColumnCount, this)),
       m_details(new QTextBrowser(this))
 {
     auto *layout = new QVBoxLayout(this);
