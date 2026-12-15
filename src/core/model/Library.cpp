@@ -313,7 +313,10 @@ void addCatalogSelectorParts(Library &library)
             const auto diameter = positiveCatalogNumber(details, u"insulatedOdMm");
             if (!gauge || !diameter)
                 continue;
-            const WireType projected{id, name + u' ' + pn, {{*gauge, *diameter}}, approximate, info};
+            const auto basis = details.value(u"odBasis").toString();
+            const bool documentedOd = part.value(u"verification").toString() == u"source-backed" && !basis.isEmpty();
+            if (documentedOd) info[u"odBasis"] = basis;
+            const WireType projected{id, name + u' ' + pn, {{*gauge, *diameter}}, approximate && !documentedOd, info};
             const auto found = std::find_if(library.wireTypes.begin(), library.wireTypes.end(),
                 [&](const WireType &w) { return w.id == id; });
             if (found == library.wireTypes.end())

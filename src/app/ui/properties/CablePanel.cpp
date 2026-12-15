@@ -64,6 +64,7 @@ CablePanel::CablePanel(Document *document, QWidget *parent)
     m_jacket->setAccessibleName(tr("Jacket diameter"));
     m_jacket->setToolTip(tr("Outer diameter of the cable. Bundle sizes use it where all its wires run."));
     m_partNumber->setToolTip(tr("Part number of the cable, counted in the BOM by length."));
+    m_catalog->setAccessibleName(m_catalog->text());
     m_shieldPartNumber->setToolTip(tr("Braid or foil you shield the wires with, counted in the BOM by length."));
     m_wires->setWordWrap(true);
     m_wires->setTextInteractionFlags(Qt::TextSelectableByMouse);

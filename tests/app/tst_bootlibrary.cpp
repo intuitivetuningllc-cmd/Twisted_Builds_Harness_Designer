@@ -1088,7 +1088,8 @@ private slots:
         auto *search = named<QLineEdit>(*page, u"Search parts and sources"_s);
         auto *table = named<QTableWidget>(*page, u"Catalog results"_s);
         auto *verification = named<QComboBox>(*page, u"Verification filter"_s);
-        QVERIFY(search && table && verification);
+        auto *split = page->findChild<QSplitter *>();
+        QVERIFY(search && table && verification && split);
         QTemporaryDir temporary;
         const auto evidence = qEnvironmentVariable("TBH_PRO8_EVIDENCE_DIR");
         const QDir output(evidence.isEmpty() ? temporary.path() : evidence);
@@ -1122,8 +1123,11 @@ private slots:
             QVERIFY(!results().contains(u"61131378419"_s));
         }
         search->setText(u"E30"_s);
-        table->horizontalHeader()->resizeSection(9, 530);
-        table->horizontalHeader()->moveSection(table->horizontalHeader()->visualIndex(9), 3);
+        table->horizontalHeader()->resizeSection(9, 525);
+        table->horizontalHeader()->moveSection(table->horizontalHeader()->visualIndex(2), 0);
+        table->horizontalHeader()->moveSection(table->horizontalHeader()->visualIndex(9), 1);
+        split->setSizes({760, 330});
+        table->horizontalScrollBar()->setValue(0);
         table->selectRow(0);
         QVERIFY(capture(dialog, u"133-bmw-e30-connectors.png"_s));
 
@@ -1169,6 +1173,7 @@ private slots:
         document.model()->setUserLibrary(stock);
         Harness harness;
         harness.info.name = u"CatalogReview1.33 BMW housings, Eaton pinout and metric wire"_s;
+        harness.info.units = Units::Millimeters;
         for (const auto *part : {yellow, white, eaton}) {
             auto connector = testing::connector(u"c"_s + QString::number(harness.connectors.size() + 1),
                                                 part->value(u"cavityCount").toInt());
@@ -1225,6 +1230,7 @@ private slots:
         QVERIFY(type);
         const int wireIndex = type->findData(catalogReference(*wirePart));
         QVERIFY(wireIndex >= 0);
+        QVERIFY(!type->itemText(wireIndex).contains(u"approx."));
         type->setCurrentIndex(wireIndex);
         QVERIFY(QMetaObject::invokeMethod(type, "activated", Q_ARG(int, wireIndex)));
         const auto &selected = document.model()->harness().wires.front();
@@ -1331,6 +1337,7 @@ private slots:
         QVERIFY(!pinoutContactClassesMatch(wrong, expected));
 
         QMap<QString, double> renderedWidths;
+        QString renderedCaption;
         const auto out = qEnvironmentVariable("TBH_PRO8_EVIDENCE_DIR");
         bool captured = out.isEmpty();
         QTimer::singleShot(0, [&] {
@@ -1339,6 +1346,8 @@ private slots:
             const auto close = qScopeGuard([&] { if (auto *modal = qobject_cast<QDialog *>(viewer)) modal->reject(); });
             auto *graphics = viewer->findChild<QGraphicsView *>();
             if (!graphics || !graphics->scene()) return;
+            if (const auto *caption = viewer->findChild<QLabel *>(u"catalogPinoutOrientation"_s))
+                renderedCaption = caption->text();
             for (auto *item : graphics->scene()->items()) {
                 const auto *ellipse = qgraphicsitem_cast<QGraphicsEllipseItem *>(item);
                 if (ellipse && !item->data(0).toString().isEmpty())
@@ -1348,6 +1357,7 @@ private slots:
         });
         showCatalogConnectorFace(*part, nullptr);
         QVERIFY(captured);
+        QVERIFY(renderedCaption.contains(u"Proportional to published contact diameters"));
         QCOMPARE(renderedWidths.size(), expected.size());
         const double small = renderedWidths.value(u"1"_s);
         QVERIFY(small > 0);

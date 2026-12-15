@@ -396,6 +396,23 @@ QString sourceDescription(const QJsonObject &source)
     return parts.join(QStringLiteral(" · "));
 }
 
+QString contactSizingCaption(const QJsonObject &record, const QJsonObject &face)
+{
+    if (face.contains(u"contactSizingSource")) {
+        const auto cavities = face.value(u"cavities").toArray();
+        const bool proportional = std::all_of(cavities.cbegin(), cavities.cend(), [](const auto &value) {
+            return value.toObject().value(u"contactDiameterMaxMm").isDouble();
+        });
+        return proportional ? Tr::tr("Proportional to published contact diameters")
+                            : Tr::tr("Contact symbols sized by class");
+    }
+    const auto details = record.value(u"details").toObject();
+    if (details.value(u"publishedCountsByContactSize").toObject().size() > 1
+        || details.value(u"contactSizeCounts").toObject().size() > 1)
+        return Tr::tr("Contact sizes at individual positions unverified");
+    return {};
+}
+
 QString referenceCaption(const QJsonObject &record, const PinoutReference &ref, int index)
 {
     if (ref.kind == PinoutKind::Pole)
@@ -406,12 +423,8 @@ QString referenceCaption(const QJsonObject &record, const PinoutReference &ref, 
     const auto direction = face.value(u"view").toString() == u"mating" ? Tr::tr("Mating face") : Tr::tr("Wire-entry face");
     auto text = face.contains(u"sourceIndex") ? faceCaption(record, face)
         : QStringLiteral("%1 · %2").arg(direction, face.value(u"keying").toString());
-    if (face.contains(u"contactSizingSource")) text += face.value(u"cavities").toArray().first().toObject().contains(u"contactDiameterMaxMm")
-        ? Tr::tr(" · Proportional contact symbols") : Tr::tr(" · Contact symbols sized by class");
-    else if (const auto details = record.value(u"details").toObject();
-             details.value(u"publishedCountsByContactSize").toObject().size() > 1
-             || details.value(u"contactSizeCounts").toObject().size() > 1)
-        text += Tr::tr(" · Contact sizes at individual positions unverified");
+    const auto sizing = contactSizingCaption(record, face);
+    if (!sizing.isEmpty()) text += QStringLiteral(" · ") + sizing;
     return ref.kind == PinoutKind::Insert ? Tr::tr("Insert only · %1").arg(text) : text;
 }
 
@@ -1153,21 +1166,32 @@ void showCatalogConnectorFace(const QJsonObject &record, QWidget *parent)
         const auto face = faces.at(index).toObject();
         const bool wireEntry = face.value(u"view").toString() == u"wire-entry";
         if (ref.kind != PinoutKind::Physical) caption->setText(referenceCaption(record, ref, index));
-        else caption->setText(QStringLiteral("%1 • %2").arg(wireEntry ? Tr::tr("Wire-entry view (not mating face)") : Tr::tr("Mating view (not wire-entry face)"),
-                                                       face.value(u"keying").toString()));
+        else {
+            QStringList description{wireEntry ? Tr::tr("Wire-entry view (not mating face)")
+                                              : Tr::tr("Mating view (not wire-entry face)"),
+                                    face.value(u"keying").toString()};
+            const auto sizing = contactSizingCaption(record, face);
+            if (!sizing.isEmpty()) description << sizing;
+            caption->setText(description.join(QStringLiteral(" • ")));
+        }
         const auto source = face.contains(u"sourceIndex")
             ? record.value(u"sources").toArray().at(face.value(u"sourceIndex").toInt()).toObject() : ref.source;
         QStringList links;
+        QSet<QString> linked;
         const auto addLink = [&](const QString &url, const QString &text) {
-            if (isCatalogPublicLink(url)) links << htmlLink(url, text);
+            if (isCatalogPublicLink(url) && !linked.contains(url)) {
+                links << htmlLink(url, text);
+                linked.insert(url);
+            }
         };
         addLink(source.value(u"currentUrl").toString(source.value(u"url").toString()), Tr::tr("Manufacturer drawing"));
         for (const auto &url : source.value(u"alternateUrls").toArray())
             addLink(url.toString(), Tr::tr("Alternate drawing source"));
         for (const auto &entry : source.value(u"corroboratingSources").toArray()) {
             const auto citation = entry.toObject();
-            addLink(citation.value(u"url").toString(), citation.value(u"locator").toString());
+            addLink(citation.value(u"url").toString(), citation.value(u"locator").toString(Tr::tr("Corroborating drawing")));
         }
+        addLink(face.value(u"contactSizingSource").toString(), Tr::tr("Contact sizing source"));
         addLink(record.value(u"productUrl").toString(), Tr::tr("Manufacturer product page"));
         detail->setText(QStringLiteral("<b>%1</b><br>%2<br>%3").arg(
             sourceDescription(source).toHtmlEscaped(),
