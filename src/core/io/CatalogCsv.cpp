@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "io/CatalogCsv.h"
 #include "model/ConnectorCatalog.h"
+#include "model/Library.h"
 
 #include "io/HarnessJson.h"
 #include "io/PartsCsv.h"
@@ -363,7 +364,7 @@ QString recordError(const QJsonObject &record)
             return Tr::tr("The native record is missing its identity or has the wrong type.");
         for (auto it = record.constBegin(); it != record.constEnd(); ++it) {
             static const QSet<QString> nativeColumns{u"schemaVersion"_s, u"category"_s, u"type"_s,
-                u"native"_s, u"manufacturer"_s, u"partNumber"_s, u"family"_s, u"description"_s};
+                u"native"_s, u"manufacturer"_s, u"partNumber"_s, u"family"_s, u"description"_s, u"userLabel"_s};
             if (!nativeColumns.contains(it.key()))
                 return Tr::tr("Store native changes in Native record JSON; the other columns are for professional records.");
         }
@@ -488,6 +489,26 @@ QString identity(const QJsonObject &record)
     return QString::fromUtf8(QJsonDocument(key).toJson(QJsonDocument::Compact));
 }
 
+QJsonObject withUserLabel(const Library &library, QJsonObject record)
+{
+    const auto names = library.libraryExtra.value(u"catalogUserLabels").toObject();
+    if (!names.isEmpty()) {
+        const auto label = names.value(catalogReference(record));
+        if (label.isString()) {
+            if (label.toString().isEmpty()) record.remove(u"userLabel");
+            else record[u"userLabel"] = label;
+        }
+    }
+    return record;
+}
+
+void setUserLabel(Library &library, const QJsonObject &record, const QString &label)
+{
+    auto names = library.libraryExtra.value(u"catalogUserLabels").toObject();
+    names[catalogReference(record)] = label;
+    library.libraryExtra[u"catalogUserLabels"] = names;
+}
+
 QByteArray csvTemplate(const QString &category)
 {
     QStringList headers;
@@ -607,6 +628,7 @@ std::vector<QJsonObject> records(const Library &library)
             result.push_back(std::move(entry));
         }
     }
+    for (auto &record : result) record = withUserLabel(library, std::move(record));
     return result;
 }
 
@@ -762,6 +784,17 @@ std::optional<int> searchRelevance(const QJsonObject &record, const QString &que
         if (number.contains(key))
             return 6;
     }
+    // Search vocabulary only. Do not change saved records or selector eligibility.
+    const auto category = record.value(u"category").toString();
+    const bool termination = category == u"crimp-terminations";
+    const bool ring = termination && record.value(u"type").toString() == u"ring";
+    const bool ringPhrase = key == u"ringterminal" || key == u"ringterminals"
+        || key == u"terminalring" || key == u"terminalsring"
+        || key == u"ringlug" || key == u"ringlugs" || key == u"lugring" || key == u"lugsring";
+    if (ring && (ringPhrase || key == u"ring" || key == u"rings" || key == u"eyelet" || key == u"eyelets"))
+        return 3;
+    if (termination && (key == u"crimpterminal" || key == u"crimpterminals"))
+        return 3;
     const auto matchesTerms = [&](const QString &value) {
         const QString folded = value.toCaseFolded();
         if (folded.contains(needle))
@@ -774,7 +807,20 @@ std::optional<int> searchRelevance(const QJsonObject &record, const QString &que
     if (matchesTerms(identityText))
         return 7;
     QStringList strong{make, family, part, record.value(u"userLabel").toString()};
-    if(record.value(u"category").toString()==u"labels-markers"||record.value(u"category").toString()==u"heat-shrink"){
+    if (termination) {
+        strong << u"crimp terminals"_s << record.value(u"description").toString()
+               << record.value(u"details").toObject().value(u"studSize").toString();
+        if (ring)
+            strong << u"ring terminals"_s << u"ring lugs"_s << u"eyelets"_s << u"ring tongue"_s;
+    }
+    if (category == u"heat-shrink") {
+        strong << record.value(u"construction").toString();
+        // Only a documented lined article gets glue aliases. Two walls alone do not prove it.
+        if (make == u"te connectivity" && part == u"nb12034001" && family == u"raychem atum"
+            && record.value(u"description").toString().contains(u"adhesive-lined"_s, Qt::CaseInsensitive))
+            strong << u"glueline"_s << u"glue lined"_s << u"adhesive lined"_s;
+    }
+    if (category == u"labels-markers" || category == u"heat-shrink") {
         const auto details=record.value(u"details").toObject();
         strong<<record.value(u"description").toString()<<record.value(u"color").toString()
               <<details.value(u"nominalSize").toString()<<details.value(u"teDescription").toString();
@@ -803,10 +849,19 @@ std::optional<int> searchRelevance(const QJsonObject &record, const QString &que
         else if (it.value().isArray() || it.value().isObject())
             metadata += u' ' + fieldText(it.value());
     }
+    // A source containing "wiring" and "terminals" is not a ring-terminal match.
+    // Explicit part numbers, user labels and application aliases were considered above.
+    if (ringPhrase) {
+        static const QRegularExpression phrase(
+            uR"(\b(?:ring\W+(?:terminals?|lugs?)|(?:terminals?|lugs?)\W+ring)\b)"_s,
+            QRegularExpression::CaseInsensitiveOption);
+        if (!metadata.contains(phrase))
+            return std::nullopt;
+    }
     return matchesTerms(metadata) ? std::optional(8) : std::nullopt;
 }
 
-Preview previewCsv(const QByteArray &data, const Library &library)
+Preview previewCsv(const QByteArray &data, const Library &library, bool personalNames)
 {
     Preview preview;
     const auto table = readCsvRecords(data, &preview.error);
@@ -870,13 +925,20 @@ Preview previewCsv(const QByteArray &data, const Library &library)
                 }
             } else if (row.existing.isEmpty()) {
                 row.change = Change::Add;
-            } else if (row.incoming == row.existing
-                       || (row.incoming.contains(u"native") && row.incoming.value(u"native") == row.existing.value(u"native"))) {
-                row.change = Change::Duplicate;
-            } else if (row.existing.value(u"locked").toBool()) {
-                row.change = Change::Locked;
             } else {
-                row.change = Change::Conflict;
+                auto technicalIncoming = row.incoming;
+                technicalIncoming.remove(u"userLabel");
+                auto technicalExisting = row.existing;
+                technicalExisting.remove(u"userLabel");
+                const bool technicalMatch = technicalIncoming == technicalExisting
+                    || (row.incoming.contains(u"native") && row.incoming.value(u"native") == row.existing.value(u"native"));
+                row.replaceUserLabel = personalNames && headers.contains(u"User label"_s)
+                    && row.incoming.value(u"userLabel").toString() != row.existing.value(u"userLabel").toString();
+                row.userLabelOnly = technicalMatch && row.replaceUserLabel;
+                if (technicalMatch && !row.replaceUserLabel) row.change = Change::Duplicate;
+                else if (!row.userLabelOnly && row.existing.value(u"locked").toBool()) row.change = Change::Locked;
+                else row.change = Change::Conflict;
+                if (!personalNames) row.existing.remove(u"userLabel");
             }
             if (previous == seen.constEnd())
                 seen.insert(key, preview.rows.size());
@@ -910,7 +972,7 @@ Preview previewPack(const QByteArray &data, const Library &library)
         return {Tr::tr("The pack could not be read. Check its records and duplicate identities."), {}, {}};
     for (auto &part : incoming->catalogParts)
         part[u"packVersion"] = version;
-    Preview preview = previewCsv(exportCsv(*incoming), library);
+    Preview preview = previewCsv(exportCsv(*incoming), library, false);
     preview.packVersion = version;
     return preview;
 }
@@ -939,31 +1001,42 @@ Library apply(const Library &library, const Preview &preview, const QList<int> &
         if (!type)
             continue;
         const QString key = identity(input);
+        const auto at = positions.constFind(key);
+        if (row.replaceUserLabel || (type->nativeArray && input.contains(u"userLabel"))) {
+            setUserLabel(nativeLibrary, input, input.value(u"userLabel").toString());
+            root[u"catalogUserLabels"] = nativeLibrary.libraryExtra.value(u"catalogUserLabels");
+        }
+        if (row.userLabelOnly) {
+            changed = true;
+            continue;
+        }
         if (type->nativeArray) {
             const QString arrayName = QString::fromLatin1(type->nativeArray);
             QJsonArray entries = root.value(arrayName).toArray();
             const QJsonObject native = input.value(u"native").toObject();
             const QString id = nativeKey(*type, native);
-            auto at = std::find_if(entries.begin(), entries.end(), [&](const QJsonValue &v) {
+            auto entry = std::find_if(entries.begin(), entries.end(), [&](const QJsonValue &v) {
                 const QJsonObject previous = v.toObject();
                 return (!type->nativeKind || text(previous, "kind") == QLatin1StringView(type->nativeKind))
                        && id == nativeKey(*type, previous);
             });
-            if (at == entries.end())
+            if (entry == entries.end())
                 entries.append(native);
             else
-                *at = native;
+                *entry = native;
             root[arrayName] = entries;
         } else {
             const QString version = input.value(u"packVersion").toString();
             if (!version.isEmpty() && !versions.contains(version)) versions.append(version);
             if (input.value(u"verification").toString() == u"reviewed")
                 input[u"verification"] = u"source-backed"_s;
-            const auto at = positions.constFind(key);
             if (at == positions.constEnd()) {
                 positions.insert(key, parts.size());
                 parts.push_back(std::move(input));
             } else {
+                // Technical revisions cannot erase an existing legacy personal name.
+                if (!row.replaceUserLabel && parts[*at].contains(u"userLabel"))
+                    input[u"userLabel"] = parts[*at].value(u"userLabel");
                 parts[*at] = std::move(input);
             }
         }

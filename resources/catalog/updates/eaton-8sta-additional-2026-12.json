@@ -1,0 +1,2876 @@
+{
+  "catalogPackVersion": "souriau-8sta-2026-12.1",
+  "catalogParts": [
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA10235SN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "3-position in-line receptacle, socket contacts, shell 02, layout 35, orientation N",
+      "contacts": "female",
+      "cavityCount": 3,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 2.0,
+      "lengthMm": 16.1,
+      "widthMm": 10.5,
+      "heightMm": 20.0,
+      "productUrl": "https://www.eaton.com/us/en-us/skuPage.8STA10235SN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA10235SN",
+          "url": "https://www.eaton.com/us/en-us/skuPage.8STA10235SN.html",
+          "locator": "Indexed Eaton listing · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "02",
+        "insertLayout": "35",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "22D": 3
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA10435PN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "3-position in-line receptacle, pin contacts, shell 04, layout 35, orientation N",
+      "contacts": "male",
+      "cavityCount": 3,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 2.2,
+      "lengthMm": 18.1,
+      "widthMm": 10.0,
+      "heightMm": 10.0,
+      "productUrl": "https://www.eaton.com/us/en-us/skuPage.8STA10435PN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA10435PN",
+          "url": "https://www.eaton.com/us/en-us/skuPage.8STA10435PN.html",
+          "locator": "Eaton product page · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "04",
+        "insertLayout": "35",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "22D": 3
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA11022SN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "4-position in-line receptacle, socket contacts, shell 10, layout 22, orientation N",
+      "contacts": "female",
+      "cavityCount": 4,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 11.8,
+      "lengthMm": 33.5,
+      "widthMm": 20.7,
+      "heightMm": 20.7,
+      "productUrl": "https://www.eaton.com/cr/en-us/skuPage.8STA11022SN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA11022SN",
+          "url": "https://www.eaton.com/cr/en-us/skuPage.8STA11022SN.html",
+          "locator": "Eaton product page · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "10",
+        "insertLayout": "22",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "22D": 4
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA11235SN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "22-position in-line receptacle, socket contacts, shell 12, layout 35, orientation N",
+      "contacts": "female",
+      "cavityCount": 22,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 21.6,
+      "lengthMm": 33.5,
+      "widthMm": 25.1,
+      "heightMm": 25.1,
+      "productUrl": "https://www.eaton.com/us/en-us/skuPage.8STA11235SN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA11235SN",
+          "url": "https://www.eaton.com/us/en-us/skuPage.8STA11235SN.html",
+          "locator": "Eaton product page · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "12",
+        "insertLayout": "35",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "22D": 22
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA11468SA",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "68-position in-line receptacle, socket contacts, shell 14, layout 68, orientation A",
+      "contacts": "female",
+      "cavityCount": 68,
+      "keyCode": "A",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 26.0,
+      "lengthMm": 33.5,
+      "widthMm": 28.3,
+      "heightMm": 28.3,
+      "productUrl": "https://www.eaton.com/gr/en-gb/skuPage.8STA11468SA.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA11468SA",
+          "url": "https://www.eaton.com/gr/en-gb/skuPage.8STA11468SA.html",
+          "locator": "Indexed Eaton listing · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "14",
+        "insertLayout": "68",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "26": 68
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA11497PN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "12-position in-line receptacle, pin contacts, shell 14, layout 97, orientation N",
+      "contacts": "male",
+      "cavityCount": 12,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 19.8,
+      "lengthMm": 33.5,
+      "widthMm": 28.3,
+      "heightMm": 28.3,
+      "productUrl": "https://www.eaton.com/us/en-us/skuPage.8STA11497PN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA11497PN",
+          "url": "https://www.eaton.com/us/en-us/skuPage.8STA11497PN.html",
+          "locator": "Eaton product page · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "14",
+        "insertLayout": "97",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "20": 8,
+          "16": 4
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA12020SN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "20-position in-line receptacle, socket contacts, shell 20, layout 20, orientation N",
+      "contacts": "female",
+      "cavityCount": 20,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 93.7,
+      "lengthMm": 33.5,
+      "widthMm": 38.1,
+      "heightMm": 38.1,
+      "productUrl": "https://www.eaton.com/sg/en-us/skuPage.8STA12020SN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA12020SN",
+          "url": "https://www.eaton.com/sg/en-us/skuPage.8STA12020SN.html",
+          "locator": "Eaton product page · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "20",
+        "insertLayout": "20",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "20": 18,
+          "8 power": 2
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA12072SE",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "8-position in-line receptacle, socket contacts, shell 20, layout 72, orientation E",
+      "contacts": "female",
+      "cavityCount": 8,
+      "keyCode": "E",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 42.7,
+      "lengthMm": 33.5,
+      "widthMm": 38.1,
+      "heightMm": 38.1,
+      "productUrl": "https://www.eaton.com/de/en-gb/skuPage.8STA12072SE.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA12072SE",
+          "url": "https://www.eaton.com/de/en-gb/skuPage.8STA12072SE.html",
+          "locator": "Eaton product page · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "20",
+        "insertLayout": "72",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "16": 6,
+          "4": 2
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "header",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA20235PN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "3-position PCB flange receptacle, pin contacts, shell 02, layout 35, orientation N",
+      "contacts": "male",
+      "cavityCount": 3,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 1.8,
+      "lengthMm": 16.1,
+      "widthMm": 10.5,
+      "heightMm": 20.0,
+      "productUrl": "https://www.eaton.com/us/en-us/skuPage.8STA20235PN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA20235PN",
+          "url": "https://www.eaton.com/us/en-us/skuPage.8STA20235PN.html",
+          "locator": "Eaton product page · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "02",
+        "insertLayout": "35",
+        "contactType": "PCB",
+        "contactDelivery": "Loaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "22D": 3
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "header",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA20405PA528",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "5-position PCB flange receptacle, pin contacts, shell 04, layout 05, orientation A",
+      "contacts": "male",
+      "cavityCount": 5,
+      "keyCode": "A",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 2.6,
+      "lengthMm": 18.1,
+      "widthMm": 13.2,
+      "heightMm": 20.6,
+      "productUrl": "https://www.eaton.com/us/en-us/skuPage.8STA20405PA528.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA20405PA528",
+          "url": "https://www.eaton.com/us/en-us/skuPage.8STA20405PA528.html",
+          "locator": "Indexed Eaton listing · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "04",
+        "insertLayout": "05",
+        "contactType": "PCB",
+        "contactDelivery": "Loaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "26": 5
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "header",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA21235PN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "22-position PCB flange receptacle, pin contacts, shell 12, layout 35, orientation N",
+      "contacts": "male",
+      "cavityCount": 22,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 11.0,
+      "lengthMm": 33.5,
+      "widthMm": 24.0,
+      "heightMm": 35.2,
+      "productUrl": "https://www.eaton.com/us/en-us/skuPage.8STA21235PN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA21235PN",
+          "url": "https://www.eaton.com/us/en-us/skuPage.8STA21235PN.html",
+          "locator": "Indexed Eaton listing · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "12",
+        "insertLayout": "35",
+        "contactType": "PCB",
+        "contactDelivery": "Loaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "22D": 22
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA60205PA",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "5-position straight plug, pin contacts, shell 02, layout 05, orientation A",
+      "contacts": "male",
+      "cavityCount": 5,
+      "keyCode": "A",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 1.7,
+      "lengthMm": 17.5,
+      "widthMm": 10.4,
+      "heightMm": 10.4,
+      "productUrl": "https://www.eaton.com/us/en-us/skuPage.8STA60205PA.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA60205PA",
+          "url": "https://www.eaton.com/us/en-us/skuPage.8STA60205PA.html",
+          "locator": "Eaton product page · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "02",
+        "insertLayout": "05",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "26": 5
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA60205PN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "5-position straight plug, pin contacts, shell 02, layout 05, orientation N",
+      "contacts": "male",
+      "cavityCount": 5,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 1.7,
+      "lengthMm": 17.5,
+      "widthMm": 10.4,
+      "heightMm": 10.4,
+      "productUrl": "https://www.eaton.com/us/en-us/skuPage.8STA60205PN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA60205PN",
+          "url": "https://www.eaton.com/us/en-us/skuPage.8STA60205PN.html",
+          "locator": "Eaton product page · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "02",
+        "insertLayout": "05",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "26": 5
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA60405PN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "5-position straight plug, pin contacts, shell 04, layout 05, orientation N",
+      "contacts": "male",
+      "cavityCount": 5,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 3.0,
+      "lengthMm": 18.1,
+      "widthMm": 13.4,
+      "heightMm": 13.4,
+      "productUrl": "https://www.eaton.com/us/en-us/skuPage.8STA60405PN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA60405PN",
+          "url": "https://www.eaton.com/us/en-us/skuPage.8STA60405PN.html",
+          "locator": "Indexed Eaton listing · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "04",
+        "insertLayout": "05",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "26": 5
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA60406PN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "6-position straight plug, pin contacts, shell 04, layout 06, orientation N",
+      "contacts": "male",
+      "cavityCount": 6,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 3.0,
+      "lengthMm": 18.1,
+      "widthMm": 13.4,
+      "heightMm": 13.4,
+      "productUrl": "https://www.eaton.com/id/id-id/skuPage.8STA60406PN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA60406PN",
+          "url": "https://www.eaton.com/id/id-id/skuPage.8STA60406PN.html",
+          "locator": "Eaton product page · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "04",
+        "insertLayout": "06",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "26": 6
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA60435SN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "3-position straight plug, socket contacts, shell 04, layout 35, orientation N",
+      "contacts": "female",
+      "cavityCount": 3,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 3.7,
+      "lengthMm": 18.1,
+      "widthMm": 13.4,
+      "heightMm": 13.4,
+      "productUrl": "https://www.eaton.com/us/en-us/skuPage.8STA60435SN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA60435SN",
+          "url": "https://www.eaton.com/us/en-us/skuPage.8STA60435SN.html",
+          "locator": "Indexed Eaton listing · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "04",
+        "insertLayout": "35",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "22D": 3
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA60605SN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "5-position straight plug, socket contacts, shell 06, layout 05, orientation N",
+      "contacts": "female",
+      "cavityCount": 5,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 4.9,
+      "lengthMm": 23.2,
+      "widthMm": 10.8,
+      "heightMm": 10.8,
+      "productUrl": "https://www.eaton.com/us/en-us/skuPage.8STA60605SN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA60605SN",
+          "url": "https://www.eaton.com/us/en-us/skuPage.8STA60605SN.html",
+          "locator": "Eaton product page · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "06",
+        "insertLayout": "05",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "26": 5
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA60609PN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "9-position straight plug, pin contacts, shell 06, layout 09, orientation N",
+      "contacts": "male",
+      "cavityCount": 9,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 4.6,
+      "lengthMm": 23.2,
+      "widthMm": 10.8,
+      "heightMm": 10.8,
+      "productUrl": "https://www.eaton.com/us/en-us/skuPage.8STA60609PN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA60609PN",
+          "url": "https://www.eaton.com/us/en-us/skuPage.8STA60609PN.html",
+          "locator": "Eaton product page · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "06",
+        "insertLayout": "09",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "26": 9
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA60635SA",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "5-position straight plug, socket contacts, shell 06, layout 35, orientation A",
+      "contacts": "female",
+      "cavityCount": 5,
+      "keyCode": "A",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 5.7,
+      "lengthMm": 23.2,
+      "widthMm": 10.8,
+      "heightMm": 10.8,
+      "productUrl": "https://www.eaton.com/in/en-us/skuPage.8STA60635SA.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA60635SA",
+          "url": "https://www.eaton.com/in/en-us/skuPage.8STA60635SA.html",
+          "locator": "Indexed Eaton listing · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "06",
+        "insertLayout": "35",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "22D": 5
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA60635SN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "5-position straight plug, socket contacts, shell 06, layout 35, orientation N",
+      "contacts": "female",
+      "cavityCount": 5,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 5.7,
+      "lengthMm": 23.2,
+      "widthMm": 10.8,
+      "heightMm": 10.8,
+      "productUrl": "https://www.eaton.com/us/en-us/skuPage.8STA60635SN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA60635SN",
+          "url": "https://www.eaton.com/us/en-us/skuPage.8STA60635SN.html",
+          "locator": "Indexed Eaton listing · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "06",
+        "insertLayout": "35",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "22D": 5
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA60812PN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "12-position straight plug, pin contacts, shell 08, layout 12, orientation N",
+      "contacts": "male",
+      "cavityCount": 12,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 7.2,
+      "lengthMm": 33.5,
+      "widthMm": 18.7,
+      "heightMm": 18.7,
+      "productUrl": "https://www.eaton.com/us/en-us/skuPage.8STA60812PN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA60812PN",
+          "url": "https://www.eaton.com/us/en-us/skuPage.8STA60812PN.html",
+          "locator": "Eaton product page · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "08",
+        "insertLayout": "12",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "26": 12
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA60835SN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "6-position straight plug, socket contacts, shell 08, layout 35, orientation N",
+      "contacts": "female",
+      "cavityCount": 6,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 8.6,
+      "lengthMm": 33.5,
+      "widthMm": 18.7,
+      "heightMm": 18.7,
+      "productUrl": "https://www.eaton.com/lv/lv-lv/skuPage.8STA60835SN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA60835SN",
+          "url": "https://www.eaton.com/lv/lv-lv/skuPage.8STA60835SN.html",
+          "locator": "Eaton product page · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "08",
+        "insertLayout": "35",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "22D": 6
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA60898SN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "3-position straight plug, socket contacts, shell 08, layout 98, orientation N",
+      "contacts": "female",
+      "cavityCount": 3,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 8.4,
+      "lengthMm": 33.5,
+      "widthMm": 18.7,
+      "heightMm": 18.7,
+      "productUrl": "https://www.eaton.com/de/de-de/skuPage.8STA60898SN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA60898SN",
+          "url": "https://www.eaton.com/de/de-de/skuPage.8STA60898SN.html",
+          "locator": "Eaton product page · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "08",
+        "insertLayout": "98",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "20": 3
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA61026SN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "26-position straight plug, socket contacts, shell 10, layout 26, orientation N",
+      "contacts": "female",
+      "cavityCount": 26,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 14.2,
+      "lengthMm": 33.5,
+      "widthMm": 21.5,
+      "heightMm": 21.5,
+      "productUrl": "https://www.eaton.com/us/en-us/skuPage.8STA61026SN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA61026SN",
+          "url": "https://www.eaton.com/us/en-us/skuPage.8STA61026SN.html",
+          "locator": "Indexed Eaton listing · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "10",
+        "insertLayout": "26",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "26": 26
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA61035PB",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "13-position straight plug, pin contacts, shell 10, layout 35, orientation B",
+      "contacts": "male",
+      "cavityCount": 13,
+      "keyCode": "B",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 11.5,
+      "lengthMm": 33.5,
+      "widthMm": 21.5,
+      "heightMm": 21.5,
+      "productUrl": "https://www.eaton.com/us/en-us/skuPage.8STA61035PB.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA61035PB",
+          "url": "https://www.eaton.com/us/en-us/skuPage.8STA61035PB.html",
+          "locator": "Eaton product page · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "10",
+        "insertLayout": "35",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "22D": 13
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA61035PN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "13-position straight plug, pin contacts, shell 10, layout 35, orientation N",
+      "contacts": "male",
+      "cavityCount": 13,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 11.5,
+      "lengthMm": 33.5,
+      "widthMm": 21.5,
+      "heightMm": 21.5,
+      "productUrl": "https://www.eaton.com/us/en-us/skuPage.8STA61035PN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA61035PN",
+          "url": "https://www.eaton.com/us/en-us/skuPage.8STA61035PN.html",
+          "locator": "Indexed Eaton listing · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "10",
+        "insertLayout": "35",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "22D": 13
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA61035SN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "13-position straight plug, socket contacts, shell 10, layout 35, orientation N",
+      "contacts": "female",
+      "cavityCount": 13,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 15.0,
+      "lengthMm": 33.5,
+      "widthMm": 21.5,
+      "heightMm": 21.5,
+      "productUrl": "https://www.eaton.com/de/en-gb/skuPage.8STA61035SN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA61035SN",
+          "url": "https://www.eaton.com/de/en-gb/skuPage.8STA61035SN.html",
+          "locator": "Indexed Eaton listing · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "10",
+        "insertLayout": "35",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "22D": 13
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA61201SC",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "1-position straight plug, socket contacts, shell 12, layout 01, orientation C",
+      "contacts": "female",
+      "cavityCount": 1,
+      "keyCode": "C",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 16.8,
+      "lengthMm": 33.5,
+      "widthMm": 25.1,
+      "heightMm": 25.1,
+      "productUrl": "https://www.eaton.com/th/th-th/skuPage.8STA61201SC.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA61201SC",
+          "url": "https://www.eaton.com/th/th-th/skuPage.8STA61201SC.html",
+          "locator": "Eaton product page · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "12",
+        "insertLayout": "01",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter"
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA61235SN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "22-position straight plug, socket contacts, shell 12, layout 35, orientation N",
+      "contacts": "female",
+      "cavityCount": 22,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 21.4,
+      "lengthMm": 33.5,
+      "widthMm": 25.1,
+      "heightMm": 25.1,
+      "productUrl": "https://www.eaton.com/mx/en-us/skuPage.8STA61235SN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA61235SN",
+          "url": "https://www.eaton.com/mx/en-us/skuPage.8STA61235SN.html",
+          "locator": "Indexed Eaton listing · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "12",
+        "insertLayout": "35",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "22D": 22
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA61298PN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "10-position straight plug, pin contacts, shell 12, layout 98, orientation N",
+      "contacts": "male",
+      "cavityCount": 10,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 15.9,
+      "lengthMm": 33.5,
+      "widthMm": 25.1,
+      "heightMm": 25.1,
+      "productUrl": "https://www.eaton.com/us/en-us/skuPage.8STA61298PN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA61298PN",
+          "url": "https://www.eaton.com/us/en-us/skuPage.8STA61298PN.html",
+          "locator": "Indexed Eaton listing · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "12",
+        "insertLayout": "98",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "20": 10
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA61298SN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "10-position straight plug, socket contacts, shell 12, layout 98, orientation N",
+      "contacts": "female",
+      "cavityCount": 10,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 20.1,
+      "lengthMm": 33.5,
+      "widthMm": 25.1,
+      "heightMm": 25.1,
+      "productUrl": "https://www.eaton.com/us/en-us/skuPage.8STA61298SN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA61298SN",
+          "url": "https://www.eaton.com/us/en-us/skuPage.8STA61298SN.html",
+          "locator": "Eaton product page · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "12",
+        "insertLayout": "98",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "20": 10
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA61435PN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "37-position straight plug, pin contacts, shell 14, layout 35, orientation N",
+      "contacts": "male",
+      "cavityCount": 37,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 21.0,
+      "lengthMm": 33.5,
+      "widthMm": 29.0,
+      "heightMm": 29.0,
+      "productUrl": "https://www.eaton.com/us/en-us/skuPage.8STA61435PN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA61435PN",
+          "url": "https://www.eaton.com/us/en-us/skuPage.8STA61435PN.html",
+          "locator": "Eaton product page · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "14",
+        "insertLayout": "35",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "22D": 37
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA61497PN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "12-position straight plug, pin contacts, shell 14, layout 97, orientation N",
+      "contacts": "male",
+      "cavityCount": 12,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 21.2,
+      "lengthMm": 33.5,
+      "widthMm": 29.0,
+      "heightMm": 29.0,
+      "productUrl": "https://www.eaton.com/za/en-gb/skuPage.8STA61497PN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA61497PN",
+          "url": "https://www.eaton.com/za/en-gb/skuPage.8STA61497PN.html",
+          "locator": "Eaton product page · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "14",
+        "insertLayout": "97",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "20": 8,
+          "16": 4
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA61608SE",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "8-position straight plug, socket contacts, shell 16, layout 08, orientation E",
+      "contacts": "female",
+      "cavityCount": 8,
+      "keyCode": "E",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 33.6,
+      "lengthMm": 33.5,
+      "widthMm": 32.2,
+      "heightMm": 32.2,
+      "productUrl": "https://www.eaton.com/de/de-de/skuPage.8STA61608SE.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA61608SE",
+          "url": "https://www.eaton.com/de/de-de/skuPage.8STA61608SE.html",
+          "locator": "Indexed Eaton listing · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "16",
+        "insertLayout": "08",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "16": 8
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA61620PN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "20-position straight plug, pin contacts, shell 16, layout 20, orientation N",
+      "contacts": "male",
+      "cavityCount": 20,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 26.0,
+      "lengthMm": 33.5,
+      "widthMm": 32.2,
+      "heightMm": 32.2,
+      "productUrl": "https://www.eaton.com/in/en-us/skuPage.8STA61620PN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA61620PN",
+          "url": "https://www.eaton.com/in/en-us/skuPage.8STA61620PN.html",
+          "locator": "Indexed Eaton listing · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "16",
+        "insertLayout": "20",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "22D": 16,
+          "12": 4
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA61622SN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "4-position straight plug, socket contacts, shell 16, layout 22, orientation N",
+      "contacts": "female",
+      "cavityCount": 4,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 28.4,
+      "lengthMm": 33.5,
+      "widthMm": 32.2,
+      "heightMm": 32.2,
+      "productUrl": "https://www.eaton.com/us/en-us/skuPage.8STA61622SN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA61622SN",
+          "url": "https://www.eaton.com/us/en-us/skuPage.8STA61622SN.html",
+          "locator": "Eaton product page · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "16",
+        "insertLayout": "22",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "12": 2,
+          "8 power": 2
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA61818PN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "18-position straight plug, pin contacts, shell 18, layout 18, orientation N",
+      "contacts": "male",
+      "cavityCount": 18,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 36.7,
+      "lengthMm": 33.5,
+      "widthMm": 35.4,
+      "heightMm": 35.4,
+      "productUrl": "https://www.eaton.com/us/en-us/skuPage.8STA61818PN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA61818PN",
+          "url": "https://www.eaton.com/us/en-us/skuPage.8STA61818PN.html",
+          "locator": "Eaton product page · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "18",
+        "insertLayout": "18",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "22D": 14,
+          "8 power": 4
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA61828PN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "28-position straight plug, pin contacts, shell 18, layout 28, orientation N",
+      "contacts": "male",
+      "cavityCount": 28,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 32.3,
+      "lengthMm": 33.5,
+      "widthMm": 35.4,
+      "heightMm": 35.4,
+      "productUrl": "https://www.eaton.com/us/en-us/skuPage.8STA61828PN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA61828PN",
+          "url": "https://www.eaton.com/us/en-us/skuPage.8STA61828PN.html",
+          "locator": "Eaton product page · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "18",
+        "insertLayout": "28",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "20": 26,
+          "16": 2
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA61835SN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "66-position straight plug, socket contacts, shell 18, layout 35, orientation N",
+      "contacts": "female",
+      "cavityCount": 66,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 47.9,
+      "lengthMm": 33.5,
+      "widthMm": 35.4,
+      "heightMm": 35.4,
+      "productUrl": "https://www.eaton.com/gr/en-gb/skuPage.8STA61835SN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA61835SN",
+          "url": "https://www.eaton.com/gr/en-gb/skuPage.8STA61835SN.html",
+          "locator": "Eaton product page · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "18",
+        "insertLayout": "35",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "22D": 66
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA62039PN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "39-position straight plug, pin contacts, shell 20, layout 39, orientation N",
+      "contacts": "male",
+      "cavityCount": 39,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 39.0,
+      "lengthMm": 33.5,
+      "widthMm": 38.2,
+      "heightMm": 38.2,
+      "productUrl": "https://www.eaton.com/us/en-us/skuPage.8STA62039PN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA62039PN",
+          "url": "https://www.eaton.com/us/en-us/skuPage.8STA62039PN.html",
+          "locator": "Eaton product page · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "20",
+        "insertLayout": "39",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "20": 37,
+          "16": 2
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA6F1818SE",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "18-position straight plug, socket contacts, shell 18, layout 18, orientation E",
+      "contacts": "female",
+      "cavityCount": 18,
+      "keyCode": "E",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 57.9,
+      "lengthMm": 33.5,
+      "widthMm": 35.4,
+      "heightMm": 35.4,
+      "productUrl": "https://www.eaton.com/de/de-de/skuPage.8STA6F1818SE.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA6F1818SE",
+          "url": "https://www.eaton.com/de/de-de/skuPage.8STA6F1818SE.html",
+          "locator": "Indexed Eaton listing · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "18",
+        "insertLayout": "18",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "22D": 14,
+          "8 power": 4
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA6F2441PN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "41-position straight plug, pin contacts, shell 24, layout 41, orientation N",
+      "contacts": "male",
+      "cavityCount": 41,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 45.9,
+      "lengthMm": 33.5,
+      "widthMm": 44.5,
+      "heightMm": 44.5,
+      "productUrl": "https://www.eaton.com/ca/en-gb/skuPage.8STA6F2441PN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA6F2441PN",
+          "url": "https://www.eaton.com/ca/en-gb/skuPage.8STA6F2441PN.html",
+          "locator": "Eaton product page · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "24",
+        "insertLayout": "41",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "22D": 22,
+          "20": 3,
+          "16": 11,
+          "12": 2,
+          "8 power": 3
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA6F2446PA",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "46-position straight plug, pin contacts, shell 24, layout 46, orientation A",
+      "contacts": "male",
+      "cavityCount": 46,
+      "keyCode": "A",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 46.8,
+      "lengthMm": 33.5,
+      "widthMm": 44.5,
+      "heightMm": 44.5,
+      "productUrl": "https://www.eaton.com/il/en-gb/skuPage.8STA6F2446PA.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA6F2446PA",
+          "url": "https://www.eaton.com/il/en-gb/skuPage.8STA6F2446PA.html",
+          "locator": "Eaton product page · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "24",
+        "insertLayout": "46",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "20": 40,
+          "16": 4,
+          "8 power": 2
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA6X0609PN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "9-position straight plug, pin contacts, shell 06, layout 09, orientation N",
+      "contacts": "male",
+      "cavityCount": 9,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 2.8,
+      "lengthMm": 23.2,
+      "widthMm": 10.8,
+      "heightMm": 10.8,
+      "productUrl": "https://www.eaton.com/ch/en-gb/skuPage.8STA6X0609PN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA6X0609PN",
+          "url": "https://www.eaton.com/ch/en-gb/skuPage.8STA6X0609PN.html",
+          "locator": "Eaton product page · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "06",
+        "insertLayout": "09",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Composite",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "26": 9
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA6X0635SN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "5-position straight plug, socket contacts, shell 06, layout 35, orientation N",
+      "contacts": "female",
+      "cavityCount": 5,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 3.9,
+      "lengthMm": 23.2,
+      "widthMm": 10.8,
+      "heightMm": 10.8,
+      "productUrl": "https://www.eaton.com/us/en-us/skuPage.8STA6X0635SN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA6X0635SN",
+          "url": "https://www.eaton.com/us/en-us/skuPage.8STA6X0635SN.html",
+          "locator": "Eaton product page · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "06",
+        "insertLayout": "35",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Composite",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "22D": 5
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA70609SN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "9-position jam nut receptacle, socket contacts, shell 06, layout 09, orientation N",
+      "contacts": "female",
+      "cavityCount": 9,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 5.7,
+      "lengthMm": 23.1,
+      "widthMm": 14.8,
+      "heightMm": 24.0,
+      "productUrl": "https://www.eaton.com/ca/en-gb/skuPage.8STA70609SN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA70609SN",
+          "url": "https://www.eaton.com/ca/en-gb/skuPage.8STA70609SN.html",
+          "locator": "Indexed Eaton listing · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "06",
+        "insertLayout": "09",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "26": 9
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA71004PN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "4-position jam nut receptacle, pin contacts, shell 10, layout 04, orientation N",
+      "contacts": "male",
+      "cavityCount": 4,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 14.3,
+      "lengthMm": 36.7,
+      "widthMm": 27.3,
+      "heightMm": 27.3,
+      "productUrl": "https://www.eaton.com/tr/tr-tr/skuPage.8STA71004PN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA71004PN",
+          "url": "https://www.eaton.com/tr/tr-tr/skuPage.8STA71004PN.html",
+          "locator": "Eaton product page · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "10",
+        "insertLayout": "04",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "20": 4
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA71022PN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "4-position jam nut receptacle, pin contacts, shell 10, layout 22, orientation N",
+      "contacts": "male",
+      "cavityCount": 4,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 13.7,
+      "lengthMm": 36.7,
+      "widthMm": 27.3,
+      "heightMm": 27.3,
+      "productUrl": "https://www.eaton.com/tw/zh-tw/skuPage.8STA71022PN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA71022PN",
+          "url": "https://www.eaton.com/tw/zh-tw/skuPage.8STA71022PN.html",
+          "locator": "Eaton product page · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "10",
+        "insertLayout": "22",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "22D": 4
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA71035SN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "13-position jam nut receptacle, socket contacts, shell 10, layout 35, orientation N",
+      "contacts": "female",
+      "cavityCount": 13,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 17.5,
+      "lengthMm": 36.7,
+      "widthMm": 27.3,
+      "heightMm": 27.3,
+      "productUrl": "https://www.eaton.com/es/es-es/skuPage.8STA71035SN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA71035SN",
+          "url": "https://www.eaton.com/es/es-es/skuPage.8STA71035SN.html",
+          "locator": "Indexed Eaton listing · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "10",
+        "insertLayout": "35",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "22D": 13
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA71468SA",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "68-position jam nut receptacle, socket contacts, shell 14, layout 68, orientation A",
+      "contacts": "female",
+      "cavityCount": 68,
+      "keyCode": "A",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 32.2,
+      "lengthMm": 36.7,
+      "widthMm": 34.9,
+      "heightMm": 34.9,
+      "productUrl": "https://www.eaton.com/ca/en-gb/skuPage.8STA71468SA.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA71468SA",
+          "url": "https://www.eaton.com/ca/en-gb/skuPage.8STA71468SA.html",
+          "locator": "Eaton product page · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "14",
+        "insertLayout": "68",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "26": 68
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA71818PB",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "18-position jam nut receptacle, pin contacts, shell 18, layout 18, orientation B",
+      "contacts": "male",
+      "cavityCount": 18,
+      "keyCode": "B",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 45.7,
+      "lengthMm": 37.5,
+      "widthMm": 41.6,
+      "heightMm": 41.6,
+      "productUrl": "https://www.eaton.com/de/en-gb/skuPage.8STA71818PB.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA71818PB",
+          "url": "https://www.eaton.com/de/en-gb/skuPage.8STA71818PB.html",
+          "locator": "Eaton product page · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "18",
+        "insertLayout": "18",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "22D": 14,
+          "8 power": 4
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA72441SA",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "41-position jam nut receptacle, socket contacts, shell 24, layout 41, orientation A",
+      "contacts": "female",
+      "cavityCount": 41,
+      "keyCode": "A",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 76.4,
+      "lengthMm": 37.5,
+      "widthMm": 52.4,
+      "heightMm": 52.4,
+      "productUrl": "https://www.eaton.com/gr/en-gb/skuPage.8STA72441SA.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA72441SA",
+          "url": "https://www.eaton.com/gr/en-gb/skuPage.8STA72441SA.html",
+          "locator": "Eaton product page · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "24",
+        "insertLayout": "41",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "22D": 22,
+          "20": 3,
+          "16": 11,
+          "12": 2,
+          "8 power": 3
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA7F0835PB",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "6-position jam nut receptacle, pin contacts, shell 08, layout 35, orientation B",
+      "contacts": "male",
+      "cavityCount": 6,
+      "keyCode": "B",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 10.8,
+      "lengthMm": 37.5,
+      "widthMm": 24.1,
+      "heightMm": 24.1,
+      "productUrl": "https://www.eaton.com/pl/pl-pl/skuPage.8STA7F0835PB.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA7F0835PB",
+          "url": "https://www.eaton.com/pl/pl-pl/skuPage.8STA7F0835PB.html",
+          "locator": "Eaton product page · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "08",
+        "insertLayout": "35",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "22D": 6
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA7F1497PN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "12-position jam nut receptacle, pin contacts, shell 14, layout 97, orientation N",
+      "contacts": "male",
+      "cavityCount": 12,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 26.1,
+      "lengthMm": 37.5,
+      "widthMm": 34.9,
+      "heightMm": 34.9,
+      "productUrl": "https://www.eaton.com/us/en-us/skuPage.8STA7F1497PN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA7F1497PN",
+          "url": "https://www.eaton.com/us/en-us/skuPage.8STA7F1497PN.html",
+          "locator": "Eaton product page · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "14",
+        "insertLayout": "97",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "20": 8,
+          "16": 4
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA7F2072PN",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "8-position jam nut receptacle, pin contacts, shell 20, layout 72, orientation N",
+      "contacts": "male",
+      "cavityCount": 8,
+      "keyCode": "N",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 42.3,
+      "lengthMm": 37.5,
+      "widthMm": 46.3,
+      "heightMm": 46.3,
+      "productUrl": "https://www.eaton.com/de/en-gb/skuPage.8STA7F2072PN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA7F2072PN",
+          "url": "https://www.eaton.com/de/en-gb/skuPage.8STA7F2072PN.html",
+          "locator": "Eaton product page · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "20",
+        "insertLayout": "72",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "16": 6,
+          "4": 2
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA7F2404PB",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "52-position jam nut receptacle, pin contacts, shell 24, layout 04, orientation B",
+      "contacts": "male",
+      "cavityCount": 52,
+      "keyCode": "B",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 66.1,
+      "lengthMm": 37.5,
+      "widthMm": 52.4,
+      "heightMm": 52.4,
+      "productUrl": "https://www.eaton.com/at/de-de/skuPage.8STA7F2404PB.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA7F2404PB",
+          "url": "https://www.eaton.com/at/de-de/skuPage.8STA7F2404PB.html",
+          "locator": "Indexed Eaton listing · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "24",
+        "insertLayout": "04",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "20": 44,
+          "16": 8
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Eaton",
+      "manufacturerAliases": [
+        "SOURIAU",
+        "Eaton Souriau"
+      ],
+      "partNumber": "8STA7F2461SB",
+      "family": "SOURIAU 8STA",
+      "verification": "source-backed",
+      "description": "61-position jam nut receptacle, socket contacts, shell 24, layout 61, orientation B",
+      "contacts": "female",
+      "cavityCount": 61,
+      "keyCode": "B",
+      "serviceMinC": -55.0,
+      "serviceMaxC": 175.0,
+      "temperatureQualifier": "Eaton listed operating temperature range",
+      "weightG": 87.0,
+      "lengthMm": 37.5,
+      "widthMm": 52.4,
+      "heightMm": 52.4,
+      "productUrl": "https://www.eaton.com/ee/et-ee/skuPage.8STA7F2461SB.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "Eaton Souriau 8STA7F2461SB",
+          "url": "https://www.eaton.com/ee/et-ee/skuPage.8STA7F2461SB.html",
+          "locator": "Eaton product page · General specifications and Product specifications"
+        }
+      ],
+      "details": {
+        "shellSize": "24",
+        "insertLayout": "61",
+        "contactType": "Crimp",
+        "contactDelivery": "Unloaded",
+        "shellMaterial": "Aluminium",
+        "contactPlating": "Gold",
+        "manufacturerIPRating": "IP67",
+        "listedMatingCycles": 500,
+        "connectorAccessoryOption": "Integrated with connector",
+        "backshellType": "Shrink Boot Adapter",
+        "publishedCountsByContactSize": {
+          "20": 61
+        }
+      },
+      "notes": "Catalog reference only. Cavity numbering, physical face, mating parts and accessories require individual drawing checks."
+    }
+  ]
+}

@@ -30,7 +30,7 @@ CatalogPicker::CatalogPicker(const QString &accessibleName, QWidget *parent)
 {
     setAccessibleName(accessibleName);
     m_search->setAccessibleName(tr("Search catalog choices"));
-    m_search->setPlaceholderText(tr("Search maker, family, part number, description or alias"));
+    m_search->setPlaceholderText(tr("Search part number, custom name, maker, family or alias"));
     m_search->setClearButtonEnabled(true);
     m_results->setAccessibleName(tr("Catalog choice results"));
     m_results->setSelectionMode(QAbstractItemView::SingleSelection);
@@ -93,9 +93,11 @@ void CatalogPicker::filter()
         for (const auto &[score,index] : matched) {
             Q_UNUSED(score);
             const auto &choice=m_choices[index];
-            auto *item=new QListWidgetItem(choice.label,m_results);
+            const auto name = choice.record.value(u"userLabel").toString();
+            const auto label = name.isEmpty() ? choice.label : tr("%1 — %2").arg(choice.label, name);
+            auto *item=new QListWidgetItem(label,m_results);
             item->setData(Qt::UserRole,choice.id);
-            item->setToolTip(choice.label);
+            item->setToolTip(label);
             if (choice.id==m_chosenId) m_results->setCurrentItem(item);
         }
         if (!canApply()) {
@@ -123,7 +125,7 @@ void CatalogPicker::updateState()
     QString text=m_results->count()==0?tr("No matching choices. Clear or change the search."):
         tr("%1 matching choices. Click a row or highlight and press Enter to select.").arg(m_results->count());
     if (const auto *choice=chosen()) {
-        text+=tr("\nSelected: %1").arg(choice->label);
+        text+=tr("\nSelected: %1").arg(m_results->currentItem() && canApply() ? m_results->currentItem()->text() : choice->label);
         if (!canApply()) text+=tr(" (highlight the selected row or choose a different part).");
     } else text+=tr("\nNo part selected.");
     m_status->setText(text);

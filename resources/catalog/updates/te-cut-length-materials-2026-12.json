@@ -1,0 +1,819 @@
+{
+  "catalogPackVersion": "te-cut-length-materials-2026-12.1",
+  "catalogParts": [
+    {
+      "schemaVersion": 1,
+      "category": "heat-shrink",
+      "type": "shrink-tubing",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "NB10602001",
+      "family": "RAYCHEM ATUM",
+      "description": "ATUM-3/1-0-STK black adhesive-lined cut-length tubing",
+      "verification": "source-backed",
+      "color": "Black",
+      "material": "Irradiated modified polyolefin",
+      "adhesive": "Heat-activated inner lining",
+      "construction": "Dual wall",
+      "optical": "opaque",
+      "walls": 2,
+      "expandedMm": 3,
+      "recoveredMm": 1,
+      "wallMm": 1,
+      "lengthMm": 1220,
+      "serviceMinC": -55,
+      "serviceMaxC": 110,
+      "applicationAliases": [
+        "ATUM-3/1-0-STK",
+        "glueline",
+        "glue lined"
+      ],
+      "productUrl": "https://www.te.com/en/product-NB10602001.html",
+      "temperatureQualifier": "TE operating range for the exact tubing. Shrink and recovery temperatures are separate.",
+      "details": {
+        "shrinkRatio": "3:1",
+        "minimumShrinkTemperatureC": 80,
+        "minimumFullRecoveryTemperatureC": 110,
+        "wallThicknessBasis": "Nominal total wall after full recovery",
+        "productForm": "Individual 1220 mm stick; supplier order multiples may apply"
+      },
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity ATUM-3/1-0-STK",
+          "url": "https://www.te.com/en/product-NB10602001.html",
+          "locator": "Exact product identifier, dimensions and usage conditions",
+          "lastTechnicalReview": "2026-12-14"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ATUM tubing dimensions",
+          "url": "https://www.te.com/content/dam/te-com/documents/automotive/global/heatshrinktubing/fluidmanagement/atum-tubing.pdf#page=2",
+          "documentNumber": "1654296-3",
+          "revision": "10-2012",
+          "locator": "Product dimensions row 3/1. Total wall is nominal after recovery."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "heat-shrink",
+      "type": "shrink-tubing",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "NB11022001",
+      "family": "RAYCHEM ATUM",
+      "description": "ATUM-4/1-0-STK black adhesive-lined cut-length tubing",
+      "verification": "source-backed",
+      "color": "Black",
+      "material": "Irradiated modified polyolefin",
+      "adhesive": "Heat-activated inner lining",
+      "construction": "Dual wall",
+      "optical": "opaque",
+      "walls": 2,
+      "expandedMm": 4,
+      "recoveredMm": 1,
+      "wallMm": 1,
+      "lengthMm": 1220,
+      "serviceMinC": -55,
+      "serviceMaxC": 110,
+      "applicationAliases": [
+        "ATUM-4/1-0-STK",
+        "glueline",
+        "glue lined"
+      ],
+      "productUrl": "https://www.te.com/en/product-NB11022001.html",
+      "temperatureQualifier": "TE operating range for the exact tubing. Shrink and recovery temperatures are separate.",
+      "details": {
+        "shrinkRatio": "4:1",
+        "minimumShrinkTemperatureC": 80,
+        "minimumFullRecoveryTemperatureC": 110,
+        "wallThicknessBasis": "Nominal total wall after full recovery",
+        "productForm": "Individual 1220 mm stick; supplier order multiples may apply"
+      },
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity ATUM-4/1-0-STK",
+          "url": "https://www.te.com/en/product-NB11022001.html",
+          "locator": "Exact product identifier, dimensions and usage conditions",
+          "lastTechnicalReview": "2026-12-14"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ATUM tubing dimensions",
+          "url": "https://www.te.com/content/dam/te-com/documents/automotive/global/heatshrinktubing/fluidmanagement/atum-tubing.pdf#page=2",
+          "documentNumber": "1654296-3",
+          "revision": "10-2012",
+          "locator": "Product dimensions row 4/1. Total wall is nominal after recovery."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "heat-shrink",
+      "type": "shrink-tubing",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "NB11652001",
+      "family": "RAYCHEM ATUM",
+      "description": "ATUM-6/2-0-STK black adhesive-lined cut-length tubing",
+      "verification": "source-backed",
+      "color": "Black",
+      "material": "Irradiated modified polyolefin",
+      "adhesive": "Heat-activated inner lining",
+      "construction": "Dual wall",
+      "optical": "opaque",
+      "walls": 2,
+      "expandedMm": 6,
+      "recoveredMm": 2,
+      "wallMm": 1,
+      "lengthMm": 1220,
+      "serviceMinC": -55,
+      "serviceMaxC": 110,
+      "applicationAliases": [
+        "ATUM-6/2-0-STK",
+        "glueline",
+        "glue lined"
+      ],
+      "productUrl": "https://www.te.com/en/product-NB11652001.html",
+      "temperatureQualifier": "TE operating range for the exact tubing. Shrink and recovery temperatures are separate.",
+      "details": {
+        "shrinkRatio": "3:1",
+        "minimumShrinkTemperatureC": 80,
+        "minimumFullRecoveryTemperatureC": 110,
+        "wallThicknessBasis": "Nominal total wall after full recovery",
+        "productForm": "Individual 1220 mm stick; supplier order multiples may apply"
+      },
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity ATUM-6/2-0-STK",
+          "url": "https://www.te.com/en/product-NB11652001.html",
+          "locator": "Exact product identifier, dimensions and usage conditions",
+          "lastTechnicalReview": "2026-12-14"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ATUM tubing dimensions",
+          "url": "https://www.te.com/content/dam/te-com/documents/automotive/global/heatshrinktubing/fluidmanagement/atum-tubing.pdf#page=2",
+          "documentNumber": "1654296-3",
+          "revision": "10-2012",
+          "locator": "Product dimensions row 6/2. Total wall is nominal after recovery."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "heat-shrink",
+      "type": "shrink-tubing",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "NB11802001",
+      "family": "RAYCHEM ATUM",
+      "description": "ATUM-8/2-0-STK black adhesive-lined cut-length tubing",
+      "verification": "source-backed",
+      "color": "Black",
+      "material": "Irradiated modified polyolefin",
+      "adhesive": "Heat-activated inner lining",
+      "construction": "Dual wall",
+      "optical": "opaque",
+      "walls": 2,
+      "expandedMm": 8,
+      "recoveredMm": 2,
+      "wallMm": 1,
+      "lengthMm": 1220,
+      "serviceMinC": -55,
+      "serviceMaxC": 110,
+      "applicationAliases": [
+        "ATUM-8/2-0-STK",
+        "glueline",
+        "glue lined"
+      ],
+      "productUrl": "https://www.te.com/en/product-NB11802001.html",
+      "temperatureQualifier": "TE operating range for the exact tubing. Shrink and recovery temperatures are separate.",
+      "details": {
+        "shrinkRatio": "4:1",
+        "minimumShrinkTemperatureC": 80,
+        "minimumFullRecoveryTemperatureC": 110,
+        "wallThicknessBasis": "Nominal total wall after full recovery",
+        "productForm": "Individual 1220 mm stick; supplier order multiples may apply"
+      },
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity ATUM-8/2-0-STK",
+          "url": "https://www.te.com/en/product-NB11802001.html",
+          "locator": "Exact product identifier, dimensions and usage conditions",
+          "lastTechnicalReview": "2026-12-14"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ATUM tubing dimensions",
+          "url": "https://www.te.com/content/dam/te-com/documents/automotive/global/heatshrinktubing/fluidmanagement/atum-tubing.pdf#page=2",
+          "documentNumber": "1654296-3",
+          "revision": "10-2012",
+          "locator": "Product dimensions row 8/2. Total wall is nominal after recovery."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "heat-shrink",
+      "type": "shrink-tubing",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "NB12042001",
+      "family": "RAYCHEM ATUM",
+      "description": "ATUM-9/3-0-STK black adhesive-lined cut-length tubing",
+      "verification": "source-backed",
+      "color": "Black",
+      "material": "Irradiated modified polyolefin",
+      "adhesive": "Heat-activated inner lining",
+      "construction": "Dual wall",
+      "optical": "opaque",
+      "walls": 2,
+      "expandedMm": 9,
+      "recoveredMm": 3,
+      "wallMm": 1.4,
+      "lengthMm": 1220,
+      "serviceMinC": -55,
+      "serviceMaxC": 110,
+      "applicationAliases": [
+        "ATUM-9/3-0-STK",
+        "glueline",
+        "glue lined"
+      ],
+      "productUrl": "https://www.te.com/en/product-NB12042001.html",
+      "temperatureQualifier": "TE operating range for the exact tubing. Shrink and recovery temperatures are separate.",
+      "details": {
+        "shrinkRatio": "3:1",
+        "minimumShrinkTemperatureC": 80,
+        "minimumFullRecoveryTemperatureC": 110,
+        "wallThicknessBasis": "Nominal total wall after full recovery",
+        "productForm": "Individual 1220 mm stick; supplier order multiples may apply"
+      },
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity ATUM-9/3-0-STK",
+          "url": "https://www.te.com/en/product-NB12042001.html",
+          "locator": "Exact product identifier, dimensions and usage conditions",
+          "lastTechnicalReview": "2026-12-14"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ATUM tubing dimensions",
+          "url": "https://www.te.com/content/dam/te-com/documents/automotive/global/heatshrinktubing/fluidmanagement/atum-tubing.pdf#page=2",
+          "documentNumber": "1654296-3",
+          "revision": "10-2012",
+          "locator": "Product dimensions row 9/3. Total wall is nominal after recovery."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "heat-shrink",
+      "type": "shrink-tubing",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "NB09012001",
+      "family": "RAYCHEM ATUM",
+      "description": "ATUM-12/3-0-STK black adhesive-lined cut-length tubing",
+      "verification": "source-backed",
+      "color": "Black",
+      "material": "Irradiated modified polyolefin",
+      "adhesive": "Heat-activated inner lining",
+      "construction": "Dual wall",
+      "optical": "opaque",
+      "walls": 2,
+      "expandedMm": 12,
+      "recoveredMm": 3,
+      "wallMm": 1.4,
+      "lengthMm": 1220,
+      "serviceMinC": -55,
+      "serviceMaxC": 110,
+      "applicationAliases": [
+        "ATUM-12/3-0-STK",
+        "glueline",
+        "glue lined"
+      ],
+      "productUrl": "https://www.te.com/en/product-NB09012001.html",
+      "temperatureQualifier": "TE operating range for the exact tubing. Shrink and recovery temperatures are separate.",
+      "details": {
+        "shrinkRatio": "4:1",
+        "minimumShrinkTemperatureC": 80,
+        "minimumFullRecoveryTemperatureC": 110,
+        "wallThicknessBasis": "Nominal total wall after full recovery",
+        "productForm": "Individual 1220 mm stick; supplier order multiples may apply"
+      },
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity ATUM-12/3-0-STK",
+          "url": "https://www.te.com/en/product-NB09012001.html",
+          "locator": "Exact product identifier, dimensions and usage conditions",
+          "lastTechnicalReview": "2026-12-14"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ATUM tubing dimensions",
+          "url": "https://www.te.com/content/dam/te-com/documents/automotive/global/heatshrinktubing/fluidmanagement/atum-tubing.pdf#page=2",
+          "documentNumber": "1654296-3",
+          "revision": "10-2012",
+          "locator": "Product dimensions row 12/3. Total wall is nominal after recovery."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "heat-shrink",
+      "type": "shrink-tubing",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "NB09312001",
+      "family": "RAYCHEM ATUM",
+      "description": "ATUM-12/4-0-STK black adhesive-lined cut-length tubing",
+      "verification": "source-backed",
+      "color": "Black",
+      "material": "Irradiated modified polyolefin",
+      "adhesive": "Heat-activated inner lining",
+      "construction": "Dual wall",
+      "optical": "opaque",
+      "walls": 2,
+      "expandedMm": 12,
+      "recoveredMm": 4,
+      "wallMm": 1.78,
+      "lengthMm": 1220,
+      "serviceMinC": -55,
+      "serviceMaxC": 110,
+      "applicationAliases": [
+        "ATUM-12/4-0-STK",
+        "glueline",
+        "glue lined"
+      ],
+      "productUrl": "https://www.te.com/en/product-NB09312001.html",
+      "temperatureQualifier": "TE operating range for the exact tubing. Shrink and recovery temperatures are separate.",
+      "details": {
+        "shrinkRatio": "3:1",
+        "minimumShrinkTemperatureC": 80,
+        "minimumFullRecoveryTemperatureC": 110,
+        "wallThicknessBasis": "Nominal total wall after full recovery",
+        "productForm": "Individual 1220 mm stick; supplier order multiples may apply"
+      },
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity ATUM-12/4-0-STK",
+          "url": "https://www.te.com/en/product-NB09312001.html",
+          "locator": "Exact product identifier, dimensions and usage conditions",
+          "lastTechnicalReview": "2026-12-14"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ATUM tubing dimensions",
+          "url": "https://www.te.com/content/dam/te-com/documents/automotive/global/heatshrinktubing/fluidmanagement/atum-tubing.pdf#page=2",
+          "documentNumber": "1654296-3",
+          "revision": "10-2012",
+          "locator": "Product dimensions row 12/4. Total wall is nominal after recovery."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "heat-shrink",
+      "type": "shrink-tubing",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "NB09542001",
+      "family": "RAYCHEM ATUM",
+      "description": "ATUM-16/4-0-STK black adhesive-lined cut-length tubing",
+      "verification": "source-backed",
+      "color": "Black",
+      "material": "Irradiated modified polyolefin",
+      "adhesive": "Heat-activated inner lining",
+      "construction": "Dual wall",
+      "optical": "opaque",
+      "walls": 2,
+      "expandedMm": 16,
+      "recoveredMm": 4,
+      "wallMm": 1.78,
+      "lengthMm": 1220,
+      "serviceMinC": -55,
+      "serviceMaxC": 110,
+      "applicationAliases": [
+        "ATUM-16/4-0-STK",
+        "glueline",
+        "glue lined"
+      ],
+      "productUrl": "https://www.te.com/en/product-NB09542001.html",
+      "temperatureQualifier": "TE operating range for the exact tubing. Shrink and recovery temperatures are separate.",
+      "details": {
+        "shrinkRatio": "4:1",
+        "minimumShrinkTemperatureC": 80,
+        "minimumFullRecoveryTemperatureC": 110,
+        "wallThicknessBasis": "Nominal total wall after full recovery",
+        "productForm": "Individual 1220 mm stick; supplier order multiples may apply"
+      },
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity ATUM-16/4-0-STK",
+          "url": "https://www.te.com/en/product-NB09542001.html",
+          "locator": "Exact product identifier, dimensions and usage conditions",
+          "lastTechnicalReview": "2026-12-14"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ATUM tubing dimensions",
+          "url": "https://www.te.com/content/dam/te-com/documents/automotive/global/heatshrinktubing/fluidmanagement/atum-tubing.pdf#page=2",
+          "documentNumber": "1654296-3",
+          "revision": "10-2012",
+          "locator": "Product dimensions row 16/4. Total wall is nominal after recovery."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "heat-shrink",
+      "type": "shrink-tubing",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "NB09952001",
+      "family": "RAYCHEM ATUM",
+      "description": "ATUM-19/6-0-STK black adhesive-lined cut-length tubing",
+      "verification": "source-backed",
+      "color": "Black",
+      "material": "Irradiated modified polyolefin",
+      "adhesive": "Heat-activated inner lining",
+      "construction": "Dual wall",
+      "optical": "opaque",
+      "walls": 2,
+      "expandedMm": 19,
+      "recoveredMm": 6,
+      "wallMm": 2.25,
+      "lengthMm": 1220,
+      "serviceMinC": -55,
+      "serviceMaxC": 110,
+      "applicationAliases": [
+        "ATUM-19/6-0-STK",
+        "glueline",
+        "glue lined"
+      ],
+      "productUrl": "https://www.te.com/en/product-NB09952001.html",
+      "temperatureQualifier": "TE operating range for the exact tubing. Shrink and recovery temperatures are separate.",
+      "details": {
+        "shrinkRatio": "3:1",
+        "minimumShrinkTemperatureC": 80,
+        "minimumFullRecoveryTemperatureC": 110,
+        "wallThicknessBasis": "Nominal total wall after full recovery",
+        "productForm": "Individual 1220 mm stick; supplier order multiples may apply"
+      },
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity ATUM-19/6-0-STK",
+          "url": "https://www.te.com/en/product-NB09952001.html",
+          "locator": "Exact product identifier, dimensions and usage conditions",
+          "lastTechnicalReview": "2026-12-14"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ATUM tubing dimensions",
+          "url": "https://www.te.com/content/dam/te-com/documents/automotive/global/heatshrinktubing/fluidmanagement/atum-tubing.pdf#page=2",
+          "documentNumber": "1654296-3",
+          "revision": "10-2012",
+          "locator": "Product dimensions row 19/6. Total wall is nominal after recovery."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "heat-shrink",
+      "type": "shrink-tubing",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "NB10132001",
+      "family": "RAYCHEM ATUM",
+      "description": "ATUM-24/6-0-STK black adhesive-lined cut-length tubing",
+      "verification": "source-backed",
+      "color": "Black",
+      "material": "Irradiated modified polyolefin",
+      "adhesive": "Heat-activated inner lining",
+      "construction": "Dual wall",
+      "optical": "opaque",
+      "walls": 2,
+      "expandedMm": 24,
+      "recoveredMm": 6,
+      "wallMm": 2.25,
+      "lengthMm": 1220,
+      "serviceMinC": -55,
+      "serviceMaxC": 110,
+      "applicationAliases": [
+        "ATUM-24/6-0-STK",
+        "glueline",
+        "glue lined"
+      ],
+      "productUrl": "https://www.te.com/en/product-NB10132001.html",
+      "temperatureQualifier": "TE operating range for the exact tubing. Shrink and recovery temperatures are separate.",
+      "details": {
+        "shrinkRatio": "4:1",
+        "minimumShrinkTemperatureC": 80,
+        "minimumFullRecoveryTemperatureC": 110,
+        "wallThicknessBasis": "Nominal total wall after full recovery",
+        "productForm": "Individual 1220 mm stick; supplier order multiples may apply"
+      },
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity ATUM-24/6-0-STK",
+          "url": "https://www.te.com/en/product-NB10132001.html",
+          "locator": "Exact product identifier, dimensions and usage conditions",
+          "lastTechnicalReview": "2026-12-14"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ATUM tubing dimensions",
+          "url": "https://www.te.com/content/dam/te-com/documents/automotive/global/heatshrinktubing/fluidmanagement/atum-tubing.pdf#page=2",
+          "documentNumber": "1654296-3",
+          "revision": "10-2012",
+          "locator": "Product dimensions row 24/6. Total wall is nominal after recovery."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "heat-shrink",
+      "type": "shrink-tubing",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "NB10372001",
+      "family": "RAYCHEM ATUM",
+      "description": "ATUM-24/8-0-STK black adhesive-lined cut-length tubing",
+      "verification": "source-backed",
+      "color": "Black",
+      "material": "Irradiated modified polyolefin",
+      "adhesive": "Heat-activated inner lining",
+      "construction": "Dual wall",
+      "optical": "opaque",
+      "walls": 2,
+      "expandedMm": 24,
+      "recoveredMm": 8,
+      "wallMm": 2.54,
+      "lengthMm": 1220,
+      "serviceMinC": -55,
+      "serviceMaxC": 110,
+      "applicationAliases": [
+        "ATUM-24/8-0-STK",
+        "glueline",
+        "glue lined"
+      ],
+      "productUrl": "https://www.te.com/en/product-NB10372001.html",
+      "temperatureQualifier": "TE operating range for the exact tubing. Shrink and recovery temperatures are separate.",
+      "details": {
+        "shrinkRatio": "3:1",
+        "minimumShrinkTemperatureC": 80,
+        "minimumFullRecoveryTemperatureC": 110,
+        "wallThicknessBasis": "Nominal total wall after full recovery",
+        "productForm": "Individual 1220 mm stick; supplier order multiples may apply"
+      },
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity ATUM-24/8-0-STK",
+          "url": "https://www.te.com/en/product-NB10372001.html",
+          "locator": "Exact product identifier, dimensions and usage conditions",
+          "lastTechnicalReview": "2026-12-14"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ATUM tubing dimensions",
+          "url": "https://www.te.com/content/dam/te-com/documents/automotive/global/heatshrinktubing/fluidmanagement/atum-tubing.pdf#page=2",
+          "documentNumber": "1654296-3",
+          "revision": "10-2012",
+          "locator": "Product dimensions row 24/8. Total wall is nominal after recovery."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "heat-shrink",
+      "type": "shrink-tubing",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "NB10802001",
+      "family": "RAYCHEM ATUM",
+      "description": "ATUM-32/8-0-STK black adhesive-lined cut-length tubing",
+      "verification": "source-backed",
+      "color": "Black",
+      "material": "Irradiated modified polyolefin",
+      "adhesive": "Heat-activated inner lining",
+      "construction": "Dual wall",
+      "optical": "opaque",
+      "walls": 2,
+      "expandedMm": 32,
+      "recoveredMm": 8,
+      "wallMm": 2.54,
+      "lengthMm": 1220,
+      "serviceMinC": -55,
+      "serviceMaxC": 110,
+      "applicationAliases": [
+        "ATUM-32/8-0-STK",
+        "glueline",
+        "glue lined"
+      ],
+      "productUrl": "https://www.te.com/en/product-NB10802001.html",
+      "temperatureQualifier": "TE operating range for the exact tubing. Shrink and recovery temperatures are separate.",
+      "details": {
+        "shrinkRatio": "4:1",
+        "minimumShrinkTemperatureC": 80,
+        "minimumFullRecoveryTemperatureC": 110,
+        "wallThicknessBasis": "Nominal total wall after full recovery",
+        "productForm": "Individual 1220 mm stick; supplier order multiples may apply"
+      },
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity ATUM-32/8-0-STK",
+          "url": "https://www.te.com/en/product-NB10802001.html",
+          "locator": "Exact product identifier, dimensions and usage conditions",
+          "lastTechnicalReview": "2026-12-14"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ATUM tubing dimensions",
+          "url": "https://www.te.com/content/dam/te-com/documents/automotive/global/heatshrinktubing/fluidmanagement/atum-tubing.pdf#page=2",
+          "documentNumber": "1654296-3",
+          "revision": "10-2012",
+          "locator": "Product dimensions row 32/8. Total wall is nominal after recovery."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "heat-shrink",
+      "type": "shrink-tubing",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "NB11242001",
+      "family": "RAYCHEM ATUM",
+      "description": "ATUM-40/13-0-STK black adhesive-lined cut-length tubing",
+      "verification": "source-backed",
+      "color": "Black",
+      "material": "Irradiated modified polyolefin",
+      "adhesive": "Heat-activated inner lining",
+      "construction": "Dual wall",
+      "optical": "opaque",
+      "walls": 2,
+      "expandedMm": 40,
+      "recoveredMm": 13,
+      "wallMm": 2.54,
+      "lengthMm": 1220,
+      "serviceMinC": -55,
+      "serviceMaxC": 110,
+      "applicationAliases": [
+        "ATUM-40/13-0-STK",
+        "glueline",
+        "glue lined"
+      ],
+      "productUrl": "https://www.te.com/en/product-NB11242001.html",
+      "temperatureQualifier": "TE operating range for the exact tubing. Shrink and recovery temperatures are separate.",
+      "details": {
+        "shrinkRatio": "3:1",
+        "minimumShrinkTemperatureC": 80,
+        "minimumFullRecoveryTemperatureC": 110,
+        "wallThicknessBasis": "Nominal total wall after full recovery",
+        "productForm": "Individual 1220 mm stick; supplier order multiples may apply"
+      },
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity ATUM-40/13-0-STK",
+          "url": "https://www.te.com/en/product-NB11242001.html",
+          "locator": "Exact product identifier, dimensions and usage conditions",
+          "lastTechnicalReview": "2026-12-14"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ATUM tubing dimensions",
+          "url": "https://www.te.com/content/dam/te-com/documents/automotive/global/heatshrinktubing/fluidmanagement/atum-tubing.pdf#page=2",
+          "documentNumber": "1654296-3",
+          "revision": "10-2012",
+          "locator": "Product dimensions row 40/13. Total wall is nominal after recovery."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "heat-shrink",
+      "type": "shrink-tubing",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "NB11382001",
+      "family": "RAYCHEM ATUM",
+      "description": "ATUM-52/13-0-STK black adhesive-lined cut-length tubing",
+      "verification": "source-backed",
+      "color": "Black",
+      "material": "Irradiated modified polyolefin",
+      "adhesive": "Heat-activated inner lining",
+      "construction": "Dual wall",
+      "optical": "opaque",
+      "walls": 2,
+      "expandedMm": 52,
+      "recoveredMm": 13,
+      "wallMm": 2.54,
+      "lengthMm": 1220,
+      "serviceMinC": -55,
+      "serviceMaxC": 110,
+      "applicationAliases": [
+        "ATUM-52/13-0-STK",
+        "glueline",
+        "glue lined"
+      ],
+      "productUrl": "https://www.te.com/en/product-NB11382001.html",
+      "temperatureQualifier": "TE operating range for the exact tubing. Shrink and recovery temperatures are separate.",
+      "details": {
+        "shrinkRatio": "4:1",
+        "minimumShrinkTemperatureC": 80,
+        "minimumFullRecoveryTemperatureC": 110,
+        "wallThicknessBasis": "Nominal total wall after full recovery",
+        "productForm": "Individual 1220 mm stick; supplier order multiples may apply"
+      },
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity ATUM-52/13-0-STK",
+          "url": "https://www.te.com/en/product-NB11382001.html",
+          "locator": "Exact product identifier, dimensions and usage conditions",
+          "lastTechnicalReview": "2026-12-14"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "TE ATUM tubing dimensions",
+          "url": "https://www.te.com/content/dam/te-com/documents/automotive/global/heatshrinktubing/fluidmanagement/atum-tubing.pdf#page=2",
+          "documentNumber": "1654296-3",
+          "revision": "10-2012",
+          "locator": "Product dimensions row 52/13. Total wall is nominal after recovery."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "wires-cables",
+      "type": "wire",
+      "manufacturer": "TE Connectivity",
+      "partNumber": "216375-002",
+      "family": "RAYCHEM AS22759/32",
+      "description": "Red 22 AWG cross-linked ETFE insulated hookup wire",
+      "verification": "source-backed",
+      "color": "Red",
+      "material": "Tin-coated copper",
+      "applicationAliases": [
+        "22759/32-22-2",
+        "M22759/32-22-2",
+        "AS22759/32",
+        "Tefzel (ETFE search)"
+      ],
+      "construction": "Single-conductor cross-linked ETFE",
+      "purchaseUnit": "length",
+      "conductorCount": 1,
+      "serviceMinC": -65,
+      "serviceMaxC": 150,
+      "temperatureQualifier": "TE operating range for the exact TE article",
+      "productUrl": "https://www.te.com/en/product-216375-002.html",
+      "details": {
+        "gauge": "22 AWG",
+        "insulatedOdMm": 1.09,
+        "conductorStrands": 19,
+        "strandGauge": "34 AWG",
+        "voltageV": 600,
+        "odBasis": "TE published outside cable diameter; nominal only"
+      },
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE RAYCHEM 216375-002",
+          "url": "https://www.te.com/en/product-216375-002.html",
+          "locator": "Exact article, red color, gauge, outside diameter and operating conditions",
+          "lastTechnicalReview": "2026-12-14"
+        }
+      ],
+      "notes": "The shared mil-spec marking alone does not identify the manufacturer of a seller offer. Tefzel is included as an ETFE search term."
+    }
+  ]
+}

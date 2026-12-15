@@ -50,6 +50,8 @@ struct Row {
     QJsonObject incoming;
     QJsonObject existing;
     QString message;
+    bool userLabelOnly = false;
+    bool replaceUserLabel = false;
 };
 
 struct Preview {
@@ -62,11 +64,15 @@ struct Preview {
 
 // Comparison is against a snapshot of the library. Conflicts keep their existing
 // value unless their source line is explicitly selected. Locked entries never change.
-Preview previewCsv(const QByteArray &data, const Library &library);
+Preview previewCsv(const QByteArray &data, const Library &library, bool personalNames = true);
 Preview previewPack(const QByteArray &data, const Library &library);
 Library apply(const Library &library, const Preview &preview, const QList<int> &replaceLines = {});
 std::vector<QJsonObject> records(const Library &library);
 QString identity(const QJsonObject &record);
+// Personal names belong to a stable record identity. A stored empty name
+// explicitly clears a label carried by an older row or project snapshot.
+QJsonObject withUserLabel(const Library &library, QJsonObject record);
+void setUserLabel(Library &library, const QJsonObject &record, const QString &label);
 // Lower scores rank first. A missing result means no match. Search normalization
 // is independent of the persistent identity used for imports and project references.
 std::optional<int> searchRelevance(const QJsonObject &record, const QString &query);

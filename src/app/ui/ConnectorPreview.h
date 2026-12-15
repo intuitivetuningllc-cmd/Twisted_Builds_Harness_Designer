@@ -8,6 +8,7 @@
 class QWidget;
 class QUrl;
 namespace tbh { struct Library; class ConnectorBootIndex; enum class ConnectorBootStatus; }
+namespace tbh::calc { struct InstalledBootFit; }
 
 namespace tbh::app {
 class Document;
@@ -20,6 +21,7 @@ QString catalogPinoutCaption(const QJsonObject &record);
 void showCatalogConnectorFace(const QJsonObject &record, QWidget *parent);
 QString catalogMateLinks(const Library &library, const QJsonObject &record);
 QString catalogBootStatusLabel(ConnectorBootStatus status);
+QString installedBootFitText(const calc::InstalledBootFit &fit);
 QString catalogDescriptionLinks(const Library &library, const QJsonObject &record,
                                 const ConnectorBootIndex *boots = nullptr);
 bool isCatalogPublicLink(const QString &url);

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "model/HarnessModel.h"
 
+#include "io/CatalogCsv.h"
 #include "model/Library.h"
 
 #include <QHash>
@@ -22,6 +23,7 @@ Library effectiveLibrary(const Library &user, const Harness &harness)
     for (auto &part : resolved.catalogParts) {
         if (const auto *snapshot = pinned.value(catalogReference(part)))
             part = *snapshot;
+        part = io::catalog::withUserLabel(user, std::move(part));
     }
     addCatalogSelectorParts(resolved);
     // The original native seed (0b0fa30:resources/default-library/library.json).

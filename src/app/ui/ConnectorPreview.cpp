@@ -716,22 +716,8 @@ QString availableParts(const Harness &harness, const Library &library, const Con
     }
     const auto heading = [&](const QString &name) { html += QStringLiteral("<h3>%1</h3>").arg(name.toHtmlEscaped()); };
     const auto none = Tr::tr("No exact documented options in this library.");
-    calc::LocalDiameter local;
-    const auto node = std::find_if(harness.layoutNodes.begin(), harness.layoutNodes.end(), [&](const auto &n) {
-        return n.type == LayoutNodeType::Connector && n.refId == c.id;
-    });
-    if (node != harness.layoutNodes.end()) {
-        std::vector<const LayoutSegment *> branches;
-        for (const auto &s : harness.layoutSegments) if (s.nodeA == node->id || s.nodeB == node->id) branches.push_back(&s);
-        if (branches.size() == 1) {
-            const auto &s = *branches.front();
-            const auto usage = calc::wiresBySegment(harness, calc::LayoutGraph(harness));
-            const auto stack = calc::evaluateProtection(s, library, calc::bundleDiameter(harness, library, usage.value(s.id)),
-                                                        harness.settings.sleevingDiameterMarginPercent);
-            const double end = s.nodeA == node->id ? 0 : s.lengthMm;
-            local = calc::localProtectionDiameter(stack, end, end);
-        }
-    }
+    const auto outlets = calc::connectorBootOutlets(harness, library, c);
+    const auto local = outlets.size() == 1 ? outlets.front().diameter : calc::LocalDiameter{};
     heading(Tr::tr("Protection-driven endpoint diameter"));
     html += local.minimumMm && local.maximumMm ? Tr::tr("Local outer OD %1–%2 mm%3. Housing clearance, mounting and installation path must be checked separately.")
         .arg(*local.minimumMm, 0, 'g', 5).arg(*local.maximumMm, 0, 'g', 5).arg(local.estimated ? Tr::tr(" (estimated)") : QString()).toHtmlEscaped()
@@ -755,8 +741,13 @@ QString availableParts(const Harness &harness, const Library &library, const Con
         for (const auto *part : parts) {
             html += QStringLiteral("<p>%1 — %2</p>").arg(htmlLink(part->value(u"productUrl").toString(),
                 part->value(u"partNumber").toString()), part->value(u"description").toString().toHtmlEscaped());
-            if (type == u"connector-boot") html += QStringLiteral("<p>%1</p>").arg(fitText(calc::bootBundleOpeningFit(*part, local,
-                harness.settings.sleevingDiameterMarginPercent)).toHtmlEscaped());
+            if (type == u"connector-boot") {
+                const auto *adapter = catalogPartByReference(library, c.extra.value(u"backshellCatalogRef").toString());
+                const auto fit = calc::evaluateInstalledBoot(*record, adapter, *part, outlets,
+                    harness.settings.sleevingDiameterMarginPercent);
+                html += QStringLiteral("<p>%1 %2</p>").arg(installedBootFitText(fit).toHtmlEscaped(),
+                    htmlLink(fit.drawingUrl, Tr::tr("Fit drawing")));
+            }
         }
         if (parts.empty())
             html += none.toHtmlEscaped();
@@ -868,6 +859,20 @@ QString catalogBootStatusLabel(ConnectorBootStatus status)
     return {};
 }
 
+QString installedBootFitText(const calc::InstalledBootFit &fit)
+{
+    using Status = calc::InstalledBootStatus;
+    QString status;
+    switch (fit.status) {
+    case Status::Fits: status = Tr::tr("Fits"); break;
+    case Status::Conditional: status = Tr::tr("Conditional"); break;
+    case Status::DoesNotFit: status = Tr::tr("Does not fit"); break;
+    case Status::Unknown: status = Tr::tr("Unknown"); break;
+    case Status::NotApplicable: status = Tr::tr("Not applicable"); break;
+    }
+    return Tr::tr("Installed fit: %1. %2").arg(status, fit.condition);
+}
+
 QString catalogDescriptionLinks(const Library &library, const QJsonObject &record, const ConnectorBootIndex *index)
 {
     QString html = QStringLiteral("<p>%1</p>").arg(record.value(u"description").toString().toHtmlEscaped());
@@ -889,6 +894,7 @@ QString catalogDescriptionLinks(const Library &library, const QJsonObject &recor
             const auto direction = data.value(u"exitDirection").toString(kind);
             const auto side = data.value(u"connectionSide").toString();
             QString result = htmlLink(boot.value(u"productUrl").toString(), pn);
+            if (result.isEmpty()) result = pn.toHtmlEscaped();
             if (!direction.isEmpty()) result += QStringLiteral(" · ") + direction.toHtmlEscaped();
             if (!side.isEmpty()) result += QStringLiteral(" · ") + side.toHtmlEscaped();
             if (!material.isEmpty()) result += QStringLiteral(" · ") + material.toHtmlEscaped();
@@ -905,6 +911,15 @@ QString catalogDescriptionLinks(const Library &library, const QJsonObject &recor
             if (boot.value(u"serviceMinC").isDouble() && boot.value(u"serviceMaxC").isDouble())
                 result += Tr::tr(" · %1 to %2 °C").arg(boot.value(u"serviceMinC").toDouble())
                     .arg(boot.value(u"serviceMaxC").toDouble()).toHtmlEscaped();
+            for (const auto &entry : boot.value(u"sources").toArray()) {
+                const auto drawing = entry.toObject();
+                if (drawing.value(u"kind").toString() != u"drawing") continue;
+                const auto url = drawing.value(u"currentUrl").toString(drawing.value(u"url").toString());
+                if (!isCatalogPublicLink(url)) continue;
+                result += QStringLiteral(" · ") + htmlLink(url, Tr::tr("Boot drawing"));
+                break;
+            }
+            result += QStringLiteral("<br>") + Tr::tr("Installed fit pending. Confirm the housing seat and finished cable outlet.").toHtmlEscaped();
             if (const auto note = boot.value(u"notes").toString(); !note.isEmpty()) result += QStringLiteral("<br>") + note.toHtmlEscaped();
             return result;
         };

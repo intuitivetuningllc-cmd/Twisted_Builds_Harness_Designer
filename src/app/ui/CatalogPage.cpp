@@ -26,6 +26,7 @@
 #include <QHBoxLayout>
 #include <QInputDialog>
 #include <QJsonDocument>
+#include <QKeyEvent>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
@@ -39,9 +40,11 @@
 #include <QSettings>
 #include <QSignalBlocker>
 #include <QSplitter>
+#include <QStyledItemDelegate>
 #include <QTableWidget>
 #include <QTextBrowser>
 #include <QTextCursor>
+#include <QTimer>
 #include <QToolTip>
 #include <QUndoCommand>
 #include <QUndoStack>
@@ -82,6 +85,30 @@ QString catalogCategoryLabel(const QString &key)
     return Tr::tr("All categories");
 }
 namespace {
+enum ResultsColumn {
+    CategoryColumn, ManufacturerColumn, PartNumberColumn, FamilyColumn, TypeColumn,
+    VerificationColumn, ServiceColumn, PositionsColumn, BootableColumn, CustomNameColumn, ResultsColumnCount
+};
+
+class CustomNameDelegate final : public QStyledItemDelegate
+{
+public:
+    using QStyledItemDelegate::QStyledItemDelegate;
+
+    bool eventFilter(QObject *object, QEvent *event) override
+    {
+        if (event->type() == QEvent::KeyPress) {
+            auto *editor = qobject_cast<QLineEdit *>(object);
+            const auto key = static_cast<QKeyEvent *>(event)->key();
+            if (editor && (key == Qt::Key_Return || key == Qt::Key_Enter)) {
+                emit commitData(editor);
+                emit closeEditor(editor, QAbstractItemDelegate::NoHint);
+                return true;
+            }
+        }
+        return QStyledItemDelegate::eventFilter(object, event);
+    }
+};
 
 QString link(const QString &url, const QString &name)
 {
@@ -140,7 +167,9 @@ QString changeLabel(cat::Change change)
 
 QString partLabel(const QJsonObject &part)
 {
-    return u"%1 %2"_s.arg(part.value(u"manufacturer").toString(), part.value(u"partNumber").toString()).trimmed();
+    const auto identity = u"%1 %2"_s.arg(part.value(u"manufacturer").toString(), part.value(u"partNumber").toString()).trimmed();
+    const auto name = part.value(u"userLabel").toString();
+    return name.isEmpty() ? identity : Tr::tr("%1 — %2").arg(identity, name);
 }
 
 QString revisionFingerprint(const QJsonObject &part)
@@ -190,7 +219,7 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
       m_categories(new QComboBox(this)), m_verification(new QComboBox(this)), m_bootability(new QComboBox(this)), m_pinoutFilter(new QComboBox(this)),
       m_search(new QLineEdit(this)), m_manufacturer(new QLineEdit(this)), m_family(new QLineEdit(this)),
       m_temperature(new QLineEdit(this)), m_matchCount(new QLabel(this)),
-      m_relevance(new QPushButton(tr("Restore relevance order"), this)), m_table(new QTableWidget(0, 9, this)),
+      m_relevance(new QPushButton(tr("Restore relevance order"), this)), m_table(new QTableWidget(0, ResultsColumnCount, this)),
       m_details(new QTextBrowser(this))
 {
     auto *layout = new QVBoxLayout(this);
@@ -260,22 +289,27 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
 
     m_table->setAccessibleName(tr("Catalog results"));
     m_table->setHorizontalHeaderLabels({tr("Category"), tr("Manufacturer"), tr("Part number"), tr("Family / nominal size"),
-                                        tr("Type"), tr("Verification"), tr("Service °C"), tr("Positions / key"), tr("Bootable")});
+                                        tr("Type"), tr("Verification"), tr("Service °C"), tr("Positions / key"), tr("Bootable"),
+                                        tr("Custom name")});
     m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_table->setSelectionMode(QAbstractItemView::SingleSelection);
-    m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    m_table->setEditTriggers(QAbstractItemView::DoubleClicked | QAbstractItemView::EditKeyPressed);
+    m_table->setItemDelegateForColumn(CustomNameColumn, new CustomNameDelegate(m_table));
     m_table->horizontalHeader()->setStretchLastSection(false);
     m_table->horizontalHeader()->setSectionResizeMode(QHeaderView::Interactive);
-    const int widths[] = {120, 140, 145, 160, 115, 100, 105, 175, 110};
+    const int widths[] = {120, 140, 106, 160, 115, 100, 105, 132, 83, 104};
     for (int col = 0; col < m_table->columnCount(); ++col)
         m_table->setColumnWidth(col, widths[col]);
-    const auto header = QSettings().value(u"catalog/resultsHeader30"_s).toByteArray();
+    const auto header = QSettings().value(u"catalog/resultsHeader32"_s).toByteArray();
     if (!header.isEmpty()) {
         m_table->horizontalHeader()->restoreState(header);
     } else {
         auto *current = m_table->horizontalHeader();
-        QTableWidget oldTable(0, 8);
-        if (oldTable.horizontalHeader()->restoreState(QSettings().value(u"catalog/resultsHeader16"_s).toByteArray())) {
+        QSettings settings;
+        const auto previous = settings.value(u"catalog/resultsHeader30"_s).toByteArray();
+        QTableWidget oldTable(0, previous.isEmpty() ? PositionsColumn + 1 : BootableColumn + 1);
+        const auto state = previous.isEmpty() ? settings.value(u"catalog/resultsHeader16"_s).toByteArray() : previous;
+        if (oldTable.horizontalHeader()->restoreState(state)) {
             for (int col = 0; col < oldTable.columnCount(); ++col) {
                 oldTable.setColumnHidden(col, false);
                 m_table->setColumnWidth(col, oldTable.columnWidth(col));
@@ -283,18 +317,19 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
             auto *old = oldTable.horizontalHeader();
             for (int visual = 0; visual < oldTable.columnCount(); ++visual)
                 current->moveSection(current->visualIndex(old->logicalIndex(visual)), visual);
-            current->moveSection(current->visualIndex(8), current->visualIndex(7) + 1);
+            if (previous.isEmpty()) current->moveSection(current->visualIndex(BootableColumn), current->visualIndex(PositionsColumn) + 1);
         } else {
             // Keep identity and connector-specific columns visible beside the detail pane.
-            const int visibleFirst[] = {2, 7, 8, 1};
-            for (int visual = 0; visual < 4; ++visual)
+            const int visibleFirst[] = {PartNumberColumn, PositionsColumn, BootableColumn, ManufacturerColumn};
+            for (int visual = 0; visual < int(std::size(visibleFirst)); ++visual)
                 current->moveSection(current->visualIndex(visibleFirst[visual]), visual);
         }
+        current->moveSection(current->visualIndex(CustomNameColumn), current->visualIndex(PartNumberColumn) + 1);
     }
     // Do not stretch the last visible section on category switch: retain each user width.
     m_table->horizontalHeader()->setStretchLastSection(false);
     const auto saveHeader = [this] {
-        QSettings().setValue(u"catalog/resultsHeader30"_s, m_table->horizontalHeader()->saveState());
+        QSettings().setValue(u"catalog/resultsHeader32"_s, m_table->horizontalHeader()->saveState());
     };
     connect(m_table->horizontalHeader(), &QHeaderView::sectionResized, this, saveHeader);
     connect(m_table->horizontalHeader(), &QHeaderView::sectionMoved, this, saveHeader);
@@ -354,7 +389,24 @@ CatalogPage::CatalogPage(Read read, Write write, QWidget *parent)
     });
     layout->addWidget(split, 1);
     connect(m_table, &QTableWidget::itemSelectionChanged, this, &CatalogPage::showDetails);
-    connect(m_table, &QTableWidget::cellDoubleClicked, this, [this] { edit(false, false); });
+    connect(m_table, &QTableWidget::cellDoubleClicked, this, [this](int, int column) {
+        if (column != CustomNameColumn) edit(false, false);
+    });
+    connect(m_table, &QTableWidget::itemChanged, this, [this](QTableWidgetItem *item) {
+        if (item->column() != CustomNameColumn) return;
+        const auto *key = m_table->item(item->row(), CategoryColumn);
+        const auto part = m_rows.at(size_t(key->data(Qt::UserRole).toULongLong()));
+        const auto name = item->text().trimmed();
+        if (name == part.value(u"userLabel").toString()) return;
+        // The delegate is still committing to the item model during this signal.
+        QTimer::singleShot(0, this, [this, part, name] {
+            if (const auto current = m_read()) {
+                auto next = *current;
+                cat::setUserLabel(next, part, name);
+                change(*current, std::move(next), tr("Edit custom name"));
+            }
+        });
+    });
 
     auto *actions = new QHBoxLayout;
     auto *exchange = new QHBoxLayout;
@@ -498,11 +550,11 @@ void CatalogPage::updateTable()
     {
         const QSignalBlocker preserveWidths(m_table->horizontalHeader());
         const bool showPositions = category().isEmpty() || category() == u"connectors";
-        m_table->setColumnHidden(7, !showPositions);
-        m_table->setColumnHidden(8, !showPositions);
+        m_table->setColumnHidden(PositionsColumn, !showPositions);
+        m_table->setColumnHidden(BootableColumn, !showPositions);
         m_bootability->setVisible(showPositions);
         m_pinoutFilter->setVisible(showPositions);
-        if (!showPositions && m_sortColumn >= 7) m_sortColumn = -1;
+        if (!showPositions && (m_sortColumn == PositionsColumn || m_sortColumn == BootableColumn)) m_sortColumn = -1;
     }
     m_table->setRowCount(0);
     m_relevance->setVisible(m_sortColumn >= 0);
@@ -564,15 +616,16 @@ void CatalogPage::updateTable()
                                 part.contains(u"native") ? tr("Native record") : part.value(u"verification").toString(u"unreviewed"_s),
                                 minimum.isDouble() || maximum.isDouble()
                                     ? u"%1 … %2"_s.arg(displayValue(minimum), displayValue(maximum)) : QString(),
-                                variant, catalogBootStatusLabel(m_bootStatuses[i])};
+                                variant, catalogBootStatusLabel(m_bootStatuses[i]), part.value(u"userLabel").toString()};
         for (int column = 0; column < cells.size(); ++column) {
             auto *item = new QTableWidgetItem(cells[column]);
-            item->setToolTip(column == 3 && cells[column] != part.value(u"family").toString()
+            if (column != CustomNameColumn) item->setFlags(item->flags() & ~Qt::ItemIsEditable);
+            item->setToolTip(column == FamilyColumn && cells[column] != part.value(u"family").toString()
                 ? cells[column] + u" - "_s + part.value(u"family").toString() : cells[column]);
             m_table->setItem(row, column, item);
         }
         if (newerPinoutAvailable(part))
-            m_table->item(row, 7)->setToolTip(variant + u'\n' + tr("Verified pinout available in Update Library."));
+            m_table->item(row, PositionsColumn)->setToolTip(variant + u'\n' + tr("Verified pinout available in Update Library."));
         m_table->item(row, 0)->setData(Qt::UserRole, qulonglong(i));
         m_table->item(row, 0)->setData(Qt::UserRole + 1, cat::identity(part));
     }
@@ -581,7 +634,7 @@ void CatalogPage::updateTable()
     if (!selection.isEmpty()) {
         for (int row = 0; row < m_table->rowCount(); ++row) {
             if (m_table->item(row, 0)->data(Qt::UserRole + 1) != selection) continue;
-            m_table->setCurrentCell(row, 2);
+            m_table->setCurrentCell(row, PartNumberColumn);
             m_table->selectRow(row);
             break;
         }
@@ -979,7 +1032,7 @@ void CatalogPage::reviewMissingPacks(const QStringList &paths, bool includeChang
         QMessageBox::warning(this, tr("Library update failed"), tr("A bundled identity is missing from the approved current catalog. No changes were applied."));
         return;
     }
-    auto combined = cat::previewCsv(cat::exportCsv(candidates), *current);
+    auto combined = cat::previewCsv(cat::exportCsv(candidates), *current, false);
     reviewPreview(*current, std::move(combined), {}, true, false, includeChanges);
 }
 

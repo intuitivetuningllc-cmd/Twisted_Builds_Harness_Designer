@@ -2,9 +2,11 @@
 #include "ui/properties/HousingBootPanel.h"
 
 #include "Document.h"
+#include "calc/Protection.h"
 #include "commands/EntityCommands.h"
 #include "model/ConnectorCatalog.h"
 #include "model/Library.h"
+#include "ui/ConnectorPreview.h"
 
 #include <QComboBox>
 #include <QFormLayout>
@@ -104,9 +106,14 @@ HousingBootPanel::HousingBootPanel(Document *document, QWidget *parent)
             if (kind == EntityKind::Connector && id == m_id) {
                 m_variantMessage.clear();
                 refresh();
+            } else if (!m_id.isEmpty() && (kind == EntityKind::Wire || kind == EntityKind::Cable
+                       || kind == EntityKind::LayoutSegment || kind == EntityKind::LayoutNode)) {
+                const auto *connector = m_document->model()->find<Connector>(m_id);
+                if (connector && hasBoot(*connector)) refresh();
             }
         });
     connect(model, &HarnessModel::libraryChanged, this, &HousingBootPanel::refresh);
+    connect(model, &HarnessModel::settingsChanged, this, &HousingBootPanel::refresh);
     connect(model, &HarnessModel::harnessReset, this, [this] { setConnector({}); });
 }
 
@@ -136,6 +143,7 @@ void HousingBootPanel::refresh()
     const auto ref = c->extra.value(u"bootCatalogRef").toString();
     m_boot->addItem(tr("None"), QString());
     int chosen = -1;
+    const QJsonObject *selectedBoot = nullptr;
     if (record && !c->deviceMember) {
         const auto addHousing = [this](const QJsonObject &part) {
             const QString number = part.value(u"partNumber").toString();
@@ -154,7 +162,10 @@ void HousingBootPanel::refresh()
             const auto identity = catalogReference(*boot);
             m_boot->addItem(tr("%1 — %2 (%3)").arg(number, boot->value(u"manufacturer").toString(),
                 boot->value(u"bootKind").toString()), identity);
-            if (ref == identity && pn == number) chosen = m_boot->count() - 1;
+            if (ref == identity && pn == number) {
+                chosen = m_boot->count() - 1;
+                selectedBoot = boot;
+            }
         }
     }
     if (m_variant->count() <= 1 && m_boot->count() <= 1 && !saved) {
@@ -177,8 +188,13 @@ void HousingBootPanel::refresh()
     QStringList notes;
     if (unresolved)
         notes << tr("Boot compatibility unresolved. Select None to remove the saved boot.");
-    else if (saved)
-        notes << tr("Booted with %1. Verify harness diameter, clearance and sealing.").arg(pn);
+    else if (saved && selectedBoot && record) {
+        const auto *adapter = catalogPartByReference(library, c->extra.value(u"backshellCatalogRef").toString());
+        const auto &harness = model->harness();
+        const auto outlets = calc::connectorBootOutlets(harness, library, *c);
+        notes << tr("Booted with %1.").arg(pn) << installedBootFitText(calc::evaluateInstalledBoot(
+            *record, adapter, *selectedBoot, outlets, harness.settings.sleevingDiameterMarginPercent));
+    }
     else if (record && !baseNumber(*record).isEmpty())
         notes << tr("The housing includes a boot adapter. Select a boot separately.");
     else

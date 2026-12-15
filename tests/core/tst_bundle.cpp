@@ -57,6 +57,47 @@ class TestBundle : public QObject
     Q_OBJECT
 
 private slots:
+    void installedBootRequiresBothInterfaceAndEveryOutlet()
+    {
+        using Status = InstalledBootStatus;
+        QJsonObject housing{{u"manufacturer"_s, u"Fixture"_s}, {u"partNumber"_s, u"H-1"_s},
+            {u"category"_s, u"connectors"_s}, {u"type"_s, u"connector"_s}};
+        QJsonObject boot{{u"verification"_s, u"source-backed"_s}};
+        QCOMPARE(evaluateInstalledBoot(housing, nullptr, boot, {}, 10).status, Status::Unknown);
+        // 10 mm pass-over plus 10% is 11 mm. Seating [7,8] fits [7,9] and
+        // engagement 4 mm equals the stated minimum. Outlet bounds are inclusive.
+        QJsonObject evidence{{u"housingRef"_s, catalogReference(housing)}, {u"sourceIndex"_s, 0},
+            {u"profile"_s, u"round-shrink"_s}, {u"assemblySequence"_s, u"over housing before junction"_s},
+            {u"retentionVerified"_s, true}, {u"clearanceVerified"_s, true},
+            {u"passOverMaxMm"_s, 10.0}, {u"suppliedMinMm"_s, 11.0}, {u"seatMinMm"_s, 7.0},
+            {u"seatMaxMm"_s, 8.0}, {u"allowedSeatMinMm"_s, 7.0}, {u"allowedSeatMaxMm"_s, 9.0},
+            {u"engagementMinMm"_s, 4.0}, {u"requiredEngagementMm"_s, 4.0},
+            {u"outlets"_s, QJsonArray{QJsonObject{{u"label"_s, u"A"_s}, {u"substrateMinMm"_s, 4.0},
+                {u"substrateMaxMm"_s, 6.0}}, QJsonObject{{u"label"_s, u"B"_s}, {u"substrateMinMm"_s, 2.0},
+                {u"substrateMaxMm"_s, 3.0}}}}};
+        boot[u"sources"] = QJsonArray{QJsonObject{{u"authority"_s, u"manufacturer"_s}, {u"kind"_s, u"drawing"_s},
+            {u"url"_s, u"https://example.org/fixture.pdf"_s}, {u"locator"_s, u"Sheet 1"_s}}};
+        const auto set = [&] { boot[u"details"] = QJsonObject{{u"installedFit"_s, QJsonArray{evidence}}}; };
+        set();
+        QCOMPARE(evaluateInstalledBoot(housing, nullptr, boot, {}, 10).status, Status::Conditional);
+        std::vector<BootOutlet> exits{{u"N1"_s, u"A"_s, {4.0, 6.0, false}}, {u"N2"_s, u"B"_s, {2.0, 3.0, false}}};
+        QCOMPARE(evaluateInstalledBoot(housing, nullptr, boot, exits, 10).status, Status::Fits);
+        QCOMPARE(evaluateInstalledBoot(housing, nullptr, boot, exits, 10.1).status, Status::DoesNotFit);
+        const QJsonObject wrongAdapter{{u"partNumber"_s, u"A-99"_s}};
+        QCOMPARE(evaluateInstalledBoot(housing, &wrongAdapter, boot, exits, 10).status, Status::Unknown);
+        exits[1].diameter.minimumMm = 1.99;
+        QCOMPARE(evaluateInstalledBoot(housing, nullptr, boot, exits, 10).status, Status::DoesNotFit);
+        exits[1].diameter.minimumMm = 2.0;
+        exits[1].diameter.maximumMm = 3.01;
+        QCOMPARE(evaluateInstalledBoot(housing, nullptr, boot, exits, 10).status, Status::DoesNotFit);
+        exits[1].diameter.estimated = true;
+        QCOMPARE(evaluateInstalledBoot(housing, nullptr, boot, exits, 10).status, Status::Conditional);
+        exits[1].opening.clear();
+        QCOMPARE(evaluateInstalledBoot(housing, nullptr, boot, exits, 10).status, Status::Unknown);
+        housing[u"type"] = u"header"_s;
+        QCOMPARE(evaluateInstalledBoot(housing, nullptr, boot, exits, 10).status, Status::NotApplicable);
+    }
+
     void labelSizingModesAndDefaults()
     {
         Settings settings;

@@ -916,6 +916,34 @@ unresolved selections and records without the flag retain their usual checks.
 The existing catalog CSV and embedded JSON carry this value without a schema
 change. Older applications preserve the details but can flag a blank terminal.
 
+### Personal catalog names
+
+The user library may store `catalogUserLabels` as an object keyed by the existing
+`catalog:<sha256>` record reference. Each value is a string. The empty string
+explicitly clears an older name. The metadata applies to professional and native
+records, including locked records. The record's manufacturer, type, technical
+data, and reference remain unchanged. Existing `userLabel` values are displayed
+when there is no personal override. Intentional catalog CSV export includes the
+effective names in `User label`. Factory updates preserve the local values.
+Only the effective name for a referenced professional part is carried with its
+embedded project snapshot. The full personal profile map stays local.
+
+### Installed boot fit evidence
+
+An exact `connector-boot` record may provide a `details.installedFit` array. Each
+evaluation entry identifies its exact `housingRef`, an optional `adapterRef`,
+and a manufacturer drawing `sourceIndex`. Currently `profile: "round-shrink"`
+requires an `assemblySequence`, confirmed retention and clearance, and worst-case
+diameters in mm. Specify `passOverMaxMm`, `suppliedMinMm`, `seatMinMm`, `seatMaxMm`,
+`allowedSeatMinMm`, `allowedSeatMaxMm`, `engagementMinMm`, and
+`requiredEngagementMm`. Each item in `outlets` needs a drawing `label` and
+`substrateMinMm` and `substrateMaxMm`. Matching multiple outlets requires an
+explicit `bootOpeningLabel` in each corresponding layout segment's extra fields.
+Modeled protection-stack OD supports review. A passing installed assessment
+requires measured or tolerance-bounded OD for each outlet. Incomplete drawings,
+unconfirmed retention, and conflicting interface records remain unknown. The
+installed fit assessment does not replace the connector boot relationship index.
+
 ### Connector product links and boot evidence
 
 Optional `details.imageLinks` entries use `version: 1`, `kind`, `evidence`,

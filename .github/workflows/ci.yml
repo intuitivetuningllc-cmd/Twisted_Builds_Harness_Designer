@@ -186,7 +186,7 @@ jobs:
           $pro8 = $results.testsuite.testcase | Where-Object { $_.name -eq 'tst_pro8placement' }
           if ($pro8.status -ne 'run' -or $pro8.failure) { throw 'Missing successful PRO 8 placement test in CTest report.' }
           @("tst_pro8placement passed in $($pro8.time) seconds on native Windows.", $pro8.'system-out') | Set-Content -LiteralPath (Join-Path $env:TBH_PRO8_EVIDENCE_DIR 'developer-test.txt')
-          Copy-Item docs/CATALOG_REVIEW_1_30.md (Join-Path $env:TBH_PRO8_EVIDENCE_DIR 'START_HERE.md')
+          Copy-Item docs/CATALOG_REVIEW_1_32.md (Join-Path $env:TBH_PRO8_EVIDENCE_DIR 'START_HERE.md')
           $layoutFixture = Join-Path $env:TBH_PRO8_EVIDENCE_DIR 'CatalogReview128_DT4.tbh'
           $clickPosition = Join-Path $env:TBH_PRO8_EVIDENCE_DIR '129-dt4-click-position.json'
           Copy-Item -LiteralPath $clickPosition -Destination (Join-Path $env:RUNNER_TEMP 'native-dt4-100.json')
@@ -198,13 +198,13 @@ jobs:
           $env:TBH_PRO8_EVIDENCE_DIR = $layoutHighDpi
           $env:QT_SCALE_FACTOR = '1.5'
           $evidenceLog = Join-Path $layoutHighDpi 'dt4-150-regression.txt'
-          $test = Start-Process -FilePath $testBinary -ArgumentList 'layoutDt4MouseSwitch', 'exactMatePreviews', '-o', ('"' + $evidenceLog + ',txt"') -WindowStyle Hidden -PassThru -Wait
+          $test = Start-Process -FilePath $testBinary -ArgumentList 'layoutDt4MouseSwitch', 'exactMatePreviews', 'catalogCustomNameEditingAndProjectSnapshot', 'catalogReview132PinoutCoverage', '-o', ('"' + $evidenceLog + ',txt"') -WindowStyle Hidden -PassThru -Wait
           Get-Content -LiteralPath $evidenceLog
           if ($test.ExitCode -ne 0) { exit $test.ExitCode }
           Copy-Item -LiteralPath (Join-Path $layoutHighDpi '129-dt4-click-position.json') -Destination (Join-Path $env:RUNNER_TEMP 'native-dt4-150.json')
           Remove-Item Env:QT_SCALE_FACTOR, Env:TBH_128_DT4_FIXTURE
           $env:TBH_PRO8_EVIDENCE_DIR = Split-Path -Parent $layoutFixture
-          foreach ($file in @('129-safe-factory-updates.png','129-mate-preview.png','129-dt4-switched-layout.png','130-dtp-boot-properties.png','CatalogReview130_DTP_Boot.tbh','CatalogReview130_Connector_References.tbh')) {
+          foreach ($file in @('129-safe-factory-updates.png','129-mate-preview.png','129-dt4-switched-layout.png','130-dtp-boot-properties.png','CatalogReview130_DTP_Boot.tbh','CatalogReview130_Connector_References.tbh','CatalogReview132_Custom_Name.tbh')) {
             if (-not (Test-Path -LiteralPath (Join-Path $env:TBH_PRO8_EVIDENCE_DIR $file))) { throw "Missing application regression evidence: $file" }
           }
           foreach ($file in @('CatalogReview127_DTM.tbh','schematic-dtm-standard.png','layout-dtm-e007-booted.png')) {
@@ -336,6 +336,7 @@ jobs:
           Copy-Item docs/CATALOG_REVIEW_1_27.md $catalogDir
           Copy-Item docs/CATALOG_REVIEW_1_29.md $catalogDir
           Copy-Item docs/CATALOG_REVIEW_1_30.md $catalogDir
+          Copy-Item docs/CATALOG_REVIEW_1_32.md $catalogDir
           Copy-Item docs/catalog-research/CATALOG_REVIEW_1_28_EVIDENCE.md $catalogDir
           Copy-Item docs/catalog-research/CATALOG_REVIEW_1_25_EVIDENCE.md $catalogDir
           Copy-Item docs/PRO8_BC_MATING_HEADERS_2026-12-08.md $catalogDir
@@ -370,7 +371,7 @@ jobs:
               $reviewedIdentities[$identity] = $definition.catalogPackVersion
             }
           }
-          foreach ($pack in @('hd30-hdp20-reviewed-2026-12.json','solid-jiffy-ecumaster-reviewed-2026-12.json','dtm-boot-options-2026-12.json','dt-family-variants-and-locks-2026-12.json','superseal-autosport-hdp20-2026-12.json','amphenol-radlok-2026-12.json','dtm-product-references-2026-12.json','te-dtp-boots-2026-12.json','eaton-8sta-public-2026-12.json','te-selector-boot-references-2026-12.json','te-superseal-flange-backshells-2026-12.json','prowire-superseal-references-2026-12.json','deutsch-adapter-housings-and-rubber-boots-2026-12.json')) {
+          foreach ($pack in @('hd30-hdp20-reviewed-2026-12.json','solid-jiffy-ecumaster-reviewed-2026-12.json','dtm-boot-options-2026-12.json','dt-family-variants-and-locks-2026-12.json','superseal-autosport-hdp20-2026-12.json','amphenol-radlok-2026-12.json','dtm-product-references-2026-12.json','te-dtp-boots-2026-12.json','eaton-8sta-public-2026-12.json','te-selector-boot-references-2026-12.json','te-superseal-flange-backshells-2026-12.json','prowire-superseal-references-2026-12.json','deutsch-adapter-housings-and-rubber-boots-2026-12.json','eaton-8sta-additional-2026-12.json','te-autosport-identities-2026-12.json','te-cut-length-materials-2026-12.json')) {
             $source = Join-Path 'resources/catalog/updates' $pack
             $definition = Get-Content -Raw -LiteralPath $source | ConvertFrom-Json
             foreach ($part in $definition.catalogParts) {
@@ -411,7 +412,7 @@ jobs:
           $initialMode = [TbhLabelDisplay]::Current()
           try {
             $rule = New-NetFirewallRule -DisplayName "TBH offline portable test $env:GITHUB_RUN_ID" -Direction Outbound -Action Block -Program $exe -Profile Any
-            foreach ($fixture in @('CatalogReview130_Connector_References.tbh','CatalogReview130_DTP_Boot.tbh')) {
+            foreach ($fixture in @('CatalogReview130_Connector_References.tbh','CatalogReview130_DTP_Boot.tbh','CatalogReview132_Custom_Name.tbh')) {
               & .github/scripts/verify-windows-startup.ps1 -Exe $exe -Project (Join-Path $pro8 $fixture) -PreviewName $previewName |
                 Tee-Object -FilePath (Join-Path $pro8 ("130-startup-" + $fixture + ".txt"))
             }

@@ -18333,27 +18333,27 @@
    ],
    "view": "mating"
   },
-  "66fa2f0dda48": {
+  "6775ea21bdae": {
    "cavities": [
     {
      "label": "A",
      "x": 0.5,
-     "y": 0.265
+     "y": 0.26
     },
     {
      "label": "B",
-     "x": 0.735,
-     "y": 0.5
+     "x": 0.7336,
+     "y": 0.444
     },
     {
      "label": "C",
      "x": 0.5,
-     "y": 0.735
+     "y": 0.6328
     },
     {
      "label": "D",
-     "x": 0.265,
-     "y": 0.5
+     "x": 0.2664,
+     "y": 0.444
     }
    ],
    "insertOutline": [
@@ -18618,6 +18618,95 @@
     }
    ],
    "view": "mating"
+  },
+  "6dfb83acfd7f": {
+   "cavities": [
+    {
+     "label": "1",
+     "x": 0.284,
+     "y": 0.5
+    },
+    {
+     "label": "2",
+     "x": 0.5,
+     "y": 0.5
+    },
+    {
+     "label": "3",
+     "x": 0.716,
+     "y": 0.5
+    }
+   ],
+   "insertOutline": [
+    {
+     "x": 0.188,
+     "y": 0.35
+    },
+    {
+     "x": 0.812,
+     "y": 0.35
+    },
+    {
+     "x": 0.868,
+     "y": 0.406
+    },
+    {
+     "x": 0.868,
+     "y": 0.594
+    },
+    {
+     "x": 0.812,
+     "y": 0.65
+    },
+    {
+     "x": 0.188,
+     "y": 0.65
+    },
+    {
+     "x": 0.132,
+     "y": 0.594
+    },
+    {
+     "x": 0.132,
+     "y": 0.406
+    }
+   ],
+   "keying": "Latch up. Pin 1 on the left, pin 3 on the right. Check the exact shell.",
+   "outline": [
+    {
+     "x": 0.16,
+     "y": 0.3
+    },
+    {
+     "x": 0.84,
+     "y": 0.3
+    },
+    {
+     "x": 0.92,
+     "y": 0.38
+    },
+    {
+     "x": 0.92,
+     "y": 0.62
+    },
+    {
+     "x": 0.84,
+     "y": 0.7
+    },
+    {
+     "x": 0.16,
+     "y": 0.7
+    },
+    {
+     "x": 0.08,
+     "y": 0.62
+    },
+    {
+     "x": 0.08,
+     "y": 0.38
+    }
+   ],
+   "view": "wire-entry"
   },
   "718be60b60db": {
    "cavities": [
@@ -25372,6 +25461,296 @@
    ],
    "view": "wire-entry"
   },
+  "96641024efff": {
+   "cavities": [
+    {
+     "label": "1",
+     "x": 0.188,
+     "y": 0.357
+    },
+    {
+     "label": "2",
+     "x": 0.266,
+     "y": 0.357
+    },
+    {
+     "label": "3",
+     "x": 0.344,
+     "y": 0.357
+    },
+    {
+     "label": "4",
+     "x": 0.422,
+     "y": 0.357
+    },
+    {
+     "label": "5",
+     "x": 0.5,
+     "y": 0.357
+    },
+    {
+     "label": "6",
+     "x": 0.578,
+     "y": 0.357
+    },
+    {
+     "label": "7",
+     "x": 0.656,
+     "y": 0.357
+    },
+    {
+     "label": "8",
+     "x": 0.734,
+     "y": 0.357
+    },
+    {
+     "label": "9",
+     "x": 0.812,
+     "y": 0.357
+    },
+    {
+     "label": "10",
+     "x": 0.227,
+     "y": 0.448
+    },
+    {
+     "label": "11",
+     "x": 0.305,
+     "y": 0.448
+    },
+    {
+     "label": "12",
+     "x": 0.383,
+     "y": 0.448
+    },
+    {
+     "label": "13",
+     "x": 0.461,
+     "y": 0.448
+    },
+    {
+     "label": "14",
+     "x": 0.539,
+     "y": 0.448
+    },
+    {
+     "label": "15",
+     "x": 0.617,
+     "y": 0.448
+    },
+    {
+     "label": "16",
+     "x": 0.695,
+     "y": 0.448
+    },
+    {
+     "label": "17",
+     "x": 0.773,
+     "y": 0.448
+    },
+    {
+     "label": "18",
+     "x": 0.227,
+     "y": 0.552
+    },
+    {
+     "label": "19",
+     "x": 0.305,
+     "y": 0.552
+    },
+    {
+     "label": "20",
+     "x": 0.383,
+     "y": 0.552
+    },
+    {
+     "label": "21",
+     "x": 0.461,
+     "y": 0.552
+    },
+    {
+     "label": "22",
+     "x": 0.539,
+     "y": 0.552
+    },
+    {
+     "label": "23",
+     "x": 0.617,
+     "y": 0.552
+    },
+    {
+     "label": "24",
+     "x": 0.695,
+     "y": 0.552
+    },
+    {
+     "label": "25",
+     "x": 0.773,
+     "y": 0.552
+    },
+    {
+     "label": "26",
+     "x": 0.188,
+     "y": 0.643
+    },
+    {
+     "label": "27",
+     "x": 0.266,
+     "y": 0.643
+    },
+    {
+     "label": "28",
+     "x": 0.344,
+     "y": 0.643
+    },
+    {
+     "label": "29",
+     "x": 0.422,
+     "y": 0.643
+    },
+    {
+     "label": "30",
+     "x": 0.5,
+     "y": 0.643
+    },
+    {
+     "label": "31",
+     "x": 0.578,
+     "y": 0.643
+    },
+    {
+     "label": "32",
+     "x": 0.656,
+     "y": 0.643
+    },
+    {
+     "label": "33",
+     "x": 0.734,
+     "y": 0.643
+    },
+    {
+     "label": "34",
+     "x": 0.812,
+     "y": 0.643
+    }
+   ],
+   "keying": "Wider rib pair up. Pin 1 upper left. Confirm shell alignment separately.",
+   "outline": [
+    {
+     "x": 0.1165,
+     "y": 0.3258
+    },
+    {
+     "x": 0.13548,
+     "y": 0.27978
+    },
+    {
+     "x": 0.1815,
+     "y": 0.2608
+    },
+    {
+     "x": 0.2465,
+     "y": 0.2608
+    },
+    {
+     "x": 0.2465,
+     "y": 0.3076
+    },
+    {
+     "x": 0.2855,
+     "y": 0.3076
+    },
+    {
+     "x": 0.2855,
+     "y": 0.2608
+    },
+    {
+     "x": 0.7145,
+     "y": 0.2608
+    },
+    {
+     "x": 0.7145,
+     "y": 0.3076
+    },
+    {
+     "x": 0.7535,
+     "y": 0.3076
+    },
+    {
+     "x": 0.7535,
+     "y": 0.2608
+    },
+    {
+     "x": 0.8185,
+     "y": 0.2608
+    },
+    {
+     "x": 0.86452,
+     "y": 0.27978
+    },
+    {
+     "x": 0.8835,
+     "y": 0.3258
+    },
+    {
+     "x": 0.8835,
+     "y": 0.6742
+    },
+    {
+     "x": 0.86452,
+     "y": 0.72022
+    },
+    {
+     "x": 0.8185,
+     "y": 0.7392
+    },
+    {
+     "x": 0.6365,
+     "y": 0.7392
+    },
+    {
+     "x": 0.6365,
+     "y": 0.6924
+    },
+    {
+     "x": 0.5975,
+     "y": 0.6924
+    },
+    {
+     "x": 0.5975,
+     "y": 0.7392
+    },
+    {
+     "x": 0.4025,
+     "y": 0.7392
+    },
+    {
+     "x": 0.4025,
+     "y": 0.6924
+    },
+    {
+     "x": 0.3635,
+     "y": 0.6924
+    },
+    {
+     "x": 0.3635,
+     "y": 0.7392
+    },
+    {
+     "x": 0.1815,
+     "y": 0.7392
+    },
+    {
+     "x": 0.13548,
+     "y": 0.72022
+    },
+    {
+     "x": 0.1165,
+     "y": 0.6742
+    }
+   ],
+   "view": "mating"
+  },
   "9671d9fb3006": {
    "cavities": [
     {
@@ -29207,6 +29586,90 @@
    ],
    "view": "wire-entry"
   },
+  "aae324fdcfab": {
+   "cavities": [
+    {
+     "label": "1",
+     "x": 0.36,
+     "y": 0.5
+    },
+    {
+     "label": "2",
+     "x": 0.64,
+     "y": 0.5
+    }
+   ],
+   "insertOutline": [
+    {
+     "x": 0.225,
+     "y": 0.32
+    },
+    {
+     "x": 0.775,
+     "y": 0.32
+    },
+    {
+     "x": 0.83,
+     "y": 0.375
+    },
+    {
+     "x": 0.83,
+     "y": 0.625
+    },
+    {
+     "x": 0.775,
+     "y": 0.68
+    },
+    {
+     "x": 0.225,
+     "y": 0.68
+    },
+    {
+     "x": 0.17,
+     "y": 0.625
+    },
+    {
+     "x": 0.17,
+     "y": 0.375
+    }
+   ],
+   "keying": "Latch receiver up. Pin 1 on the left, pin 2 on the right. Check the exact shell.",
+   "outline": [
+    {
+     "x": 0.21,
+     "y": 0.27
+    },
+    {
+     "x": 0.79,
+     "y": 0.27
+    },
+    {
+     "x": 0.87,
+     "y": 0.35
+    },
+    {
+     "x": 0.87,
+     "y": 0.65
+    },
+    {
+     "x": 0.79,
+     "y": 0.73
+    },
+    {
+     "x": 0.21,
+     "y": 0.73
+    },
+    {
+     "x": 0.13,
+     "y": 0.65
+    },
+    {
+     "x": 0.13,
+     "y": 0.35
+    }
+   ],
+   "view": "mating"
+  },
   "adda9d73cbac": {
    "cavities": [
     {
@@ -29667,6 +30130,292 @@
     }
    ],
    "keying": "Layout 14-97, master mark up. Pin front.",
+   "outline": [
+    {
+     "x": 0.949,
+     "y": 0.5
+    },
+    {
+     "x": 0.94037,
+     "y": 0.5876
+    },
+    {
+     "x": 0.91482,
+     "y": 0.67182
+    },
+    {
+     "x": 0.87333,
+     "y": 0.74945
+    },
+    {
+     "x": 0.81749,
+     "y": 0.81749
+    },
+    {
+     "x": 0.74945,
+     "y": 0.87333
+    },
+    {
+     "x": 0.67182,
+     "y": 0.91482
+    },
+    {
+     "x": 0.5876,
+     "y": 0.94037
+    },
+    {
+     "x": 0.5,
+     "y": 0.949
+    },
+    {
+     "x": 0.4124,
+     "y": 0.94037
+    },
+    {
+     "x": 0.32818,
+     "y": 0.91482
+    },
+    {
+     "x": 0.25055,
+     "y": 0.87333
+    },
+    {
+     "x": 0.18251,
+     "y": 0.81749
+    },
+    {
+     "x": 0.12667,
+     "y": 0.74945
+    },
+    {
+     "x": 0.08518,
+     "y": 0.67182
+    },
+    {
+     "x": 0.05963,
+     "y": 0.5876
+    },
+    {
+     "x": 0.051,
+     "y": 0.5
+    },
+    {
+     "x": 0.05963,
+     "y": 0.4124
+    },
+    {
+     "x": 0.08518,
+     "y": 0.32818
+    },
+    {
+     "x": 0.12667,
+     "y": 0.25055
+    },
+    {
+     "x": 0.18251,
+     "y": 0.18251
+    },
+    {
+     "x": 0.25055,
+     "y": 0.12667
+    },
+    {
+     "x": 0.32818,
+     "y": 0.08518
+    },
+    {
+     "x": 0.4124,
+     "y": 0.05963
+    },
+    {
+     "x": 0.5,
+     "y": 0.051
+    },
+    {
+     "x": 0.5876,
+     "y": 0.05963
+    },
+    {
+     "x": 0.67182,
+     "y": 0.08518
+    },
+    {
+     "x": 0.74945,
+     "y": 0.12667
+    },
+    {
+     "x": 0.81749,
+     "y": 0.18251
+    },
+    {
+     "x": 0.87333,
+     "y": 0.25055
+    },
+    {
+     "x": 0.91482,
+     "y": 0.32818
+    },
+    {
+     "x": 0.94037,
+     "y": 0.4124
+    }
+   ],
+   "view": "mating"
+  },
+  "b4877c950dc7": {
+   "cavities": [
+    {
+     "label": "A",
+     "x": 0.5,
+     "y": 0.26
+    },
+    {
+     "label": "B",
+     "x": 0.2664,
+     "y": 0.444
+    },
+    {
+     "label": "C",
+     "x": 0.5,
+     "y": 0.6328
+    },
+    {
+     "label": "D",
+     "x": 0.7336,
+     "y": 0.444
+    }
+   ],
+   "insertOutline": [
+    {
+     "x": 0.91,
+     "y": 0.5
+    },
+    {
+     "x": 0.90212,
+     "y": 0.57999
+    },
+    {
+     "x": 0.87879,
+     "y": 0.6569
+    },
+    {
+     "x": 0.8409,
+     "y": 0.72778
+    },
+    {
+     "x": 0.78991,
+     "y": 0.78991
+    },
+    {
+     "x": 0.72778,
+     "y": 0.8409
+    },
+    {
+     "x": 0.6569,
+     "y": 0.87879
+    },
+    {
+     "x": 0.57999,
+     "y": 0.90212
+    },
+    {
+     "x": 0.5,
+     "y": 0.91
+    },
+    {
+     "x": 0.42001,
+     "y": 0.90212
+    },
+    {
+     "x": 0.3431,
+     "y": 0.87879
+    },
+    {
+     "x": 0.27222,
+     "y": 0.8409
+    },
+    {
+     "x": 0.21009,
+     "y": 0.78991
+    },
+    {
+     "x": 0.1591,
+     "y": 0.72778
+    },
+    {
+     "x": 0.12121,
+     "y": 0.6569
+    },
+    {
+     "x": 0.09788,
+     "y": 0.57999
+    },
+    {
+     "x": 0.09,
+     "y": 0.5
+    },
+    {
+     "x": 0.09788,
+     "y": 0.42001
+    },
+    {
+     "x": 0.12121,
+     "y": 0.3431
+    },
+    {
+     "x": 0.1591,
+     "y": 0.27222
+    },
+    {
+     "x": 0.21009,
+     "y": 0.21009
+    },
+    {
+     "x": 0.27222,
+     "y": 0.1591
+    },
+    {
+     "x": 0.3431,
+     "y": 0.12121
+    },
+    {
+     "x": 0.42001,
+     "y": 0.09788
+    },
+    {
+     "x": 0.5,
+     "y": 0.09
+    },
+    {
+     "x": 0.57999,
+     "y": 0.09788
+    },
+    {
+     "x": 0.6569,
+     "y": 0.12121
+    },
+    {
+     "x": 0.72778,
+     "y": 0.1591
+    },
+    {
+     "x": 0.78991,
+     "y": 0.21009
+    },
+    {
+     "x": 0.8409,
+     "y": 0.27222
+    },
+    {
+     "x": 0.87879,
+     "y": 0.3431
+    },
+    {
+     "x": 0.90212,
+     "y": 0.42001
+    }
+   ],
+   "keying": "Socket insert, broad key up. A above, B left, C below and D right. Check shell alignment separately.",
    "outline": [
     {
      "x": 0.949,
@@ -34682,6 +35431,258 @@
    ],
    "view": "wire-entry"
   },
+  "ca10968900bb": {
+   "cavities": [
+    {
+     "label": "1",
+     "x": 0.2,
+     "y": 0.345
+    },
+    {
+     "label": "2",
+     "x": 0.3,
+     "y": 0.345
+    },
+    {
+     "label": "3",
+     "x": 0.4,
+     "y": 0.345
+    },
+    {
+     "label": "4",
+     "x": 0.5,
+     "y": 0.345
+    },
+    {
+     "label": "5",
+     "x": 0.6,
+     "y": 0.345
+    },
+    {
+     "label": "6",
+     "x": 0.7,
+     "y": 0.345
+    },
+    {
+     "label": "7",
+     "x": 0.8,
+     "y": 0.345
+    },
+    {
+     "label": "8",
+     "x": 0.25,
+     "y": 0.45
+    },
+    {
+     "label": "9",
+     "x": 0.35,
+     "y": 0.45
+    },
+    {
+     "label": "10",
+     "x": 0.45,
+     "y": 0.45
+    },
+    {
+     "label": "11",
+     "x": 0.55,
+     "y": 0.45
+    },
+    {
+     "label": "12",
+     "x": 0.65,
+     "y": 0.45
+    },
+    {
+     "label": "13",
+     "x": 0.75,
+     "y": 0.45
+    },
+    {
+     "label": "14",
+     "x": 0.25,
+     "y": 0.555
+    },
+    {
+     "label": "15",
+     "x": 0.35,
+     "y": 0.555
+    },
+    {
+     "label": "16",
+     "x": 0.45,
+     "y": 0.555
+    },
+    {
+     "label": "17",
+     "x": 0.55,
+     "y": 0.555
+    },
+    {
+     "label": "18",
+     "x": 0.65,
+     "y": 0.555
+    },
+    {
+     "label": "19",
+     "x": 0.75,
+     "y": 0.555
+    },
+    {
+     "label": "20",
+     "x": 0.2,
+     "y": 0.66
+    },
+    {
+     "label": "21",
+     "x": 0.3,
+     "y": 0.66
+    },
+    {
+     "label": "22",
+     "x": 0.4,
+     "y": 0.66
+    },
+    {
+     "label": "23",
+     "x": 0.5,
+     "y": 0.66
+    },
+    {
+     "label": "24",
+     "x": 0.6,
+     "y": 0.66
+    },
+    {
+     "label": "25",
+     "x": 0.7,
+     "y": 0.66
+    },
+    {
+     "label": "26",
+     "x": 0.8,
+     "y": 0.66
+    }
+   ],
+   "insertOutline": [
+    {
+     "x": 0.113,
+     "y": 0.344
+    },
+    {
+     "x": 0.134,
+     "y": 0.286
+    },
+    {
+     "x": 0.19,
+     "y": 0.26
+    },
+    {
+     "x": 0.81,
+     "y": 0.26
+    },
+    {
+     "x": 0.866,
+     "y": 0.286
+    },
+    {
+     "x": 0.887,
+     "y": 0.344
+    },
+    {
+     "x": 0.887,
+     "y": 0.66
+    },
+    {
+     "x": 0.866,
+     "y": 0.718
+    },
+    {
+     "x": 0.81,
+     "y": 0.744
+    },
+    {
+     "x": 0.19,
+     "y": 0.744
+    },
+    {
+     "x": 0.134,
+     "y": 0.718
+    },
+    {
+     "x": 0.113,
+     "y": 0.66
+    }
+   ],
+   "keying": "Usevolt device header as drawn, central tab up. Confirm orientation against the actual connector.",
+   "outline": [
+    {
+     "x": 0.05,
+     "y": 0.335
+    },
+    {
+     "x": 0.082,
+     "y": 0.246
+    },
+    {
+     "x": 0.157,
+     "y": 0.212
+    },
+    {
+     "x": 0.355,
+     "y": 0.212
+    },
+    {
+     "x": 0.355,
+     "y": 0.106
+    },
+    {
+     "x": 0.645,
+     "y": 0.106
+    },
+    {
+     "x": 0.645,
+     "y": 0.212
+    },
+    {
+     "x": 0.843,
+     "y": 0.212
+    },
+    {
+     "x": 0.918,
+     "y": 0.246
+    },
+    {
+     "x": 0.95,
+     "y": 0.335
+    },
+    {
+     "x": 0.95,
+     "y": 0.665
+    },
+    {
+     "x": 0.918,
+     "y": 0.754
+    },
+    {
+     "x": 0.843,
+     "y": 0.788
+    },
+    {
+     "x": 0.157,
+     "y": 0.788
+    },
+    {
+     "x": 0.082,
+     "y": 0.754
+    },
+    {
+     "x": 0.05,
+     "y": 0.665
+    }
+   ],
+   "view": "mating"
+  },
   "cd28b4d11c30": {
    "cavities": [
     {
@@ -38182,6 +39183,290 @@
     }
    ],
    "view": "wire-entry"
+  },
+  "e3ee98e95e67": {
+   "cavities": [
+    {
+     "label": "1",
+     "x": 0.172,
+     "y": 0.345
+    },
+    {
+     "label": "2",
+     "x": 0.254,
+     "y": 0.345
+    },
+    {
+     "label": "3",
+     "x": 0.336,
+     "y": 0.345
+    },
+    {
+     "label": "4",
+     "x": 0.418,
+     "y": 0.345
+    },
+    {
+     "label": "5",
+     "x": 0.5,
+     "y": 0.345
+    },
+    {
+     "label": "6",
+     "x": 0.582,
+     "y": 0.345
+    },
+    {
+     "label": "7",
+     "x": 0.664,
+     "y": 0.345
+    },
+    {
+     "label": "8",
+     "x": 0.746,
+     "y": 0.345
+    },
+    {
+     "label": "9",
+     "x": 0.828,
+     "y": 0.345
+    },
+    {
+     "label": "10",
+     "x": 0.213,
+     "y": 0.457
+    },
+    {
+     "label": "11",
+     "x": 0.295,
+     "y": 0.457
+    },
+    {
+     "label": "12",
+     "x": 0.377,
+     "y": 0.457
+    },
+    {
+     "label": "13",
+     "x": 0.459,
+     "y": 0.457
+    },
+    {
+     "label": "14",
+     "x": 0.541,
+     "y": 0.457
+    },
+    {
+     "label": "15",
+     "x": 0.623,
+     "y": 0.457
+    },
+    {
+     "label": "16",
+     "x": 0.705,
+     "y": 0.457
+    },
+    {
+     "label": "17",
+     "x": 0.787,
+     "y": 0.457
+    },
+    {
+     "label": "18",
+     "x": 0.213,
+     "y": 0.569
+    },
+    {
+     "label": "19",
+     "x": 0.295,
+     "y": 0.569
+    },
+    {
+     "label": "20",
+     "x": 0.377,
+     "y": 0.569
+    },
+    {
+     "label": "21",
+     "x": 0.459,
+     "y": 0.569
+    },
+    {
+     "label": "22",
+     "x": 0.541,
+     "y": 0.569
+    },
+    {
+     "label": "23",
+     "x": 0.623,
+     "y": 0.569
+    },
+    {
+     "label": "24",
+     "x": 0.705,
+     "y": 0.569
+    },
+    {
+     "label": "25",
+     "x": 0.787,
+     "y": 0.569
+    },
+    {
+     "label": "26",
+     "x": 0.172,
+     "y": 0.681
+    },
+    {
+     "label": "27",
+     "x": 0.254,
+     "y": 0.681
+    },
+    {
+     "label": "28",
+     "x": 0.336,
+     "y": 0.681
+    },
+    {
+     "label": "29",
+     "x": 0.418,
+     "y": 0.681
+    },
+    {
+     "label": "30",
+     "x": 0.5,
+     "y": 0.681
+    },
+    {
+     "label": "31",
+     "x": 0.582,
+     "y": 0.681
+    },
+    {
+     "label": "32",
+     "x": 0.664,
+     "y": 0.681
+    },
+    {
+     "label": "33",
+     "x": 0.746,
+     "y": 0.681
+    },
+    {
+     "label": "34",
+     "x": 0.828,
+     "y": 0.681
+    }
+   ],
+   "insertOutline": [
+    {
+     "x": 0.102,
+     "y": 0.315
+    },
+    {
+     "x": 0.159,
+     "y": 0.24
+    },
+    {
+     "x": 0.215,
+     "y": 0.24
+    },
+    {
+     "x": 0.215,
+     "y": 0.285
+    },
+    {
+     "x": 0.249,
+     "y": 0.285
+    },
+    {
+     "x": 0.249,
+     "y": 0.24
+    },
+    {
+     "x": 0.751,
+     "y": 0.24
+    },
+    {
+     "x": 0.751,
+     "y": 0.285
+    },
+    {
+     "x": 0.785,
+     "y": 0.285
+    },
+    {
+     "x": 0.785,
+     "y": 0.24
+    },
+    {
+     "x": 0.841,
+     "y": 0.24
+    },
+    {
+     "x": 0.898,
+     "y": 0.315
+    },
+    {
+     "x": 0.898,
+     "y": 0.784
+    },
+    {
+     "x": 0.519,
+     "y": 0.784
+    },
+    {
+     "x": 0.519,
+     "y": 0.744
+    },
+    {
+     "x": 0.481,
+     "y": 0.744
+    },
+    {
+     "x": 0.481,
+     "y": 0.784
+    },
+    {
+     "x": 0.102,
+     "y": 0.784
+    }
+   ],
+   "keying": "Board header, two ribs up and one below. Pin 1 upper left. Rows follow the marked endpoints. Verify orientation before use.",
+   "outline": [
+    {
+     "x": 0.054,
+     "y": 0.29
+    },
+    {
+     "x": 0.139,
+     "y": 0.185
+    },
+    {
+     "x": 0.861,
+     "y": 0.185
+    },
+    {
+     "x": 0.946,
+     "y": 0.29
+    },
+    {
+     "x": 0.946,
+     "y": 0.78
+    },
+    {
+     "x": 0.9,
+     "y": 0.84
+    },
+    {
+     "x": 0.1,
+     "y": 0.84
+    },
+    {
+     "x": 0.054,
+     "y": 0.78
+    }
+   ],
+   "view": "mating"
   },
   "e72bb5a543e7": {
    "cavities": [
@@ -42711,6 +43996,79 @@
    },
    "type": "connector"
   },
+  "2-6447232-3": {
+   "cavityCount": 34,
+   "contacts": "male",
+   "family": "AMP SUPERSEAL 1.0",
+   "keyCode": "1",
+   "labels": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34"
+   ],
+   "manufacturer": "TE Connectivity",
+   "map": "e3ee98e95e67",
+   "mode": "insert",
+   "scope": {
+    "lockingVariant": "Upper",
+    "pcbMountOrientation": "Vertical",
+    "rowCount": 4
+   },
+   "source": {
+    "applicableVariants": [
+     "2-6447232-3"
+    ],
+    "authority": "manufacturer",
+    "corroboratingSources": [
+     {
+      "locator": "Crane outrigger control panel manual, February 2022, p. 17. Male AMP34 field, identified as 2-6447232-3. Rotate the page view 180° for two ribs up.",
+      "sha256": "4904bc8d4f3ea4f659a209001a32c9b483e56e090745120e8d00382f4bd45927",
+      "url": "https://cdn1.get-qr.com/files/66a89a1c0ca1a3f9976e9f4e/1722325534482-b10a0db23fe2e3d995d28af6f7f2eaed.pdf#page=17"
+     }
+    ],
+    "documentNumber": "QUIK / 5015039",
+    "kind": "drawing",
+    "lastTechnicalReview": "2026-12-13",
+    "locator": "Page 4. Exact board-side 2-6447232-3. Rotate the printed graphic clockwise 90° so the two internal ribs are above. All eight row ends are identified.",
+    "notes": "Only row-end identifiers are printed in the diagrams. Each staggered row spans the corresponding consecutive IDs. Independent drawings agree after rotation. No circuit names or function data.",
+    "revision": "1.2, October 2019",
+    "sha256": "ac32cd6018cfec9dcdc11b1070f38c77e2a4f91dc779ace8ed4f361b250d68bf",
+    "title": "QUIK customizable dashboard, board-side header",
+    "url": "https://downloads.miunske.com/uploads/en/5015039_data-sheet.pdf#page=4"
+   },
+   "type": "header"
+  },
   "211PC249S8033": {
    "cavityCount": 24,
    "family": "SICMA",
@@ -43575,6 +44933,256 @@
     "url": "https://datasheet.octopart.com/2-1437285-3-TE-Connectivity-datasheet-37988398.pdf#page=5"
    },
    "type": "connector"
+  },
+  "6437288-1": {
+   "cavityCount": 34,
+   "contacts": "male",
+   "family": "AMP SUPERSEAL 1.0",
+   "keyCode": "1",
+   "labels": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34"
+   ],
+   "manufacturer": "TE Connectivity",
+   "mode": "labels",
+   "scope": {
+    "lockingVariant": "Upper",
+    "pcbMountOrientation": "Right angle",
+    "rowCount": 4
+   },
+   "source": {
+    "applicableVariants": [
+     "6437288-1"
+    ],
+    "authority": "manufacturer",
+    "corroboratingSources": [
+     {
+      "locator": "Hardware Manual §3.2.2, Moduline Mini I connector and exact header table.",
+      "url": "https://gocontroll.com/wp-content/uploads/2025/04/GOcontroll_Hardware_Manual.pdf#page=19"
+     }
+    ],
+    "documentNumber": "Moduline Mini I / 29110013",
+    "kind": "drawing",
+    "lastTechnicalReview": "2026-12-14",
+    "locator": "Controller configuration 29110013, pp. 1–2, connector A, numbering through 34. Hardware Manual §3.2.2 identifies the exact header.",
+    "notes": "Controller numbering only. Header cavity positions and key orientation remain unverified.",
+    "revision": "Configuration 29110013",
+    "title": "GOcontroll Moduline Mini I, connector A",
+    "url": "https://gocontroll.com/wp-content/uploads/2025/11/Moduline-Mini-1-29110013.pdf#page=2"
+   },
+   "type": "header"
+  },
+  "6437288-2": {
+   "cavityCount": 34,
+   "contacts": "male",
+   "family": "AMP SUPERSEAL 1.0",
+   "labels": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34"
+   ],
+   "manufacturer": "TE Connectivity",
+   "map": "96641024efff",
+   "mode": "insert",
+   "source": {
+    "alternateUrls": [
+     "https://github.com/rusefi/rusefi/blob/7e0e594a21920e67adaf61e0edc9477d8c660ded/firmware/config/boards/hellen/super-uaefi/connectors/34pins-4k.jpg",
+     "https://github.com/rusefi/rusefi/blob/39dd809c094a172729e8f16de72a301cd10c6340/firmware/config/boards/hellen/super-uaefi/connectors/C-34pins-4k.yaml#L146-L252",
+     "https://github.com/rusefi/rusefi/blob/39dd809c094a172729e8f16de72a301cd10c6340/firmware/config/boards/hellen/super-uaefi/docs/schematic-notes.md#L160",
+     "https://github.com/Nomalah/Budget-Racing-Electronics/blob/6fe1deb00fe80f328d2310fcc2392297967e7c1f/Component%20Library/6437288-2/6437288-2.step"
+    ],
+    "authority": "manufacturer",
+    "documentNumber": "super-uaEFI C",
+    "kind": "drawing",
+    "locator": "Connector C, positions 1C to 34C on the original mating-face photograph. Schematic notes line 160 identifies TE 6437288-2.",
+    "notes": "The equipment maker identifies the face and indexing tabs. C is the device connector identifier. Its pin numbers are reproduced without ECU functions or wire assignments. The C-6437288-2 STEP profile corroborates both key pairs. No PCB hole sequence was used.",
+    "revision": "c",
+    "title": "rusEFI super-uaEFI connector C, equipment manufacturer pinout",
+    "url": "https://github.com/rusefi/rusefi/blob/7e0e594a21920e67adaf61e0edc9477d8c660ded/firmware/config/boards/hellen/super-uaefi/connectors/C-34pins-4k.yaml#L146-L250"
+   },
+   "type": "header"
+  },
+  "6437288-6": {
+   "cavityCount": 26,
+   "contacts": "male",
+   "family": "AMP SUPERSEAL 1.0",
+   "keyCode": "1",
+   "labels": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26"
+   ],
+   "manufacturer": "TE Connectivity",
+   "mode": "labels",
+   "scope": {
+    "locking": "Upper",
+    "rowCount": 4
+   },
+   "source": {
+    "applicableVariants": [
+     "6437288-6"
+    ],
+    "authority": "manufacturer",
+    "corroboratingSources": [
+     {
+      "locator": "Trimble AX940/AX940i connector table. The header and harness connector are identified separately.",
+      "url": "https://receiverhelp.trimble.com/oem-gnss/elec-pinouts-ax940-ax940i.html"
+     }
+    ],
+    "documentNumber": "10-8300-EV",
+    "kind": "drawing",
+    "lastTechnicalReview": "2026-12-13",
+    "locator": "Pages 3 and 8. Exact board header and labels 1–26. Dimensioned header face identifies 1 and 20 only. No complete position assignment.",
+    "revision": "9 June 2020",
+    "sha256": "147dc54f26cb7f65d62a198a7099a297bd71bfa546affc0b31133af04025e3d1",
+    "title": "AEM PDU-8 connector 1",
+    "url": "https://documents.aemelectronics.com/techlibrary_10-8300_pdu-8_instructions.pdf#page=3"
+   },
+   "type": "header"
+  },
+  "6473418-1": {
+   "cavityCount": 26,
+   "contacts": "male",
+   "family": "AMP SUPERSEAL 1.0",
+   "keyCode": "2",
+   "labels": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26"
+   ],
+   "manufacturer": "TE Connectivity",
+   "map": "ca10968900bb",
+   "mode": "insert",
+   "scope": {
+    "locking": "Upper",
+    "rowCount": 4
+   },
+   "source": {
+    "authority": "manufacturer",
+    "corroboratingSources": [
+     {
+      "locator": "GRH Electric Control System, PDF pages 26 and 35. Electrical Interface sections show the 6473418-1 pin end and 3-1437290-8 housing separately.",
+      "url": "https://www.grhamerica.com/wp-content/uploads/2026/04/GRH-Electric-Control-System-2025.pdf#page=35"
+     }
+    ],
+    "documentNumber": "UV07",
+    "kind": "drawing",
+    "locator": "Page 8, Connector Pin Out. The drawing names the 6473418-1 device header. The separate mating connector is 3-1437290-8.",
+    "notes": "Equipment manufacturer diagram. The housing and pins show the installed header opening. The document does not state the viewing direction in words. Device-specific assignments omitted.",
+    "revision": "1.07",
+    "title": "Usevolt UV07 Datasheet",
+    "url": "https://www.usevolt.fi/images/uv07_mjo/uv07_datasheet.pdf#page=8"
+   },
+   "type": "header"
   },
   "8-2384723-5": {
    "cavityCount": 34,
@@ -45475,6 +47083,130 @@
    },
    "type": "connector"
   },
+  "9-6437287-8": {
+   "cavityCount": 26,
+   "contacts": "male",
+   "family": "AMP SUPERSEAL 1.0",
+   "keyCode": "1",
+   "labels": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26"
+   ],
+   "manufacturer": "TE Connectivity",
+   "mode": "labels",
+   "scope": {
+    "locking": "Upper",
+    "rowCount": 4
+   },
+   "source": {
+    "applicableVariants": [
+     "9-6437287-8"
+    ],
+    "authority": "manufacturer",
+    "corroboratingSources": [
+     {
+      "locator": "L4 connection numbering for A, B, D and E.",
+      "url": "https://gocontroll.com/knowledge-base/modular-hardware/controllers/l4/#connections"
+     }
+    ],
+    "documentNumber": "29040004",
+    "kind": "drawing",
+    "lastTechnicalReview": "2026-12-13",
+    "locator": "GOcontroll Hardware Manual §3.2.1 identifies 9-6437287-8 as header A. Article 29040004 p. 2 gives A1 through A26. The mating plug illustration is excluded.",
+    "notes": "Original hardware manual URL unavailable on live recheck. Header identity checked against indexed table. Controller labels only, pending a dedicated numbered header end view.",
+    "revision": "Configuration 29040004",
+    "sha256": "a5d241d4a60e13cc1c46a25bbc0c5a40d703eedbd5b7f15130fcd8edc8e8cccf",
+    "title": "GOcontroll Moduline IV, connector A",
+    "url": "https://gocontroll.com/wp-content/uploads/2025/11/Moduline-IV-29040004.pdf#page=2"
+   },
+   "type": "header"
+  },
+  "9-6437287-9": {
+   "cavityCount": 26,
+   "contacts": "male",
+   "family": "AMP SUPERSEAL 1.0",
+   "keyCode": "2",
+   "labels": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26"
+   ],
+   "manufacturer": "TE Connectivity",
+   "mode": "labels",
+   "scope": {
+    "locking": "Upper",
+    "rowCount": 4
+   },
+   "source": {
+    "applicableVariants": [
+     "9-6437287-9"
+    ],
+    "authority": "manufacturer",
+    "corroboratingSources": [
+     {
+      "locator": "L4 connection numbering for A, B, D and E.",
+      "url": "https://gocontroll.com/knowledge-base/modular-hardware/controllers/l4/#connections"
+     }
+    ],
+    "documentNumber": "29040004",
+    "kind": "drawing",
+    "lastTechnicalReview": "2026-12-13",
+    "locator": "GOcontroll Hardware Manual §3.2.1 identifies 9-6437287-9 as header B. Article 29040004 p. 3 gives B1 through B26. The mating plug illustration is excluded.",
+    "notes": "Original hardware manual URL unavailable on live recheck. Header identity checked against indexed table. Controller labels only, pending a dedicated numbered header end view.",
+    "revision": "Configuration 29040004",
+    "sha256": "a5d241d4a60e13cc1c46a25bbc0c5a40d703eedbd5b7f15130fcd8edc8e8cccf",
+    "title": "GOcontroll Moduline IV, connector B",
+    "url": "https://gocontroll.com/wp-content/uploads/2025/11/Moduline-IV-29040004.pdf#page=3"
+   },
+   "type": "header"
+  },
   "AS012-04PN": {
    "cavityCount": 4,
    "contacts": "male",
@@ -45487,7 +47219,7 @@
     "D"
    ],
    "manufacturer": "TE Connectivity",
-   "map": "66fa2f0dda48",
+   "map": "6775ea21bdae",
    "mode": "insert",
    "scope": {
     "arrangement": "12-04",
@@ -45497,7 +47229,7 @@
     "authority": "manufacturer",
     "documentNumber": "1-1773721-9",
     "kind": "drawing",
-    "locator": "Page 18, Contact Location 12-04. Front pin face, +Y upward.",
+    "locator": "Page 18, Contact Location 12-04. Front pin face, +Y up. Relative positions follow the dimension callouts in inches.",
     "revision": "3rd edition, 03/17",
     "title": "TE Connectivity DEUTSCH Autosport technical manual",
     "url": "https://www.s-motorsport.com/docs/Deutsch_Autosport_connector_Technical_Manual.pdf#page=18"
@@ -45516,7 +47248,7 @@
     "D"
    ],
    "manufacturer": "TE Connectivity",
-   "map": "66fa2f0dda48",
+   "map": "6775ea21bdae",
    "mode": "insert",
    "scope": {
     "arrangement": "12-04",
@@ -45526,7 +47258,7 @@
     "authority": "manufacturer",
     "documentNumber": "1-1773721-9",
     "kind": "drawing",
-    "locator": "Page 18, Contact Location 12-04. Front pin face, +Y upward.",
+    "locator": "Page 18, Contact Location 12-04. Front pin face, +Y up. Relative positions follow the dimension callouts in inches.",
     "revision": "3rd edition, 03/17",
     "title": "TE Connectivity DEUTSCH Autosport technical manual",
     "url": "https://www.s-motorsport.com/docs/Deutsch_Autosport_connector_Technical_Manual.pdf#page=18"
@@ -45545,7 +47277,7 @@
     "D"
    ],
    "manufacturer": "TE Connectivity",
-   "map": "66fa2f0dda48",
+   "map": "6775ea21bdae",
    "mode": "insert",
    "scope": {
     "arrangement": "12-04",
@@ -45555,7 +47287,7 @@
     "authority": "manufacturer",
     "documentNumber": "1-1773721-9",
     "kind": "drawing",
-    "locator": "Page 18, Contact Location 12-04. Front pin face, +Y upward.",
+    "locator": "Page 18, Contact Location 12-04. Front pin face, +Y up. Relative positions follow the dimension callouts in inches.",
     "revision": "3rd edition, 03/17",
     "title": "TE Connectivity DEUTSCH Autosport technical manual",
     "url": "https://www.s-motorsport.com/docs/Deutsch_Autosport_connector_Technical_Manual.pdf#page=18"
@@ -45574,16 +47306,39 @@
     "D"
    ],
    "manufacturer": "TE Connectivity",
-   "mode": "labels",
+   "map": "b4877c950dc7",
+   "mode": "insert",
    "scope": {
     "arrangement": "12-04",
     "shellSize": 12
    },
    "source": {
+    "applicableVariants": [
+     "AS612-04SN"
+    ],
     "authority": "manufacturer",
+    "corroboratingSources": [
+     {
+      "authority": "distributor",
+      "kind": "photo",
+      "locator": "ProWire USA socket photo, broad key up",
+      "sha256": "dc3a51daa336e819133ce0b4345002e070f5c4df4deea8a5d03242dd7e2acbfd",
+      "title": "ProWire USA AS612-04SN product photograph",
+      "url": "https://www.prowireusa.com/images/thumbs/0007345_as4-wayplgsktn-keyred.webp"
+     },
+     {
+      "authority": "distributor",
+      "kind": "product",
+      "locator": "ProWire USA AS612-04SN listing",
+      "title": "ProWire USA AS612-04SN plug kit",
+      "url": "https://www.prowireusa.com/p-2060-4-way-connector-plug-skt.html"
+     }
+    ],
     "documentNumber": "1-1773721-9",
     "kind": "drawing",
-    "locator": "Page 18, Contact Location 12-04. Contact letters only. The published diagram is for pins, so the socket position map is withheld.",
+    "lastTechnicalReview": "2026-12-13",
+    "locator": "Page 18, 12-04. The TE pin drawing supplies spacing only. The ProWire USA AS612-04SN mating-end photo shows the socket letters and broad key.",
+    "notes": "Look into the socket plug mating end. The marked photo identifies A at top, B left, C below, D right. The nominal 12-04 spacing is for identification only. No shell outline or wiring assignment is verified.",
     "revision": "3rd edition, 03/17",
     "title": "TE Connectivity DEUTSCH Autosport technical manual",
     "url": "https://www.s-motorsport.com/docs/Deutsch_Autosport_connector_Technical_Manual.pdf#page=18"
@@ -47517,6 +49272,61 @@
    },
    "type": "connector"
   },
+  "DTM04-2P": {
+   "cavityCount": 2,
+   "contacts": "male",
+   "family": "DEUTSCH DTM",
+   "keyCode": "unlettered",
+   "labels": [
+    "1",
+    "2"
+   ],
+   "manufacturer": "TE Connectivity",
+   "map": "aae324fdcfab",
+   "mode": "insert",
+   "scope": {
+    "orderingVariant": "Base ordering number"
+   },
+   "source": {
+    "alternateUrls": [
+     "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=DTM04-2P&DocType=Customer+Drawing&PartCntxt=DTM04-2P"
+    ],
+    "applicableVariants": [
+     "DTM04-2P"
+    ],
+    "authority": "manufacturer",
+    "corroboratingSources": [
+     {
+      "locator": "PDF p. 91, printed 3-27, Fig. 28, drawing G497925. Mating end with latch receiver up. Marked DTM04-2P in accompanying perspective. Pin 1 left, pin 2 right.",
+      "sha256": "523a662d78ed0b0b12bc54bc0e3c24f53c7a75c933d9de5575125b644d787966",
+      "title": "Toro GTX-Li service manual 24272SL rev A",
+      "url": "https://media.toro.com/servicemanuals/24272SL.pdf#page=91"
+     },
+     {
+      "locator": "Sheet 1 wiring diagram and connector end projection beneath cable assembly. DTM04-2P, 1060-20-0122 and WM2P. Retainer up, 1 left and 2 right.",
+      "sha256": "17717ab1de0f95c0010f7a074c089e47cb4ebf9abc58887e2578e6f3a36ab301",
+      "title": "Parker Installation RM50 HY33-2361-IS, 10/2017",
+      "url": "https://www.hyspeco.com/files/assets/parker/Literature%20and%20Reference%20Materials/Installation%20Guides/RM50_installationsheet.pdf#page=1"
+     },
+     {
+      "locator": "Sheet 1 wiring diagram and connector end projection beneath cable assembly. DTM04-2P. Retainer up, 1 left and 2 right.",
+      "sha256": "a58dd6bc959b409518430c83acc2ca7bd4713c6b7b61831eeb219f3d405cf0da",
+      "title": "Parker Installation FP2000 HY14-2352-M1, Ed. A",
+      "url": "https://hymatik.com/media/46127/fp2000_installationsheet.pdf#page=1"
+     }
+    ],
+    "documentNumber": "DTM04-2P",
+    "kind": "drawing",
+    "lastTechnicalReview": "2026-12-13",
+    "locator": "TE sheet 1 identifies the mating end. Toro 24272SL rev A, Fig. 28, and Parker HY33-2361-IS, sheet 1, show pin 1 at left and 2 at right with the latch receiver up.",
+    "notes": "The ECCO EW2112-DEU worklamp drawing shows opposite callouts. Use the equipment documentation to check wiring. No circuit functions assigned.",
+    "revision": "A1",
+    "sha256": "64fc9b854d4dda7400ffa1a12cf72b0cbf3034abaf7029e85248e008b626249f",
+    "title": "TE Connectivity DTM04-2P rev A1",
+    "url": "https://cdn.prowireusa.com/content/datasheets/dtm/DTM04-2P.pdf"
+   },
+   "type": "connector"
+  },
   "DTM04-2P-E007": {
    "cavityCount": 2,
    "contacts": "male",
@@ -48098,6 +49908,53 @@
     "sha256": "ccd0ff47ca6871ab976c577cdce5493d9417b63b639f1fe377e282107a4600fd",
     "title": "TE Connectivity DEUTSCH DTM06-2S customer drawing",
     "url": "https://cdn.prowireusa.com/content/datasheets/dtm/DTM06-2S.pdf"
+   },
+   "type": "connector"
+  },
+  "DTM06-3S": {
+   "cavityCount": 3,
+   "contacts": "female",
+   "family": "DEUTSCH DTM",
+   "keyCode": "unlettered",
+   "labels": [
+    "1",
+    "2",
+    "3"
+   ],
+   "manufacturer": "TE Connectivity",
+   "map": "6dfb83acfd7f",
+   "mode": "insert",
+   "scope": {
+    "orderingVariant": "Base ordering number"
+   },
+   "source": {
+    "alternateUrls": [
+     "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocFormat=pdf&DocLang=English&DocNm=DTM06-3S&DocType=Customer+Drawing&PartCntxt=DTM06-3S"
+    ],
+    "applicableVariants": [
+     "DTM06-3S"
+    ],
+    "authority": "manufacturer",
+    "corroboratingSources": [
+     {
+      "locator": "MoTeC M DSM-4, 15 August 2006, p. 1. DTM06-3S mating connector, WES view and WM-3S and socket callouts.",
+      "url": "https://www.milspecwiring.com/DATA%20SHEETS/sensors/M%20DSM-4.pdf#page=1"
+     },
+     {
+      "locator": "Agtron MNRT02606 for software 2.9B, p. 38, DTM Connector Pin-out. Exact plug labels only.",
+      "sha256": "eb71fe49703136d936bb67eab161e9ddb93a298559f1cea2162b2f843f3ffffd",
+      "url": "https://www.agtron.com/support/media/kunena/attachments/92/MNRT02606.pdf#page=38"
+     }
+    ],
+    "documentNumber": "DTM06-3S",
+    "kind": "drawing",
+    "lastTechnicalReview": "2026-12-13",
+    "locator": "TE sheet 1 shows the wire end and right flank 3. MoTeC M DSM-4, p. 1, DTM06-3S mating connector, WES view with latch up, shows 1 2 3 left to right. Agtron MNRT02606 p. 38 confirms the labels.",
+    "notes": "Position reference only. No equipment-specific functions or wire assignments apply to this housing.",
+    "revision": "A",
+    "sha256": "00ad8f1cecbddbdb12db0247295742c96130afbfc026c53c4f5aa9a2b6d5bf34",
+    "title": "DEUTSCH DTM06-3S customer drawing",
+    "url": "https://cdn.prowireusa.com/content/datasheets/dtm/DTM06-3S.pdf"
    },
    "type": "connector"
   },

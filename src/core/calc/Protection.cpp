@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "calc/Protection.h"
+#include "calc/WireLength.h"
 #include "calc/LabelFit.h"
 #include "model/Library.h"
 
@@ -7,6 +8,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QCryptographicHash>
+#include <QSet>
 #include <QStringList>
 
 #include <algorithm>
@@ -665,6 +667,102 @@ SleevingFit bootBundleOpeningFit(const QJsonObject &record, const LocalDiameter 
         if (expanded > 0 && recovered > 0 && underlay.minimumMm && underlay.maximumMm && !underlay.estimated) return SleevingFit::Fits;
     }
     return SleevingFit::Unknown;
+}
+
+std::vector<BootOutlet> connectorBootOutlets(const Harness &harness, const Library &library, const Connector &connector)
+{
+    const auto node = std::find_if(harness.layoutNodes.begin(), harness.layoutNodes.end(), [&](const auto &item) {
+        return item.type == LayoutNodeType::Connector && item.refId == connector.id;
+    });
+    if (node == harness.layoutNodes.end()) return {};
+    const auto usage = wiresBySegment(harness, LayoutGraph(harness));
+    std::vector<BootOutlet> outlets;
+    for (const auto &segment : harness.layoutSegments) {
+        if (segment.nodeA != node->id && segment.nodeB != node->id) continue;
+        const auto bundle = bundleDiameter(harness, library, usage.value(segment.id));
+        const double end = segment.nodeA == node->id ? 0 : segment.lengthMm;
+        const auto stack = evaluateProtection(segment, library, bundle, harness.settings.sleevingDiameterMarginPercent);
+        auto diameter = localProtectionDiameter(stack, end, end);
+        // The stack predicts the local envelope. It does not independently
+        // establish measured extrema or a manufacturing tolerance stack.
+        diameter.estimated = true;
+        outlets.push_back({segment.id, segment.extra.value(u"bootOpeningLabel").toString(), diameter});
+    }
+    return outlets;
+}
+
+InstalledBootFit evaluateInstalledBoot(const QJsonObject &housing, const QJsonObject *adapter,
+                                       const QJsonObject &boot, const std::vector<BootOutlet> &outlets, double marginPercent)
+{
+    using Status = InstalledBootStatus;
+    if (housing.value(u"type").toString() == u"header" || housing.value(u"details").toObject().value(u"integralContact").toBool())
+        return {Status::NotApplicable, Tr::tr("No cable-side boot interface."), {}};
+    const auto evidence = boot.value(u"details").toObject().value(u"installedFit").toArray();
+    const auto housingRef = catalogReference(housing);
+    const auto adapterRef = adapter ? catalogReference(*adapter) : QString();
+    QJsonObject fit;
+    for (const auto &entry : evidence) {
+        const auto item = entry.toObject();
+        if (item.value(u"housingRef").toString() != housingRef || item.value(u"adapterRef").toString() != adapterRef) continue;
+        if (!fit.isEmpty()) return {Status::Unknown, Tr::tr("Multiple dimensional records for this interface require review."), {}};
+        fit = item;
+    }
+    const auto sources = boot.value(u"sources").toArray();
+    const int index = fit.value(u"sourceIndex").toInt(-1);
+    const auto source = index >= 0 && index < sources.size() ? sources.at(index).toObject() : QJsonObject{};
+    const auto drawing = source.value(u"url").toString();
+    const auto verification = boot.value(u"verification").toString();
+    if ((verification != u"source-backed" && verification != u"reviewed") || source.value(u"authority").toString() != u"manufacturer"
+        || source.value(u"kind").toString() != u"drawing" || !source.value(u"status").toString().isEmpty()
+        || !drawing.startsWith(u"https://") || source.value(u"locator").toString().isEmpty())
+        return {Status::Unknown, Tr::tr("Exact housing seat, pass-over and outlet limits need a manufacturer drawing."), {}};
+    if (fit.value(u"profile").toString() != u"round-shrink" || !fit.value(u"retentionVerified").toBool()
+        || !fit.value(u"clearanceVerified").toBool() || fit.value(u"assemblySequence").toString().isEmpty())
+        return {Status::Unknown, Tr::tr("Confirm the retention profile, assembly path, clocking and bend clearance."), drawing};
+    const auto measure = [](const QJsonObject &item, QStringView key) { return item.value(key).toDouble(-1); };
+    const double passOver = measure(fit, u"passOverMaxMm"), supplied = measure(fit, u"suppliedMinMm");
+    const double seatMin = measure(fit, u"seatMinMm"), seatMax = measure(fit, u"seatMaxMm");
+    const double allowedMin = measure(fit, u"allowedSeatMinMm"), allowedMax = measure(fit, u"allowedSeatMaxMm");
+    const double engagement = measure(fit, u"engagementMinMm"), minimum = measure(fit, u"requiredEngagementMm");
+    if (passOver <= 0 || supplied <= 0 || seatMin <= 0 || seatMax < seatMin || allowedMin <= 0 || allowedMax < allowedMin
+        || engagement <= 0 || minimum <= 0 || !std::isfinite(marginPercent) || marginPercent < 0)
+        return {Status::Unknown, Tr::tr("Worst-case seat, installation envelope or retained length is missing."), drawing};
+    const double clearance = supplied - passOver * (1 + marginPercent / 100);
+    if (clearance < 0)
+        return {Status::DoesNotFit, Tr::tr("Pass-over clearance is short by %1 mm after margin.").arg(-clearance), drawing};
+    if (seatMin < allowedMin || seatMax > allowedMax)
+        return {Status::DoesNotFit, Tr::tr("The seat interval %1–%2 mm is outside the allowed interval %3–%4 mm.")
+            .arg(seatMin).arg(seatMax).arg(allowedMin).arg(allowedMax), drawing};
+    if (engagement < minimum)
+        return {Status::DoesNotFit, Tr::tr("Available engagement is %1 mm. The drawing requires %2 mm.").arg(engagement).arg(minimum), drawing};
+    const auto limits = fit.value(u"outlets").toArray();
+    if (limits.isEmpty()) return {Status::Unknown, Tr::tr("Approved outlet substrate ranges are missing."), drawing};
+    if (outlets.empty()) return {Status::Conditional, Tr::tr("Housing checks pass. Cable outlets are pending."), drawing};
+    if (outlets.size() != size_t(limits.size()))
+        return {Status::Unknown, Tr::tr("Match every branch to its documented boot opening."), drawing};
+    QSet<QString> matched;
+    bool modeled = false;
+    for (const auto &outlet : outlets) {
+        auto label = outlet.opening;
+        if (label.isEmpty() && limits.size() == 1) label = limits.first().toObject().value(u"label").toString();
+        QJsonObject limit;
+        for (const auto &entry : limits) {
+            const auto item = entry.toObject();
+            if (item.value(u"label").toString() == label) limit = item;
+        }
+        const double low = measure(limit, u"substrateMinMm"), high = measure(limit, u"substrateMaxMm");
+        const auto &od = outlet.diameter;
+        if (label.isEmpty() || matched.contains(label) || low <= 0 || high < low || !od.minimumMm || !od.maximumMm
+            || !std::isfinite(*od.minimumMm) || !std::isfinite(*od.maximumMm) || *od.minimumMm <= 0 || *od.maximumMm < *od.minimumMm)
+            return {Status::Unknown, Tr::tr("Outlet mapping, supported range or local OD is missing."), drawing};
+        matched.insert(label);
+        if (!od.estimated && (*od.minimumMm < low || *od.maximumMm > high))
+            return {Status::DoesNotFit, Tr::tr("Outlet %1 on branch %2 measures %3–%4 mm. The drawing permits %5–%6 mm.")
+                .arg(label, outlet.branchId).arg(*od.minimumMm).arg(*od.maximumMm).arg(low).arg(high), drawing};
+        modeled |= od.estimated;
+    }
+    if (modeled) return {Status::Conditional, Tr::tr("Housing checks pass. Confirm the finished OD range at every outlet."), drawing};
+    return {Status::Fits, Tr::tr("Seat, retention and all measured outlets meet the documented ranges. Pass-over margin %1 mm.").arg(clearance), drawing};
 }
 
 } // namespace tbh::calc

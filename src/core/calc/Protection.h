@@ -104,4 +104,21 @@ QString clearCoverFit(const QJsonObject &record, const LocalDiameter &underlay, 
 SleevingFit applicationDiameterFit(const QJsonObject &record, const LocalDiameter &underlay);
 SleevingFit bootBundleOpeningFit(const QJsonObject &record, const LocalDiameter &underlay, double marginPercent);
 
+struct BootOutlet {
+    QString branchId;
+    QString opening;
+    LocalDiameter diameter;
+};
+
+enum class InstalledBootStatus { Fits, Conditional, DoesNotFit, Unknown, NotApplicable };
+struct InstalledBootFit {
+    InstalledBootStatus status;
+    QString condition;
+    QString drawingUrl;
+};
+
+std::vector<BootOutlet> connectorBootOutlets(const Harness &harness, const Library &library, const Connector &connector);
+InstalledBootFit evaluateInstalledBoot(const QJsonObject &housing, const QJsonObject *adapter,
+                                       const QJsonObject &boot, const std::vector<BootOutlet> &outlets, double marginPercent);
+
 } // namespace tbh::calc

@@ -1,0 +1,307 @@
+{
+  "catalogPackVersion": "autosport-review-2026-12.1",
+  "catalogParts": [
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "AS610-35SN",
+      "family": "DEUTSCH AS Standard",
+      "verification": "source-backed",
+      "description": "13-position free plug, insert 10-35, socket contacts, N key",
+      "contacts": "female",
+      "cavityCount": 13,
+      "keyCode": "N",
+      "productUrl": "https://www.te.com/en/product-AS610-35SN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity AS610-35SN",
+          "url": "https://www.te.com/en/product-AS610-35SN.html",
+          "locator": "Exact TE internal number, connector type and positions",
+          "lastTechnicalReview": "2026-12-13"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "DEUTSCH Autosport Interconnection Solutions",
+          "documentNumber": "1-1773721-9",
+          "revision": "2014",
+          "url": "https://cdn.wirecare.com/assets/pdfs/pages/customer-service/catalog-deutsch-autosport.pdf#page=17",
+          "locator": "Printed page 33, named mating plug. Match the layout number to pages 22 and 23.",
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "material": "Aluminum alloy",
+      "finish": "Black zinc",
+      "details": {
+        "shellSize": 10,
+        "arrangement": "10-35"
+      },
+      "notes": "TE describes a boot termination. Exact boot selection and socket face are unverified. No automatic mate assigned."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "AS610-98SN",
+      "family": "DEUTSCH AS Standard",
+      "verification": "source-backed",
+      "description": "6-position free plug, insert 10-98, socket contacts, N key",
+      "contacts": "female",
+      "cavityCount": 6,
+      "keyCode": "N",
+      "productUrl": "https://www.te.com/en/product-AS610-98SN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity AS610-98SN",
+          "url": "https://www.te.com/en/product-AS610-98SN.html",
+          "locator": "Exact TE internal number, connector type and positions",
+          "lastTechnicalReview": "2026-12-13"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "DEUTSCH Autosport Interconnection Solutions",
+          "documentNumber": "1-1773721-9",
+          "revision": "2014",
+          "url": "https://cdn.wirecare.com/assets/pdfs/pages/customer-service/catalog-deutsch-autosport.pdf#page=17",
+          "locator": "Printed page 33, named mating plug. Match the layout number to pages 22 and 23.",
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "material": "Aluminum alloy",
+      "finish": "Black zinc",
+      "details": {
+        "shellSize": 10,
+        "arrangement": "10-98"
+      },
+      "notes": "TE describes a boot termination. Exact boot selection and socket face are unverified. No automatic mate assigned."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "AS612-35SN",
+      "family": "DEUTSCH AS Standard",
+      "verification": "source-backed",
+      "description": "22-position free plug, insert 12-35, socket contacts, N key",
+      "contacts": "female",
+      "cavityCount": 22,
+      "keyCode": "N",
+      "productUrl": "https://www.te.com/en/product-AS612-35SN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity AS612-35SN",
+          "url": "https://www.te.com/en/product-AS612-35SN.html",
+          "locator": "Exact TE internal number, connector type and positions",
+          "lastTechnicalReview": "2026-12-13"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "DEUTSCH Autosport Interconnection Solutions",
+          "documentNumber": "1-1773721-9",
+          "revision": "2014",
+          "url": "https://cdn.wirecare.com/assets/pdfs/pages/customer-service/catalog-deutsch-autosport.pdf#page=17",
+          "locator": "Printed page 33, named mating plug. Match the layout number to pages 22 and 23.",
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "material": "Aluminum alloy",
+      "finish": "Black zinc",
+      "details": {
+        "shellSize": 12,
+        "arrangement": "12-35"
+      },
+      "notes": "TE describes a boot termination. Exact boot selection and socket face are unverified. No automatic mate assigned."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "AS612-98SN",
+      "family": "DEUTSCH AS Standard",
+      "verification": "source-backed",
+      "description": "10-position free plug, insert 12-98, socket contacts, N key",
+      "contacts": "female",
+      "cavityCount": 10,
+      "keyCode": "N",
+      "productUrl": "https://www.te.com/en/product-AS612-98SN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity AS612-98SN",
+          "url": "https://www.te.com/en/product-AS612-98SN.html",
+          "locator": "Exact TE internal number, connector type and positions",
+          "lastTechnicalReview": "2026-12-13"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "DEUTSCH Autosport Interconnection Solutions",
+          "documentNumber": "1-1773721-9",
+          "revision": "2014",
+          "url": "https://cdn.wirecare.com/assets/pdfs/pages/customer-service/catalog-deutsch-autosport.pdf#page=17",
+          "locator": "Printed page 33, named mating plug. Match the layout number to pages 22 and 23.",
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "material": "Aluminum alloy",
+      "finish": "Black zinc",
+      "details": {
+        "shellSize": 12,
+        "arrangement": "12-98"
+      },
+      "notes": "TE describes a boot termination. Exact boot selection and socket face are unverified. No automatic mate assigned."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "AS614-97SN",
+      "family": "DEUTSCH AS Standard",
+      "verification": "source-backed",
+      "description": "12-position free plug, insert 14-97, socket contacts, N key",
+      "contacts": "female",
+      "cavityCount": 12,
+      "keyCode": "N",
+      "productUrl": "https://www.te.com/en/product-AS614-97SN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity AS614-97SN",
+          "url": "https://www.te.com/en/product-AS614-97SN.html",
+          "locator": "Exact TE internal number, connector type and positions",
+          "lastTechnicalReview": "2026-12-13"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "DEUTSCH Autosport Interconnection Solutions",
+          "documentNumber": "1-1773721-9",
+          "revision": "2014",
+          "url": "https://cdn.wirecare.com/assets/pdfs/pages/customer-service/catalog-deutsch-autosport.pdf#page=17",
+          "locator": "Printed page 33, named mating plug. Match the layout number to pages 22 and 23.",
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "material": "Aluminum alloy",
+      "finish": "Black zinc",
+      "details": {
+        "shellSize": 14,
+        "arrangement": "14-97"
+      },
+      "notes": "TE describes a boot termination. Exact boot selection and socket face are unverified. No automatic mate assigned."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "ASC105-06SN",
+      "family": "DEUTSCH ASC",
+      "verification": "source-backed",
+      "description": "6-position inline receptacle, two rows, socket contacts, N key",
+      "contacts": "female",
+      "cavityCount": 6,
+      "keyCode": "N",
+      "productUrl": "https://www.te.com/en/product-ASC105-06SN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity ASC105-06SN",
+          "url": "https://www.te.com/en/product-ASC105-06SN.html",
+          "locator": "Exact TE internal number, connector type and positions",
+          "lastTechnicalReview": "2026-12-13"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "DEUTSCH Autosport Interconnection Solutions",
+          "documentNumber": "1-1773721-9",
+          "revision": "2014",
+          "url": "https://cdn.wirecare.com/assets/pdfs/pages/customer-service/catalog-deutsch-autosport.pdf#page=10",
+          "locator": "Printed pages 18 and 19, complete numbers and connector styles",
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "serviceMinC": -55,
+      "serviceMaxC": 170,
+      "temperatureQualifier": "Manufacturer-listed operating range",
+      "notes": "Shell field omitted pending the 05 and 06 discrepancy. Physical numbering requires an oriented drawing."
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "TE Connectivity",
+      "manufacturerAliases": [
+        "DEUTSCH"
+      ],
+      "partNumber": "ASC605-06PN",
+      "family": "DEUTSCH ASC",
+      "verification": "source-backed",
+      "description": "6-position free plug, two rows, pin contacts, N key",
+      "contacts": "male",
+      "cavityCount": 6,
+      "keyCode": "N",
+      "productUrl": "https://www.te.com/en/product-ASC605-06PN.html",
+      "sources": [
+        {
+          "kind": "product",
+          "authority": "manufacturer",
+          "title": "TE Connectivity ASC605-06PN",
+          "url": "https://www.te.com/en/product-ASC605-06PN.html",
+          "locator": "Exact TE internal number, connector type and positions",
+          "lastTechnicalReview": "2026-12-13"
+        },
+        {
+          "kind": "datasheet",
+          "authority": "manufacturer",
+          "title": "DEUTSCH Autosport Interconnection Solutions",
+          "documentNumber": "1-1773721-9",
+          "revision": "2014",
+          "url": "https://cdn.wirecare.com/assets/pdfs/pages/customer-service/catalog-deutsch-autosport.pdf#page=10",
+          "locator": "Printed pages 18 and 19, complete numbers and connector styles",
+          "lastTechnicalReview": "2026-12-13"
+        }
+      ],
+      "serviceMinC": -55,
+      "serviceMaxC": 170,
+      "temperatureQualifier": "Manufacturer-listed operating range",
+      "notes": "Shell field omitted pending the 05 and 06 discrepancy. Physical numbering requires an oriented drawing."
+    }
+  ]
+}

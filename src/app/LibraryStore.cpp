@@ -40,6 +40,13 @@ QStringList catalogReview130Paths()
             QStringLiteral(":/catalog/updates/prowire-superseal-references-2026-12.json"),
             QStringLiteral(":/catalog/updates/deutsch-adapter-housings-and-rubber-boots-2026-12.json")};
 }
+
+QStringList catalogReview132Paths()
+{
+    return {QStringLiteral(":/catalog/updates/eaton-8sta-additional-2026-12.json"),
+            QStringLiteral(":/catalog/updates/te-autosport-identities-2026-12.json"),
+            QStringLiteral(":/catalog/updates/te-cut-length-materials-2026-12.json")};
+}
 } // namespace
 
 QString userLibraryPath()
@@ -205,7 +212,10 @@ static Library composeDefaultLibrary(QString *warning)
         || !appendReviewedPack(catalogReview130Paths().at(3), QStringLiteral("te-selector-boot-references-2026-12.1"), {}, 78)
         || !appendReviewedPack(catalogReview130Paths().at(4), QStringLiteral("te-superseal-flange-backshells-2026-12.1"), {}, 21)
         || !appendReviewedPack(catalogReview130Paths().at(5), QStringLiteral("prowire-superseal-references-2026-12.1"), {}, 11)
-        || !appendReviewedPack(catalogReview130Paths().at(6), QStringLiteral("deutsch-adapter-housings-and-rubber-boots-2026-12.1"), {}, 19)) {
+        || !appendReviewedPack(catalogReview130Paths().at(6), QStringLiteral("deutsch-adapter-housings-and-rubber-boots-2026-12.1"), {}, 19)
+        || !appendReviewedPack(catalogReview132Paths().at(0), QStringLiteral("souriau-8sta-2026-12.1"), {}, 57)
+        || !appendReviewedPack(catalogReview132Paths().at(1), QStringLiteral("autosport-review-2026-12.1"), {}, 7)
+        || !appendReviewedPack(catalogReview132Paths().at(2), QStringLiteral("te-cut-length-materials-2026-12.1"), {}, 15)) {
         if (warning) *warning = withDiagnostic(DiagnosticCode::BundledCatalogValidation,
             Tr::tr("A bundled catalog update failed validation.\n%1\n%2").arg(failedPack, packError));
         return {};
@@ -291,7 +301,7 @@ QStringList bundledReviewPaths()
     paths << bundledPro8UpdatePath() << bundledLabelMaterialsPath() << bundledDr25Path()
           << bundledDr25ExpandedPath() << bundledDtmKeyDPath() << bundledLacingPath()
           << bundledCatalogReview124Path() << bundledCatalogReview125Paths() << bundledDtmBootOptionsPath()
-          << bundledCatalogReview128Paths() << radlokPackPath() << catalogReview130Paths();
+          << bundledCatalogReview128Paths() << radlokPackPath() << catalogReview130Paths() << catalogReview132Paths();
     return paths;
 }
 

@@ -26,6 +26,91 @@ class TestCatalogCsv : public QObject
     Q_OBJECT
 
 private slots:
+    void personalCatalogNamesRetainExactIdentity()
+    {
+        QJsonObject a{{u"schemaVersion"_s, 1}, {u"manufacturer"_s, u"Fixture maker"_s},
+            {u"partNumber"_s, u"SE-01-A"_s}, {u"category"_s, u"connectors"_s}, {u"type"_s, u"connector"_s},
+            {u"verification"_s, u"source-backed"_s}, {u"locked"_s, true}, {u"keyCode"_s, u"A"_s}};
+        auto b = a;
+        b[u"partNumber"] = u"SE-01-B"_s;
+        b[u"keyCode"] = u"B"_s;
+        Library stock;
+        stock.catalogParts = {a, b};
+        ConnectorPart nativeConnector{u"Native-1"_s, u"Fixture maker"_s};
+        nativeConnector.cavityLabels = {u"1"_s};
+        stock.connectorParts = {nativeConnector};
+        const auto native = cat::records(stock).back();
+        Library named = stock;
+        cat::setUserLabel(named, a, u"S54 PPS"_s);
+        cat::setUserLabel(named, native, u"Native workshop"_s);
+        for (const auto &query : {u"pps s54"_s, u"S54, pps"_s, u"pp s5"_s, u"SE-01-A PPS"_s, u"fixture s54"_s})
+            QVERIFY2(cat::searchRelevance(cat::withUserLabel(named, a), query), qPrintable(query));
+        QVERIFY(cat::searchRelevance(cat::withUserLabel(named, a), u"SE-01-A"_s) == 0);
+        QVERIFY(!cat::searchRelevance(cat::withUserLabel(named, b), u"S54"_s));
+        QCOMPARE(named.catalogParts, stock.catalogParts);
+        QVERIFY(deserializeLibrary(serializeLibrary(named), nullptr) == named);
+        const auto ownCsv = cat::exportCsv(named);
+        const auto preview = cat::previewCsv(ownCsv, stock);
+        QVERIFY(preview.error.isEmpty());
+        QVERIFY(preview.rows.front().userLabelOnly && preview.rows.front().change == cat::Change::Conflict);
+        QVERIFY2(preview.rows.back().userLabelOnly, qPrintable(preview.rows.back().message));
+        QCOMPARE(cat::apply(stock, preview), stock);
+        const auto accepted = cat::apply(stock, preview, {preview.rows.front().line, preview.rows.back().line});
+        QCOMPARE(accepted, named);
+        for (const auto &row : cat::previewCsv(ownCsv, accepted).rows) QCOMPARE(row.change, cat::Change::Duplicate);
+
+        auto revision = b;
+        revision[u"locked"] = false;
+        named.catalogParts[1] = revision;
+        cat::setUserLabel(named, revision, u"S54 PPS"_s);
+        revision[u"description"] = u"Updated technical reference"_s;
+        Library update;
+        update.catalogParts = {revision};
+        const auto factory = cat::previewCsv(cat::exportCsv(update), named, false);
+        QCOMPARE(factory.rows.front().change, cat::Change::Conflict);
+        const auto newer = cat::apply(named, factory, {factory.rows.front().line});
+        QCOMPARE(cat::withUserLabel(newer, revision).value(u"userLabel").toString(), u"S54 PPS"_s);
+        QCOMPARE(newer.catalogParts[1], revision);
+
+        cat::setUserLabel(named, a, {});
+        auto older = a;
+        older[u"userLabel"] = u"Legacy label"_s;
+        QVERIFY(cat::withUserLabel(named, older).value(u"userLabel").isUndefined());
+        QCOMPARE(cat::withUserLabel(named, b).value(u"userLabel").toString(), u"S54 PPS"_s);
+    }
+
+    void terminationAndLinedShrinkSearch()
+    {
+        const QJsonObject ring{{u"category"_s, u"crimp-terminations"_s}, {u"type"_s, u"ring"_s},
+            {u"partNumber"_s, u"60771-2"_s}, {u"details"_s, QJsonObject{{u"studSize"_s, u"#8 / M4"_s}}}};
+        for (const auto &query : {u"ring terminals"_s, u"RING TERMINAL"_s, u"terminals, ring"_s,
+                                  u"eyelet"_s, u"ring lug"_s, u"crimp terminals"_s, u"M4 eyelets"_s})
+            QVERIFY2(cat::searchRelevance(ring, query), qPrintable(query));
+        QVERIFY(cat::searchRelevance(ring, u"60771-2"_s) == 0);
+        QJsonObject other{{u"category"_s, u"connectors"_s}, {u"type"_s, u"connector"_s},
+            {u"notes"_s, u"General wiring terminals"_s}};
+        QVERIFY(!cat::searchRelevance(other, u"ring terminals"_s));
+        other[u"notes"] = u"O-ring seal with crimp terminals"_s;
+        QVERIFY(!cat::searchRelevance(other, u"ring terminals"_s));
+        other[u"notes"] = u"Used with ring terminals"_s;
+        QVERIFY(cat::searchRelevance(other, u"ring terminals"_s));
+        other[u"notes"] = u"General wiring terminals"_s;
+        other[u"userLabel"] = u"ring terminals"_s;
+        QVERIFY(cat::searchRelevance(other, u"ring terminals"_s));
+
+        QJsonObject tubing{{u"category"_s, u"heat-shrink"_s}, {u"type"_s, u"shrink-tubing"_s},
+            {u"manufacturer"_s, u"TE Connectivity"_s}, {u"partNumber"_s, u"NB12034001"_s},
+            {u"family"_s, u"RAYCHEM ATUM"_s}, {u"construction"_s, u"Dual wall"_s},
+            {u"description"_s, u"ATUM-9/3-0-SP black adhesive-lined heat shrink"_s}};
+        for (const auto &query : {u"glueline"_s, u"GLUE LINED"_s, u"dual-wall"_s, u"adhesive lined"_s,
+                                  u"glueline, atum"_s})
+            QVERIFY2(cat::searchRelevance(tubing, query), qPrintable(query));
+        tubing[u"partNumber"] = u"OTHER"_s;
+        tubing[u"description"] = u"Dual-wall tubing"_s;
+        QVERIFY(!cat::searchRelevance(tubing, u"glueline"_s));
+        QVERIFY(cat::searchRelevance(tubing, u"dual-wall"_s));
+    }
+
     void orderingPrefixesKeepLeadingZeros()
     {
         const auto part = [](const QString &number, const QString &family, int count, const QString &contacts) {
