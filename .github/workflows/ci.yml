@@ -17,6 +17,10 @@ on:
           - macos-15
           - macos-15-intel
         default: macos-15
+      macos_only:
+        description: 'Run only the macOS application build and tests'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -63,17 +67,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - name: Linux
-            os: ubuntu-24.04
-            qt_arch: linux_gcc_64
-          - name: Windows
-            os: windows-2022
-            qt_arch: win64_msvc2022_64
-          - name: macOS
-            os: ${{ inputs.macos_runner || 'macos-15' }}
-            qt_arch: clang_64
-    runs-on: ${{ matrix.os }}
+        name: ${{ fromJSON(inputs.macos_only && '["macOS"]' || '["Linux","Windows","macOS"]') }}
+    runs-on: >-
+      ${{ matrix.name == 'Windows' && 'windows-2022' ||
+          matrix.name == 'Linux' && 'ubuntu-24.04' ||
+          inputs.macos_runner || 'macos-15' }}
     defaults:
       run:
         shell: bash
@@ -82,7 +80,9 @@ jobs:
       - uses: jurplel/install-qt-action@v4
         with:
           version: '6.8.3'
-          arch: ${{ matrix.qt_arch }}
+          arch: >-
+            ${{ matrix.name == 'Windows' && 'win64_msvc2022_64' ||
+                matrix.name == 'Linux' && 'linux_gcc_64' || 'clang_64' }}
           cache: true
       - uses: lukka/get-cmake@latest
       - if: runner.os == 'Windows'
