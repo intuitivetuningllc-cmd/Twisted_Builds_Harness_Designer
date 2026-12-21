@@ -1,0 +1,17 @@
+Version,Keypad,Harness mate,Pin,Color,Base function,Wire-side row,Wire-side column
+Both,DT04-4P,DT06-4S,1,Blue,CAN L,1,Left
+Both,DT04-4P,DT06-4S,2,White,CAN H,2,Left
+Both,DT04-4P,DT06-4S,3,Black,Battery negative,2,Right
+Both,DT04-4P,DT06-4S,4,Red,VBAT 12–24 V,1,Right
+B,DTM04-6P,DTM06-6S,1,Red,+5 V,1,Left
+B,DTM04-6P,DTM06-6S,2,Yellow,IN0,2,Left
+B,DTM04-6P,DTM06-6S,3,Blue,IN1,3,Left
+B,DTM04-6P,DTM06-6S,4,Grey,IN2,3,Right
+B,DTM04-6P,DTM06-6S,5,Green,IN3,2,Right
+B,DTM04-6P,DTM06-6S,6,Black,GND,1,Right
+A,39-01-3069,39-01-2065,1,Red,+5 V,,
+A,39-01-3069,39-01-2065,2,Yellow,IN0,,
+A,39-01-3069,39-01-2065,3,Blue,IN1,,
+A,39-01-3069,39-01-2065,4,Grey,IN2,,
+A,39-01-3069,39-01-2065,5,Green,IN3,,
+A,39-01-3069,39-01-2065,6,Black,GND,,

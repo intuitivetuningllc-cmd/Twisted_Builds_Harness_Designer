@@ -249,10 +249,30 @@ static Library composeDefaultLibrary(QString *warning)
              QStringLiteral("8STA61608SE"), QStringLiteral("8STA61620PN"), QStringLiteral("8STA61622SN"),
              QStringLiteral("8STA61818PN"), QStringLiteral("8STA61828PN"), QStringLiteral("8STA61835SN"),
              QStringLiteral("8STA71818PB"), QStringLiteral("SSB-26BS-PA66"), QStringLiteral("SSB-34BS-PA66"),
-             QStringLiteral("0462-203-12141")}, 115)) {
+             QStringLiteral("0462-203-12141")}, 115)
+        || !appendReviewedPack(QStringLiteral(":/catalog/updates/keypad15-1-42.json"),
+                               QStringLiteral("keypad15-1-42.1"), {}, 2)) {
         if (warning) *warning = withDiagnostic(DiagnosticCode::BundledCatalogValidation,
             Tr::tr("A bundled catalog update failed validation.\n%1\n%2").arg(failedPack, packError));
         return {};
+    }
+    // Application reference only. Keep generic DT/DTM cavity assignments unchanged.
+    for (auto &part : library.catalogParts) {
+        if (part.value(u"manufacturer").toString() != u"TE Connectivity"
+            || part.value(u"type").toString() != u"connector")
+            continue;
+        const auto pn = part.value(u"partNumber").toString();
+        const bool can = pn == u"DT04-4P" || pn == u"DT06-4S";
+        if (!can && pn != u"DTM04-6P" && pn != u"DTM06-6S")
+            continue;
+        auto aliases = part.value(u"applicationAliases").toArray();
+        const QString label = QStringLiteral("ECUMaster 15 position CAN keyboard rotary keypad PKP-3500-SI-MT");
+        aliases.append(label + (can ? QStringLiteral(" CAN power") : QStringLiteral(" B analog inputs")));
+        part[u"applicationAliases"] = aliases;
+        const auto mapping = can ? QStringLiteral("1 Blue CAN L / 2 White CAN H / 3 Black Battery negative / 4 Red VBAT 12–24 V")
+                                 : QStringLiteral("B • 1 Red +5 V / 2 Yellow IN0 / 3 Blue IN1 / 4 Grey IN2 / 5 Green IN3 / 6 Black GND");
+        part[u"description"] = part.value(u"description").toString()
+            + QStringLiteral(" • ECUMaster 15 rotary by pin number • ") + mapping;
     }
     return library;
 }
