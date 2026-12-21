@@ -1,0 +1,361 @@
+{
+  "catalogPackVersion": "keypad15-amphenol-1-42.1",
+  "catalogParts": [
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Amphenol Sine Systems",
+      "manufacturerAliases": [
+        "Amphenol"
+      ],
+      "partNumber": "AT04-4P",
+      "family": "AT",
+      "contacts": "male",
+      "cavityCount": 4,
+      "cavities": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "purchaseUnit": "each",
+      "applicationAliases": [
+        "ECUMaster 15 position CAN keyboard rotary keypad",
+        "PKP-3500-SI-MT B",
+        "CAN power"
+      ],
+      "description": "Keypad pigtail • ECUMaster 15 rotary standard by pin • 1 Blue CAN L / 2 White CAN H / 3 Black Battery negative / 4 Red VBAT 12–24 V",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "title": "Amphenol Sine AT04-4P",
+          "kind": "other",
+          "authority": "manufacturer",
+          "url": "https://www.amphenol-sine.com/at04-4p-4-way-receptacle-male-comparable-to-pn-dt04-4p_p_216.html",
+          "locator": "Product specifications and mating part"
+        },
+        {
+          "title": "ECUMaster 15-position keyboard",
+          "kind": "other",
+          "authority": "application",
+          "url": "https://cdn.shopify.com/s/files/1/2198/3111/files/15-Pos_Drawings_1.pdf?v=1747320958",
+          "locator": "Standard pin table, page 1. Verify variant."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "Amphenol Sine Systems",
+          "partNumber": "AT06-4S",
+          "kind": "connector",
+          "sourceIndex": 0
+        }
+      ],
+      "details": {
+        "contactSize": 16,
+        "wedgePartNumber": "AW4P",
+        "applicationPinout": [
+          {
+            "position": 1,
+            "color": "Blue",
+            "function": "CAN L"
+          },
+          {
+            "position": 2,
+            "color": "White",
+            "function": "CAN H"
+          },
+          {
+            "position": 3,
+            "color": "Black",
+            "function": "Battery negative"
+          },
+          {
+            "position": 4,
+            "color": "Red",
+            "function": "VBAT 12–24 V"
+          }
+        ],
+        "keypadWireSideRows": [
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Amphenol Sine Systems",
+      "manufacturerAliases": [
+        "Amphenol"
+      ],
+      "partNumber": "AT06-4S",
+      "family": "AT",
+      "contacts": "female",
+      "cavityCount": 4,
+      "cavities": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "purchaseUnit": "each",
+      "applicationAliases": [
+        "ECUMaster 15 position CAN keyboard rotary keypad",
+        "PKP-3500-SI-MT B",
+        "CAN power"
+      ],
+      "description": "Harness mate • ECUMaster 15 rotary standard by pin • 1 Blue CAN L / 2 White CAN H / 3 Black Battery negative / 4 Red VBAT 12–24 V",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "title": "Amphenol Sine AT06-4S",
+          "kind": "other",
+          "authority": "manufacturer",
+          "url": "https://www.amphenol-sine.com/AT06-4S-4-Way-Plug-Female-Comparable-to-PN-DT06-4S_p_104.html",
+          "locator": "Product specifications and mating part"
+        },
+        {
+          "title": "ECUMaster 15-position keyboard",
+          "kind": "other",
+          "authority": "application",
+          "url": "https://cdn.shopify.com/s/files/1/2198/3111/files/15-Pos_Drawings_1.pdf?v=1747320958",
+          "locator": "Standard pin table, page 1. Verify variant."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "Amphenol Sine Systems",
+          "partNumber": "AT04-4P",
+          "kind": "connector",
+          "sourceIndex": 0
+        }
+      ],
+      "details": {
+        "contactSize": 16,
+        "wedgePartNumber": "AW4S",
+        "applicationPinout": [
+          {
+            "position": 1,
+            "color": "Blue",
+            "function": "CAN L"
+          },
+          {
+            "position": 2,
+            "color": "White",
+            "function": "CAN H"
+          },
+          {
+            "position": 3,
+            "color": "Black",
+            "function": "Battery negative"
+          },
+          {
+            "position": 4,
+            "color": "Red",
+            "function": "VBAT 12–24 V"
+          }
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Amphenol Sine Systems",
+      "manufacturerAliases": [
+        "Amphenol"
+      ],
+      "partNumber": "ATM04-6P",
+      "family": "ATM",
+      "contacts": "male",
+      "cavityCount": 6,
+      "cavities": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "purchaseUnit": "each",
+      "applicationAliases": [
+        "ECUMaster 15 position CAN keyboard rotary keypad",
+        "PKP-3500-SI-MT B",
+        "Analog inputs IN0 IN1 IN2 IN3"
+      ],
+      "description": "Keypad pigtail • ECUMaster 15 rotary standard by pin • 1 Red +5 V / 2 Yellow IN0 / 3 Blue IN1 / 4 Grey IN2 / 5 Green IN3 / 6 Black GND",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "title": "Amphenol Sine ATM04-6P",
+          "kind": "other",
+          "authority": "manufacturer",
+          "url": "https://www.amphenol-sine.com/ATM04-6P-6-Way-Receptacle-Male-Comparable-to-PN-DTM04-6P_p_384.html",
+          "locator": "Product specifications and mating part"
+        },
+        {
+          "title": "ECUMaster 15-position keyboard",
+          "kind": "other",
+          "authority": "application",
+          "url": "https://cdn.shopify.com/s/files/1/2198/3111/files/15-Pos_Drawings_1.pdf?v=1747320958",
+          "locator": "Standard pin table, page 1. Verify variant."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "Amphenol Sine Systems",
+          "partNumber": "ATM06-6S",
+          "kind": "connector",
+          "sourceIndex": 0
+        }
+      ],
+      "details": {
+        "contactSize": 20,
+        "wedgePartNumber": "AWM-6P",
+        "applicationPinout": [
+          {
+            "position": 1,
+            "color": "Red",
+            "function": "+5 V"
+          },
+          {
+            "position": 2,
+            "color": "Yellow",
+            "function": "IN0"
+          },
+          {
+            "position": 3,
+            "color": "Blue",
+            "function": "IN1"
+          },
+          {
+            "position": 4,
+            "color": "Grey",
+            "function": "IN2"
+          },
+          {
+            "position": 5,
+            "color": "Green",
+            "function": "IN3"
+          },
+          {
+            "position": 6,
+            "color": "Black",
+            "function": "GND"
+          }
+        ],
+        "keypadWireSideRows": [
+          [
+            1,
+            6
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Amphenol Sine Systems",
+      "manufacturerAliases": [
+        "Amphenol"
+      ],
+      "partNumber": "ATM06-6S",
+      "family": "ATM",
+      "contacts": "female",
+      "cavityCount": 6,
+      "cavities": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "purchaseUnit": "each",
+      "applicationAliases": [
+        "ECUMaster 15 position CAN keyboard rotary keypad",
+        "PKP-3500-SI-MT B",
+        "Analog inputs IN0 IN1 IN2 IN3"
+      ],
+      "description": "Harness mate • ECUMaster 15 rotary standard by pin • 1 Red +5 V / 2 Yellow IN0 / 3 Blue IN1 / 4 Grey IN2 / 5 Green IN3 / 6 Black GND",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "title": "Amphenol Sine ATM06-6S",
+          "kind": "other",
+          "authority": "manufacturer",
+          "url": "https://www.amphenol-sine.com/ATM06-6S-6-Way-Plug-Female-Comparable-to-PN-DTM06-6S_p_324.html",
+          "locator": "Product specifications and mating part"
+        },
+        {
+          "title": "ECUMaster 15-position keyboard",
+          "kind": "other",
+          "authority": "application",
+          "url": "https://cdn.shopify.com/s/files/1/2198/3111/files/15-Pos_Drawings_1.pdf?v=1747320958",
+          "locator": "Standard pin table, page 1. Verify variant."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "Amphenol Sine Systems",
+          "partNumber": "ATM04-6P",
+          "kind": "connector",
+          "sourceIndex": 0
+        }
+      ],
+      "details": {
+        "contactSize": 20,
+        "wedgePartNumber": "AWM-6S",
+        "applicationPinout": [
+          {
+            "position": 1,
+            "color": "Red",
+            "function": "+5 V"
+          },
+          {
+            "position": 2,
+            "color": "Yellow",
+            "function": "IN0"
+          },
+          {
+            "position": 3,
+            "color": "Blue",
+            "function": "IN1"
+          },
+          {
+            "position": 4,
+            "color": "Grey",
+            "function": "IN2"
+          },
+          {
+            "position": 5,
+            "color": "Green",
+            "function": "IN3"
+          },
+          {
+            "position": 6,
+            "color": "Black",
+            "function": "GND"
+          }
+        ]
+      }
+    }
+  ]
+}

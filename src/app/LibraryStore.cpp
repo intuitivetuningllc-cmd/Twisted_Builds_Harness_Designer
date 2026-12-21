@@ -251,7 +251,9 @@ static Library composeDefaultLibrary(QString *warning)
              QStringLiteral("8STA71818PB"), QStringLiteral("SSB-26BS-PA66"), QStringLiteral("SSB-34BS-PA66"),
              QStringLiteral("0462-203-12141")}, 115)
         || !appendReviewedPack(QStringLiteral(":/catalog/updates/keypad15-1-42.json"),
-                               QStringLiteral("keypad15-1-42.1"), {}, 2)) {
+                               QStringLiteral("keypad15-1-42.1"), {}, 2)
+        || !appendReviewedPack(QStringLiteral(":/catalog/updates/keypad15-amphenol-1-42.json"),
+                               QStringLiteral("keypad15-amphenol-1-42.1"), {}, 4)) {
         if (warning) *warning = withDiagnostic(DiagnosticCode::BundledCatalogValidation,
             Tr::tr("A bundled catalog update failed validation.\n%1\n%2").arg(failedPack, packError));
         return {};

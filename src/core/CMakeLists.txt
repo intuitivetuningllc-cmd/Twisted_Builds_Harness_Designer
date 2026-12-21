@@ -31,7 +31,8 @@ qt_add_resources(tbh_core "device_library"
     PREFIX "/device-library" BASE "${PROJECT_SOURCE_DIR}/resources/device-library"
     FILES "${PROJECT_SOURCE_DIR}/resources/device-library/ecumaster-emu-pro-8-v1.json"
           "${PROJECT_SOURCE_DIR}/resources/device-library/ecumaster.keypad15-a.json"
-          "${PROJECT_SOURCE_DIR}/resources/device-library/ecumaster.keypad15-b.json")
+          "${PROJECT_SOURCE_DIR}/resources/device-library/ecumaster.keypad15-b.json"
+          "${PROJECT_SOURCE_DIR}/resources/device-library/ecumaster.keypad15-amphenol.json")
 target_include_directories(tbh_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(tbh_core PUBLIC Qt6::Core PRIVATE tbh_miniz)
 target_compile_definitions(tbh_core PUBLIC TBH_APP_VERSION="${PROJECT_VERSION}")

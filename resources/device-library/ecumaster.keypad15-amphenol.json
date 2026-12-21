@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "id": "ecumaster.keypad15-amphenol",
+  "definitionVersion": 1,
+  "manufacturer": "ECUMaster",
+  "name": "15-position CAN keyboard • Amphenol AT04-4P and ATM04-6P",
+  "source": {
+    "title": "15-Pos_Drawings_1 • signal assignments only",
+    "url": "https://cdn.shopify.com/s/files/1/2198/3111/files/15-Pos_Drawings_1.pdf?v=1747320958",
+    "revision": "Undated revision, file creation date",
+    "revisionDate": "2025-05-05",
+    "sha256": "d71b9bf11db95dbcb891e7cae9ed6925056a1f3537dccce8fe98680c76a19ad4",
+    "housingPage": 1,
+    "revisionPage": 1
+  },
+  "connectors": [
+    {
+      "role": "C",
+      "housing": {
+        "manufacturer": "Amphenol Sine Systems",
+        "partNumber": "AT04-4P"
+      },
+      "positionCount": 4,
+      "functionPage": 1,
+      "pins": [
+        {
+          "position": 1,
+          "baseFunction": "CAN L"
+        },
+        {
+          "position": 2,
+          "baseFunction": "CAN H"
+        },
+        {
+          "position": 3,
+          "baseFunction": "Battery negative"
+        },
+        {
+          "position": 4,
+          "baseFunction": "VBAT 12–24 V"
+        }
+      ]
+    },
+    {
+      "role": "I",
+      "housing": {
+        "manufacturer": "Amphenol Sine Systems",
+        "partNumber": "ATM04-6P"
+      },
+      "positionCount": 6,
+      "functionPage": 1,
+      "pins": [
+        {
+          "position": 1,
+          "baseFunction": "+5 V"
+        },
+        {
+          "position": 2,
+          "baseFunction": "IN0"
+        },
+        {
+          "position": 3,
+          "baseFunction": "IN1"
+        },
+        {
+          "position": 4,
+          "baseFunction": "IN2"
+        },
+        {
+          "position": 5,
+          "baseFunction": "IN3"
+        },
+        {
+          "position": 6,
+          "baseFunction": "GND"
+        }
+      ]
+    }
+  ]
+}
