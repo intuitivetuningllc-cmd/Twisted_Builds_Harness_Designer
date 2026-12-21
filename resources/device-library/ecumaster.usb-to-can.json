@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "id": "ecumaster.usb-to-can",
+  "definitionVersion": 1,
+  "manufacturer": "ECUMaster",
+  "name": "USB to CAN",
+  "source": {
+    "title": "USB to CAN manual • USB contact numbers follow USB 2.0 Table 6-1",
+    "url": "https://www.ecumaster.com/files/USBtoCAN/USBtoCAN_Manual.pdf",
+    "revision": "2.1",
+    "revisionDate": "2025-02-05",
+    "sha256": "80fd91d628630986c2e072ca956e39106b757adc58851be8ec4871d4529cafba",
+    "housingPage": 4,
+    "revisionPage": 1
+  },
+  "connectors": [
+    {
+      "role": "C",
+      "housing": {
+        "manufacturer": "Twisted Builds",
+        "partNumber": "TB-REF-UTC-DE9-PORT"
+      },
+      "positionCount": 9,
+      "functionPage": 5,
+      "pins": [
+        {
+          "position": 1,
+          "baseFunction": "+5 V output"
+        },
+        {
+          "position": 2,
+          "baseFunction": "CAN Low"
+        },
+        {
+          "position": 3,
+          "baseFunction": "GND"
+        },
+        {
+          "position": 4,
+          "baseFunction": "Unassigned"
+        },
+        {
+          "position": 5,
+          "baseFunction": "Unassigned"
+        },
+        {
+          "position": 6,
+          "baseFunction": "GND"
+        },
+        {
+          "position": 7,
+          "baseFunction": "CAN High"
+        },
+        {
+          "position": 8,
+          "baseFunction": "Unassigned"
+        },
+        {
+          "position": 9,
+          "baseFunction": "+5 V output"
+        }
+      ]
+    },
+    {
+      "role": "U",
+      "housing": {
+        "manufacturer": "Twisted Builds",
+        "partNumber": "TB-REF-USBB-UTC-PORT"
+      },
+      "positionCount": 4,
+      "functionPage": 4,
+      "pins": [
+        {
+          "position": 1,
+          "baseFunction": "VBUS"
+        },
+        {
+          "position": 2,
+          "baseFunction": "D−"
+        },
+        {
+          "position": 3,
+          "baseFunction": "D+"
+        },
+        {
+          "position": 4,
+          "baseFunction": "GND"
+        }
+      ]
+    }
+  ]
+}

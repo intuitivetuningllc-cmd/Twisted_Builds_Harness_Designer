@@ -253,7 +253,9 @@ static Library composeDefaultLibrary(QString *warning)
         || !appendReviewedPack(QStringLiteral(":/catalog/updates/keypad15-1-42.json"),
                                QStringLiteral("keypad15-1-42.1"), {}, 2)
         || !appendReviewedPack(QStringLiteral(":/catalog/updates/keypad15-amphenol-1-42.json"),
-                               QStringLiteral("keypad15-amphenol-1-42.1"), {}, 4)) {
+                               QStringLiteral("keypad15-amphenol-1-42.1"), {}, 4)
+        || !appendReviewedPack(QStringLiteral(":/catalog/updates/ecumaster-modules-1-43.json"),
+                               QStringLiteral("ecumaster-modules-1-43.1"), {}, 12)) {
         if (warning) *warning = withDiagnostic(DiagnosticCode::BundledCatalogValidation,
             Tr::tr("A bundled catalog update failed validation.\n%1\n%2").arg(failedPack, packError));
         return {};

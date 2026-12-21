@@ -1,0 +1,18 @@
+# Twisted Builds 1.43 • ECUMaster connector add-on
+
+Use **Update library → Import offline pack or CSV** and choose the JSON in resources/catalog/updates. Review all additions and skip any unresolved local conflicts. The CSV is a pin reference only. Search Connectors by module name or mate. The pack includes both sides of six module interfaces. No changes to existing projects, 1.42 keypad data or default terminal selections are intended.
+
+## Reading the pin tables
+
+Use the same contact identifier at both ends. A cable mating face can be mirrored relative to a device face. The CSV follows pin IDs, never left-to-right wire order. TB-REF codes are local interface names only. Do not order them or count device headers as harness purchases. WHPS4CONN is a distributor SKU. No exact installed header supplier codes were established.
+
+- [Dual H-Bridge 8.1](https://www.ecumaster.com/files/devices/h-bridge/h-bridgeManual.pdf#page=6) pp. 4, 6–7. Use the manual diagram regardless of molded numbers. Row A is above B and C, column 1 at left in the manual view. A1 and C2 are signal grounds. B1 and C1 are power grounds. Follow the manual for parallel power and ground connections. Keep C4/C5 unused. FCI 211PC249S8053 is separate from EMU Black 211PC249S8033. The manual lists six 211CC3S2120 and eighteen 211CC2S2160P. Keep the [legacy large terminal phase-out](https://www.tti.com/content/dam/ttiinc/products/PCN/Aptiv/Aptiv-ADC_20250923_013.pdf#page=5) under review. Confirm current terminal, wire and seal suitability before purchase.
+- [EGT 2.1](https://www.ecumaster.com/files/EGT2CAN/EgtToCanManual.pdf#page=4) pp. 3–4. [NC plug, four positions](https://ecumasterusa.com/products/5-position-serial-connector). With the key down the manual plug diagram reads 3, 2 above 4, 1. The viewing side is unspecified. Check molded labels and continuity. The thermocouple illustration runs from 1 at left to 12 at right. Shared negatives are 2, 5, 8 and 11. The manual spells the plug DESGON 5EDGK-3.81-12P. Verify the actual order code and keying before substitution. Use the supplied programming lead.
+- [USBtoCAN 2.1](https://www.ecumaster.com/files/USBtoCAN/USBtoCAN_Manual.pdf#page=5) pp. 4–5. With wide side up the module front reads 1 through 5 over 6 through 9. The female mating face is mirrored. Pins 1 and 9 carry USB +5 V. Do not connect them to battery power. Only pins 2 and 7 are required for CAN communication.
+- [USB 2.0 §6.5.2](https://www.alsa-project.org/files/pub/datasheets/usb/usb_20.pdf#page=122) supplies Type A and B contact names. This describes the four contacts at each device interface. Shield, cable internals and PC-side receptacles are outside the pin count.
+
+## Desktop integration
+
+The incremental patch targets the staged keypad branch at 0c6b577e5d6b585aa7dc1007f314974a47ffb286. Use git apply --check first. Port the additions onto the current desktop source if it differs. Do not replace the current tree. Apply the patch once or copy its resources and port registration manually. Do not install the same pack twice. Run python tests/check_ecumaster143.py and python tests/check_keypad15.py in the source tree.
+
+Device JSON uses numeric ordinals. H-Bridge ordinal 1–8 maps to A1–A8, 9–16 to B1–B8 and 17–24 to C1–C8. Use the exact catalog cavity labels for display and connections. H, C, T and U are internal port roles. Never show H1–H24 as physical labels. Verify role mapping, project persistence, mate navigation, face views, BOM exclusions and import on Windows, Linux and macOS before release. Offline import provides catalog data only. Desktop placement and electrical continuity have not been tested.

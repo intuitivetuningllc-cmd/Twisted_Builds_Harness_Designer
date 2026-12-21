@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "id": "ecumaster.egt8",
+  "definitionVersion": 1,
+  "manufacturer": "ECUMaster",
+  "name": "EGT to CAN 8-channel",
+  "source": {
+    "title": "EGT to CAN 8-channel manual • USB contact numbers follow USB 2.0 Table 6-1",
+    "url": "https://www.ecumaster.com/files/EGT2CAN/EgtToCanManual.pdf",
+    "revision": "2.1",
+    "revisionDate": "2024-07-29",
+    "sha256": "e28dabbb3d5be0d5d0b271d81e5462eec06472e831cffd189c37f3137960e7e1",
+    "housingPage": 3,
+    "revisionPage": 1
+  },
+  "connectors": [
+    {
+      "role": "C",
+      "housing": {
+        "manufacturer": "Twisted Builds",
+        "partNumber": "TB-REF-EGT-NC4-PORT"
+      },
+      "positionCount": 4,
+      "functionPage": 4,
+      "pins": [
+        {
+          "position": 1,
+          "baseFunction": "Ground"
+        },
+        {
+          "position": 2,
+          "baseFunction": "CAN H"
+        },
+        {
+          "position": 3,
+          "baseFunction": "CAN L"
+        },
+        {
+          "position": 4,
+          "baseFunction": "Switched +12 V"
+        }
+      ]
+    },
+    {
+      "role": "T",
+      "housing": {
+        "manufacturer": "Twisted Builds",
+        "partNumber": "TB-REF-EGT-TC12-PORT"
+      },
+      "positionCount": 12,
+      "functionPage": 4,
+      "pins": [
+        {
+          "position": 1,
+          "baseFunction": "Sensor #1 +"
+        },
+        {
+          "position": 2,
+          "baseFunction": "Ground − shared 1/2"
+        },
+        {
+          "position": 3,
+          "baseFunction": "Sensor #2 +"
+        },
+        {
+          "position": 4,
+          "baseFunction": "Sensor #3 +"
+        },
+        {
+          "position": 5,
+          "baseFunction": "Ground − shared 3/4"
+        },
+        {
+          "position": 6,
+          "baseFunction": "Sensor #4 +"
+        },
+        {
+          "position": 7,
+          "baseFunction": "Sensor #5 +"
+        },
+        {
+          "position": 8,
+          "baseFunction": "Ground − shared 5/6"
+        },
+        {
+          "position": 9,
+          "baseFunction": "Sensor #6 +"
+        },
+        {
+          "position": 10,
+          "baseFunction": "Sensor #7 +"
+        },
+        {
+          "position": 11,
+          "baseFunction": "Ground − shared 7/8"
+        },
+        {
+          "position": 12,
+          "baseFunction": "Sensor #8 +"
+        }
+      ]
+    },
+    {
+      "role": "U",
+      "housing": {
+        "manufacturer": "Twisted Builds",
+        "partNumber": "TB-REF-USBA-EGT-PORT"
+      },
+      "positionCount": 4,
+      "functionPage": 3,
+      "pins": [
+        {
+          "position": 1,
+          "baseFunction": "VBUS"
+        },
+        {
+          "position": 2,
+          "baseFunction": "D−"
+        },
+        {
+          "position": 3,
+          "baseFunction": "D+"
+        },
+        {
+          "position": 4,
+          "baseFunction": "GND"
+        }
+      ]
+    }
+  ]
+}

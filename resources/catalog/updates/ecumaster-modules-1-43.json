@@ -1,0 +1,1549 @@
+{
+  "catalogPackVersion": "ecumaster-modules-1-43.1",
+  "catalogParts": [
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Twisted Builds",
+      "partNumber": "TB-REF-DHB24-PORT",
+      "family": "SICMA 24 mixed",
+      "contacts": "male",
+      "cavityCount": 24,
+      "cavities": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B8",
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6",
+        "C7",
+        "C8"
+      ],
+      "applicationAliases": [
+        "ECUMaster Dual H-Bridge",
+        "SICMA 24 mixed",
+        "211PC249S8053",
+        "DHB dual h bridge HBridge",
+        "211PC249S8053",
+        "CAN PWM"
+      ],
+      "description": "ECUMaster Dual H-Bridge • Device • Interface reference only • Use the manual p. 6 drawing even if molded markings differ. Keep C4 and C5 free. Check terminal availability before ordering. • A1 Signal GND / A2 Input 1 / A3 Input 3 / A4 H-Bridge 1 A / A5 H-Bridge 1 B / A6 H-Bridge 2 A / A7 H-Bridge 2 B / A8 VBat / B1 Power GND / B2 Input 2 / B3 Input 4 / B4 H-Bridge 1 A / B5 H-Bridge 1 B / B6 H-Bridge 2 A / B7 H-Bridge 2 B / B8 VBat / C1 Power GND / C2 Signal GND / C3 Sensor +5 V / C4 Unassigned / C5 Unassigned / C6 CAN Low / C7 CAN High / C8 VBat",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "title": "Dual H-Bridge manual",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "documentNumber": "ecumaster.dual-h-bridge manual",
+          "revision": "8.1",
+          "url": "https://www.ecumaster.com/files/devices/h-bridge/h-bridgeManual.pdf#page=6",
+          "locator": "pp. 4, 6–7"
+        },
+        {
+          "title": "FCI gray mixed female",
+          "kind": "other",
+          "authority": "application",
+          "url": "https://www.automotive-connectors.com/en/FCI-211PC249S8053-24-Way-Grey-Female-Sealed-Mixed-Sicma-1.5-2.8-Connector/211PC249S8053",
+          "locator": "24-way gray housing"
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "FCI",
+          "partNumber": "211PC249S8053",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Application pair. TB-REF identifiers are non-orderable."
+        }
+      ],
+      "details": {
+        "identityType": "Interface reference only",
+        "applicationPinout": [
+          {
+            "position": "A1",
+            "function": "Signal GND",
+            "contactWidthMm": 2.8
+          },
+          {
+            "position": "A2",
+            "function": "Input 1",
+            "contactWidthMm": 1.5
+          },
+          {
+            "position": "A3",
+            "function": "Input 3",
+            "contactWidthMm": 1.5
+          },
+          {
+            "position": "A4",
+            "function": "H-Bridge 1 A",
+            "contactWidthMm": 1.5
+          },
+          {
+            "position": "A5",
+            "function": "H-Bridge 1 B",
+            "contactWidthMm": 1.5
+          },
+          {
+            "position": "A6",
+            "function": "H-Bridge 2 A",
+            "contactWidthMm": 1.5
+          },
+          {
+            "position": "A7",
+            "function": "H-Bridge 2 B",
+            "contactWidthMm": 1.5
+          },
+          {
+            "position": "A8",
+            "function": "VBat",
+            "contactWidthMm": 2.8
+          },
+          {
+            "position": "B1",
+            "function": "Power GND",
+            "contactWidthMm": 2.8
+          },
+          {
+            "position": "B2",
+            "function": "Input 2",
+            "contactWidthMm": 1.5
+          },
+          {
+            "position": "B3",
+            "function": "Input 4",
+            "contactWidthMm": 1.5
+          },
+          {
+            "position": "B4",
+            "function": "H-Bridge 1 A",
+            "contactWidthMm": 1.5
+          },
+          {
+            "position": "B5",
+            "function": "H-Bridge 1 B",
+            "contactWidthMm": 1.5
+          },
+          {
+            "position": "B6",
+            "function": "H-Bridge 2 A",
+            "contactWidthMm": 1.5
+          },
+          {
+            "position": "B7",
+            "function": "H-Bridge 2 B",
+            "contactWidthMm": 1.5
+          },
+          {
+            "position": "B8",
+            "function": "VBat",
+            "contactWidthMm": 2.8
+          },
+          {
+            "position": "C1",
+            "function": "Power GND",
+            "contactWidthMm": 2.8
+          },
+          {
+            "position": "C2",
+            "function": "Signal GND",
+            "contactWidthMm": 1.5
+          },
+          {
+            "position": "C3",
+            "function": "Sensor +5 V",
+            "contactWidthMm": 1.5
+          },
+          {
+            "position": "C4",
+            "function": "Unassigned",
+            "contactWidthMm": 1.5
+          },
+          {
+            "position": "C5",
+            "function": "Unassigned",
+            "contactWidthMm": 1.5
+          },
+          {
+            "position": "C6",
+            "function": "CAN Low",
+            "contactWidthMm": 1.5
+          },
+          {
+            "position": "C7",
+            "function": "CAN High",
+            "contactWidthMm": 1.5
+          },
+          {
+            "position": "C8",
+            "function": "VBat",
+            "contactWidthMm": 2.8
+          }
+        ],
+        "application": "Use the manual p. 6 drawing even if molded markings differ. Keep C4 and C5 free. Check terminal availability before ordering.",
+        "deviceId": "ecumaster.dual-h-bridge",
+        "role": "H"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "FCI",
+      "partNumber": "211PC249S8053",
+      "family": "SICMA 24 mixed",
+      "contacts": "female",
+      "cavityCount": 24,
+      "cavities": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B8",
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6",
+        "C7",
+        "C8"
+      ],
+      "applicationAliases": [
+        "ECUMaster Dual H-Bridge",
+        "SICMA 24 mixed",
+        "TB-REF-DHB24-PORT",
+        "DHB dual h bridge HBridge",
+        "211PC249S8053",
+        "CAN PWM"
+      ],
+      "description": "ECUMaster Dual H-Bridge • Cable • Manufacturer part • Use the manual p. 6 drawing even if molded markings differ. Keep C4 and C5 free. Check terminal availability before ordering. • A1 Signal GND / A2 Input 1 / A3 Input 3 / A4 H-Bridge 1 A / A5 H-Bridge 1 B / A6 H-Bridge 2 A / A7 H-Bridge 2 B / A8 VBat / B1 Power GND / B2 Input 2 / B3 Input 4 / B4 H-Bridge 1 A / B5 H-Bridge 1 B / B6 H-Bridge 2 A / B7 H-Bridge 2 B / B8 VBat / C1 Power GND / C2 Signal GND / C3 Sensor +5 V / C4 Unassigned / C5 Unassigned / C6 CAN Low / C7 CAN High / C8 VBat",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "title": "Dual H-Bridge manual",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "documentNumber": "ecumaster.dual-h-bridge manual",
+          "revision": "8.1",
+          "url": "https://www.ecumaster.com/files/devices/h-bridge/h-bridgeManual.pdf#page=6",
+          "locator": "pp. 4, 6–7"
+        },
+        {
+          "title": "FCI gray mixed female",
+          "kind": "other",
+          "authority": "application",
+          "url": "https://www.automotive-connectors.com/en/FCI-211PC249S8053-24-Way-Grey-Female-Sealed-Mixed-Sicma-1.5-2.8-Connector/211PC249S8053",
+          "locator": "24-way gray housing"
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "Twisted Builds",
+          "partNumber": "TB-REF-DHB24-PORT",
+          "kind": "header",
+          "sourceIndex": 0,
+          "notes": "Application pair. TB-REF identifiers are non-orderable."
+        }
+      ],
+      "details": {
+        "identityType": "Manufacturer part",
+        "applicationPinout": [
+          {
+            "position": "A1",
+            "function": "Signal GND",
+            "contactWidthMm": 2.8
+          },
+          {
+            "position": "A2",
+            "function": "Input 1",
+            "contactWidthMm": 1.5
+          },
+          {
+            "position": "A3",
+            "function": "Input 3",
+            "contactWidthMm": 1.5
+          },
+          {
+            "position": "A4",
+            "function": "H-Bridge 1 A",
+            "contactWidthMm": 1.5
+          },
+          {
+            "position": "A5",
+            "function": "H-Bridge 1 B",
+            "contactWidthMm": 1.5
+          },
+          {
+            "position": "A6",
+            "function": "H-Bridge 2 A",
+            "contactWidthMm": 1.5
+          },
+          {
+            "position": "A7",
+            "function": "H-Bridge 2 B",
+            "contactWidthMm": 1.5
+          },
+          {
+            "position": "A8",
+            "function": "VBat",
+            "contactWidthMm": 2.8
+          },
+          {
+            "position": "B1",
+            "function": "Power GND",
+            "contactWidthMm": 2.8
+          },
+          {
+            "position": "B2",
+            "function": "Input 2",
+            "contactWidthMm": 1.5
+          },
+          {
+            "position": "B3",
+            "function": "Input 4",
+            "contactWidthMm": 1.5
+          },
+          {
+            "position": "B4",
+            "function": "H-Bridge 1 A",
+            "contactWidthMm": 1.5
+          },
+          {
+            "position": "B5",
+            "function": "H-Bridge 1 B",
+            "contactWidthMm": 1.5
+          },
+          {
+            "position": "B6",
+            "function": "H-Bridge 2 A",
+            "contactWidthMm": 1.5
+          },
+          {
+            "position": "B7",
+            "function": "H-Bridge 2 B",
+            "contactWidthMm": 1.5
+          },
+          {
+            "position": "B8",
+            "function": "VBat",
+            "contactWidthMm": 2.8
+          },
+          {
+            "position": "C1",
+            "function": "Power GND",
+            "contactWidthMm": 2.8
+          },
+          {
+            "position": "C2",
+            "function": "Signal GND",
+            "contactWidthMm": 1.5
+          },
+          {
+            "position": "C3",
+            "function": "Sensor +5 V",
+            "contactWidthMm": 1.5
+          },
+          {
+            "position": "C4",
+            "function": "Unassigned",
+            "contactWidthMm": 1.5
+          },
+          {
+            "position": "C5",
+            "function": "Unassigned",
+            "contactWidthMm": 1.5
+          },
+          {
+            "position": "C6",
+            "function": "CAN Low",
+            "contactWidthMm": 1.5
+          },
+          {
+            "position": "C7",
+            "function": "CAN High",
+            "contactWidthMm": 1.5
+          },
+          {
+            "position": "C8",
+            "function": "VBat",
+            "contactWidthMm": 2.8
+          }
+        ],
+        "application": "Use the manual p. 6 drawing even if molded markings differ. Keep C4 and C5 free. Check terminal availability before ordering.",
+        "deviceId": "ecumaster.dual-h-bridge",
+        "role": "H",
+        "manualTerminalQuantities": {
+          "211CC3S2120": 6,
+          "211CC2S2160P": 18
+        },
+        "automaticTerminalSelection": false
+      },
+      "color": "Gray",
+      "manufacturerAliases": [
+        "Aptiv",
+        "Delphi"
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Twisted Builds",
+      "partNumber": "TB-REF-EGT-NC4-PORT",
+      "family": "NC 4-pin circular",
+      "contacts": "male",
+      "cavityCount": 4,
+      "cavities": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "applicationAliases": [
+        "ECUMaster EGT to CAN 8-channel",
+        "NC 4-pin circular",
+        "WHPS4CONN",
+        "EGT8 EGT2CAN",
+        "WHPS4CONN",
+        "serial 4 power CAN"
+      ],
+      "description": "ECUMaster EGT to CAN 8-channel • Device • Interface reference only • Use the four-position EGT variant. Check the plug view on page 4 before soldering. • 1 Ground / 2 CAN H / 3 CAN L / 4 Switched +12 V",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "title": "EGT to CAN 8-channel manual",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "documentNumber": "ecumaster.egt8 manual",
+          "revision": "2.1",
+          "url": "https://www.ecumaster.com/files/EGT2CAN/EgtToCanManual.pdf#page=4",
+          "locator": "pp. 3–4"
+        },
+        {
+          "title": "ECUMaster USA serial connector",
+          "kind": "other",
+          "authority": "application",
+          "url": "https://ecumasterusa.com/products/5-position-serial-connector",
+          "locator": "4-position EGT to CAN variant, supplier SKU WHPS4CONN"
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "ECUMaster USA",
+          "partNumber": "WHPS4CONN",
+          "kind": "connector",
+          "sourceIndex": 1,
+          "notes": "Application pair. TB-REF identifiers are non-orderable."
+        }
+      ],
+      "details": {
+        "identityType": "Interface reference only",
+        "applicationPinout": [
+          {
+            "position": 1,
+            "function": "Ground"
+          },
+          {
+            "position": 2,
+            "function": "CAN H"
+          },
+          {
+            "position": 3,
+            "function": "CAN L"
+          },
+          {
+            "position": 4,
+            "function": "Switched +12 V"
+          }
+        ],
+        "application": "Use the four-position EGT variant. Check the plug view on page 4 before soldering.",
+        "deviceId": "ecumaster.egt8",
+        "role": "C",
+        "manualPlugDiagram": {
+          "key": "bottom",
+          "rows": [
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              1
+            ]
+          ],
+          "view": "Manual plug diagram only. Viewing side unspecified."
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "ECUMaster USA",
+      "partNumber": "WHPS4CONN",
+      "family": "NC 4-pin circular",
+      "contacts": "female",
+      "cavityCount": 4,
+      "cavities": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "applicationAliases": [
+        "ECUMaster EGT to CAN 8-channel",
+        "NC 4-pin circular",
+        "TB-REF-EGT-NC4-PORT",
+        "EGT8 EGT2CAN",
+        "WHPS4CONN",
+        "serial 4 power CAN"
+      ],
+      "description": "ECUMaster EGT to CAN 8-channel • Cable • Supplier SKU • Use the four-position EGT variant. Check the plug view on page 4 before soldering. • 1 Ground / 2 CAN H / 3 CAN L / 4 Switched +12 V",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "title": "EGT to CAN 8-channel manual",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "documentNumber": "ecumaster.egt8 manual",
+          "revision": "2.1",
+          "url": "https://www.ecumaster.com/files/EGT2CAN/EgtToCanManual.pdf#page=4",
+          "locator": "pp. 3–4"
+        },
+        {
+          "title": "ECUMaster USA serial connector",
+          "kind": "other",
+          "authority": "application",
+          "url": "https://ecumasterusa.com/products/5-position-serial-connector",
+          "locator": "4-position EGT to CAN variant, supplier SKU WHPS4CONN"
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "Twisted Builds",
+          "partNumber": "TB-REF-EGT-NC4-PORT",
+          "kind": "header",
+          "sourceIndex": 1,
+          "notes": "Application pair. TB-REF identifiers are non-orderable."
+        }
+      ],
+      "details": {
+        "identityType": "Supplier SKU",
+        "applicationPinout": [
+          {
+            "position": 1,
+            "function": "Ground"
+          },
+          {
+            "position": 2,
+            "function": "CAN H"
+          },
+          {
+            "position": 3,
+            "function": "CAN L"
+          },
+          {
+            "position": 4,
+            "function": "Switched +12 V"
+          }
+        ],
+        "application": "Use the four-position EGT variant. Check the plug view on page 4 before soldering.",
+        "deviceId": "ecumaster.egt8",
+        "role": "C",
+        "manualPlugDiagram": {
+          "key": "bottom",
+          "rows": [
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              1
+            ]
+          ],
+          "view": "Manual plug diagram only. Viewing side unspecified."
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Twisted Builds",
+      "partNumber": "TB-REF-EGT-TC12-PORT",
+      "family": "3.81 mm 12-way pluggable terminal",
+      "contacts": "male",
+      "cavityCount": 12,
+      "cavities": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "applicationAliases": [
+        "ECUMaster EGT to CAN 8-channel",
+        "3.81 mm 12-way pluggable terminal",
+        "TB-REF-EGT-TC12-PLUG",
+        "EGT8 EGT2CAN K type thermocouple",
+        "DESGON 5EDGK-3.81-12P",
+        "DEGSON search only"
+      ],
+      "description": "ECUMaster EGT to CAN 8-channel • Device • Interface reference only • Manual reads DESGON 5EDGK-3.81-12P. Confirm supplier code before ordering. Green + and white − apply to Ecumaster probes only. • 1 Sensor #1 + / 2 Ground − shared 1/2 / 3 Sensor #2 + / 4 Sensor #3 + / 5 Ground − shared 3/4 / 6 Sensor #4 + / 7 Sensor #5 + / 8 Ground − shared 5/6 / 9 Sensor #6 + / 10 Sensor #7 + / 11 Ground − shared 7/8 / 12 Sensor #8 +",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "title": "EGT to CAN 8-channel manual",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "documentNumber": "ecumaster.egt8 manual",
+          "revision": "2.1",
+          "url": "https://www.ecumaster.com/files/EGT2CAN/EgtToCanManual.pdf#page=4",
+          "locator": "pp. 3–4"
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "Twisted Builds",
+          "partNumber": "TB-REF-EGT-TC12-PLUG",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Application pair. TB-REF identifiers are non-orderable."
+        }
+      ],
+      "details": {
+        "identityType": "Interface reference only",
+        "applicationPinout": [
+          {
+            "position": 1,
+            "function": "Sensor #1 +",
+            "color": "Green"
+          },
+          {
+            "position": 2,
+            "function": "Ground − shared 1/2",
+            "color": "White"
+          },
+          {
+            "position": 3,
+            "function": "Sensor #2 +",
+            "color": "Green"
+          },
+          {
+            "position": 4,
+            "function": "Sensor #3 +",
+            "color": "Green"
+          },
+          {
+            "position": 5,
+            "function": "Ground − shared 3/4",
+            "color": "White"
+          },
+          {
+            "position": 6,
+            "function": "Sensor #4 +",
+            "color": "Green"
+          },
+          {
+            "position": 7,
+            "function": "Sensor #5 +",
+            "color": "Green"
+          },
+          {
+            "position": 8,
+            "function": "Ground − shared 5/6",
+            "color": "White"
+          },
+          {
+            "position": 9,
+            "function": "Sensor #6 +",
+            "color": "Green"
+          },
+          {
+            "position": 10,
+            "function": "Sensor #7 +",
+            "color": "Green"
+          },
+          {
+            "position": 11,
+            "function": "Ground − shared 7/8",
+            "color": "White"
+          },
+          {
+            "position": 12,
+            "function": "Sensor #8 +",
+            "color": "Green"
+          }
+        ],
+        "application": "Manual reads DESGON 5EDGK-3.81-12P. Confirm supplier code before ordering. Green + and white − apply to Ecumaster probes only.",
+        "deviceId": "ecumaster.egt8",
+        "role": "T",
+        "pitchMm": 3.81
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Twisted Builds",
+      "partNumber": "TB-REF-EGT-TC12-PLUG",
+      "family": "3.81 mm 12-way pluggable terminal",
+      "contacts": "female",
+      "cavityCount": 12,
+      "cavities": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "applicationAliases": [
+        "ECUMaster EGT to CAN 8-channel",
+        "3.81 mm 12-way pluggable terminal",
+        "TB-REF-EGT-TC12-PORT",
+        "EGT8 EGT2CAN K type thermocouple",
+        "DESGON 5EDGK-3.81-12P",
+        "DEGSON search only"
+      ],
+      "description": "ECUMaster EGT to CAN 8-channel • Cable • Interface reference only • Manual reads DESGON 5EDGK-3.81-12P. Confirm supplier code before ordering. Green + and white − apply to Ecumaster probes only. • 1 Sensor #1 + / 2 Ground − shared 1/2 / 3 Sensor #2 + / 4 Sensor #3 + / 5 Ground − shared 3/4 / 6 Sensor #4 + / 7 Sensor #5 + / 8 Ground − shared 5/6 / 9 Sensor #6 + / 10 Sensor #7 + / 11 Ground − shared 7/8 / 12 Sensor #8 +",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "title": "EGT to CAN 8-channel manual",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "documentNumber": "ecumaster.egt8 manual",
+          "revision": "2.1",
+          "url": "https://www.ecumaster.com/files/EGT2CAN/EgtToCanManual.pdf#page=4",
+          "locator": "pp. 3–4"
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "Twisted Builds",
+          "partNumber": "TB-REF-EGT-TC12-PORT",
+          "kind": "header",
+          "sourceIndex": 0,
+          "notes": "Application pair. TB-REF identifiers are non-orderable."
+        }
+      ],
+      "details": {
+        "identityType": "Interface reference only",
+        "applicationPinout": [
+          {
+            "position": 1,
+            "function": "Sensor #1 +",
+            "color": "Green"
+          },
+          {
+            "position": 2,
+            "function": "Ground − shared 1/2",
+            "color": "White"
+          },
+          {
+            "position": 3,
+            "function": "Sensor #2 +",
+            "color": "Green"
+          },
+          {
+            "position": 4,
+            "function": "Sensor #3 +",
+            "color": "Green"
+          },
+          {
+            "position": 5,
+            "function": "Ground − shared 3/4",
+            "color": "White"
+          },
+          {
+            "position": 6,
+            "function": "Sensor #4 +",
+            "color": "Green"
+          },
+          {
+            "position": 7,
+            "function": "Sensor #5 +",
+            "color": "Green"
+          },
+          {
+            "position": 8,
+            "function": "Ground − shared 5/6",
+            "color": "White"
+          },
+          {
+            "position": 9,
+            "function": "Sensor #6 +",
+            "color": "Green"
+          },
+          {
+            "position": 10,
+            "function": "Sensor #7 +",
+            "color": "Green"
+          },
+          {
+            "position": 11,
+            "function": "Ground − shared 7/8",
+            "color": "White"
+          },
+          {
+            "position": 12,
+            "function": "Sensor #8 +",
+            "color": "Green"
+          }
+        ],
+        "application": "Manual reads DESGON 5EDGK-3.81-12P. Confirm supplier code before ordering. Green + and white − apply to Ecumaster probes only.",
+        "deviceId": "ecumaster.egt8",
+        "role": "T",
+        "pitchMm": 3.81
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Twisted Builds",
+      "partNumber": "TB-REF-USBA-EGT-PORT",
+      "family": "USB Type A",
+      "contacts": "female",
+      "cavityCount": 4,
+      "cavities": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "applicationAliases": [
+        "ECUMaster EGT to CAN 8-channel",
+        "USB Type A",
+        "TB-REF-USBA-EGT-PLUG",
+        "EGT8 EGT2CAN USB-A service"
+      ],
+      "description": "ECUMaster EGT to CAN 8-channel • Device • Interface reference only • Use the supplied EGT A-to-A programming cable. Standard USB contact names only. Do not connect two hosts. • 1 VBUS / 2 D− / 3 D+ / 4 GND",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "title": "EGT to CAN 8-channel manual",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "documentNumber": "ecumaster.egt8 manual",
+          "revision": "2.1",
+          "url": "https://www.ecumaster.com/files/EGT2CAN/EgtToCanManual.pdf#page=3",
+          "locator": "pp. 3–4"
+        },
+        {
+          "title": "USB 2.0 specification",
+          "kind": "other",
+          "authority": "application",
+          "url": "https://www.alsa-project.org/files/pub/datasheets/usb/usb_20.pdf#page=122",
+          "locator": "Section 6.5.2, Table 6-1. Standard contacts only."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "Twisted Builds",
+          "partNumber": "TB-REF-USBA-EGT-PLUG",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Application pair. TB-REF identifiers are non-orderable."
+        }
+      ],
+      "details": {
+        "identityType": "Interface reference only",
+        "applicationPinout": [
+          {
+            "position": 1,
+            "function": "VBUS"
+          },
+          {
+            "position": 2,
+            "function": "D−"
+          },
+          {
+            "position": 3,
+            "function": "D+"
+          },
+          {
+            "position": 4,
+            "function": "GND"
+          }
+        ],
+        "application": "Use the supplied EGT A-to-A programming cable. Standard USB contact names only. Do not connect two hosts.",
+        "deviceId": "ecumaster.egt8",
+        "role": "U"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Twisted Builds",
+      "partNumber": "TB-REF-USBA-EGT-PLUG",
+      "family": "USB Type A",
+      "contacts": "male",
+      "cavityCount": 4,
+      "cavities": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "applicationAliases": [
+        "ECUMaster EGT to CAN 8-channel",
+        "USB Type A",
+        "TB-REF-USBA-EGT-PORT",
+        "EGT8 EGT2CAN USB-A service"
+      ],
+      "description": "ECUMaster EGT to CAN 8-channel • Cable • Interface reference only • Use the supplied EGT A-to-A programming cable. Standard USB contact names only. Do not connect two hosts. • 1 VBUS / 2 D− / 3 D+ / 4 GND",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "title": "EGT to CAN 8-channel manual",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "documentNumber": "ecumaster.egt8 manual",
+          "revision": "2.1",
+          "url": "https://www.ecumaster.com/files/EGT2CAN/EgtToCanManual.pdf#page=3",
+          "locator": "pp. 3–4"
+        },
+        {
+          "title": "USB 2.0 specification",
+          "kind": "other",
+          "authority": "application",
+          "url": "https://www.alsa-project.org/files/pub/datasheets/usb/usb_20.pdf#page=122",
+          "locator": "Section 6.5.2, Table 6-1. Standard contacts only."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "Twisted Builds",
+          "partNumber": "TB-REF-USBA-EGT-PORT",
+          "kind": "header",
+          "sourceIndex": 0,
+          "notes": "Application pair. TB-REF identifiers are non-orderable."
+        }
+      ],
+      "details": {
+        "identityType": "Interface reference only",
+        "applicationPinout": [
+          {
+            "position": 1,
+            "function": "VBUS"
+          },
+          {
+            "position": 2,
+            "function": "D−"
+          },
+          {
+            "position": 3,
+            "function": "D+"
+          },
+          {
+            "position": 4,
+            "function": "GND"
+          }
+        ],
+        "application": "Use the supplied EGT A-to-A programming cable. Standard USB contact names only. Do not connect two hosts.",
+        "deviceId": "ecumaster.egt8",
+        "role": "U"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Twisted Builds",
+      "partNumber": "TB-REF-UTC-DE9-PORT",
+      "family": "DE-9 / DB9",
+      "contacts": "male",
+      "cavityCount": 9,
+      "cavities": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9"
+      ],
+      "applicationAliases": [
+        "ECUMaster USB to CAN",
+        "DE-9 / DB9",
+        "TB-REF-UTC-DE9-PLUG",
+        "USBtoCAN DB-9 D-sub DE9",
+        "CAN adapter"
+      ],
+      "description": "ECUMaster USB to CAN • Device • Interface reference only • USB powered. CAN uses 2 and 7. Never feed vehicle voltage to 1 or 9. • 1 +5 V output / 2 CAN Low / 3 GND / 4 Unassigned / 5 Unassigned / 6 GND / 7 CAN High / 8 Unassigned / 9 +5 V output",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "title": "USB to CAN manual",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "documentNumber": "ecumaster.usb-to-can manual",
+          "revision": "2.1",
+          "url": "https://www.ecumaster.com/files/USBtoCAN/USBtoCAN_Manual.pdf#page=5",
+          "locator": "pp. 4–5"
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "Twisted Builds",
+          "partNumber": "TB-REF-UTC-DE9-PLUG",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Application pair. TB-REF identifiers are non-orderable."
+        }
+      ],
+      "details": {
+        "identityType": "Interface reference only",
+        "applicationPinout": [
+          {
+            "position": 1,
+            "function": "+5 V output"
+          },
+          {
+            "position": 2,
+            "function": "CAN Low"
+          },
+          {
+            "position": 3,
+            "function": "GND"
+          },
+          {
+            "position": 4,
+            "function": "Unassigned"
+          },
+          {
+            "position": 5,
+            "function": "Unassigned"
+          },
+          {
+            "position": 6,
+            "function": "GND"
+          },
+          {
+            "position": 7,
+            "function": "CAN High"
+          },
+          {
+            "position": 8,
+            "function": "Unassigned"
+          },
+          {
+            "position": 9,
+            "function": "+5 V output"
+          }
+        ],
+        "application": "USB powered. CAN uses 2 and 7. Never feed vehicle voltage to 1 or 9.",
+        "deviceId": "ecumaster.usb-to-can",
+        "role": "C"
+      },
+      "physicalFaces": [
+        {
+          "view": "mating",
+          "sourceIndex": 0,
+          "keying": "Wide edge up. Module front.",
+          "outline": [
+            {
+              "x": 0.01,
+              "y": 0.18
+            },
+            {
+              "x": 0.99,
+              "y": 0.18
+            },
+            {
+              "x": 0.86,
+              "y": 0.82
+            },
+            {
+              "x": 0.14,
+              "y": 0.82
+            }
+          ],
+          "insertOutline": [
+            {
+              "x": 0.05,
+              "y": 0.23
+            },
+            {
+              "x": 0.95,
+              "y": 0.23
+            },
+            {
+              "x": 0.83,
+              "y": 0.77
+            },
+            {
+              "x": 0.17,
+              "y": 0.77
+            }
+          ],
+          "keyOutline": [
+            {
+              "x": 0.01,
+              "y": 0.18
+            },
+            {
+              "x": 0.99,
+              "y": 0.18
+            },
+            {
+              "x": 0.975,
+              "y": 0.215
+            },
+            {
+              "x": 0.025,
+              "y": 0.215
+            }
+          ],
+          "cavities": [
+            {
+              "label": "1",
+              "x": 0.18,
+              "y": 0.38
+            },
+            {
+              "label": "2",
+              "x": 0.34,
+              "y": 0.38
+            },
+            {
+              "label": "3",
+              "x": 0.5,
+              "y": 0.38
+            },
+            {
+              "label": "4",
+              "x": 0.66,
+              "y": 0.38
+            },
+            {
+              "label": "5",
+              "x": 0.82,
+              "y": 0.38
+            },
+            {
+              "label": "6",
+              "x": 0.26,
+              "y": 0.62
+            },
+            {
+              "label": "7",
+              "x": 0.42,
+              "y": 0.62
+            },
+            {
+              "label": "8",
+              "x": 0.58,
+              "y": 0.62
+            },
+            {
+              "label": "9",
+              "x": 0.74,
+              "y": 0.62
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Twisted Builds",
+      "partNumber": "TB-REF-UTC-DE9-PLUG",
+      "family": "DE-9 / DB9",
+      "contacts": "female",
+      "cavityCount": 9,
+      "cavities": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9"
+      ],
+      "applicationAliases": [
+        "ECUMaster USB to CAN",
+        "DE-9 / DB9",
+        "TB-REF-UTC-DE9-PORT",
+        "USBtoCAN DB-9 D-sub DE9",
+        "CAN adapter"
+      ],
+      "description": "ECUMaster USB to CAN • Cable • Interface reference only • USB powered. CAN uses 2 and 7. Never feed vehicle voltage to 1 or 9. • 1 +5 V output / 2 CAN Low / 3 GND / 4 Unassigned / 5 Unassigned / 6 GND / 7 CAN High / 8 Unassigned / 9 +5 V output",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "title": "USB to CAN manual",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "documentNumber": "ecumaster.usb-to-can manual",
+          "revision": "2.1",
+          "url": "https://www.ecumaster.com/files/USBtoCAN/USBtoCAN_Manual.pdf#page=5",
+          "locator": "pp. 4–5"
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "Twisted Builds",
+          "partNumber": "TB-REF-UTC-DE9-PORT",
+          "kind": "header",
+          "sourceIndex": 0,
+          "notes": "Application pair. TB-REF identifiers are non-orderable."
+        }
+      ],
+      "details": {
+        "identityType": "Interface reference only",
+        "applicationPinout": [
+          {
+            "position": 1,
+            "function": "+5 V output"
+          },
+          {
+            "position": 2,
+            "function": "CAN Low"
+          },
+          {
+            "position": 3,
+            "function": "GND"
+          },
+          {
+            "position": 4,
+            "function": "Unassigned"
+          },
+          {
+            "position": 5,
+            "function": "Unassigned"
+          },
+          {
+            "position": 6,
+            "function": "GND"
+          },
+          {
+            "position": 7,
+            "function": "CAN High"
+          },
+          {
+            "position": 8,
+            "function": "Unassigned"
+          },
+          {
+            "position": 9,
+            "function": "+5 V output"
+          }
+        ],
+        "application": "USB powered. CAN uses 2 and 7. Never feed vehicle voltage to 1 or 9.",
+        "deviceId": "ecumaster.usb-to-can",
+        "role": "C"
+      },
+      "physicalFaces": [
+        {
+          "view": "mating",
+          "sourceIndex": 0,
+          "keying": "Wide edge up. Derived mirror of module front.",
+          "outline": [
+            {
+              "x": 0.01,
+              "y": 0.18
+            },
+            {
+              "x": 0.99,
+              "y": 0.18
+            },
+            {
+              "x": 0.86,
+              "y": 0.82
+            },
+            {
+              "x": 0.14,
+              "y": 0.82
+            }
+          ],
+          "insertOutline": [
+            {
+              "x": 0.05,
+              "y": 0.23
+            },
+            {
+              "x": 0.95,
+              "y": 0.23
+            },
+            {
+              "x": 0.83,
+              "y": 0.77
+            },
+            {
+              "x": 0.17,
+              "y": 0.77
+            }
+          ],
+          "keyOutline": [
+            {
+              "x": 0.01,
+              "y": 0.18
+            },
+            {
+              "x": 0.99,
+              "y": 0.18
+            },
+            {
+              "x": 0.975,
+              "y": 0.215
+            },
+            {
+              "x": 0.025,
+              "y": 0.215
+            }
+          ],
+          "cavities": [
+            {
+              "label": "1",
+              "x": 0.82,
+              "y": 0.38
+            },
+            {
+              "label": "2",
+              "x": 0.66,
+              "y": 0.38
+            },
+            {
+              "label": "3",
+              "x": 0.5,
+              "y": 0.38
+            },
+            {
+              "label": "4",
+              "x": 0.34,
+              "y": 0.38
+            },
+            {
+              "label": "5",
+              "x": 0.18,
+              "y": 0.38
+            },
+            {
+              "label": "6",
+              "x": 0.74,
+              "y": 0.62
+            },
+            {
+              "label": "7",
+              "x": 0.58,
+              "y": 0.62
+            },
+            {
+              "label": "8",
+              "x": 0.42,
+              "y": 0.62
+            },
+            {
+              "label": "9",
+              "x": 0.26,
+              "y": 0.62
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Twisted Builds",
+      "partNumber": "TB-REF-USBB-UTC-PORT",
+      "family": "USB Type B",
+      "contacts": "female",
+      "cavityCount": 4,
+      "cavities": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "applicationAliases": [
+        "ECUMaster USB to CAN",
+        "USB Type B",
+        "TB-REF-USBB-UTC-PLUG",
+        "USBtoCAN USB-B PC"
+      ],
+      "description": "ECUMaster USB to CAN • Device • Interface reference only • Standard USB contacts. USB supplies power to the adapter. • 1 VBUS / 2 D− / 3 D+ / 4 GND",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "title": "USB to CAN manual",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "documentNumber": "ecumaster.usb-to-can manual",
+          "revision": "2.1",
+          "url": "https://www.ecumaster.com/files/USBtoCAN/USBtoCAN_Manual.pdf#page=4",
+          "locator": "pp. 4–5"
+        },
+        {
+          "title": "USB 2.0 specification",
+          "kind": "other",
+          "authority": "application",
+          "url": "https://www.alsa-project.org/files/pub/datasheets/usb/usb_20.pdf#page=122",
+          "locator": "Section 6.5.2, Table 6-1. Standard contacts only."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "Twisted Builds",
+          "partNumber": "TB-REF-USBB-UTC-PLUG",
+          "kind": "connector",
+          "sourceIndex": 0,
+          "notes": "Application pair. TB-REF identifiers are non-orderable."
+        }
+      ],
+      "details": {
+        "identityType": "Interface reference only",
+        "applicationPinout": [
+          {
+            "position": 1,
+            "function": "VBUS"
+          },
+          {
+            "position": 2,
+            "function": "D−"
+          },
+          {
+            "position": 3,
+            "function": "D+"
+          },
+          {
+            "position": 4,
+            "function": "GND"
+          }
+        ],
+        "application": "Standard USB contacts. USB supplies power to the adapter.",
+        "deviceId": "ecumaster.usb-to-can",
+        "role": "U"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "category": "connectors",
+      "type": "connector",
+      "manufacturer": "Twisted Builds",
+      "partNumber": "TB-REF-USBB-UTC-PLUG",
+      "family": "USB Type B",
+      "contacts": "male",
+      "cavityCount": 4,
+      "cavities": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "applicationAliases": [
+        "ECUMaster USB to CAN",
+        "USB Type B",
+        "TB-REF-USBB-UTC-PORT",
+        "USBtoCAN USB-B PC"
+      ],
+      "description": "ECUMaster USB to CAN • Cable • Interface reference only • Standard USB contacts. USB supplies power to the adapter. • 1 VBUS / 2 D− / 3 D+ / 4 GND",
+      "verification": "source-backed",
+      "sources": [
+        {
+          "title": "USB to CAN manual",
+          "kind": "drawing",
+          "authority": "manufacturer",
+          "documentNumber": "ecumaster.usb-to-can manual",
+          "revision": "2.1",
+          "url": "https://www.ecumaster.com/files/USBtoCAN/USBtoCAN_Manual.pdf#page=4",
+          "locator": "pp. 4–5"
+        },
+        {
+          "title": "USB 2.0 specification",
+          "kind": "other",
+          "authority": "application",
+          "url": "https://www.alsa-project.org/files/pub/datasheets/usb/usb_20.pdf#page=122",
+          "locator": "Section 6.5.2, Table 6-1. Standard contacts only."
+        }
+      ],
+      "compatibleMates": [
+        {
+          "manufacturer": "Twisted Builds",
+          "partNumber": "TB-REF-USBB-UTC-PORT",
+          "kind": "header",
+          "sourceIndex": 0,
+          "notes": "Application pair. TB-REF identifiers are non-orderable."
+        }
+      ],
+      "details": {
+        "identityType": "Interface reference only",
+        "applicationPinout": [
+          {
+            "position": 1,
+            "function": "VBUS"
+          },
+          {
+            "position": 2,
+            "function": "D−"
+          },
+          {
+            "position": 3,
+            "function": "D+"
+          },
+          {
+            "position": 4,
+            "function": "GND"
+          }
+        ],
+        "application": "Standard USB contacts. USB supplies power to the adapter.",
+        "deviceId": "ecumaster.usb-to-can",
+        "role": "U"
+      }
+    }
+  ]
+}

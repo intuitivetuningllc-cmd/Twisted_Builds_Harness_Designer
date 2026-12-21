@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "id": "ecumaster.dual-h-bridge",
+  "definitionVersion": 1,
+  "manufacturer": "ECUMaster",
+  "name": "Dual H-Bridge",
+  "source": {
+    "title": "Dual H-Bridge manual",
+    "url": "https://www.ecumaster.com/files/devices/h-bridge/h-bridgeManual.pdf",
+    "revision": "8.1",
+    "revisionDate": "2026-12-07",
+    "sha256": "500775d3cccc8f9c1422250933dae03c1c166768a4ad19a384539fe3843b41ad",
+    "housingPage": 4,
+    "revisionPage": 1
+  },
+  "connectors": [
+    {
+      "role": "H",
+      "housing": {
+        "manufacturer": "Twisted Builds",
+        "partNumber": "TB-REF-DHB24-PORT"
+      },
+      "positionCount": 24,
+      "functionPage": 6,
+      "pins": [
+        {
+          "position": 1,
+          "baseFunction": "A1 • Signal GND"
+        },
+        {
+          "position": 2,
+          "baseFunction": "A2 • Input 1"
+        },
+        {
+          "position": 3,
+          "baseFunction": "A3 • Input 3"
+        },
+        {
+          "position": 4,
+          "baseFunction": "A4 • H-Bridge 1 A"
+        },
+        {
+          "position": 5,
+          "baseFunction": "A5 • H-Bridge 1 B"
+        },
+        {
+          "position": 6,
+          "baseFunction": "A6 • H-Bridge 2 A"
+        },
+        {
+          "position": 7,
+          "baseFunction": "A7 • H-Bridge 2 B"
+        },
+        {
+          "position": 8,
+          "baseFunction": "A8 • VBat"
+        },
+        {
+          "position": 9,
+          "baseFunction": "B1 • Power GND"
+        },
+        {
+          "position": 10,
+          "baseFunction": "B2 • Input 2"
+        },
+        {
+          "position": 11,
+          "baseFunction": "B3 • Input 4"
+        },
+        {
+          "position": 12,
+          "baseFunction": "B4 • H-Bridge 1 A"
+        },
+        {
+          "position": 13,
+          "baseFunction": "B5 • H-Bridge 1 B"
+        },
+        {
+          "position": 14,
+          "baseFunction": "B6 • H-Bridge 2 A"
+        },
+        {
+          "position": 15,
+          "baseFunction": "B7 • H-Bridge 2 B"
+        },
+        {
+          "position": 16,
+          "baseFunction": "B8 • VBat"
+        },
+        {
+          "position": 17,
+          "baseFunction": "C1 • Power GND"
+        },
+        {
+          "position": 18,
+          "baseFunction": "C2 • Signal GND"
+        },
+        {
+          "position": 19,
+          "baseFunction": "C3 • Sensor +5 V"
+        },
+        {
+          "position": 20,
+          "baseFunction": "C4 • Unassigned"
+        },
+        {
+          "position": 21,
+          "baseFunction": "C5 • Unassigned"
+        },
+        {
+          "position": 22,
+          "baseFunction": "C6 • CAN Low"
+        },
+        {
+          "position": 23,
+          "baseFunction": "C7 • CAN High"
+        },
+        {
+          "position": 24,
+          "baseFunction": "C8 • VBat"
+        }
+      ]
+    }
+  ]
+}

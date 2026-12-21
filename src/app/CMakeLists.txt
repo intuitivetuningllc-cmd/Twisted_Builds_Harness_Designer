@@ -100,6 +100,7 @@ qt_add_resources(tbh_app_lib "default_library"
           "${PROJECT_SOURCE_DIR}/resources/catalog/updates/catalog-review-1-35-2026-12.json"
           "${PROJECT_SOURCE_DIR}/resources/catalog/updates/keypad15-1-42.json"
           "${PROJECT_SOURCE_DIR}/resources/catalog/updates/keypad15-amphenol-1-42.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/updates/ecumaster-modules-1-43.json"
           "${PROJECT_SOURCE_DIR}/resources/catalog/supplier-references-2026-12.json"
           "${PROJECT_SOURCE_DIR}/resources/icons/twisted-harness-designer.png")
 qt_add_resources(tbh_app_lib "help_diagnostics"
