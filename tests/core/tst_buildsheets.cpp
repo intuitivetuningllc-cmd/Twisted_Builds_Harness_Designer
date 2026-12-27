@@ -86,6 +86,8 @@ private slots:
     {
         Harness h = bomSample();
         h.connectors[0].pins[0].circuitText = u"5V REF"_s;
+        h.connectors[0].pins[0].baseFunction = u"Sensor supply"_s;
+        h.connectors[0].pins[4].baseFunction = u"Factory reference"_s;
         const auto tables = pinoutTables(h);
         // ECU, SENSOR, LAMP, then splice S1 (it has wires).
         QCOMPARE(tables.size(), size_t(4));
@@ -98,6 +100,7 @@ private slots:
         QCOMPARE(ecu.rows.size(), size_t(5));
         QCOMPARE(ecu.rows[0].pin, u"1"_s);
         QCOMPARE(ecu.rows[0].circuit, u"5V REF"_s);
+        QCOMPARE(ecu.rows[0].baseFunction, u"Sensor supply"_s);
         QCOMPARE(ecu.rows[0].wireId, u"w1"_s);
         QCOMPARE(ecu.rows[0].baseColor, u"RED"_s);
         QCOMPARE(ecu.rows[0].stripeColor, u"WHT"_s);
@@ -107,6 +110,7 @@ private slots:
         QCOMPARE(ecu.rows[2].otherEnd, u"SENSOR : 2"_s); // w4
         QCOMPARE(ecu.rows[3].otherEnd, u"LAMP : 1"_s);   // w5
         QCOMPARE(ecu.rows[4].pin, u"5"_s);
+        QCOMPARE(ecu.rows[4].baseFunction, u"Factory reference"_s);
         QVERIFY(ecu.rows[4].wireId.isEmpty());
         QVERIFY(ecu.rows[4].cavityPlug);
 

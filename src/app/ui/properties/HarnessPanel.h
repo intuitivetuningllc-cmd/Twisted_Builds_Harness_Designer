@@ -8,6 +8,7 @@
 #include <map>
 
 class QComboBox;
+class QCheckBox;
 class QDoubleSpinBox;
 class QLabel;
 class QLineEdit;
@@ -41,6 +42,10 @@ private:
 
     QDoubleSpinBox *m_serviceLoop;
     QDoubleSpinBox *m_twistTakeUp;
+    QCheckBox *m_adoptCutAdder;
+    QDoubleSpinBox *m_cutAdder;
+    QLabel *m_cutRule;
+    QCheckBox *m_calculatedLay;
     QLineEdit *m_rounding;
     QDoubleSpinBox *m_wasteWire;
     QDoubleSpinBox *m_wasteSleeving;

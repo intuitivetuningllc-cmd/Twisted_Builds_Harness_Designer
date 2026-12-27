@@ -7,10 +7,12 @@
 
 namespace tbh {
 
-enum class EntityKind { Connector, Wire, Splice, FreeEnd, LayoutNode, LayoutSegment, Note, BomExtra, LayoutAccessory, Cable };
+enum class EntityKind { Connector, Wire, Splice, FreeEnd, LayoutNode, LayoutSegment, Note, BomExtra, LayoutAccessory, Cable, Sensor };
 
 template<typename T>
 constexpr EntityKind entityKindOf();
+template<>
+constexpr EntityKind entityKindOf<SensorDevice>() { return EntityKind::Sensor; }
 template<>
 constexpr EntityKind entityKindOf<Connector>() { return EntityKind::Connector; }
 template<>
@@ -81,6 +83,8 @@ public:
     const SchematicPlacement *placement(const QString &key) const;
     // nullopt removes the placement.
     void setPlacement(const QString &key, const std::optional<SchematicPlacement> &placement);
+    void setLayoutFirstConnector(const QString &id,bool enabled);
+    bool layoutFirstConnector(const QString &id) const;
 
     // Replaces the schematic sheet list (must not be empty). Placements and notes keep
     // their sheet ids; commands move items off a removed sheet first.

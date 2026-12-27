@@ -1,13 +1,60 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "model/HarnessModel.h"
 
+#include "io/CatalogCsv.h"
 #include "model/Library.h"
+
+#include <QHash>
+#include <QJsonArray>
+#include <QSet>
 
 #include <algorithm>
 
 namespace tbh {
 
+namespace {
 
+Library effectiveLibrary(const Library &user, const Harness &harness)
+{
+    const auto &project = harness.library;
+    Library resolved = mergeLibraries(user, project);
+    QHash<QString, const QJsonObject *> pinned;
+    for (const auto &part : project.catalogParts)
+        pinned.insert(catalogReference(part), &part);
+    for (auto &part : resolved.catalogParts) {
+        if (const auto *snapshot = pinned.value(catalogReference(part)))
+            part = *snapshot;
+        part = io::catalog::withUserLabel(user, std::move(part));
+    }
+    addCatalogSelectorParts(resolved);
+    // The original native seed (0b0fa30:resources/default-library/library.json).
+    // Recover only a referenced, absent generic record; never infer a manufacturer
+    // or overwrite an embedded/user record, and never add it to the user library.
+    const QString legacy = QStringLiteral("seed-hs2-1-2");
+    bool referenced = false;
+    for (const auto &s : harness.layoutSegments) {
+        referenced |= s.sleevingId == legacy;
+        for (const auto &layer : s.protectionLayers)
+            referenced |= layer.sleevingId == legacy;
+    }
+    for (const auto &a : harness.accessories)
+        referenced |= a.coverSleevingId == legacy;
+    if (referenced && !resolved.sleeving(legacy)) {
+        Sleeving seed{legacy, QStringLiteral("Heat shrink 2:1"), SleevingKind::HeatShrink,
+                      QStringLiteral("1/2 in"), 12.7, 6.35, true, {}};
+        seed.extra.insert(QStringLiteral("legacySeedSource"),
+                          QStringLiteral("0b0fa30:resources/default-library/library.json"));
+        resolved.sleevings.push_back(seed);
+    }
+    return resolved;
+}
+
+} // namespace
+
+template<>
+std::vector<SensorDevice> &HarnessModel::items<SensorDevice>() { return m_harness.sensors; }
+template<>
+const std::vector<SensorDevice> &HarnessModel::items<SensorDevice>() const { return m_harness.sensors; }
 template<>
 std::vector<Connector> &HarnessModel::items<Connector>() { return m_harness.connectors; }
 template<>
@@ -57,14 +104,29 @@ HarnessModel::HarnessModel(QObject *parent)
 void HarnessModel::reset(Harness harness)
 {
     m_harness = std::move(harness);
-    m_library = mergeLibraries(m_userLibrary, m_harness.library);
+    m_library = effectiveLibrary(m_userLibrary, m_harness);
     emit harnessReset();
 }
 
 void HarnessModel::setUserLibrary(Library library)
 {
+    // Keep source data for selected parts if a subsequent catalog edit removes them.
+    Library snapshot = usedLibraryEntries(m_harness, m_library);
+    QSet<QString> incoming;
+    for (const auto &record : library.catalogParts)
+        incoming.insert(catalogReference(record));
+    std::erase_if(snapshot.catalogParts, [&](const auto &record) { return incoming.contains(catalogReference(record)); });
+    const auto stillAvailable = [&](const auto &part) {
+        const QString ref = part.extra.value(u"catalogRef").toString();
+        return ref.isEmpty() || incoming.contains(ref);
+    };
+    std::erase_if(snapshot.wireTypes, stillAvailable);
+    std::erase_if(snapshot.sleevings, stillAvailable);
+    std::erase_if(snapshot.connectorParts, stillAvailable);
+    std::erase_if(snapshot.pinParts, stillAvailable);
+    m_harness.library = mergeLibraries(m_harness.library, snapshot);
     m_userLibrary = std::move(library);
-    m_library = mergeLibraries(m_userLibrary, m_harness.library);
+    m_library = effectiveLibrary(m_userLibrary, m_harness);
     emit libraryChanged();
 }
 
@@ -132,6 +194,7 @@ void HarnessModel::remove(const QString &id)
     Q_ASSERT(index >= 0);
     if (index < 0)
         return;
+    if constexpr(std::is_same_v<T,Connector>)setLayoutFirstConnector(id,false);
     auto &list = items<T>();
     list.erase(list.begin() + index);
     for (const QString &key : placementKeys(entityKindOf<T>(), id))
@@ -144,6 +207,7 @@ std::vector<QString> HarnessModel::placementKeys(EntityKind kind, const QString 
     switch (kind) {
     case EntityKind::Wire:
         return {id, Schematic::wireSheetKey(id)}; // route, sheet it is drawn on
+    case EntityKind::Sensor:
     case EntityKind::Connector:
     case EntityKind::Splice:
     case EntityKind::FreeEnd:
@@ -157,6 +221,23 @@ std::vector<QString> HarnessModel::placementKeys(EntityKind kind, const QString 
         return {};
     }
     return {};
+}
+
+bool HarnessModel::layoutFirstConnector(const QString &id) const
+{
+    const auto ids=m_harness.schematic.extra.value(u"layoutFirstConnectorIds").toArray();
+    return std::any_of(ids.begin(),ids.end(),[&](const auto &entry){return entry.toString()==id;});
+}
+
+void HarnessModel::setLayoutFirstConnector(const QString &id,bool enabled)
+{
+    if(layoutFirstConnector(id)==enabled)return;
+    auto ids=m_harness.schematic.extra.value(u"layoutFirstConnectorIds").toArray();
+    if(enabled)ids.append(id);
+    else for(qsizetype i=0;i<ids.size();++i)if(ids[i].toString()==id){ids.removeAt(i);break;}
+    if(ids.isEmpty())m_harness.schematic.extra.remove(u"layoutFirstConnectorIds");
+    else m_harness.schematic.extra[u"layoutFirstConnectorIds"]=ids;
+    emit placementChanged(id);
 }
 
 const SchematicPlacement *HarnessModel::placement(const QString &key) const
@@ -197,6 +278,7 @@ void HarnessModel::setSheets(std::vector<SchematicSheet> sheets)
     template void HarnessModel::insert<T>(T, qsizetype);                    \
     template void HarnessModel::update<T>(T);                               \
     template void HarnessModel::remove<T>(const QString &);
+TBH_INSTANTIATE(SensorDevice)
 TBH_INSTANTIATE(Connector)
 TBH_INSTANTIATE(Wire)
 TBH_INSTANTIATE(Splice)

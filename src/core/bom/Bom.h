@@ -5,6 +5,7 @@
 // the manual extra rows (Harness::bomExtras) are saved.
 
 #include "model/Harness.h"
+#include "calc/Construction.h"
 
 namespace tbh::bom {
 
@@ -38,6 +39,9 @@ struct CutLine
     bool overridden = false;
     QStringList cables; // labels of the cables it is in
     bool shield = false; // it is a cable's shield
+    double baseMm = 0, endAllowanceMm = 0, serviceLoopMm = 0;
+    double cutAdderMm = 0, twistMm = 0, roundingMm = 0;
+    bool geometricLayUsed = false, layFallback = false;
 };
 
 // A bought cable, or the braid / foil of a built shielded cable, by part number. Each cable
@@ -64,9 +68,12 @@ struct SleevingLine
     int pieces = 0; // segments covered, plus label covers
     double lengthMm = 0;
     double lengthWithWasteMm = 0; // lengthMm * (1 + wasteFactorSleevingPercent / 100)
+    int piecesWithoutLength = 0; // unresolved tape estimates; totals exclude these pieces
+    std::optional<int> rolls; // only when complete and a roll length is supplied
+    bool rollsEstimated = false;
 };
 
-enum class PartCategory { Connector, Backshell, Terminal, Seal, CavityPlug, Splice, Label, Tie };
+enum class PartCategory { Connector, Backshell, Boot, Terminal, Seal, CavityPlug, Splice, Label, Tie };
 
 // Parts counted from connectors, pins and wire ends. An empty part number groups the
 // items that lack one; those lines are flagged in the UI.
@@ -79,6 +86,20 @@ struct PartLine
     QStringList references; // e.g. "ECU-A", "ECU-A : A1", "S1", "Ring terminal GND"
 };
 
+struct BundleFillerLine
+{
+    QString branch;
+    calc::FillerMaterialLine material;
+};
+
+struct FillerPurchaseLine
+{
+    QString partNumber, manufacturer;
+    double electricalMm = 0, fillerMm = 0;
+    std::optional<double> availableMm;
+    std::optional<double> costPerMetre;
+};
+
 struct Bom
 {
     std::vector<WireLine> wires;
@@ -87,6 +108,8 @@ struct Bom
     std::vector<SleevingLine> sleeving;
     std::vector<PartLine> parts;
     std::vector<BomExtra> extras;
+    std::vector<BundleFillerLine> fillers;
+    std::vector<FillerPurchaseLine> fillerPurchases;
 
     // Lines whose part number is missing (parts, cables) or whose length is unknown (wires,
     // cables).
@@ -100,8 +123,11 @@ struct Bom
 //   cable's conductors are wires as usual (twisted ones are longer by the twist take-up);
 //   its shield wire is in the cut list but counted as a ShieldBraid piece, not as wire.
 //   Cables whose conductors are all factory wires are not counted.
-// - Sleeving: each segment with sleeving adds its full length (v1 coverage is full).
+// - Sleeving: the primary sleeve uses branch length, and protection layers use cut length
+//   derived from their individual coverage and documented axial change.
 // - Connectors: one per connector, grouped by part number.
+// - Connector boots: one only for an explicit boot selection, grouped by exact identity.
+//   An unresolved selection is flagged for review with an empty orderable part number.
 // - Terminals: one per pin that has at least one (non-factory) wire (pin terminal P/N), plus one per
 //   eyelet or ring-terminal free end, however many wires it takes (its terminal P/N; flying
 //   leads and bare ends with a terminal P/N count too).

@@ -43,7 +43,7 @@ struct SegmentSplit
 SegmentSplit splitNear(const QPointF &a, const QPointF &b, const std::optional<QPointF> &bend,
                        const QPointF &scenePos);
 // Cuts the segment at curve parameter `u` (0 at `a`, 1 at `b`).
-SegmentSplit splitAt(const QPointF &a, const QPointF &b, const std::optional<QPointF> &bend, qreal u);
+SegmentSplit splitAt(const QPointF &a, const QPointF &b, const std::optional<QPointF> &bend, qreal fraction);
 
 class LayoutNodeItem : public QGraphicsItem
 {
@@ -109,6 +109,7 @@ private:
     // Lead rectangles, in the facing frame for icons, else in item coordinates.
     QRectF stubRect(bool right) const;
     QTransform facingTransform() const;
+    int labelFacing() const;
 
     LayoutNode m_node;
     QString m_label;
@@ -134,6 +135,11 @@ public:
     void setEnds(const QPointF &a, const QPointF &b);
     // Caption along the line: the length, then optional detail drawn dimmer.
     void setCaption(const QString &lengthText, const QString &detailText);
+    QString lengthCaption() const { return m_lengthText; }
+    QString detailCaption() const { return m_detailText; }
+    // Presentation-only displacement for collision-free printed dimension labels.
+    void setCaptionOffset(qreal offset);
+    void setCaptionVisible(bool visible) { m_captionVisible = visible; }
     // A routed wire, drawn as one colored stripe of the bundle.
     struct WireStripe
     {
@@ -182,6 +188,8 @@ private:
     QString m_detailText;
     qreal m_lengthWidth = 0; // text widths at the caption font
     qreal m_detailWidth = 0;
+    qreal m_captionOffset = 0;
+    bool m_captionVisible = true;
     std::vector<WireStripe> m_wires;
 };
 

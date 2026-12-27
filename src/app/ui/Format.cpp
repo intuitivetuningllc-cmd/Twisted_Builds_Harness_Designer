@@ -68,6 +68,10 @@ WireLengthText describeWireLength(const Harness &harness, const Wire &wire, cons
             steps += Tr::tr(" + twist %1 (%2 %)")
                          .arg(f(length.twistTakeUpMm))
                          .arg(QLocale().toString(harness.settings.twistTakeUpPercent));
+        if (length.calculatedLayUsed) steps += Tr::tr(" (calculated lay)");
+        if (length.layFallback) steps += Tr::tr(" (flat twist estimate where lay geometry is missing)");
+        if (length.cutAdderMm > 0)
+            steps += Tr::tr(" + cut length adder %1").arg(f(length.cutAdderMm));
         if (length.serviceLoopMm > 0)
             steps += Tr::tr(" + service loop %1 (%2 %)")
                          .arg(f(length.serviceLoopMm))

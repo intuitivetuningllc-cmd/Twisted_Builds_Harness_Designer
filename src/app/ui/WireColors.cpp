@@ -55,7 +55,8 @@ QString wireColorName(const QString &code)
 QColor wireColor(const QString &value)
 {
     for (const auto &c : kColors) {
-        if (value.compare(QLatin1StringView(c.code), Qt::CaseInsensitive) == 0)
+        if (value.compare(QLatin1StringView(c.code), Qt::CaseInsensitive) == 0
+            || value.compare(QLatin1StringView(c.name), Qt::CaseInsensitive) == 0)
             return QColor::fromRgb(c.rgb);
     }
     if (value.startsWith(QLatin1Char('#'))) {

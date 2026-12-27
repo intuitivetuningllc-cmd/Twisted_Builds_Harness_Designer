@@ -1,9 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "diagnostics/LocalDiagnostics.h"
 #include "Document.h"
+#include "calc/Protection.h"
 
 #include "Preferences.h"
 #include "io/TbhFile.h"
+#include "io/Interchange.h"
 #include "model/Library.h"
+
+#include <algorithm>
 
 namespace tbh::app {
 
@@ -12,7 +17,35 @@ Document::Document(QObject *parent)
 {
     connect(&m_undoStack, &QUndoStack::cleanChanged, this,
             [this](bool clean) { emit modifiedChanged(!clean || m_recovered); });
+    connect(&m_model, &HarnessModel::harnessReset, this, [this] { setConstructionPreview(nullptr); });
     newHarness();
+}
+
+void Document::setConstructionPreview(const calc::ConstructionPlan *plan)
+{
+    if (!plan && !m_constructionPreview) return;
+    m_previewSleeveConflicts.clear();
+    if (plan) {
+        m_constructionPreview = *plan;
+        const auto &h=m_model.harness();
+        const auto &library=m_model.library();
+        for (const auto &run : plan->runs) for (const auto &segment : h.layoutSegments)
+            if (run.segmentIds.contains(segment.id) && !segment.sleevingId.isEmpty()) {
+                const auto review=calc::reviewPrimarySleeve(segment,library,{run.bareOdMm,int(run.wireIds.size()),{}},
+                    h.settings.sleevingDiameterMarginPercent);
+                if (review.assigned && review.stack.primaryFit!=calc::SleevingFit::Fits)
+                    m_previewSleeveConflicts.insert(segment.id);
+            }
+    } else m_constructionPreview.reset();
+    m_constructionPreviewStale = false;
+    emit constructionPreviewChanged();
+}
+
+void Document::invalidateConstructionPreview()
+{
+    if (!m_constructionPreview || m_constructionPreviewStale) return;
+    m_constructionPreviewStale = true;
+    emit constructionPreviewChanged();
 }
 
 Document::~Document()
@@ -26,6 +59,7 @@ void Document::newHarness()
 {
     setRecovered(false);
     Harness harness;
+    harness.settings.cutLengthAdderPercent = 20.0;
     harness.info.name = tr("Untitled harness");
     harness.info.units = preferences::defaultUnits();
     harness.createdAt = QDateTime::currentDateTimeUtc();
@@ -36,6 +70,7 @@ void Document::newHarness()
 
 bool Document::open(const QString &path, QString *error)
 {
+    diagnostics::Span operation(u"project.open");
     auto harness = io::readTbhFile(path, error);
     if (!harness)
         return false;
@@ -55,12 +90,39 @@ bool Document::openRecovered(const QString &recoveryPath, const QString &origina
     return true;
 }
 
-bool Document::writeCopy(const QString &path, QString *error) const
+Harness Document::snapshot() const
 {
     // Embed the library entries this harness uses so it opens the same elsewhere.
     Harness harness = m_model.harness();
-    harness.library = usedLibraryEntries(harness, m_model.library());
-    return io::writeTbhFile(path, harness, error);
+    Library embedded = usedLibraryEntries(harness, m_model.library());
+    for (const auto &part : harness.library.catalogParts) {
+        const QString ref = catalogReference(part);
+        if (std::none_of(embedded.catalogParts.begin(), embedded.catalogParts.end(),
+                         [&](const auto &entry) { return catalogReference(entry) == ref; }))
+            embedded.catalogParts.push_back(part);
+    }
+    embedded.catalogVersions = std::move(harness.library.catalogVersions);
+    embedded.libraryExtra = std::move(harness.library.libraryExtra);
+    harness.library = std::move(embedded);
+    return harness;
+}
+
+bool Document::writeCopy(const QString &path, QString *error) const
+{
+    return io::writeTbhFile(path,snapshot(),error);
+}
+
+bool Document::exportInterchange(const QString &path, QString *error) const
+{
+    return io::interchange::write(path,io::interchange::exportProject(snapshot()),error);
+}
+
+void Document::importInterchange(Harness harness)
+{
+    m_undoStack.clear();
+    m_model.reset(std::move(harness));
+    setFilePath({});
+    setRecovered(true);
 }
 
 bool Document::saveAs(const QString &path, QString *error)

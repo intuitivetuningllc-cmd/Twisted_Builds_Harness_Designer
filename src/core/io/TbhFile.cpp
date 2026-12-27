@@ -76,6 +76,8 @@ bool writeTbhFile(const QString &path, const Harness &harness, QString *error)
     const QJsonObject manifest{
         {u"schemaVersion"_s, kSchemaVersion},
         {u"appVersion"_s, QStringLiteral(TBH_APP_VERSION)},
+        {u"catalogRevision"_s, QStringLiteral(TBH_CATALOG_REVISION)},
+        {u"buildChannel"_s, QStringLiteral(TBH_BUILD_CHANNEL)},
         {u"createdAt"_s, created.toString(Qt::ISODateWithMs)},
         {u"modifiedAt"_s, now.toString(Qt::ISODateWithMs)},
     };

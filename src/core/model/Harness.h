@@ -45,6 +45,8 @@ enum class CableSource { Built, Bought };
 // Which lead of a splice or free end a wire end uses on the schematic (in the item's own
 // left/right). Auto: a splice wire meets the dot, a free end wire the lead facing it.
 enum class WireLead { Auto, Left, Right };
+enum class SchematicRouteStyle { Legacy, Angle45, Angle90, Direct };
+enum class SchematicBendMode { LegacyRun, Point, Automatic };
 // Drawn on a splice or free end on the schematic only, so a ground or supply point stands out
 // at a glance. The part itself (layout, BOM) does not change.
 enum class SchematicSymbol { None, Ground, ChassisGround, Power };
@@ -64,7 +66,14 @@ struct Settings {
     // Extra length a conductor of a built twisted cable needs for its twist, as a percentage
     // of its run. Approximate default; depends on the twist rate and wire size.
     double twistTakeUpPercent = 5.0;
+    // Absent in historical projects: preserve their original length calculation.
+    std::optional<double> cutLengthAdderPercent;
+    bool calculatedLayTakeUp = false;
     QJsonObject extra;
+
+    // Presentation-only origin, independent of physical dimensions and display units.
+    QPointF layoutGridOrigin{-250, -250};
+    double schematicWireClearance = 18.0; // visual keep-out, not physical harness length
 
     bool operator==(const Settings &) const = default;
 };
@@ -90,8 +99,22 @@ struct Pin {
     QString plugPartNumber;     // that plug's part number
     QString notes;
     QJsonObject extra;
+    QString baseFunction{}; // Saved manufacturer function, independent of circuitText.
 
     bool operator==(const Pin &) const = default;
+};
+
+struct DeviceMembership {
+    QString instanceId; // Shared by the actual connector members in this project.
+    QString definitionId;
+    int definitionVersion = 0;
+    QString role;
+    QString sourceRevision;
+    QString sourceUrl;
+    int functionPage = 0;
+    QJsonObject extra;
+
+    bool operator==(const DeviceMembership &) const = default;
 };
 
 struct Connector {
@@ -107,8 +130,19 @@ struct Connector {
     QString strainReliefPartNumber;  // e.g. the zip tie or clamp on the backshell; empty = none
     bool factory = false; // already exists (factory harness): drawn dimmed, not built or counted
     QJsonObject extra;
+    bool schematicPinsLeft = false;
+    bool schematicReverseRows = false;
+    std::optional<DeviceMembership> deviceMember{};
 
     bool operator==(const Connector &) const = default;
+};
+
+// A physical device has one identity even when drawn on several sheets.
+// Preserve the exact catalog snapshot and circuit evidence in schema 7.
+struct SensorDevice {
+    QString id, label, name, connectorId;
+    QJsonObject record, circuit, extra;
+    bool operator==(const SensorDevice &) const = default;
 };
 
 struct PinRef {
@@ -151,6 +185,7 @@ struct Wire {
     WireLead leadA = WireLead::Auto; // splice/free end lead each end uses; ignored on pins
     WireLead leadB = WireLead::Auto;
     QJsonObject extra;
+    SchematicRouteStyle schematicRouteStyle = SchematicRouteStyle::Legacy;
 
     bool operator==(const Wire &) const = default;
 };
@@ -221,11 +256,41 @@ struct LayoutNode {
     bool operator==(const LayoutNode &) const = default;
 };
 
+enum class ProtectionSizing { Automatic, Manual, Locked };
+
+struct ProtectionLayer {
+    QString id;
+    QString sleevingId;
+    double offsetMm = 0.0;
+    std::optional<double> lengthMm; // empty = whole branch
+    bool fromNodeB = false;
+    ProtectionSizing sizing = ProtectionSizing::Automatic;
+    bool automaticBeforeLock = false;
+    std::optional<double> measuredUnderlayMm;
+    std::optional<double> installationClearanceMm; // minimum ID needed to pass the insertion path
+    std::optional<double> cutLengthOverrideMm; // purchased/cut quantity before waste
+    QString cutLengthReason;
+    bool visible = true;
+    QString notes;
+    std::optional<double> lockedUnderlayMm;
+    std::optional<double> lockedMinimumUnderlayMm;
+    bool hasLockBaseline = false;
+    int lockedFit = -1; // last fit assessment when locked; -1 for an absent baseline
+    QJsonObject extra;
+    std::optional<double> tapeOverlapPercent; // present for helical tape; user-defined overlap
+    double tapeStartTurns = 0; // additional full turns at the measured-from end
+    double tapeEndTurns = 0;
+    bool tapeClockwise = true; // as viewed from the measured-from end
+    std::optional<double> tapeWastePercent; // overrides project sleeving waste for this layer
+
+    bool operator==(const ProtectionLayer &) const = default;
+};
+
 struct LayoutSegment {
     QString id;
     QString nodeA;
     QString nodeB;
-    double lengthMm = 0.0; // entered value, not derived from drawing
+    double lengthMm = 0.0; // specified physical centerline length; old drawings may differ
     QString label;
     QString sleevingId; // library reference, empty = none
     SleevingCoverage sleevingCoverage = SleevingCoverage::Full;
@@ -238,6 +303,8 @@ struct LayoutSegment {
     // a cut and splice into the factory harness), so the BOM counts it. Without this, such a
     // segment's sleeving is taken to be the factory harness's own and is left out.
     bool addOnSleeving = false;
+    std::vector<ProtectionLayer> protectionLayers; // inside to outside, over the legacy primary sleeve
+    bool protectionLocked = false;
 
     bool operator==(const LayoutSegment &) const = default;
 };
@@ -304,6 +371,10 @@ struct SchematicPlacement {
     std::optional<QPointF> positionOn(const QString &resolvedHome, const QString &sheet) const;
     // Sets the position on `sheet`, adding the sheet if the item is not shown there yet.
     void setPositionOn(const QString &resolvedHome, const QString &sheet, const QPointF &position);
+    SchematicBendMode bendModeOn(const QString &sheet) const;
+    void setBendModeOn(const QString &sheet, SchematicBendMode mode);
+    std::vector<QPointF> bendPointsOn(const QString &resolvedHome, const QString &sheet) const;
+    void setBendPointsOn(const QString &resolvedHome, const QString &sheet, const std::vector<QPointF> &points);
 
     bool operator==(const SchematicPlacement &) const = default;
 };
@@ -314,6 +385,7 @@ struct SchematicSheet {
     QString id;
     QString name; // empty = "Sheet N" by position
     QJsonObject extra;
+    QPointF gridOrigin{-250, -250};
 
     bool operator==(const SchematicSheet &) const = default;
 };
@@ -334,6 +406,8 @@ struct Schematic {
     QString resolvedSheetId(const QString &sheetId) const { return sheets[size_t(sheetIndex(sheetId))].id; }
     // Home sheet of the item with this placement key (first sheet without a placement).
     QString sheetOf(const QString &placementKey) const;
+    // Explicitly layout-first connectors may have no schematic placement.
+    bool explicitlyUnplaced(const QString &placementKey) const;
     // True if the item is shown on `sheetId` (an item without a placement is on the first sheet).
     bool isOnSheet(const QString &placementKey, const QString &sheetId) const;
     // Sheets the item is shown on, in sheet order.
@@ -441,22 +515,62 @@ struct ConnectorPart {
     bool operator==(const ConnectorPart &) const = default;
 };
 
+enum class BootKind { Straight, Angle45, Angle90, TBreakout, YBreakout, MultiLeg, InlineTransition };
+
+struct BootOpening {
+    QString label; // drawing designation, unique within the part
+    std::optional<double> expandedIdMm;
+    std::optional<double> recoveredIdMm;
+    QJsonObject extra;
+
+    bool operator==(const BootOpening &) const = default;
+};
+
+struct BootPart {
+    BootKind kind = BootKind::Straight;
+    QString manufacturer;
+    QString partNumber;
+    QString family;
+    QString description;
+    QString material;
+    QString adhesive;
+    std::optional<double> minTemperatureC;
+    std::optional<double> maxTemperatureC;
+    QStringList datasheets; // URLs or drawing/document references
+    std::optional<double> lengthMm;
+    std::optional<double> widthMm;
+    std::optional<double> heightMm;
+    std::vector<BootOpening> openings;
+    QStringList compatibleConnectors; // housing part numbers as listed by the manufacturer
+    bool verified = false; // explicitly checked against the cited source by the catalog editor
+    QJsonObject extra;
+
+    bool operator==(const BootPart &) const = default;
+};
+
 struct Library {
     std::vector<WireType> wireTypes;
     std::vector<Sleeving> sleevings;
     std::vector<ConnectorPart> connectorParts;
     std::vector<PinPart> pinParts;
+    std::vector<BootPart> bootParts;
+    // Professional records are validated by the catalog schema at the I/O boundary.
+    std::vector<QJsonObject> catalogParts;
+    QStringList catalogVersions;
+    QJsonObject libraryExtra;
 
     const WireType *wireType(const QString &id) const;
     const Sleeving *sleeving(const QString &id) const;
     // By part number; empty part numbers match nothing.
     const ConnectorPart *connectorPart(const QString &partNumber) const;
     const PinPart *pinPart(PinPartKind kind, const QString &partNumber) const;
+    const BootPart *bootPart(const QString &manufacturer, const QString &partNumber) const;
     // Distinct sleeving families in catalog order.
     QStringList sleevingFamilies() const;
     bool isEmpty() const
     {
-        return wireTypes.empty() && sleevings.empty() && connectorParts.empty() && pinParts.empty();
+        return wireTypes.empty() && sleevings.empty() && connectorParts.empty() && pinParts.empty()
+               && bootParts.empty() && catalogParts.empty();
     }
     bool operator==(const Library &) const = default;
 };
@@ -466,6 +580,7 @@ struct Harness {
     Settings settings;
     QDateTime createdAt; // UTC; invalid = set on first save
     std::vector<Connector> connectors;
+    std::vector<SensorDevice> sensors;
     std::vector<Wire> wires;
     std::vector<Cable> cables; // cables.json
     std::vector<Splice> splices;

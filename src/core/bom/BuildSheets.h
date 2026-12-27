@@ -32,6 +32,7 @@ struct PinoutRow
     QString otherEnd; // describeWireEnd() of the wire's other end
     QStringList cables; // labels of the cables the wire is in
     bool shield = false; // the wire is a cable's shield
+    QString baseFunction; // manufacturer function, independent of editable circuit text
 };
 
 struct PinoutTable

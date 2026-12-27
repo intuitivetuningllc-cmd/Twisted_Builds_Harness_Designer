@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ui/properties/HarnessPanel.h"
+#include <QCheckBox>
 
 #include "Document.h"
 #include "commands/HarnessCommands.h"
+#include "calc/WireLength.h"
+#include "calc/Construction.h"
 #include "ui/Format.h"
 #include "ui/UnitsCombo.h"
 #include "ui/properties/PanelWidgets.h"
@@ -30,6 +33,10 @@ HarnessPanel::HarnessPanel(Document *document, QWidget *parent)
     , m_description(new CommitTextEdit(this))
     , m_serviceLoop(new QDoubleSpinBox(this))
     , m_twistTakeUp(new QDoubleSpinBox(this))
+    , m_adoptCutAdder(new QCheckBox(tr("Use independent cut length adder"), this))
+    , m_cutAdder(new QDoubleSpinBox(this))
+    , m_cutRule(new QLabel(this))
+    , m_calculatedLay(new QCheckBox(tr("Calculate lay take-up when dimensions are available"), this))
     , m_rounding(new QLineEdit(this))
     , m_wasteWire(new QDoubleSpinBox(this))
     , m_wasteSleeving(new QDoubleSpinBox(this))
@@ -37,6 +44,7 @@ HarnessPanel::HarnessPanel(Document *document, QWidget *parent)
     , m_sleevingMargin(new QDoubleSpinBox(this))
 {
     fillUnitsCombo(m_units);
+    m_units->setAccessibleName(tr("Harness units"));
     auto *info = new QFormLayout;
     info->addRow(tr("&Name:"), m_name);
     info->addRow(tr("&Part number:"), m_partNumber);
@@ -45,7 +53,7 @@ HarnessPanel::HarnessPanel(Document *document, QWidget *parent)
     info->addRow(tr("&Units:"), m_units);
     info->addRow(tr("&Description:"), m_description);
 
-    for (QDoubleSpinBox *percent : {m_serviceLoop, m_twistTakeUp, m_wasteWire, m_wasteSleeving, m_sleevingMargin}) {
+    for (QDoubleSpinBox *percent : {m_serviceLoop, m_twistTakeUp, m_cutAdder, m_wasteWire, m_wasteSleeving, m_sleevingMargin}) {
         percent->setRange(0, 100);
         percent->setDecimals(1);
         percent->setSuffix(QStringLiteral(" %"));
@@ -69,6 +77,16 @@ HarnessPanel::HarnessPanel(Document *document, QWidget *parent)
     auto *lengthsForm = new QFormLayout(lengths);
     lengthsForm->addRow(tr("Service loop:"), m_serviceLoop);
     lengthsForm->addRow(tr("Twist take-up:"), m_twistTakeUp);
+    lengthsForm->addRow(m_adoptCutAdder);
+    m_cutAdder->setAccessibleName(tr("Cut length adder"));
+    m_cutAdder->setToolTip(tr("Independent shop allowance on routed axial length. PT Motorsport publishes a combined allowance; here twist and cut adder are separate."));
+    lengthsForm->addRow(tr("Cut length adder:"), m_cutAdder);
+    m_cutRule->setWordWrap(true);
+    m_cutRule->setSizePolicy(QSizePolicy::Preferred,QSizePolicy::MinimumExpanding);
+    m_cutRule->setMinimumHeight(m_cutRule->fontMetrics().lineSpacing()*4);
+    m_cutRule->setAccessibleName(tr("Effective cut length rule and impact"));
+    lengthsForm->addRow(m_cutRule);
+    lengthsForm->addRow(m_calculatedLay);
     m_twistTakeUp->setToolTip(tr("Extra length for the wires of a twisted cable you build, as a percentage of "
                                  "their run. The default is approximate: it depends on the twist rate and wire "
                                  "size, so check it against a test piece."));
@@ -109,9 +127,11 @@ HarnessPanel::HarnessPanel(Document *document, QWidget *parent)
     connect(m_units, &QComboBox::activated, this, &HarnessPanel::commitInfo);
     m_description->onCommit = [this] { commitInfo(); };
     connect(m_rounding, &QLineEdit::editingFinished, this, &HarnessPanel::commitSettings);
-    for (QDoubleSpinBox *spin : {m_serviceLoop, m_twistTakeUp, m_wasteWire, m_wasteSleeving, m_packing, m_sleevingMargin})
+    for (QDoubleSpinBox *spin : {m_serviceLoop, m_twistTakeUp, m_cutAdder, m_wasteWire, m_wasteSleeving, m_packing, m_sleevingMargin})
         connect(spin, &QDoubleSpinBox::valueChanged, this, &HarnessPanel::commitSettings);
 
+    connect(m_adoptCutAdder, &QCheckBox::toggled, this, &HarnessPanel::commitSettings);
+    connect(m_calculatedLay, &QCheckBox::toggled, this, &HarnessPanel::commitSettings);
     HarnessModel *model = m_document->model();
     connect(model, &HarnessModel::harnessReset, this, &HarnessPanel::refresh);
     connect(model, &HarnessModel::infoChanged, this, &HarnessPanel::refresh);
@@ -135,6 +155,29 @@ void HarnessPanel::refresh()
 
     m_serviceLoop->setValue(s.serviceLoopPercent);
     m_twistTakeUp->setValue(s.twistTakeUpPercent);
+    const QSignalBlocker cutBlock(m_cutAdder), adoptBlock(m_adoptCutAdder), layBlock(m_calculatedLay);
+    m_adoptCutAdder->setChecked(s.cutLengthAdderPercent.has_value());
+    m_cutAdder->setValue(s.cutLengthAdderPercent.value_or(20.0));
+    m_cutAdder->setEnabled(s.cutLengthAdderPercent.has_value());
+    m_calculatedLay->setChecked(s.calculatedLayTakeUp);
+    m_calculatedLay->setEnabled(s.cutLengthAdderPercent.has_value());
+    if(s.cutLengthAdderPercent) {
+        m_cutRule->setText(tr("Active: %1% of routed axial length plus independent twist take-up, end allowances, service loop and rounding. Purchase waste is separate. Undo restores the previous setting.").arg(*s.cutLengthAdderPercent,0,'f',1));
+    } else {
+        Harness proposed=h;
+        proposed.settings.cutLengthAdderPercent=20.0;
+        const calc::LayoutGraph graph(h);
+        const auto &library=m_document->model()->library();
+        const auto accepted=calc::currentAcceptedConstruction(h,library);
+        double before=0,after=0;int count=0;
+        for(const auto &wire:h.wires) {
+            const auto oldCut=calc::wireLength(h,graph,wire,&library,&accepted);
+            const auto newCut=calc::wireLength(proposed,graph,wire,&library);
+            if(oldCut.isKnown() && newCut.isKnown() && !oldCut.overridden) {before+=oldCut.cutMm;after+=newCut.cutMm;++count;}
+        }
+        m_cutRule->setText(tr("Legacy mode (20% inactive). Enable to apply a separate axial adder. Preview: %1 calculated cuts, total %2 → %3. Overrides retained. Undo restores legacy mode.")
+            .arg(count).arg(formatLength(before,info.units),formatLength(after,info.units)));
+    }
     m_rounding->setText(formatLength(s.lengthRoundingIncrementMm, info.units, false));
     m_wasteWire->setValue(s.wasteFactorWirePercent);
     m_wasteSleeving->setValue(s.wasteFactorSleevingPercent);
@@ -170,6 +213,8 @@ void HarnessPanel::commitSettings()
     Settings s = current;
     s.serviceLoopPercent = m_serviceLoop->value();
     s.twistTakeUpPercent = m_twistTakeUp->value();
+    s.cutLengthAdderPercent = m_adoptCutAdder->isChecked() ? std::optional(m_cutAdder->value()) : std::nullopt;
+    s.calculatedLayTakeUp = m_adoptCutAdder->isChecked() && m_calculatedLay->isChecked();
     s.wasteFactorWirePercent = m_wasteWire->value();
     s.wasteFactorSleevingPercent = m_wasteSleeving->value();
     s.packingFactor = m_packing->value();

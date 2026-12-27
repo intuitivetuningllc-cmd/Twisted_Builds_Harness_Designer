@@ -4,6 +4,7 @@
 #include "calc/Highlight.h"
 #include "model/HarnessModel.h"
 #include "schematic/SchematicItems.h"
+#include "schematic/WireRouting.h"
 #include "ui/NoteItem.h"
 
 #include <QGraphicsScene>
@@ -31,6 +32,7 @@ public:
     void setSnapToGrid(bool on) { m_snap = on; }
     static QPointF snapped(const QPointF &point);
 
+    SensorItem *sensorItem(const QString &id) const { return m_sensors.value(id); }
     ConnectorItem *connectorItem(const QString &id) const { return m_connectors.value(id); }
     SpliceItem *spliceItem(const QString &id) const { return m_splices.value(id); }
     WireItem *wireItem(const QString &id) const { return m_wires.value(id); }
@@ -64,6 +66,7 @@ public:
 
     // Dims everything outside `set`; nullopt turns highlighting off.
     void setHighlight(const std::optional<calc::HighlightSet> &set);
+    void setHoveredWire(const QString &id);
 
     // Free spot to the right of everything placed so far on `sheetId` (scene coords).
     QPointF nextFreePosition(const QString &sheetId) const;
@@ -72,12 +75,16 @@ public:
     void itemMoved(PlacedItem *item);
     // Re-routes a wire from the model (anchors and stored route).
     void updateWire(const QString &wireId);
+    SchematicRoute previewRoute(const Anchor &a, const Anchor &b, SchematicRouteStyle style,
+                                std::optional<qreal> run = {}, const std::vector<QPointF> &bends = {}, const QString &wireId = {}) const;
+    void previewWireBend(const QString &wireId, std::optional<qreal> run, const std::vector<QPointF> &bends);
 
 signals:
     void currentSheetChanged(const QString &sheetId);
 
 protected:
     void drawBackground(QPainter *painter, const QRectF &rect) override;
+    void drawForeground(QPainter *painter, const QRectF &rect) override;
 
 private:
     void rebuild();
@@ -93,6 +100,7 @@ private:
     void syncSelectionFromModel();
     void followSelectionSheet(const Selection &selection);
 
+    void addSensor(const SensorDevice &sensor);
     void addConnector(const Connector &connector);
     void addSplice(const Splice &splice);
     void addFreeEnd(const FreeEnd &end);
@@ -103,7 +111,7 @@ private:
     // Lays a cable's marks out over its conductors as drawn now.
     void updateCable(const QString &cableId);
     // Whether a cable draws the wire as part of its bundle.
-    bool isBundled(const QString &wireId) const;
+    void updateWireBundleAppearance(const QString &wireId);
     // After a wire moves: every cable, since a bundle keeps off the other wires' lines.
     void updateCables();
     // Marks every cable's shield wire (drawn dotted).
@@ -112,6 +120,11 @@ private:
     void indexWire(const Wire &wire);
     void unindexWire(const QString &wireId);
     void updateWiresOf(const QString &key);
+    void updateAllRoutes();
+    void separateOverlappingRuns();
+    void invalidateRoutingGeometry();
+    void refreshRouteLanes() const;
+    std::vector<QRectF> routeObstacles(qreal additionalClearance = 0) const;
     void routeWire(const QString &wireId); // updateWire() without its cables
     static QStringList endKeys(const Wire &wire);
 
@@ -124,7 +137,10 @@ private:
     QString m_sheet;
     std::optional<calc::HighlightSet> m_highlight;
     void applyHighlight();
+    void refreshTracePins();
+    QString m_hoveredWire;
 
+    QHash<QString, SensorItem *> m_sensors;
     QHash<QString, ConnectorItem *> m_connectors;
     QHash<QString, SpliceItem *> m_splices;
     QHash<QString, WireItem *> m_wires;
@@ -134,6 +150,9 @@ private:
     QMultiHash<QString, QString> m_cablesByWire; // conductor id -> cable id
     QSet<QString> m_autoPlaced; // items without a placement, laid out by nextFreePosition()
     QMultiHash<QString, QString> m_wiresByItem;   // connector/splice/free end id -> wire id
+    mutable std::optional<std::vector<QRectF>> m_obstacleBodies;
+    mutable QHash<QString, qreal> m_routeLanes;
+    mutable bool m_routeLanesValid = false;
 };
 
 } // namespace tbh::app

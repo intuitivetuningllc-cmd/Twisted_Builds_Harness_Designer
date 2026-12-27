@@ -5,17 +5,20 @@
 
 namespace tbh::bom {
 
-enum class CsvSection { Wires, CutList, Cables, Sleeving, Parts, Extras };
+enum class CsvFormat { Detailed, Original146 };
+
+enum class CsvSection { Wires, CutList, Cables, Sleeving, Parts, Extras, BundleFillers, FillerPurchases };
 // Every section, in the order bomToCsv() writes them.
 inline constexpr CsvSection kCsvSections[] = {CsvSection::Wires,    CsvSection::CutList, CsvSection::Cables,
-                                              CsvSection::Sleeving, CsvSection::Parts,   CsvSection::Extras};
+                                              CsvSection::Sleeving, CsvSection::Parts,   CsvSection::Extras,
+                                              CsvSection::BundleFillers, CsvSection::FillerPurchases};
 
 // RFC 4180 CSV (comma separated, CRLF line ends, fields quoted when needed). Numbers use
 // '.' as the decimal point so spreadsheets import them the same everywhere; lengths are in
 // `units` with the unit in the column header.
-QString sectionToCsv(const Bom &bom, CsvSection section, Units units);
+QString sectionToCsv(const Bom &bom, CsvSection section, Units units, CsvFormat format = CsvFormat::Detailed);
 // All sections in one file, each preceded by a title row and separated by a blank row.
-QString bomToCsv(const Bom &bom, Units units);
+QString bomToCsv(const Bom &bom, Units units, CsvFormat format = CsvFormat::Detailed);
 // "Cable" or "Shield braid".
 QString cableKindName(CableLine::Kind kind);
 // The cut list's Cable column: the cables the wire is in, e.g. "TP1, CAN", or "CAN shield".

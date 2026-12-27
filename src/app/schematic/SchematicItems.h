@@ -12,8 +12,11 @@
 #include <QSet>
 
 #include <optional>
+#include <cmath>
 
 namespace tbh::app {
+
+struct SchematicRoute;
 
 enum ItemType {
     ConnectorItemType = QGraphicsItem::UserType + 1,
@@ -21,6 +24,7 @@ enum ItemType {
     FreeEndItemType,
     WireItemType,
     CableItemType,
+    SensorItemType,
 };
 
 // Anchor where a wire meets an item: scene point plus the direction the wire leaves in
@@ -29,6 +33,10 @@ struct Anchor
 {
     QPointF point;
     int direction = 0;
+    std::optional<QRectF> connectorBody; // own body permits a perpendicular escape through its clearance envelope
+    QPointF exitVector{}; // non-horizontal pin leads after rotation
+    QPointF outward() const { return exitVector.isNull() ? QPointF(direction, 0) : exitVector; }
+    bool horizontal() const { return std::abs(outward().y()) < 1e-6; }
 };
 
 // Base for items with a schematic placement (movable, snap to grid, notify the scene).
@@ -46,6 +54,20 @@ private:
     QString m_key;
 };
 
+class SensorItem : public PlacedItem
+{
+public:
+    explicit SensorItem(const SensorDevice &device);
+    int type() const override { return SensorItemType; }
+    const SensorDevice &device() const { return m_device; }
+    void setDevice(const SensorDevice &device);
+    QRectF boundingRect() const override;
+    void paint(QPainter *, const QStyleOptionGraphicsItem *, QWidget *) override;
+    Anchor terminal(int row) const;
+private:
+    SensorDevice m_device;
+};
+
 // A connector box. Pin rows are painted directly (no child item per pin) and only the
 // rows inside the exposed rect are drawn, so 999-pin connectors stay cheap.
 class ConnectorItem : public PlacedItem
@@ -55,7 +77,7 @@ public:
     static constexpr qreal kHeaderHeight = 46;
     static constexpr qreal kRowHeight = 20;
     static constexpr qreal kLabelColumn = 64;
-    // Length of the lead drawn on both sides of each pin row. Dragging it draws a wire;
+    // Length of the lead drawn on the connector's active side. Dragging it draws a wire;
     // wires attach at its outer tip.
     static constexpr qreal kStubLength = 14;
 
@@ -73,6 +95,8 @@ public:
     QString id() const { return m_connector.id; }
 
     void setConnector(const Connector &connector);
+    void setFixedCavities(bool fixed) { m_fixedCavities = fixed; update(); }
+    bool fixedCavities() const { return m_fixedCavities || m_connector.deviceMember.has_value(); }
     void setDisplay(bool collapsed, int maxVisibleRows);
     bool isCollapsed() const { return m_collapsed; }
     int maxVisibleRows() const { return m_maxVisibleRows; }
@@ -96,13 +120,14 @@ public:
     QRectF countRect() const;
     Hit hitTest(const QPointF &itemPos) const;
 
-    // Where a wire on `row` attaches, on the side facing `towards` (scene coords).
-    Anchor pinAnchor(int row, const QPointF &towards) const;
+    // Where a wire on the model row attaches (scene coords).
+    Anchor pinAnchor(int row) const;
 
     void setHoverRow(int row);
     // Highlight mode: rows of these pin ids are emphasized, other rows faded.
     // `active` false clears it.
     void setRelatedPins(bool active, const QSet<QString> &pinIds);
+    void setTracePins(const QSet<QString> &pinIds);
     void setSearchText(const QString &text);
     std::vector<int> searchMatches() const;
 
@@ -111,18 +136,21 @@ public:
     void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) override;
 
 private:
+    int visualRow(int row) const;
     QRectF minusRect() const;
     QRectF plusRect() const;
     QRectF collapseRect() const;
     bool rowMatches(int row) const;
 
     Connector m_connector;
+    bool m_fixedCavities = false;
     bool m_collapsed = false;
     int m_maxVisibleRows = 0;
     int m_firstRow = 0;
     int m_hoverRow = -1;
     bool m_relatedActive = false;
     QSet<QString> m_relatedPins;
+    QSet<QString> m_tracePins;
     QString m_search;
 };
 
@@ -207,9 +235,13 @@ public:
     QString id() const { return m_wire.id; }
     void setWire(const Wire &wire);
     // `runX`: scene x of the vertical run; empty = halfway between the ends.
-    void setRoute(const Anchor &a, const Anchor &b, std::optional<qreal> runX = {});
-    // Moves the vertical run, keeping the anchors (live preview while dragging).
-    void setRunX(qreal x);
+    void setRoute(const Anchor &a, const Anchor &b, const SchematicRoute &route,
+                  std::optional<qreal> runX = {}, const std::vector<QPointF> &bends = {});
+    const std::vector<QPointF> &bends() const { return m_bends; }
+    std::optional<size_t> nearestBend(QPointF point, qreal radius) const;
+    size_t bendInsertionIndex(QPointF point) const;
+    bool routingWarning() const { return m_blocked || m_bendUnavailable; }
+    void updateRouteZ(bool raised = false);
     // Scene x of the vertical run as drawn.
     qreal runX() const;
     // Horizontal distance from `scenePos` to the vertical run, if `scenePos` is level with it
@@ -223,7 +255,7 @@ public:
 
     // Off-sheet: the other end is on another sheet. The wire is drawn as a lead out of `a`
     // to a tag reading `tag` (e.g. "J3 : 2 (Dash)"); setRoute() turns it back to normal.
-    void setOffSheet(const Anchor &a, const QString &tag);
+    void setOffSheet(const Anchor &a, const QString &tag, const std::vector<QRectF> &obstacles);
     bool isOffSheet() const { return !m_tag.isEmpty(); }
     // Scene rect of the off-sheet tag (null when not off-sheet).
     QRectF tagRect() const { return m_tagRect; }
@@ -236,11 +268,16 @@ public:
     // Draws (and hit-tests) only `length` of the wire straight out of each end; 0 = all of
     // it. A cable draws the rest of its conductors as a bundle.
     void setLeadsOnly(qreal length);
+    void setVisibleLeads(qreal a, qreal b);
     qreal leadsOnly() const { return m_leadsOnly; }
+    bool hasStraightLeads(qreal length) const;
+    const QPainterPath &routePath() const { return m_path; }
+    const QPainterPath &originalRoutePath() const { return m_originalPath; }
+    void setDisplayRoute(const QPainterPath &path, const std::vector<QPointF> &laneBends);
+    const std::vector<QPointF> &laneBends() const { return m_laneBends; }
+    void setTraceHovered(bool hovered);
+    void setShieldConnections(const QPainterPath &path);
 
-    // Orthogonal route between anchors with rounded bends; also used for the rubber-band
-    // wire while drawing.
-    static QPainterPath routePath(const Anchor &a, const Anchor &b, std::optional<qreal> runX = {});
     // Polyline through `points` with each bend rounded off by up to `radius` (less where a
     // leg is shorter than twice the radius).
     static QPainterPath roundedPath(const std::vector<QPointF> &points, qreal radius);
@@ -257,12 +294,21 @@ private:
     Anchor m_a;
     Anchor m_b;
     std::optional<qreal> m_runX;
+    std::vector<QPointF> m_bends;
+    bool m_blocked = false;
+    bool m_bendUnavailable = false;
+    void applyRoutingStatus(const SchematicRoute &route);
     QPainterPath m_path;
+    QPainterPath m_originalPath;
+    std::vector<QPointF> m_laneBends;
+    bool m_traceHovered = false;
+    QPainterPath m_shieldConnections;
     QPainterPath m_shape;
     QString m_tag;
     QRectF m_tagRect;
     bool m_shield = false;
     qreal m_leadsOnly = 0;
+    qreal m_farLead = 0;
     QPainterPath leadsClip() const;
     void updateShape();
 };
@@ -296,6 +342,10 @@ public:
         QString baseColor; // the wire's color codes
         QString stripeColor;
         bool factory = false;
+        // For a partially shared cable, the independent original route lengths
+        // still visible at each end. Negative values use the normal full bundle.
+        qreal visibleLeadA = -1;
+        qreal visibleLeadB = -1;
     };
     struct Bundle
     {
@@ -306,12 +356,14 @@ public:
         qreal gatherA = 0;
         qreal gatherB = 0;
         qreal radius = 0; // half the bundle's width
+        qreal leadLength = kLeadLength;
         std::vector<TwistStrand> strands; // one per lane, from lead end A to lead end B
     };
     // Lays the cable out over the conductors' wire items as drawn. Hidden and off-sheet
     // wires are left out; with none left the item has nothing to draw. The bundle keeps off
     // the lines of `others` (wires drawn whole, not in this cable) where it can.
-    void follow(const std::vector<const WireItem *> &conductors, const std::vector<const WireItem *> &others = {});
+    void follow(const std::vector<const WireItem *> &conductors, const std::vector<const WireItem *> &others = {},
+                const std::vector<QRectF> &obstacles = {});
     const std::optional<Bundle> &bundle() const { return m_bundle; }
     const std::vector<QPointF> &tags() const { return m_tags; }
 

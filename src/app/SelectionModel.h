@@ -20,16 +20,19 @@ struct Selection {
     QSet<QString> bomExtras;
     QSet<QString> accessories;
     QSet<QString> cables;
+    QSet<QString> sensors;
 
     bool isEmpty() const
     {
-        return connectors.isEmpty() && splices.isEmpty() && freeEnds.isEmpty() && wires.isEmpty() && layoutNodes.isEmpty()
+        return sensors.isEmpty() && connectors.isEmpty() && splices.isEmpty() && freeEnds.isEmpty() && wires.isEmpty() && layoutNodes.isEmpty()
                && layoutSegments.isEmpty() && notes.isEmpty() && bomExtras.isEmpty() && accessories.isEmpty()
                && cables.isEmpty();
     }
     QSet<QString> &ids(EntityKind kind)
     {
         switch (kind) {
+        case EntityKind::Sensor:
+            return sensors;
         case EntityKind::Connector:
             return connectors;
         case EntityKind::Splice:

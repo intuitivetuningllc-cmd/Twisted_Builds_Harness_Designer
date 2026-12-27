@@ -21,6 +21,7 @@ struct RecoveryInfo
     QString originalPath; // where the harness was saved before, or empty
     QString harnessName;
     QDateTime savedAt;
+    QDateTime originalTimestamp;
 };
 
 // Periodically writes unsaved changes to a per-session recovery file in the app data
@@ -45,6 +46,7 @@ public:
     // Recovery files of sessions that are no longer running, newest first.
     static std::vector<RecoveryInfo> orphanedRecoveries();
     static void removeRecovery(const RecoveryInfo &info);
+    static bool restoreWithBackup(const RecoveryInfo &info, QString *backupPath, QString *error);
 
 signals:
     // The recovery file was written (at `when`, local time).

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
+#include "io/DeviceDefinition.h"
 #include "model/Library.h"
 
 #include <QAbstractTableModel>
@@ -14,8 +15,10 @@ class QComboBox;
 class QCompleter;
 class QLabel;
 class QLineEdit;
+class QPushButton;
 class QSpinBox;
 class QTableView;
+class QToolButton;
 
 namespace tbh {
 struct Connector;
@@ -26,6 +29,7 @@ namespace tbh::app {
 
 class CommitTextEdit;
 class Document;
+class HousingBootPanel;
 
 // Pins of one connector as a table; edits push undo commands.
 class PinTableModel : public QAbstractTableModel
@@ -35,7 +39,7 @@ class PinTableModel : public QAbstractTableModel
 public:
     // Wired: the far ends of the pin's wires; typing names there wires the pin (see
     // planPinConnections()). Plug is the cavity plug check box, PlugPart that plug's part number.
-    enum Column { Label, Circuit, Wired, Terminal, Seal, Plug, PlugPart, Notes, ColumnCount };
+    enum Column { Label, BaseFunction, Circuit, Wired, Terminal, Seal, Plug, PlugPart, Notes, ColumnCount };
 
     explicit PinTableModel(Document *document, QObject *parent = nullptr);
 
@@ -58,7 +62,7 @@ public:
     QStringList wiredChoices(int row) const;
     // Parts a Terminal, Seal or PlugPart cell can take: those made for the connector's
     // housing first (pinPartChoices()); empty for other columns.
-    std::vector<PartChoice> partChoices(int column) const;
+    std::vector<PartChoice> partChoices(int column, int row = -1) const;
     QString housingPartNumber() const;
     // The harness the table edits.
     const Harness &harness() const;
@@ -92,34 +96,51 @@ public:
 signals:
     // Collapse / scroll settings live in the schematic placement, owned by the view.
     void displayChangeRequested(const QString &connectorId, bool collapsed, int maxVisibleRows);
+    void deviceGroupRequested(const QString &connectorId, const io::DeviceDefinition &definition);
 
 private:
+    bool eventFilter(QObject *watched, QEvent *event) override;
     void commitInfo();
+    void commitInfoFromFields(bool explicitPick, bool manual = false);
     // Uses library housing `housing` for this connector: part number, maker, description,
     // contacts, and pins from its cavities (asks before wires would be lost). One undo step.
     // `edited` carries the other fields as typed.
     void applyHousing(Connector edited, const ConnectorPart &housing);
     void refreshHousings();
+    void filterHousings(const QString &query);
+    void refreshPreview();
+    void chooseBackshell();
     void openPatternDialog();
 
     Document *m_document;
     QString m_id;
+    QString m_pendingHousing; // a proposed selection, not the committed connector
     QLineEdit *m_label;
     QLineEdit *m_partNumber;
     QCompleter *m_housings; // library housings for m_partNumber
+    QToolButton *m_browse;
+    QToolButton *m_manual;
     QLineEdit *m_manufacturer;
     QLineEdit *m_backshell;
+    QLabel *m_backshellStatus;
     QLineEdit *m_strainRelief;
     QCheckBox *m_factory;
     QLineEdit *m_description;
     QComboBox *m_gender;
     CommitTextEdit *m_notes;
     QSpinBox *m_pinCount;
+    QPushButton *m_pattern;
+    QPushButton *m_repairCavities;
     QCheckBox *m_collapsed;
     QSpinBox *m_visibleRows;
     PinTableModel *m_pins;
     QTableView *m_table;
     QLabel *m_wiredMessage; // names typed in the Wired column that matched nothing
+    QLabel *m_physicalPreview;
+    QComboBox *m_mates;
+    HousingBootPanel *m_housingBoot;
+    QPushButton *m_batteryTerminal;
+    QLabel *m_radlok;
 };
 
 } // namespace tbh::app

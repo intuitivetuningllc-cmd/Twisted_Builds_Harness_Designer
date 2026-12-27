@@ -2,6 +2,7 @@
 #pragma once
 
 #include "model/HarnessModel.h"
+#include "calc/Construction.h"
 
 #include <QObject>
 #include <QUndoStack>
@@ -14,6 +15,7 @@ struct WireStyle {
     QString stripeColor;
     Gauge gauge{18, GaugeSystem::Awg};
     QString wireTypeId;
+    QString wireFamily;
 };
 
 // One open harness: model, undo history and file path. Modified state is the
@@ -35,6 +37,8 @@ public:
     void newHarness();
     bool open(const QString &path, QString *error);
     bool saveAs(const QString &path, QString *error);
+    bool exportInterchange(const QString &path, QString *error) const;
+    void importInterchange(Harness harness);
     // Opens an autosaved recovery file. The document takes `originalPath` (empty for a
     // never-saved harness) and stays modified until it is saved.
     bool openRecovered(const QString &recoveryPath, const QString &originalPath, QString *error);
@@ -45,14 +49,25 @@ public:
     const WireStyle &wireStyle() const { return m_wireStyle; }
     void setWireStyle(const WireStyle &style) { m_wireStyle = style; }
 
+    const calc::ConstructionPlan *constructionPreview() const { return m_constructionPreview && !m_constructionPreviewStale ? &*m_constructionPreview : nullptr; }
+    const calc::ConstructionPlan *staleConstructionPreview() const { return m_constructionPreview && m_constructionPreviewStale ? &*m_constructionPreview : nullptr; }
+    void invalidateConstructionPreview();
+    const QSet<QString> &previewSleeveConflicts() const { return m_previewSleeveConflicts; }
+    void setConstructionPreview(const calc::ConstructionPlan *plan);
+
 signals:
+    void constructionPreviewChanged();
     void filePathChanged();
     void modifiedChanged(bool modified);
 
 private:
     void setFilePath(const QString &path);
     void setRecovered(bool recovered);
+    Harness snapshot() const;
 
+    std::optional<calc::ConstructionPlan> m_constructionPreview;
+    bool m_constructionPreviewStale = false;
+    QSet<QString> m_previewSleeveConflicts;
     HarnessModel m_model;
     QUndoStack m_undoStack;
     QString m_filePath;

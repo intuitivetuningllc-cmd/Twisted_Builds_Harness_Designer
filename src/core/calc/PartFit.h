@@ -4,6 +4,8 @@
 // Whether a wire suits a terminal or seal from the connector parts library.
 
 #include "model/Harness.h"
+#include "calc/Qualification.h"
+#include <QStringList>
 
 namespace tbh::calc {
 
@@ -21,6 +23,26 @@ Fit wireSizeFit(const PinPart &part, const Gauge &gauge);
 // Insulation outer diameter against insulationMinMm / insulationMaxMm.
 Fit insulationFit(const PinPart &part, double outerDiameterMm);
 
+enum class CrimpCandidateState { SuitableDimensions, NeedsEvidence, Excluded };
+struct CrimpCandidate {
+    const QJsonObject *part = nullptr;
+    CrimpCandidateState state = CrimpCandidateState::NeedsEvidence;
+    double combinedAreaMm2 = 0, combinedCma = 0;
+    QStringList reasons;
+};
+double circularMilArea(double mm2);
+CrimpCandidate evaluateCrimpCandidate(const QJsonObject &part, const Library &library,
+    const std::vector<const Wire *> &wires, const QString &studSize = {}, double requiredCurrentA = 0);
+std::vector<CrimpCandidate> crimpCandidates(const std::vector<const QJsonObject *> &parts,
+    const Library &library, const std::vector<const Wire *> &wires, const QString &studSize = {}, double requiredCurrentA = 0);
+
+// Screens explicit restrictions without promoting a catalog match to a qualified assembly.
+QString cavityRestriction(const QJsonObject &housing, const QJsonObject &part, const Pin &pin,
+                          const std::vector<const Wire *> &wires, const Library &library, const Connector *connector = nullptr,
+                          bool *needsEvidence = nullptr);
+QString terminationFingerprint(const Connector &connector, const Pin &pin, const std::vector<const Wire *> &wires);
+Qualification qualifyCavity(const Library &library, const Connector &connector, const Pin &pin,
+                            const std::vector<const Wire *> &wires);
 struct Problem;
 
 // Problems with library parts, using the library's part data (parts it lacks are not checked):
