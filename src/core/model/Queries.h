@@ -149,6 +149,8 @@ PinConnectionPlan planPinConnections(const Harness &harness, const PinRef &pin, 
 
 // All connectors, splices and free ends, in model order.
 std::vector<LayoutRef> layoutRefs(const Harness &harness);
+QString layoutEndpointLabel(const Harness &harness, const QString &nodeId);
+QString layoutBranchLabel(const Harness &harness, const LayoutSegment &segment);
 // Label for whatever a layout node references ("" for none or branch points).
 QString layoutRefLabel(const Harness &harness, const QString &refId);
 

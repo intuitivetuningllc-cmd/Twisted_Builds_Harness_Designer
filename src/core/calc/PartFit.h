@@ -4,6 +4,7 @@
 // Whether a wire suits a terminal or seal from the connector parts library.
 
 #include "model/Harness.h"
+#include <QStringList>
 
 namespace tbh::calc {
 
@@ -20,6 +21,19 @@ enum class Fit { Unknown, Fits, TooSmall, TooLarge };
 Fit wireSizeFit(const PinPart &part, const Gauge &gauge);
 // Insulation outer diameter against insulationMinMm / insulationMaxMm.
 Fit insulationFit(const PinPart &part, double outerDiameterMm);
+
+enum class CrimpCandidateState { SuitableDimensions, NeedsEvidence, Excluded };
+struct CrimpCandidate {
+    const QJsonObject *part = nullptr;
+    CrimpCandidateState state = CrimpCandidateState::NeedsEvidence;
+    double combinedAreaMm2 = 0, combinedCma = 0;
+    QStringList reasons;
+};
+double circularMilArea(double mm2);
+CrimpCandidate evaluateCrimpCandidate(const QJsonObject &part, const Library &library,
+    const std::vector<const Wire *> &wires, const QString &studSize = {}, double requiredCurrentA = 0);
+std::vector<CrimpCandidate> crimpCandidates(const std::vector<const QJsonObject *> &parts,
+    const Library &library, const std::vector<const Wire *> &wires, const QString &studSize = {}, double requiredCurrentA = 0);
 
 struct Problem;
 

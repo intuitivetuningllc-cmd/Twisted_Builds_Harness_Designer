@@ -10,6 +10,8 @@
 
 class QCheckBox;
 class QComboBox;
+class QDoubleSpinBox;
+class QFormLayout;
 class QGroupBox;
 class QLabel;
 class QLineEdit;
@@ -33,6 +35,9 @@ public:
 
     void setWires(const QSet<QString> &ids);
     void refresh();
+
+signals:
+    void cableConstructionRequested(bool twisted, bool shielded);
 
 private:
     struct EndEditor
@@ -60,6 +65,10 @@ private:
     QPushButton *m_stripeCustom;
     GaugeEditor *m_gauge;
     QComboBox *m_wireType;
+    QLineEdit *m_partNumber;
+    QComboBox *m_article;
+    QLabel *m_articleStatus;
+    QFormLayout *m_form;
     QLabel *m_outerDiameter;
     QLabel *m_length;
     QLabel *m_lengthDetail;
@@ -67,6 +76,11 @@ private:
     QLineEdit *m_lengthOverride;
     QLabel *m_overrideUnits;
     QCheckBox *m_factory;
+    QPushButton *m_twist;
+    QPushButton *m_shield;
+    QPushButton *m_twistShield;
+    QPushButton *m_group;
+    QLabel *m_constructionStatus;
     EndEditor m_endA;
     EndEditor m_endB;
 };
@@ -84,11 +98,15 @@ public:
 
 private:
     void commit();
+    void chooseRingTerminal();
 
     Document *m_document;
     QString m_id;
     QComboBox *m_kind;
     QLineEdit *m_terminal;
+    QPushButton *m_catalogTerminal;
+    QComboBox *m_studSize;
+    QDoubleSpinBox *m_requiredCurrent;
     QLineEdit *m_label;
     QComboBox *m_symbol;
 };
@@ -104,11 +122,13 @@ public:
 
 private:
     void commit();
+    void chooseSplice();
 
     Document *m_document;
     QString m_id;
     QLineEdit *m_label;
     QLineEdit *m_partNumber;
+    QPushButton *m_catalog;
     QComboBox *m_symbol;
 };
 

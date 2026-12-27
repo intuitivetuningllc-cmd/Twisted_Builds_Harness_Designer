@@ -2,31 +2,51 @@
 #include "ui/MainWindow.h"
 
 #include "Document.h"
+#include "BuildInfo.h"
+#include "DevelopmentProfile.h"
 #include "io/FileFormat.h"
+#include "io/DeviceDefinition.h"
 #include "Autosave.h"
+#include "ui/BundlePreview.h"
+#include "diagnostics/LocalDiagnostics.h"
+#include <QDesktopServices>
+#include <QUrl>
 #include "Highlighter.h"
 #include "Preferences.h"
 #include "ui/RecoveryDialog.h"
 #include "bom/BomView.h"
 #include "LibraryStore.h"
 #include "SelectionModel.h"
+#include "commands/HarnessCommands.h"
+#include "commands/CatalogPlacement.h"
+#include "schematic/SchematicItems.h"
+#include "layout/LayoutItems.h"
+#include <QEventLoop>
+#include <QScopedValueRollback>
 #include "layout/LayoutScene.h"
 #include "schematic/SchematicScene.h"
 #include "ui/HelpDialog.h"
 #include "ui/LibraryDialog.h"
 #include "model/Queries.h"
+#include "model/DiagnosticCode.h"
+#include "model/Library.h"
 #include "layout/LayoutView.h"
 #include "schematic/SchematicView.h"
 #include "schematic/SheetTabBar.h"
 #include "ui/Format.h"
+#include "ui/DrawingFrame.h"
 #include "ui/ProblemsPanel.h"
+#include "ui/ProtectionDialog.h"
 #include "ui/PreferencesDialog.h"
 #include "print/PdfExport.h"
 #include "ui/properties/ConnectorPanel.h"
 #include "ui/properties/CablePanel.h"
 #include "ui/properties/PropertiesPanel.h"
+#include "ui/properties/WirePanel.h"
+#include "ui/properties/HousingBootPanel.h"
 
 #include <QActionGroup>
+#include <algorithm>
 #include <QApplication>
 #include <QCloseEvent>
 #include <QDir>
@@ -35,17 +55,20 @@
 #include <QFileInfo>
 #include <QFileOpenEvent>
 #include <QInputDialog>
-#include <QRegularExpression>
-#include <QLabel>
-#include <QLineEdit>
+#include <QDialogButtonBox>
 #include <QListWidget>
+#include <QVBoxLayout>
+#include <QLabel>
+#include <QRegularExpression>
+#include <QLineEdit>
 #include <QLocale>
 #include <QMenuBar>
 #include <QMessageBox>
+#include <QPushButton>
 #include <QScrollArea>
 #include <QSettings>
+#include "RecentHarnesses.h"
 #include <QSplitter>
-#include <QVBoxLayout>
 #include <QStatusBar>
 #include <QTabWidget>
 #include <QTimer>
@@ -56,9 +79,22 @@
 namespace tbh::app {
 
 namespace {
+class PropertiesScrollArea final : public QScrollArea
+{
+public:
+    using QScrollArea::QScrollArea;
 
-constexpr auto kRecentFilesKey = "recentFiles";
-constexpr int kMaxRecentFiles = 10;
+protected:
+    bool viewportEvent(QEvent *event) override
+    {
+        const bool handled = QScrollArea::viewportEvent(event);
+        if (event->type() == QEvent::Resize && widget())
+            widget()->setMaximumWidth(viewport()->width());
+        return handled;
+    }
+};
+
+
 constexpr auto kSplitViewKey = "view/split";
 constexpr auto kSplitStackedKey = "view/splitStacked";
 
@@ -103,6 +139,8 @@ MainWindow::MainWindow(Theme *theme, QWidget *parent)
     m_tabs->setDocumentMode(true);
     m_tabs->addTab(m_schematicPage, tr("Schematic"));
     m_tabs->addTab(m_layout, tr("Layout"));
+    m_bundlePreview = new BundlePreview(m_document, this, m_selection);
+    m_tabs->addTab(m_bundlePreview, tr("Bundle Preview"));
     m_bom = new BomView(m_document, this);
     m_tabs->addTab(m_bom, tr("BOM"));
     connect(m_bom, &BomView::wireActivated, this, [this](const QString &wireId) {
@@ -124,6 +162,7 @@ MainWindow::MainWindow(Theme *theme, QWidget *parent)
     });
 
     createDocks();
+    recentHarnesses::migrateOrdinaryUpgrade();
     createMenus();
 
     connect(m_document, &Document::filePathChanged, this, &MainWindow::updateTitle);
@@ -141,6 +180,11 @@ MainWindow::MainWindow(Theme *theme, QWidget *parent)
     connect(m_schematic, &SchematicView::statusMessage, this, showMessage);
     connect(m_layout->view(), &LayoutView::statusMessage, this, showMessage);
     connect(m_selection, &SelectionModel::selectionChanged, this, &MainWindow::showSelectionStatus);
+    auto refreshSelectedLocation = [this] { if (!m_selection->selection().isEmpty()) showSelectionStatus(); };
+    connect(model, &HarnessModel::placementChanged, this, refreshSelectedLocation);
+    connect(model, &HarnessModel::entityChanged, this, refreshSelectedLocation);
+    connect(model, &HarnessModel::infoChanged, this, refreshSelectedLocation);
+    connect(m_schematic->schematicScene(), &SchematicScene::currentSheetChanged, this, refreshSelectedLocation);
 
     m_autosave = new Autosave(m_document, this);
     m_autosave->setIntervalMinutes(preferences::autosaveMinutes());
@@ -169,6 +213,17 @@ MainWindow::MainWindow(Theme *theme, QWidget *parent)
     updateTitle();
     statusBar()->showMessage(tr("Ready"));
     resize(1400, 860);
+    QSettings windowSettings;
+    if (windowSettings.contains(QStringLiteral("window/geometry")))
+        m_restoredGeometry = restoreGeometry(windowSettings.value(QStringLiteral("window/geometry")).toByteArray());
+    if (windowSettings.value(QStringLiteral("window/stateVersion")).toInt() == 1)
+        restoreState(windowSettings.value(QStringLiteral("window/dockState")).toByteArray(), 1);
+    syncToolbars();
+    // A fresh untitled startup does not emit harnessReset. Schedule the same
+    // deferred fit used when a project opens, once the maximized viewport has
+    // its final size. CanvasView cancels the pending fit on deliberate input.
+    m_schematic->fitWhenShown();
+    m_layout->view()->fitWhenShown();
 }
 
 bool MainWindow::layoutActive() const
@@ -180,6 +235,8 @@ bool MainWindow::layoutActive() const
 
 CanvasView *MainWindow::currentCanvas() const
 {
+    if (m_tabs->currentWidget() == m_bundlePreview)
+        return m_bundlePreview->mapCanvas();
     if (layoutActive())
         return m_layout->view();
     return m_schematic;
@@ -201,7 +258,8 @@ void MainWindow::setSplitView(bool on)
 {
     if (on == (m_tabs->indexOf(m_splitter) >= 0))
         return;
-    const bool editorShown = m_tabs->currentWidget() != m_bom;
+    QWidget *previousTab = m_tabs->currentWidget();
+    const bool editorShown = previousTab != m_bom && previousTab != m_bundlePreview;
     // Taken before the tabs change: removing a tab moves the current index.
     QWidget *activeEditor = layoutActive() ? static_cast<QWidget *>(m_layout) : m_schematic;
     if (on) {
@@ -225,6 +283,8 @@ void MainWindow::setSplitView(bool on)
     m_lastCanvas = activeEditor == m_layout ? static_cast<CanvasView *>(m_layout->view()) : m_schematic;
     if (editorShown)
         showEditor(activeEditor);
+    else
+        m_tabs->setCurrentWidget(previousTab);
     syncToolbars();
 }
 
@@ -280,7 +340,7 @@ void MainWindow::syncToolbars()
 {
     // Split view shows both editors, so it shows both toolbars.
     const bool split = m_tabs->currentWidget() == m_splitter;
-    m_schematicBar->setVisible(split || !layoutActive());
+    m_schematicBar->setVisible(m_tabs->currentWidget()!=m_bundlePreview && (split || !layoutActive()));
     m_layoutBar->setVisible(split || layoutActive());
 }
 
@@ -300,8 +360,11 @@ void MainWindow::createDocks()
     auto *properties = new PropertiesPanel(m_document, m_selection, this);
     connect(properties->connectorPanel(), &ConnectorPanel::displayChangeRequested, m_schematic,
             &SchematicView::setConnectorDisplay);
+    connect(properties->connectorPanel(), &ConnectorPanel::deviceGroupRequested, m_schematic,
+            &SchematicView::placeDeviceGroup);
     connect(properties->cablePanel(), &CablePanel::addShieldRequested, m_schematic, &SchematicView::addShieldWire);
-    auto *scroll = new QScrollArea(this);
+    connect(properties->wirePanel(), &WirePanel::cableConstructionRequested, m_schematic, &SchematicView::makeCableFromSelection);
+    auto *scroll = new PropertiesScrollArea(this);
     scroll->setWidget(properties);
     scroll->setWidgetResizable(true);
     scroll->setFrameShape(QFrame::NoFrame);
@@ -310,8 +373,19 @@ void MainWindow::createDocks()
     propertiesDock->setWidget(scroll);
     propertiesDock->setMinimumWidth(360);
     addDockWidget(Qt::RightDockWidgetArea, propertiesDock);
+    connect(m_schematic, &SchematicView::propertiesRequested, propertiesDock, &QDockWidget::show);
+    connect(m_schematic, &SchematicView::bootRequested, this, [=](const QString &id) {
+        Selection selection;
+        selection.connectors.insert(id);
+        m_selection->setSelection(selection);
+        propertiesDock->show();
+        if (auto *panel = properties->connectorPanel()->findChild<HousingBootPanel *>()) {
+            scroll->ensureWidgetVisible(panel);
+            panel->focusBoot();
+        }
+    });
 
-    auto *problems = new ProblemsPanel(m_document, this);
+    auto *problems = new ProblemsPanel(m_document, this, m_schematic->schematicScene());
     problems->setAccessibleName(tr("Problems"));
     auto *problemsDock = new QDockWidget(tr("Problems"), this);
     problemsDock->setObjectName(QStringLiteral("problemsDock"));
@@ -322,28 +396,28 @@ void MainWindow::createDocks()
         problemsDock->setWindowTitle(count ? tr("Problems (%1)").arg(count) : tr("Problems"));
     });
     connect(problems, &ProblemsPanel::problemActivated, this,
-            [this](calc::Problem::Kind kind, const QString &id) {
+            [this](calc::Problem::Kind kind, const QString &id, const QString &layer) {
+                auto *schematic = m_schematic->schematicScene();
+                const auto target = locateProblem(*m_document->model(), {kind, id, {}, layer}, schematic);
                 Selection selection;
-                if (kind == calc::Problem::Kind::PartMismatch) {
-                    if (m_document->model()->find<Connector>(id))
-                        selection.connectors.insert(id);
-                    else
-                        selection.freeEnds.insert(id);
-                    showEditor(m_schematic);
-                } else if (kind == calc::Problem::Kind::UnroutedWire
-                    || kind == calc::Problem::Kind::DuplicateCircuitId) {
-                    selection.wires.insert(id);
-                    showEditor(m_schematic);
-                } else if (kind == calc::Problem::Kind::CableSplit
-                           || kind == calc::Problem::Kind::CableWithoutDiameter) {
-                    selection.cables.insert(id);
-                    showEditor(m_schematic);
-                } else {
-                    selection.layoutSegments.insert(id);
+                selection.ids(target.kind).insert(target.id);
+                if (target.layout) {
                     showEditor(m_layout);
+                    m_selection->setSelection(selection);
+                    if (target.position) m_layout->view()->focusDrawingPoint(*target.position);
+                } else {
+                    showEditor(m_schematic);
+                    if (!target.sheetId.isEmpty()) schematic->setCurrentSheet(target.sheetId);
+                    m_selection->setSelection(selection);
+                    QGraphicsItem *item = target.kind == EntityKind::Wire ? static_cast<QGraphicsItem *>(schematic->wireItem(target.id))
+                        : static_cast<QGraphicsItem *>(schematic->placedItem(target.id));
+                    if (item && item->isVisible()) m_schematic->focusDrawingPoint(item->sceneBoundingRect().center());
+                    else if (target.position) m_schematic->focusDrawingPoint(*target.position);
                 }
-                m_selection->setSelection(selection);
             });
+    connect(problems, &ProblemsPanel::protectionReviewRequested, this, [this](const QString &branch, const QString &layer) {
+        manageProtectionLayers(m_document, branch, this, false, layer);
+    });
 }
 
 void MainWindow::createMenus()
@@ -352,6 +426,7 @@ void MainWindow::createMenus()
     file->addAction(tr("&New"), QKeySequence::New, this, &MainWindow::newFile);
     file->addAction(tr("&Open..."), QKeySequence::Open, this, &MainWindow::openWithDialog);
     m_recentMenu = file->addMenu(tr("Open &Recent"));
+    connect(m_recentMenu, &QMenu::aboutToShow, this, &MainWindow::rebuildRecentMenu);
     rebuildRecentMenu();
     file->addSeparator();
     file->addAction(tr("&Save"), QKeySequence::Save, this, &MainWindow::save);
@@ -386,6 +461,7 @@ void MainWindow::createMenus()
         if (onLayout)
             layout->addAction(action);
         connect(action, &QAction::triggered, this, [this, onSchematic, onLayout] {
+            if (m_tabs->currentWidget() == m_bundlePreview) return;
             if (!layoutActive())
                 onSchematic();
             else if (onLayout)
@@ -413,7 +489,7 @@ void MainWindow::createMenus()
     edit->addAction(tr("Parts &Library..."), this, &MainWindow::editLibrary);
     QAction *preferences = edit->addAction(tr("&Preferences..."), QKeySequence(Qt::CTRL | Qt::Key_Comma), this,
                                            [this] {
-                                               if (PreferencesDialog(this).exec() == QDialog::Accepted)
+                                               if (PreferencesDialog(m_document, this).exec() == QDialog::Accepted)
                                                    m_autosave->setIntervalMinutes(preferences::autosaveMinutes());
                                            });
     preferences->setMenuRole(QAction::PreferencesRole);
@@ -444,6 +520,9 @@ void MainWindow::createMenus()
                                    tr("Draw wires from pins, splices, flying leads or eyelets (W)"),
                                    [view] { view->setTool(SchematicView::Tool::Wire); });
     selectTool->setChecked(true);
+    connect(view, &SchematicView::toolChanged, this, [selectTool, wireTool](SchematicView::Tool tool) {
+        (tool == SchematicView::Tool::Select ? selectTool : wireTool)->setChecked(true);
+    });
     QAction *addConnector = toolAction(view, nullptr, tr("Add Connector"), QKeySequence(Qt::Key_C),
                                        tr("Add a connector (C)"), [view] { view->addConnector(); });
     QAction *addSplice = toolAction(view, nullptr, tr("Add Splice"), QKeySequence(Qt::Key_S),
@@ -478,7 +557,25 @@ void MainWindow::createMenus()
                                      tr("Draw a dashed outline around the selected items, e.g. the connectors "
                                         "of one assembly; dragging its edge moves everything inside (O)"),
                                      [view] { view->addOutline(); });
-    place->addActions({addConnector, addSplice, addFlyingLead, addEyelet, addGround, addSchematicNote, addOutline,
+    auto *connectors = place->addMenu(tr("Add Connector"));
+    connectors->addAction(addConnector);
+    auto *keypads = connectors->addMenu(QStringLiteral("ECUMaster"))
+        ->addMenu(tr("15-position CAN keypad with rotary switches"));
+    const std::pair<QString, QString> variants[] = {
+        {QStringLiteral("ecumaster.keypad15-amphenol"), tr("Amphenol")},
+        {QStringLiteral("ecumaster.keypad15-b"), tr("Deutsch sealed B")},
+        {QStringLiteral("ecumaster.keypad15-a"), tr("Molex A")}};
+    for (const auto &[id, label] : variants) {
+        const auto &definitions = io::deviceDefinitions();
+        const auto it = std::find_if(definitions.begin(), definitions.end(), [&](const auto &d) { return d.id == id; });
+        if (it == definitions.end()) continue;
+        auto *action = keypads->addAction(label, this, [this, view, definition = *it] {
+            showEditor(view);
+            view->placeDeviceGroup({}, definition);
+        });
+        action->setObjectName(it->id + QStringLiteral(".complete"));
+    }
+    place->addActions({addSplice, addFlyingLead, addEyelet, addGround, addSchematicNote, addOutline,
                        selectTool, wireTool});
     QMenu *existing = place->addMenu(tr("Add E&xisting Item to Sheet"));
     existing->setToolTip(tr("Show a connector, splice or free end from another sheet on this one: the same item, not a copy"));
@@ -521,10 +618,38 @@ void MainWindow::createMenus()
                                          [this] { currentCanvas()->zoomToFit(); });
     QAction *snap = m_viewMenu->addAction(tr("&Snap to Grid"));
     snap->setCheckable(true);
-    snap->setChecked(true);
+    snap->setChecked(QSettings().value(QStringLiteral("view/snapToGrid"), true).toBool());
+    view->setSnapToGrid(snap->isChecked());
+    layout->setSnapToGrid(snap->isChecked());
     connect(snap, &QAction::toggled, this, [view, layout](bool on) {
         view->setSnapToGrid(on);
         layout->setSnapToGrid(on);
+        QSettings().setValue(QStringLiteral("view/snapToGrid"), on);
+    });
+    auto *grid = m_viewMenu->addAction(tr("Show Workspace Grid"));
+    grid->setCheckable(true);
+    grid->setChecked(QSettings().value(QStringLiteral("view/workspaceGrid"), true).toBool());
+    const auto refreshGrid = [this, view, layout, grid] {
+        const Units units = m_document->model()->harness().info.units;
+        view->setWorkspaceGrid(units, grid->isChecked());
+        layout->setWorkspaceGrid(units, grid->isChecked());
+    };
+    connect(grid, &QAction::toggled, this, [refreshGrid](bool visible) {
+        QSettings().setValue(QStringLiteral("view/workspaceGrid"), visible);
+        refreshGrid();
+    });
+    connect(m_document->model(), &HarnessModel::infoChanged, this, refreshGrid);
+    connect(m_document->model(), &HarnessModel::harnessReset, this, refreshGrid);
+    refreshGrid();
+    m_viewMenu->addAction(tr("Schematic Wire Clearance…"), this, [this] {
+        Settings settings = m_document->model()->harness().settings;
+        bool ok = false;
+        const double clearance = QInputDialog::getDouble(this, tr("Schematic wire clearance"),
+            tr("Visual distance from connector body (drawing units, not physical mm):"), settings.schematicWireClearance, 4, 60, 1, &ok);
+        if (ok && clearance != settings.schematicWireClearance) {
+            settings.schematicWireClearance = clearance;
+            m_document->undoStack()->push(new SetHarnessSettingsCommand(m_document->model(), settings));
+        }
     });
     QAction *highlight = m_viewMenu->addAction(tr("&Highlight Related Items"));
     highlight->setCheckable(true);
@@ -603,6 +728,28 @@ void MainWindow::createMenus()
     help->addAction(tr("&Keyboard Shortcuts"), QKeySequence(Qt::CTRL | Qt::Key_Slash), this,
                     [this] { showHelp(HelpDialog::Page::Shortcuts); });
     help->addAction(tr("&Mouse"), this, [this] { showHelp(HelpDialog::Page::Mouse); });
+    help->addAction(tr("&Error Codes"), this, [this] { showHelp(HelpDialog::Page::ErrorCodes); });
+    help->addAction(tr("&Best Workflow Practices"), this, [this] { showHelp(HelpDialog::Page::Workflow); });
+    auto *diagnosticsMenu = help->addMenu(tr("Diagnostics"));
+    diagnosticsMenu->addAction(tr("Open Debug Log"), this, [this] {
+        const auto path = diagnostics::logPath();
+        if (path.isEmpty() || !QDesktopServices::openUrl(QUrl::fromLocalFile(path)))
+            QMessageBox::information(this, tr("Diagnostics"), tr("The debug log could not be opened."));
+    });
+    diagnosticsMenu->addAction(tr("Open Recovery Folder"), this, [this] {
+        if (!QDesktopServices::openUrl(QUrl::fromLocalFile(Autosave::recoveryDirectory())))
+            QMessageBox::information(this, tr("Diagnostics"), tr("The recovery folder could not be opened."));
+    });
+    diagnosticsMenu->addAction(tr("Export Diagnostic Report"), this, [this] {
+        const auto path = QFileDialog::getSaveFileName(this, tr("Export Diagnostic Report"), QStringLiteral("harness-diagnostics.txt"), tr("Text files (*.txt)"));
+        if (path.isEmpty()) return;
+        QString error;
+        if (!diagnostics::exportReport(path, &error)) QMessageBox::warning(this, tr("Diagnostics"), error);
+    });
+    auto *performance = diagnosticsMenu->addAction(tr("Record Performance Problems"));
+    performance->setCheckable(true);
+    performance->setChecked(diagnostics::performanceRecording());
+    connect(performance, &QAction::toggled, this, [](bool checked) { diagnostics::setPerformanceRecording(checked); });
     help->addSeparator();
     help->addAction(tr("&About"), this, &MainWindow::showAbout);
 
@@ -663,7 +810,23 @@ void MainWindow::offerRecovery(bool quietIfNone)
         return;
     const RecoveryInfo info = dialog.chosen();
     QString error;
-    if (!m_document->openRecovered(info.recoveryFile, info.originalPath, &error)) {
+    if (dialog.choice() == RecoveryDialog::Choice::KeepExisting) {
+        openFile(info.originalPath);
+        return;
+    }
+    if (dialog.choice() == RecoveryDialog::Choice::RestoreBackup) {
+        QString backup;
+        if (!Autosave::restoreWithBackup(info, &backup, &error)) {
+            QMessageBox::critical(this, tr("Restore with backup"), error);
+            return;
+        }
+        if (openFile(info.originalPath)) {
+            Autosave::removeRecovery(info);
+            statusBar()->showMessage(tr("Recovered project restored. Original backup: %1").arg(backup), 15000);
+        }
+        return;
+    }
+    if (!m_document->openRecovered(info.recoveryFile, {}, &error)) {
         QMessageBox::critical(this, tr("Recover Unsaved Work"), error);
         return;
     }
@@ -682,31 +845,143 @@ void MainWindow::showHelp(HelpDialog::Page page)
 
 void MainWindow::editLibrary()
 {
-    LibraryDialog dialog(m_document->model()->userLibrary(), this);
-    if (dialog.exec() != QDialog::Accepted)
-        return;
-    QString error;
-    if (!libraryStore::saveUserLibrary(dialog.library(), &error))
-        QMessageBox::warning(this, tr("Parts Library"), error);
-    m_document->model()->setUserLibrary(dialog.library());
+    if(m_libraryEditing)return;
+    const QScopedValueRollback editing(m_libraryEditing,true);
+    auto before=m_document->model()->userLibrary();
+    LibraryDialog dialog(before,this);
+    for(;;){
+        const int result=dialog.exec();
+        if(result!=QDialog::Accepted&&result!=LibraryDialog::PlacementResult)return;
+        if(dialog.library()!=before){
+            QString error;
+            if(!libraryStore::saveUserLibrary(dialog.library(),&error,&before)){
+                QMessageBox::warning(this,tr("Parts Library"),error);
+                if(result==LibraryDialog::PlacementResult){dialog.takePlacementRequest();continue;}
+                return;
+            }
+            before=dialog.library();
+            m_document->model()->setUserLibrary(before);
+            dialog.markLibrarySaved();
+            statusBar()->showMessage(tr("Parts library saved."),10000);
+        }
+        if(result==QDialog::Accepted)return;
+        if(auto request=dialog.takePlacementRequest())placeCatalogRequest(*request);
+    }
+}
+
+void MainWindow::placeCatalogRequest(const CatalogPlacementRequest &request)
+{
+    auto *model=m_document->model();
+    const auto matches=catalogPlacementMatches(model->harness(),request);
+    QString existing;
+    if(!matches.empty()){
+        QStringList choices{tr("Create another independent instance")};
+        for(const auto &match:matches)choices<<tr("Use existing: %1").arg(match.label);
+        bool ok=false;const auto picked=QInputDialog::getItem(this,tr("Existing project matches"),
+            tr("Locate or reuse an existing instance, add missing device ports, or create another instance."),choices,0,false,&ok);
+        if(!ok)return;
+        const int index=choices.indexOf(picked)-1;
+        if(index>=0)existing=matches[size_t(index)].id;
+    }
+    QString sheet=m_schematic->schematicScene()->currentSheet();
+    if(!request.layout&&model->harness().schematic.sheets.size()>1){
+        QStringList labels;int current=0;
+        const auto &sheets=model->harness().schematic.sheets;
+        for(size_t i=0;i<sheets.size();++i){
+            const auto &s=sheets[i];labels<<tr("%1 - %2").arg(i+1).arg(s.name.isEmpty()?tr("Sheet"):s.name);
+            if(s.id==sheet)current=int(i);
+        }
+        bool ok=false;const auto picked=QInputDialog::getItem(this,tr("Schematic destination"),tr("Choose the target schematic sheet"),labels,current,false,&ok);
+        if(!ok)return;sheet=sheets[size_t(labels.indexOf(picked))].id;
+    }
+    QString error;const auto plan=prepareCatalogPlacement(model->harness(),model->library(),request,sheet,existing,&error);
+    if(!plan){QMessageBox::information(this,tr("Library placement"),error);return;}
+    QStringList members;
+    for(const auto &member:plan->members){
+        const auto &c=member.connector;
+        members<<tr("%1 | %2 %3 | %4 positions | %5").arg(c.label,c.manufacturer,c.partNumber).arg(c.pins.size())
+            .arg(member.alreadyPlaced?tr("Locate existing"):member.existing?tr("Reuse existing"):tr("New connector"));
+    }
+    const QString destination=request.layout?tr("Layout"):tr("Schematic");
+    QString review=tr("Destination: %1\n%2").arg(destination,members.join(u'\n'));
+    if(request.device)review+=u'\n'+request.device->source.revision+u'\n'+request.device->installationWarning+u'\n'+request.device->coverageNote;
+    if(QMessageBox::question(this,tr("Review library placement"),review,QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel)!=QMessageBox::Yes)return;
+    // Guard against project replacement while the cursor preview is active.
+    const auto original=model->harness();const auto originalLibrary=model->library();
+    CanvasView *canvas=request.layout?static_cast<CanvasView *>(m_layout->view()):static_cast<CanvasView *>(m_schematic);
+    if(request.layout)showEditor(m_layout);else{m_schematic->schematicScene()->setCurrentSheet(sheet);showEditor(m_schematic);}
+    const auto ghosts=plan->ghosts();
+    const auto finish=[&](std::optional<QPointF> at){
+        if(!at||model->harness()!=original||model->library()!=originalLibrary)return;
+        QPointF origin=snapToCanvasGrid(*at);
+        QRectF extent;for(const auto &ghost:ghosts)extent=extent.united(ghost.bounds);
+        if(!ghosts.empty()){
+            std::vector<QRectF> obstacles;
+            for(auto *item:canvas->scene()->items())if(item->isVisible()&&
+                (dynamic_cast<PlacedItem *>(item)||dynamic_cast<LayoutNodeItem *>(item)))
+                obstacles.push_back(item->sceneBoundingRect().adjusted(-20,-20,20,20));
+            std::sort(obstacles.begin(),obstacles.end(),[](const auto &a,const auto &b){return a.left()<b.left();});
+            for(const auto &obstacle:obstacles)if(obstacle.intersects(extent.translated(origin)))
+                origin.setX(obstacle.right()-extent.left()+kCanvasGrid);
+            origin=snapToCanvasGrid(origin);
+        }
+        Selection selected;
+        if(!commitCatalogPlacement(m_document,*plan,origin,&selected)){
+            QMessageBox::information(this,tr("Library placement"),tr("The destination changed; review the selection and try again."));return;
+        }
+        m_selection->setSelection(selected);
+        recordCatalogUse(catalogPlacementKey(request));
+        if(ghosts.empty()&&!plan->members.empty()){
+            const auto &id=plan->members.front().connector.id;
+            if(!request.layout){const auto home=model->harness().schematic.sheetOf(id);
+                if(!home.isEmpty())m_schematic->schematicScene()->setCurrentSheet(home);
+                if(auto *item=m_schematic->schematicScene()->connectorItem(id))canvas->focusDrawingPoint(item->pos());
+            }else for(const auto &node:model->harness().layoutNodes)if(node.refId==id){canvas->focusDrawingPoint(node.position);break;}
+        }
+        statusBar()->showMessage(tr("Library selection placed or located."),5000);
+    };
+    if(ghosts.empty()){finish(QPointF{});return;}
+    QEventLoop placementLoop;
+    const auto reset=connect(model,&HarnessModel::harnessReset,canvas,&CanvasView::cancelPlacement);
+    statusBar()->showMessage(tr("Click to place the library selection. Escape cancels."));
+    canvas->beginPlacement(ghosts,[&](std::optional<QPointF> at){finish(at);placementLoop.quit();});
+    placementLoop.exec();disconnect(reset);
+    statusBar()->clearMessage();
 }
 
 void MainWindow::showSelectionStatus()
 {
     const Selection &s = m_selection->selection();
-    const Harness &h = m_document->model()->harness();
+    const auto *model = m_document->model();
+    const Harness &h = model->harness();
+    const auto ref = [&](const QString &id) {
+        return locateProblem(*model, {calc::Problem::Kind::DuplicateCircuitId, id, {}}, m_schematic->schematicScene()).location;
+    };
     if (s.wires.size() == 1 && s.connectors.isEmpty() && s.splices.isEmpty() && s.freeEnds.isEmpty()) {
         if (const Wire *w = m_document->model()->find<Wire>(*s.wires.begin())) {
             const WireLengthText length =
-                describeWireLength(h, *w, calc::wireLength(h, calc::LayoutGraph(h), *w));
-            statusBar()->showMessage(tr("Wire %1 — cut length %2. %3")
-                                         .arg(describeWire(h, *w), length.headline, length.detail));
+                describeWireLength(h, *w, calc::wireLength(h, calc::LayoutGraph(h), *w, &m_document->model()->library()));
+            statusBar()->showMessage(tr("Wire %1 — cut length %2. %3 · %4")
+                                         .arg(describeWire(h, *w), length.headline, length.detail, ref(w->id)));
         }
     } else if (!s.isEmpty()) {
-        statusBar()->showMessage(tr("%n item(s) selected", nullptr,
-                                    int(s.wires.size() + s.connectors.size() + s.splices.size() + s.freeEnds.size()
-                                        + s.layoutNodes.size() + s.layoutSegments.size()
-                                        + s.notes.size())));
+        const int count = int(s.wires.size() + s.connectors.size() + s.splices.size() + s.freeEnds.size()
+            + s.layoutNodes.size() + s.layoutSegments.size() + s.notes.size() + s.accessories.size() + s.cables.size() + s.bomExtras.size());
+        QString location;
+        if (count == 1) {
+            for (const auto *ids : {&s.connectors, &s.splices, &s.freeEnds, &s.layoutSegments, &s.accessories, &s.cables})
+                if (!ids->isEmpty()) location = ref(*ids->begin());
+            if (!s.layoutNodes.isEmpty()) {
+                if (const auto *n = model->find<LayoutNode>(*s.layoutNodes.begin()))
+                    location = tr("Layout · %1 · %2").arg(layoutWorkspaceGrid(h).location(n->position), layoutRefLabel(h,n->refId));
+            }
+            if (!s.notes.isEmpty()) if (const auto *n = model->find<Note>(*s.notes.begin())) {
+                location = n->canvas == NoteCanvas::Layout ? tr("Layout · %1").arg(layoutWorkspaceGrid(h).location(n->position))
+                    : tr("%1 · %2").arg(sheetDisplayName(h.schematic,h.schematic.sheetIndex(n->sheetId)),
+                        schematicWorkspaceGrid(h,n->sheetId).location(n->position));
+            }
+        }
+        statusBar()->showMessage(location.isEmpty() ? tr("%n item(s) selected", nullptr, count) : location);
     } else {
         statusBar()->clearMessage();
     }
@@ -743,10 +1018,8 @@ void MainWindow::newFile()
 
 void MainWindow::openWithDialog()
 {
-    if (!maybeSave())
-        return;
     const QString path = QFileDialog::getOpenFileName(this, tr("Open harness"), {}, fileFilter());
-    if (!path.isEmpty())
+    if (!path.isEmpty() && maybeSave())
         openFile(path);
 }
 
@@ -802,11 +1075,13 @@ void MainWindow::exportPdf()
 
     PdfExportOptions options;
     options.pageSize = QPageSize(size);
+    options.includeLengthAndSleeveReviews = true;
+    options.constructionPreview = m_document->constructionPreview();
     options.showBundleDiameters = settings.value(QStringLiteral("view/bundleDiameters"), true).toBool();
     QString error;
     const int sheets = exportBuildPackage(*m_document->model(), path, options, &error);
     if (sheets == 0) {
-        QMessageBox::critical(this, tr("Export failed"), error);
+        QMessageBox::critical(this, tr("Export failed"), withDiagnostic(DiagnosticCode::ExportBuildPackageFailed, error));
         return;
     }
     statusBar()->showMessage(tr("Exported %n sheet(s) to %1", nullptr, sheets).arg(QDir::toNativeSeparators(path)), 8000);
@@ -816,7 +1091,7 @@ bool MainWindow::saveTo(const QString &path)
 {
     QString error;
     if (!m_document->saveAs(path, &error)) {
-        QMessageBox::critical(this, tr("Save failed"), error);
+        QMessageBox::critical(this, tr("Save failed"), withDiagnostic(DiagnosticCode::ProjectSaveFailed, error));
         return false;
     }
     addRecentFile(path);
@@ -838,43 +1113,149 @@ bool MainWindow::maybeSave()
 
 void MainWindow::closeEvent(QCloseEvent *event)
 {
-    if (maybeSave())
+    if (maybeSave()) {
+        if (isVisible()) {
+            QSettings settings;
+            settings.setValue(QStringLiteral("window/geometry"), saveGeometry());
+            settings.setValue(QStringLiteral("window/dockState"), saveState(1));
+            settings.setValue(QStringLiteral("window/stateVersion"), 1);
+        }
         event->accept();
-    else
+    } else
         event->ignore();
 }
 
 void MainWindow::addRecentFile(const QString &path)
 {
     QSettings settings;
-    QStringList files = settings.value(kRecentFilesKey).toStringList();
-    const QString absolute = QFileInfo(path).absoluteFilePath();
-    files.removeAll(absolute);
-    files.prepend(absolute);
-    while (files.size() > kMaxRecentFiles)
-        files.removeLast();
-    settings.setValue(kRecentFilesKey, files);
+    settings.setValue(recentHarnesses::key, recentHarnesses::merge(
+        {QFileInfo(path).absoluteFilePath()}, settings.value(recentHarnesses::key).toStringList()));
+    settings.sync();
     rebuildRecentMenu();
 }
 
 void MainWindow::rebuildRecentMenu()
 {
     m_recentMenu->clear();
-    const QStringList files = QSettings().value(kRecentFilesKey).toStringList();
+    const QStringList files = recentHarnesses::merge(QSettings().value(recentHarnesses::key).toStringList());
     for (const QString &path : files) {
-        m_recentMenu->addAction(QDir::toNativeSeparators(path), this, [this, path] {
-            if (maybeSave())
-                openFile(path);
+        const bool missing = !QFileInfo::exists(path);
+        auto *action = m_recentMenu->addAction(QDir::toNativeSeparators(path) + (missing ? tr(" (missing)") : QString()), this, [this, path] {
+            if (!QFileInfo::exists(path)) {
+                QMessageBox missingDialog(QMessageBox::Question, tr("Recent project moved or missing"),
+                    tr("%1 could not be found.").arg(QDir::toNativeSeparators(path)), QMessageBox::Cancel, this);
+                auto *locate = missingDialog.addButton(tr("Locate?"), QMessageBox::AcceptRole);
+                auto *remove = missingDialog.addButton(tr("Remove from list"), QMessageBox::DestructiveRole);
+                missingDialog.exec();
+                if (missingDialog.clickedButton() == remove) {
+                    QSettings settings; recentHarnesses::removePath(settings,path); rebuildRecentMenu();
+                } else if (missingDialog.clickedButton() == locate) {
+                    const auto replacement = QFileDialog::getOpenFileName(this,tr("Locate harness"),
+                        QFileInfo(path).absolutePath(),tr("Harness files (*.tbh)"));
+                    if (!replacement.isEmpty() && maybeSave() && openFile(replacement)) {
+                        QSettings settings; recentHarnesses::removePath(settings,path); rebuildRecentMenu();
+                    }
+                }
+                return;
+            }
+            if (maybeSave()) openFile(path);
         });
+        action->setToolTip(QDir::toNativeSeparators(path));
     }
     if (!files.isEmpty()) {
         m_recentMenu->addSeparator();
         m_recentMenu->addAction(tr("&Clear list"), this, [this] {
-            QSettings().remove(kRecentFilesKey);
+            QSettings settings;
+            recentHarnesses::clear(settings);
             rebuildRecentMenu();
         });
     }
-    m_recentMenu->setEnabled(!files.isEmpty());
+    if (files.isEmpty()) {
+        auto *empty = m_recentMenu->addAction(tr("No recent projects in this profile"));
+        empty->setEnabled(false);
+    }
+    m_recentMenu->addAction(tr("Browse…"), this, &MainWindow::openWithDialog);
+    m_recentMenu->addAction(tr("Import recent harnesses?"), this, [this] {
+        const QString fileChoice = tr("Choose prior isolated-profile settings file (.ini)");
+        const auto profiles = recentHarnesses::priorAcceptanceProfiles();
+        const auto detected = recentHarnesses::detectedPriorIniFiles();
+        QStringList choices{fileChoice};
+        for (const auto &file : detected) choices << tr("Detected: %1").arg(QDir::toNativeSeparators(file));
+        for (const auto &name : profiles) choices << name + tr(" (native settings)");
+        choices << tr("Harness Designer (production native settings)");
+        bool confirmed = false;
+        const auto choice = QInputDialog::getItem(this, tr("Import recent harnesses"), tr("Select a prior profile"),
+                                                  choices, 0, false, &confirmed);
+        if (!confirmed) return;
+        const int index = choices.indexOf(choice);
+        if(index<0)return;
+        QString sourceLocation;
+        QStringList paths;
+        if (index <= detected.size()) {
+            const auto file = index == 0 ? QFileDialog::getOpenFileName(this, tr("Select the prior profile settings INI file"),
+                isolatedProfileDirectory(), tr("Settings files (*.ini)")) : detected.at(index-1);
+            if (file.isEmpty()) return;
+            QSettings source(file, QSettings::IniFormat);
+            source.setFallbacksEnabled(false);
+            paths = source.value(recentHarnesses::key).toStringList();
+            sourceLocation = source.fileName();
+            if (source.status() != QSettings::NoError) {
+                QMessageBox::warning(this, tr("Import recent harnesses"), tr("Unable to read the selected profile."));
+                return;
+            }
+        } else {
+            const auto origin = index - detected.size() - 1;
+            const bool production = origin == profiles.size();
+            QSettings source(QSettings::NativeFormat, QSettings::UserScope,
+                production ? QStringLiteral("Twisted Builds") : QStringLiteral("Twisted Builds Test"),
+                production ? QStringLiteral("Harness Designer") : profiles.at(origin));
+            source.setFallbacksEnabled(false);
+            paths = source.value(recentHarnesses::key).toStringList();
+            sourceLocation = source.fileName();
+            if (source.status() != QSettings::NoError) {
+                QMessageBox::warning(this, tr("Import recent harnesses"), tr("Unable to read the selected profile."));
+                return;
+            }
+        }
+        QSettings destination;
+        const auto existing = recentHarnesses::merge(destination.value(recentHarnesses::key).toStringList());
+        QDialog preview(this);
+        preview.setObjectName(QStringLiteral("recentHarnessReviewDialog"));
+        preview.setWindowTitle(tr("Import recent harnesses ? review paths"));
+        preview.resize(800,440);
+        auto *layout = new QVBoxLayout(&preview);
+        auto *sourceLabel = new QLabel(tr("Source: %1").arg(sourceLocation),&preview);
+        sourceLabel->setWordWrap(true);
+        sourceLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
+        layout->addWidget(sourceLabel);
+        layout->addWidget(new QLabel(tr("Select paths to import. Current entries stay first; missing paths remain available for locating later."),&preview));
+        auto *list = new QListWidget(&preview);
+        list->setAccessibleName(tr("Recent harnesses to import"));
+        for (const auto &path : recentHarnesses::merge(paths)) {
+            const bool already = std::any_of(existing.begin(),existing.end(),[&](const QString &current){return recentHarnesses::equivalent(path,current);});
+            const bool missing = !QFileInfo::exists(path);
+            auto *item = new QListWidgetItem(QDir::toNativeSeparators(path)
+                + (missing ? tr(" (missing)") : QString()) + (already ? tr(" (already in list)") : QString()),list);
+            item->setData(Qt::UserRole,path);
+            item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
+            item->setCheckState(already ? Qt::Unchecked : Qt::Checked);
+            if (already) item->setFlags(item->flags() & ~Qt::ItemIsEnabled);
+        }
+        layout->addWidget(list);
+        auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel,&preview);
+        buttons->button(QDialogButtonBox::Ok)->setText(tr("Import selected"));
+        buttons->button(QDialogButtonBox::Ok)->setEnabled(list->count() > 0);
+        connect(buttons,&QDialogButtonBox::accepted,&preview,&QDialog::accept);
+        connect(buttons,&QDialogButtonBox::rejected,&preview,&QDialog::reject);
+        layout->addWidget(buttons);
+        if (preview.exec() != QDialog::Accepted) return;
+        QStringList selected;
+        for (int i=0; i<list->count(); ++i)
+            if (list->item(i)->checkState() == Qt::Checked) selected << list->item(i)->data(Qt::UserRole).toString();
+        if (!selected.isEmpty()) recentHarnesses::importPaths(destination, selected);
+        rebuildRecentMenu();
+    });
+    m_recentMenu->setEnabled(true);
 }
 
 void MainWindow::refreshProjectTree()
@@ -900,7 +1281,8 @@ void MainWindow::updateTitle()
     const QString path = m_document->filePath();
     const QString name = path.isEmpty() ? tr("Untitled") : QFileInfo(path).fileName();
     setWindowFilePath(path);
-    setWindowTitle(tr("%1[*] - %2").arg(name, QApplication::applicationDisplayName()));
+    const auto display = buildInfo::displayName(developmentProfileActive());
+    setWindowTitle(tr("%1[*] - %2").arg(name, display));
     setWindowModified(m_document->isModified());
 }
 
@@ -908,12 +1290,14 @@ void MainWindow::showAbout()
 {
     QMessageBox::about(
         this, tr("About %1").arg(QApplication::applicationDisplayName()),
-        tr("<h3>%1 %2</h3>"
+        tr("<h3>%1 v%2</h3><p>Application version: %3<br>CatalogReview%2 build revision<br>Build channel: %6<br>Build date: %4<br>Git revision: %5</p>"
            "<p>Free, open-source wiring harness design software.</p>"
            "<p>This application makes no network connections. Your designs never leave "
            "this computer.</p>"
            "<p>Licensed under the GNU General Public License v3 or later.</p>")
-            .arg(QApplication::applicationDisplayName(), QApplication::applicationVersion()));
+            .arg(tr("Twisted Builds Harness Designer"), QString::fromLatin1(buildInfo::catalogRevision),
+                 QString::fromLatin1(buildInfo::applicationVersion), QString::fromLatin1(buildInfo::buildDate),
+                 QString::fromLatin1(buildInfo::gitRevision), buildInfo::displayName(developmentProfileActive())));
 }
 
 } // namespace tbh::app

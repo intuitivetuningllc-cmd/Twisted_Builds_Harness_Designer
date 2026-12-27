@@ -6,6 +6,7 @@
 // whatever the app theme.
 
 #include "model/HarnessModel.h"
+#include "calc/Construction.h"
 
 #include <QPageSize>
 
@@ -15,6 +16,8 @@ struct PdfExportOptions
 {
     QPageSize pageSize{QPageSize::Letter}; // printed in landscape
     bool showBundleDiameters = true;
+    bool includeLengthAndSleeveReviews = false;
+    const calc::ConstructionPlan *constructionPreview = nullptr;
 };
 
 // Writes the package for `model`'s harness to `path`. Returns the number of sheets written,

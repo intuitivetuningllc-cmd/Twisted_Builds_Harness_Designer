@@ -19,17 +19,19 @@ class AddEntityCommand : public QUndoCommand
 {
 public:
     AddEntityCommand(HarnessModel *model, T item, Placements placements, const QString &text,
-                     QUndoCommand *parent = nullptr)
+                     QUndoCommand *parent = nullptr, bool layoutFirst = false)
         : QUndoCommand(text, parent)
         , m_model(model)
         , m_item(std::move(item))
         , m_placements(std::move(placements))
+        , m_layoutFirst(layoutFirst)
     {
     }
 
     void redo() override
     {
         m_model->insert(m_item);
+        if constexpr(std::is_same_v<T,Connector>)if(m_layoutFirst)m_model->setLayoutFirstConnector(m_item.id,true);
         for (const auto &[key, placement] : m_placements)
             m_model->setPlacement(key, placement);
     }
@@ -40,6 +42,7 @@ private:
     HarnessModel *m_model;
     T m_item;
     Placements m_placements;
+    bool m_layoutFirst=false;
 };
 
 template<typename T>
@@ -53,6 +56,7 @@ public:
         , m_item(*model->find<T>(id))
         , m_index(model->indexOf<T>(id))
     {
+        if constexpr(std::is_same_v<T,Connector>)m_layoutFirst=model->layoutFirstConnector(id);
         for (const QString &key : HarnessModel::placementKeys(entityKindOf<T>(), id)) {
             if (const SchematicPlacement *placement = model->placement(key))
                 m_placements[key] = *placement;
@@ -64,6 +68,7 @@ public:
     void undo() override
     {
         m_model->insert(m_item, m_index);
+        if constexpr(std::is_same_v<T,Connector>)if(m_layoutFirst)m_model->setLayoutFirstConnector(m_item.id,true);
         for (const auto &[key, placement] : m_placements)
             m_model->setPlacement(key, placement);
     }
@@ -73,6 +78,7 @@ private:
     T m_item;
     qsizetype m_index;
     Placements m_placements;
+    bool m_layoutFirst=false;
 };
 
 template<typename T>

@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "layout/LayoutScene.h"
+#include "calc/LayoutGeometry.h"
 
 #include "SelectionModel.h"
 #include "calc/Bundle.h"
 #include "calc/WireLength.h"
 #include "model/Queries.h"
 #include "ui/CanvasView.h"
+#include "ui/DrawingFrame.h"
 #include "ui/Format.h"
 #include "ui/WireColors.h"
 
@@ -29,6 +31,7 @@ LayoutScene::LayoutScene(HarnessModel *model, SelectionModel *selection, QObject
     connect(model, &HarnessModel::entityRemoved, this, &LayoutScene::onRemoved);
     connect(model, &HarnessModel::infoChanged, this, &LayoutScene::scheduleRefresh); // units
     connect(model, &HarnessModel::settingsChanged, this, &LayoutScene::scheduleRefresh); // packing factor
+    connect(model, &HarnessModel::settingsChanged, this, [this] { update(); });
     connect(model, &HarnessModel::libraryChanged, this, &LayoutScene::scheduleRefresh);
     connect(this, &QGraphicsScene::selectionChanged, this, &LayoutScene::syncSelectionToModel);
     connect(selection, &SelectionModel::selectionChanged, this, &LayoutScene::syncSelectionFromModel);
@@ -106,8 +109,9 @@ void LayoutScene::placeAccessory(LayoutAccessoryItem *item, std::optional<qreal>
     if (!segment)
         return;
     QPointF tangent;
-    const QPointF point = segment->pointAt(u.value_or(accessoryParameter(item->accessory(), segment->segment())),
-                                           &tangent);
+    const double fraction = u.value_or(accessoryParameter(item->accessory(), segment->segment()));
+    const QPointF point = segment->pointAt(calc::layoutParameter(segment->endA(), segment->endB(),
+                                                                segment->segment().bend, fraction), &tangent);
     item->setPlacement(point, tangent, segment->lineWidth());
 }
 
@@ -312,13 +316,16 @@ void LayoutScene::refreshCaptions()
         if (!s.label.isEmpty())
             details << s.label;
         QStringList tip{lengthText, tr("%n wire(s)", nullptr, int(wires.size()))};
+        if (!s.protectionLayers.empty())
+            tip << tr("%n additional protection layer(s)", nullptr, int(s.protectionLayers.size()));
         if (!wires.empty()) {
-            const calc::BundleDiameter bundle = calc::bundleDiameter(h, library, wires);
+            const calc::BundleDiameter bundle = calc::protectionBundleDiameter(h, library, s, wires);
             // "~" marks a diameter that uses estimated wire ODs.
             const QString diameter = QStringLiteral("\u00d8 %1%2")
                                          .arg(bundle.estimatedWireIds.empty() ? QString() : QStringLiteral("~"),
                                               formatLength(bundle.diameterMm, h.info.units));
-            tip << diameter;
+            tip << (bundle.acceptedConstruction ? tr("Accepted layered estimate: %1").arg(diameter)
+                : tr("Packed-area estimate (%1% packing): %2").arg(h.settings.packingFactor*100,0,'f',1).arg(diameter));
             if (m_showDiameters)
                 details << diameter;
             QStringList cables;

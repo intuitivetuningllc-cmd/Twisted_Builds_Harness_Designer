@@ -20,12 +20,15 @@ public:
 
     bool isEmpty() const { return m_entries.empty(); }
     const RecoveryInfo &chosen() const { return m_chosen; }
+    enum class Choice { OpenCopy, RestoreBackup, KeepExisting };
+    Choice choice() const { return m_choice; }
 
 private:
     void reload();
 
     std::vector<RecoveryInfo> m_entries;
     RecoveryInfo m_chosen;
+    Choice m_choice = Choice::OpenCopy;
     QListWidget *m_list;
 };
 

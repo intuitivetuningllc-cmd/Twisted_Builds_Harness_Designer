@@ -17,6 +17,26 @@ class Tr
 };
 } // namespace
 
+QString layoutEndpointLabel(const Harness &harness, const QString &nodeId)
+{
+    const auto node = std::find_if(harness.layoutNodes.begin(), harness.layoutNodes.end(),
+                                   [&](const LayoutNode &n) { return n.id == nodeId; });
+    if (node != harness.layoutNodes.end() && !node->refId.isEmpty()) {
+        const auto refs = layoutRefs(harness);
+        const auto ref = std::find_if(refs.begin(), refs.end(), [&](const LayoutRef &r) { return r.refId == node->refId; });
+        if (ref != refs.end() && !ref->label.isEmpty())
+            return ref->label;
+    }
+    return Tr::tr("Junction %1").arg(nodeId.left(6));
+}
+
+QString layoutBranchLabel(const Harness &harness, const LayoutSegment &segment)
+{
+    if (!segment.label.trimmed().isEmpty())
+        return segment.label;
+    return Tr::tr("%1 to %2").arg(layoutEndpointLabel(harness, segment.nodeA), layoutEndpointLabel(harness, segment.nodeB));
+}
+
 namespace {
 
 template<typename Pred>
@@ -48,11 +68,18 @@ void pruneCables(Harness &harness)
     for (const Wire &w : harness.wires)
         wires.insert(w.id);
     for (Cable &c : harness.cables) {
+        const bool singleCore = c.wireIds.size() == 1 && c.shielded();
         std::erase_if(c.wireIds, [&](const QString &id) { return !wires.contains(id); });
         if (!c.shieldWireId.isEmpty() && !wires.contains(c.shieldWireId))
             c.shieldWireId.clear();
+        if (c.wireIds.size() == 1 && (singleCore || c.shielded())) {
+            c.extra.insert(QStringLiteral("singleCore"), true);
+            c.twisted = false;
+        }
     }
-    std::erase_if(harness.cables, [](const Cable &c) { return c.wireIds.size() < 2; });
+    std::erase_if(harness.cables, [](const Cable &c) {
+        return c.wireIds.empty() || (c.wireIds.size() == 1 && !c.extra.value(u"singleCore").toBool());
+    });
 }
 
 std::vector<QString> wiresOnConnector(const Harness &harness, const QString &connectorId)
@@ -472,6 +499,14 @@ std::vector<LayoutRef> layoutRefs(const Harness &harness)
     for (const Splice &s : harness.splices)
         refs.push_back({s.id, LayoutNodeType::Splice, s.label});
     for (const FreeEnd &f : harness.freeEnds) {
+        if (f.kind == FreeEndKind::FlyingLead && f.extra.value(u"cableShieldLead").toBool()
+            && f.terminalPartNumber.isEmpty() && f.symbol == SchematicSymbol::None) {
+            const auto wires = wiresOnFreeEnd(harness, f.id);
+            if (wires.size() == 1 && std::any_of(harness.cables.begin(), harness.cables.end(), [&](const Cable &c) {
+                    return c.shieldWireId == wires.front();
+                }))
+                continue;
+        }
         // Unlabeled ends are told apart by the first wire on them.
         QString label = describeFreeEnd(f);
         if (f.label.isEmpty()) {

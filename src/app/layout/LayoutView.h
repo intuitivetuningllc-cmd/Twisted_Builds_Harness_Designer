@@ -60,6 +60,7 @@ public:
     void deleteSelection();
     void selectAll();
     void editSegmentLength(const QString &segmentId);
+    void repairSegmentGeometry(const QString &segmentId);
     // Adds a label or tie on segment `segmentId` at the point nearest `scenePos` and selects
     // it; a label's text editor opens at once. Returns the new accessory's id.
     QString addAccessoryAt(const QString &segmentId, const QPointF &scenePos, AccessoryKind kind);
@@ -101,9 +102,11 @@ protected:
     void mouseDoubleClickEvent(QMouseEvent *event) override;
     void keyPressEvent(QKeyEvent *event) override;
     void contextMenuEvent(QContextMenuEvent *event) override;
+    bool viewportEvent(QEvent *event) override;
     bool nudgeSelection(const QPointF &delta) override;
 
 private:
+    bool applySegmentGeometry(LayoutSegment updated, const QString &text);
     LayoutNodeItem *nodeAt(const QPoint &viewPos) const;
     LayoutAccessoryItem *accessoryAt(const QPoint &viewPos) const;
     // Nearest node to `scenePos`, skipping `exclude`, within `toleranceGrid` grid steps or

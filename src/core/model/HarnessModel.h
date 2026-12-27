@@ -81,6 +81,8 @@ public:
     const SchematicPlacement *placement(const QString &key) const;
     // nullopt removes the placement.
     void setPlacement(const QString &key, const std::optional<SchematicPlacement> &placement);
+    void setLayoutFirstConnector(const QString &id,bool enabled);
+    bool layoutFirstConnector(const QString &id) const;
 
     // Replaces the schematic sheet list (must not be empty). Placements and notes keep
     // their sheet ids; commands move items off a removed sheet first.

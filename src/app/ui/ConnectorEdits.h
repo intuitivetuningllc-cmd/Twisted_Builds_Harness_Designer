@@ -27,6 +27,11 @@ bool confirmWireRemoval(QWidget *parent, const Harness &harness, const std::vect
 bool changePinCount(QWidget *parent, Document *document, const QString &connectorId, int count);
 bool setPins(QWidget *parent, Document *document, const QString &connectorId, std::vector<Pin> pins,
              const QString &undoText);
+// Resolve existing pin IDs against the target labels. A review is mandatory
+// for occupied or customized pins whose identities do not match. No wires are
+// deleted; cancellation leaves the model unchanged.
+std::optional<std::vector<Pin>> reviewHousingPins(QWidget *parent, const Harness &harness,
+    const Connector &connector, const QStringList &labels, const QString &targetName);
 bool deleteItems(QWidget *parent, Document *document, const Selection &selection);
 
 // Wiring pins by naming their far ends (planPinConnections()): each pin is wired to exactly

@@ -28,6 +28,7 @@ struct BundleDiameter
     double diameterMm = 0.0;
     int wireCount = 0; // wires counted, excluding shields
     std::vector<QString> estimatedWireIds; // wires whose OD was estimated
+    bool acceptedConstruction = false;
 };
 
 // D = sqrt(sum(d_i^2) / k) with k = settings.packingFactor. A bought cable with a jacket
@@ -37,13 +38,28 @@ struct BundleDiameter
 BundleDiameter bundleDiameter(const Harness &harness, const Library &library,
                               const std::vector<QString> &wireIds);
 
+// Uses the current accepted layered geometry, when available, for assigned protection.
+BundleDiameter protectionBundleDiameter(const Harness &harness, const Library &library,
+                                        const LayoutSegment &segment, const std::vector<QString> &wireIds);
+
 enum class SleevingFit {
     Fits,
     TooSmall,       // inner diameter < D * (1 + margin)
     ShrinkTooLoose, // heat shrink fits over, but its recovered diameter is larger than D
+    BelowApplicationRange,
+    Unknown,
 };
 
 SleevingFit checkSleeving(const Sleeving &sleeving, double bundleMm, double marginPercent);
+SleevingFit checkSleevingRange(const Sleeving &sleeving, std::optional<double> minimumMm,
+                               std::optional<double> maximumMm, double marginPercent);
+QString sleevingFamilyName(const Sleeving &sleeving);
+SleevingFit checkSleevingInstallation(const Sleeving &sleeving, std::optional<double> minimumMm,
+    std::optional<double> maximumMm, double marginPercent, double passOverMm = 0);
+double sleevingSizeOrder(const Sleeving &sleeving);
+enum class SleevingSizingPolicy { SmallestSuitable, LargestSnugRecovery };
+SleevingSizingPolicy sleevingSizingPolicy(const Sleeving &sleeving);
+bool preferSleeving(const Sleeving &candidate, const Sleeving &current, SleevingSizingPolicy policy);
 
 struct SleevingRecommendation
 {
@@ -52,8 +68,9 @@ struct SleevingRecommendation
     SleevingFit fit = SleevingFit::Fits;
 };
 
-// Smallest entry of `family` whose inner diameter is >= D * (1 + margin).
+// Smallest entry of the family that satisfies both installation diameter and recovery.
 SleevingRecommendation recommendSleeving(const Library &library, const QString &family, double bundleMm,
-                                         double marginPercent);
+                                         double marginPercent, std::optional<double> minimumUnderlayMm = {},
+                                         std::optional<SleevingSizingPolicy> ranking = {}, double passOverMm = 0);
 
 } // namespace tbh::calc

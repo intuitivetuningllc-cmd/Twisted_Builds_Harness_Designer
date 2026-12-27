@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#pragma once
+#include <QCoreApplication>
+#cmakedefine01 TBH_ACCEPTANCE_TEST_BUILD
+
+namespace tbh::app::buildInfo {
+inline constexpr auto applicationVersion = "@PROJECT_VERSION@";
+inline constexpr auto catalogRevision = "@TBH_CATALOG_REVISION@";
+inline constexpr auto acceptanceProfileSuffix = "@TBH_ACCEPTANCE_PROFILE_SUFFIX@";
+inline constexpr auto buildDate = "@TBH_BUILD_DATE@";
+inline constexpr auto gitRevision = "@TBH_BUILD_GIT@";
+inline QString displayName(bool preview)
+{
+    auto name = QCoreApplication::translate("BuildInfo", "Twisted Builds Harness Designer v%1")
+        .arg(QString::fromLatin1(catalogRevision));
+    if (preview) name += QCoreApplication::translate("BuildInfo", " (Development Preview)");
+    if (TBH_ACCEPTANCE_TEST_BUILD) name += QCoreApplication::translate("BuildInfo", " (Test Build)");
+    if (TBH_ACCEPTANCE_TEST_BUILD && *acceptanceProfileSuffix)
+        name += QCoreApplication::translate("BuildInfo", " (%1)").arg(QString::fromLatin1(acceptanceProfileSuffix));
+    return name;
+}
+}

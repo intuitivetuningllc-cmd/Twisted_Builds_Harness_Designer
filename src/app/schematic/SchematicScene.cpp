@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "schematic/SchematicScene.h"
+#include "model/ConnectorCatalog.h"
 
 #include "SelectionModel.h"
 #include "model/Queries.h"
 #include "ui/CanvasView.h"
+#include "ui/DrawingFrame.h"
 
 #include <QPainter>
 #include <QPalette>
@@ -23,11 +25,16 @@ SchematicScene::SchematicScene(HarnessModel *model, SelectionModel *selection, Q
     setItemIndexMethod(QGraphicsScene::BspTreeIndex);
 
     connect(model, &HarnessModel::harnessReset, this, &SchematicScene::rebuild);
+    connect(model, &HarnessModel::libraryChanged, this, [this] {
+        for (auto *item : m_connectors)
+            item->setFixedCavities(fixedConnectorCavities(m_model->library(), item->connector()));
+    });
     connect(model, &HarnessModel::entityAdded, this, &SchematicScene::onAdded);
     connect(model, &HarnessModel::entityChanged, this, &SchematicScene::onChanged);
     connect(model, &HarnessModel::entityRemoved, this, &SchematicScene::onRemoved);
     connect(model, &HarnessModel::placementChanged, this, &SchematicScene::onPlacementChanged);
     connect(model, &HarnessModel::sheetsChanged, this, &SchematicScene::onSheetsChanged);
+    connect(model, &HarnessModel::settingsChanged, this, [this] { updateAllRoutes(); update(); });
     connect(this, &QGraphicsScene::selectionChanged, this, &SchematicScene::syncSelectionToModel);
     connect(selection, &SelectionModel::selectionChanged, this, &SchematicScene::syncSelectionFromModel);
     rebuild();
@@ -65,12 +72,14 @@ void SchematicScene::rebuild()
     m_connectors.clear();
     m_splices.clear();
     m_wires.clear();
+    m_hoveredWire.clear();
     m_freeEnds.clear();
     m_notes.clear();
     m_cables.clear();
     m_cablesByWire.clear();
     m_wiresByItem.clear();
     m_autoPlaced.clear();
+    invalidateRoutingGeometry();
 
     const Harness &h = m_model->harness();
     const QString previousSheet = m_sheet;
@@ -88,10 +97,7 @@ void SchematicScene::rebuild()
     for (const Cable &c : h.cables)
         addCable(c);
     m_building = false;
-    for (const Wire &w : h.wires)
-        updateWire(w.id);
-    for (const Cable &c : h.cables)
-        updateCable(c.id);
+    updateAllRoutes();
     applyShieldWires();
     syncSelectionFromModel();
     if (m_sheet != previousSheet)
@@ -143,8 +149,7 @@ void SchematicScene::applySheet()
     std::for_each(m_freeEnds.cbegin(), m_freeEnds.cend(), apply);
     for (NoteItem *note : std::as_const(m_notes))
         applyNoteSheet(note);
-    for (const Wire &w : m_model->harness().wires)
-        updateWire(w.id);
+    updateAllRoutes();
 }
 
 void SchematicScene::applyNoteSheet(NoteItem *item)
@@ -155,6 +160,7 @@ void SchematicScene::applyNoteSheet(NoteItem *item)
 void SchematicScene::addConnector(const Connector &connector)
 {
     auto *item = new ConnectorItem(connector);
+    item->setFixedCavities(fixedConnectorCavities(m_model->library(), connector));
     item->setSearchText(m_search);
     addItem(item);
     m_connectors.insert(connector.id, item);
@@ -222,7 +228,7 @@ void SchematicScene::removeCable(const QString &id)
     // Drawn whole again unless another cable bundles them.
     for (const QString &wireId : wireIds) {
         if (WireItem *wire = m_wires.value(wireId))
-            wire->setLeadsOnly(isBundled(wireId) ? CableItem::kLeadLength : 0);
+            updateWireBundleAppearance(wireId);
     }
 }
 
@@ -236,29 +242,60 @@ void SchematicScene::updateCable(const QString &cableId)
         conductors.push_back(m_wires.value(id));
     std::vector<const WireItem *> others;
     for (auto it = m_wires.cbegin(); it != m_wires.cend(); ++it) {
-        if (!m_cablesByWire.contains(it.key(), cableId))
+        if (!m_cablesByWire.contains(it.key(), cableId) && it.key() != item->cable().shieldWireId)
             others.push_back(it.value());
     }
-    item->follow(conductors, others);
+    auto bounds = routeObstacles();
+    // Existing cable gathers start at the endpoint pins. Preserve their physical
+    // endpoint stub clearance while keeping the larger nonendpoint envelopes.
+    for (const auto *wire : conductors) if (wire) {
+        for (const auto anchor : {wire->anchorA(), wire->anchorB()}) if (anchor.connectorBody) {
+            for (auto &rect : bounds) if (rect.center() == anchor.connectorBody->center())
+                rect = anchor.connectorBody->adjusted(-4,-4,4,4);
+        }
+    }
+    item->follow(conductors, others, bounds);
     // A cable draws its bundled conductors itself past their leads.
     for (const QString &id : item->cable().wireIds) {
         if (WireItem *wire = m_wires.value(id))
-            wire->setLeadsOnly(isBundled(id) ? CableItem::kLeadLength : 0);
+            updateWireBundleAppearance(id);
+    }
+    if (WireItem *shield = m_wires.value(item->cable().shieldWireId)) {
+        QPainterPath connections;
+        if (item->bundle() && shield->isVisible() && !shield->isOffSheet()) {
+            const auto &bundle = *item->bundle();
+            const QPointF first = bundle.path.pointAtPercent(0);
+            const QPointF last = bundle.path.pointAtPercent(1);
+            for (const auto &[anchor, junction] : {std::pair{shield->anchorA(), first},
+                                                  std::pair{shield->anchorB(), last}}) {
+                const SchematicRoute route = routeSchematicWire(anchor, {junction, 0},
+                                                               SchematicRouteStyle::Angle90, bounds);
+                connections.addPath(route.path);
+            }
+        }
+        shield->setShieldConnections(connections);
     }
 }
 
-bool SchematicScene::isBundled(const QString &wireId) const
+void SchematicScene::updateWireBundleAppearance(const QString &wireId)
 {
+    auto *wire = m_wires.value(wireId);
+    if (!wire) return;
+    qreal a = 0, b = 0;
     for (const QString &cableId : m_cablesByWire.values(wireId)) {
         const CableItem *cable = m_cables.value(cableId);
         if (!cable || !cable->bundle())
             continue;
         for (const CableItem::Lane &lane : cable->bundle()->lanes) {
-            if (lane.wireId == wireId)
-                return true;
+            if (lane.wireId == wireId) {
+                const qreal first = lane.visibleLeadA >= 0 ? lane.visibleLeadA : cable->bundle()->leadLength;
+                const qreal last = lane.visibleLeadB >= 0 ? lane.visibleLeadB : cable->bundle()->leadLength;
+                if (a == 0 || first < a) a = first;
+                if (b == 0 || last < b) b = last;
+            }
         }
     }
-    return false;
+    wire->setVisibleLeads(a, b);
 }
 
 void SchematicScene::updateCables()
@@ -277,8 +314,11 @@ void SchematicScene::applyShieldWires()
         if (c.shielded())
             shields.insert(c.shieldWireId);
     }
-    for (auto it = m_wires.cbegin(); it != m_wires.cend(); ++it)
+    for (auto it = m_wires.cbegin(); it != m_wires.cend(); ++it) {
         it.value()->setShield(shields.contains(it.key()));
+        if (!shields.contains(it.key()))
+            it.value()->setShieldConnections({});
+    }
 }
 
 void SchematicScene::applyPlacement(PlacedItem *item)
@@ -288,9 +328,12 @@ void SchematicScene::applyPlacement(PlacedItem *item)
     const Schematic &schematic = m_model->harness().schematic;
     if (const SchematicPlacement *p = m_model->placement(item->placementKey())) {
         item->setPos(schematic.positionOn(item->placementKey(), m_sheet).value_or(p->position));
-        if (auto *connector = dynamic_cast<ConnectorItem *>(item))
+        if (auto *connector = dynamic_cast<ConnectorItem *>(item)) {
             connector->setDisplay(p->collapsed, p->maxVisibleRows);
-    } else if (!m_autoPlaced.contains(item->placementKey())) {
+            connector->setTransformOriginPoint(connector->bodyRect().center());
+            connector->setRotation(p->extra.value(u"rotationDegrees").toInt() % 360);
+        }
+    } else if (!schematic.explicitlyUnplaced(item->placementKey())&&!m_autoPlaced.contains(item->placementKey())) {
         // Laid out once; switching sheets must not move it again.
         item->setPos(nextFreePosition(sheetOf(item->placementKey())));
         m_autoPlaced.insert(item->placementKey());
@@ -391,7 +434,7 @@ Anchor SchematicScene::endAnchor(const Wire &wire, bool endB) const
     const QPointF towards = sameSheet ? endReference(other) : endReference(end) + QPointF(1e5, 0);
     if (const auto *pin = std::get_if<PinRef>(&end)) {
         if (auto *item = m_connectors.value(pin->connectorId))
-            return item->pinAnchor(item->rowOfPin(pin->pinId), towards);
+            return item->pinAnchor(item->rowOfPin(pin->pinId));
     } else if (const auto *splice = std::get_if<SpliceRef>(&end)) {
         if (auto *item = m_splices.value(splice->spliceId))
             return item->anchor(lead);
@@ -404,7 +447,157 @@ Anchor SchematicScene::endAnchor(const Wire &wire, bool endB) const
 void SchematicScene::updateWire(const QString &wireId)
 {
     routeWire(wireId);
+    separateOverlappingRuns();
     updateCables();
+}
+
+std::vector<QRectF> SchematicScene::routeObstacles(qreal additionalClearance) const
+{
+    if (!m_obstacleBodies) {
+        m_obstacleBodies.emplace();
+        m_obstacleBodies->reserve(size_t(m_connectors.size()));
+        for (const ConnectorItem *connector : m_connectors) {
+            if (connector->isVisible()) m_obstacleBodies->push_back(connector->mapRectToScene(connector->bodyRect()));
+        }
+    }
+    auto obstacles = *m_obstacleBodies;
+    const qreal clearance = m_model->harness().settings.schematicWireClearance + additionalClearance;
+    for (auto &rect : obstacles) rect.adjust(-clearance, -clearance, clearance, clearance);
+    return obstacles;
+}
+
+void SchematicScene::invalidateRoutingGeometry()
+{
+    m_obstacleBodies.reset();
+    m_routeLanesValid = false;
+}
+
+void SchematicScene::refreshRouteLanes() const
+{
+    if (m_routeLanesValid) return;
+    m_routeLanes.clear();
+    QHash<QPair<QString, QString>, qreal> nextLane;
+    const auto &h = m_model->harness();
+    for (const auto &wire : h.wires) {
+        auto first = wireEndItemId(wire.endA), last = wireEndItemId(wire.endB);
+        if (last < first) std::swap(first, last);
+        auto &lane = nextLane[{first, last}];
+        m_routeLanes.insert(wire.id, lane);
+        if (wireSheets(h, wire).drawnOn(m_sheet)) lane = std::min<qreal>(lane + 4, 16);
+    }
+    m_routeLanesValid = true;
+}
+
+SchematicRoute SchematicScene::previewRoute(const Anchor &a, const Anchor &b, SchematicRouteStyle style,
+                                            std::optional<qreal> run, const std::vector<QPointF> &bends, const QString &wireId) const
+{
+    qreal lane = 0;
+    if (!run && bends.empty()) {
+        refreshRouteLanes();
+        lane = m_routeLanes.value(wireId);
+    }
+    const auto routed = routeSchematicWire(a, b, style, routeObstacles(lane), run, bends);
+    // Never make an otherwise routable wire fail solely for aesthetic separation.
+    return lane > 0 && routed.blocked ? routeSchematicWire(a, b, style, routeObstacles(), run, bends) : routed;
+}
+
+void SchematicScene::previewWireBend(const QString &wireId, std::optional<qreal> run, const std::vector<QPointF> &bends)
+{
+    WireItem *item = m_wires.value(wireId);
+    const Anchor a = item->anchorA();
+    const Anchor b = item->anchorB();
+    item->setRoute(a, b, previewRoute(a, b, item->wire().schematicRouteStyle, run, bends, wireId), run, bends);
+    updateCables();
+}
+
+void SchematicScene::updateAllRoutes()
+{
+    invalidateRoutingGeometry();
+    for (const Wire &wire : m_model->harness().wires)
+        routeWire(wire.id);
+    separateOverlappingRuns();
+    updateCables();
+}
+
+void SchematicScene::separateOverlappingRuns()
+{
+    // Intervals share a lane only when their vertical spans do not overlap.
+    // Model order is persistent across reloads, unlike QHash iteration order.
+    constexpr qreal spacing = 11;
+    struct Run { qreal x, top, bottom; int element; };
+    const auto verticalRuns=[](const QPainterPath &path) {
+        std::vector<Run> runs;
+        for(int i=1;i<path.elementCount();++i) {
+            const auto a=path.elementAt(i-1), b=path.elementAt(i);
+            if(b.isLineTo() && std::abs(a.x-b.x)<0.01 && std::abs(a.y-b.y)>=8)
+                runs.push_back({a.x,std::min(a.y,b.y),std::max(a.y,b.y),i});
+        }
+        return runs;
+    };
+    const auto obstacles=routeObstacles(-m_model->harness().settings.schematicWireClearance+4);
+    std::vector<Run> occupied;
+    const auto available=[&](const Run &r,qreal x) {
+        return std::none_of(occupied.begin(),occupied.end(),[&](const Run &other){
+            return std::abs(x-other.x)<spacing-0.01 && std::min(r.bottom,other.bottom)-std::max(r.top,other.top)>1;
+        });
+    };
+    for(const auto &wire:m_model->harness().wires) {
+        auto *item=m_wires.value(wire.id);
+        if(!item || !item->isVisible() || item->isOffSheet())continue;
+        auto path=item->originalRoutePath();
+        std::vector<QPointF> bends;
+        // Cable geometry is built from the original conductor routes, so retain its lanes.
+        const bool movable=!item->routingWarning() && !m_cablesByWire.contains(wire.id) && !item->isShield();
+        for(const auto &run:verticalRuns(path)) {
+            if(movable && !available(run,run.x)) {
+                // Translate the adjacent rounded corners along with the straight run.
+                // Their neighbouring horizontal leads absorb the displacement.
+                int first=run.element-1,last=run.element;
+                if(path.elementAt(first).type==QPainterPath::CurveToDataElement && first>=4)first-=3;
+                if(last+3<path.elementCount() && path.elementAt(last+1).type==QPainterPath::CurveToElement)last+=3;
+                if(first>0 && last+1<path.elementCount()) {
+                    for(int lane=1;lane<=64;++lane) {
+                        bool moved=false;
+                        const auto startSide=item->anchorA().outward().x();
+                        const int preferred=startSide<0?-1:1;
+                        for(int direction:{preferred,-preferred}) {
+                            const qreal delta=direction*lane*spacing;
+                            if(!available(run,run.x+delta))continue;
+                            auto candidate=path;
+                            const auto cornerShift=[&](int a,int b){
+                                const auto x=path.elementAt(a),y=path.elementAt(b);
+                                const qreal dx=y.x-x.x,dy=y.y-x.y;
+                                return wire.schematicRouteStyle==SchematicRouteStyle::Angle45 && std::abs(dx)>0.01 && std::abs(std::abs(dx)-std::abs(dy))<0.01 ? delta*dy/dx : qreal(0);
+                            };
+                            const qreal firstY=cornerShift(first-1,first),lastY=cornerShift(last,last+1);
+                            for(int i=first;i<=last;++i) {
+                                const auto e=path.elementAt(i);
+                                candidate.setElementPositionAt(i,e.x+delta,e.y+(i<run.element?firstY:lastY));
+                            }
+                            const auto a=candidate.elementAt(run.element-1),b=candidate.elementAt(run.element);
+                            const Run shifted{a.x,std::min(a.y,b.y),std::max(a.y,b.y),run.element};
+                            if(shifted.bottom-shifted.top<8 || !available(shifted,a.x))continue;
+                            const auto endpointExit=[&](const Anchor &anchor,int adjacent){
+                                const auto p=candidate.elementAt(adjacent);
+                                return anchor.outward().isNull() || QPointF::dotProduct(QPointF(p.x,p.y)-anchor.point,anchor.outward())>=8;
+                            };
+                            if(first==1 && !endpointExit(item->anchorA(),first))continue;
+                            if(last==candidate.elementCount()-2 && !endpointExit(item->anchorB(),last))continue;
+                            // Keep the real endpoint exits and reject every candidate crossing a connector body.
+                            if(crossesSchematicObstacle(candidate,obstacles))continue;
+                            path=candidate;
+                            bends.push_back(QPointF(a.x,a.y));bends.push_back(QPointF(b.x,b.y));
+                            moved=true;break;
+                        }
+                        if(moved)break;
+                    }
+                }
+            }
+            const auto a=path.elementAt(run.element-1),b=path.elementAt(run.element);
+            occupied.push_back({a.x,std::min(a.y,b.y),std::max(a.y,b.y),run.element});
+        }
+        item->setDisplayRoute(path,bends);
+    }
 }
 
 void SchematicScene::routeWire(const QString &wireId)
@@ -419,8 +612,14 @@ void SchematicScene::routeWire(const QString &wireId)
         item->setVisible(true);
         // A dragged route is kept per sheet, like item positions.
         const std::optional<QPointF> route = h.schematic.positionOn(wireId, m_sheet);
-        item->setRoute(endAnchor(*wire, false), endAnchor(*wire, true),
-                       route ? std::optional(route->x()) : std::nullopt);
+        const SchematicPlacement *placement = m_model->placement(wireId);
+        const auto bendMode = placement ? placement->bendModeOn(m_sheet) : SchematicBendMode::LegacyRun;
+        const auto bends = placement ? placement->bendPointsOn(h.schematic.resolvedSheetId(placement->sheetId), m_sheet)
+                                     : std::vector<QPointF>();
+        const auto run = route && bendMode == SchematicBendMode::LegacyRun ? std::optional(route->x()) : std::nullopt;
+        const Anchor a = endAnchor(*wire, false);
+        const Anchor b = endAnchor(*wire, true);
+        item->setRoute(a, b, previewRoute(a, b, wire->schematicRouteStyle, run, bends, wireId), run, bends);
         return;
     }
     const bool aHere = sheets.sheets.empty() && sheets.tagSheetA == m_sheet;
@@ -430,15 +629,22 @@ void SchematicScene::routeWire(const QString &wireId)
         const WireEnd &far = aHere ? wire->endB : wire->endA;
         const int farSheet = h.schematic.sheetIndex(aHere ? sheets.tagSheetB : sheets.tagSheetA);
         item->setOffSheet(endAnchor(*wire, !aHere), QStringLiteral("%1 (%2)").arg(
-                                                         describeWireEnd(h, far), sheetDisplayName(h.schematic, farSheet)));
+                                                         describeWireEnd(h, far), sheetDisplayName(h.schematic, farSheet)),
+                          routeObstacles());
     }
 }
 
 void SchematicScene::updateWiresOf(const QString &key)
 {
+    if (m_connectors.contains(key)) {
+        updateAllRoutes();
+        return;
+    }
     const QList<QString> wires = m_wiresByItem.values(key);
     for (const QString &wireId : wires)
-        updateWire(wireId);
+        routeWire(wireId);
+    separateOverlappingRuns();
+    updateCables();
 }
 
 void SchematicScene::itemMoved(PlacedItem *item)
@@ -471,6 +677,7 @@ void SchematicScene::onAdded(EntityKind kind, const QString &id)
         updateWiresOf(id);
         break;
     case EntityKind::Wire:
+        m_routeLanesValid = false;
         addWire(*m_model->find<Wire>(id));
         applyShieldWires(); // undoing a delete may bring back a shield
         break;
@@ -497,8 +704,17 @@ void SchematicScene::onChanged(EntityKind kind, const QString &id)
         break;
     case EntityKind::Connector:
         if (auto *item = m_connectors.value(id)) {
+            const QRectF oldBody = item->bodyRect();
             item->setConnector(*m_model->find<Connector>(id));
-            updateWiresOf(id);
+            item->setFixedCavities(fixedConnectorCavities(m_model->library(), item->connector()));
+            if (oldBody != item->bodyRect()) updateWiresOf(id);
+            else {
+                // The body stayed put. Pin order, side and off-sheet tag names
+                // may still change, so reroute the attached wires only.
+                for (const auto &wireId : m_wiresByItem.values(id)) routeWire(wireId);
+                separateOverlappingRuns();
+                updateCables();
+            }
         }
         break;
     case EntityKind::Splice:
@@ -516,10 +732,17 @@ void SchematicScene::onChanged(EntityKind kind, const QString &id)
     case EntityKind::Wire:
         if (auto *item = m_wires.value(id)) {
             const Wire &wire = *m_model->find<Wire>(id);
+            const Wire old = item->wire();
             item->setWire(wire);
-            unindexWire(id);
-            indexWire(wire);
-            updateWire(id);
+            if (old.endA != wire.endA || old.endB != wire.endB) {
+                unindexWire(id);
+                indexWire(wire);
+                updateAllRoutes();  // the old and new endpoint pairs have new lane assignments
+            } else if (old.leadA != wire.leadA || old.leadB != wire.leadB || old.schematicRouteStyle != wire.schematicRouteStyle) {
+                updateWire(id);
+            } else {
+                for (const auto &cable : m_cablesByWire.values(id)) updateCable(cable);
+            }
         }
         break;
     case EntityKind::Cable:
@@ -535,7 +758,7 @@ void SchematicScene::onChanged(EntityKind kind, const QString &id)
             updateCable(id);
             for (const QString &wireId : oldWireIds) { // conductors no longer in the cable
                 if (WireItem *wire = m_wires.value(wireId))
-                    wire->setLeadsOnly(isBundled(wireId) ? CableItem::kLeadLength : 0);
+                    updateWireBundleAppearance(wireId);
             }
             applyShieldWires();
         }
@@ -556,6 +779,7 @@ void SchematicScene::onRemoved(EntityKind kind, const QString &id)
         break;
     case EntityKind::Connector:
         delete m_connectors.take(id);
+        updateAllRoutes();
         break;
     case EntityKind::Splice:
         delete m_splices.take(id);
@@ -566,6 +790,7 @@ void SchematicScene::onRemoved(EntityKind kind, const QString &id)
     case EntityKind::Wire:
         delete m_wires.take(id);
         unindexWire(id);
+        updateAllRoutes();
         break;
     case EntityKind::Cable:
         removeCable(id);
@@ -578,11 +803,12 @@ void SchematicScene::onPlacementChanged(const QString &key)
 {
     if (PlacedItem *item = placedItem(key)) {
         applyPlacement(item);
-        updateWiresOf(key);
+        invalidateRoutingGeometry();
+        updateAllRoutes();
     } else if (m_wires.contains(key)) {
         updateWire(key); // a dragged wire route
     } else if (const QString suffix = Schematic::wireSheetKey({}); key.endsWith(suffix)) {
-        updateWire(key.chopped(suffix.size())); // the sheet the wire is drawn on
+        updateAllRoutes(); // the sheet changes parallel route lane assignments
     }
 }
 
@@ -618,6 +844,7 @@ void SchematicScene::syncSelectionToModel()
     m_syncingSelection = true;
     m_selection->setSelection(selection);
     m_syncingSelection = false;
+    refreshTracePins();
 }
 
 void SchematicScene::syncSelectionFromModel()
@@ -640,6 +867,7 @@ void SchematicScene::syncSelectionFromModel()
     for (auto it = m_cables.cbegin(); it != m_cables.cend(); ++it)
         it.value()->setSelected(s.cables.contains(it.key()));
     m_syncingSelection = false;
+    refreshTracePins();
 }
 
 void SchematicScene::followSelectionSheet(const Selection &s)
@@ -680,6 +908,22 @@ void SchematicScene::followSelectionSheet(const Selection &s)
     if (sheets.empty() || std::find(sheets.begin(), sheets.end(), m_sheet) != sheets.end())
         return;
     setCurrentSheet(sheets.front());
+}
+
+void SchematicScene::setHoveredWire(const QString &id)
+{
+    if(m_hoveredWire==id)return;
+    m_hoveredWire=id;refreshTracePins();
+}
+
+void SchematicScene::refreshTracePins()
+{
+    QHash<QString,QSet<QString>> pins;
+    auto wires=m_selection->selection().wires;
+    if(!m_hoveredWire.isEmpty())wires.insert(m_hoveredWire);
+    for(const auto &id:wires)if(const auto *wire=m_model->find<Wire>(id))
+        for(const auto &end:{wire->endA,wire->endB})if(const auto *pin=std::get_if<PinRef>(&end))pins[pin->connectorId].insert(pin->pinId);
+    for(auto it=m_connectors.cbegin();it!=m_connectors.cend();++it)it.value()->setTracePins(pins.value(it.key()));
 }
 
 void SchematicScene::setHighlight(const std::optional<calc::HighlightSet> &set)

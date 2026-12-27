@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
+#include "model/DiagnosticCode.h"
+
 // Wire routing through the layout graph and wire length (PROJECT_PLAN.md 5.5, 8.1).
 
 #include "model/Harness.h"
@@ -18,6 +20,7 @@ enum class RouteStatus {
     EndBNotInLayout,
     NoPath,          // both ends placed, but not connected
     InvalidOverride, // routeSegmentIds is not a connected path between the ends
+    ParentCableUnrouted, // an integral shield cannot route without its conductors
 };
 
 struct Route
@@ -58,6 +61,7 @@ private:
         QString otherNode;
     };
     Route shortestPath(const QString &from, const QString &to) const;
+    Route routeBetweenEnds(const Wire &wire) const;
     // Dijkstra on entered lengths from `from`, stopping once `to` (if given) is reached.
     // `previous` maps a node to the node and segment it is reached from.
     QHash<QString, double> search(const QString &from, const QString &to,
@@ -68,6 +72,7 @@ private:
     QHash<QString, std::pair<QString, QString>> m_segmentNodes;
     QHash<QString, double> m_lengths;
     QHash<QString, QString> m_nodeByRef;
+    QHash<QString, Route> m_integralShields;
 };
 
 // Rounds up to a multiple of `increment` (no rounding if increment <= 0). Values within
@@ -89,6 +94,9 @@ struct WireLength
     double endAllowanceAMm = 0;
     double endAllowanceBMm = 0;
     double twistTakeUpMm = 0;
+    double cutAdderMm = 0;
+    bool calculatedLayUsed = false;
+    bool layFallback = false;
     double serviceLoopMm = 0;
     double totalMm = 0;
     double cutMm = 0;
@@ -98,7 +106,9 @@ struct WireLength
     bool isKnown() const { return overridden || status == RouteStatus::Ok; }
 };
 
-WireLength wireLength(const Harness &harness, const LayoutGraph &graph, const Wire &wire);
+double idealHelicalLength(double axialMm, double radiusMm, double pitchMm);
+WireLength wireLength(const Harness &harness, const LayoutGraph &graph, const Wire &wire,
+                      const Library *effectiveLibrary = nullptr, const QJsonObject *acceptedPlan = nullptr);
 
 // True if the wire is a conductor of a built, twisted cable (it gets the twist take-up).
 bool isTwistedByBuilder(const Harness &harness, const QString &wireId);
@@ -159,6 +169,7 @@ std::optional<FactoryDistance> nearestFactoryConnector(const Harness &harness, c
 
 struct Problem
 {
+    enum class Severity { Information, Warning, Error };
     // PartMismatch: itemId is the connector or free end whose part does not suit its wire
     // or housing (see calc/PartFit.h).
     // CableSplit / CableWithoutDiameter: itemId is the cable.
@@ -169,11 +180,18 @@ struct Problem
         DuplicateCircuitId,
         PartMismatch,
         CableSplit,
-        CableWithoutDiameter
+        CableWithoutDiameter,
+        ProtectionLayerReview,
+        AccessoryReview,
+        ConnectorNotInLayout,
+        OptionalTapeReview, OptionalLacingReview
     };
     Kind kind;
     QString itemId; // wire, segment, connector, free end or cable id
     QString message;
+    QString layerId = {}; // for protection checks that can open the exact layer
+    std::optional<DiagnosticCode> code{};
+    Severity severity = Severity::Warning;
 };
 
 // Issues the user should fix: unrouted wires, segments without a length, assigned

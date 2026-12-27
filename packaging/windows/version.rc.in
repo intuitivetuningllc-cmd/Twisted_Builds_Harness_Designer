@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include <windows.h>
+1 VERSIONINFO
+FILEVERSION @TBH_WINDOWS_NUMERIC_VERSION@
+PRODUCTVERSION @TBH_WINDOWS_NUMERIC_VERSION@
+FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+FILEFLAGS 0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName", "Twisted Builds LLC"
+            VALUE "FileDescription", "@TBH_WINDOWS_PRODUCT_NAME@"
+            VALUE "FileVersion", "@TBH_WINDOWS_DISPLAY_VERSION@"
+            VALUE "ProductName", "@TBH_WINDOWS_PRODUCT_NAME@"
+            VALUE "ProductVersion", "@TBH_WINDOWS_DISPLAY_VERSION@"
+            VALUE "OriginalFilename", "twisted-harness-designer.exe"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END

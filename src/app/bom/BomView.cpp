@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "bom/BomView.h"
+#include <QCheckBox>
 
 #include "Document.h"
 #include "bom/BomCsv.h"
 #include "commands/EntityCommands.h"
+#include "model/Library.h"
+#include "ui/CatalogPicker.h"
 #include "ui/Format.h"
 #include "ui/WireColors.h"
 #include "ui/properties/PanelWidgets.h"
@@ -62,6 +65,8 @@ QString categoryName(bom::PartCategory c)
         return QCoreApplication::translate("tbh::app::BomView", "Connector");
     case bom::PartCategory::Backshell:
         return QCoreApplication::translate("tbh::app::BomView", "Backshell");
+    case bom::PartCategory::Boot:
+        return QCoreApplication::translate("tbh::app::BomView", "Connector boot");
     case bom::PartCategory::Terminal:
         return QCoreApplication::translate("tbh::app::BomView", "Terminal");
     case bom::PartCategory::Seal:
@@ -84,18 +89,22 @@ BomView::BomView(Document *document, QWidget *parent)
     : QWidget(parent)
     , m_document(document)
     , m_summary(new QLabel(this))
-    , m_wires(makeTable({tr("Color"), tr("Gauge"), tr("Wire type"), tr("Pieces"), tr("Length"),
-                         tr("With waste"), tr("Note")},
+    , m_wires(makeTable({tr("Color"), tr("Gauge"), tr("Wire type"), tr("Pieces"), tr("Cut length"),
+                         tr("Purchase length incl. waste"), tr("Note"), tr("Purchase waste")},
                         this))
     , m_cutList(makeTable({tr("Circuit ID"), tr("Wire"), tr("End A"), tr("End B"), tr("Color"), tr("Gauge"), tr("Wire type"),
-                           tr("Cable"), tr("Cut length"), tr("Note")},
+                           tr("Cable"), tr("Cut length"), tr("Note"), tr("Cut length breakdown")},
                           this))
-    , m_cables(makeTable({tr("Kind"), tr("Part number"), tr("Pieces"), tr("Length"), tr("With waste"), tr("Used at"),
+    , m_cables(makeTable({tr("Kind"), tr("Part number"), tr("Pieces"), tr("Cut length"), tr("Purchase length incl. waste"), tr("Used at"),
                           tr("Note")},
                          this))
-    , m_sleeving(makeTable({tr("Type"), tr("Size"), tr("Pieces"), tr("Length"), tr("With waste")}, this))
+    , m_sleeving(makeTable({tr("Type"), tr("Size"), tr("Pieces"), tr("Cut length"), tr("Purchase length incl. waste")}, this))
     , m_parts(makeTable({tr("Category"), tr("Part number"), tr("Description"), tr("Qty"), tr("Used at")}, this))
     , m_extras(makeTable({tr("Part number"), tr("Description"), tr("Qty"), tr("Unit"), tr("Notes")}, this))
+    , m_fillers(makeTable({tr("Branch"),tr("Exact part number"),tr("Color"),tr("Gauge"),tr("Insulated OD"),tr("Layer"),
+        tr("Quantity"),tr("Individual cut"),tr("Total length"),tr("Cost"),tr("Filler IDs / slots")},this))
+    , m_fillerPurchases(makeTable({tr("Exact part number"),tr("Manufacturer"),tr("Electrical with waste"),tr("Filler with trim"),
+        tr("Combined purchasing"),tr("Available"),tr("Shortage"),tr("Cost")},this))
 {
     m_wires->setAccessibleName(tr("Wire totals"));
     m_cutList->setAccessibleName(tr("Cut list"));
@@ -112,6 +121,7 @@ BomView::BomView(Document *document, QWidget *parent)
     m_extras->setEditTriggers(QAbstractItemView::DoubleClicked | QAbstractItemView::EditKeyPressed
                               | QAbstractItemView::AnyKeyPressed);
     m_extras->setSelectionBehavior(QAbstractItemView::SelectItems);
+    m_wires->horizontalHeader()->moveSection(7,6);
     m_cutList->setSortingEnabled(true);
     m_cutList->setToolTip(tr("Double-click a wire to select it in the schematic."));
 
@@ -122,9 +132,11 @@ BomView::BomView(Document *document, QWidget *parent)
 
     auto *extrasPage = new QWidget(this);
     auto *addButton = new QPushButton(tr("Add Item"), extrasPage);
+    auto *addAdhesive = new QPushButton(tr("Add Catalog Adhesive…"), extrasPage);
     auto *removeButton = new QPushButton(tr("Remove Item"), extrasPage);
     auto *extrasButtons = new QHBoxLayout;
     extrasButtons->addWidget(addButton);
+    extrasButtons->addWidget(addAdhesive);
     extrasButtons->addWidget(removeButton);
     extrasButtons->addStretch();
     auto *extrasLayout = new QVBoxLayout(extrasPage);
@@ -144,6 +156,14 @@ BomView::BomView(Document *document, QWidget *parent)
     tabs->addTab(m_sleeving, tr("Sleeving"));
     tabs->addTab(m_parts, tr("Parts"));
     tabs->addTab(extrasPage, tr("Other Items"));
+    auto *fillerPage=new QWidget(tabs);
+    auto *fillerLayout=new QVBoxLayout(fillerPage);
+    m_fillers->setAccessibleName(tr("Accepted bundle fillers"));
+    m_fillerPurchases->setAccessibleName(tr("Combined filler stock purchasing"));
+    fillerLayout->addWidget(m_fillers,2);
+    fillerLayout->addWidget(new QLabel(tr("Purchasing totals for exact approved filler stock"),fillerPage));
+    fillerLayout->addWidget(m_fillerPurchases,1);
+    tabs->addTab(fillerPage,tr("Bundle Fillers"));
 
     auto *layout = new QVBoxLayout(this);
     layout->addLayout(top);
@@ -151,6 +171,7 @@ BomView::BomView(Document *document, QWidget *parent)
 
     connect(exportButton, &QPushButton::clicked, this, &BomView::exportCsv);
     connect(addButton, &QPushButton::clicked, this, &BomView::addExtra);
+    connect(addAdhesive, &QPushButton::clicked, this, &BomView::addCatalogAdhesive);
     connect(removeButton, &QPushButton::clicked, this, &BomView::removeExtra);
     connect(m_extras, &QTableWidget::itemChanged, this, [this](QTableWidgetItem *item) {
         if (!m_filling)
@@ -165,6 +186,7 @@ BomView::BomView(Document *document, QWidget *parent)
     HarnessModel *model = document->model();
     for (auto signal : {&HarnessModel::entityAdded, &HarnessModel::entityChanged, &HarnessModel::entityRemoved})
         connect(model, signal, this, &BomView::scheduleRefresh);
+    connect(m_document, &Document::constructionPreviewChanged, this, &BomView::scheduleRefresh);
     connect(model, &HarnessModel::harnessReset, this, &BomView::scheduleRefresh);
     connect(model, &HarnessModel::infoChanged, this, &BomView::scheduleRefresh);
     connect(model, &HarnessModel::settingsChanged, this, &BomView::scheduleRefresh);
@@ -214,6 +236,7 @@ void BomView::refresh()
         if (w.piecesWithoutLength)
             flag(color, note->text());
         m_wires->setItem(r, 6, note);
+        m_wires->setItem(r, 7, cell(formatLength(w.lengthWithWasteMm - w.lengthMm, units), true));
     }
 
     m_cutList->setSortingEnabled(false);
@@ -236,6 +259,15 @@ void BomView::refresh()
         m_cutList->setItem(r, 8, length);
         const QString note = !c.cutMm ? tr("Not routed") : (c.overridden ? tr("Manual length") : QString());
         m_cutList->setItem(r, 9, cell(note));
+        if (c.cutMm && !c.overridden) {
+            auto breakdown = tr("Base %1 + ends %2 + service %3 + adder %4 + twist/lay %5 + rounding %6")
+                .arg(formatLength(c.baseMm, units), formatLength(c.endAllowanceMm, units), formatLength(c.serviceLoopMm, units),
+                     formatLength(c.cutAdderMm, units), formatLength(c.twistMm, units), formatLength(c.roundingMm, units));
+            if (c.geometricLayUsed) breakdown += tr(" (geometric take-up)");
+            if (c.layFallback) breakdown += tr(" (flat twist fallback)");
+            m_cutList->setItem(r, 10, cell(breakdown));
+            length->setToolTip(breakdown);
+        } else m_cutList->setItem(r, 10, cell(QString()));
         if (!c.cutMm)
             flag(circuit, tr("Not routed: place both ends in the layout and connect them."));
     }
@@ -268,10 +300,13 @@ void BomView::refresh()
         if (!s.known)
             flag(family, tr("This sleeving is not in the parts library."));
         m_sleeving->setItem(r, 0, family);
-        m_sleeving->setItem(r, 1, cell(s.known ? s.sizeLabel : tr("(not in library)")));
+        QString size = s.known ? s.sizeLabel : tr("(not in library)");
+        if (s.rolls) size += s.rollsEstimated ? tr(" — %1 roll(s) estimated").arg(*s.rolls) : tr(" — %1 roll(s)").arg(*s.rolls);
+        if (s.piecesWithoutLength) size += tr(" — %1 unresolved quantity(s)").arg(s.piecesWithoutLength);
+        m_sleeving->setItem(r, 1, cell(size));
         m_sleeving->setItem(r, 2, cell(QString::number(s.pieces), true));
-        m_sleeving->setItem(r, 3, cell(formatLength(s.lengthMm, units), true));
-        m_sleeving->setItem(r, 4, cell(formatLength(s.lengthWithWasteMm, units), true));
+        m_sleeving->setItem(r, 3, cell(s.piecesWithoutLength ? tr("Partial: %1").arg(formatLength(s.lengthMm, units)) : formatLength(s.lengthMm, units), true));
+        m_sleeving->setItem(r, 4, cell(s.piecesWithoutLength ? tr("Partial: %1").arg(formatLength(s.lengthWithWasteMm, units)) : formatLength(s.lengthWithWasteMm, units), true));
     }
 
     m_parts->setRowCount(int(m_bom.parts.size()));
@@ -287,6 +322,28 @@ void BomView::refresh()
         m_parts->setItem(r, 4, cell(p.references.join(QStringLiteral(", "))));
     }
 
+    const auto detailedLength=[&](double mm){
+        return QLocale().toString(mmToUnits(mm,units),'f',4)+u' '+unitsSymbol(units);
+    };
+    m_fillers->setRowCount(int(m_bom.fillers.size()));
+    for(int r=0;r<int(m_bom.fillers.size());++r) {
+        const auto &line=m_bom.fillers[size_t(r)];
+        const auto &m=line.material;const auto &e=m.element;
+        const QStringList values{line.branch,e.partNumber,e.color,e.article.value(u"gauge").toString(),
+            detailedLength(e.odMm),QString::number(m.layer),QString::number(m.quantity),detailedLength(m.cutMm),detailedLength(m.totalMm),
+            e.costPerMetre?QLocale().toString(m.totalMm/1000 * *e.costPerMetre,'f',2):tr("Unknown"),m.locations.join(QStringLiteral(", "))};
+        for(int c=0;c<values.size();++c)m_fillers->setItem(r,c,cell(values[c]));
+    }
+    m_fillerPurchases->setRowCount(int(m_bom.fillerPurchases.size()));
+    for(int r=0;r<int(m_bom.fillerPurchases.size());++r) {
+        const auto &p=m_bom.fillerPurchases[size_t(r)];const double total=p.electricalMm+p.fillerMm;
+        const QStringList values{p.partNumber,p.manufacturer,detailedLength(p.electricalMm),detailedLength(p.fillerMm),detailedLength(total),
+            p.availableMm?detailedLength(*p.availableMm):tr("Unknown"),
+            p.availableMm?detailedLength(std::max(0.0,total-*p.availableMm)):tr("Unknown"),
+            p.costPerMetre?QLocale().toString(total/1000 * *p.costPerMetre,'f',2):tr("Unknown")};
+        for(int c=0;c<values.size();++c)m_fillerPurchases->setItem(r,c,cell(values[c]));
+    }
+
     m_extras->setRowCount(int(m_bom.extras.size()));
     for (int r = 0; r < int(m_bom.extras.size()); ++r) {
         const BomExtra &e = m_bom.extras[size_t(r)];
@@ -297,6 +354,13 @@ void BomView::refresh()
         m_extras->setItem(r, ExQuantity, cell(QLocale().toString(e.quantity), true));
         m_extras->setItem(r, ExUnit, cell(e.unit));
         m_extras->setItem(r, ExNotes, cell(e.notes));
+        if (e.extra.value(u"constructionFiller").toBool()) {
+            for (int column=0; column<m_extras->columnCount(); ++column) {
+                auto *item=m_extras->item(r,column);
+                item->setFlags(item->flags() & ~Qt::ItemIsEditable);
+                item->setToolTip(tr("Accepted construction filler. Change or reset it in Bundle Preview."));
+            }
+        }
     }
     m_filling = false;
 
@@ -304,8 +368,13 @@ void BomView::refresh()
         table->resizeColumnsToContents();
 
     const int flagged = m_bom.flaggedCount();
-    m_summary->setText(flagged ? tr("%n line(s) need attention (marked with a warning).", nullptr, flagged)
-                               : tr("All lines complete."));
+    QString summary = flagged ? tr("%n line(s) need attention (marked with a warning).", nullptr, flagged)
+                               : tr("All lines complete.");
+    if (m_document->constructionPreview())
+        summary += tr(" Purchasing uses assigned material and accepted construction. Review any proposed sizes in Bundle Preview.");
+    else if (m_document->staleConstructionPreview())
+        summary += tr(" Previous construction review needs recalculation.");
+    m_summary->setText(summary);
 }
 
 void BomView::commitExtra(int row)
@@ -318,6 +387,8 @@ void BomView::commitExtra(int row)
     auto text = [&](int column) { return m_extras->item(row, column) ? m_extras->item(row, column)->text().trimmed() : QString(); };
     BomExtra updated = *current;
     updated.partNumber = text(ExPart);
+    if (updated.partNumber != current->partNumber)
+        updated.extra.remove(u"catalogRef");
     updated.description = text(ExDescription);
     updated.unit = text(ExUnit);
     updated.notes = text(ExNotes);
@@ -341,6 +412,30 @@ void BomView::addExtra()
         new AddEntityCommand<BomExtra>(m_document->model(), std::move(extra), {}, tr("Add BOM item")));
 }
 
+void BomView::addCatalogAdhesive()
+{
+    auto *model = m_document->model();
+    std::vector<CatalogChoice> choices;
+    for (const auto *record : catalogAdhesives(model->library()))
+        choices.push_back({catalogReference(*record), catalogChoiceLabel(*record), *record});
+    const auto chosen = chooseCatalogPart(this, tr("Add Catalog Adhesive"),
+        tr("Choose the adhesive to include in Other Items. Set the quantity and unit after selection."),
+        tr("Adhesive catalog choices"), tr("Adhesive source details"), std::move(choices), {},
+        [](const auto &choice) {
+            return QStringLiteral("<p>%1</p>%2").arg(catalogChoiceLabel(choice.record).toHtmlEscaped(),
+                                                    catalogSourceLinks(choice.record));
+        });
+    if (!chosen)
+        return;
+    const auto *part = catalogPartByReference(model->library(), *chosen);
+    if (!part)
+        return;
+    BomExtra extra{newId(), part->value(u"partNumber").toString(), part->value(u"description").toString(),
+                   1.0, tr("ea"), {}, {}};
+    extra.extra[u"catalogRef"] = *chosen;
+    m_document->undoStack()->push(new AddEntityCommand<BomExtra>(model, std::move(extra), {}, tr("Add catalog adhesive")));
+}
+
 void BomView::removeExtra()
 {
     const int row = m_extras->currentRow();
@@ -351,7 +446,7 @@ void BomView::removeExtra()
         new RemoveEntityCommand<BomExtra>(m_document->model(), id, tr("Remove BOM item")));
 }
 
-bool BomView::writeCsv(const QString &path, bool perSection, const QString &baseName, QString *error) const
+bool BomView::writeCsv(const QString &path, bool perSection, const QString &baseName, QString *error, bom::CsvFormat format) const
 {
     const Units units = m_document->model()->harness().info.units;
     // UTF-8 with a byte-order mark so spreadsheet apps read symbols correctly.
@@ -366,11 +461,11 @@ bool BomView::writeCsv(const QString &path, bool perSection, const QString &base
         return true;
     };
     if (!perSection)
-        return write(path, bom::bomToCsv(m_bom, units));
+        return write(path, bom::bomToCsv(m_bom, units, format));
     for (bom::CsvSection section : bom::kCsvSections) {
         const QString file = QDir(path).filePath(
             QStringLiteral("%1-%2.csv").arg(baseName, bom::sectionFileName(section)));
-        if (!write(file, bom::sectionToCsv(m_bom, section, units)))
+        if (!write(file, bom::sectionToCsv(m_bom, section, units, format)))
             return false;
     }
     return true;
@@ -382,7 +477,10 @@ void BomView::exportCsv()
     QPushButton *combined = choice.addButton(tr("One File"), QMessageBox::AcceptRole);
     QPushButton *separate = choice.addButton(tr("One File per Section"), QMessageBox::AcceptRole);
     choice.setInformativeText(tr("Lengths are exported in %1.").arg(unitsSymbol(m_document->model()->harness().info.units)));
+    auto *compatible = new QCheckBox(tr("Original 1.46 CSV column names and counts (compatibility)"),&choice);
+    choice.setCheckBox(compatible);
     choice.exec();
+    const auto format = compatible->isChecked() ? bom::CsvFormat::Original146 : bom::CsvFormat::Detailed;
     if (choice.clickedButton() != combined && choice.clickedButton() != separate)
         return;
 
@@ -403,12 +501,12 @@ void BomView::exportCsv()
             return;
         if (!target.endsWith(QStringLiteral(".csv"), Qt::CaseInsensitive))
             target += QStringLiteral(".csv");
-        ok = writeCsv(target, false, base, &error);
+        ok = writeCsv(target, false, base, &error, format);
     } else {
         target = QFileDialog::getExistingDirectory(this, tr("Export BOM to Folder"), startDir);
         if (target.isEmpty())
             return;
-        ok = writeCsv(target, true, base, &error);
+        ok = writeCsv(target, true, base, &error, format);
     }
     if (!ok)
         QMessageBox::warning(this, tr("Export BOM"), error);

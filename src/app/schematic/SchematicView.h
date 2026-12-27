@@ -6,11 +6,16 @@
 #include "schematic/SchematicItems.h"
 #include "ui/CanvasView.h"
 
+#include <QHash>
 #include <map>
 #include <optional>
 
 class QGraphicsPathItem;
 class QMenu;
+
+namespace tbh::io {
+struct DeviceDefinition;
+}
 
 namespace tbh::app {
 
@@ -42,13 +47,15 @@ public:
     void setTool(Tool tool);
     void setSnapToGrid(bool on);
 
-    void addConnector();
-    void addSplice();
+    void addConnector(std::optional<QPointF> position = std::nullopt);
+    void placeDeviceGroup(const QString &anchorId, const io::DeviceDefinition &definition);
+    void addSplice(std::optional<QPointF> position = std::nullopt);
     // Adds a free end (flying lead, eyelet...) at the view center, ready to be wired.
     // `symbol` and `label` preset it, e.g. an eyelet drawn as a ground ("GND").
-    void addFreeEnd(FreeEndKind kind, SchematicSymbol symbol = SchematicSymbol::None, const QString &label = {});
+    void addFreeEnd(FreeEndKind kind, SchematicSymbol symbol = SchematicSymbol::None, const QString &label = {},
+                    std::optional<QPointF> position = std::nullopt);
     // Opens a text editor at the view center; typing text and pressing Enter adds a note.
-    void addNote();
+    void addNote(std::optional<QPointF> position = std::nullopt);
     // Adds an outline (a dashed box, e.g. around an assembly's connectors) around the
     // selected items, or at the view center when nothing is selected, and edits its title.
     void addOutline();
@@ -78,9 +85,9 @@ public:
     // Like addMoveToSheetActions(), for showSelectionOnSheet().
     void addShowOnSheetActions(QMenu *menu);
     // Shows an existing connector, splice or free end on the current sheet at the view center.
-    void showExistingItem(const QString &id);
+    void showExistingItem(const QString &id, std::optional<QPointF> position = std::nullopt);
     // Fills `menu` with the items not on the current sheet (showExistingItem()).
-    void addExistingItemActions(QMenu *menu);
+    void addExistingItemActions(QMenu *menu, std::optional<QPointF> position = std::nullopt);
     // Shows the sheet holding the far end of an off-sheet wire, with the wire selected.
     void goToOtherSheet(const QString &wireId);
 
@@ -94,19 +101,23 @@ public:
         bool fromEndB = false;
         double distanceMm = 0;
     };
-    bool cutWireAt(const QString &wireId, const QPointF &scenePos, std::optional<CutPosition> inLoom);
+    bool cutWireAt(const QString &wireId, const QPointF &scenePos, std::optional<CutPosition> inLoom,
+                   bool insertSplice = false);
     // Context menu: asks where along its route a routed wire is cut, then cuts it.
-    void askAndCutWire(const QString &wireId, const QPointF &scenePos);
+    void askAndCutWire(const QString &wireId, const QPointF &scenePos, bool insertSplice = false);
     void replaceWithSplice(const QString &freeEndId);
 
     // Groups the selected wires into a new twisted cable and selects it. False if fewer than
     // two wires (that are not shields) are selected.
-    bool makeCableFromSelection();
+    bool makeCableFromSelection(bool twisted = true, bool shielded = false);
     // Gives a cable a shield wire with a loose (bare) end beside each end of its first
     // conductor, ready to be dragged onto a splice, eyelet or pin, and selects the wire.
     bool addShieldWire(const QString &cableId);
 
 signals:
+    void toolChanged(Tool tool);
+    void propertiesRequested();
+    void bootRequested(const QString &connectorId);
     void statusMessage(const QString &message);
 
 protected:
@@ -115,6 +126,7 @@ protected:
     void mouseReleaseEvent(QMouseEvent *event) override;
     void mouseDoubleClickEvent(QMouseEvent *event) override;
     void contextMenuEvent(QContextMenuEvent *event) override;
+    bool viewportEvent(QEvent *event) override;
     void keyPressEvent(QKeyEvent *event) override;
     bool wheelOverItem(QWheelEvent *event) override;
     bool nudgeSelection(const QPointF &delta) override;
@@ -135,7 +147,10 @@ private:
 
     DropTarget targetAt(const QPointF &scenePos) const;
     // Of the wires under `viewPos`, the one whose vertical run is nearest (topmost if none).
-    WireItem *wireToDragAt(const QPoint &viewPos) const;
+    WireItem *wireToDragAt(const QPoint &viewPos, bool chooseAmbiguous = false) const;
+    void arrangeSelectedWires();
+    void traceHoveredWire(const QString &id);
+    QString m_hoverWire;
     // True over a pin lead or splice lead (drag handles for wires).
     bool isLeadAt(const QPointF &scenePos) const;
     void setHover(const DropTarget &target);
@@ -155,6 +170,9 @@ private:
 
     void finishRouteDrag();
     void cancelRouteDrag();
+    void saveWireBend(const QString &wireId, QPointF position, SchematicBendMode mode);
+    void saveWireBends(const QString &wireId, const std::vector<QPointF> &bends);
+    void showWirePreview(const SchematicRoute &route);
 
     void rememberPressPositions();
     void commitMoves();
@@ -168,6 +186,7 @@ private:
 
     QString uniqueLabel(const QString &prefix, bool splice) const;
     QPointF viewCenterSnapped() const;
+    QPointF placementPosition(std::optional<QPointF> position) const;
     QPointF unoccupiedPosition(QPointF position) const;
     QByteArray selectionFragment() const;
     void pasteFragmentBytes(const QByteArray &bytes, QPointF offset);
@@ -176,6 +195,7 @@ private:
     Document *m_document;
     SelectionModel *m_selection;
     SchematicScene *m_scene;
+    QHash<QString, Connector> m_blankConnectors;
     Tool m_tool = Tool::Select;
 
     // Wire drawing.
@@ -206,11 +226,15 @@ private:
     QString m_resizeNote;
     QPointF m_resizePressScene;
     QSizeF m_resizeStartSize;
-    // Dragging a wire's vertical run.
+    // Dragging a wire's legacy vertical run or its two-dimensional bend.
     QString m_routeWire;
     bool m_routeDragging = false;
-    qreal m_routePressX = 0;   // scene x where the drag started
-    qreal m_routeStartX = 0;   // run x before the drag
+    QPointF m_routePressScene;
+    QPointF m_routeStart;
+    std::vector<QPointF> m_routeBends;
+    size_t m_routeBendIndex = 0;
+    bool m_routeLegacyDrag = false;
+    SchematicRouteStyle m_newRouteStyle = SchematicRouteStyle::Angle45;
 
     int m_pasteCount = 0;
     QString m_searchText;
