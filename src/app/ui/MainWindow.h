@@ -17,8 +17,10 @@ class QTreeWidget;
 
 namespace tbh::app {
 
+struct CatalogPlacementRequest;
 class Autosave;
 class BomView;
+class BundlePreview;
 class CanvasView;
 class Document;
 class Highlighter;
@@ -36,6 +38,7 @@ public:
 
     // Opens without prompting (used for command-line arguments).
     bool openFile(const QString &path);
+    bool restoredWindowGeometry() const { return m_restoredGeometry; }
 
 protected:
     // Opens files the system hands to the app (double-clicking a .tbh file on macOS
@@ -65,6 +68,7 @@ private:
     void showAbout();
     void showSelectionStatus();
     void editLibrary();
+    void placeCatalogRequest(const CatalogPlacementRequest &request);
     void showHelp(HelpDialog::Page page);
     // Offers unsaved work from sessions that ended unexpectedly. `quietIfNone` skips the
     // "nothing to recover" message (used at startup).
@@ -86,6 +90,8 @@ private:
     void syncToolbars();
 
     Theme *m_theme;
+    bool m_restoredGeometry = false;
+    bool m_libraryEditing=false;
     Document *m_document;
     SelectionModel *m_selection;
     SchematicView *m_schematic = nullptr;
@@ -93,6 +99,7 @@ private:
     SheetTabBar *m_sheetTabs = nullptr;
     LayoutEditor *m_layout = nullptr;
     BomView *m_bom = nullptr;
+    BundlePreview *m_bundlePreview = nullptr;
     Highlighter *m_highlighter = nullptr;
     Autosave *m_autosave = nullptr;
     QLabel *m_autosaveStatus = nullptr; // "Autosaved 12:03" in the status bar

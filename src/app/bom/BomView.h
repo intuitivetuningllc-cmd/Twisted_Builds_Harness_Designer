@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
-#include "bom/Bom.h"
+#include "bom/BomCsv.h"
 
 #include <QWidget>
 
@@ -25,7 +25,7 @@ public:
     void exportCsv();
     // Writes the export without dialogs. `perSection`: `path` is a directory and files are
     // named "<base>-<section>.csv"; otherwise `path` is the file.
-    bool writeCsv(const QString &path, bool perSection, const QString &baseName, QString *error) const;
+    bool writeCsv(const QString &path, bool perSection, const QString &baseName, QString *error, bom::CsvFormat format = bom::CsvFormat::Detailed) const;
 
 signals:
     void wireActivated(const QString &wireId);
@@ -35,6 +35,7 @@ private:
     void refresh();
     void commitExtra(int row);
     void addExtra();
+    void addCatalogAdhesive();
     void removeExtra();
 
     Document *m_document;
@@ -48,6 +49,7 @@ private:
     QTableWidget *m_sleeving;
     QTableWidget *m_parts;
     QTableWidget *m_extras;
+    QTableWidget *m_fillers,*m_fillerPurchases;
 };
 
 } // namespace tbh::app

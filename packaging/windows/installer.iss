@@ -15,6 +15,10 @@
   #define OutputDir "."
 #endif
 
+#if !FileExists(StageDir + "\DISTRIBUTION-APPROVED.txt")
+  #error Catalog distribution approval is missing from the staged build.
+#endif
+
 #define AppName "Twisted Builds Harness Designer"
 #define AppExe "twisted-harness-designer.exe"
 #define ProgId "TwistedBuilds.HarnessDesigner.tbh"

@@ -1,13 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "diagnostics/LocalDiagnostics.h"
 #include "bom/Bom.h"
+#include "calc/Protection.h"
+#include "calc/Construction.h"
 
 #include "calc/WireLength.h"
 #include "model/Queries.h"
+#include "model/ConnectorCatalog.h"
+#include "model/Library.h"
 
+#include <QCoreApplication>
 #include <QHash>
+#include <QJsonArray>
 #include <QSet>
 
 #include <algorithm>
+#include <cmath>
+#include <limits>
 #include <map>
 #include <tuple>
 
@@ -21,7 +30,7 @@ int Bom::flaggedCount() const
     for (const PartLine &p : parts)
         count += p.partNumber.isEmpty() ? 1 : 0;
     for (const SleevingLine &s : sleeving)
-        count += s.known ? 0 : 1;
+        count += !s.known || s.piecesWithoutLength > 0 ? 1 : 0;
     for (const CableLine &c : cables)
         count += c.partNumber.isEmpty() || c.piecesWithoutLength > 0 ? 1 : 0;
     return count;
@@ -29,14 +38,20 @@ int Bom::flaggedCount() const
 
 namespace {
 
-// Groups part lines by (category, part number), keeping first-seen order.
+class Tr
+{
+    Q_DECLARE_TR_FUNCTIONS(tbh::bom::Bom)
+};
+
+// Legacy/manual lines group by P/N. Explicit catalog identities also retain
+// their maker/type identity so distinct stock records cannot be conflated.
 class PartCounter
 {
 public:
     void add(PartCategory category, const QString &partNumber, const QString &description,
-             const QString &reference)
+             const QString &reference, const QString &catalogRef = {})
     {
-        const auto key = std::make_pair(int(category), partNumber.trimmed());
+        const auto key = std::make_tuple(int(category), partNumber.trimmed(), catalogRef);
         auto it = m_index.find(key);
         if (it == m_index.end()) {
             it = m_index.emplace(key, m_lines.size()).first;
@@ -64,7 +79,7 @@ public:
     }
 
 private:
-    std::map<std::pair<int, QString>, size_t> m_index;
+    std::map<std::tuple<int, QString, QString>, size_t> m_index;
     std::vector<PartLine> m_lines;
 };
 
@@ -72,9 +87,11 @@ private:
 
 Bom buildBom(const Harness &harness, const Library &library)
 {
+    diagnostics::Span operation(u"bom.generate");
     Bom bom;
     const Settings &settings = harness.settings;
     const calc::LayoutGraph graph(harness);
+    const auto construction = calc::currentAcceptedConstruction(harness, library);
 
     // Wires that are not bought as wire: inside a bought cable, or a cable's shield.
     QSet<QString> notWire;
@@ -99,9 +116,10 @@ Bom buildBom(const Harness &harness, const Library &library)
     for (const Wire &w : harness.wires) {
         if (w.factory)
             continue;
-        const calc::WireLength length = calc::wireLength(harness, graph, w);
+        const calc::WireLength length = calc::wireLength(harness, graph, w, &library, &construction);
         const WireType *type = library.wireType(w.wireTypeId);
-        const QString typeName = type ? type->name : QString();
+        const QString unassignedFamily = w.wireTypeId.isEmpty() ? selectedWireFamily(library, w) : QString();
+        const QString typeName = type ? type->name : unassignedFamily;
 
         CutLine cut;
         cut.wireId = w.id;
@@ -114,6 +132,14 @@ Bom buildBom(const Harness &harness, const Library &library)
         cut.gauge = w.gauge;
         cut.wireTypeName = typeName.isEmpty() ? w.wireTypeId : typeName;
         cut.overridden = length.overridden;
+        cut.baseMm = length.baseMm;
+        cut.endAllowanceMm = length.endAllowanceAMm + length.endAllowanceBMm;
+        cut.serviceLoopMm = length.serviceLoopMm;
+        cut.cutAdderMm = length.cutAdderMm;
+        cut.twistMm = length.twistTakeUpMm;
+        cut.geometricLayUsed = length.calculatedLayUsed;
+        cut.layFallback = length.layFallback;
+        cut.roundingMm = length.cutMm - length.totalMm;
         if (length.isKnown())
             cut.cutMm = length.cutMm;
         cut.cables = cableLabels.value(w.id);
@@ -123,7 +149,7 @@ Bom buildBom(const Harness &harness, const Library &library)
             continue;
 
         const WireKey key{w.baseColor.toUpper(), w.stripeColor.toUpper(), int(w.gauge.system), w.gauge.value,
-                          w.wireTypeId};
+                          w.wireTypeId.isEmpty() ? unassignedFamily : w.wireTypeId};
         auto it = wireIndex.find(key);
         if (it == wireIndex.end()) {
             it = wireIndex.emplace(key, bom.wires.size()).first;
@@ -182,9 +208,24 @@ Bom buildBom(const Harness &harness, const Library &library)
         ++line.pieces;
         if (!c.label.isEmpty())
             line.references.append(c.label);
-        if (const auto run = calc::cableRunLengthMm(graph, harness, c))
-            line.lengthMm += calc::roundUpToIncrement(*run, settings.lengthRoundingIncrementMm);
-        else
+        if (const auto run = calc::cableRunLengthMm(graph, harness, c)) {
+            double cut = *run;
+            if (c.source == CableSource::Bought && settings.cutLengthAdderPercent) {
+                cut += *run * *settings.cutLengthAdderPercent / 100.0;
+                if (settings.calculatedLayTakeUp) {
+                    // Outer concentric lay of the purchased jacket, counted
+                    // once as cable; no internal conductor twist allowance.
+                    for (const auto &value : construction.value(u"runs").toArray())
+                        for (const auto &entry : value.toObject().value(u"elements").toArray()) {
+                            const auto element=entry.toObject();
+                            if (element.value(u"id").toString()==c.id)
+                                cut+=std::max(0.0,element.value(u"helicalMm").toDouble()-element.value(u"axialMm").toDouble());
+                        }
+                }
+                cut *= 1 + settings.serviceLoopPercent / 100.0;
+            }
+            line.lengthMm += calc::roundUpToIncrement(cut, settings.lengthRoundingIncrementMm);
+        } else
             ++line.piecesWithoutLength;
     }
     std::stable_sort(bom.cables.begin(), bom.cables.end(), [](const CableLine &a, const CableLine &b) {
@@ -199,7 +240,8 @@ Bom buildBom(const Harness &harness, const Library &library)
 
     // Sleeving: covered segments and label covers.
     std::map<QString, size_t> sleevingIndex;
-    auto addSleeving = [&](const QString &sleevingId, double lengthMm) {
+    auto addSleeving = [&](const QString &sleevingId, double lengthMm, bool quantityUnknown = false,
+                           std::optional<double> wasteOverride = std::nullopt) {
         if (sleevingId.isEmpty())
             return;
         auto it = sleevingIndex.find(sleevingId);
@@ -210,6 +252,9 @@ Bom buildBom(const Harness &harness, const Library &library)
             if (const Sleeving *entry = library.sleeving(sleevingId)) {
                 line.family = entry->family;
                 line.sizeLabel = entry->sizeLabel;
+            } else if (const auto *tape = calc::tapeRecord(library, sleevingId)) {
+                line.family = tape->value(u"manufacturer").toString() + u' ' + tape->value(u"family").toString();
+                line.sizeLabel = tape->value(u"partNumber").toString();
             } else {
                 line.known = false;
                 line.family = sleevingId;
@@ -219,21 +264,46 @@ Bom buildBom(const Harness &harness, const Library &library)
         SleevingLine &line = bom.sleeving[it->second];
         ++line.pieces;
         line.lengthMm += lengthMm;
+        line.piecesWithoutLength += quantityUnknown ? 1 : 0;
+        if (wasteOverride) line.lengthWithWasteMm += lengthMm * (*wasteOverride - settings.wasteFactorSleevingPercent) / 100;
     };
     // Sleeving on the factory harness (segments with only factory wires) is already there,
     // unless the user marked it as added by this build. Labels and ties are always placed by
     // the user, so they always count.
-    const calc::FactoryParts factory = calc::factoryOnlyParts(harness, calc::wiresBySegment(harness, graph));
+    const auto usage = calc::wiresBySegment(harness, graph);
+    const calc::FactoryParts factory = calc::factoryOnlyParts(harness, usage);
     for (const LayoutSegment &s : harness.layoutSegments) {
         if (!factory.segmentIds.contains(s.id) || s.addOnSleeving)
             addSleeving(s.sleevingId, s.lengthMm);
+        const auto stack = calc::evaluateProtection(s, library, calc::protectionBundleDiameter(harness, library, s, usage.value(s.id)), settings.sleevingDiameterMarginPercent,true);
+        for (size_t i = 0; i < s.protectionLayers.size(); ++i) {
+            const auto &layer = s.protectionLayers[i];
+            if(calc::isInstalledLacing(layer))continue; // Installed geometry only; stitch/consumption not modeled.
+            const double finished = calc::protectionCoverage(layer, s.lengthMm).lengthMm();
+            if (finished > 0)
+                addSleeving(layer.sleevingId, stack.layers[i].cutLengthMm,
+                            stack.layers[i].tapeQuantityUnknown && !layer.cutLengthOverrideMm,
+                            layer.tapeOverlapPercent ? layer.tapeWastePercent : std::nullopt);
+        }
     }
     for (const LayoutAccessory &a : harness.accessories) {
         if (a.kind == AccessoryKind::Label)
-            addSleeving(a.coverSleevingId, a.coverLengthMm);
+            addSleeving(a.coverSleevingId, calc::labelCoverCutLength(a, library));
     }
-    for (SleevingLine &line : bom.sleeving)
-        line.lengthWithWasteMm = line.lengthMm * (1.0 + settings.wasteFactorSleevingPercent / 100.0);
+    for (SleevingLine &line : bom.sleeving) {
+        line.lengthWithWasteMm += line.lengthMm * (1.0 + settings.wasteFactorSleevingPercent / 100.0);
+        if (const auto *tape = calc::tapeRecord(library, line.sleevingId); tape && !line.piecesWithoutLength) {
+            const double roll = tape->value(u"packageLengthMm").toDouble();
+            if (roll > 0) {
+                const double count = std::ceil(line.lengthWithWasteMm / roll);
+                if (count <= std::numeric_limits<int>::max()) {
+                    line.rolls = int(count);
+                    const auto verification = tape->value(u"verification").toString();
+                    line.rollsEstimated = verification != u"reviewed" && verification != u"source-backed";
+                }
+            }
+        }
+    }
 
     // Parts. Only wires to be built (not factory wires) need terminals, seals and splices.
     QSet<QString> wiredPins;
@@ -254,23 +324,94 @@ Bom buildBom(const Harness &harness, const Library &library)
         return endsWithFactoryWires.contains(id) && !endsWithBuiltWires.contains(id);
     };
     PartCounter parts;
+    std::optional<ConnectorBootIndex> bootIndex;
     for (const Connector &c : harness.connectors) {
+        const auto *record = catalogConnectorRecord(library, c);
+        const bool header = !c.extra.value(u"catalogRef").toString().isEmpty() && record
+            && record->value(u"type").toString() == u"header";
+        // A documented single-pole assembly can include the whole contact.
+        // Never infer this from the family name or a manually typed part number.
+        const bool integrated = record && !c.extra.value(u"catalogRef").toString().isEmpty()
+            && record->value(u"type").toString() == u"connector"
+            && record->value(u"details").toObject().value(u"integralContact").toBool()
+            && c.pins.size() == 1 && record->value(u"cavityCount").toInt() == 1
+            && record->value(u"terminals").toArray().isEmpty()
+            && !record->value(u"sources").toArray().isEmpty()
+            && documentedConnector(library, c) == record;
+        const auto countTerminal = [&](const Pin &pin) {
+            return !(header || integrated) || !pin.terminalPartNumber.trimmed().isEmpty();
+        };
         if (c.factory) {
-            // The housing is already there; add-on wires in its cavities still need terminals.
+            // Add-on wiring can require terminals even in a retained housing.
             for (const Pin &p : c.pins) {
                 if (p.isCavityPlug || !wiredPins.contains(c.id + QLatin1Char('/') + p.id))
                     continue;
                 const QString reference = QStringLiteral("%1 : %2").arg(c.label, p.label);
-                parts.add(PartCategory::Terminal, p.terminalPartNumber, {}, reference);
+                if (countTerminal(p))
+                    parts.add(PartCategory::Terminal, p.terminalPartNumber, {}, reference);
                 if (!p.sealPartNumber.trimmed().isEmpty())
                     parts.add(PartCategory::Seal, p.sealPartNumber, {}, reference);
             }
             continue;
         }
-        parts.add(PartCategory::Connector, c.partNumber, c.description.isEmpty() ? c.manufacturer : c.description,
-                  c.label);
-        if (!c.backshellPartNumber.trimmed().isEmpty())
-            parts.add(PartCategory::Backshell, c.backshellPartNumber, {}, c.label);
+        const QString order = record && documentedConnector(library, c) == record
+            && !record->value(u"details").toObject().value(u"orderingAliases").toArray().isEmpty()
+                ? record->value(u"partNumber").toString() : c.partNumber;
+        if (!c.extra.value(u"deviceBatteryStud").toBool() && !c.extra.value(u"deviceProvidedHousing").toBool() && !order.startsWith(u"TB-REF-",Qt::CaseInsensitive)) parts.add(PartCategory::Connector, order,
+                  header ? c.manufacturer + QStringLiteral(" — ") + c.description : (c.description.isEmpty() ? c.manufacturer : c.description),
+                  c.label, header ? c.extra.value(u"catalogRef").toString() : QString());
+        const auto assignment = connectorBootAssignment(c);
+        const QString bootNumber = assignment.partNumber.trimmed();
+        const QString &bootRef = assignment.catalogRef;
+        if (!bootNumber.isEmpty() || !bootRef.isEmpty()) {
+            const auto *boot = catalogPartByReference(library, bootRef);
+            const auto *housing = documentedConnector(library, c);
+            bool exact = false;
+            QString fitCondition;
+            if (boot && housing && boot->value(u"partNumber").toString() == bootNumber
+                && boot->value(u"type").toString() == u"connector-boot") {
+                if (!bootIndex) bootIndex.emplace(library);
+                const auto choices = bootIndex->assignable(*housing, c);
+                const bool exactApplication = std::find(choices.begin(), choices.end(), boot) != choices.end();
+                bool documented = exactApplication;
+                for (const auto &application : bootIndex->applications(*housing))
+                    if (application.boot == boot && (application.evidence.value(u"basis").toString() == u"manufacturer"
+                        || application.evidence.value(u"basis").toString() == u"supplier")) documented = true;
+                const auto acceptance = c.extra.value(u"bootConditionalAcceptance").toObject();
+                const bool accepted = acceptance.value(u"bootRef").toString() == bootRef
+                    && acceptance.value(u"housing").toString() == c.partNumber
+                    && acceptance.value(u"manufacturer").toString() == c.manufacturer
+                    && acceptance.value(u"backshell").toString() == c.backshellPartNumber;
+                const auto *adapter = catalogPartByReference(library, c.extra.value(u"backshellCatalogRef").toString());
+                const auto fit = calc::classifyConnectorBoot(calc::connectorBootHousing(*housing, c),
+                    adapter, *boot, calc::connectorBootOutlets(harness, library, c),
+                    harness.settings.sleevingDiameterMarginPercent, documented);
+                using State = calc::ConnectorBootCandidateState;
+                exact = fit.state == State::Recommended
+                    || (fit.state == State::DocumentedApplication && (exactApplication || accepted))
+                    || (fit.state == State::DimensionalCandidate && accepted);
+                if (fit.state != State::Recommended) fitCondition = fit.fit.condition;
+            }
+            if (exact) {
+                parts.add(PartCategory::Boot, bootNumber,
+                          catalogOrderingDisplay(*boot) + QStringLiteral(" — ") + boot->value(u"manufacturer").toString() + QStringLiteral(" — ") + boot->value(u"description").toString()
+                          + (fitCondition.isEmpty() ? QString() : QStringLiteral(" - ") + fitCondition),
+                          c.label, bootRef);
+            } else {
+                // Keep unresolved hardware visible without ordering an unconfirmed part.
+                parts.add(PartCategory::Boot, {}, Tr::tr("Review boot %1 for housing %2 before ordering.")
+                          .arg(boot ? catalogOrderingDisplay(*boot) : bootNumber, c.partNumber)
+                          + (fitCondition.isEmpty() ? QString() : QStringLiteral(" ") + fitCondition), c.label, c.id);
+            }
+        }
+        if (!c.backshellPartNumber.trimmed().isEmpty()) {
+            const auto ref=c.extra.value(u"backshellCatalogRef").toString();
+            const auto *back=catalogPartByReference(library,ref);
+            const bool exact=back && back->value(u"type").toString()==u"backshell" && back->value(u"partNumber").toString()==c.backshellPartNumber;
+            parts.add(PartCategory::Backshell,c.backshellPartNumber,
+                exact?back->value(u"manufacturer").toString()+QStringLiteral(" — ")+back->value(u"description").toString():QString(),
+                c.label,exact?ref:QString());
+        }
         if (!c.strainReliefPartNumber.trimmed().isEmpty())
             parts.add(PartCategory::Tie, c.strainReliefPartNumber, {}, c.label);
         for (const Pin &p : c.pins) {
@@ -283,7 +424,8 @@ Bom buildBom(const Harness &harness, const Library &library)
             }
             if (!wiredPins.contains(c.id + QLatin1Char('/') + p.id))
                 continue;
-            parts.add(PartCategory::Terminal, p.terminalPartNumber, {}, reference);
+            if (countTerminal(p))
+                parts.add(PartCategory::Terminal, p.terminalPartNumber, {}, reference);
             if (!p.sealPartNumber.trimmed().isEmpty())
                 parts.add(PartCategory::Seal, p.sealPartNumber, {}, reference);
         }
@@ -300,13 +442,64 @@ Bom buildBom(const Harness &harness, const Library &library)
             continue;
         parts.add(PartCategory::Splice, s.partNumber, {}, s.label);
     }
+    for (const auto &node : harness.layoutNodes) {
+        const auto ref = node.extra.value(u"breakoutCatalogRef").toString();
+        if (ref.isEmpty()) continue;
+        const auto *boot = catalogPartByReference(library, ref);
+        const auto number = node.extra.value(u"breakoutPartNumber").toString();
+        if (boot && boot->value(u"partNumber").toString() == number
+            && node.extra.value(u"breakoutIncludeInBom").toBool() && breakoutAssignmentMatches(harness, node, *boot)) {
+            parts.add(PartCategory::Boot, number, Tr::tr("%1 — planning selection; verify installation before ordering.")
+                .arg(catalogOrderingDisplay(*boot) + QStringLiteral(" ? ") + boot->value(u"manufacturer").toString()), node.id, ref);
+        }
+    }
     for (const LayoutAccessory &a : harness.accessories) {
-        parts.add(a.kind == AccessoryKind::Label ? PartCategory::Label : PartCategory::Tie, a.partNumber, {},
-                  a.text);
+        const auto ref = a.extra.value(u"catalogRef").toString();
+        const auto *record = catalogPartByReference(library, ref);
+        const bool exact = record && record->value(u"partNumber").toString() == a.partNumber;
+        auto description = exact ? record->value(u"manufacturer").toString() + QStringLiteral(" — ")
+            + record->value(u"description").toString() : QString();
+        if (exact && record->value(u"details").toObject().contains(u"bundleDiameterRanges")) {
+            const QString bundleClass = a.extra.value(u"clampBundleClass").toString();
+            description += bundleClass == u"soft" ? Tr::tr(" (soft bundle)")
+                         : bundleClass == u"hard" ? Tr::tr(" (hard bundle)")
+                                                 : Tr::tr(" (bundle class unknown)");
+        }
+        parts.add(a.kind == AccessoryKind::Label ? PartCategory::Label : PartCategory::Tie, a.partNumber, description,
+                  a.text, exact ? ref : QString());
     }
     bom.parts = parts.take();
 
     bom.extras = harness.bomExtras;
+    QHash<QString,size_t> purchaseIndex;
+    const auto accepted=calc::readAcceptedConstruction(construction);
+    for (const auto &run:accepted.runs) {
+        for (const auto &line:calc::fillerMaterials(run)) {
+            if(line.totalMm<=0 || !std::isfinite(line.totalMm)) continue;
+            bom.fillers.push_back({calc::constructionRunName(harness,run.segmentIds),line});
+            const auto &e=line.element;
+            calc::FillerStock stock;
+            stock.material=e.group;stock.partNumber=e.partNumber;stock.odMm=e.odMm;stock.article=e.article;
+            const auto key=calc::fillerStockKey(stock);
+            if(!purchaseIndex.contains(key)) {
+                purchaseIndex.insert(key,bom.fillerPurchases.size());
+                FillerPurchaseLine purchase;
+                purchase.partNumber=e.partNumber;
+                purchase.manufacturer=e.article.value(u"manufacturer").toString();
+                purchase.availableMm=e.availableMm;purchase.costPerMetre=e.costPerMetre;
+                // Combine only exact approved catalog identities; a family or
+                // similar designation cannot establish interchangeable stock.
+                const auto ref=e.article.value(u"catalogRef").toString();
+                if(!ref.isEmpty())for(const auto &wire:bom.wires)
+                    if(const auto *type=library.wireType(wire.wireTypeId);
+                        type && type->extra.value(u"catalogRef").toString()==ref)
+                        purchase.electricalMm+=wire.lengthWithWasteMm;
+                bom.fillerPurchases.push_back(std::move(purchase));
+            }
+            auto &purchase=bom.fillerPurchases[purchaseIndex.value(key)];
+            purchase.fillerMm+=line.totalMm;
+        }
+    }
     return bom;
 }
 

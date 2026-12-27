@@ -36,6 +36,8 @@ fi
 
 cmake -S . -B "${BUILD_DIR}" -G Ninja \
     -DCMAKE_BUILD_TYPE=Release \
+    -DTBH_DISTRIBUTABLE_BUILD=ON \
+    -DTBH_UPDATE_PUBLIC_KEY="${TBH_UPDATE_PUBLIC_KEY:-}" \
     -DCMAKE_PREFIX_PATH="${QT_DIR}" \
     -DCMAKE_INSTALL_PREFIX=/usr
 cmake --build "${BUILD_DIR}"

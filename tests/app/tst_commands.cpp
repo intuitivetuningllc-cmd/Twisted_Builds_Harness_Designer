@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "Document.h"
+#include "commands/EntityCommands.h"
+#include "io/TbhFile.h"
+#include "calc/CurrentReview.h"
 #include "LibraryStore.h"
 #include "Preferences.h"
 #include "Translations.h"
@@ -17,6 +20,7 @@
 #include <QAbstractItemView>
 #include <QClipboard>
 #include <QCompleter>
+#include <QInputDialog>
 #include <QGuiApplication>
 #include <QLabel>
 #include <QLineEdit>
@@ -46,6 +50,16 @@ Cable cable(const QString &id, const QString &label, std::vector<QString> wires)
     return c;
 }
 
+bool chooseHousingField(QLineEdit *field,const QString &pn)
+{
+    auto *completer=field->completer();
+    for(int row=0;row<completer->model()->rowCount();++row){
+        const auto index=completer->model()->index(row,0);
+        if(index.data(Qt::UserRole).toString()==pn){emit completer->activated(index);return true;}
+    }
+    return false;
+}
+
 } // namespace
 
 class TestCommands : public QObject
@@ -63,6 +77,41 @@ private slots:
 
     void init() { QSettings().clear(); }
     void cleanupTestCase() { QSettings().clear(); }
+
+    void operatingLoadUndoAndReopen()
+    {
+        Document doc;
+        Harness h = doc.model()->harness();
+        FreeEnd a, b;
+        a.id = u"start"_s;
+        b.id = u"end"_s;
+        h.freeEnds = {a,b};
+        Wire wire;
+        wire.id = u"load"_s;
+        wire.gauge = {20,GaugeSystem::Awg};
+        wire.endA = FreeEndRef{a.id};
+        wire.endB = FreeEndRef{b.id};
+        h.wires.push_back(wire);
+        doc.model()->reset(h);
+        wire.extra[u"electricalLoad"] = QJsonObject{{u"runningA"_s,30.0}, {u"startingA"_s,55.0},
+            {u"startingDurationS"_s,0.25}, {u"voltageV"_s,12.0}, {u"dutyPercent"_s,50.0},
+            {u"ambientC"_s,40}, {u"protection"_s,u"Fuse"_s}, {u"operatingMode"_s,u"Run"_s}};
+        QUndoStack stack;
+        stack.push(new UpdateEntityCommand<Wire>(doc.model(),wire,u"Set operating load"_s));
+        QCOMPARE(calc::reviewOperatingCurrent(doc.model()->harness()).size(),size_t(1));
+        stack.undo();
+        QVERIFY(calc::reviewOperatingCurrent(doc.model()->harness()).empty());
+        stack.redo();
+        QTemporaryDir dir;
+        QString error;
+        const auto path = dir.filePath(u"copy.tbh"_s);
+        QVERIFY2(io::writeTbhFile(path,doc.model()->harness(),&error),qPrintable(error));
+        const auto reopened = io::readTbhFile(path,&error);
+        QVERIFY2(reopened,qPrintable(error));
+        QCOMPARE(reopened->wires.front().extra,wire.extra);
+        QCOMPARE(reopened->wires.front().endA,wire.endA);
+        QCOMPARE(reopened->wires.front().endB,wire.endB);
+    }
 
     // Spreadsheet-style editing of several pin cells at once, each one undo step.
     void pinTableBulkEdit()
@@ -393,13 +442,15 @@ private slots:
         const auto connector = [&] { return *doc.model()->find<Connector>(u"c1"_s); };
         const int undoBase = doc.undoStack()->count();
 
-        partNumber->setText(u"dt06-4s"_s); // not exact: kept as typed, nothing filled
-        emit partNumber->editingFinished();
+        QToolButton *custom=nullptr;
+        for(auto *b:panel.findChildren<QToolButton *>())if(b->accessibleName()==u"Enter custom connector part number"_s)custom=b;
+        QVERIFY(custom);
+        QTimer::singleShot(0,&panel,[]{if(auto *d=qobject_cast<QInputDialog *>(QApplication::activeModalWidget())){d->setTextValue(u"dt06-4s"_s);d->accept();}});
+        custom->click(); // explicit manual entry; never coerced to a catalog identity
         QCOMPARE(connector().partNumber, u"dt06-4s"_s);
         QCOMPARE(connector().pins.size(), size_t(2));
 
-        partNumber->setText(u"DT06-4S"_s);
-        emit partNumber->editingFinished();
+        QVERIFY(chooseHousingField(partNumber,u"DT06-4S"_s));
         QCOMPARE(connector().partNumber, u"DT06-4S"_s);
         QCOMPARE(connector().manufacturer, u"TE Deutsch"_s);
         QCOMPARE(connector().description, u"Deutsch DT, 4-way plug"_s);
@@ -418,22 +469,24 @@ private slots:
         QCOMPARE(choices[1].partNumber, u"OTHER"_s);
         QVERIFY(pins->partChoices(PinTableModel::Notes).empty());
 
-        // A smaller housing would lose the wire on pin D: cancelling changes nothing.
+        // A smaller housing with wired unmatched cavities requires an explicit mapping.
+        // Cancellation must preserve both endpoints rather than offer deletion.
         Wire wire;
         wire.id = u"w1"_s;
         wire.endA = PinRef{u"c1"_s, connector().pins[3].id};
         wire.endB = PinRef{u"c1"_s, u"p1"_s};
         doc.undoStack()->push(addWire(doc.model(), wire, {}, u"wire"_s).release());
+        const auto wiredBefore = doc.model()->harness().wires;
         QTimer::singleShot(0, [] {
             for (QWidget *w : QApplication::topLevelWidgets()) {
-                if (auto *box = qobject_cast<QMessageBox *>(w))
+                if (auto *box = qobject_cast<QDialog *>(w); box && box->windowTitle() == u"Review cavity mapping"_s)
                     box->reject();
             }
         });
-        partNumber->setText(u"DT06-2S"_s);
-        emit partNumber->editingFinished();
+        QVERIFY(chooseHousingField(partNumber,u"DT06-2S"_s));
         QCOMPARE(connector().partNumber, u"DT06-4S"_s);
         QCOMPARE(connector().pins.size(), size_t(4));
+        QCOMPARE(doc.model()->harness().wires, wiredBefore);
         QCOMPARE(partNumber->text(), u"DT06-4S"_s); // the field shows the connector again
 
         doc.undoStack()->undo(); // the wire
@@ -444,8 +497,9 @@ private slots:
         const QString out = qEnvironmentVariable("TBH_SCREENSHOT_DIR");
         if (!out.isEmpty()) {
             doc.model()->setUserLibrary(libraryStore::defaultLibrary());
-            partNumber->setText(u"DT06-4S"_s);
-            emit partNumber->editingFinished();
+            // Capture a documented four-cavity housing from the real catalog.
+            // The synthetic DT fixture above has no verified physical map.
+            QVERIFY(chooseHousingField(partNumber,u"DTM04-4P"_s));
             panel.resize(420, 700);
             panel.show();
             QVERIFY(QTest::qWaitForWindowExposed(&panel));

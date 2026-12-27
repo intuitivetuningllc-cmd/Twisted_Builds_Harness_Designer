@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "io/HarnessJson.h"
 
+#include <cmath>
+
 #include "io/FileFormat.h"
+#include "io/CatalogCsv.h"
+#include "model/Library.h"
 
 #include <QCoreApplication>
 #include <QJsonArray>
@@ -50,6 +54,10 @@ constexpr EnumName<AccessoryKind> kAccessoryKinds[] = {{AccessoryKind::Label, "l
 constexpr EnumName<PinPartKind> kPinPartKinds[] = {{PinPartKind::Terminal, "terminal"},
                                                    {PinPartKind::Seal, "seal"},
                                                    {PinPartKind::Plug, "plug"}};
+constexpr EnumName<BootKind> kBootKinds[] = {
+    {BootKind::Straight, "straight"}, {BootKind::Angle45, "45-degree"}, {BootKind::Angle90, "90-degree"},
+    {BootKind::TBreakout, "t-breakout"}, {BootKind::YBreakout, "y-breakout"},
+    {BootKind::MultiLeg, "multi-leg"}, {BootKind::InlineTransition, "inline-transition"}};
 constexpr EnumName<Gender> kGenders[] = {
     {Gender::None, "none"}, {Gender::Male, "male"}, {Gender::Female, "female"}};
 constexpr EnumName<GaugeSystem> kGaugeSystems[] = {
@@ -72,12 +80,17 @@ constexpr EnumName<SchematicSymbol> kSchematicSymbols[] = {{SchematicSymbol::Non
 constexpr EnumName<CableSource> kCableSources[] = {{CableSource::Built, "built"}, {CableSource::Bought, "bought"}};
 constexpr EnumName<WireLead> kWireLeads[] = {
     {WireLead::Auto, "auto"}, {WireLead::Left, "left"}, {WireLead::Right, "right"}};
+constexpr EnumName<SchematicRouteStyle> kSchematicRouteStyles[] = {
+    {SchematicRouteStyle::Legacy, "legacy"}, {SchematicRouteStyle::Angle45, "45"},
+    {SchematicRouteStyle::Angle90, "90"}, {SchematicRouteStyle::Direct, "direct"}};
 constexpr EnumName<LayoutNodeType> kLayoutNodeTypes[] = {{LayoutNodeType::Connector, "connector"},
                                                          {LayoutNodeType::Branch, "branch"},
                                                          {LayoutNodeType::Splice, "splice"},
                                                          {LayoutNodeType::FlyingLead, "flyingLead"},
                                                          {LayoutNodeType::Eyelet, "eyelet"}};
 constexpr EnumName<SleevingCoverage> kSleevingCoverages[] = {{SleevingCoverage::Full, "full"}};
+constexpr EnumName<ProtectionSizing> kProtectionSizing[] = {
+    {ProtectionSizing::Automatic, "automatic"}, {ProtectionSizing::Manual, "manual"}, {ProtectionSizing::Locked, "locked"}};
 constexpr EnumName<SleevingKind> kSleevingKinds[] = {{SleevingKind::Braided, "braided"},
                                                      {SleevingKind::SplitLoom, "splitLoom"},
                                                      {SleevingKind::HeatShrink, "heatShrink"},
@@ -276,6 +289,7 @@ Pin readPin(ObjectReader r)
     pin.id = r.id();
     pin.label = r.string("label");
     pin.circuitText = r.string("circuitText");
+    pin.baseFunction = r.string("baseFunction");
     pin.terminalPartNumber = r.string("terminalPartNumber");
     pin.sealPartNumber = r.string("sealPartNumber");
     pin.isCavityPlug = r.boolean("isCavityPlug", false);
@@ -298,6 +312,22 @@ Connector readConnector(ObjectReader r)
     c.backshellPartNumber = r.string("backshellPartNumber");
     c.strainReliefPartNumber = r.string("strainReliefPartNumber");
     c.factory = r.boolean("factory", false);
+    c.schematicPinsLeft = r.boolean("schematicPinsLeft", false);
+    c.schematicReverseRows = r.boolean("schematicReverseRows", false);
+    const QJsonObject membership = r.object("deviceMember");
+    if (!membership.isEmpty()) {
+        ObjectReader d(membership, r.context() + QStringLiteral(".deviceMember"));
+        DeviceMembership member;
+        member.instanceId = d.id("instanceId");
+        member.definitionId = d.id("definitionId");
+        member.definitionVersion = QJsonValue(d.number("definitionVersion", 0)).toInt();
+        member.role = d.id("role");
+        member.sourceRevision = d.string("sourceRevision");
+        member.sourceUrl = d.string("sourceUrl");
+        member.functionPage = QJsonValue(d.number("functionPage", 0)).toInt();
+        member.extra = d.extra();
+        c.deviceMember = std::move(member);
+    }
     const QJsonArray pins = r.array("pins");
     const QString pinsContext = r.context() + QStringLiteral(".pins");
     for (qsizetype i = 0; i < pins.size(); ++i) {
@@ -340,6 +370,7 @@ Wire readWire(ObjectReader r)
     w.factory = r.boolean("factory", false);
     w.leadA = r.enumValue("leadA", kWireLeads, WireLead::Auto);
     w.leadB = r.enumValue("leadB", kWireLeads, WireLead::Auto);
+    w.schematicRouteStyle = r.enumValue("schematicRouteStyle", kSchematicRouteStyles, SchematicRouteStyle::Legacy);
     const QJsonArray route = r.array("routeSegmentIds");
     for (qsizetype i = 0; i < route.size(); ++i) {
         if (!route[i].isString())
@@ -420,6 +451,48 @@ LayoutNode readLayoutNode(ObjectReader r)
     return n;
 }
 
+ProtectionLayer readProtectionLayer(ObjectReader r)
+{
+    ProtectionLayer layer;
+    layer.id = r.id();
+    layer.sleevingId = r.string("sleevingId");
+    layer.offsetMm = r.number("offsetMm", 0.0);
+    layer.lengthMm = r.optionalNumber("lengthMm");
+    layer.fromNodeB = r.boolean("fromNodeB", false);
+    layer.sizing = r.enumValue("sizing", kProtectionSizing, ProtectionSizing::Automatic);
+    layer.automaticBeforeLock = r.boolean("automaticBeforeLock", false);
+    layer.measuredUnderlayMm = r.optionalNumber("measuredUnderlayMm");
+    layer.installationClearanceMm = r.optionalNumber("installationClearanceMm");
+    layer.cutLengthOverrideMm = r.optionalNumber("cutLengthOverrideMm");
+    layer.cutLengthReason = r.string("cutLengthReason");
+    layer.tapeOverlapPercent = r.optionalNumber("tapeOverlapPercent");
+    layer.tapeStartTurns = r.number("tapeStartTurns", 0);
+    layer.tapeEndTurns = r.number("tapeEndTurns", 0);
+    layer.tapeClockwise = r.boolean("tapeClockwise", true);
+    layer.tapeWastePercent = r.optionalNumber("tapeWastePercent");
+    layer.visible = r.boolean("visible", true);
+    layer.notes = r.string("notes");
+    layer.lockedUnderlayMm = r.optionalNumber("lockedUnderlayMm");
+    layer.lockedMinimumUnderlayMm = r.optionalNumber("lockedMinimumUnderlayMm");
+    layer.hasLockBaseline = r.boolean("hasLockBaseline", false);
+    const double lockedFit = r.number("lockedFit", -1);
+    if (lockedFit < -1 || lockedFit > 4 || std::floor(lockedFit) != lockedFit)
+        fail(Tr::tr("%1 contains an invalid locked fit value.").arg(r.context()));
+    layer.lockedFit = int(lockedFit);
+    layer.extra = r.extra();
+    if (layer.offsetMm < 0 || (layer.lengthMm && *layer.lengthMm <= 0)
+        || (layer.measuredUnderlayMm && *layer.measuredUnderlayMm <= 0)
+        || (layer.installationClearanceMm && *layer.installationClearanceMm <= 0)
+        || (layer.cutLengthOverrideMm && (*layer.cutLengthOverrideMm <= 0 || layer.cutLengthReason.trimmed().isEmpty()))
+        || (layer.tapeOverlapPercent && (*layer.tapeOverlapPercent < 0 || *layer.tapeOverlapPercent >= 100))
+        || layer.tapeStartTurns < 0 || layer.tapeEndTurns < 0
+        || (layer.tapeWastePercent && *layer.tapeWastePercent < 0)
+        || (layer.lockedMinimumUnderlayMm && *layer.lockedMinimumUnderlayMm <= 0)
+        || (layer.lockedUnderlayMm && *layer.lockedUnderlayMm <= 0))
+        fail(Tr::tr("%1 contains an invalid protection layer dimension.").arg(r.context()));
+    return layer;
+}
+
 LayoutSegment readLayoutSegment(ObjectReader r)
 {
     LayoutSegment s;
@@ -431,6 +504,17 @@ LayoutSegment readLayoutSegment(ObjectReader r)
     s.sleevingId = r.string("sleevingId");
     s.sleevingCoverage = r.enumValue("sleevingCoverage", kSleevingCoverages, SleevingCoverage::Full);
     s.addOnSleeving = r.boolean("addOnSleeving", false);
+    s.protectionLocked = r.boolean("protectionLocked", false);
+    const auto layers = r.array("protectionLayers");
+    QSet<QString> layerIds;
+    for (qsizetype i = 0; i < layers.size(); ++i) {
+        const QString context = indexed(r.context() + QStringLiteral(".protectionLayers"), i);
+        ProtectionLayer layer = readProtectionLayer(ObjectReader(requireObject(layers[i], context), context));
+        if (layerIds.contains(layer.id))
+            fail(Tr::tr("Duplicate protection layer ID %1.").arg(layer.id));
+        layerIds.insert(layer.id);
+        s.protectionLayers.push_back(std::move(layer));
+    }
     if (const QJsonObject bend = r.object("bend"); !bend.isEmpty()) {
         ObjectReader b(bend, r.context() + QStringLiteral(".bend"));
         s.bend = QPointF(b.number("x", 0.0, true), b.number("y", 0.0, true));
@@ -477,6 +561,18 @@ Note readNote(ObjectReader r, NoteCanvas canvas)
     return n;
 }
 
+QPointF readGridOrigin(ObjectReader &reader, const QJsonObject &legacy)
+{
+    const QJsonObject origin = reader.object("workspaceGridOrigin");
+    if (!origin.isEmpty()) {
+        ObjectReader o(origin, QStringLiteral("workspaceGridOrigin"));
+        return {o.number("x", -250), o.number("y", -250)};
+    }
+    if (legacy.value(u"x").isDouble() && legacy.value(u"y").isDouble())
+        return {legacy.value(u"x").toDouble(), legacy.value(u"y").toDouble()};
+    return {-250, -250};
+}
+
 Settings readSettings(ObjectReader r)
 {
     Settings s;
@@ -497,6 +593,12 @@ Settings readSettings(ObjectReader r)
     s.sleevingDiameterMarginPercent =
         r.number("sleevingDiameterMarginPercent", s.sleevingDiameterMarginPercent);
     s.twistTakeUpPercent = r.number("twistTakeUpPercent", s.twistTakeUpPercent);
+    s.cutLengthAdderPercent = r.optionalNumber("cutLengthAdderPercent");
+    if (s.cutLengthAdderPercent && (*s.cutLengthAdderPercent < 0 || !std::isfinite(*s.cutLengthAdderPercent)))
+        fail(Tr::tr("Cut length adder must be non-negative."));
+    s.calculatedLayTakeUp = r.boolean("calculatedLayTakeUp", false);
+    s.layoutGridOrigin = readGridOrigin(r, r.extra().value(u"drawingZones").toObject().value(u"layout").toObject());
+    s.schematicWireClearance = std::clamp(r.number("schematicWireClearance", 18.0), 4.0, 60.0);
     s.extra = r.extra();
     return s;
 }
@@ -625,8 +727,8 @@ void checkIntegrity(const Harness &h)
     QSet<QString> shields; // a shield wire belongs to one cable only, and is no conductor
     QSet<QString> conductors;
     for (const Cable &c : h.cables) {
-        if (c.wireIds.size() < 2)
-            fail(Tr::tr("Cable \"%1\" has fewer than two wires.").arg(c.id));
+        if (c.wireIds.empty() || (c.wireIds.size() == 1 && (c.twisted || (!c.shielded() && !c.extra.value(u"singleCore").toBool()))))
+            fail(Tr::tr("Cable \"%1\" has no valid conductor group.").arg(c.id));
         QSet<QString> seen;
         for (const QString &id : c.wireIds) {
             if (!wires.contains(id))
@@ -666,6 +768,8 @@ QJsonObject writePin(const Pin &p)
     o[u"id"] = p.id;
     o[u"label"] = p.label;
     o[u"circuitText"] = p.circuitText;
+    if (!p.baseFunction.isEmpty())
+        o[u"baseFunction"] = p.baseFunction;
     o[u"terminalPartNumber"] = p.terminalPartNumber;
     o[u"sealPartNumber"] = p.sealPartNumber;
     o[u"isCavityPlug"] = p.isCavityPlug;
@@ -691,6 +795,22 @@ QJsonObject writeConnector(const Connector &c)
     else
         o.remove(u"factory");
     QJsonArray pins;
+    if (c.schematicPinsLeft)
+        o[u"schematicPinsLeft"] = true;
+    if (c.schematicReverseRows)
+        o[u"schematicReverseRows"] = true;
+    if (c.deviceMember) {
+        const auto &member = *c.deviceMember;
+        QJsonObject d = member.extra;
+        d[u"instanceId"] = member.instanceId;
+        d[u"definitionId"] = member.definitionId;
+        d[u"definitionVersion"] = member.definitionVersion;
+        d[u"role"] = member.role;
+        d[u"sourceRevision"] = member.sourceRevision;
+        d[u"sourceUrl"] = member.sourceUrl;
+        d[u"functionPage"] = member.functionPage;
+        o[u"deviceMember"] = d;
+    }
     for (const Pin &p : c.pins)
         pins.append(writePin(p));
     o[u"pins"] = pins;
@@ -742,6 +862,8 @@ QJsonObject writeWire(const Wire &w)
         else
             o[key] = enumToString(kWireLeads, lead);
     }
+    if (w.schematicRouteStyle != SchematicRouteStyle::Legacy)
+        o[u"schematicRouteStyle"] = enumToString(kSchematicRouteStyles, w.schematicRouteStyle);
     QJsonArray route;
     for (const QString &id : w.routeSegmentIds)
         route.append(id);
@@ -848,6 +970,45 @@ QJsonObject writeLayoutSegment(const LayoutSegment &s)
     o[u"sleevingCoverage"] = enumToString(kSleevingCoverages, s.sleevingCoverage);
     if (s.addOnSleeving)
         o[u"addOnSleeving"] = true;
+    if (s.protectionLocked)
+        o[u"protectionLocked"] = true;
+    QJsonArray layers;
+    for (const ProtectionLayer &layer : s.protectionLayers) {
+        QJsonObject item = layer.extra;
+        item[u"id"] = layer.id;
+        item[u"sleevingId"] = layer.sleevingId;
+        item[u"sizing"] = enumToString(kProtectionSizing, layer.sizing);
+        if (layer.automaticBeforeLock)
+            item[u"automaticBeforeLock"] = true;
+        item[u"offsetMm"] = layer.offsetMm;
+        item[u"fromNodeB"] = layer.fromNodeB;
+        item[u"visible"] = layer.visible;
+        item[u"notes"] = layer.notes;
+        if (layer.cutLengthOverrideMm)
+            item[u"cutLengthReason"] = layer.cutLengthReason;
+        if (layer.tapeOverlapPercent) {
+            item[u"tapeOverlapPercent"] = *layer.tapeOverlapPercent;
+            item[u"tapeStartTurns"] = layer.tapeStartTurns;
+            item[u"tapeEndTurns"] = layer.tapeEndTurns;
+            item[u"tapeClockwise"] = layer.tapeClockwise;
+            if (layer.tapeWastePercent) item[u"tapeWastePercent"] = *layer.tapeWastePercent;
+        }
+        item[u"hasLockBaseline"] = layer.hasLockBaseline;
+        if (layer.hasLockBaseline)
+            item[u"lockedFit"] = layer.lockedFit;
+        for (const auto &[key, number] : {std::pair{u"lengthMm"_s, layer.lengthMm},
+                                         std::pair{u"measuredUnderlayMm"_s, layer.measuredUnderlayMm},
+                                         std::pair{u"installationClearanceMm"_s, layer.installationClearanceMm},
+                                         std::pair{u"cutLengthOverrideMm"_s, layer.cutLengthOverrideMm},
+                                         std::pair{u"lockedMinimumUnderlayMm"_s, layer.lockedMinimumUnderlayMm},
+                                         std::pair{u"lockedUnderlayMm"_s, layer.lockedUnderlayMm}}) {
+            if (number)
+                item[key] = *number;
+        }
+        layers.append(item);
+    }
+    if (!layers.isEmpty())
+        o[u"protectionLayers"] = layers;
     if (s.bend)
         o[u"bend"] = QJsonObject{{u"x"_s, s.bend->x()}, {u"y"_s, s.bend->y()}};
     return o;
@@ -882,6 +1043,11 @@ QJsonObject writeSettings(const Settings &s)
     o[u"lengthRoundingIncrementMm"] = s.lengthRoundingIncrementMm;
     o[u"sleevingDiameterMarginPercent"] = s.sleevingDiameterMarginPercent;
     o[u"twistTakeUpPercent"] = s.twistTakeUpPercent;
+    if (s.cutLengthAdderPercent) o[u"cutLengthAdderPercent"] = *s.cutLengthAdderPercent;
+    else o.remove(u"cutLengthAdderPercent");
+    o[u"calculatedLayTakeUp"] = s.calculatedLayTakeUp;
+    o[u"workspaceGridOrigin"] = QJsonObject{{u"x"_s, s.layoutGridOrigin.x()}, {u"y"_s, s.layoutGridOrigin.y()}};
+    o[u"schematicWireClearance"] = s.schematicWireClearance;
     return o;
 }
 
@@ -911,6 +1077,7 @@ QJsonObject writeSchematic(const Schematic &schematic, const QJsonArray &notes)
         QJsonObject so = sheet.extra;
         so[u"id"] = sheet.id;
         so[u"name"] = sheet.name;
+        so[u"workspaceGridOrigin"] = QJsonObject{{u"x"_s, sheet.gridOrigin.x()}, {u"y"_s, sheet.gridOrigin.y()}};
         sheets.append(so);
     }
     o[u"sheets"] = sheets;
@@ -918,7 +1085,7 @@ QJsonObject writeSchematic(const Schematic &schematic, const QJsonArray &notes)
     return o;
 }
 
-Schematic readSchematic(ObjectReader r)
+Schematic readSchematic(ObjectReader r, const Settings &settings)
 {
     Schematic schematic;
     const QJsonObject placements = r.object("placements");
@@ -942,10 +1109,12 @@ Schematic readSchematic(ObjectReader r)
         schematic.placements[it.key()] = p;
     }
     std::vector<SchematicSheet> sheets =
-        readArray<SchematicSheet>(r.array("sheets"), QStringLiteral("schematic.sheets"), [](ObjectReader sr) {
+        readArray<SchematicSheet>(r.array("sheets"), QStringLiteral("schematic.sheets"), [&](ObjectReader sr) {
             SchematicSheet sheet;
             sheet.id = sr.id();
             sheet.name = sr.string("name");
+            sheet.gridOrigin = readGridOrigin(sr, settings.extra.value(u"drawingZones").toObject()
+                .value(QStringLiteral("schematic:") + sheet.id).toObject());
             sheet.extra = sr.extra();
             return sheet;
         });
@@ -968,6 +1137,56 @@ Gauge readGauge(ObjectReader r)
 QJsonObject writeGauge(const Gauge &g)
 {
     return QJsonObject{{u"value"_s, g.value}, {u"system"_s, enumToString(kGaugeSystems, g.system)}};
+}
+
+QStringList readStrings(ObjectReader &reader, const char *key)
+{
+    QStringList list;
+    const QJsonArray values = reader.array(key);
+    for (qsizetype i = 0; i < values.size(); ++i) {
+        if (!values[i].isString())
+            fail(Tr::tr("%1 must be a string.")
+                     .arg(indexed(reader.context() + u'.' + QLatin1StringView(key), i)));
+        list << values[i].toString();
+    }
+    return list;
+}
+
+BootPart readBootPart(ObjectReader r)
+{
+    BootPart part;
+    const QString kind = r.string("kind", true);
+    const auto parsedKind = enumFromString(kBootKinds, kind);
+    if (!parsedKind)
+        fail(Tr::tr("%1: unknown boot kind “%2”.").arg(r.context(), kind));
+    part.kind = *parsedKind;
+    part.manufacturer = r.string("manufacturer", true).trimmed();
+    part.partNumber = r.string("partNumber", true).trimmed();
+    part.family = r.string("family");
+    part.description = r.string("description");
+    part.material = r.string("material");
+    part.adhesive = r.string("adhesive");
+    part.minTemperatureC = r.optionalNumber("minTemperatureC");
+    part.maxTemperatureC = r.optionalNumber("maxTemperatureC");
+    part.lengthMm = r.optionalNumber("lengthMm");
+    part.widthMm = r.optionalNumber("widthMm");
+    part.heightMm = r.optionalNumber("heightMm");
+    part.datasheets = readStrings(r, "datasheets");
+    part.compatibleConnectors = readStrings(r, "compatibleConnectors");
+    part.verified = r.boolean("verified", false);
+    part.openings = readArray<BootOpening>(r.array("openings"), r.context() + u".openings"_s, [](ObjectReader opening) {
+        BootOpening value;
+        value.label = opening.string("label", true).trimmed();
+        value.expandedIdMm = opening.optionalNumber("expandedIdMm");
+        value.recoveredIdMm = opening.optionalNumber("recoveredIdMm");
+        value.extra = opening.extra();
+        return value;
+    });
+    part.extra = r.extra();
+    const QString error = bootPartError(part);
+    if (!error.isEmpty())
+        fail(Tr::tr("%1: %2").arg(r.context(), error));
+    return part;
 }
 
 Library readLibrary(ObjectReader r)
@@ -998,17 +1217,6 @@ Library readLibrary(ObjectReader r)
             fail(Tr::tr("Duplicate wire type id \"%1\".").arg(t.id));
         library.wireTypes.push_back(t);
     }
-    auto strings = [](ObjectReader &reader, const char *key) {
-        QStringList list;
-        const QJsonArray values = reader.array(key);
-        for (qsizetype i = 0; i < values.size(); ++i) {
-            if (!values[i].isString())
-                fail(Tr::tr("%1 must be a string.")
-                         .arg(indexed(reader.context() + u'.' + QLatin1StringView(key), i)));
-            list << values[i].toString();
-        }
-        return list;
-    };
     auto optionalGauge = [](ObjectReader &reader, const char *key) -> std::optional<Gauge> {
         const QJsonObject o = reader.object(key);
         if (o.isEmpty())
@@ -1025,10 +1233,10 @@ Library readLibrary(ObjectReader r)
         p.family = pr.string("family");
         p.description = pr.string("description");
         p.gender = pr.enumValue("gender", kGenders, Gender::None);
-        p.cavityLabels = strings(pr, "cavityLabels");
-        p.terminals = strings(pr, "terminals");
-        p.seals = strings(pr, "seals");
-        p.plugs = strings(pr, "plugs");
+        p.cavityLabels = readStrings(pr, "cavityLabels");
+        p.terminals = readStrings(pr, "terminals");
+        p.seals = readStrings(pr, "seals");
+        p.plugs = readStrings(pr, "plugs");
         p.approximate = pr.boolean("approximate", false);
         p.extra = pr.extra();
         if (library.connectorPart(p.partNumber))
@@ -1072,6 +1280,27 @@ Library readLibrary(ObjectReader r)
             fail(Tr::tr("Duplicate sleeving id \"%1\".").arg(s.id));
         library.sleevings.push_back(s);
     }
+    for (BootPart &part : readArray<BootPart>(r.array("bootParts"), u"library.bootParts"_s, readBootPart)) {
+        if (library.bootPart(part.manufacturer, part.partNumber))
+            fail(Tr::tr("Duplicate boot \"%1 %2\".").arg(part.manufacturer, part.partNumber));
+        library.bootParts.push_back(std::move(part));
+    }
+    QSet<QString> identities;
+    for (const QJsonValue &value : r.array("catalogParts")) {
+        const QJsonObject entry = requireObject(value, u"library.catalogParts"_s);
+        if (entry.contains(u"native"))
+            fail(Tr::tr("Native records belong in their existing library arrays."));
+        const QString error = catalog::recordError(entry);
+        if (!error.isEmpty())
+            fail(error);
+        const QString key = catalog::identity(entry);
+        if (identities.contains(key))
+            fail(Tr::tr("The catalog contains a duplicate identity."));
+        identities.insert(key);
+        library.catalogParts.push_back(entry);
+    }
+    library.catalogVersions = readStrings(r, "catalogVersions");
+    library.libraryExtra = r.extra();
     return library;
 }
 
@@ -1139,10 +1368,26 @@ QJsonObject writeLibrary(const Library &library)
         o[u"approximate"] = p.approximate;
         pinParts.append(o);
     }
-    return QJsonObject{{u"wireTypes"_s, types},
-                       {u"sleevings"_s, sleevings},
-                       {u"connectorParts"_s, connectorParts},
-                       {u"pinParts"_s, pinParts}};
+    QJsonObject result = library.libraryExtra;
+    result[u"wireTypes"] = types;
+    result[u"sleevings"] = sleevings;
+    result[u"connectorParts"] = connectorParts;
+    result[u"pinParts"] = pinParts;
+    if (!library.bootParts.empty()) {
+        QJsonArray boots;
+        for (const BootPart &part : library.bootParts)
+            boots.append(bootPartToJson(part));
+        result[u"bootParts"] = boots;
+    }
+    if (!library.catalogParts.empty()) {
+        QJsonArray parts;
+        for (const QJsonObject &part : library.catalogParts)
+            parts.append(part);
+        result[u"catalogParts"] = parts;
+    }
+    if (!library.catalogVersions.isEmpty())
+        result[u"catalogVersions"] = QJsonArray::fromStringList(library.catalogVersions);
+    return result;
 }
 
 // Placements whose item no longer exists carry no information; drop them.
@@ -1325,7 +1570,7 @@ std::optional<Harness> deserializeHarness(const ZipEntries &entries, QString *er
                 readArray<Note>(schematic.array("notes"), QStringLiteral("schematic.notes"),
                                 [](ObjectReader r) { return readNote(std::move(r), NoteCanvas::Schematic); });
             h.notes.insert(h.notes.end(), notes.begin(), notes.end());
-            h.schematic = readSchematic(std::move(schematic));
+            h.schematic = readSchematic(std::move(schematic), h.settings);
         }
 
         const QJsonDocument libraryDoc = parseEntry(entries, kLibraryEntry, false);
@@ -1372,6 +1617,53 @@ std::optional<Harness> deserializeHarness(const ZipEntries &entries, QString *er
 QByteArray serializeLibrary(const Library &library)
 {
     return QJsonDocument(writeLibrary(library)).toJson(QJsonDocument::Indented);
+}
+
+QJsonObject bootPartToJson(const BootPart &part)
+{
+    const auto setNumber = [](QJsonObject &object, QStringView key, const std::optional<double> &value) {
+        if (value)
+            object[key] = *value;
+        else
+            object.remove(key);
+    };
+    QJsonObject object = part.extra;
+    object[u"kind"] = enumToString(kBootKinds, part.kind);
+    object[u"manufacturer"] = part.manufacturer;
+    object[u"partNumber"] = part.partNumber;
+    object[u"family"] = part.family;
+    object[u"description"] = part.description;
+    object[u"material"] = part.material;
+    object[u"adhesive"] = part.adhesive;
+    object[u"verified"] = part.verified;
+    object[u"datasheets"] = QJsonArray::fromStringList(part.datasheets);
+    object[u"compatibleConnectors"] = QJsonArray::fromStringList(part.compatibleConnectors);
+    setNumber(object, u"minTemperatureC", part.minTemperatureC);
+    setNumber(object, u"maxTemperatureC", part.maxTemperatureC);
+    setNumber(object, u"lengthMm", part.lengthMm);
+    setNumber(object, u"widthMm", part.widthMm);
+    setNumber(object, u"heightMm", part.heightMm);
+    QJsonArray openings;
+    for (const BootOpening &opening : part.openings) {
+        QJsonObject entry = opening.extra;
+        entry[u"label"] = opening.label;
+        setNumber(entry, u"expandedIdMm", opening.expandedIdMm);
+        setNumber(entry, u"recoveredIdMm", opening.recoveredIdMm);
+        openings.append(entry);
+    }
+    object[u"openings"] = openings;
+    return object;
+}
+
+std::optional<BootPart> bootPartFromJson(const QJsonObject &json, QString *error)
+{
+    try {
+        return readBootPart(ObjectReader(json, QStringLiteral("boot")));
+    } catch (const FormatError &e) {
+        if (error)
+            *error = e.message;
+        return std::nullopt;
+    }
 }
 
 std::optional<Library> deserializeLibrary(const QByteArray &json, QString *error)

@@ -9,6 +9,7 @@
 #include "schematic/SchematicView.h"
 #include "ui/HelpDialog.h"
 #include "ui/MainWindow.h"
+#include "ui/DrawingFrame.h"
 #include "ui/theme/Theme.h"
 
 #include <QAbstractButton>
@@ -17,8 +18,10 @@
 #include <QAccessible>
 #include <QComboBox>
 #include <QDir>
+#include <QDockWidget>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMenuBar>
 #include <QPlainTextEdit>
 #include <QSettings>
 #include <QStandardPaths>
@@ -127,8 +130,93 @@ private slots:
         check("layout segment");
         selection->setSelection(Selection{{}, {}, {}, {}, {u"n2"_s}, {}, {}, {}});
         check("layout node");
-        tabs->setCurrentIndex(2);
+        tabs->setCurrentIndex(3);
         check("BOM");
+    }
+
+    void maximizedStartupPreservesWorkspace_data()
+    {
+        QTest::addColumn<bool>("openProject");
+        QTest::newRow("ordinary launch") << false;
+        QTest::newRow("project file launch") << true;
+    }
+
+    void maximizedStartupPreservesWorkspace()
+    {
+        QFETCH(bool, openProject);
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString file = dir.filePath(u"startup.tbh"_s);
+        auto h = sample();
+        h.schematic.placements[u"ecu"_s] = SchematicPlacement{};
+        QVERIFY(io::writeTbhFile(file, h, nullptr));
+        const auto libraryGeometry = QSettings().value(u"catalog/dialogGeometry"_s);
+        Theme theme;
+        MainWindow window(&theme);
+        window.showMaximized();
+        if (openProject) QVERIFY(window.openFile(file));
+        QTRY_VERIFY(window.isMaximized());
+        QVERIFY(!window.isFullScreen());
+        QVERIFY(!(window.windowFlags() & Qt::FramelessWindowHint));
+        QVERIFY(window.menuBar()->isVisible() || window.menuBar()->isNativeMenuBar());
+        for (const auto &name : {u"projectDock"_s, u"propertiesDock"_s, u"problemsDock"_s}) {
+            const auto *dock = window.findChild<QDockWidget *>(name);
+            QVERIFY(dock && dock->isVisible());
+        }
+        auto *document = window.findChild<Document *>();
+        auto *view = window.findChild<SchematicView *>();
+        QVERIFY(document && view);
+        QCOMPARE(document->filePath(), openProject ? file : QString());
+        QVERIFY(!document->isModified());
+        if (openProject) QCOMPARE(document->model()->harness().wires.size(), h.wires.size());
+        QTRY_VERIFY(view->activeWorkspaceGrid().has_value());
+        // The queued fit must use the maximized viewport rather than the
+        // constructor's initial normal-window size.
+        const auto grid = view->activeWorkspaceGrid()->rect();
+        QTRY_VERIFY(view->viewport()->rect().adjusted(-4,-4,4,4).contains(view->mapFromScene(drawingContentBounds(*view->scene()).isEmpty() ? grid : drawingContentBounds(*view->scene())).boundingRect()));
+        view->zoomIn();
+        const qreal zoom = view->transform().m11();
+        window.showNormal();
+        QTRY_VERIFY(!window.isMaximized());
+        window.resize(1100, 720);
+        QTest::qWait(40);
+        QCOMPARE(view->transform().m11(), zoom);
+        window.showMaximized();
+        QTRY_VERIFY(window.isMaximized());
+        QTest::qWait(40);
+        QCOMPARE(view->transform().m11(), zoom);
+        QCOMPARE(QSettings().value(u"catalog/dialogGeometry"_s), libraryGeometry);
+        QVERIFY(!document->isModified());
+        window.close();
+    }
+
+    void windowGeometryAndDockStatePersist()
+    {
+        QSettings().remove(u"window"_s);
+        Theme theme;
+        {
+            MainWindow window(&theme);
+            QVERIFY(!window.restoredWindowGeometry());
+            window.showNormal();
+            window.resize(1100, 720);
+            auto *dock = window.findChild<QDockWidget *>(u"propertiesDock"_s);
+            QVERIFY(dock);
+            window.addDockWidget(Qt::LeftDockWidgetArea, dock);
+            QTest::qWait(30);
+            window.close();
+        }
+        QVERIFY(!QSettings().value(u"window/geometry"_s).toByteArray().isEmpty());
+        {
+            MainWindow window(&theme);
+            QVERIFY(window.restoredWindowGeometry());
+            window.show();
+            auto *dock = window.findChild<QDockWidget *>(u"propertiesDock"_s);
+            QVERIFY(dock);
+            QCOMPARE(window.dockWidgetArea(dock), Qt::LeftDockWidgetArea);
+            QVERIFY(!window.isMaximized());
+            window.close();
+        }
+        QSettings().remove(u"window"_s);
     }
 
     void keyboardNavigationAndNudge()

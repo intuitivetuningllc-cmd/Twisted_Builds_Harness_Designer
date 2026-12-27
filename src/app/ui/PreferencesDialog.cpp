@@ -2,6 +2,9 @@
 #include "ui/PreferencesDialog.h"
 
 #include "Preferences.h"
+#include "DevelopmentProfile.h"
+#include "Document.h"
+#include "commands/HarnessCommands.h"
 #include "ui/UnitsCombo.h"
 
 #include <QCheckBox>
@@ -11,12 +14,16 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QSpinBox>
+#include <QPushButton>
+#include <QSettings>
 #include <QVBoxLayout>
 
 namespace tbh::app {
 
-PreferencesDialog::PreferencesDialog(QWidget *parent)
+PreferencesDialog::PreferencesDialog(Document *document, QWidget *parent)
     : QDialog(parent)
+    , m_document(document)
+    , m_currentUnits(new QComboBox(this))
     , m_defaultUnits(new QComboBox(this))
     , m_autosave(new QSpinBox(this))
     , m_panInput(new QComboBox(this))
@@ -28,8 +35,24 @@ PreferencesDialog::PreferencesDialog(QWidget *parent)
     fillUnitsCombo(m_defaultUnits);
     setComboUnits(m_defaultUnits, preferences::defaultUnits());
 
+    fillUnitsCombo(m_currentUnits);
+    setComboUnits(m_currentUnits, document->model()->harness().info.units);
+    m_currentUnits->setAccessibleName(tr("Units for current harness"));
+    m_defaultUnits->setAccessibleName(tr("Default units for new harnesses"));
     auto *form = new QFormLayout;
+    form->addRow(tr("Units for current harness:"), m_currentUnits);
     form->addRow(tr("Default &units for new harnesses:"), m_defaultUnits);
+    if (!developmentProfileActive()) {
+        const QSettings preview(QSettings::defaultFormat(), QSettings::UserScope,
+            QStringLiteral("Twisted Builds Development"), QStringLiteral("Harness Designer Boot Library"));
+        const auto recovered = unitsFromSymbol(preview.value(QStringLiteral("preferences/defaultUnits")).toString());
+        if (recovered) {
+            auto *recover = new QPushButton(tr("Use previous preview default (%1)").arg(unitsSymbol(*recovered)), this);
+            recover->setToolTip(tr("Copies only the former preview's default units when you accept Preferences. Current document units are independent."));
+            connect(recover, &QPushButton::clicked, this, [this, recovered] { setComboUnits(m_defaultUnits, *recovered); });
+            form->addRow(recover);
+        }
+    }
     m_autosave->setRange(0, 60);
     m_autosave->setSuffix(tr(" min"));
     m_autosave->setSpecialValueText(tr("Off"));
@@ -57,8 +80,7 @@ PreferencesDialog::PreferencesDialog(QWidget *parent)
     m_suggestionDefaults->setEnabled(m_circuitSuggestions->isChecked());
     connect(m_circuitSuggestions, &QCheckBox::toggled, m_suggestionDefaults, &QWidget::setEnabled);
     form->addRow(tr("&Quick choices:"), m_suggestionDefaults);
-    auto *hint = new QLabel(tr("Each harness file keeps its own units; change them in the "
-                               "harness properties."),
+    auto *hint = new QLabel(tr("The current harness keeps its own units. Changing the default only affects new harnesses."),
                             this);
     hint->setWordWrap(true);
     hint->setEnabled(false);
@@ -76,6 +98,12 @@ PreferencesDialog::PreferencesDialog(QWidget *parent)
 
 void PreferencesDialog::accept()
 {
+    auto *model = m_document->model();
+    auto info = model->harness().info;
+    if (info.units != comboUnits(m_currentUnits)) {
+        info.units = comboUnits(m_currentUnits);
+        m_document->undoStack()->push(new SetHarnessInfoCommand(model, std::move(info)));
+    }
     preferences::setDefaultUnits(comboUnits(m_defaultUnits));
     preferences::setAutosaveMinutes(m_autosave->value());
     preferences::setPanInput(preferences::PanInput(m_panInput->currentData().toInt()));

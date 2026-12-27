@@ -45,7 +45,7 @@ QStringList splitList(const QString &text)
 
 QString number(std::optional<double> value)
 {
-    return value ? QLocale().toString(*value, 'g', 6) : QString();
+    return value ? QLocale().toString(*value, 'g', QLocale::FloatingPointShortest) : QString();
 }
 
 // Empty text: nullopt, ok. Otherwise a positive number or not ok.
@@ -292,6 +292,14 @@ bool ConnectorPartsPage::storeCurrent(QString *error)
     part.family = m_family->text().trimmed();
     part.description = m_description->text().trimmed();
     part.gender = Gender(m_gender->currentData().toInt());
+    if (part.cavityLabels != *labels && (part.extra.contains(u"fixedCavityCount") || part.extra.contains(u"catalogRef"))) {
+        // Deliberately edited native definition. Keep the user's custom
+        // identifiers instead of reapplying the legacy count migration.
+        part.extra[u"customConnector"] = true;
+        part.extra.remove(u"fixedCavityCount");
+        part.extra.remove(u"catalogRef");
+        part.extra.remove(u"cavityLabelsUnverified");
+    }
     part.cavityLabels = *labels;
     part.terminals = splitList(m_terminals->text());
     part.seals = splitList(m_seals->text());
@@ -395,8 +403,14 @@ void PinPartsPage::addRow(const PinPart &p, int loaded)
     m_table->setItem(row, PartNumber, partNumber);
     m_table->setItem(row, Manufacturer, new QTableWidgetItem(p.manufacturer));
     m_table->setItem(row, Description, new QTableWidgetItem(p.description));
-    m_table->setItem(row, WireMin, new QTableWidgetItem(p.wireMin ? gaugeText(*p.wireMin) : QString()));
-    m_table->setItem(row, WireMax, new QTableWidgetItem(p.wireMax ? gaugeText(*p.wireMax) : QString()));
+    auto gaugeCell = [](const std::optional<Gauge> &gauge) {
+        if (!gauge)
+            return QString();
+        const QString size = number(gauge->value);
+        return size + (gauge->system == GaugeSystem::Awg ? QStringLiteral(" AWG") : QStringLiteral(" mm²"));
+    };
+    m_table->setItem(row, WireMin, new QTableWidgetItem(gaugeCell(p.wireMin)));
+    m_table->setItem(row, WireMax, new QTableWidgetItem(gaugeCell(p.wireMax)));
     m_table->setItem(row, InsulationMin, new QTableWidgetItem(number(p.insulationMinMm)));
     m_table->setItem(row, InsulationMax, new QTableWidgetItem(number(p.insulationMaxMm)));
     auto *approx = new QTableWidgetItem(p.approximate ? tr("approx.") : QString());

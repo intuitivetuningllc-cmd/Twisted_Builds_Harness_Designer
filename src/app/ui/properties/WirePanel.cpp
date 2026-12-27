@@ -5,7 +5,10 @@
 #include "commands/EditOps.h"
 #include "commands/EntityCommands.h"
 #include "model/Queries.h"
+#include "model/Library.h"
 #include "calc/Bundle.h"
+#include "calc/CurrentReview.h"
+#include "ui/CatalogPicker.h"
 #include "ui/Format.h"
 #include "ui/properties/PanelWidgets.h"
 
@@ -14,16 +17,22 @@
 #include <QColorDialog>
 #include <QComboBox>
 #include <QDoubleValidator>
+#include <QDoubleSpinBox>
+#include <QDialog>
+#include <QDialogButtonBox>
 #include <QFormLayout>
 #include <QGroupBox>
 #include <QHBoxLayout>
+#include <QInputDialog>
 #include <QLabel>
 #include <QLineEdit>
+#include <QLocale>
 #include <QPushButton>
 #include <QSignalBlocker>
 #include <QVBoxLayout>
 
 namespace tbh::app {
+using namespace Qt::StringLiterals;
 
 WirePanel::WirePanel(Document *document, QWidget *parent)
     : QWidget(parent)
@@ -37,12 +46,22 @@ WirePanel::WirePanel(Document *document, QWidget *parent)
     , m_stripeCustom(new QPushButton(tr("..."), this))
     , m_gauge(new GaugeEditor(this))
     , m_wireType(new QComboBox(this))
+    , m_partNumber(new QLineEdit(this))
+    , m_article(new QComboBox(this))
+    , m_articleStatus(new QLabel(this))
+    , m_form(new QFormLayout)
     , m_outerDiameter(new QLabel(this))
     , m_length(new QLabel(this))
     , m_lengthDetail(new QLabel(this))
     , m_lengthOverride(new QLineEdit(this))
     , m_overrideUnits(new QLabel(this))
-    , m_factory(new QCheckBox(tr("&Factory wire (already there, not built)"), this))
+    , m_factory(new QCheckBox(tr("&Factory wire"), this))
+    , m_twist(new QPushButton(tr("Twist Selected Wires"), this))
+    , m_shield(new QPushButton(tr("Add Shield"), this))
+    , m_twistShield(new QPushButton(tr("Twist and Shield"), this))
+    , m_group(new QPushButton(tr("Make Cable Group"), this))
+    , m_constructionStatus(new QLabel(this))
+    , m_currentStatus(new QLabel(this))
 {
     m_title->setWordWrap(true);
     QFont titleFont = m_title->font();
@@ -57,6 +76,11 @@ WirePanel::WirePanel(Document *document, QWidget *parent)
     m_base->setAccessibleName(tr("Wire color"));
     m_stripe->setAccessibleName(tr("Stripe color"));
     m_gauge->setAccessibleName(tr("Gauge"));
+    m_wireType->setAccessibleName(tr("Wire type"));
+    m_partNumber->setAccessibleName(tr("Part number"));
+    m_partNumber->setReadOnly(true);
+    m_article->setAccessibleName(tr("Wire article"));
+    m_articleStatus->setWordWrap(true);
     m_lengthOverride->setAccessibleName(tr("Length override"));
     m_length->setAccessibleName(tr("Cut length"));
     m_lengthDetail->setAccessibleName(tr("How the cut length was calculated"));
@@ -83,7 +107,7 @@ WirePanel::WirePanel(Document *document, QWidget *parent)
         layout->addWidget(b);
         return layout;
     };
-    auto *form = new QFormLayout;
+    auto *form = m_form;
     form->addRow(m_title);
     form->addRow(tr("Circuit &ID:"), m_circuitId);
     form->addRow(tr("&Name:"), m_name);
@@ -91,13 +115,134 @@ WirePanel::WirePanel(Document *document, QWidget *parent)
     form->addRow(tr("Stripe:"), row(m_stripe, m_stripeCustom));
     form->addRow(tr("Gauge:"), m_gauge);
     form->addRow(tr("Wire &type:"), m_wireType);
+    form->addRow(tr("Part number:"), m_partNumber);
+    form->addRow(tr("Wire article:"), m_article);
+    form->addRow(m_articleStatus);
     form->addRow(tr("Outer diameter:"), m_outerDiameter);
+    auto *measuredOd = new QPushButton(tr("Wire construction measurements..."), this);
+    m_form->addRow(measuredOd);
+    connect(measuredOd,&QPushButton::clicked,this,[this] {
+        const auto wires=selectedWires();
+        if(wires.empty())return;
+        QDialog dialog(this);dialog.setWindowTitle(tr("Wire construction measurements"));
+        auto *form=new QFormLayout(&dialog);
+        auto *od=new QDoubleSpinBox(&dialog);od->setRange(0,100);od->setDecimals(3);
+        od->setValue(wires.front().extra.value(u"measuredOdMm").toDouble());
+        auto *area = new QDoubleSpinBox(&dialog);
+        area->setRange(0, 10000);
+        area->setDecimals(4);
+        area->setValue(wires.front().extra.value(u"measuredConductorAreaMm2").toDouble());
+        form->addRow(tr("Actual conductor area (mm²), zero clears"), area);
+        auto *source=new QLineEdit(wires.front().extra.value(u"odMeasurementSource").toString(),&dialog);
+        form->addRow(tr("Actual insulated OD (mm), zero clears"),od);form->addRow(tr("Measurement source / date"),source);
+        auto *material = new QLineEdit(wires.front().extra.value(u"conductorMaterial").toString(),&dialog);
+        form->addRow(tr("Conductor base material (if known)"),material);
+        auto *bend = new QDoubleSpinBox(&dialog);bend->setRange(0,10000);bend->setDecimals(2);
+        bend->setValue(wires.front().extra.value(u"minimumBendRadiusMm").toDouble());
+        auto *separation = new QCheckBox(tr("Requires separate circuit routing"),&dialog);
+        separation->setChecked(wires.front().extra.value(u"constructionSeparationRequired").toBool());
+        form->addRow(tr("Minimum bend radius (mm), zero clears"),bend);
+        form->addRow(separation);
+        auto *buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel,&dialog);
+        form->addRow(buttons);connect(buttons,&QDialogButtonBox::accepted,&dialog,&QDialog::accept);
+        connect(buttons,&QDialogButtonBox::rejected,&dialog,&QDialog::reject);
+        if(dialog.exec()!=QDialog::Accepted || ((od->value()>0 || area->value()>0) && source->text().trimmed().isEmpty()))return;
+        apply([&](Wire &wire){
+            if (od->value() > 0) wire.extra[u"measuredOdMm"] = od->value();
+            else wire.extra.remove(u"measuredOdMm");
+            if (area->value() > 0) wire.extra[u"measuredConductorAreaMm2"] = area->value();
+            else wire.extra.remove(u"measuredConductorAreaMm2");
+            if (od->value() > 0 || area->value() > 0) wire.extra[u"odMeasurementSource"] = source->text().trimmed();
+            else wire.extra.remove(u"odMeasurementSource");
+            if (!material->text().trimmed().isEmpty()) wire.extra[u"conductorMaterial"]=material->text().trimmed();
+            else wire.extra.remove(u"conductorMaterial");
+            if (bend->value()>0) wire.extra[u"minimumBendRadiusMm"]=bend->value();
+            else wire.extra.remove(u"minimumBendRadiusMm");
+            if (separation->isChecked()) wire.extra[u"constructionSeparationRequired"]=true;
+            else wire.extra.remove(u"constructionSeparationRequired");
+        },tr("Set wire construction measurements"));
+    });
     form->addRow(tr("Cut length:"), m_length);
+    auto *loadButton = new QPushButton(tr("Circuit operating load…"), this);
+    form->addRow(loadButton);
+    m_currentStatus->setWordWrap(true);
+    m_currentStatus->setTextFormat(Qt::PlainText);
+    m_currentStatus->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    form->addRow(m_currentStatus);
+    connect(loadButton, &QPushButton::clicked, this, [this] {
+        const auto wires = selectedWires();
+        if (wires.size() != 1) return;
+        const auto previous = wires.front().extra.value(u"electricalLoad").toObject();
+        QDialog dialog(this);
+        dialog.setWindowTitle(tr("Circuit operating load"));
+        auto *form = new QFormLayout(&dialog);
+        const std::vector<std::pair<QString, QString>> numbers{
+            {u"runningA"_s, tr("Continuous running (A)")}, {u"startingA"_s, tr("Starting / stall (A)")},
+            {u"startingDurationS"_s, tr("Starting duration (s)")}, {u"voltageV"_s, tr("Voltage (V)")},
+            {u"dutyPercent"_s, tr("Duty (%)")}, {u"ambientC"_s, tr("Ambient (°C)")},
+            {u"confirmedContactWidthMm"_s, tr("Confirmed contact width (mm)")} };
+        std::vector<QLineEdit *> numberEdits;
+        for (const auto &[key, label] : numbers) {
+            auto *edit = new QLineEdit(&dialog);
+            edit->setPlaceholderText(tr("Unknown"));
+            if (previous.value(key).isDouble()) edit->setText(QString::number(previous.value(key).toDouble(), 'g', 12));
+            auto *validator = new QDoubleValidator(key == u"ambientC" ? -273.15 : 0, key == u"dutyPercent" ? 100 : 1e6, 6, edit);
+            validator->setNotation(QDoubleValidator::StandardNotation);
+            validator->setLocale(QLocale::c());
+            edit->setValidator(validator);
+            form->addRow(label, edit);
+            numberEdits.push_back(edit);
+        }
+        const std::vector<std::pair<QString, QString>> texts{
+            {u"protection"_s, tr("Protection / fuse")}, {u"operatingMode"_s, tr("Operating mode / firmware")},
+            {u"contactConditionSource"_s, tr("Exact contact and conditions evidence")},
+            {u"adjacentPairId"_s, tr("Confirmed adjacent pair identifier")}};
+        std::vector<QLineEdit *> textEdits;
+        for (const auto &[key, label] : texts) {
+            auto *edit = new QLineEdit(previous.value(key).toString(), &dialog);
+            form->addRow(label, edit);
+            textEdits.push_back(edit);
+        }
+        auto *note = new QLabel(tr("Use measured or specified load conditions. Leave unknown values blank. An adjacent pair identifier requires two independently confirmed adjacent contacts."), &dialog);
+        note->setWordWrap(true);
+        form->addRow(note);
+        auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+        form->addRow(buttons);
+        connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+        connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+        if (dialog.exec() != QDialog::Accepted) return;
+        QJsonObject load = previous;
+        for (const auto &[key, label] : numbers) load.remove(key);
+        for (const auto &[key, label] : texts) load.remove(key);
+        for (size_t i = 0; i < numbers.size(); ++i) {
+            if (numberEdits[i]->text().trimmed().isEmpty()) continue;
+            bool ok = false;
+            const auto value = QLocale::c().toDouble(numberEdits[i]->text(), &ok);
+            if (!ok || !numberEdits[i]->hasAcceptableInput()) return;
+            load[numbers[i].first] = value;
+        }
+        for (size_t i = 0; i < texts.size(); ++i)
+            if (!textEdits[i]->text().trimmed().isEmpty()) load[texts[i].first] = textEdits[i]->text().trimmed();
+        apply([&](Wire &wire) {
+            if (load.isEmpty()) wire.extra.remove(u"electricalLoad");
+            else wire.extra[u"electricalLoad"] = load;
+        }, tr("Set circuit operating load"));
+    });
     form->addRow(m_lengthDetail);
     form->addRow(tr("Length override:"), row(m_lengthOverride, m_overrideUnits));
     m_factory->setToolTip(tr("Part of the existing (factory) harness: drawn dashed, and left out of "
                              "the BOM, cut list and pinouts. Right-click a wire to cut it for an add-on."));
     form->addRow(m_factory);
+    m_constructionStatus->setWordWrap(true);
+    form->addRow(m_twist);
+    form->addRow(m_shield);
+    form->addRow(m_twistShield);
+    form->addRow(m_group);
+    form->addRow(m_constructionStatus);
+    connect(m_twist, &QPushButton::clicked, this, [this] { emit cableConstructionRequested(true, false); });
+    connect(m_shield, &QPushButton::clicked, this, [this] { emit cableConstructionRequested(false, true); });
+    connect(m_twistShield, &QPushButton::clicked, this, [this] { emit cableConstructionRequested(true, true); });
+    connect(m_group, &QPushButton::clicked, this, [this] { emit cableConstructionRequested(false, false); });
 
     m_endA = makeEndEditor(tr("End A"));
     m_endB = makeEndEditor(tr("End B"));
@@ -124,7 +269,13 @@ WirePanel::WirePanel(Document *document, QWidget *parent)
             refresh(); // invalid or "(multiple)" left empty: restore
             return;
         }
-        apply([&](Wire &w) { (stripe ? w.stripeColor : w.baseColor) = *value; },
+        apply([&](Wire &w) {
+            auto &current = stripe ? w.stripeColor : w.baseColor;
+            if (current != *value) {
+                current = *value;
+                resolveWireArticle(m_document->model()->library(), w);
+            }
+        },
               stripe ? tr("Set stripe color") : tr("Set wire color"));
         rememberStyle();
     };
@@ -148,7 +299,12 @@ WirePanel::WirePanel(Document *document, QWidget *parent)
             refresh();
             return;
         }
-        apply([&](Wire &w) { w.gauge = *gauge; }, tr("Set gauge"));
+        apply([&](Wire &w) {
+            if (w.gauge != *gauge) {
+                w.gauge = *gauge;
+                resolveWireArticle(m_document->model()->library(), w);
+            }
+        }, tr("Set gauge"));
         rememberStyle();
     };
     connect(m_wireType, &QComboBox::activated, this, [this] {
@@ -156,7 +312,21 @@ WirePanel::WirePanel(Document *document, QWidget *parent)
         if (!data.isValid())
             return; // "(multiple)" placeholder
         const QString type = data.toString();
-        apply([&](Wire &w) { w.wireTypeId = type; }, tr("Set wire type"));
+        const bool family = m_wireType->currentData(Qt::UserRole + 1).toBool();
+        apply([&](Wire &w) {
+            if (family) {
+                w.extra[u"wireFamily"] = type;
+                resolveWireArticle(m_document->model()->library(), w);
+            } else {
+                w.extra.remove(u"wireFamily");
+                w.wireTypeId = type;
+            }
+        }, tr("Set wire type"));
+        rememberStyle();
+    });
+    connect(m_article, &QComboBox::activated, this, [this] {
+        const auto article = m_article->currentData().toString();
+        apply([&](Wire &w) { w.wireTypeId = article; }, tr("Select wire article"));
         rememberStyle();
     });
     connect(m_lengthOverride, &QLineEdit::editingFinished, this, [this] {
@@ -192,7 +362,7 @@ void WirePanel::refreshLength(const std::vector<Wire> &wires)
     const Harness &h = m_document->model()->harness();
     const calc::LayoutGraph graph(h);
     if (wires.size() == 1) {
-        const WireLengthText text = describeWireLength(h, wires.front(), calc::wireLength(h, graph, wires.front()));
+        const WireLengthText text = describeWireLength(h, wires.front(), calc::wireLength(h, graph, wires.front(), &m_document->model()->library()));
         m_length->setText(text.headline);
         m_lengthDetail->setText(text.detail);
         return;
@@ -200,7 +370,7 @@ void WirePanel::refreshLength(const std::vector<Wire> &wires)
     double total = 0;
     int unknown = 0;
     for (const Wire &w : wires) {
-        const calc::WireLength l = calc::wireLength(h, graph, w);
+        const calc::WireLength l = calc::wireLength(h, graph, w, &m_document->model()->library());
         if (l.isKnown())
             total += l.cutMm;
         else
@@ -248,6 +418,23 @@ void WirePanel::refresh()
     const Harness &h = m_document->model()->harness();
     const Wire &first = wires.front();
     const bool single = wires.size() == 1;
+    QStringList current;
+    if (single) {
+        for (const auto &finding : calc::reviewOperatingCurrent(h))
+            if (finding.wireId == first.id) current << finding.station + QStringLiteral(" · ") + finding.message + QStringLiteral(" · ") + finding.source;
+    }
+    m_currentStatus->setText(current.join(u'\n'));
+    m_currentStatus->setVisible(!current.isEmpty());
+    const auto error = cableSelectionError(h, std::vector<QString>(m_ids.begin(), m_ids.end()));
+    m_twist->setVisible(!single);
+    m_twistShield->setVisible(!single);
+    m_shield->setText(single ? tr("Add Shield / Create Shielded Wire") : tr("Add Common Shield"));
+    for (auto *button : {m_twist, m_shield, m_twistShield, m_group}) {
+        button->setEnabled(error.isEmpty());
+        button->setToolTip(error);
+    }
+    m_constructionStatus->setText(error);
+    m_constructionStatus->setVisible(!error.isEmpty());
     auto same = [&](auto getter) {
         return std::all_of(wires.begin(), wires.end(), [&](const Wire &w) { return getter(w) == getter(first); });
     };
@@ -273,23 +460,74 @@ void WirePanel::refresh()
     else
         m_gauge->setMixed();
     const Library &library = m_document->model()->library();
-    const bool mixedType = !same([](const Wire &w) { return w.wireTypeId; });
+    const auto selectedFamily = selectedWireFamily(library, first);
+    const auto selectedType = selectedFamily.isEmpty() ? first.wireTypeId : selectedFamily;
+    const bool mixedType = !same([&](const Wire &w) {
+        const auto family = selectedWireFamily(library, w);
+        return std::pair{family, family.isEmpty() ? w.wireTypeId : QString()};
+    });
     m_wireType->clear();
     if (mixedType)
         m_wireType->addItem(tr("(multiple)")); // no data: not applicable
     m_wireType->addItem(tr("None"), QString());
-    for (const WireType &t : library.wireTypes)
-        m_wireType->addItem(t.approximate ? tr("%1 (approx.)").arg(t.name) : t.name, t.id);
-    if (!mixedType && !first.wireTypeId.isEmpty() && !library.wireType(first.wireTypeId))
+    QSet<QString> families;
+    for (const WireType &t : library.wireTypes) {
+        const auto family = t.extra.value(u"wireFamily").toString();
+        if (family.isEmpty())
+            m_wireType->addItem(t.approximate ? tr("%1 (approx.)").arg(t.name) : t.name, t.id);
+        else
+            families.insert(family);
+    }
+    if (!selectedFamily.isEmpty())
+        families.insert(selectedFamily);
+    auto sortedFamilies = families.values();
+    sortedFamilies.sort(Qt::CaseInsensitive);
+    int typeIndex = m_wireType->findData(selectedType);
+    for (const auto &family : sortedFamilies) {
+        const int index = m_wireType->count();
+        m_wireType->addItem(family, family);
+        m_wireType->setItemData(index, true, Qt::UserRole + 1);
+        if (family == selectedFamily)
+            typeIndex = index;
+    }
+    if (!mixedType && selectedFamily.isEmpty() && !first.wireTypeId.isEmpty() && !library.wireType(first.wireTypeId)) {
+        typeIndex = m_wireType->count();
         m_wireType->addItem(tr("%1 (not in library)").arg(first.wireTypeId), first.wireTypeId);
-    m_wireType->setCurrentIndex(mixedType ? 0 : std::max(0, m_wireType->findData(first.wireTypeId)));
+    }
+    m_wireType->setCurrentIndex(mixedType ? 0 : std::max(0, typeIndex));
+    m_partNumber->clear();
+    m_article->clear();
+    m_articleStatus->clear();
+    m_form->setRowVisible(m_article, false);
+    m_articleStatus->hide();
 
     if (single) {
         const calc::WireDiameter od = calc::wireOuterDiameter(library, first);
         const WireType *type = library.wireType(first.wireTypeId);
-        QString text = formatLength(od.odMm, h.info.units);
-        if (od.estimated)
-            text += QLatin1Char(' ') + tr("(estimated from the gauge; add this type and gauge to the parts library)");
+        if (type)
+            m_partNumber->setText(type->extra.value(u"orderingDesignation").toString());
+        if (!selectedFamily.isEmpty()) {
+            const auto matches = matchingWireArticles(library, first);
+            if (matches.size() > 1) {
+                m_article->addItem(tr("Choose an exact article"), QString());
+                for (const auto *match : matches)
+                    m_article->addItem(match->name, match->id);
+                m_article->setCurrentIndex(std::max(0, m_article->findData(first.wireTypeId)));
+                m_form->setRowVisible(m_article, true);
+            } else if (!type) {
+                m_articleStatus->setText(tr("No exact listed combination for this family, gauge and colors."));
+                m_articleStatus->show();
+            }
+        }
+        const bool familyEstimate = type && type->extra.value(u"familyOdEstimate").toBool();
+        QString text = type && !m_partNumber->text().isEmpty()
+            ? tr("%1 mm (%2 in)").arg(QLocale().toString(od.odMm, 'g', 8),
+                                     QLocale().toString(od.odMm / 25.4, 'f', 3))
+            : formatLength(od.odMm, h.info.units);
+        if (familyEstimate)
+            text += QLatin1Char(' ') + tr("(family estimate)");
+        else if (od.estimated)
+            text += QLatin1Char(' ') + tr("(estimated from gauge)");
         else if (type && type->approximate)
             text += QLatin1Char(' ') + tr("(approximate library value)");
         m_outerDiameter->setText(text);
@@ -355,7 +593,8 @@ void WirePanel::rememberStyle()
     if (wires.empty())
         return;
     const Wire &w = wires.front();
-    m_document->setWireStyle({w.baseColor, w.stripeColor, w.gauge, w.wireTypeId});
+    m_document->setWireStyle({w.baseColor, w.stripeColor, w.gauge, w.wireTypeId,
+                              selectedWireFamily(m_document->model()->library(), w)});
 }
 
 // ---- FreeEndEditor -----------------------------------------------------------------
@@ -387,6 +626,9 @@ FreeEndEditor::FreeEndEditor(Document *document, QWidget *parent)
     , m_document(document)
     , m_kind(new QComboBox(this))
     , m_terminal(new QLineEdit(this))
+    , m_catalogTerminal(new QPushButton(tr("Choose Ring Terminal from Catalog…"), this))
+    , m_studSize(new QComboBox(this))
+    , m_requiredCurrent(new QDoubleSpinBox(this))
     , m_label(new QLineEdit(this))
     , m_symbol(symbolCombo(this))
 {
@@ -399,11 +641,27 @@ FreeEndEditor::FreeEndEditor(Document *document, QWidget *parent)
     form->setContentsMargins(0, 0, 0, 0);
     form->addRow(tr("End type:"), m_kind);
     form->addRow(tr("Terminal P/N:"), m_terminal);
+    m_studSize->setEditable(true);
+    m_studSize->addItems({QString(),QStringLiteral("#6"),QStringLiteral("#8"),QStringLiteral("#10"),QStringLiteral("M4"),
+        QStringLiteral("M5"),QStringLiteral("M6"),QStringLiteral("M8"),QStringLiteral("M10")});
+    m_studSize->setAccessibleName(tr("Required stud size"));
+    m_requiredCurrent->setRange(0,10000);
+    m_requiredCurrent->setSuffix(tr(" A"));
+    m_requiredCurrent->setSpecialValueText(tr("Unknown"));
+    m_requiredCurrent->setAccessibleName(tr("Required terminal current"));
+    form->addRow(tr("Stud size:"),m_studSize);
+    form->addRow(tr("Current:"),m_requiredCurrent);
+    form->addRow(m_catalogTerminal);
+    connect(m_studSize,&QComboBox::activated,this,&FreeEndEditor::commit);
+    connect(m_studSize->lineEdit(),&QLineEdit::editingFinished,this,&FreeEndEditor::commit);
+    connect(m_requiredCurrent,&QDoubleSpinBox::editingFinished,this,&FreeEndEditor::commit);
     form->addRow(tr("Label:"), m_label);
     form->addRow(tr("Symbol:"), m_symbol);
     connect(m_kind, &QComboBox::activated, this, &FreeEndEditor::commit);
     connect(m_symbol, &QComboBox::activated, this, &FreeEndEditor::commit);
     connect(m_terminal, &QLineEdit::editingFinished, this, &FreeEndEditor::commit);
+    connect(m_catalogTerminal, &QPushButton::clicked, this, &FreeEndEditor::chooseRingTerminal);
+    connect(document->model(), &HarnessModel::libraryChanged, this, &FreeEndEditor::refresh);
     connect(m_label, &QLineEdit::editingFinished, this, &FreeEndEditor::commit);
     connect(document->model(), &HarnessModel::entityChanged, this, [this](EntityKind kind, const QString &id) {
         if (kind == EntityKind::FreeEnd && id == m_id)
@@ -425,6 +683,16 @@ void FreeEndEditor::refresh()
     const QSignalBlocker b1(m_kind), b2(m_terminal), b3(m_label), b4(m_symbol);
     m_kind->setCurrentIndex(m_kind->findData(int(f->kind)));
     m_terminal->setText(f->terminalPartNumber);
+    const QSignalBlocker studBlock(m_studSize),currentBlock(m_requiredCurrent);
+    m_studSize->setCurrentText(f->extra.value(u"studSize").toString());
+    m_requiredCurrent->setValue(f->extra.value(u"requiredCurrentA").toDouble());
+    const bool ring=f->kind==FreeEndKind::RingTerminal||f->kind==FreeEndKind::Eyelet;
+    if(auto *form=qobject_cast<QFormLayout*>(layout())){
+        form->setRowVisible(m_studSize,ring);
+        form->setRowVisible(m_requiredCurrent,ring);
+    }
+    m_catalogTerminal->setVisible(f->kind == FreeEndKind::RingTerminal || f->kind == FreeEndKind::Eyelet);
+    m_catalogTerminal->setEnabled(!catalogRingTerminals(m_document->model()->library()).empty());
     m_label->setText(f->label);
     m_symbol->setCurrentIndex(m_symbol->findData(int(f->symbol)));
 }
@@ -437,9 +705,41 @@ void FreeEndEditor::commit()
     FreeEnd updated = *current;
     updated.kind = FreeEndKind(m_kind->currentData().toInt());
     updated.terminalPartNumber = m_terminal->text();
+    if(m_studSize->currentText().trimmed().isEmpty())updated.extra.remove(u"studSize");
+    else updated.extra[u"studSize"]=m_studSize->currentText().trimmed();
+    if(m_requiredCurrent->value()>0)updated.extra[u"requiredCurrentA"]=m_requiredCurrent->value();
+    else updated.extra.remove(u"requiredCurrentA");
+    if (updated.terminalPartNumber != current->terminalPartNumber
+        || (updated.kind != FreeEndKind::RingTerminal && updated.kind != FreeEndKind::Eyelet))
+        updated.extra.remove(u"catalogRef");
     updated.label = m_label->text();
     updated.symbol = SchematicSymbol(m_symbol->currentData().toInt());
     if (auto command = updateFreeEnd(m_document->model(), updated, tr("Edit free end")))
+        m_document->undoStack()->push(command.release());
+}
+
+void FreeEndEditor::chooseRingTerminal()
+{
+    auto *model = m_document->model();
+    const FreeEnd *current = model->find<FreeEnd>(m_id);
+    const auto choices = catalogRingTerminals(model->library());
+    if (!current || choices.empty())
+        return;
+    const FreeEnd before=*current;
+    std::vector<const Wire*> wires;
+    const auto &h=model->harness();
+    const auto ids=wiresOnFreeEnd(h,before.id);
+    for(const auto &wire:h.wires)if(std::find(ids.begin(),ids.end(),wire.id)!=ids.end())wires.push_back(&wire);
+    const auto chosen=chooseCrimpCandidate(this,model->library(),choices,wires,before.extra.value(u"studSize").toString(),
+        before.extra.value(u"requiredCurrentA").toDouble(),before.extra.value(u"catalogRef").toString(),false);
+    current=model->find<FreeEnd>(before.id);
+    if(!chosen||!current||*current!=before)return;
+    const auto *part=catalogPartByReference(model->library(),*chosen);
+    if(!part)return;
+    FreeEnd updated=before;
+    updated.terminalPartNumber=part->value(u"partNumber").toString();
+    updated.extra[u"catalogRef"]=*chosen;
+    if (auto command = updateFreeEnd(model, updated, tr("Select catalog ring terminal")))
         m_document->undoStack()->push(command.release());
 }
 
@@ -450,15 +750,19 @@ SplicePanel::SplicePanel(Document *document, QWidget *parent)
     , m_document(document)
     , m_label(new QLineEdit(this))
     , m_partNumber(new QLineEdit(this))
+    , m_catalog(new QPushButton(tr("Choose Splice from Catalog…"), this))
     , m_symbol(symbolCombo(this))
 {
     auto *form = new QFormLayout(this);
     form->addRow(tr("&Label:"), m_label);
     form->addRow(tr("&Part number:"), m_partNumber);
+    form->addRow(QString(), m_catalog);
     form->addRow(tr("S&ymbol:"), m_symbol);
     connect(m_symbol, &QComboBox::activated, this, &SplicePanel::commit);
     connect(m_label, &QLineEdit::editingFinished, this, &SplicePanel::commit);
     connect(m_partNumber, &QLineEdit::editingFinished, this, &SplicePanel::commit);
+    connect(m_catalog, &QPushButton::clicked, this, &SplicePanel::chooseSplice);
+    connect(document->model(), &HarnessModel::libraryChanged, this, &SplicePanel::refresh);
     connect(document->model(), &HarnessModel::entityChanged, this, [this](EntityKind kind, const QString &id) {
         if (kind == EntityKind::Splice && id == m_id)
             refresh();
@@ -479,6 +783,7 @@ void SplicePanel::refresh()
     const QSignalBlocker b1(m_label), b2(m_partNumber), b3(m_symbol);
     m_label->setText(s->label);
     m_partNumber->setText(s->partNumber);
+    m_catalog->setEnabled(!catalogSpliceParts(m_document->model()->library()).empty());
     m_symbol->setCurrentIndex(m_symbol->findData(int(s->symbol)));
 }
 
@@ -490,10 +795,38 @@ void SplicePanel::commit()
     Splice updated = *current;
     updated.label = m_label->text();
     updated.partNumber = m_partNumber->text();
+    if (updated.partNumber != current->partNumber)
+        updated.extra.remove(u"catalogRef");
     updated.symbol = SchematicSymbol(m_symbol->currentData().toInt());
     if (updated != *current)
         m_document->undoStack()->push(
             new UpdateEntityCommand<Splice>(m_document->model(), updated, tr("Edit splice")));
+}
+
+void SplicePanel::chooseSplice()
+{
+    auto *model = m_document->model();
+    const auto *splice = model->find<Splice>(m_id);
+    if (!splice)
+        return;
+    const Splice before = *splice;
+    const auto &h=model->harness();
+    const auto ids=wiresOnSplice(h,before.id);
+    std::vector<const Wire*> wires;
+    for(const auto &wire:h.wires)if(std::find(ids.begin(),ids.end(),wire.id)!=ids.end())wires.push_back(&wire);
+    const auto chosen=chooseCrimpCandidate(this,model->library(),catalogSpliceParts(model->library()),wires,{},
+        before.extra.value(u"requiredCurrentA").toDouble(),before.extra.value(u"catalogRef").toString(),true);
+    const auto *current = model->find<Splice>(before.id);
+    if (!chosen || !current || *current != before)
+        return;
+    const auto *part = catalogPartByReference(model->library(), *chosen);
+    if (!part)
+        return;
+    Splice updated = before;
+    updated.partNumber = part->value(u"partNumber").toString();
+    updated.extra[u"catalogRef"] = *chosen;
+    if (updated != before)
+        m_document->undoStack()->push(new UpdateEntityCommand<Splice>(model, updated, tr("Select catalog splice")));
 }
 
 } // namespace tbh::app

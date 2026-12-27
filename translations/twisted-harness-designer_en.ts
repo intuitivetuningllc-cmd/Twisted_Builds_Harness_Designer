@@ -21,6 +21,58 @@
     </message>
 </context>
 <context>
+    <name>tbh::app::BundlePreview</name>
+    <message numerus="yes">
+        <source>%n wire(s) require confirmed insulated outside diameters</source>
+        <translation>
+            <numerusform>%n wire requires a confirmed insulated outside diameter</numerusform>
+            <numerusform>%n wires require confirmed insulated outside diameters</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n cable(s) have split routing</source>
+        <translation>
+            <numerusform>%n cable has split routing</numerusform>
+            <numerusform>%n cables have split routing</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n segment(s) have inconsistent physical length</source>
+        <translation>
+            <numerusform>%n segment has inconsistent physical length</numerusform>
+            <numerusform>%n segments have inconsistent physical lengths</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n circuit(s) have unresolved routes</source>
+        <translation>
+            <numerusform>%n circuit has an unresolved route</numerusform>
+            <numerusform>%n circuits have unresolved routes</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n cable group(s) require geometry review</source>
+        <translation>
+            <numerusform>%n cable group requires geometry review</numerusform>
+            <numerusform>%n cable groups require geometry review</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n circuit(s) require separation review</source>
+        <translation>
+            <numerusform>%n circuit requires separation review</numerusform>
+            <numerusform>%n circuits require separation review</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n other engineering check(s)</source>
+        <translation>
+            <numerusform>%n other engineering check</numerusform>
+            <numerusform>%n other engineering checks</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>tbh::app::ConnectorEdits</name>
     <message numerus="yes">
         <location filename="../src/app/ui/ConnectorEdits.cpp" line="41"/>

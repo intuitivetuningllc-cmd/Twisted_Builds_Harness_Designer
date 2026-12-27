@@ -130,6 +130,7 @@ std::vector<PinoutTable> pinoutTables(const Harness &harness)
             for (size_t i = before; i < table.rows.size(); ++i) {
                 table.rows[i].pin = p.label;
                 table.rows[i].circuit = p.circuitText;
+                table.rows[i].baseFunction = p.baseFunction;
                 table.rows[i].cavityPlug = p.isCavityPlug;
                 table.rows[i].plugPartNumber = p.plugPartNumber;
             }

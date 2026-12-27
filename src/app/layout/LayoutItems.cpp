@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "layout/LayoutItems.h"
+#include "calc/LayoutGeometry.h"
+#include "calc/Protection.h"
 
 #include "layout/LayoutScene.h"
 #include "ui/CanvasView.h"
+#include "ui/LabelText.h"
 #include "ui/Twist.h"
 
 #include <QApplication>
@@ -142,10 +145,7 @@ std::vector<AlongPoint> densePoints(const std::vector<std::pair<QPointF, QPointF
 
 QPointF bendControlPoint(const QPointF &a, const QPointF &b, const std::optional<QPointF> &bend)
 {
-    if (!bend)
-        return (a + b) / 2;
-    const QPointF d = b - a;
-    return a + bend->x() * d + bend->y() * QPointF(-d.y(), d.x());
+    return calc::layoutControlPoint(a, b, bend);
 }
 
 std::optional<QPointF> bendThroughMidpoint(const QPointF &a, const QPointF &b, const QPointF &midpoint)
@@ -160,35 +160,17 @@ std::optional<QPointF> bendThroughMidpoint(const QPointF &a, const QPointF &b, c
     return QPointF((v.x() * d.x() + v.y() * d.y()) / lengthSquared, (v.x() * n.x() + v.y() * n.y()) / lengthSquared);
 }
 
-namespace {
-
-// Inverse of bendControlPoint() for a curve with control point `c`.
-std::optional<QPointF> bendFromControl(const QPointF &a, const QPointF &b, const QPointF &c)
-{
-    const QPointF d = b - a;
-    const qreal lengthSquared = d.x() * d.x() + d.y() * d.y();
-    if (lengthSquared < 1e-6)
-        return std::nullopt;
-    const QPointF v = c - a;
-    const QPointF n(-d.y(), d.x());
-    return QPointF((v.x() * d.x() + v.y() * d.y()) / lengthSquared, (v.x() * n.x() + v.y() * n.y()) / lengthSquared);
-}
-
-} // namespace
-
 SegmentSplit splitNear(const QPointF &a, const QPointF &b, const std::optional<QPointF> &bend,
                        const QPointF &scenePos)
 {
     const QPointF c = bendControlPoint(a, b, bend);
     auto at = [&](qreal u) { return (1 - u) * (1 - u) * a + 2 * (1 - u) * u * c + u * u * b; };
-    // Sample the curve: nearest sample to the drop, and drawn length up to each sample.
+    // Find the closest sample to the drop. The split's length uses the exact curve.
     constexpr int kSteps = 200;
-    std::vector<qreal> lengthTo(kSteps + 1, 0.0);
     int nearest = 0;
     qreal nearestDistance = QLineF(at(0), scenePos).length();
     for (int i = 1; i <= kSteps; ++i) {
         const QPointF p = at(qreal(i) / kSteps);
-        lengthTo[size_t(i)] = lengthTo[size_t(i - 1)] + QLineF(at(qreal(i - 1) / kSteps), p).length();
         const qreal distance = QLineF(p, scenePos).length();
         if (distance < nearestDistance) {
             nearest = i;
@@ -198,21 +180,21 @@ SegmentSplit splitNear(const QPointF &a, const QPointF &b, const std::optional<Q
     const int lo = kSteps / 20;
     nearest = std::clamp(nearest, lo, kSteps - lo);
     const qreal u = qreal(nearest) / kSteps;
-    SegmentSplit split = splitAt(a, b, bend, u);
-    split.fraction = lengthTo.back() > 1e-6 ? lengthTo[size_t(nearest)] / lengthTo.back() : u;
-    return split;
+    const double length = calc::layoutLength(a, b, bend);
+    return splitAt(a, b, bend, length > 0 ? calc::layoutLength(a, b, bend, u) / length : u);
 }
 
-SegmentSplit splitAt(const QPointF &a, const QPointF &b, const std::optional<QPointF> &bend, qreal u)
+SegmentSplit splitAt(const QPointF &a, const QPointF &b, const std::optional<QPointF> &bend, qreal fraction)
 {
     const QPointF c = bendControlPoint(a, b, bend);
+    const double u = calc::layoutParameter(a, b, bend, fraction);
     SegmentSplit split;
     split.point = (1 - u) * (1 - u) * a + 2 * (1 - u) * u * c + u * u * b;
-    split.fraction = u;
+    split.fraction = fraction;
     if (bend) {
         // de Casteljau: the halves of a quadratic Bezier at u.
-        split.bendA = bendFromControl(a, split.point, a + u * (c - a));
-        split.bendB = bendFromControl(split.point, b, c + u * (b - c));
+        split.bendA = calc::layoutBendFromControl(a, split.point, a + u * (c - a));
+        split.bendB = calc::layoutBendFromControl(split.point, b, c + u * (b - c));
     }
     return split;
 }
@@ -325,6 +307,7 @@ void LayoutNodeItem::setNode(const LayoutNode &node, const QString &label)
     m_node = node;
     m_label = label;
     m_labelWidth = QFontMetricsF(nodeFont()).horizontalAdvance(displayLabel()) + 4;
+    setFlag(ItemIsMovable, !calc::layoutPositionLocked(node));
     if (pos() != node.position)
         setPos(node.position);
     update();
@@ -365,7 +348,8 @@ bool LayoutNodeItem::hasIcon() const
 
 QTransform LayoutNodeItem::facingTransform() const
 {
-    return QTransform().rotate(90.0 * m_facing);
+    const int degrees = m_node.type == LayoutNodeType::Connector ? m_node.extra.value(u"rotationDegrees").toInt() : 0;
+    return QTransform().rotate(90.0 * m_facing + degrees);
 }
 
 qreal LayoutNodeItem::iconReach() const
@@ -427,6 +411,12 @@ void LayoutNodeItem::setStubHovered(bool on)
     update();
 }
 
+int LayoutNodeItem::labelFacing() const
+{
+    const int degrees = m_node.type == LayoutNodeType::Connector ? m_node.extra.value(u"rotationDegrees").toInt() : 0;
+    return (m_facing + qRound(degrees / 90.0) + 4) % 4;
+}
+
 QRectF LayoutNodeItem::labelRect() const
 {
     if (m_node.type == LayoutNodeType::Branch)
@@ -434,7 +424,7 @@ QRectF LayoutNodeItem::labelRect() const
     const qreal width = std::max({m_labelWidth, m_subLabelWidth, 20.0});
     const qreal height = (1 + subLabelLines().size()) * kLabelHeight;
     const qreal d = (hasIcon() ? iconReach() : kRadius) + kLabelGap;
-    switch (hasIcon() ? m_facing : 2) {
+    switch (hasIcon() ? labelFacing() : 2) {
     case 1:
         return QRectF(d, -height / 2, width, height);
     case 2:
@@ -561,9 +551,9 @@ void LayoutNodeItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, 
         painter->setPen(unassigned ? mix(text, base, 0.5) : text);
         const QRectF r = labelRect();
         Qt::Alignment align = Qt::AlignVCenter | Qt::AlignHCenter;
-        if (hasIcon() && m_facing == 1)
+        if (hasIcon() && labelFacing() == 1)
             align = Qt::AlignVCenter | Qt::AlignLeft;
-        else if (hasIcon() && m_facing == 3)
+        else if (hasIcon() && labelFacing() == 3)
             align = Qt::AlignVCenter | Qt::AlignRight;
         if (m_subLabel.isEmpty()) {
             painter->drawText(r, align, label);
@@ -582,7 +572,7 @@ void LayoutNodeItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, 
 QVariant LayoutNodeItem::itemChange(GraphicsItemChange change, const QVariant &value)
 {
     auto *layout = qobject_cast<LayoutScene *>(scene());
-    if (change == ItemPositionChange && layout && layout->snapToGrid())
+    if (change == ItemPositionChange && layout && value.toPointF() != m_node.position && layout->snapToGrid())
         return snapToCanvasGrid(value.toPointF());
     if (change == ItemPositionHasChanged && layout)
         layout->nodeMoved(this);
@@ -651,7 +641,8 @@ qreal LayoutSegmentItem::parameterNear(const QPointF &scenePos) const
                 best = u;
         }
     }
-    return best;
+    const double length = calc::layoutLength(m_a, m_b, m_segment.bend);
+    return length > 0 ? calc::layoutLength(m_a, m_b, m_segment.bend, best) / length : best;
 }
 
 std::vector<std::pair<QPointF, QPointF>> LayoutSegmentItem::samples() const
@@ -695,6 +686,14 @@ void LayoutSegmentItem::setCaption(const QString &lengthText, const QString &det
     m_detailWidth = m_detailText.isEmpty() ? 0 : QFontMetricsF(captionFont(false)).horizontalAdvance(m_detailText) + 6;
 }
 
+void LayoutSegmentItem::setCaptionOffset(qreal offset)
+{
+    if (m_captionOffset == offset) return;
+    prepareGeometryChange();
+    m_captionOffset = offset;
+    update();
+}
+
 void LayoutSegmentItem::setWires(std::vector<WireStripe> wires)
 {
     if (wires == m_wires)
@@ -716,7 +715,7 @@ QPolygonF LayoutSegmentItem::labelPolygon() const
     // Text frame: x along the line, rotated so the text reads left to right (or bottom to
     // top for a vertical line); the caption sits on the frame's -y side of the line.
     const qreal width = m_lengthWidth + m_detailWidth;
-    const qreal bottom = -(lineWidth() / 2 + kCaptionGap);
+    const qreal bottom = -(lineWidth() / 2 + kCaptionGap) + m_captionOffset;
     const QRectF local(-width / 2, bottom - kCaptionHeight, width, kCaptionHeight);
     return captionTransform().map(QPolygonF(local));
 }
@@ -835,6 +834,40 @@ void LayoutSegmentItem::paint(QPainter *painter, const QStyleOptionGraphicsItem 
             i += count;
         }
     }
+    if (!noLength) {
+        size_t index = 0;
+        for (const auto &layer : m_segment.protectionLayers) {
+            const QColor color = QColor::fromHsv(int((185 + 67 * index++) % 360), 175, 208);
+            const auto interval = calc::protectionCoverage(layer, m_segment.lengthMm);
+            if (!layer.visible || interval.lengthMm() <= 0)
+                continue;
+            const qreal drawLength = centerLine.length();
+            if (drawLength <= 0)
+                break;
+            // Physical coverage offsets are fractions of drawn arc length, also on a curve.
+            const auto parameter = [&](double mm) {
+                return centerLine.percentAtLength(drawLength * mm / m_segment.lengthMm);
+            };
+            const double pitch = width / 2 + 3 + double(index % 3) * 2;
+            QPolygonF overlay;
+            constexpr int steps = 24;
+            for (int k = 0; k <= steps; ++k) {
+                QPointF tangent;
+                const double offset = interval.startMm + interval.lengthMm() * k / steps;
+                const QPointF point = pointAt(parameter(offset), &tangent);
+                overlay.append(point + QPointF(-tangent.y(), tangent.x()) * pitch);
+            }
+            painter->setPen(QPen(color, 1.8, Qt::DashLine, Qt::FlatCap));
+            painter->drawPolyline(overlay);
+            painter->setPen(QPen(color, 2));
+            for (double offset : {interval.startMm, interval.endMm}) {
+                QPointF tangent;
+                const QPointF point = pointAt(parameter(offset), &tangent);
+                const QPointF normal(-tangent.y(), tangent.x());
+                painter->drawLine(point + normal * (pitch - 3), point + normal * (pitch + 3));
+            }
+        }
+    }
     if (isSelected()) {
         // Bend handle: drag to curve the segment.
         painter->setPen(QPen(text, 1.5));
@@ -846,7 +879,12 @@ void LayoutSegmentItem::paint(QPainter *painter, const QStyleOptionGraphicsItem 
     painter->save();
     painter->setTransform(captionTransform(), true);
     const qreal total = m_lengthWidth + m_detailWidth;
-    const qreal bottom = -(width / 2 + kCaptionGap);
+    const qreal bottom = -(width / 2 + kCaptionGap) + m_captionOffset;
+    if (m_captionOffset != 0) {
+        painter->setPen(QPen(text, 0.8));
+        const qreal edge = m_captionOffset < 0 ? bottom : bottom - kCaptionHeight;
+        painter->drawLine(QPointF(0, 0), QPointF(0, edge));
+    }
     const QRectF lengthRect(-total / 2, bottom - kCaptionHeight, m_lengthWidth + 1, kCaptionHeight);
     painter->setFont(captionFont(true));
     painter->setPen(noLength ? warning : text);
@@ -911,9 +949,12 @@ void LayoutAccessoryItem::layoutTag()
     QPointF normal(-m_tangent.y(), m_tangent.x());
     if (normal.y() < 0 || (std::abs(normal.y()) < 1e-6 && normal.x() < 0))
         normal = -normal;
-    const QFontMetricsF metrics(captionFont(false));
-    const QSizeF size(std::min(metrics.horizontalAdvance(tagText()), 160.0) + 10, kCaptionHeight + 2);
-    const QPointF anchor = normal * (m_lineWidth / 2 + kTagGap + size.height() / 2);
+    const HardLineLayout text(tagText(), captionFont(false));
+    const QSizeF size = text.size() + QSizeF(10, 6);
+    // Project the whole rectangular tag onto the normal so even a tall or wide
+    // multiline tag stays clear of its own bundle, including vertical branches.
+    const qreal halfExtent = (std::abs(normal.x()) * size.width() + std::abs(normal.y()) * size.height()) / 2;
+    const QPointF anchor = normal * (m_lineWidth / 2 + kTagGap + halfExtent);
     m_tag = QRectF(anchor - QPointF(size.width() / 2, size.height() / 2), size);
 }
 
@@ -981,13 +1022,15 @@ void LayoutAccessoryItem::paint(QPainter *painter, const QStyleOptionGraphicsIte
     const qreal tagLength = std::hypot(tagCenter.x(), tagCenter.y());
     if (tagLength > 1e-6) {
         const QPointF unit = tagCenter / tagLength;
-        painter->drawLine(unit * (m_lineWidth / 2 + 2), unit * (tagLength - m_tag.height() / 2));
+        const qreal reach = std::min(
+            std::abs(unit.x()) > 1e-6 ? m_tag.width() / (2 * std::abs(unit.x())) : tagLength,
+            std::abs(unit.y()) > 1e-6 ? m_tag.height() / (2 * std::abs(unit.y())) : tagLength);
+        painter->drawLine(unit * (m_lineWidth / 2 + 2), unit * (tagLength - reach));
     }
     painter->drawRect(m_tag);
     painter->setFont(captionFont(false));
-    const QFontMetricsF metrics(captionFont(false));
-    painter->drawText(m_tag, Qt::AlignCenter,
-                      metrics.elidedText(tagText(), Qt::ElideRight, m_tag.width() - 6));
+    const HardLineLayout textLayout(tagText(), captionFont(false));
+    textLayout.draw(*painter, m_tag.topLeft() + QPointF(5, 3));
 }
 
 } // namespace tbh::app
