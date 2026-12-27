@@ -1,12 +1,54 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "model/HarnessModel.h"
 
+#include "io/CatalogCsv.h"
 #include "model/Library.h"
+
+#include <QHash>
+#include <QSet>
 
 #include <algorithm>
 
 namespace tbh {
 
+namespace {
+
+Library effectiveLibrary(const Library &user, const Harness &harness)
+{
+    const auto &project = harness.library;
+    Library resolved = mergeLibraries(user, project);
+    QHash<QString, const QJsonObject *> pinned;
+    for (const auto &part : project.catalogParts)
+        pinned.insert(catalogReference(part), &part);
+    for (auto &part : resolved.catalogParts) {
+        if (const auto *snapshot = pinned.value(catalogReference(part)))
+            part = *snapshot;
+        part = io::catalog::withUserLabel(user, std::move(part));
+    }
+    addCatalogSelectorParts(resolved);
+    // The original native seed (0b0fa30:resources/default-library/library.json).
+    // Recover only a referenced, absent generic record; never infer a manufacturer
+    // or overwrite an embedded/user record, and never add it to the user library.
+    const QString legacy = QStringLiteral("seed-hs2-1-2");
+    bool referenced = false;
+    for (const auto &s : harness.layoutSegments) {
+        referenced |= s.sleevingId == legacy;
+        for (const auto &layer : s.protectionLayers)
+            referenced |= layer.sleevingId == legacy;
+    }
+    for (const auto &a : harness.accessories)
+        referenced |= a.coverSleevingId == legacy;
+    if (referenced && !resolved.sleeving(legacy)) {
+        Sleeving seed{legacy, QStringLiteral("Heat shrink 2:1"), SleevingKind::HeatShrink,
+                      QStringLiteral("1/2 in"), 12.7, 6.35, true, {}};
+        seed.extra.insert(QStringLiteral("legacySeedSource"),
+                          QStringLiteral("0b0fa30:resources/default-library/library.json"));
+        resolved.sleevings.push_back(seed);
+    }
+    return resolved;
+}
+
+} // namespace
 
 template<>
 std::vector<Connector> &HarnessModel::items<Connector>() { return m_harness.connectors; }
@@ -57,14 +99,29 @@ HarnessModel::HarnessModel(QObject *parent)
 void HarnessModel::reset(Harness harness)
 {
     m_harness = std::move(harness);
-    m_library = mergeLibraries(m_userLibrary, m_harness.library);
+    m_library = effectiveLibrary(m_userLibrary, m_harness);
     emit harnessReset();
 }
 
 void HarnessModel::setUserLibrary(Library library)
 {
+    // Keep source data for selected parts if a subsequent catalog edit removes them.
+    Library snapshot = usedLibraryEntries(m_harness, m_library);
+    QSet<QString> incoming;
+    for (const auto &record : library.catalogParts)
+        incoming.insert(catalogReference(record));
+    std::erase_if(snapshot.catalogParts, [&](const auto &record) { return incoming.contains(catalogReference(record)); });
+    const auto stillAvailable = [&](const auto &part) {
+        const QString ref = part.extra.value(u"catalogRef").toString();
+        return ref.isEmpty() || incoming.contains(ref);
+    };
+    std::erase_if(snapshot.wireTypes, stillAvailable);
+    std::erase_if(snapshot.sleevings, stillAvailable);
+    std::erase_if(snapshot.connectorParts, stillAvailable);
+    std::erase_if(snapshot.pinParts, stillAvailable);
+    m_harness.library = mergeLibraries(m_harness.library, snapshot);
     m_userLibrary = std::move(library);
-    m_library = mergeLibraries(m_userLibrary, m_harness.library);
+    m_library = effectiveLibrary(m_userLibrary, m_harness);
     emit libraryChanged();
 }
 

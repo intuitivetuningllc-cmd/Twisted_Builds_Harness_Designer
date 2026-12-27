@@ -1,9 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "layout/LayoutView.h"
+#include "ui/ProtectionDialog.h"
+#include "ui/ConnectorPreview.h"
+#include "ui/LabelText.h"
+#include "ui/LabelSizingDialog.h"
+#include "calc/LabelFit.h"
 
 #include "Document.h"
 #include "SelectionModel.h"
 #include "calc/WireLength.h"
+#include "calc/LayoutGeometry.h"
 #include "commands/EditOps.h"
 #include "commands/EntityCommands.h"
 #include "layout/LayoutScene.h"
@@ -12,12 +18,17 @@
 
 #include <QApplication>
 #include <QGraphicsLineItem>
+#include <QDialog>
+#include <QDialogButtonBox>
 #include <QLineF>
 #include <QKeyEvent>
 #include <QLabel>
 #include <QListWidget>
 #include <QMenu>
+#include <QMessageBox>
 #include <QContextMenuEvent>
+#include <QHelpEvent>
+#include <QToolTip>
 #include <QPushButton>
 #include <QSplitter>
 #include <QTimer>
@@ -211,7 +222,42 @@ void LayoutView::straightenSegment(const QString &segmentId)
         return;
     LayoutSegment updated = *current;
     updated.bend.reset();
-    m_document->undoStack()->push(new UpdateEntityCommand<LayoutSegment>(model, updated, tr("Straighten segment")));
+    applySegmentGeometry(updated, tr("Straighten segment"));
+}
+
+bool LayoutView::applySegmentGeometry(LayoutSegment updated, const QString &text)
+{
+    QString error;
+    auto command = editLayoutSegmentGeometry(m_document->model(), updated, text, error);
+    if (!command) {
+        if (!error.isEmpty())
+            emit statusMessage(error);
+        return false;
+    }
+    m_document->undoStack()->push(command.release());
+    return true;
+}
+
+void LayoutView::repairSegmentGeometry(const QString &segmentId)
+{
+    const auto *item = m_scene->segmentItem(segmentId);
+    if (!item || item->segment().lengthMm <= 0)
+        return;
+    const double measured = calc::layoutLength(item->endA(), item->endB(), item->segment().bend);
+    const double target = item->segment().lengthMm;
+    QString error;
+    auto command = editLayoutSegmentGeometry(m_document->model(), item->segment(),
+                                              tr("Repair layout geometry"), error, true);
+    if (!command) {
+        emit statusMessage(error.isEmpty() ? tr("The measured length already matches the specified length.") : error);
+        return;
+    }
+    if (QMessageBox::question(this, tr("Review layout geometry"),
+            tr("The centerline measures %1 mm. The specified length is %2 mm. "
+               "Applying this change will move %n layout point(s) while preserving the lengths of adjacent segments.",
+               nullptr, command->childCount()).arg(measured, 0, 'f', 2).arg(target, 0, 'f', 2),
+            QMessageBox::Apply | QMessageBox::Cancel, QMessageBox::Cancel) == QMessageBox::Apply)
+        m_document->undoStack()->push(command.release());
 }
 
 void LayoutView::deleteSelection()
@@ -250,6 +296,16 @@ QString LayoutView::addAccessory(const QString &segmentId, double offsetMm, Acce
     HarnessModel *model = m_document->model();
     if (!model->find<LayoutSegment>(segmentId))
         return {};
+    if (kind == AccessoryKind::Label) {
+        beginTextEdit(); // preserve the current zoom/overview during the modal draft
+        const QString id = addLabelAndCover(m_document, segmentId, offsetMm, this);
+        if (!id.isEmpty()) {
+            Selection selection;
+            selection.accessories.insert(id);
+            m_selection->setSelection(selection);
+        }
+        return id;
+    }
     LayoutAccessory accessory;
     accessory.id = newId();
     accessory.kind = kind;
@@ -269,8 +325,6 @@ QString LayoutView::addAccessory(const QString &segmentId, double offsetMm, Acce
     Selection selection;
     selection.accessories.insert(id);
     m_selection->setSelection(selection);
-    if (kind == AccessoryKind::Label)
-        editAccessoryText(id);
     return id;
 }
 
@@ -295,17 +349,9 @@ void LayoutView::editAccessoryText(const QString &accessoryId)
     const LayoutAccessory *accessory = m_document->model()->find<LayoutAccessory>(accessoryId);
     if (!item || !accessory || accessory->kind != AccessoryKind::Label)
         return;
-    QRectF rect = item->mapRectToScene(item->tagRect());
-    rect.setWidth(std::max(rect.width(), 120.0));
-    editText(rect, accessory->text, [this, accessoryId](const QString &text, Nav) {
-        HarnessModel *model = m_document->model();
-        const LayoutAccessory *current = model->find<LayoutAccessory>(accessoryId);
-        if (!current || current->text == text.trimmed())
-            return;
-        LayoutAccessory updated = *current;
-        updated.text = text.trimmed();
-        m_document->undoStack()->push(new UpdateEntityCommand<LayoutAccessory>(model, updated, tr("Edit label text")));
-    });
+    beginTextEdit();
+    sizeLabelAndCover(m_document, accessoryId, this);
+    setFocus(Qt::OtherFocusReason);
 }
 
 void LayoutView::selectAll()
@@ -348,8 +394,7 @@ void LayoutView::editSegmentLength(const QString &segmentId)
                  if (value == formatLength(current->lengthMm, units, false))
                      return;
                  updated.lengthMm = *mm;
-                 m_document->undoStack()->push(
-                     new UpdateEntityCommand<LayoutSegment>(model, updated, tr("Set segment length")));
+                 applySegmentGeometry(updated, tr("Set segment length"));
              });
 }
 
@@ -360,6 +405,10 @@ bool LayoutView::placeSpliceAlongLoom(const QString &stubId, double distanceMm)
     const LayoutSegment *stub = model->find<LayoutSegment>(stubId);
     if (!position || !stub)
         return false;
+    if (!stub->protectionLayers.empty()) {
+        emit statusMessage(tr("This move would remove a segment with protection layers."));
+        return false;
+    }
     const QString spliceNodeId = spliceOfStub(model->harness(), stubId);
     if (!position->atNodeId.isEmpty())
         return placeSpliceOnPoint(spliceNodeId, position->atNodeId);
@@ -370,7 +419,7 @@ bool LayoutView::placeSpliceAlongLoom(const QString &stubId, double distanceMm)
     // The drawing is not to scale: keep the splice clear of the loom's ends.
     const double fromA = position->fromNodeA ? position->offsetMm / loom->lengthMm
                                              : 1 - position->offsetMm / loom->lengthMm;
-    const SegmentSplit split = splitAt(loomItem->endA(), loomItem->endB(), loom->bend, std::clamp(fromA, 0.2, 0.8));
+    const SegmentSplit split = splitAt(loomItem->endA(), loomItem->endB(), loom->bend, fromA);
     const QString loomId = loom->id;
     const bool fromNodeA = position->fromNodeA;
     const double offsetMm = position->offsetMm;
@@ -407,6 +456,10 @@ bool LayoutView::placeSpliceOnPoint(const QString &spliceNodeId, const QString &
     const QString stubId = stubOfSplice(h, spliceNodeId);
     if (legs > 1 || (legs == 1 && stubId.isEmpty()))
         return false;
+    if (const auto *stub = model->find<LayoutSegment>(stubId); stub && !stub->protectionLayers.empty()) {
+        emit statusMessage(tr("This move would remove a segment with protection layers."));
+        return false;
+    }
 
     QUndoStack *stack = m_document->undoStack();
     stack->beginMacro(tr("Place splice in loom"));
@@ -575,6 +628,12 @@ void LayoutView::mouseReleaseEvent(QMouseEvent *event)
         LayoutAccessory updated = *current;
         // Along the entered length; a segment without a length has no distance to keep.
         updated.offsetMm = segment->lengthMm > 0 ? std::round(*m_accessoryDrop * segment->lengthMm * 10) / 10 : 0;
+        if(updated.offsetMm!=current->offsetMm)if(auto anchor=calc::storedLabelAnchor(updated)){
+            if(auto length=calc::labelSizingState(updated).labelMm)
+                if(auto gap=calc::labelAnchorGap(model->harness(),*segment,*anchor,updated.offsetMm,*length);gap&&*gap>=0){
+                    anchor->gapMm=*gap;calc::storeLabelAnchor(updated,anchor);
+                }
+        }
         if (updated != *current)
             m_document->undoStack()->push(new UpdateEntityCommand<LayoutAccessory>(
                 model, updated, updated.kind == AccessoryKind::Label ? tr("Move label") : tr("Move tie")));
@@ -588,10 +647,8 @@ void LayoutView::mouseReleaseEvent(QMouseEvent *event)
         if (const LayoutSegment *current = model->find<LayoutSegment>(id)) {
             LayoutSegment updated = *current;
             updated.bend = bendFor(updated, mapToScene(event->pos()));
-            if (updated.bend != current->bend)
-                m_document->undoStack()->push(new UpdateEntityCommand<LayoutSegment>(
-                    model, updated, updated.bend ? tr("Bend segment") : tr("Straighten segment")));
-            else
+            if (updated.bend == current->bend
+                || !applySegmentGeometry(updated, updated.bend ? tr("Bend segment") : tr("Straighten segment")))
                 m_scene->previewSegment(*current);
         }
         return;
@@ -630,14 +687,18 @@ void LayoutView::finishSegment(const QPoint &viewPos)
     QUndoStack *stack = m_document->undoStack();
     auto macro = std::make_unique<QUndoCommand>(tr("Add segment"));
     QString to;
+    QPointF endPosition;
     if (target) {
         to = target->id();
+        endPosition = target->pos();
     } else {
         LayoutNode branch{newId(), LayoutNodeType::Branch, {}, snapToCanvasGrid(scenePos), {}};
         to = branch.id;
+        endPosition = branch.position;
         new AddEntityCommand<LayoutNode>(model, std::move(branch), {}, {}, macro.get());
     }
     LayoutSegment segment{newId(), from, to, 0.0, {}, {}, SleevingCoverage::Full, std::nullopt, {}};
+    segment.lengthMm = calc::layoutLength(startPos, endPosition, {});
     const QString segmentId = segment.id;
     new AddEntityCommand<LayoutSegment>(model, std::move(segment), {}, {}, macro.get());
     if (onSegment.isEmpty()) {
@@ -652,6 +713,7 @@ void LayoutView::finishSegment(const QPoint &viewPos)
         stack->push(new AddEntityCommand<LayoutNode>(model, std::move(branch), {}, {}));
         stack->push(splitSegmentAt(model, onSegment, branchId, split.fraction, split.bendA, split.bendB).release());
         LayoutSegment drawn{segmentId, from, branchId, 0.0, {}, {}, SleevingCoverage::Full, std::nullopt, {}};
+        drawn.lengthMm = calc::layoutLength(startPos, split.point, {});
         stack->push(new AddEntityCommand<LayoutSegment>(model, std::move(drawn), {}, {}));
         stack->endMacro();
         macro.reset();
@@ -659,7 +721,7 @@ void LayoutView::finishSegment(const QPoint &viewPos)
     Selection s;
     s.layoutSegments.insert(segmentId);
     m_selection->setSelection(s);
-    // Lengths are entered, not measured: ask for it right away.
+    // Offer an exact dimension after placing the initial geometry.
     QTimer::singleShot(0, this, [this, segmentId] { editSegmentLength(segmentId); });
 }
 
@@ -690,15 +752,21 @@ void LayoutView::commitMoves()
     HarnessModel *model = m_document->model();
     auto macro = std::make_unique<QUndoCommand>(tr("Move"));
     QSet<QString> moved;
+    QHash<QString, QPointF> positions;
     for (const auto &[id, before] : m_pressPositions) {
         LayoutNodeItem *item = m_scene->nodeItem(id);
         const LayoutNode *node = model->find<LayoutNode>(id);
         if (!item || !node || item->pos() == before)
             continue;
+        if (calc::layoutPositionLocked(*node)) {
+            item->setPos(node->position);
+            continue;
+        }
         LayoutNode updated = *node;
         updated.position = item->pos();
         new UpdateEntityCommand<LayoutNode>(model, updated, {}, macro.get());
         moved.insert(id);
+        positions.insert(id, updated.position);
     }
     m_pressPositions.clear();
     for (const auto &[id, before] : m_notePressPositions) {
@@ -713,6 +781,22 @@ void LayoutView::commitMoves()
     m_notePressPositions.clear();
     if (macro->childCount() == 0)
         return;
+    for (const LayoutSegment &segment : model->harness().layoutSegments) {
+        if (!moved.contains(segment.nodeA) && !moved.contains(segment.nodeB))
+            continue;
+        const auto *a = model->find<LayoutNode>(segment.nodeA);
+        const auto *b = model->find<LayoutNode>(segment.nodeB);
+        if (!a || !b)
+            continue;
+        const double before = calc::layoutLength(a->position, b->position, segment.bend);
+        const double after = calc::layoutLength(positions.value(a->id, a->position),
+                                                positions.value(b->id, b->position), segment.bend);
+        if (std::abs(after - before) < 1e-7 || std::abs(segment.lengthMm - before) > 0.01)
+            continue;
+        LayoutSegment updated = segment;
+        updated.lengthMm = after;
+        new UpdateEntityCommand<LayoutSegment>(model, updated, {}, macro.get());
+    }
     // A point dropped onto another joins it: the branch point of the two goes away. A
     // splice dropped onto a point in the loom goes there (placeSpliceOnPoint()).
     std::vector<std::pair<QString, QString>> joins; // branch id, into id
@@ -746,6 +830,8 @@ void LayoutView::commitMoves()
     for (const auto &[branch, into] : joins) {
         if (auto join = mergeBranchInto(model, branch, into))
             stack->push(join.release());
+        else
+            emit statusMessage(tr("The points could not be joined. Check protection layers on the connecting segment."));
     }
     stack->endMacro();
 }
@@ -785,6 +871,10 @@ bool LayoutView::placeSpliceInSegment(const QString &spliceNodeId, const QString
     // The stub's length is a distance along the bundle only when the bundle starts where the
     // stub did; otherwise the distance is asked for.
     const LayoutSegment *stub = model->find<LayoutSegment>(stubId);
+    if (stub && !stub->protectionLayers.empty()) {
+        emit statusMessage(tr("This move would remove a segment with protection layers."));
+        return false;
+    }
     const QString far = !stub ? QString() : stub->nodeA == spliceNodeId ? stub->nodeB : stub->nodeA;
     const bool fromNodeA = far == target->nodeA;
     const double stubLengthMm = stub && (fromNodeA || far == target->nodeB) ? stub->lengthMm : 0;
@@ -916,6 +1006,21 @@ void LayoutView::keyPressEvent(QKeyEvent *event)
     CanvasView::keyPressEvent(event);
 }
 
+bool LayoutView::viewportEvent(QEvent *event)
+{
+    if (event->type() == QEvent::ToolTip && m_tool == Tool::Select) {
+        auto *help = static_cast<QHelpEvent *>(event);
+        if (auto *item = itemAt(help->pos()); item && item->type() == LayoutNodeItemType) {
+            const auto &node = static_cast<LayoutNodeItem *>(item)->node();
+            if (node.type == LayoutNodeType::Connector && !node.refId.isEmpty()) {
+                QToolTip::showText(help->globalPos(), connectorPreviewTooltip(m_document, node.refId), viewport());
+                return true;
+            }
+        }
+    }
+    return CanvasView::viewportEvent(event);
+}
+
 void LayoutView::contextMenuEvent(QContextMenuEvent *event)
 {
     for (QGraphicsItem *item : items(event->pos())) {
@@ -927,7 +1032,7 @@ void LayoutView::contextMenuEvent(QContextMenuEvent *event)
             const auto *accessory = static_cast<LayoutAccessoryItem *>(item);
             const QString id = accessory->id();
             if (accessory->accessory().kind == AccessoryKind::Label)
-                menu.addAction(tr("Edit Label Text"), this, [this, id] { editAccessoryText(id); });
+                menu.addAction(tr("Edit Label…"), this, [this, id] { editAccessoryText(id); });
             menu.addAction(tr("Delete"), this, [this, id] {
                 m_document->undoStack()->push(removeLayoutItems(m_document->model(), {}, {}, {}, {id}).release());
             });
@@ -936,6 +1041,16 @@ void LayoutView::contextMenuEvent(QContextMenuEvent *event)
             const QString id = segment->id();
             const QPointF scenePos = mapToScene(event->pos());
             menu.addAction(tr("Edit Length"), this, [this, id] { editSegmentLength(id); });
+            auto *repair = menu.addAction(tr("Review and Repair Length"), this,
+                                          [this, id] { repairSegmentGeometry(id); });
+            repair->setEnabled(segment->segment().lengthMm > 0);
+            menu.addAction(tr("Manage Layers…"), this, [this, id] { manageProtectionLayers(m_document, id, this); });
+            auto *addLayer = menu.addAction(tr("Add Additional Protection Layer…"), this,
+                                           [this, id] { manageProtectionLayers(m_document, id, this, true); });
+            addLayer->setEnabled(!segment->segment().protectionLocked);
+            auto *addTape = menu.addAction(tr("Add Tape / Wrap…"), this,
+                [this, id] { manageProtectionLayers(m_document, id, this, true, {}, true); });
+            addTape->setEnabled(!segment->segment().protectionLocked);
             menu.addAction(tr("Add Label Here"), this,
                            [this, id, scenePos] { addAccessoryAt(id, scenePos, AccessoryKind::Label); });
             menu.addAction(tr("Add Zip Tie Here"), this,
@@ -945,6 +1060,19 @@ void LayoutView::contextMenuEvent(QContextMenuEvent *event)
         } else if (item->type() == LayoutNodeItemType) {
             const auto *node = static_cast<LayoutNodeItem *>(item);
             const QString id = node->id();
+            menu.addAction(calc::layoutPositionLocked(node->node()) ? tr("Unlock Position") : tr("Lock Position"),
+                this, [this, id] {
+                    HarnessModel *model = m_document->model();
+                    if (const LayoutNode *current = model->find<LayoutNode>(id)) {
+                        LayoutNode updated = *current;
+                        updated.extra.insert(QStringLiteral("geometryLocked"), !calc::layoutPositionLocked(updated));
+                        m_document->undoStack()->push(new UpdateEntityCommand<LayoutNode>(
+                            model, updated, tr("Change layout position lock")));
+                    }
+                });
+            if (node->node().type == LayoutNodeType::Connector && !node->node().refId.isEmpty())
+                menu.addAction(tr("Physical Face / Compatible Parts…"), this,
+                    [this, connector = node->node().refId] { showConnectorPreview(m_document, connector, this); });
             const bool alongRun = isLoomPoint(m_document->model()->harness(), node->node()) && node->legCount() == 2;
             if (alongRun)
                 menu.addAction(tr("Position Along Bundle..."), this, [this, id] { editPositionAlongRun(id); });

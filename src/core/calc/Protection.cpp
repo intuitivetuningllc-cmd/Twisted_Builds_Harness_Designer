@@ -1,0 +1,881 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "calc/Protection.h"
+#include "calc/WireLength.h"
+#include "calc/LabelFit.h"
+#include "model/Library.h"
+
+#include <QCoreApplication>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QCryptographicHash>
+#include <QSet>
+#include <QStringList>
+
+#include <algorithm>
+#include <limits>
+#include <cmath>
+#include <numeric>
+#include <numbers>
+
+namespace tbh::calc {
+namespace {
+
+class Tr {
+    Q_DECLARE_TR_FUNCTIONS(tbh::calc::Protection)
+};
+
+bool closedTube(const Sleeving &sleeving)
+{
+    const QString construction = sleeving.extra.value(u"catalogConstruction").toString();
+    return sleeving.kind == SleevingKind::HeatShrink
+           || construction == u"tubular-sleeve" || construction == u"expandable-sleeve"
+           || sleeving.extra.value(u"construction").toString().contains(u"closed", Qt::CaseInsensitive);
+}
+
+bool hasInstallationConflict(const Sleeving &sleeving, const ProtectionLayer &layer)
+{
+    return closedTube(sleeving) && layer.installationClearanceMm
+           && (sleeving.innerDiameterMm <= 0 || sleeving.innerDiameterMm < *layer.installationClearanceMm);
+}
+
+SleevingFit intervalFit(const Sleeving &sleeving, std::optional<double> low, std::optional<double> high, double margin)
+{
+    // A known failure at either endpoint remains meaningful, but passing
+    // only the available endpoint cannot establish fit of an unknown range.
+    const auto maximumFit = high ? checkSleeving(sleeving, *high, margin) : SleevingFit::Unknown;
+    if (maximumFit != SleevingFit::Fits && maximumFit != SleevingFit::Unknown)
+        return maximumFit;
+    const auto minimumFit = low ? checkSleeving(sleeving, *low, margin) : SleevingFit::Unknown;
+    if (minimumFit != SleevingFit::Fits && minimumFit != SleevingFit::Unknown)
+        return minimumFit;
+    return maximumFit == SleevingFit::Fits && minimumFit == SleevingFit::Fits
+        ? SleevingFit::Fits : SleevingFit::Unknown;
+}
+
+std::optional<double> addWall(std::optional<double> underlay, const Sleeving *sleeving)
+{
+    if (!underlay || !sleeving)
+        return std::nullopt;
+    const double wall = sleeving->extra.value(u"wallMm").toDouble();
+    if (wall <= 0)
+        return std::nullopt;
+    if(sleeving->kind==SleevingKind::HeatShrink && sleeving->extra.value(u"planningModel").toString()==u"DR25-annular-area-nominal-v1"
+       && sleeving->recoveredDiameterMm && *underlay>=*sleeving->recoveredDiameterMm && *underlay<sleeving->innerDiameterMm){
+        // Nominal annulus conservation at restricted recovery. Assumes
+        // circular snug substrate and constant cross-sectional area (no
+        // axial-change prediction). Planning estimate, not installed spec.
+        const double r=*sleeving->recoveredDiameterMm;
+        return std::sqrt(*underlay * *underlay + 4*wall*(r+wall));
+    }
+    if (sleeving->kind == SleevingKind::HeatShrink
+        && sleeving->extra.value(u"wallThicknessBasis").toString().contains(u"recovered", Qt::CaseInsensitive)
+        && (!sleeving->recoveredDiameterMm || *underlay > *sleeving->recoveredDiameterMm + 1e-7))
+        return std::nullopt;
+    return *underlay + 2 * wall;
+}
+
+} // namespace
+
+ProtectionInterval protectionCoverage(const ProtectionLayer &layer, double branchLengthMm)
+{
+    branchLengthMm = std::max(0.0, branchLengthMm);
+    if (!layer.lengthMm)
+        return {0, branchLengthMm};
+    const double first = layer.fromNodeB ? branchLengthMm - layer.offsetMm - *layer.lengthMm : layer.offsetMm;
+    return {std::clamp(first, 0.0, branchLengthMm), std::clamp(first + *layer.lengthMm, 0.0, branchLengthMm)};
+}
+
+bool protectionCoverageFits(const ProtectionLayer &layer, double branchLengthMm)
+{
+    return branchLengthMm > 0 && (!layer.lengthMm || layer.offsetMm + *layer.lengthMm <= branchLengthMm + 1e-8);
+}
+
+double protectionCutLength(const Sleeving *sleeving, double finishedLengthMm)
+{
+    const double change = sleeving ? sleeving->extra.value(u"axialChange").toDouble() : 0;
+    return std::isfinite(change) && change > -100 ? finishedLengthMm / (1 + change / 100) : finishedLengthMm;
+}
+
+double assignedProtectionCutLength(const ProtectionLayer &layer, const Sleeving *sleeving, double finishedLengthMm)
+{
+    return finishedLengthMm > 0 ? layer.cutLengthOverrideMm.value_or(protectionCutLength(sleeving, finishedLengthMm)) : 0.0;
+}
+
+const QJsonObject *tapeRecord(const Library &library, const QString &id)
+{
+    if (!id.startsWith(u"catalog:")) return nullptr;
+    for (const auto &record : library.catalogParts) {
+        if (record.value(u"category").toString() == u"tape-wrap" && catalogReference(record) == id)
+            return &record;
+    }
+    return nullptr;
+}
+
+std::optional<double> helicalWrapLength(double diameterMm, double widthMm, double overlapPercent, double coverageMm)
+{
+    if (!std::isfinite(diameterMm) || !std::isfinite(widthMm) || !std::isfinite(overlapPercent)
+        || !std::isfinite(coverageMm) || diameterMm <= 0 || widthMm <= 0 || overlapPercent < 0
+        || overlapPercent >= 100 || coverageMm < 0)
+        return {};
+    const double pitch = widthMm * (1 - overlapPercent / 100);
+    const double length = coverageMm / pitch * std::hypot(std::numbers::pi * diameterMm, pitch);
+    return std::isfinite(length) ? std::optional(length) : std::nullopt;
+}
+
+bool isInstalledLacing(const ProtectionLayer &layer)
+{
+    return layer.extra.value(u"installedLacingMaterial").isString()&&!layer.extra.value(u"installedLacingMaterial").toString().trimmed().isEmpty();
+}
+bool belowPrimarySleeve(const ProtectionLayer &layer){return layer.extra.value(u"belowPrimarySleeve").toBool();}
+QString sleeveChoiceSignature(const LayoutSegment &segment)
+{
+    QStringList ids;
+    if(!segment.sleevingId.isEmpty())ids<<segment.sleevingId;
+    for(const auto &layer:segment.protectionLayers)
+        if(!layer.sleevingId.isEmpty()&&!layer.tapeOverlapPercent&&!isInstalledLacing(layer))ids<<layer.sleevingId;
+    std::sort(ids.begin(),ids.end());
+    return ids.join(u'\n');
+}
+QString sleeveRecommendationIssue(const ProtectionStack &stack,double from,double to)
+{
+    bool any=false,missing=false,small=false,incompatible=false;
+    for(const auto &section:stack.sections){
+        if(section.interval.endMm<=from||section.interval.startMm>=to)continue;
+        any|=section.sleeveAssigned;missing|=!section.sleeveAssigned;
+        small|=section.sleeveTooSmall;incompatible|=section.sleeveIncompatible;
+    }
+    if(!any)return Tr::tr("NEED TO ADD SLEEVING FIRST");
+    if(small)return Tr::tr("ASSIGNED SLEEVE SIZE TOO SMALL");
+    if(incompatible)return Tr::tr("ASSIGNED SLEEVE OUTSIDE USABLE RANGE");
+    if(missing)return Tr::tr("SLEEVE DOES NOT COVER LABEL INTERVAL");
+    return {};
+}
+bool constructionMeasurementsCurrent(const QJsonObject &info,const ProtectionStack &stack)
+{
+    if(!info.value(u"constructionBasisReviewed").toBool(true))return false;
+    const auto prior=info.value(u"constructionBasis").toString();
+    if(stack.constructionBasis.isEmpty())return true;
+    if(!prior.isEmpty())return prior==stack.constructionBasis;
+    // Legacy data remains saved, but absent construction provenance needs
+    // review before acting as a completed-construction override.
+    for(const auto key:{u"measuredSubstrateOdMm",u"measuredPerimeterMm",u"radialBuildMm",u"measuredCoveredOdMm",
+        u"localProtrusionOdMm",u"clearanceMm",u"measuredMinimumOdMm",u"measuredEndAOdMm",u"measuredEndBOdMm",u"installedReservedPerimeterMm"})
+        if(info.contains(key))return false;
+    return true;
+}
+
+ProtectionStack evaluateProtection(const LayoutSegment &segment, const Library &library,
+                                   const BundleDiameter &bundle, double marginPercent, bool localLabelModel)
+{
+    ProtectionStack result;
+    const double length = std::max(0.0, segment.lengthMm);
+    std::vector<double> bounds{0, length};
+    std::vector<const Sleeving *> parts;
+    std::vector<const QJsonObject *> tapes;
+    for (const auto &layer : segment.protectionLayers) {
+        auto &fit = result.layers.emplace_back();
+        fit.interval = protectionCoverage(layer, length);
+        fit.coverageFits = protectionCoverageFits(layer, length);
+        const Sleeving *part = library.sleeving(layer.sleevingId);
+        parts.push_back(part);
+        const auto *tape = layer.tapeOverlapPercent ? tapeRecord(library, layer.sleevingId) : nullptr;
+        tapes.push_back(tape);
+        fit.calculatedCutLengthMm = protectionCutLength(part, fit.interval.lengthMm());
+        fit.cutLengthMm = assignedProtectionCutLength(layer, part, fit.interval.lengthMm());
+        if (layer.tapeOverlapPercent) {
+            fit.calculatedCutLengthMm = 0;
+            fit.cutLengthMm = 0;
+            fit.tapeQuantityUnknown = !tape;
+            if (tape) {
+                const auto verification = tape->value(u"verification").toString();
+                fit.unverifiedPart = verification != u"reviewed" && verification != u"source-backed";
+            }
+        }
+        if (part) {
+            fit.installationConflict = hasInstallationConflict(*part, layer);
+            fit.installationUnconfirmed = closedTube(*part) && !layer.installationClearanceMm;
+            fit.unverifiedPart = part->approximate && part->extra.value(u"verification").toString() != u"source-backed";
+        }
+        bounds.insert(bounds.end(), {fit.interval.startMm, fit.interval.endMm});
+        // Anchor turns are modeled as additional local plies over one tape
+        // width at the respective ends, an explicit conservative estimate.
+        if (localLabelModel && tape && tape->value(u"tapeWidthMm").toDouble()>0) {
+            const double width=std::min(fit.interval.lengthMm(),tape->value(u"tapeWidthMm").toDouble());
+            if ((layer.fromNodeB?layer.tapeEndTurns:layer.tapeStartTurns)>0)
+                bounds.push_back(fit.interval.startMm+width);
+            if ((layer.fromNodeB?layer.tapeStartTurns:layer.tapeEndTurns)>0)
+                bounds.push_back(fit.interval.endMm-width);
+        }
+    }
+    std::sort(bounds.begin(), bounds.end());
+    bounds.erase(std::unique(bounds.begin(), bounds.end()), bounds.end());
+    std::vector<bool> unknownMinimumUnderlay(result.layers.size(), false);
+    std::vector<bool> unknownMaximumUnderlay(result.layers.size(), false);
+    std::vector<bool> unknownOuter(result.layers.size(), false);
+    std::optional<double> bare = bundle.diameterMm > 0 ? std::optional(bundle.diameterMm) : std::nullopt;
+    std::vector<size_t> order(segment.protectionLayers.size());
+    std::iota(order.begin(),order.end(),size_t(0));
+    std::stable_partition(order.begin(),order.end(),[&](size_t n){return belowPrimarySleeve(segment.protectionLayers[n]);});
+    bool primaryMinimumUnknown=false, primaryMaximumUnknown=false;
+    const auto *primary=library.sleeving(segment.sleevingId);
+    for (size_t j = 1; j < bounds.size(); ++j) {
+        ProtectionSection section{{bounds[j - 1], bounds[j]}, bare, {}};
+        section.minimumOuterDiameterMm=bare;
+        bool estimated = localLabelModel || !bundle.estimatedWireIds.empty();
+        bool primaryApplied=false;
+        const auto sleeveStatus=[&](const Sleeving *part){
+            if(!part)return;
+            const auto status=intervalFit(*part,section.minimumOuterDiameterMm,section.outerDiameterMm,marginPercent);
+            section.sleeveTooSmall|=status==SleevingFit::TooSmall;
+            section.sleeveIncompatible|=status==SleevingFit::ShrinkTooLoose||status==SleevingFit::BelowApplicationRange;
+        };
+        const auto applyPrimary=[&]{
+            if(primaryApplied)return;
+            primaryApplied=true;
+            if(const auto low=section.minimumOuterDiameterMm)
+                result.primaryMinimumUnderlayMm=std::min(result.primaryMinimumUnderlayMm.value_or(*low),*low);
+            else primaryMinimumUnknown=true;
+            if(const auto high=section.outerDiameterMm)
+                result.primaryMaximumUnderlayMm=std::max(result.primaryMaximumUnderlayMm.value_or(*high),*high);
+            else primaryMaximumUnknown=true;
+            if(segment.sleevingId.isEmpty())return;
+            section.sleeveAssigned=true;sleeveStatus(primary);
+            section.outerDiameterMm=addWall(section.outerDiameterMm,primary);
+            section.minimumOuterDiameterMm=addWall(section.minimumOuterDiameterMm,primary);
+            if(localLabelModel||(primary&&primary->extra.contains(u"planningModel")))estimated=true;
+        };
+        const double middle = std::midpoint(bounds[j - 1], bounds[j]);
+        for (size_t i : order) {
+            if(!belowPrimarySleeve(segment.protectionLayers[i]))applyPrimary();
+            auto &fit = result.layers[i];
+            const auto &layer = segment.protectionLayers[i];
+            if (middle < fit.interval.startMm || middle >= fit.interval.endMm)
+                continue;
+            section.layerIds.push_back(layer.id);
+            if (layer.measuredUnderlayMm) {
+                section.outerDiameterMm = layer.measuredUnderlayMm;
+                section.minimumOuterDiameterMm=layer.measuredUnderlayMm;
+                estimated = false;
+            }
+            fit.estimatedUnderlay |= estimated;
+            if (const auto low = section.minimumOuterDiameterMm)
+                fit.minimumUnderlayMm = std::min(fit.minimumUnderlayMm.value_or(*low), *low);
+            else
+                unknownMinimumUnderlay[i] = true;
+            if (const auto high = section.outerDiameterMm)
+                fit.maximumUnderlayMm = std::max(fit.maximumUnderlayMm.value_or(*high), *high);
+            else
+                unknownMaximumUnderlay[i] = true;
+            if(isInstalledLacing(layer)){
+                const double build=layer.extra.value(u"installedLacingPeakBuildMm").toDouble(-1);
+                // Entered diametrical peak addition, not inferred cord wall.
+                // Do not increase minimum circular perimeter for a local knot.
+                if(section.outerDiameterMm&&build>=0)section.outerDiameterMm=*section.outerDiameterMm+build;
+                else section.outerDiameterMm.reset();
+                estimated=true;
+                fit.calculatedCutLengthMm=fit.cutLengthMm=0;
+            } else if (layer.tapeOverlapPercent) {
+                const auto *tape = tapes[i];
+                const double width = tape ? tape->value(u"tapeWidthMm").toDouble() : 0;
+                const double thickness = tape ? tape->value(u"tapeThicknessMm").toDouble() : 0;
+                const auto d = section.outerDiameterMm;
+                const auto wrapped = d ? helicalWrapLength(*d, width, *layer.tapeOverlapPercent, section.interval.lengthMm()) : std::nullopt;
+                if (!wrapped || fit.unverifiedPart)
+                    fit.tapeQuantityUnknown = true;
+                else {
+                    fit.calculatedCutLengthMm += *wrapped;
+                    if (section.interval.startMm == fit.interval.startMm)
+                        fit.calculatedCutLengthMm += std::numbers::pi * *d * (layer.fromNodeB ? layer.tapeEndTurns : layer.tapeStartTurns);
+                    if (section.interval.endMm == fit.interval.endMm)
+                        fit.calculatedCutLengthMm += std::numbers::pi * *d * (layer.fromNodeB ? layer.tapeStartTurns : layer.tapeEndTurns);
+                }
+                // Ideal nominal wrap only: a fractional pitch ratio produces
+                // different local ply counts. Credit only whole plies to the
+                // lower estimate; the upper allows another partially present
+                // ply. These are not guaranteed installed/compressed ODs.
+                const double turnsA = layer.fromNodeB ? layer.tapeEndTurns : layer.tapeStartTurns;
+                const double turnsB = layer.fromNodeB ? layer.tapeStartTurns : layer.tapeEndTurns;
+                if (d && wrapped && std::isfinite(thickness) && thickness > 0 && !fit.unverifiedPart
+                    && std::isfinite(turnsA) && turnsA >= 0 && std::isfinite(turnsB) && turnsB >= 0) {
+                    const double ratio = 100.0 / (100.0 - *layer.tapeOverlapPercent);
+                    double lowerPlies = std::floor(ratio);
+                    double upperPlies = std::ceil(ratio);
+                    if (localLabelModel) {
+                        // The existing local model assigns extra turns to the
+                        // end bands (one tape width, clipped to the interval).
+                        // A partial turn can raise a peak, not a whole band
+                        // minimum. Sum independent envelopes if bands overlap;
+                        // do not assume fractional-turn phases coincide.
+                        const double band = std::min(fit.interval.lengthMm(), width);
+                        const auto addTurns = [&](double turns) {
+                            lowerPlies += std::floor(turns);
+                            upperPlies += std::ceil(turns);
+                        };
+                        if (middle < fit.interval.startMm + band)
+                            addTurns(turnsA);
+                        if (middle >= fit.interval.endMm - band)
+                            addTurns(turnsB);
+                    }
+                    section.outerDiameterMm = *d + 2 * thickness * upperPlies;
+                    // The steady wrap model needs a supported covered span.
+                    // Clipped or sub-width runs cannot establish that minimum.
+                    if (!fit.coverageFits || fit.interval.lengthMm() < width)
+                        section.minimumOuterDiameterMm.reset();
+                    else if (section.minimumOuterDiameterMm)
+                        *section.minimumOuterDiameterMm += 2 * thickness * lowerPlies;
+                    estimated = true;
+                } else {
+                    section.outerDiameterMm.reset();section.minimumOuterDiameterMm.reset();
+                }
+            } else if (!layer.sleevingId.isEmpty() || localLabelModel) {
+                // An explicit unfinished layer is not evidence of bare geometry.
+                if(!layer.sleevingId.isEmpty()){section.sleeveAssigned=true;sleeveStatus(parts[i]);}
+                section.outerDiameterMm = addWall(section.outerDiameterMm, parts[i]);
+                section.minimumOuterDiameterMm=addWall(section.minimumOuterDiameterMm,parts[i]);
+                if(localLabelModel||(parts[i]&&parts[i]->extra.contains(u"planningModel")))estimated=true;
+            }
+            if (section.outerDiameterMm)
+                fit.maximumInstalledMm = std::max(fit.maximumInstalledMm.value_or(0), *section.outerDiameterMm);
+            else
+                unknownOuter[i] = true;
+        }
+        applyPrimary();
+        section.estimated = estimated;
+        result.sections.push_back(std::move(section));
+    }
+    if(primaryMinimumUnknown)result.primaryMinimumUnderlayMm.reset();
+    if(primaryMaximumUnknown)result.primaryMaximumUnderlayMm.reset();
+    if(primary)
+        result.primaryFit=intervalFit(*primary,result.primaryMinimumUnderlayMm,result.primaryMaximumUnderlayMm,marginPercent);
+    for (size_t i = 0; i < result.layers.size(); ++i) {
+        auto &fit = result.layers[i];
+        const auto &layer = segment.protectionLayers[i];
+        const Sleeving *part = parts[i];
+        if (unknownMinimumUnderlay[i])
+            fit.minimumUnderlayMm.reset();
+        if (unknownMaximumUnderlay[i])
+            fit.maximumUnderlayMm.reset();
+        if (unknownOuter[i])
+            fit.maximumInstalledMm.reset();
+        if (layer.tapeOverlapPercent) {
+            if (fit.tapeQuantityUnknown)
+                fit.calculatedCutLengthMm = 0;
+            fit.cutLengthMm = layer.cutLengthOverrideMm.value_or(fit.calculatedCutLengthMm);
+            fit.sizingGuidance = !fit.coverageFits ? Tr::tr("Check the installed coverage.")
+                : fit.tapeQuantityUnknown ? Tr::tr("Tape quantity unavailable: verify the exact tape width and enter a measured underlay OD or document inner layers.")
+                : Tr::tr("Ideal helical wrap estimate before waste. Check actual stretch, overlap and anchor turns before purchasing.");
+        }
+        if (part)
+            fit.fit = intervalFit(*part, fit.minimumUnderlayMm, fit.maximumUnderlayMm, marginPercent);
+        if ((segment.protectionLocked || layer.sizing == ProtectionSizing::Locked) && layer.hasLockBaseline) {
+            fit.lockChanged = (layer.lockedFit >= 0 && layer.lockedFit != int(fit.fit))
+                || layer.lockedUnderlayMm.has_value() != fit.maximumUnderlayMm.has_value()
+                || (layer.lockedUnderlayMm && fit.maximumUnderlayMm
+                    && std::abs(*layer.lockedUnderlayMm - *fit.maximumUnderlayMm) > 1e-7)
+                || (layer.lockedMinimumUnderlayMm && (!fit.minimumUnderlayMm
+                    || std::abs(*layer.lockedMinimumUnderlayMm - *fit.minimumUnderlayMm) > 1e-7));
+        }
+        if(isInstalledLacing(layer)){
+            fit.sizingGuidance=fit.maximumInstalledMm?Tr::tr("INSTALLED LACING PEAK BUILD ESTIMATE; REVIEW LOCAL KNOT AND COVERAGE."):Tr::tr("MISSING LACING PEAK BUILD OR UNDERLAY DATA.");
+            continue;
+        }
+        if (layer.tapeOverlapPercent)
+            continue;
+        if (!fit.coverageFits)
+            fit.sizingGuidance = Tr::tr("Set the branch length or edit the installed coverage.");
+        else if (!part)
+            fit.sizingGuidance = Tr::tr("Choose an available library part for this layer.");
+        else if (!fit.maximumUnderlayMm || !fit.minimumUnderlayMm)
+            fit.sizingGuidance = Tr::tr("Enter a measured underlying OD or document the wall thickness of the inner layers.");
+        else if (fit.estimatedUnderlay && !(localLabelModel && part->extra.contains(u"catalogRef")))
+            fit.sizingGuidance = Tr::tr("Enter a measured underlying OD or add documented wire and cable diameters.");
+        else if (fit.installationUnconfirmed && !(localLabelModel && part->extra.contains(u"catalogRef")))
+            fit.sizingGuidance = Tr::tr("Measure the largest OD the sleeve must pass and enter it as installation clearance.");
+        else if (fit.fit == SleevingFit::Fits && !fit.installationConflict)
+            fit.sizingGuidance = fit.unverifiedPart ? Tr::tr("Verify the assigned part dimensions against its documentation.")
+                : (fit.estimatedUnderlay||fit.installationUnconfirmed)?Tr::tr("ESTIMATED DIMENSIONAL FIT ? REVIEW INSTALLATION CLEARANCE."):Tr::tr("The assigned part fits the evaluated diameter range.");
+        if (!fit.sizingGuidance.isEmpty())
+            continue;
+        const Sleeving *candidate = nullptr;
+        const auto size = [](const Sleeving &p) { return p.extra.value(u"applicationMaxMm").toDouble(p.innerDiameterMm); };
+        for (const Sleeving &entry : library.sleevings) {
+            if (entry.id == part->id || entry.kind != part->kind || entry.family != part->family
+                || entry.extra.value(u"catalogConstruction") != part->extra.value(u"catalogConstruction")
+                || entry.extra.value(u"material") != part->extra.value(u"material")
+                || entry.extra.value(u"adhesive") != part->extra.value(u"adhesive")
+                || (entry.approximate && entry.extra.value(u"verification").toString() != u"source-backed")
+                || (closedTube(entry) && !layer.installationClearanceMm && !(localLabelModel&&entry.extra.contains(u"catalogRef"))) || hasInstallationConflict(entry, layer)
+                || intervalFit(entry, *fit.minimumUnderlayMm, *fit.maximumUnderlayMm, marginPercent) != SleevingFit::Fits)
+                continue;
+            const bool dr25=entry.family.endsWith(u"RAYCHEM DR-25")&&entry.extra.value(u"verification").toString()==u"source-backed";
+            if (!candidate || (dr25?size(entry)>size(*candidate):size(entry)<size(*candidate))
+                || (size(entry) == size(*candidate) && candidate->approximate && !entry.approximate))
+                candidate = &entry;
+        }
+        if (candidate) {
+            fit.suggestedSleevingId = candidate->id;
+            fit.sizingGuidance = (fit.estimatedUnderlay||fit.installationUnconfirmed)?Tr::tr("ESTIMATED DIMENSIONAL RECOMMENDATION ? REVIEW INSTALLATION."):Tr::tr("Review the same-family size and confirm installation and material requirements.");
+        } else {
+            fit.sizingGuidance = Tr::tr("No documented same-family size fits the local range and clearance. "
+                                       "Review the part data or select a compatible product manually.");
+        }
+    }
+    QJsonArray basis;
+    basis.append(segment.sleevingId);basis.append(segment.lengthMm);basis.append(bundle.diameterMm);
+    for(size_t i:order){
+        const auto &layer=segment.protectionLayers[i];
+        QJsonObject obj{{QStringLiteral("part"),layer.sleevingId},{QStringLiteral("id"),layer.id},
+            {QStringLiteral("below"),belowPrimarySleeve(layer)},{QStringLiteral("start"),result.layers[i].interval.startMm},
+            {QStringLiteral("end"),result.layers[i].interval.endMm}};
+        if(layer.measuredUnderlayMm)obj[u"underlay"]=*layer.measuredUnderlayMm;
+        if(layer.tapeOverlapPercent)obj[u"overlap"]=*layer.tapeOverlapPercent;
+        obj[u"turnsA"]=layer.tapeStartTurns;obj[u"turnsB"]=layer.tapeEndTurns;
+        if(isInstalledLacing(layer)){obj[u"lace"]=layer.extra.value(u"installedLacingMaterial");obj[u"peak"]=layer.extra.value(u"installedLacingPeakBuildMm");}
+        basis.append(obj);
+    }
+    for(const auto &sec:result.sections){
+        QJsonArray geometry{sec.interval.startMm,sec.interval.endMm};
+        geometry.append(sec.outerDiameterMm?QJsonValue(*sec.outerDiameterMm):QJsonValue());
+        geometry.append(sec.minimumOuterDiameterMm?QJsonValue(*sec.minimumOuterDiameterMm):QJsonValue());
+        basis.append(geometry);
+    }
+    result.constructionBasis=QString::fromLatin1(QCryptographicHash::hash(QJsonDocument(basis).toJson(QJsonDocument::Compact),QCryptographicHash::Sha256).toHex());
+    return result;
+}
+
+LocalDiameter localProtectionDiameter(const ProtectionStack &stack, double fromMm, double toMm)
+{
+    LocalDiameter result;
+    if (fromMm > toMm || stack.sections.empty() || fromMm < stack.sections.front().interval.startMm
+        || toMm > stack.sections.back().interval.endMm)
+        return result;
+    bool minimumUnknown = false, maximumUnknown = false;
+    for (const auto &section : stack.sections) {
+        // Include both neighboring sections at a coverage/anchor boundary.
+        // Neither an uncovered minimum nor a raised peak may be ignored.
+        if (section.interval.endMm < fromMm || section.interval.startMm > toMm) continue;
+        if (const auto low = section.minimumOuterDiameterMm)
+            result.minimumMm = std::min(result.minimumMm.value_or(*low), *low);
+        else
+            minimumUnknown = true;
+        if (const auto high = section.outerDiameterMm)
+            result.maximumMm = std::max(result.maximumMm.value_or(*high), *high);
+        else
+            maximumUnknown = true;
+        result.estimated |= section.estimated;
+    }
+    if (minimumUnknown) result.minimumMm.reset();
+    if (maximumUnknown) result.maximumMm.reset();
+    return result;
+}
+
+double labelCoverCutLength(const LayoutAccessory &accessory, const Library &library)
+{
+    const auto info = accessory.extra.value(u"labelSizing").toObject();
+    if (info.value(u"labelFitVersion").toInt() == 1 && !accessory.coverSleevingId.isEmpty()) {
+        if (const auto *record = catalogPartByReference(library, accessory.coverSleevingId))
+            return labelCoverLengths(*record, accessory.coverLengthMm, info).minimumCutMm;
+    }
+    // Older projects used assigned cover length directly in BOM; opt-in only.
+    return accessory.extra.value(u"labelSizing").isObject()
+        ? protectionCutLength(library.sleeving(accessory.coverSleevingId), accessory.coverLengthMm)
+        : accessory.coverLengthMm;
+}
+
+namespace {
+std::optional<double> positiveValue(const QJsonObject &object,QStringView key)
+{
+    const auto value=object.value(key);
+    const double n=value.toDouble();
+    return value.isDouble() && std::isfinite(n) && n>0?std::optional(n):std::nullopt;
+}
+std::optional<double> factorValue(const QJsonObject &object,QStringView key)
+{
+    const auto factor=positiveValue(object,key);
+    return factor && *factor>=1?factor:std::nullopt;
+}
+}
+
+LabelSizingFactors labelSizingDefaults(const Settings &settings)
+{
+    const auto info=settings.extra.value(u"labelSizingDefaults").toObject();
+    return {factorValue(info,u"labelMultiplier").value_or(1.25),factorValue(info,u"coverMultiplier").value_or(1.25)};
+}
+
+Settings withLabelSizingDefaults(Settings settings,LabelSizingFactors factors)
+{
+    auto info=settings.extra.value(u"labelSizingDefaults").toObject();
+    info[u"labelMultiplier"]=factors.label;
+    info[u"coverMultiplier"]=factors.cover;
+    settings.extra[u"labelSizingDefaults"]=info;
+    return settings;
+}
+
+LabelSizingState labelSizingState(const LayoutAccessory &accessory)
+{
+    const auto info=accessory.extra.value(u"labelSizing").toObject();
+    LabelSizingState state;
+    state.printedMm=positiveValue(info,u"legendMm");
+    state.labelMm=positiveValue(info,u"labelMm");
+    // Actual installed length takes precedence over old/desired metadata.
+    state.coverMm=accessory.coverLengthMm>0 && std::isfinite(accessory.coverLengthMm)
+        ?std::optional(accessory.coverLengthMm):positiveValue(info,u"coverMm");
+    // A legacy cover explicitly detached in Properties still has a fixed
+    // length to preserve. It is not a new unsized label.
+    if(!state.coverMm)state.coverMm=positiveValue(accessory.extra,u"detachedCoverLengthMm");
+    state.labelFactor=factorValue(info,u"labelMultiplier");
+    state.coverFactor=factorValue(info,u"coverMultiplier");
+    const auto lm=info.value(u"labelMode").toString(), cm=info.value(u"coverMode").toString();
+    state.legacyLabel=lm!=u"automatic" && lm!=u"manual" && state.labelMm.has_value();
+    state.legacyCover=cm!=u"automatic" && cm!=u"manual" && state.coverMm.has_value();
+    state.labelAutomatic=lm==u"automatic" || (lm!=u"manual" && !state.legacyLabel);
+    state.coverAutomatic=cm==u"automatic" || (cm!=u"manual" && !state.legacyCover);
+    return state;
+}
+
+std::optional<LabelSizingLengths> calculateLabelSizing(const LabelSizingState &state,LabelSizingFactors defaults,QString *error,
+                                                       LabelSizingFailure *failure,bool coverSelected)
+{
+    if(error)error->clear();
+    if(failure)*failure=LabelSizingFailure::None;
+    const auto fail=[&](const QString &message,LabelSizingFailure code=LabelSizingFailure::InvalidInput)->std::optional<LabelSizingLengths>{
+        if(error)*error=message;
+        if(failure)*failure=code;
+        return {};
+    };
+    const auto valid=[](double n){return std::isfinite(n)&&n>0;};
+    if(!state.printedMm||!valid(*state.printedMm))return fail(Tr::tr("Enter a positive physical printed text length."));
+    const double lf=state.labelFactor.value_or(defaults.label), cf=state.coverFactor.value_or(defaults.cover);
+    if(!std::isfinite(lf)||lf<1||!std::isfinite(cf)||cf<1)
+        return fail(Tr::tr("Multipliers must be finite and at least 1.0."));
+    const double label=state.labelAutomatic?*state.printedMm*lf:state.labelMm.value_or(0);
+    if(!valid(label))return fail(Tr::tr("Enter a positive manual finished label length."));
+    if(label+1e-8<*state.printedMm)return fail(
+        Tr::tr("The text is longer than the fixed label length. Choose Automatic, increase the label length, or reduce the font size."),
+        LabelSizingFailure::TextExceedsLabel);
+    double cover=state.coverAutomatic?label*cf:state.coverMm.value_or(0);
+    if(coverSelected){
+        if(!valid(cover))return fail(Tr::tr("Enter a positive manual finished cover length."));
+        if(cover+1e-8<label)return fail(Tr::tr("Finished cover is shorter than the finished label. Increase the manual cover or choose Automatic."));
+    }else if(!valid(cover))cover=0; // an unattached override is not an installed requirement
+    return LabelSizingLengths{label,cover,std::max(0.0,(label-*state.printedMm)/2),std::max(0.0,(cover-label)/2)};
+}
+
+bool labelSizingFitsBranch(const LabelSizingLengths &lengths,double centerMm,double branchLengthMm,bool coverSelected)
+{
+    const double occupied = coverSelected ? std::max(lengths.labelMm,lengths.coverMm) : lengths.labelMm;
+    return std::isfinite(centerMm)&&std::isfinite(branchLengthMm)&&std::isfinite(occupied)&&occupied>0
+        &&centerMm-occupied/2>=-1e-8 && centerMm+occupied/2<=branchLengthMm+1e-8;
+}
+
+void storeLabelSizing(LayoutAccessory &accessory,const LabelSizingState &state,const LabelSizingLengths &lengths)
+{
+    auto info=accessory.extra.value(u"labelSizing").toObject();
+    info[u"legendMm"]=*state.printedMm;
+    info[u"labelMm"]=lengths.labelMm;
+    info[u"coverMm"]=lengths.coverMm;
+    info[u"labelMode"]=state.labelAutomatic?QStringLiteral("automatic"):QStringLiteral("manual");
+    info[u"coverMode"]=state.coverAutomatic?QStringLiteral("automatic"):QStringLiteral("manual");
+    if(state.labelFactor)info[u"labelMultiplier"]=*state.labelFactor; else info.remove(u"labelMultiplier");
+    if(state.coverFactor)info[u"coverMultiplier"]=*state.coverFactor; else info.remove(u"coverMultiplier");
+    accessory.extra[u"labelSizing"]=info;
+    accessory.coverLengthMm=accessory.coverSleevingId.isEmpty()?0:lengths.coverMm;
+}
+
+LocalDiameter labelUnderlay(const LayoutAccessory &accessory, const ProtectionStack &stack)
+{
+    const auto info = accessory.extra.value(u"labelSizing").toObject();
+    const double from = accessory.offsetMm - accessory.coverLengthMm / 2;
+    const double to = accessory.offsetMm + accessory.coverLengthMm / 2;
+    if (stack.sections.empty() || from < stack.sections.front().interval.startMm || to > stack.sections.back().interval.endMm)
+        return {};
+    auto result = localProtectionDiameter(stack, from, to);
+    if (const double measured = info.value(u"measuredCoveredOdMm").toDouble(); measured > 0) {
+        const double minimum = info.value(u"measuredMinimumOdMm").toDouble();
+        if (minimum > 0 && minimum <= measured) {
+            // A newly calculated wider range after design edits is not masked by
+            // the older measurement. Discrepancies require review.
+            const double possibleLow = std::min(minimum, result.minimumMm.value_or(minimum));
+            const double possibleHigh = std::max(measured, result.maximumMm.value_or(measured));
+            return {possibleLow, possibleHigh, possibleLow < minimum || possibleHigh > measured};
+        }
+        result.maximumMm = std::max(result.maximumMm.value_or(measured), measured);
+        // A measured maximum over the label does not establish the minimum OD
+        // at the ends of the longer tube. Retain the base interval minimum.
+        return result;
+    }
+    // User supplies maximum radial label build-up, including any overlap.
+    const auto thickness = info.value(u"radialBuildMm");
+    if (!thickness.isDouble() || thickness.toDouble() < 0) return {};
+    if (result.maximumMm) *result.maximumMm += 2 * thickness.toDouble();
+    return result;
+}
+
+QString clearCoverFit(const QJsonObject &record, const LocalDiameter &underlay, std::optional<double> clearanceMm,
+                      std::optional<double> temperatureC, double marginPercent)
+{
+    if (record.value(u"optical").toString() != u"clear") return Tr::tr("Not documented as clear tubing");
+    const auto verification = record.value(u"verification").toString();
+    const auto expanded = record.value(u"expandedMm");
+    const auto recovered = record.value(u"recoveredMm");
+    if (expanded.toDouble() > 0 && ((underlay.maximumMm && expanded.toDouble() < *underlay.maximumMm * (1 + marginPercent / 100))
+        || (clearanceMm && expanded.toDouble() < *clearanceMm))) return Tr::tr("Expanded ID too small");
+    if (recovered.toDouble() > 0 && underlay.minimumMm && recovered.toDouble() >= *underlay.minimumMm)
+        return Tr::tr("Recovered ID too large for reliable grip");
+    if ((record.value(u"applicationMinMm").isDouble() && underlay.minimumMm && *underlay.minimumMm < record.value(u"applicationMinMm").toDouble())
+        || (record.value(u"applicationMaxMm").isDouble() && underlay.maximumMm && *underlay.maximumMm > record.value(u"applicationMaxMm").toDouble()))
+        return Tr::tr("Outside documented application diameter range");
+    if (temperatureC && ((record.value(u"serviceMinC").isDouble() && *temperatureC < record.value(u"serviceMinC").toDouble())
+        || (record.value(u"serviceMaxC").isDouble() && *temperatureC > record.value(u"serviceMaxC").toDouble())))
+        return Tr::tr("Outside documented temperature range");
+    QStringList missing;
+    if(verification!=u"source-backed"&&verification!=u"reviewed")missing<<Tr::tr("source verification missing or unresolved");
+    if(expanded.toDouble()<=0)missing<<Tr::tr("expanded ID missing");
+    if(recovered.toDouble()<=0)missing<<Tr::tr("recovered ID missing");
+    if(!underlay.minimumMm||!underlay.maximumMm)missing<<Tr::tr("local OD range unknown");
+    else if(underlay.estimated)missing<<Tr::tr("local OD range estimated or discrepant");
+    if(!clearanceMm)missing<<Tr::tr("installation clearance not entered");
+    if(!temperatureC)missing<<Tr::tr("expected service temperature not entered");
+    if(!record.value(u"serviceMinC").isDouble()||!record.value(u"serviceMaxC").isDouble())missing<<Tr::tr("documented service temperature range incomplete");
+    if(!missing.isEmpty())return Tr::tr("Unknown: %1").arg(missing.join(QStringLiteral("; ")));
+    return {}; // documented inputs pass these checks, not installation approval
+}
+
+SleevingFit applicationDiameterFit(const QJsonObject &record, const LocalDiameter &underlay)
+{
+    const auto status = record.value(u"verification").toString();
+    const double low = record.value(u"applicationMinMm").toDouble();
+    const double high = record.value(u"applicationMaxMm").toDouble();
+    if (status != u"source-backed" && status != u"reviewed") return SleevingFit::Unknown;
+    if (underlay.maximumMm && high > 0 && *underlay.maximumMm > high) return SleevingFit::TooSmall;
+    if (underlay.minimumMm && low > 0 && *underlay.minimumMm < low) return SleevingFit::BelowApplicationRange;
+    if (!underlay.minimumMm || !underlay.maximumMm || underlay.estimated || low <= 0 || high < low) return SleevingFit::Unknown;
+    return SleevingFit::Fits;
+}
+
+SleevingFit clampDiameterFit(const QJsonObject &record, const LocalDiameter &underlay, QStringView bundleClass)
+{
+    const auto ranges = record.value(u"details").toObject().value(u"bundleDiameterRanges").toObject();
+    if (ranges.isEmpty())
+        return applicationDiameterFit(record, underlay);
+    const auto range = ranges.value(bundleClass).toObject();
+    if (range.isEmpty())
+        return SleevingFit::Unknown;
+    auto qualified = record;
+    qualified[u"applicationMinMm"] = range.value(u"minimumMm");
+    qualified[u"applicationMaxMm"] = range.value(u"maximumMm");
+    return applicationDiameterFit(qualified, underlay);
+}
+
+SleevingFit bootBundleOpeningFit(const QJsonObject &record, const LocalDiameter &underlay, double marginPercent)
+{
+    const auto status = record.value(u"verification").toString();
+    const auto label = record.value(u"details").toObject().value(u"bundleOpeningLabel").toString();
+    if (label.isEmpty() || !std::isfinite(marginPercent) || marginPercent < 0
+        || (status != u"source-backed" && status != u"reviewed"))
+        return SleevingFit::Unknown;
+    for (const auto &v : record.value(u"openings").toArray()) {
+        const auto opening = v.toObject();
+        if (opening.value(u"label").toString() != label) continue;
+        const double expanded = opening.value(u"expandedIdMm").toDouble();
+        const double recovered = opening.value(u"recoveredIdMm").toDouble();
+        if (underlay.maximumMm && expanded > 0 && expanded < *underlay.maximumMm * (1 + marginPercent / 100)) return SleevingFit::TooSmall;
+        if (underlay.minimumMm && recovered > 0 && recovered >= *underlay.minimumMm) return SleevingFit::ShrinkTooLoose;
+        // Free recovery and uncoated supply limits do not define the permitted substrate range.
+        if (expanded > 0 && recovered > 0)
+            return applicationDiameterFit(record, underlay);
+    }
+    return SleevingFit::Unknown;
+}
+
+std::vector<BootOutlet> bootOutletsAtNode(const Harness &harness, const Library &library, const LayoutNode &node)
+{
+    const auto usage = wiresBySegment(harness, LayoutGraph(harness));
+    const auto mapping = node.extra.value(u"breakoutOpenings").toObject();
+    const auto measured = node.extra.value(u"breakoutMeasuredOdMm").toObject();
+    std::vector<BootOutlet> outlets;
+    for (const auto &segment : harness.layoutSegments) {
+        if (segment.nodeA != node.id && segment.nodeB != node.id)
+            continue;
+        const auto bundle = bundleDiameter(harness, library, usage.value(segment.id));
+        const double end = segment.nodeA == node.id ? 0 : segment.lengthMm;
+        const auto stack = evaluateProtection(segment, library, bundle, harness.settings.sleevingDiameterMarginPercent);
+        auto diameter = localProtectionDiameter(stack, end, end);
+        diameter.estimated = true;
+        const auto measurements = node.type == LayoutNodeType::Branch ? measured
+            : node.extra.value(u"bootMeasuredOdMm").toObject();
+        {
+            const auto measurement = measurements.value(segment.id).toObject();
+            const auto low = measurement.value(u"minimum").toDouble();
+            const auto high = measurement.value(u"maximum").toDouble();
+            if (low > 0 && high >= low) diameter = {low, high, false};
+        }
+        const auto label = node.type == LayoutNodeType::Branch ? mapping.value(segment.id).toString()
+            : segment.extra.value(u"bootOpeningLabel").toString();
+        outlets.push_back({segment.id, label, diameter});
+    }
+    return outlets;
+}
+
+std::vector<BootOutlet> connectorBootOutlets(const Harness &harness, const Library &library, const Connector &connector)
+{
+    const auto node = std::find_if(harness.layoutNodes.begin(), harness.layoutNodes.end(), [&](const auto &item) {
+        return item.type == LayoutNodeType::Connector && item.refId == connector.id;
+    });
+    return node == harness.layoutNodes.end() ? std::vector<BootOutlet>{} : bootOutletsAtNode(harness, library, *node);
+}
+
+InstalledBootFit evaluateBreakoutBoot(const Harness &harness, const Library &library, const LayoutNode &node,
+                                    const QJsonObject &boot)
+{
+    using Status = InstalledBootStatus;
+    if (!breakoutAssignmentMatches(harness, node, boot))
+        return {Status::Unknown, Tr::tr("Assign each drawing opening to one current branch."), {}};
+    QStringList obstructions, recovery;
+    const auto margin = harness.settings.sleevingDiameterMarginPercent;
+    const auto openings = boot.value(u"openings").toArray();
+    for (const auto &outlet : bootOutletsAtNode(harness, library, node)) {
+        for (const auto &entry : openings) {
+            const auto opening = entry.toObject();
+            if (opening.value(u"label").toString() != outlet.opening)
+                continue;
+            const auto supplied = opening.value(u"expandedIdMm").toDouble();
+            const auto recovered = opening.value(u"recoveredIdMm").toDouble();
+            if (supplied > 0 && outlet.diameter.maximumMm && supplied < *outlet.diameter.maximumMm * (1 + margin / 100))
+                obstructions << outlet.opening;
+            if (recovered > 0 && outlet.diameter.minimumMm && recovered >= *outlet.diameter.minimumMm)
+                recovery << outlet.opening;
+        }
+    }
+    if (!obstructions.isEmpty())
+        return {Status::Conditional, Tr::tr("The branch OD and margin exceed the minimum uncoated supply opening at %1. Check worst-case pass-over, coating and assembly path.")
+            .arg(obstructions.join(QStringLiteral(", "))), {}};
+    if (!recovery.isEmpty())
+        return {Status::Conditional, Tr::tr("Free recovery does not demonstrate retention at %1. Confirm the allowed substrate range and sealing length.")
+            .arg(recovery.join(QStringLiteral(", "))), {}};
+    return {Status::Unknown, Tr::tr("Confirm installation clearance, coating, permitted substrate ranges, sealing length and each finished branch OD."), {}};
+}
+
+InstalledBootFit evaluateInstalledBoot(const QJsonObject &housing, const QJsonObject *adapter,
+                                       const QJsonObject &boot, const std::vector<BootOutlet> &outlets, double marginPercent)
+{
+    using Status = InstalledBootStatus;
+    if (housing.value(u"type").toString() == u"header" || housing.value(u"details").toObject().value(u"integralContact").toBool())
+        return {Status::NotApplicable, Tr::tr("No cable-side boot interface."), {}};
+    const auto evidence = boot.value(u"details").toObject().value(u"installedFit").toArray();
+    const auto housingRef = catalogReference(housing);
+    const auto adapterRef = adapter ? catalogReference(*adapter) : QString();
+    QJsonObject fit;
+    for (const auto &entry : evidence) {
+        const auto item = entry.toObject();
+        if (item.value(u"housingRef").toString() != housingRef || item.value(u"adapterRef").toString() != adapterRef) continue;
+        if (!fit.isEmpty()) return {Status::Unknown, Tr::tr("Multiple dimensional records for this interface require review."), {}};
+        fit = item;
+    }
+    const auto sources = boot.value(u"sources").toArray();
+    const int index = fit.value(u"sourceIndex").toInt(-1);
+    const auto source = index >= 0 && index < sources.size() ? sources.at(index).toObject() : QJsonObject{};
+    const auto drawing = source.value(u"url").toString();
+    const auto verification = boot.value(u"verification").toString();
+    if ((verification != u"source-backed" && verification != u"reviewed") || source.value(u"authority").toString() != u"manufacturer"
+        || source.value(u"kind").toString() != u"drawing" || !source.value(u"status").toString().isEmpty()
+        || !drawing.startsWith(u"https://") || source.value(u"locator").toString().isEmpty())
+        return {Status::Unknown, Tr::tr("Exact housing seat, pass-over and outlet limits need a manufacturer drawing."), {}};
+    const auto profile = fit.value(u"profile").toString();
+    const bool rectangular = profile == u"rectangular-molded" || profile == u"rectangular-shrink";
+    if ((!rectangular && profile != u"round-shrink" && profile != u"round-molded")
+        || !fit.value(u"retentionVerified").toBool()
+        || !fit.value(u"clearanceVerified").toBool() || fit.value(u"assemblySequence").toString().isEmpty())
+        return {Status::Unknown, Tr::tr("Confirm the retention profile, assembly path, clocking and bend clearance."), drawing};
+    const auto measure = [](const QJsonObject &item, QStringView key) { return item.value(key).toDouble(-1); };
+    const double engagement = measure(fit, u"engagementMinMm"), minimum = measure(fit, u"requiredEngagementMm");
+    if (engagement <= 0 || minimum <= 0 || !std::isfinite(marginPercent) || marginPercent < 0)
+        return {Status::Unknown, Tr::tr("Worst-case seat, installation envelope or retained length is missing."), drawing};
+    const auto axes = rectangular ? fit.value(u"mountingAxes").toObject() : QJsonObject{{QStringLiteral("diameter"), fit}};
+    const QStringList requiredAxes = rectangular ? QStringList{QStringLiteral("width"), QStringLiteral("height")}
+                                                 : QStringList{QStringLiteral("diameter")};
+    const auto coating = boot.value(u"details").toObject().value(u"coating").toString();
+    const bool coated = coating.contains(u"precoat", Qt::CaseInsensitive);
+    double clearance = std::numeric_limits<double>::infinity();
+    for (const auto &name : requiredAxes) {
+        const auto axis = axes.value(name).toObject();
+        const auto passOver = measure(axis, u"passOverMaxMm");
+        const auto supplied = measure(axis, coated ? u"coatedSuppliedMinMm" : u"suppliedMinMm");
+        const auto seatMin = measure(axis, u"seatMinMm"), seatMax = measure(axis, u"seatMaxMm");
+        const auto allowedMin = measure(axis, u"allowedSeatMinMm"), allowedMax = measure(axis, u"allowedSeatMaxMm");
+        if (supplied <= 0 && coated)
+            return {Status::Unknown, Tr::tr("Controlled minimum coated opening is missing."), drawing};
+        if (passOver <= 0 || supplied <= 0 || seatMin <= 0 || seatMax < seatMin || allowedMin <= 0 || allowedMax < allowedMin)
+            return {Status::Unknown, Tr::tr("Worst-case seat and pass-over dimensions are missing for %1.").arg(name), drawing};
+        clearance = std::min(clearance, supplied - passOver * (1 + marginPercent / 100));
+        if (clearance < 0)
+            return {Status::DoesNotFit, Tr::tr("Pass-over clearance for %1 is short by %2 mm after margin.").arg(name).arg(-clearance), drawing};
+        if (seatMin < allowedMin || seatMax > allowedMax)
+            return {Status::DoesNotFit, Tr::tr("The seat %1 interval %2–%3 mm is outside the allowed interval %4–%5 mm.")
+                .arg(name).arg(seatMin).arg(seatMax).arg(allowedMin).arg(allowedMax), drawing};
+    }
+    if (engagement < minimum)
+        return {Status::DoesNotFit, Tr::tr("Available engagement is %1 mm. The drawing requires %2 mm.").arg(engagement).arg(minimum), drawing};
+    const auto limits = fit.value(u"outlets").toArray();
+    if (limits.isEmpty()) return {Status::Unknown, Tr::tr("Approved outlet substrate ranges are missing."), drawing};
+    if (outlets.empty()) return {Status::Conditional, Tr::tr("Housing checks pass. Cable outlets are pending."), drawing};
+    if (outlets.size() != size_t(limits.size()))
+        return {Status::Unknown, Tr::tr("Match every branch to its documented boot opening."), drawing};
+    QSet<QString> matched;
+    bool modeled = false;
+    for (const auto &outlet : outlets) {
+        auto label = outlet.opening;
+        if (label.isEmpty() && limits.size() == 1) label = limits.first().toObject().value(u"label").toString();
+        QJsonObject limit;
+        for (const auto &entry : limits) {
+            const auto item = entry.toObject();
+            if (item.value(u"label").toString() == label) limit = item;
+        }
+        const double low = measure(limit, u"substrateMinMm"), high = measure(limit, u"substrateMaxMm");
+        const auto &od = outlet.diameter;
+        if (label.isEmpty() || matched.contains(label) || low <= 0 || high < low || !od.minimumMm || !od.maximumMm
+            || !std::isfinite(*od.minimumMm) || !std::isfinite(*od.maximumMm) || *od.minimumMm <= 0 || *od.maximumMm < *od.minimumMm)
+            return {Status::Unknown, Tr::tr("Outlet mapping, supported range or local OD is missing."), drawing};
+        matched.insert(label);
+        if (!od.estimated && (*od.minimumMm < low || *od.maximumMm > high))
+            return {Status::DoesNotFit, Tr::tr("Outlet %1 on branch %2 measures %3–%4 mm. The drawing permits %5–%6 mm.")
+                .arg(label, outlet.branchId).arg(*od.minimumMm).arg(*od.maximumMm).arg(low).arg(high), drawing};
+        modeled |= od.estimated;
+    }
+    if (modeled) return {Status::Conditional, Tr::tr("Housing checks pass. Confirm the finished OD range at every outlet."), drawing};
+    return {Status::Fits, Tr::tr("Seat, retention and all measured outlets meet the documented ranges. Pass-over margin %1 mm.").arg(clearance), drawing};
+}
+
+InstalledBootFit screenBootGeometry(const QJsonObject &housing, const QJsonObject &boot, double marginPercent)
+{
+    using Status = InstalledBootStatus;
+    const auto details = housing.value(u"details").toObject();
+    if (housing.value(u"type").toString() == u"header" || details.value(u"integralContact").toBool())
+        return {Status::NotApplicable, Tr::tr("No cable-side boot interface."), {}};
+    const auto rear = details.value(u"rearBootGeometry").toObject();
+    const auto opening = boot.value(u"details").toObject().value(u"housingOpeningGeometry").toObject();
+    const auto profile = rear.value(u"profile").toString();
+    if (profile.isEmpty() || opening.value(u"profile").toString() != profile || !std::isfinite(marginPercent)
+        || marginPercent < 0 || rear.value(u"drawingUrl").toString().isEmpty()
+        || opening.value(u"drawingUrl").toString().isEmpty())
+        return {Status::Unknown, Tr::tr("Exact rear profile and matching supply-opening geometry are required."), {}};
+    const QStringList axes = profile == u"round" ? QStringList{QStringLiteral("diameter")}
+        : profile == u"rectangular" ? QStringList{QStringLiteral("width"), QStringLiteral("height")} : QStringList{};
+    if (axes.isEmpty())
+        return {Status::Unknown, Tr::tr("A controlled installation profile is required."), {}};
+    double clearance = std::numeric_limits<double>::infinity();
+    for (const QString &axis : axes) {
+        const double supply = opening.value(axis).toDouble();
+        const double passOver = rear.value(axis).toDouble();
+        if (supply <= 0 || passOver <= 0)
+            return {Status::Unknown, Tr::tr("Worst-case pass-over or supply size is missing for %1.").arg(axis), {}};
+        clearance = std::min(clearance, supply - passOver * (1 + marginPercent / 100));
+    }
+    const auto url = opening.value(u"drawingUrl").toString();
+    if (clearance < 0)
+        return {Status::DoesNotFit, Tr::tr("The documented orientation and path are short by %1 mm.").arg(-clearance), url};
+    return {Status::Conditional, Tr::tr("Pass-over clearance %1 mm. Confirm seat, retention, latch access, assembly and outlets.")
+        .arg(clearance), url};
+}
+
+} // namespace tbh::calc

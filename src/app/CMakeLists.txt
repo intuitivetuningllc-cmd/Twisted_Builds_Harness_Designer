@@ -17,12 +17,21 @@ add_library(tbh_app_lib STATIC
     layout/LayoutView.h layout/LayoutView.cpp
     print/PdfExport.h print/PdfExport.cpp
     schematic/SchematicItems.h schematic/SchematicItems.cpp
+    schematic/WireRouting.h schematic/WireRouting.cpp
     schematic/SchematicScene.h schematic/SchematicScene.cpp
     schematic/SchematicView.h schematic/SchematicView.cpp
     schematic/SheetTabBar.h schematic/SheetTabBar.cpp
     ui/CanvasView.h ui/CanvasView.cpp
     ui/NoteItem.h ui/NoteItem.cpp
     ui/ConnectorEdits.h ui/ConnectorEdits.cpp
+    ui/BootPartsPage.h ui/BootPartsPage.cpp
+    ui/CatalogPage.h ui/CatalogPage.cpp
+    ui/CatalogPicker.h ui/CatalogPicker.cpp
+    ui/LabelSizingDialog.h ui/LabelSizingDialog.cpp
+    ui/LabelText.h ui/LabelText.cpp
+    ui/CatalogIllustration.h ui/CatalogIllustration.cpp
+    ui/CatalogProductPicture.h ui/CatalogProductPicture.cpp
+    ui/CatalogPhoto.h ui/CatalogPhoto.cpp ui/CatalogPhotoBatch.cpp
     ui/Format.h ui/Format.cpp
     ui/HelpDialog.h ui/HelpDialog.cpp
     ui/LibraryDialog.h ui/LibraryDialog.cpp
@@ -33,8 +42,13 @@ add_library(tbh_app_lib STATIC
     ui/RecoveryDialog.h ui/RecoveryDialog.cpp
     ui/properties/CablePanel.h ui/properties/CablePanel.cpp
     ui/properties/ConnectorPanel.h ui/properties/ConnectorPanel.cpp
+    ui/properties/HousingBootPanel.h ui/properties/HousingBootPanel.cpp
     ui/properties/HarnessPanel.h ui/properties/HarnessPanel.cpp
     ui/properties/LayoutPanels.h ui/properties/LayoutPanels.cpp
+    ui/ProtectionDialog.h ui/ProtectionDialog.cpp
+    ui/ConnectorPreview.h ui/ConnectorPreview.cpp
+    ui/PinoutReference.h ui/PinoutReference.cpp
+    ui/DrawingFrame.h ui/DrawingFrame.cpp
     ui/properties/PanelWidgets.h ui/properties/PanelWidgets.cpp
     ui/properties/PropertiesPanel.h ui/properties/PropertiesPanel.cpp
     ui/properties/WirePanel.h ui/properties/WirePanel.cpp
@@ -49,14 +63,61 @@ qt_add_resources(tbh_app_lib "default_library"
     PREFIX "/"
     BASE "${PROJECT_SOURCE_DIR}/resources"
     FILES "${PROJECT_SOURCE_DIR}/resources/default-library/library.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/nomex-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/te-components-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/te-connectors-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/dtm04-12pd-accepted-1.6.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/pinout-references.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/tesa-tape-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/hardware-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/reviewed-starter-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/updates/te-pro8-abc-termination-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/updates/label-materials-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/updates/dr25-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/updates/dr25-expanded-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/updates/lacing-materials-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/updates/te-dtm-12-key-d-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/updates/catalog-review-1-24-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/updates/hd30-hdp20-reviewed-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/updates/solid-jiffy-ecumaster-reviewed-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/updates/dtm-boot-options-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/updates/dt-family-variants-and-locks-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/updates/superseal-autosport-hdp20-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/updates/amphenol-radlok-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/updates/dtm-product-references-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/updates/te-dtp-boots-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/updates/eaton-8sta-public-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/updates/te-selector-boot-references-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/updates/te-superseal-flange-backshells-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/updates/prowire-superseal-references-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/updates/deutsch-adapter-housings-and-rubber-boots-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/updates/eaton-8sta-additional-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/updates/te-autosport-identities-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/updates/te-cut-length-materials-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/updates/bmw-e30-connectors-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/updates/verified-wires-cables-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/updates/m22759-wire-designations-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/updates/catalog-review-1-35-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/updates/catalog-review-1-36-2026-12.json"
+          "${PROJECT_SOURCE_DIR}/resources/catalog/supplier-references-2026-12.json"
           "${PROJECT_SOURCE_DIR}/resources/icons/twisted-harness-designer.png")
+qt_add_resources(tbh_app_lib "help_diagnostics"
+    PREFIX "/help"
+    BASE "${PROJECT_SOURCE_DIR}/docs/help"
+    FILES "${PROJECT_SOURCE_DIR}/docs/help/CatalogReview1.22-message-reference.json"
+          "${PROJECT_SOURCE_DIR}/docs/help/CatalogReview1.24-message-additions.json")
+qt_add_resources(tbh_app_lib "catalog_photos"
+    PREFIX "/catalog-photos"
+    BASE "${PROJECT_SOURCE_DIR}/resources/catalog-photos"
+    FILES "${PROJECT_SOURCE_DIR}/resources/catalog-photos/index.json")
 target_link_libraries(tbh_app_lib PUBLIC tbh_core Qt6::Widgets)
 tbh_set_warnings(tbh_app_lib)
 
 set(TBH_PACKAGING_DIR "${PROJECT_SOURCE_DIR}/packaging")
 set(TBH_ICON_DIR "${PROJECT_SOURCE_DIR}/resources/icons")
 
-qt_add_executable(twisted-harness-designer main.cpp)
+qt_add_executable(twisted-harness-designer main.cpp DevelopmentProfile.h)
+target_compile_definitions(twisted-harness-designer PRIVATE TBH_PREVIEW_NAME="${TBH_PREVIEW_NAME}")
 target_link_libraries(twisted-harness-designer PRIVATE tbh_app_lib)
 set_target_properties(twisted-harness-designer PROPERTIES
     WIN32_EXECUTABLE ON

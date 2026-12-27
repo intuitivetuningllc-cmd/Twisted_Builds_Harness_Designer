@@ -45,7 +45,7 @@ QStringList splitList(const QString &text)
 
 QString number(std::optional<double> value)
 {
-    return value ? QLocale().toString(*value, 'g', 6) : QString();
+    return value ? QLocale().toString(*value, 'g', QLocale::FloatingPointShortest) : QString();
 }
 
 // Empty text: nullopt, ok. Otherwise a positive number or not ok.
@@ -395,8 +395,14 @@ void PinPartsPage::addRow(const PinPart &p, int loaded)
     m_table->setItem(row, PartNumber, partNumber);
     m_table->setItem(row, Manufacturer, new QTableWidgetItem(p.manufacturer));
     m_table->setItem(row, Description, new QTableWidgetItem(p.description));
-    m_table->setItem(row, WireMin, new QTableWidgetItem(p.wireMin ? gaugeText(*p.wireMin) : QString()));
-    m_table->setItem(row, WireMax, new QTableWidgetItem(p.wireMax ? gaugeText(*p.wireMax) : QString()));
+    auto gaugeCell = [](const std::optional<Gauge> &gauge) {
+        if (!gauge)
+            return QString();
+        const QString size = number(gauge->value);
+        return size + (gauge->system == GaugeSystem::Awg ? QStringLiteral(" AWG") : QStringLiteral(" mm²"));
+    };
+    m_table->setItem(row, WireMin, new QTableWidgetItem(gaugeCell(p.wireMin)));
+    m_table->setItem(row, WireMax, new QTableWidgetItem(gaugeCell(p.wireMax)));
     m_table->setItem(row, InsulationMin, new QTableWidgetItem(number(p.insulationMinMm)));
     m_table->setItem(row, InsulationMax, new QTableWidgetItem(number(p.insulationMaxMm)));
     auto *approx = new QTableWidgetItem(p.approximate ? tr("approx.") : QString());

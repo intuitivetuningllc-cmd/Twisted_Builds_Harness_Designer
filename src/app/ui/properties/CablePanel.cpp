@@ -5,6 +5,7 @@
 #include "commands/EditOps.h"
 #include "commands/EntityCommands.h"
 #include "model/Queries.h"
+#include "model/Library.h"
 #include "ui/Format.h"
 #include "ui/properties/PanelWidgets.h"
 
@@ -13,8 +14,10 @@
 #include <QFormLayout>
 #include <QGroupBox>
 #include <QHBoxLayout>
+#include <QInputDialog>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMessageBox>
 #include <QPushButton>
 #include <QUndoStack>
 #include <QVBoxLayout>
@@ -43,6 +46,7 @@ CablePanel::CablePanel(Document *document, QWidget *parent)
     , m_layUnits(new QLabel(this))
     , m_source(new QComboBox(this))
     , m_partNumber(new QLineEdit(this))
+    , m_catalog(new QPushButton(tr("Choose Cable from Catalog…"), this))
     , m_jacket(new QLineEdit(this))
     , m_jacketUnits(new QLabel(this))
     , m_wires(new QLabel(this))
@@ -61,6 +65,7 @@ CablePanel::CablePanel(Document *document, QWidget *parent)
     m_jacket->setAccessibleName(tr("Jacket diameter"));
     m_jacket->setToolTip(tr("Outer diameter of the cable. Bundle sizes use it where all its wires run."));
     m_partNumber->setToolTip(tr("Part number of the cable, counted in the BOM by length."));
+    m_catalog->setAccessibleName(m_catalog->text());
     m_shieldPartNumber->setToolTip(tr("Braid or foil you shield the wires with, counted in the BOM by length."));
     m_wires->setWordWrap(true);
     m_wires->setTextInteractionFlags(Qt::TextSelectableByMouse);
@@ -85,6 +90,7 @@ CablePanel::CablePanel(Document *document, QWidget *parent)
     form->addRow(buddyLabel(tr("One twist &every:"), m_layLength), withUnits(m_layLength, m_layUnits));
     form->addRow(tr("&Source:"), m_source);
     form->addRow(tr("Cable &part number:"), m_partNumber);
+    form->addRow(QString(), m_catalog);
     form->addRow(buddyLabel(tr("&Jacket diameter:"), m_jacket), withUnits(m_jacket, m_jacketUnits));
     form->addRow(tr("Wires:"), m_wires);
 
@@ -108,6 +114,7 @@ CablePanel::CablePanel(Document *document, QWidget *parent)
         connect(edit, &QLineEdit::editingFinished, this, &CablePanel::commit);
     connect(m_twisted, &QCheckBox::toggled, this, &CablePanel::commit);
     connect(m_source, &QComboBox::activated, this, &CablePanel::commit);
+    connect(m_catalog, &QPushButton::clicked, this, &CablePanel::chooseCatalogCable);
     m_notes->onCommit = [this] { commit(); };
     connect(m_addShield, &QPushButton::clicked, this, [this] { emit addShieldRequested(m_id); });
     connect(m_removeShield, &QPushButton::clicked, this, [this] {
@@ -124,6 +131,7 @@ CablePanel::CablePanel(Document *document, QWidget *parent)
         });
     }
     connect(model, &HarnessModel::infoChanged, this, &CablePanel::refresh); // units
+    connect(model, &HarnessModel::libraryChanged, this, &CablePanel::refresh);
 }
 
 void CablePanel::setCable(const QString &id)
@@ -143,6 +151,7 @@ void CablePanel::refresh()
         b7(m_shieldPartNumber);
     m_label->setText(c->label);
     m_twisted->setChecked(c->twisted);
+    m_twisted->setEnabled(c->wireIds.size() > 1);
     m_layLength->setText(c->layLengthMm ? formatLength(*c->layLengthMm, units, false) : QString());
     m_layLength->setEnabled(c->twisted);
     m_layUnits->setText(unitsSymbol(units));
@@ -151,6 +160,8 @@ void CablePanel::refresh()
     const bool bought = c->source == CableSource::Bought;
     m_partNumber->setText(c->partNumber);
     m_partNumber->setEnabled(bought);
+    m_catalog->setVisible(bought);
+    m_catalog->setEnabled(!catalogCables(m_document->model()->library(), c->wireIds.size()).empty());
     m_jacket->setText(c->jacketOdMm ? formatLength(*c->jacketOdMm, units, false) : QString());
     m_jacket->setEnabled(bought);
     QStringList wires;
@@ -166,6 +177,61 @@ void CablePanel::refresh()
     m_shieldPartNumber->setText(c->shieldPartNumber);
     m_shieldPartNumber->setEnabled(shield && !bought);
     m_notes->setTextIfDifferent(c->notes);
+}
+
+void CablePanel::chooseCatalogCable()
+{
+    HarnessModel *model = m_document->model();
+    const Cable *current = model->find<Cable>(m_id);
+    if (!current || current->source != CableSource::Bought)
+        return;
+    const auto choices = catalogCables(model->library(), current->wireIds.size());
+    if (choices.empty())
+        return;
+    QStringList labels;
+    for (const auto *part : choices) {
+        const double od = part->value(u"jacketMm").toDouble();
+        const QString envelope = od > 0 ? tr("%1 jacket OD").arg(formatLength(od, model->harness().info.units))
+                                        : tr("round jacket OD unknown");
+        labels << tr("%1 · %2 (%3)").arg(part->value(u"manufacturer").toString(),
+                                         part->value(u"partNumber").toString(), envelope);
+    }
+    bool ok = false;
+    const QString label = QInputDialog::getItem(this, tr("Select Bought Cable"), tr("Catalog part"),
+                                               labels, 0, false, &ok);
+    if (!ok)
+        return;
+    const auto &part = *choices[size_t(labels.indexOf(label))];
+    Cable updated = *current;
+    updated.partNumber = part.value(u"partNumber").toString().trimmed();
+    const double od = part.value(u"jacketMm").toDouble();
+    updated.jacketOdMm = od > 0 ? std::optional(od) : std::nullopt;
+    updated.extra[u"catalogRef"] = catalogReference(part);
+    const QJsonObject construction = part.value(u"details").toObject();
+    const auto twisted = construction.value(u"twisted");
+    if (twisted.isBool())
+        updated.twisted = twisted.toBool() && updated.wireIds.size() > 1;
+    const auto shield = construction.value(u"shielded");
+    const bool addShield = shield.isBool() && shield.toBool() && !current->shielded();
+    const bool removeShield = shield.isBool() && !shield.toBool() && current->shielded();
+    if (removeShield && QMessageBox::question(this, tr("Change to unshielded cable"),
+            tr("This cable has no integral shield. Remove the current shield continuity and its connections?"))
+        != QMessageBox::Yes)
+        return;
+    if (updated == *current && !addShield && !removeShield)
+        return;
+    auto *stack = m_document->undoStack();
+    const QString id = current->id;
+    stack->beginMacro(tr("Select catalog cable"));
+    if (updated != *current)
+        stack->push(new UpdateEntityCommand<Cable>(model, updated, {}));
+    if (removeShield) {
+        if (auto command = removeShieldWire(model, id))
+            stack->push(command.release());
+    } else if (addShield) {
+        emit addShieldRequested(id);
+    }
+    stack->endMacro();
 }
 
 void CablePanel::commit()
@@ -193,6 +259,8 @@ void CablePanel::commit()
     updated.jacketOdMm = readLength(m_jacket, current->jacketOdMm);
     updated.shieldPartNumber = m_shieldPartNumber->text().trimmed();
     updated.notes = m_notes->toPlainText();
+    if (updated.partNumber != current->partNumber || updated.source != CableSource::Bought)
+        updated.extra.remove(u"catalogRef");
     if (updated != *current)
         m_document->undoStack()->push(new UpdateEntityCommand<Cable>(model, updated, tr("Edit cable")));
     else

@@ -1,6 +1,6 @@
 # `.tbh` file format
 
-Current schema version: **2**. The extension and entry names are defined in
+Current schema version: **7**. The extension and entry names are defined in
 `src/core/io/FileFormat.h`.
 
 A `.tbh` file is a zip container of UTF-8 JSON documents. JSON is written indented with object
@@ -59,7 +59,7 @@ Loading fails with a message if:
   "appVersion": "0.1.0",
   "createdAt": "2026-01-02T03:04:05.678Z",
   "modifiedAt": "2026-01-02T04:00:00.000Z",
-  "schemaVersion": 4
+  "schemaVersion": 7
 }
 ```
 
@@ -134,7 +134,28 @@ Loading fails with a message if:
 - `backshellPartNumber`, `strainReliefPartNumber` (schema 3, may be empty): the connector's
   backshell and the strain relief fitted at it (e.g. a zip tie or clamp on the backshell),
   counted in the BOM (strain relief with the layout ties).
-- Pin order in the array is the display order. Pin `label` is free text.
+- `bootPartNumber` and `bootCatalogRef` are optional connector metadata preserved in
+  `Connector.extra`. Selecting a separate boot sets both fields. Removing it clears both.
+  The housing retains its full `partNumber` and `catalogRef`, including any adapter suffix.
+  Selecting an adapter alone does not add a boot to the BOM. Each explicitly selected
+  boot on a non-factory connector counts once. If its identity or housing compatibility
+  no longer resolves, the BOM flags a review line with the saved number in the description
+  and leaves its orderable number empty. The project keeps the selection for review.
+- Pin order in the array is the default schematic display order. On a standalone connector,
+  pin `label` is free text. A placed device member uses its documented device pin reference
+  (for example, `A2`) as the label. The reference identifies a schematic pin.
+- `deviceMember` is an optional object on each connector placed as part of a device.
+  Its `instanceId` is shared by just that device's members. It records the `role`,
+  `definitionId`, `definitionVersion`, `sourceRevision`, `sourceUrl` and `functionPage`.
+  Connector and pin IDs still hold all electrical and physical project references.
+  The group has no separate BOM item. Copying members creates a new instance ID for
+  the copied set. Showing the same connector on another sheet retains its identity.
+- Each mapped pin stores optional `baseFunction` as the exact manufacturer text.
+  This is independent of editable `circuitText` and connections in `wires.json`.
+  Opening a file reads the saved membership and pin functions directly. The live catalog
+  and bundled device definition can change without rewriting the saved functions.
+  Both fields are additive in schema 5. Files saved before this feature load without
+  device membership or Base Functions. No migration or device inference is needed.
 - `isCavityPlug`: the cavity is fitted with a blind plug; `plugPartNumber` is that plug
   (schema 3). The BOM counts plugs from `plugPartNumber` and, if set, a seal from
   `sealPartNumber`.
@@ -163,6 +184,10 @@ Loading fails with a message if:
   (`freeEndId`, an entry of `freeEnds.json`).
 - `gauge.system`: `awg` | `mm2`.
 - `stripeColor`: `""` means no stripe.
+- `wireFamily` is an optional catalog construction name such as `M22759/18`. It persists
+  when the wire has no exact article. `wireTypeId` references the selected article when one
+  has been resolved. Projects embed the referenced catalog record and its dimensional evidence
+  in `library.json`. Existing files and native wire types continue to use the same IDs.
 - `lengthOverrideMm`: omitted when there is no manual override.
 - `routeSegmentIds`: manual route override; empty means route automatically.
 - `circuitId` (schema 3): the circuit number printed on cut lists and pinouts. New wires
@@ -279,6 +304,18 @@ more wires end on it.
 - `position` is for drawing only. `lengthMm` is the entered branch length and is
   authoritative.
 - `sleevingCoverage`: only `full` in schema 1.
+- `protectionLayers` (schema 5): ordered inside to outside over the existing primary
+  `sleevingId`. Each entry owns a stable `id`, `sleevingId`, `offsetMm`, and optional
+  `lengthMm`. Omit length for whole-branch coverage. `fromNodeB` changes the measuring
+  endpoint. `sizing` is `automatic`, `manual`, or `locked`. Optional measurements
+  `measuredUnderlayMm` and `installationClearanceMm` are diameters. `visible` controls
+  the drawing. `notes` are free text. Locks can retain the last evaluated OD and fit.
+  `protectionLocked` on the segment locks sizing across its layers. Schema 4 and older
+  keep their existing primary sleeves and dimensions when opened in this preview.
+- Schema 6 adds an optional `cutLengthOverrideMm` plus its required `cutLengthReason`
+  to protection layers. The override changes their BOM material quantity before waste.
+  The installed coverage, branch length and fit geometry remain the values above.
+  `lockedMinimumUnderlayMm` retains the low end of the sizing baseline where available.
 - `addOnSleeving` (optional, default `false`, written only when `true`): on a segment that
   carries only factory wires, the sleeving is added by this build (e.g. over a cut and splice
   into the factory harness) and counts in the BOM. Without it such a segment's sleeving is
@@ -339,7 +376,13 @@ Presentation only: where items sit on the schematic canvas.
   on the first sheet (in order) showing both; else as a lead to an off-sheet tag at each
   end. Dropped on load when the wire or its `sheet` is gone.
 - A dragged wire route (key = wire id) is kept per sheet the same way: `x` on its `sheet`,
-  `alsoOn` for the others.
+  `alsoOn` for the others. Schema 5 adds a `bendModes` object keyed by sheet ID. A
+  value of `point` uses both coordinates as a waypoint, `auto` resets the route to
+  automatic, and a missing entry preserves the legacy vertical-run coordinate.
+  Schema 6 adds an optional `additionalBends` object keyed by sheet ID, with arrays
+  of further ordered `{"x": ..., "y": ...}` waypoints after the first position.
+- Connector `schematicPinsLeft` and `schematicReverseRows`, and wire `schematicRouteStyle`
+  (`45`, `90`, `direct`, or the legacy default), change drawing presentation only.
 - `sheets`, `sheet`, `alsoOn` and `#sheet` keys were added without a `schemaVersion` change: older files load as one
   sheet, and older versions keep the keys but draw every sheet on one canvas.
 - `notes` (optional): free text on the schematic canvas, same shape as the layout notes:
@@ -459,23 +502,476 @@ supports are refused, never silently downgraded.
   keeps older versions, which would carry `cables.json` along unread, from editing its wires
   away. Wires no longer write `conductorKind`.
 
+### Boot catalog (`bootParts`)
+
+The per-user library can contain an optional `bootParts` array. Boot identity is the
+trimmed manufacturer and orderable part number, matched case-insensitively. Each item
+has `kind`, `manufacturer`, `partNumber`, `family`, `description`, `material`, and
+`adhesive`. Optional `minTemperatureC` and `maxTemperatureC` are in °C, and
+`lengthMm`, `widthMm`, and `heightMm` describe the overall envelope in millimeters.
+`datasheets` holds URLs or drawing references. `compatibleConnectors` lists connector
+housing part numbers. `verified` defaults to false and requires a reference when true.
+It records the catalog editor's verification against that reference.
+
+`openings` is an ordered array. Each entry has a distinct drawing `label` and optional
+`expandedIdMm` and `recoveredIdMm`. Known dimensions are positive and a recovered ID
+cannot exceed the expanded ID. Straight, angled, and inline boots have two openings.
+T and Y breakouts have three, and multi-leg breakouts have four or more.
+
+The separate geometry library `bootParts` defaults to empty. The connector selector
+uses documented `connector-boot` entries from `catalogParts` and embeds the chosen
+entry in the project. A trusted straight, 45° or 90° boot record must name the
+full housing part number in `compatibleConnectors` and cite a manufacturer source
+that covers this pairing if the source lists supported fields.
+The maker defaults to the boot maker unless
+`details.compatibleConnectorManufacturer` explicitly identifies the housing maker.
+Family, appearance and diameter alone cannot establish a pairing. This choice covers
+the product pairing only. Installed diameter and routing clearance need separate checks.
+Projects without these optional fields continue to open with no boot selected.
+
 ## Parts CSV import (Parts Library > Import Parts CSV...)
 
-Not part of `.tbh` files: a spreadsheet format for adding connector parts to the user's
-library (`src/core/io/PartsCsv.h`). One row per part; the first line names the columns, in
+Parts CSV adds catalog entries to the user's library (`src/core/io/PartsCsv.h`).
+One row per part; the first line names the columns, in
 any order (case and anything in parentheses ignored; unknown columns ignored). Comma or
 semicolon separated, quotes allowed, UTF-8. *Save CSV Template...* writes an example.
 
 | Column | Used for | Value |
 |---|---|---|
-| Type | all (required) | `housing`, `terminal`, `seal` or `plug` |
-| Part number | all (required) | replaces a library entry with the same number (and kind) |
+| Type | all (required) | `housing`, `terminal`, `seal`, `plug`, or `boot` |
+| Part number | all (required) | boot rows replace a matching manufacturer and part number; other rows use the existing part number and kind rules |
 | Manufacturer, Description | all | text |
-| Family, Contacts | housings | text; `male`/`pins`, `female`/`sockets` or `none` |
+| Family | housings and boots | product family text |
+| Contacts | housings | `male`/`pins`, `female`/`sockets` or `none` |
 | Cavities | housings (required) | label pattern: `1-12`, `A1-A8, B1-B8` |
 | Terminals, Seals, Plugs | housings | part numbers separated by `;` or `,` |
 | Wire from, Wire to | terminals | `20 AWG`, `0.5 mm2`; no unit = AWG |
 | Insulation min, Insulation max | terminals, seals | outer diameter in mm |
 
-Rows with a problem are skipped and listed by line number. Imported parts are not marked
-approximate.
+Rows with a field problem are skipped and listed by line number. An unclosed quoted field
+rejects the entire CSV and reports the starting line of its record. Imported connector and cavity
+parts are treated as user data.
+
+### Boots in Parts CSV
+
+Use a row with `Type` set to `boot`. Both **Manufacturer** and **Part number** are
+required. **Export Boots CSV...** produces a file that can be imported with the same
+headers and includes all boot rows regardless of the active filters.
+
+| Column | Value |
+|---|---|
+| Boot kind | `straight`, `45-degree`, `90-degree`, `t-breakout`, `y-breakout`, `multi-leg`, or `inline-transition` |
+| Material, Adhesive type | text |
+| Minimum temperature (C), Maximum temperature (C) | signed numbers or blank |
+| Overall length (mm), Overall width (mm), Overall height (mm) | positive numbers or blank |
+| Datasheets, Compatible connectors | JSON string arrays in single spreadsheet cells, e.g. `["Drawing A"]` |
+| Openings | JSON array in one spreadsheet cell, e.g. `[{"label":"A"},{"label":"B"}]`. Add numeric `expandedIdMm` and `recoveredIdMm` when known. |
+| Verified | `true` or `false`; blank means unverified. A true value needs a datasheet or drawing reference. |
+
+Use a decimal point for measurements. When generating CSV directly, quote cells containing
+JSON arrays and double the quotes inside them. A spreadsheet's CSV export handles this
+escaping. JSON persistence preserves additional boot and opening fields. CSV transfers the
+documented catalog fields and opening records.
+
+## Device definition library (standalone schema v1)
+
+See the [EMU PRO 8 device definition contract](EMU_PRO_8_DEVICE_DEFINITION.md)
+for the separate versioned asset. It adds no `.tbh` fields and is not a
+professional catalog pack or a saved device instance.
+
+## Professional catalog version 1
+
+The professional catalog adds optional `catalogParts` and `catalogVersions` arrays to
+the library JSON. The catalog schema has its own version, independent of the
+`.tbh` container schema. Existing wire-type, sleeving, connector, contact and boot
+records keep their native IDs and JSON arrays. The Catalog Preview writes
+`library-stage-2a.json` in the preview app-data folder. Until that file exists, it
+reads the Boot Library Preview's `library.json` as a starting point. Saves and the
+connector seeding path target the new file. Older builds can drop unknown fields when
+rewriting a catalog, so leave each preview's file in its original role.
+
+The **Catalog** tab generates blank CSV templates, field definitions and AI research
+instructions from `src/core/io/CatalogCsv.cpp`. Use the master template or a category
+template with the same contract. One record represents an exact manufacturer and
+orderable part number within a category and type. Keep these identifiers as text,
+including leading zeros. In Excel, use the text/CSV import wizard and set identifier
+columns to **Text**. Opening a CSV directly in a spreadsheet may convert identifiers
+or interpret imported text as formulas. Use text import for files you did not create.
+UTF-8, quoted multiline cells, escaped quotes and JSON cells are supported. Columns
+can be reordered. A blank template imports zero rows.
+
+Native rows in universal exports capture a complete **Native record JSON** object.
+Their existing IDs or part numbers remain authoritative. Existing native editors
+and the legacy Parts CSV reader still apply to earlier designs. Professional records
+can be edited in the Catalog tab. They are available for future part assignment work.
+
+An unbalanced or misplaced quote, invalid UTF-8, or an unknown or duplicate header
+rejects the file. Field errors produce skipped rows with diagnostics. New rows can be
+selected in the preview. Conflicts require explicit replacement, and locked records
+keep their existing values. Identical records are duplicates. External claims of
+**Reviewed** are downgraded on application to **Source-backed**. A user can review
+technical evidence in the catalog editor and then mark the record reviewed.
+Different values for the same identity within one universal CSV are skipped until
+the file is corrected.
+
+Use `Source records JSON` for multiple source documents and revisions. Fields cover
+document number, revision, dates, status, original/current/alternate links and the
+page or table used. Source links open only on an explicit click and accept HTTP or
+HTTPS. Service range, installation temperature, and measured thermal evidence are
+independent. Thermal tests store a signed delta and test conditions relative to the
+unprotected specimen. They leave the material service limit unchanged.
+
+An offline catalog pack is a JSON file with `catalogPackVersion` and
+`catalogParts`. Load it through **Import CSV / Pack**. The preview uses the same
+identity and conflict rules as CSV. Accepted records retain the pack version, and the
+library records which pack versions supplied accepted changes. The bundled Nomex and
+TE Connectivity files under `resources/catalog/` are available through **Catalog Packs**.
+The TE pack distinguishes values from the exact product page and linked drawings.
+Review the drawing before using the recorded dimensions for an installation.
+
+### Catalog parts in existing selectors
+
+Sleeving uses documented application minimum and maximum bundle diameter where
+available. Heat shrink uses the supplied expanded ID and recovered ID separately.
+An incomplete fit range can be assigned manually and shows unknown fit. Source
+dimensions stay at full precision in CSV, JSON, and calculations.
+
+Wire records with `details.gauge` and `details.insulatedOdMm` appear in the
+wire type selector. Professional housings require an explicit `cavities` array.
+Contacts, seals, and plugs also appear in their existing cavity selectors if the
+part number is unambiguous. Ring terminals are available on ring and eyelet
+ends. Bought cable choices use the catalog jacket OD and
+respect the known conductor count. Existing selectors that store a bare part
+number keep legacy entries on a collision. Competing manufacturer part numbers
+stay catalog-only until the harness format can distinguish those identities.
+Select **Duplicate** to change the manufacturer or part number on a professional
+record. Used records are embedded with the existing harness library entries.
+
+### Integrated workspace drawing locations (CatalogReview1.5)
+
+`settings.workspaceGridOrigin` stores the Layout origin (`x`, `y` scene drawing
+units); each `schematic.sheets[]` entry has its own `workspaceGridOrigin`. Both
+default to (-250, -250). A legacy 1.4 `drawingZones` frame contributes its old
+top-left origin when an explicit origin is absent; old overlay metadata is
+preserved but no longer rendered as a separately sized frame. No object moves.
+Initial workspace is 16 columns A–P and 10 rows 0–9; square pitch is 250 mm
+in metric and 152.4 mm in imperial. The visible grid automatically grows in
+whole cells to include all drawing contents. Extent is derived, not an address
+constraint; adding objects never moves the origin. Left-of-origin columns use
+-A, -B, etc.; rows above the origin use -1, -2, etc. Negative locations use
+explicit column/row wording. Changing display units intentionally changes the
+pitch and recomputes addresses, not entered physical lengths, routes or BOM.
+Screen rulers and reserved corner key follow the workspace; PDF uses the same
+origin, pitch, extent and axis labels. A Problems entry references its actual
+sheet or layout branch/location, and clicks navigate to the affected endpoint,
+route or layer, not an unavailable layout item. Schema 7 is retained because
+this is optional presentation metadata; older builds do not render the new grid.
+`settings.schematicWireClearance` is a visual-only obstacle margin (default 18
+drawing units, adjustable 4–60). Endpoint leads may cross their own clearance
+envelope only perpendicularly; other obstacles remain excluded. Parallel
+automatic routes use additional bounded clearance where feasible. Manual bend
+points and the actual electrical connections/physical lengths are unchanged.
+
+### Tape and wrap layers (schema 7)
+
+In the Branch Layer Manager, choose a professional Tape / Wrap record in the
+additional protection-layer part selector. The layer stores the same stable
+catalog reference and installed coverage as other layers plus
+`tapeOverlapPercent` (0 to less than 100), `tapeStartTurns` and `tapeEndTurns`
+(additional anchor turns at the measured-from and opposite ends). These are
+installation choices, not assumed manufacturer requirements. The actual record
+is embedded in the harness library. The ideal, unstretched cylindrical helical
+length before waste is `coverage / pitch * hypot(pi * OD, pitch)`, where
+`pitch = width * (1 - overlap / 100)`, plus the extra end turns. Different
+local protection intervals are evaluated separately. Roll count is rounded up
+after the project waste factor or explicit `tapeWastePercent` override, only if
+a source-backed roll length is known. `tapeClockwise` records the wrap direction
+as viewed from the measured-from endpoint (direction does not alter quantity).
+The outer diameter is a conservative estimate based on whole overlap plies and
+typical tape thickness, not a measured installation dimension. Invalid or
+unavailable width/OD evidence yields an unresolved BOM quantity (not an
+invented value); a measured manual cut quantity with reason can be recorded.
+Review stretch, cable shape, temperature and application-specific wrap practice.
+Older readers reject schema 7 rather than undercounting the tape as straight
+sleeving. Existing schema 1–6 projects open with their quantities unchanged.
+
+### Label sizing
+
+Existing label/accessory records remain compatible. The opt-in **Size Label / Clear
+Cover** dialog stores a `labelSizing` object on the accessory with measured legend
+length/text, finished label length, optional measured maximum OD on the label and
+minimum OD at cover ends,
+maximum radial build including overlap, insertion clearance and design temperature.
+Default lengths are 1.25 times measured legend length and 1.25 times finished
+label length respectively. Explicit lengths are editable. The cover is centered at
+the accessory distance and must stay within the branch. The selector ranks exact
+clear shrink records by checks on local OD, documented expanded/recovered ID,
+insertion clearance and service range; selection remains explicit. A maximum
+measurement does not establish the minimum OD at the ends. The BOM uses documented
+axial change only for opt-in sized covers; legacy cover lengths remain unchanged.
+Problems reports changed text, unsuitable or unknown cover fit and coverage.
+
+### Local clamp and boot diameter review; evidence sheets
+
+For a placed tie or strain relief, **Review Clamp Size** compares the local
+outer protection OD at the accessory offset to documented clamp application
+ranges. Only explicit selection changes the assigned part; the exact catalog
+reference is embedded. Mounting fastener, footprint, temperature and load
+requirements are not inferred from OD. Problems flags mismatches and unknowns
+after later edits. Physical Face / Compatible Parts on a connector compares the
+endpoint OD when there is exactly one connected layout branch. A boot can only
+be checked when its source documents the bundle-side opening and dimensions:
+`details.bundleOpeningLabel` maps to an exact `openings[].label`. A range check
+does not confirm housing, insertion path, or breakout installation. No boot
+assignment or substitution takes place in this dialog.
+
+Build Package PDF (when additional protection or opt-in sized labels exist)
+prints protection quantities, source-qualified material service ranges, signed
+measured reductions, test conditions and source references in separate evidence
+sheets. Unknowns remain explicit; tests cannot be combined additively and the
+report does not predict conductor temperature or validate an installation.
+
+### Offline library recovery and future updates
+
+The preview app retains the same Stage 2A profile outside the executable folder.
+`library-stage-2a.json` is the active library; before replacing a valid changed
+file, the app atomically stores its exact previous contents in
+`library-stage-2a.previous.json`. Invalid input is never automatically overwritten.
+The Update Library menu lists both locations and supports review of missing
+bundled catalog records and offline CSV/JSON packs. Review conflicts explicitly;
+new previews do not rewrite deliberate deletions, locks or custom records.
+Close all app instances before backing up or restoring these files, keep a
+separate dated copy first, and never replace the active file with an unreadable
+snapshot. Keep project files outside the extracted application folder. Existing
+projects and libraries need not be moved by the application. The portable
+preview has build commit and preview-name markers; this is an offline foundation,
+not an installer or automatic downloader. A future updater should verify a
+signed release manifest, stage a separate directory, validate binaries and data
+schema compatibility, and offer rollback only after explicit user approval.
+
+
+### CatalogReview1.6 clean preview baseline
+
+The optional catalog schema-1 fields `cavityCount` (integer 1–999) and
+`keyCode` (manufacturer's exact code; `unlettered` for an ordering table
+without a lettered key) are additive; they do not change the harness schema.
+If `cavities` is present, its nonempty list must have the documented count.
+No default designation is inferred. Count-only source-backed housings are
+projected as logical slots in the normal housing selector, explicitly marked
+with `cavityLabelsUnverified`; selection requires confirmation. These are
+not manufacturer cavity markings, and no physical face is generated.
+Existing pins retain labels when resizing count-only housings. The connector
+extra flag persists with a project. The exact catalog snapshot is retained.
+A manufacturer's drawing is still required for physical layout, keying and pin
+markings.
+
+The development profile uses `library-catalog-review-1.6.json` and
+`library-catalog-review-1.6.previous.json`, with no fallback to older preview
+library files. First initialization persists only the reviewed baseline.
+Subsequent launches load the saved file; deliberate custom edits/deletions
+are not reversed. Restore Defaults explicitly replaces this preview file
+only after confirmation and normal Parts Library OK/save. Older profiles are
+untouched; this bounded preview reset is not a production migration policy.
+The portable artifact includes a schema-generated reviewed CSV that the
+packaged executable validates by importing and re-exporting it.
+
+
+### CatalogReview1.7 workspace and catalog presentation
+
+The workspace has an initial minimum of 26 columns A–Z and 26 rows 0–25.
+Pitch is unchanged (250 mm metric, 152.4 mm imperial). Bounds are derived
+from the persisted origin and visible content; valid larger legacy frame
+metadata supplies a minimum bound, not a separate overlay. Larger content
+extent is preserved and negative/AA+ addresses remain stable. No harness
+schema migration or physical-dimension change is required. The print and
+screen grid share the same bounds; PDF axis and key margins are enlarged.
+
+The accepted 1.6 user library path remains in use. 1.7 supplies one exact-P/N
+DTM04-12PD evidence refinement: the untouched 1.6 record is atomically enriched
+with the exact product page and documented row count/key information. Locked,
+edited or deliberately deleted records are never restored or overwritten.
+The base pack version remains unchanged, with the record's evidence review
+revision in details/source metadata. Physical cavity labels and face remain
+unavailable. Images are original offline recognition illustrations generated
+in app code, or an exact drawing-derived face for an already documented
+physicalFaces record. Images do not add fields or imply compatibility.
+### CatalogReview1.9 exact selector assignments (schema unchanged)
+
+Explicit connector/header catalog selection records the existing stable
+`catalogRef` and the record's `catalogType` in the connector's preserved
+extra metadata. Count-only schematic positions retain
+`cavityLabelsUnverified`. Manual identity changes clear the stale catalog
+reference/type; older connectors without these keys continue to load.
+The referenced raw catalog record is embedded on save, including exact
+header source/type and mate metadata. Ambiguous P/N targets are withheld
+from the shared selector rather than changing existing saved assignments.
+
+Label/tie selection uses the existing accessory `partNumber` and
+`extra.catalogRef`, keeping text, placement, cover, measurements and
+notes intact. Older manual-entry assignments remain supported. A cable
+tie's package quantity does not alter its one-piece BOM count. No new
+required fields or format version.
+
+### CatalogReview1.10 selection and label-sizing metadata (schema unchanged)
+
+An explicitly selected backshell retains `extra.backshellCatalogRef` in
+the connector, independently of its housing reference and P/N. The exact
+catalog record is embedded on save; manual P/N changes clear the stale
+reference, and housing changes do not remove the installed accessory.
+
+`settings.extra.labelSizingDefaults` optionally records `labelMultiplier`
+and `coverMultiplier` (both default to 1.25). A label's existing
+`extra.labelSizing` object preserves its physical `legendMm`, `labelMm`,
+and fitting metadata; optional `coverMm` is the desired finished length
+even if no cover is selected. Explicit `labelMode` and `coverMode` are
+`automatic` or `manual`; optional `labelMultiplier` and `coverMultiplier`
+are per-label overrides, otherwise the project defaults apply. Existing
+positive saved lengths without a known mode are conservatively manual.
+The normal `coverLengthMm` remains the installed length for an assigned
+cover and drives existing BOM/cut calculations. No separate cover material
+is invented for an unassigned cover. These optional keys do not change the
+schema version or data/library profile; earlier previews may ignore the
+new intent metadata, so keep a separate copy when editing with an older
+version.
+
+### CatalogReview1.11 multiline label wording and font suggestion (schema unchanged)
+
+Existing accessory `text` remains the authoritative literal JSON string.
+New edits normalize CRLF/CR and Unicode line/paragraph separators to LF;
+hard line breaks, blank/trailing lines, spaces and tabs are retained.
+No editor-width wrapping or extra saved wording property is introduced.
+
+Optional keys in `extra.labelSizing`: `fontFamily` (requested, default Arial),
+`fontPointSize` (default 12), `printedSource` (`font` or `measured`),
+`resolvedFontFamily`, `fontGlyphFamilies` (the resolved font used for the
+estimate, with no silent per-glyph font merging), `fontLayoutPolicy`
+(`hard-lines-720dpi-tabs4-v1`), `suggestedWidthMm` and
+`suggestedHeightMm` (available font estimates), optional
+`manualLegendMm` (retained measured/manual input). Existing `legendText`
+is the exact accepted wording basis; `legendMm` is the accepted effective
+printed length, independent of the two finished-length modes. Old saved
+lengths without a source mode remain measured/manual. Reopening only
+proposes a new draft when the basis differs; the stored dimensions remain
+until explicit application. Unavailable glyphs/empty wording cannot
+produce a usable font estimate.
+
+Cover length remains stored in the normal `coverLengthMm`; only its duplicate
+sidebar input is removed. On explicit detach/reselect, previously unsized
+legacy labels may retain `extra.detachedCoverLengthMm` without opting into
+sizing/axial correction; sized labels retain desired `coverMm`.
+No harness schema migration or catalog/library path change. Older previews
+may ignore the font/measurement metadata or flatten wording if edited there;
+keep separate backup copies before falling back.
+
+### CatalogReview1.12 label dialog (schema unchanged)
+
+First-time sizing without a saved fixed length retains Automatic defaults;
+explicit automatic/manual modes and existing legacy lengths are unchanged.
+Previously unsized, explicitly detached legacy covers use the existing
+`extra.detachedCoverLengthMm` as a retained fixed length in the sizing
+state, not a new unsized cover. No new required fields, length conversion,
+numerical tolerance, library or file-format version change.
+
+
+### CatalogReview1.15 optional label fit/placement metadata
+
+The existing schema remains backward compatible. The `offsetMm` on a label is
+always its entered segment center offset from node A; old files retain it
+unchanged. Optional `extra.labelAnchor` contains `mode` = `connector-edge`,
+`connectorId`, `nodeId`, `datum` = `layout-endpoint` or `measured-wire-exit-offset`, `datumOffsetMm`, the ordered
+prefix `route` segment IDs, `fromNodeB` and `gapMm` to the nearest finished label
+edge. Invalid routes retain the last center and need explicit review. A
+project may store `defaultEdgeGapMm` in `settings.extra.labelSizingDefaults`;
+absence derives the starting gap from intended placement.
+
+An explicitly applied `extra.labelSizing.labelFitVersion` = 1 is opt-in. The
+`measurementBasisReviewed` flag confirms measurements still apply after text/font changes. Independent `printWidthMm`, `measuredPrintHeightMm`, font-estimated
+`suggestedHeightMm`, `installedTextWidthMm` and `installedTextHeightMm`.
+`legendMm` remains the effective axial sizing basis (installed W when
+explicitly measured, otherwise planning print W); no shrink-ratio glyph
+transform is assumed. Optional `printerProfile`, `measuredPrintableHeightMm`,
+`measuredPrintableWidthMm`, `rawMarkerCutMm` describe pre-recovery stock
+measurements. Optional `measuredSubstrateOdMm` (uniform round), `measuredPerimeterMm`
+(limiting usable perimeter, not circular OD), `localProtrusionOdMm`,
+`radialBuildMm`, `measuredCoveredOdMm`, `measuredEndAOdMm`, `measuredEndBOdMm`,
+`measuredMinimumOdMm` (minimum of both end contact zones), `clearanceMm`
+(maximum OD on actual pass-over path), `installationPath`, `temperatureC`,
+`diametricalSlideAllowanceMm`, `diametricalGripAllowanceMm`,
+`installationProcessReviewed` describe distinct measured/supported geometry.
+Optional `installedReservedPerimeterMm` (round circumference only), `datumKeepoutMm` and `measuredActualExpandedIdMm` record separately measured unusable perimeter, connector obstruction length, and the actual selected tube expanded ID. Absent measurements are Unknown. `coverRecoveryBasis` distinguishes unknown,
+full-recovery bound applicable and measured/trimmed; `coverCutToleranceMm`
+and `coverCutOverrideMm` are optional raw-cut inputs before waste. The assigned
+cover length is still the requested finished coverage; conditional installed
+minimum/maximum and planned raw cut are calculated separately. Legacy
+quantities are not rewritten merely by opening a file. No new schema
+version/reset is required; previous unknown keys remain retained.
+
+Installed lacing protection layers may store optional `installedLacingCatalogRef` in their existing extra fields. This exact catalog reference is independent of `installedLacingMaterial` (readable/manual identity) and `installedLacingPeakBuildMm` / `installedLacingBuildBasis` (local assembly input). Project saves snapshot the referenced catalog record. Missing reference retains legacy manual text. No schema bump or inference from as-supplied tape dimensions.
+
+### Integral single-position contacts
+
+A connector catalog record can store the boolean `details.integralContact` in
+its existing type details. This identifies a complete assembly with its
+contact included. The BOM omits a blank terminal line only for an explicit
+`catalogRef` with a matching, sourced and trusted single-position connector,
+one schematic position and no loose terminals listed. It keeps explicitly
+entered terminal numbers on both new and factory connectors. Older profiles,
+unresolved selections and records without the flag retain their usual checks.
+The existing catalog CSV and embedded JSON carry this value without a schema
+change. Older applications preserve the details but can flag a blank terminal.
+
+### Personal catalog names
+
+The user library may store `catalogUserLabels` as an object keyed by the existing
+`catalog:<sha256>` record reference. Each value is a string. The empty string
+explicitly clears an older name. The metadata applies to professional and native
+records, including locked records. The record's manufacturer, type, technical
+data, and reference remain unchanged. Existing `userLabel` values are displayed
+when there is no personal override. Intentional catalog CSV export includes the
+effective names in `User label`. Factory updates preserve the local values.
+Only the effective name for a referenced professional part is carried with its
+embedded project snapshot. The full personal profile map stays local.
+
+### Installed boot fit evidence
+
+An exact `connector-boot` record may provide a `details.installedFit` array. Each
+evaluation entry identifies its exact `housingRef`, an optional `adapterRef`,
+and a manufacturer drawing `sourceIndex`. Currently `profile: "round-shrink"`
+requires an `assemblySequence`, confirmed retention and clearance, and worst-case
+diameters in mm. Specify `passOverMaxMm`, `suppliedMinMm`, `seatMinMm`, `seatMaxMm`,
+`allowedSeatMinMm`, `allowedSeatMaxMm`, `engagementMinMm`, and
+`requiredEngagementMm`. Each item in `outlets` needs a drawing `label` and
+`substrateMinMm` and `substrateMaxMm`. Matching multiple outlets requires an
+explicit `bootOpeningLabel` in each corresponding layout segment's extra fields.
+
+A branch point can store `breakoutCatalogRef`, `breakoutPartNumber`, `breakoutOpenings`, `breakoutMeasuredOdMm` and `breakoutIncludeInBom` on its layout node. `breakoutOpenings` maps each connected segment ID to one unique drawing label in H/J/K/L. `breakoutMeasuredOdMm` optionally gives the measured `minimum` and `maximum` finished OD in millimeters for each segment ID. Saving a project stores the exact referenced article with the project. A deleted or added leg invalidates the saved mapping until it is edited. The BOM includes one item for a valid mapping when the user explicitly includes the article.
+
+Connector boots may carry `details.bootApplications`. An application names the exact connector maker and ordering number, mounting method, evidence level, source index and any required hardware. Application evidence and dimensionally verified installation are separate. Heat-shrink `openings` store uncoated supply and free-recovery limits. Molded openings use `nominalIdMm` with an `axis` for a diameter or rectangular dimension. Entries can refer to their drawing by zero-based `sourceIndex`.
+Modeled protection-stack OD supports review. A passing installed assessment
+requires measured or tolerance-bounded OD for each outlet. Incomplete drawings,
+unconfirmed retention, and conflicting interface records remain unknown. The
+installed fit assessment does not replace the connector boot relationship index.
+
+### Connector product links and boot evidence
+
+Optional `details.imageLinks` entries use `version: 1`, `kind`, `evidence`,
+`url` and the zero-based `sourceIndex` into the same record's `sources`. The
+source must list the full part number in `applicableVariants`. The types
+`product-page`, `photo`, `drawing` and `cad` use `exact` evidence.
+`illustrative` uses `representative`. Optional `label`, `view` and
+`attribution` are plain text. The catalog opens validated HTTPS links only
+on explicit activation. Keep personal image paths and bytes outside these
+fields and outside project snapshots.
+
+An exact boot lists its housing numbers in `compatibleConnectors` and names
+the housing manufacturer in `details.compatibleConnectorManufacturer` when
+it differs from the boot maker. Optional `details.requiredBackshells` contains
+the stable catalog references of separately selected compatible backshells.
+When this field exists, assignment requires a sourced exact housing to
+backshell to boot path and a matching selected `backshellCatalogRef`. Removing
+the backshell leaves the saved boot visible for review and blocks its
+automatic purchase line. A manufacturer exclusion uses
+`details.bootFitExcluded` only when a manufacturer source names both that
+field and the exact housing. The boot kind `70-degree` preserves the
+manufacturer's distinct exit angle. Nominal dimensions and documented
+housing compatibility alone do not verify installed bundle fit.

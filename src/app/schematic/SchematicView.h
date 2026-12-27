@@ -6,11 +6,16 @@
 #include "schematic/SchematicItems.h"
 #include "ui/CanvasView.h"
 
+#include <QHash>
 #include <map>
 #include <optional>
 
 class QGraphicsPathItem;
 class QMenu;
+
+namespace tbh::io {
+struct DeviceDefinition;
+}
 
 namespace tbh::app {
 
@@ -43,6 +48,7 @@ public:
     void setSnapToGrid(bool on);
 
     void addConnector();
+    void placeDeviceGroup(const QString &anchorId, const io::DeviceDefinition &definition);
     void addSplice();
     // Adds a free end (flying lead, eyelet...) at the view center, ready to be wired.
     // `symbol` and `label` preset it, e.g. an eyelet drawn as a ground ("GND").
@@ -115,6 +121,7 @@ protected:
     void mouseReleaseEvent(QMouseEvent *event) override;
     void mouseDoubleClickEvent(QMouseEvent *event) override;
     void contextMenuEvent(QContextMenuEvent *event) override;
+    bool viewportEvent(QEvent *event) override;
     void keyPressEvent(QKeyEvent *event) override;
     bool wheelOverItem(QWheelEvent *event) override;
     bool nudgeSelection(const QPointF &delta) override;
@@ -155,6 +162,9 @@ private:
 
     void finishRouteDrag();
     void cancelRouteDrag();
+    void saveWireBend(const QString &wireId, QPointF position, SchematicBendMode mode);
+    void saveWireBends(const QString &wireId, const std::vector<QPointF> &bends);
+    void showWirePreview(const SchematicRoute &route);
 
     void rememberPressPositions();
     void commitMoves();
@@ -176,6 +186,7 @@ private:
     Document *m_document;
     SelectionModel *m_selection;
     SchematicScene *m_scene;
+    QHash<QString, Connector> m_blankConnectors;
     Tool m_tool = Tool::Select;
 
     // Wire drawing.
@@ -206,11 +217,15 @@ private:
     QString m_resizeNote;
     QPointF m_resizePressScene;
     QSizeF m_resizeStartSize;
-    // Dragging a wire's vertical run.
+    // Dragging a wire's legacy vertical run or its two-dimensional bend.
     QString m_routeWire;
     bool m_routeDragging = false;
-    qreal m_routePressX = 0;   // scene x where the drag started
-    qreal m_routeStartX = 0;   // run x before the drag
+    QPointF m_routePressScene;
+    QPointF m_routeStart;
+    std::vector<QPointF> m_routeBends;
+    size_t m_routeBendIndex = 0;
+    bool m_routeLegacyDrag = false;
+    SchematicRouteStyle m_newRouteStyle = SchematicRouteStyle::Angle45;
 
     int m_pasteCount = 0;
     QString m_searchText;

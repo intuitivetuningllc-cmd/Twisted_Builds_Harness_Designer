@@ -14,6 +14,7 @@ struct WireStyle {
     QString stripeColor;
     Gauge gauge{18, GaugeSystem::Awg};
     QString wireTypeId;
+    QString wireFamily;
 };
 
 // One open harness: model, undo history and file path. Modified state is the

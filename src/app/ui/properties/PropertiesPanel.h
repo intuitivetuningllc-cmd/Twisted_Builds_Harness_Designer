@@ -28,6 +28,11 @@ class PropertiesPanel : public QStackedWidget
 public:
     PropertiesPanel(Document *document, SelectionModel *selection, QWidget *parent = nullptr);
 
+    QSize sizeHint() const override;
+    QSize minimumSizeHint() const override;
+    bool hasHeightForWidth() const override;
+    int heightForWidth(int width) const override;
+
     ConnectorPanel *connectorPanel() const { return m_connector; }
     CablePanel *cablePanel() const { return m_cable; }
 

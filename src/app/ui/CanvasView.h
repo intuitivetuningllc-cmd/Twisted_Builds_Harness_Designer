@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
+#include "model/Harness.h"
+#include "model/DrawingZones.h"
 #include <QElapsedTimer>
 #include <QEvent>
 #include <QGraphicsView>
@@ -8,6 +10,7 @@
 #include <functional>
 
 class QTouchEvent;
+class QLabel;
 
 namespace tbh::app {
 
@@ -33,15 +36,19 @@ class CanvasView : public QGraphicsView
 
 public:
     explicit CanvasView(QWidget *parent = nullptr);
+    void setScene(QGraphicsScene *scene);
+    const std::optional<WorkspaceGrid> &activeWorkspaceGrid() const { return m_grid; }
 
     void zoomIn();
     void zoomOut();
     // Fits the visible drawing in the view.
     void zoomToFit();
+    void focusDrawingPoint(QPointF point);
     // Fits the drawing once the view is shown at its real size (now, if it is showing),
     // and again whenever the view is resized, until the user zooms, pans or clicks in it.
     // For a newly opened harness or sheet.
     void fitWhenShown();
+    void setWorkspaceGrid(Units units, bool visible);
 
 protected:
     // How the inline editor was closed: Enter = Down, Shift+Enter = Up, Tab = Next,
@@ -53,6 +60,8 @@ protected:
     void editText(const QRectF &sceneRect, const QString &text,
                   std::function<void(const QString &, Nav)> commit, const QStringList &suggestions = {});
     void closeEditor();
+    // Explicit text editing is user navigation; keep a pending overview from moving it.
+    void beginTextEdit();
     // Lets subclasses use the wheel over an item (e.g. scroll rows). Return true if handled.
     virtual bool wheelOverItem(QWheelEvent *) { return false; }
     // Moves the selected items by `delta` as one undoable step. Return false if nothing
@@ -65,6 +74,7 @@ protected:
     void focusOutEvent(QFocusEvent *event) override;
 
     void wheelEvent(QWheelEvent *event) override;
+    void drawBackground(QPainter *painter, const QRectF &rect) override;
     void changeEvent(QEvent *event) override;
     void scrollContentsBy(int dx, int dy) override;
     bool event(QEvent *event) override;
@@ -75,6 +85,9 @@ protected:
 private:
     void fitLater();
     void zoomBy(qreal factor);
+    qreal overviewScale() const;
+    void refreshGridExtent();
+    void refreshGridHeaders();
     // Pan handling for viewportEvent(). Return true if the event was used for panning.
     bool panMouseEvent(QMouseEvent *event);
     // Touchscreen handling for viewportEvent(). Returns whether the event was used.
@@ -87,6 +100,13 @@ private:
     void restoreCursor();
 
     bool m_fitPending = false;
+    Units m_gridUnits = Units::Inches;
+    bool m_workspaceGrid = true;
+    std::optional<WorkspaceGrid> m_grid;
+    QWidget *m_columnHeader = nullptr;
+    QWidget *m_rowHeader = nullptr;
+    QLabel *m_gridKey = nullptr;
+    QMetaObject::Connection m_gridSceneConnection;
     // Button that started the current pan; Qt::NoButton when not panning.
     Qt::MouseButton m_panButton = Qt::NoButton;
     bool m_panMoved = false;

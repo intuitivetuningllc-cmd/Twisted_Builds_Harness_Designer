@@ -43,7 +43,7 @@ struct SegmentSplit
 SegmentSplit splitNear(const QPointF &a, const QPointF &b, const std::optional<QPointF> &bend,
                        const QPointF &scenePos);
 // Cuts the segment at curve parameter `u` (0 at `a`, 1 at `b`).
-SegmentSplit splitAt(const QPointF &a, const QPointF &b, const std::optional<QPointF> &bend, qreal u);
+SegmentSplit splitAt(const QPointF &a, const QPointF &b, const std::optional<QPointF> &bend, qreal fraction);
 
 class LayoutNodeItem : public QGraphicsItem
 {
@@ -134,6 +134,7 @@ public:
     void setEnds(const QPointF &a, const QPointF &b);
     // Caption along the line: the length, then optional detail drawn dimmer.
     void setCaption(const QString &lengthText, const QString &detailText);
+    QString lengthCaption() const { return m_lengthText; }
     // A routed wire, drawn as one colored stripe of the bundle.
     struct WireStripe
     {

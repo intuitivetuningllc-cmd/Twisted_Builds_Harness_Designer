@@ -64,9 +64,11 @@ struct SleevingLine
     int pieces = 0; // segments covered, plus label covers
     double lengthMm = 0;
     double lengthWithWasteMm = 0; // lengthMm * (1 + wasteFactorSleevingPercent / 100)
+    int piecesWithoutLength = 0; // unresolved tape estimates; totals exclude these pieces
+    std::optional<int> rolls; // only when complete and a documented roll length is supplied
 };
 
-enum class PartCategory { Connector, Backshell, Terminal, Seal, CavityPlug, Splice, Label, Tie };
+enum class PartCategory { Connector, Backshell, Boot, Terminal, Seal, CavityPlug, Splice, Label, Tie };
 
 // Parts counted from connectors, pins and wire ends. An empty part number groups the
 // items that lack one; those lines are flagged in the UI.
@@ -100,8 +102,11 @@ struct Bom
 //   cable's conductors are wires as usual (twisted ones are longer by the twist take-up);
 //   its shield wire is in the cut list but counted as a ShieldBraid piece, not as wire.
 //   Cables whose conductors are all factory wires are not counted.
-// - Sleeving: each segment with sleeving adds its full length (v1 coverage is full).
+// - Sleeving: the primary sleeve uses branch length, and protection layers use cut length
+//   derived from their individual coverage and documented axial change.
 // - Connectors: one per connector, grouped by part number.
+// - Connector boots: one only for an explicit boot selection, grouped by exact identity.
+//   An unresolved selection is flagged for review with an empty orderable part number.
 // - Terminals: one per pin that has at least one (non-factory) wire (pin terminal P/N), plus one per
 //   eyelet or ring-terminal free end, however many wires it takes (its terminal P/N; flying
 //   leads and bare ends with a terminal P/N count too).

@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "SampleHarness.h"
 #include "calc/WireLength.h"
+#include "model/DrawingZones.h"
+#include "io/HarnessJson.h"
+#include "io/FileFormat.h"
+#include "bom/Bom.h"
+#include <QJsonDocument>
+#include <QJsonArray>
 
 #include <QTest>
 
@@ -16,6 +22,86 @@ class TestWireLength : public QObject
     Q_OBJECT
 
 private slots:
+    void drawingZones()
+    {
+        Harness h = sample();
+        h.info.units = Units::Millimeters;
+        h.settings.layoutGridOrigin = {0,0};
+        h.schematic.sheets.front().gridOrigin = {-500, -250};
+        const auto grid = layoutWorkspaceGrid(h);
+        QCOMPARE(grid.rect(), QRectF(0, 0, 6500, 6500));
+        QCOMPARE(grid.location({1,1}), u"A0"_s);
+        QCOMPARE(grid.location({3999,2499}), u"P9"_s); // existing addresses unchanged
+        QCOMPARE(grid.location({6499,6499}), u"Z25"_s);
+        QCOMPARE(grid.location({4001,2501}), u"Q10"_s);
+        QCOMPARE(grid.location({6501,10}), u"AA0"_s);
+        QCOMPARE(grid.location({-1,-1}), u"Column -A, row -1"_s);
+        QCOMPARE(grid.location({250,250}), u"B1"_s);
+        const auto grown = layoutWorkspaceGrid(h, QRectF(-501,-251,8100,8100));
+        QVERIFY(grown.firstColumn < 0 && grown.firstRow < 0 && grown.lastColumn > 25 && grown.lastRow > 25);
+        QCOMPARE(grown.location({250,250}), grid.location({250,250}));
+        QCOMPARE(schematicWorkspaceGrid(h, h.schematic.sheets.front().id).location({0,0}), u"C1"_s);
+        // Custom 1.4 frame larger than the new minimum stays covered. Only
+        // its old bounding rectangle is honored, not its non-square pitch.
+        h.settings.extra[u"drawingZones"] = QJsonObject{
+            {u"layout"_s, QJsonObject{{u"x"_s,0},{u"y"_s,0},{u"width"_s,8000},{u"height"_s,7500}}},
+            {u"schematic:"_s + h.schematic.sheets.front().id,
+                QJsonObject{{u"x"_s,-500},{u"y"_s,-250},{u"width"_s,9000},{u"height"_s,7800}}}};
+        const auto legacyLayout = layoutWorkspaceGrid(h);
+        QVERIFY(legacyLayout.rect().contains(QRectF(0,0,8000,7500)));
+        QCOMPARE(legacyLayout.location({250,250}), u"B1"_s);
+        const auto legacySheet = schematicWorkspaceGrid(h,h.schematic.sheets.front().id);
+        QVERIFY(legacySheet.rect().contains(QRectF(-500,-250,9000,7800)));
+        QCOMPARE(legacySheet.location({0,0}), u"C1"_s);
+        h.settings.extra.remove(u"drawingZones");
+        h.layoutNodes[0].position = QPointF(10, 10);
+        h.layoutNodes[1].position = QPointF(740, 10);
+        const auto &s = h.layoutSegments[0];
+        QCOMPARE(layoutBranchZones(h, s, grid), (QStringList{u"A0"_s, u"B0"_s, u"C0"_s}));
+        h.layoutSegments[0].bend = QPointF(0.5, 1);
+        QVERIFY(layoutBranchZones(h, s, grid).contains(u"B1"_s));
+        QCOMPARE(s.lengthMm, 300.0);
+        const auto before = wireLength(h, LayoutGraph(h), h.wires.front());
+        const auto beforeBom = bom::buildBom(h, h.library);
+        h.info.units = Units::Inches;
+        QCOMPARE(layoutWorkspaceGrid(h).pitch, 152.4);
+        QCOMPARE(layoutWorkspaceGrid(h).rect(), QRectF(0,0,26 * 152.4,26 * 152.4));
+        QCOMPARE(layoutWorkspaceGrid(h).location({250,250}), u"B1"_s);
+        QVERIFY(layoutWorkspaceGrid(h).location({390,390}) != grid.location({390,390}));
+        QCOMPARE(wireLength(h, LayoutGraph(h), h.wires.front()).cutMm, before.cutMm);
+        const auto afterBom = bom::buildBom(h, h.library);
+        QCOMPARE(afterBom.wires.size(), beforeBom.wires.size());
+        for (size_t i=0;i<afterBom.wires.size();++i) {
+            QCOMPARE(afterBom.wires[i].lengthMm, beforeBom.wires[i].lengthMm);
+            QCOMPARE(afterBom.wires[i].lengthWithWasteMm, beforeBom.wires[i].lengthWithWasteMm);
+        }
+        QString error;
+        const auto reopened = io::deserializeHarness(io::serializeHarness(h), &error);
+        QVERIFY2(reopened, qPrintable(error));
+        QVERIFY(*reopened == h);
+        // A 1.4 fixed frame contributes its top-left origin only. Contents stay unchanged.
+        auto entries = io::serializeHarness(h);
+        auto root = QJsonDocument::fromJson(entries[QString(io::kHarnessEntry)]).object();
+        auto settings = root.value(u"settings").toObject();
+        settings.remove(u"workspaceGridOrigin");
+        settings[u"drawingZones"] = QJsonObject{{u"layout"_s, QJsonObject{{u"x"_s, 123}, {u"y"_s, 456}}},
+            {QStringLiteral("schematic:") + h.schematic.sheets.front().id, QJsonObject{{u"x"_s, 700}, {u"y"_s,-300}}}};
+        root[u"settings"] = settings;
+        entries[QString(io::kHarnessEntry)] = QJsonDocument(root).toJson();
+        auto schematic = QJsonDocument::fromJson(entries[QString(io::kSchematicEntry)]).object();
+        auto sheets = schematic.value(u"sheets").toArray();
+        auto firstSheet = sheets[0].toObject();
+        firstSheet.remove(u"workspaceGridOrigin");
+        sheets[0] = firstSheet;
+        schematic[u"sheets"] = sheets;
+        entries[QString(io::kSchematicEntry)] = QJsonDocument(schematic).toJson();
+        const auto migrated = io::deserializeHarness(entries, &error);
+        QVERIFY2(migrated, qPrintable(error));
+        QCOMPARE(migrated->settings.layoutGridOrigin, QPointF(123,456));
+        QCOMPARE(migrated->schematic.sheets.front().gridOrigin, QPointF(700,-300));
+        QVERIFY(migrated->layoutSegments == h.layoutSegments && migrated->wires == h.wires && migrated->layoutNodes == h.layoutNodes);
+    }
+
     void rounding()
     {
         QCOMPARE(roundUpToIncrement(808.5, 5), 810.0);

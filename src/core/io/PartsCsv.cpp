@@ -1,14 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "io/PartsCsv.h"
+#include "io/HarnessJson.h"
 
 #include "model/Library.h"
 #include "model/PinLabels.h"
 #include "model/Queries.h"
 
+#include <QAnyStringView>
 #include <QCoreApplication>
 #include <QHash>
+#include <QJsonArray>
+#include <QJsonDocument>
 #include <QLocale>
 #include <QRegularExpression>
+#include <QStringDecoder>
+
+#include <algorithm>
+#include <cmath>
 
 namespace tbh::io {
 
@@ -19,19 +27,14 @@ class Tr
     Q_DECLARE_TR_FUNCTIONS(tbh::io::PartsCsv)
 };
 
-struct Record
-{
-    int line = 0; // where the record starts, 1-based
-    QStringList cells;
-};
-
 // Splits CSV text into records: quoted cells may hold separators, quotes ("") and newlines.
-std::vector<Record> parseRecords(const QString &text, QChar separator)
+std::vector<CsvRecord> parseRecords(const QString &text, QChar separator, QString *error)
 {
-    std::vector<Record> records;
-    Record record{1, {}};
+    std::vector<CsvRecord> records;
+    CsvRecord record{1, {}};
     QString cell;
     bool quoted = false;
+    bool closed = false;
     int line = 1;
     auto endRecord = [&] {
         record.cells << cell;
@@ -39,7 +42,7 @@ std::vector<Record> parseRecords(const QString &text, QChar separator)
         const bool blank = record.cells.size() == 1 && record.cells.first().trimmed().isEmpty();
         if (!blank)
             records.push_back(record);
-        record = Record{line, {}};
+        record = CsvRecord{line, {}};
     };
     for (qsizetype i = 0; i < text.size(); ++i) {
         const QChar c = text[i];
@@ -49,22 +52,35 @@ std::vector<Record> parseRecords(const QString &text, QChar separator)
                 ++i;
             } else if (c == u'"') {
                 quoted = false;
+                closed = true;
             } else {
-                if (c == u'\n')
+                if (c == u'\n' || (c == u'\r' && (i + 1 == text.size() || text[i + 1] != u'\n')))
                     ++line;
                 cell += c;
             }
-        } else if (c == u'"') {
-            quoted = true;
         } else if (c == separator) {
             record.cells << cell;
             cell.clear();
-        } else if (c == u'\n') {
+            closed = false;
+        } else if (c == u'\n' || c == u'\r') {
+            if (c == u'\r' && i + 1 < text.size() && text[i + 1] == u'\n')
+                ++i;
             ++line;
             endRecord();
-        } else if (c != u'\r') {
+            closed = false;
+        } else if (c == u'"' && cell.isEmpty() && !closed) {
+            quoted = true;
+        } else if (c == u'"' || closed) {
+            *error = Tr::tr("Line %1: misplaced quote or text after a closing quote. The CSV file was rejected.")
+                         .arg(record.line);
+            return {};
+        } else {
             cell += c;
         }
+    }
+    if (quoted) {
+        *error = Tr::tr("Line %1: unclosed quoted field. The CSV file was rejected.").arg(record.line);
+        return {};
     }
     if (!cell.isEmpty() || !record.cells.isEmpty())
         endRecord();
@@ -79,7 +95,7 @@ QChar detectSeparator(const QString &text)
     for (const QChar c : text) {
         if (c == u'"')
             quoted = !quoted;
-        else if (!quoted && c == u'\n')
+        else if (!quoted && (c == u'\n' || c == u'\r'))
             break;
         else if (!quoted && c == u',')
             ++commas;
@@ -95,9 +111,94 @@ QString columnKey(QString header)
     static const QRegularExpression parenthesized(QStringLiteral("\\(.*\\)"));
     static const QRegularExpression notAlnum(QStringLiteral("[^a-z0-9]"));
     header = header.toLower().remove(parenthesized).remove(notAlnum);
-    if (header == u"pn" || header == u"partno")
+    if (header == u"pn" || header == u"partno" || header == u"manufacturerpartnumber")
         return QStringLiteral("partnumber");
     return header;
+}
+
+enum class BootColumnType { Text, Number, List, Boolean };
+
+struct BootColumn {
+    const char *header;
+    const char *key;
+    BootColumnType type = BootColumnType::Text;
+};
+
+constexpr BootColumn kBootColumns[] = {
+    {"Boot kind", "kind"}, {"Material", "material"}, {"Adhesive type", "adhesive"},
+    {"Minimum temperature (C)", "minTemperatureC", BootColumnType::Number},
+    {"Maximum temperature (C)", "maxTemperatureC", BootColumnType::Number},
+    {"Overall length (mm)", "lengthMm", BootColumnType::Number},
+    {"Overall width (mm)", "widthMm", BootColumnType::Number},
+    {"Overall height (mm)", "heightMm", BootColumnType::Number},
+    {"Datasheets", "datasheets", BootColumnType::List},
+    {"Compatible connectors", "compatibleConnectors", BootColumnType::List},
+    {"Openings", "openings", BootColumnType::List},
+    {"Verified", "verified", BootColumnType::Boolean}
+};
+
+QStringList bootColumnHeaders()
+{
+    QStringList result;
+    for (const BootColumn &column : kBootColumns)
+        result << QString::fromLatin1(column.header);
+    return result;
+}
+
+template<typename Cell>
+std::optional<BootPart> readBootRow(Cell cell, QString *error)
+{
+    QJsonObject object;
+    for (const char *key : {"manufacturer", "partNumber", "family", "description"})
+        object[QLatin1StringView(key)] = cell(QString::fromLatin1(key).toLower());
+    for (const BootColumn &column : kBootColumns) {
+        const QString value = cell(columnKey(QString::fromLatin1(column.header)));
+        const QLatin1StringView key(column.key);
+        if (value.isEmpty())
+            continue;
+        switch (column.type) {
+        case BootColumnType::Text:
+            object[key] = key == QLatin1StringView("kind") ? value.toLower() : value;
+            continue;
+        case BootColumnType::Number: {
+            bool ok = false;
+            const double number = QLocale::c().toDouble(value, &ok);
+            if (ok && std::isfinite(number)) {
+                object[key] = number;
+                continue;
+            }
+            break;
+        }
+        case BootColumnType::List: {
+            const QJsonDocument doc = QJsonDocument::fromJson(value.toUtf8());
+            if (doc.isArray()) {
+                object[key] = doc.array();
+                continue;
+            }
+            break;
+        }
+        case BootColumnType::Boolean:
+            if (value.compare(u"true", Qt::CaseInsensitive) == 0 || value.compare(u"false", Qt::CaseInsensitive) == 0) {
+                object[key] = value.compare(u"true", Qt::CaseInsensitive) == 0;
+                continue;
+            }
+            break;
+        }
+        *error = Tr::tr("Invalid value in the “%1” column.").arg(QLatin1StringView(column.header));
+        return std::nullopt;
+    }
+    return bootPartFromJson(object, error);
+}
+
+QByteArray csvRow(const QStringList &values)
+{
+    QStringList cells;
+    for (QString value : values) {
+        if (value.contains(u',') || value.contains(u'"') || value.contains(u'\r') || value.contains(u'\n'))
+            value = u'"' + value.replace(u'"', QStringLiteral("\"\"")) + u'"';
+        cells << value;
+    }
+    return cells.join(u',').toUtf8() + "\r\n";
 }
 
 QStringList splitList(const QString &text)
@@ -140,13 +241,34 @@ void putLast(std::vector<T> &list, T item, Same same)
 
 } // namespace
 
+std::vector<CsvRecord> readCsvRecords(const QByteArray &data, QString *error)
+{
+    QStringDecoder decode(QStringDecoder::Utf8);
+    QString text = decode(data);
+    error->clear();
+    if (decode.hasError()) {
+        *error = Tr::tr("The CSV file is not valid UTF-8.");
+        return {};
+    }
+    if (text.startsWith(QChar(0xFEFF)))
+        text.remove(0, 1);
+    return parseRecords(text, detectSeparator(text), error);
+}
+
+QByteArray writeCsvRow(const QStringList &cells)
+{
+    return csvRow(cells);
+}
+
 PartsCsv readPartsCsv(const QByteArray &data)
 {
     PartsCsv result;
-    QString text = QString::fromUtf8(data);
-    if (text.startsWith(QChar(0xFEFF)))
-        text.remove(0, 1);
-    const std::vector<Record> records = parseRecords(text, detectSeparator(text));
+    QString syntaxError;
+    const auto records = readCsvRecords(data, &syntaxError);
+    if (!syntaxError.isEmpty()) {
+        result.problems << syntaxError;
+        return result;
+    }
     if (records.empty()) {
         result.problems << Tr::tr("The file is empty.");
         return result;
@@ -160,9 +282,9 @@ PartsCsv readPartsCsv(const QByteArray &data)
     }
 
     for (size_t r = 1; r < records.size(); ++r) {
-        const Record &record = records[r];
-        auto cell = [&](const char *key) {
-            const qsizetype column = columns.value(QLatin1StringView(key), -1);
+        const CsvRecord &record = records[r];
+        auto cell = [&](QAnyStringView key) {
+            const qsizetype column = columns.value(key.toString(), -1);
             return column >= 0 && column < record.cells.size() ? record.cells[column].trimmed() : QString();
         };
         auto problem = [&](const QString &message) {
@@ -172,6 +294,14 @@ PartsCsv readPartsCsv(const QByteArray &data)
         const QString partNumber = cell("partnumber");
         if (partNumber.isEmpty()) {
             problem(Tr::tr("no part number."));
+            continue;
+        }
+        if (type == u"boot") {
+            QString error;
+            if (auto part = readBootRow(cell, &error))
+                putLast(result.bootParts, std::move(*part), sameBootPart);
+            else
+                problem(Tr::tr("%1: %2").arg(partNumber, error));
             continue;
         }
         if (type == u"housing" || type == u"connector") {
@@ -211,7 +341,7 @@ PartsCsv readPartsCsv(const QByteArray &data)
         else if (type == u"plug" || type == u"cavity plug" || type == u"blind plug")
             part.kind = PinPartKind::Plug;
         else {
-            problem(Tr::tr("%1: type \"%2\" is not housing, terminal, seal or plug.").arg(partNumber, cell("type")));
+            problem(Tr::tr("%1: type \"%2\" is not housing, terminal, seal, plug or boot.").arg(partNumber, cell("type")));
             continue;
         }
         part.partNumber = partNumber;
@@ -244,7 +374,7 @@ PartsCsv readPartsCsv(const QByteArray &data)
 
 QByteArray partsCsvTemplate()
 {
-    return QByteArrayLiteral(
+    QByteArray data = QByteArrayLiteral(
         "Type,Part number,Manufacturer,Description,Family,Contacts,Cavities,Terminals,Seals,Plugs,"
         "Wire from,Wire to,Insulation min (mm),Insulation max (mm)\r\n"
         "housing,EXAMPLE-H4,Example Co,4-way plug,Example series,female,1-4,EXAMPLE-T1;EXAMPLE-T2,"
@@ -253,6 +383,33 @@ QByteArray partsCsvTemplate()
         "terminal,EXAMPLE-T2,Example Co,Socket,,,,,,,0.75 mm2,1.5 mm2,,\r\n"
         "seal,EXAMPLE-S1,Example Co,Wire seal,,,,,,,,,1.4,2.1\r\n"
         "plug,EXAMPLE-P1,Example Co,Cavity plug,,,,,,,,,,\r\n");
+    data.insert(data.indexOf("\r\n"), QByteArray(",") + bootColumnHeaders().join(u',').toUtf8());
+    return data;
+}
+
+QByteArray writeBootPartsCsv(const std::vector<BootPart> &parts)
+{
+    const QStringList headers{QStringLiteral("Type"), QStringLiteral("Part number"),
+                              QStringLiteral("Manufacturer"), QStringLiteral("Description"),
+                              QStringLiteral("Family")};
+    QByteArray data = csvRow(headers + bootColumnHeaders());
+    for (const BootPart &part : parts) {
+        QStringList values{QStringLiteral("boot"), part.partNumber, part.manufacturer, part.description, part.family};
+        const QJsonObject object = bootPartToJson(part);
+        for (const BootColumn &column : kBootColumns) {
+            const QJsonValue value = object.value(QLatin1StringView(column.key));
+            if (value.isArray())
+                values << QString::fromUtf8(QJsonDocument(value.toArray()).toJson(QJsonDocument::Compact));
+            else if (value.isDouble())
+                values << QString::number(value.toDouble(), 'g', 17);
+            else if (value.isBool())
+                values << (value.toBool() ? QStringLiteral("true") : QStringLiteral("false"));
+            else
+                values << value.toString();
+        }
+        data += csvRow(values);
+    }
+    return data;
 }
 
 void mergeImportedParts(Library &library, const PartsCsv &imported, int *added, int *replaced)
@@ -271,6 +428,11 @@ void mergeImportedParts(Library &library, const PartsCsv &imported, int *added, 
         putLast(library.pinParts, part, [](const PinPart &a, const PinPart &b) {
             return a.kind == b.kind && a.partNumber == b.partNumber;
         });
+    }
+    for (const BootPart &part : imported.bootParts) {
+        const bool exists = library.bootPart(part.manufacturer, part.partNumber);
+        ++(exists ? *replaced : *added);
+        putLast(library.bootParts, part, sameBootPart);
     }
 }
 

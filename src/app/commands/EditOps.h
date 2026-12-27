@@ -16,6 +16,10 @@
 
 namespace tbh::app {
 
+std::unique_ptr<QUndoCommand> editLayoutSegmentGeometry(HarnessModel *model, LayoutSegment updated,
+                                                        const QString &text, QString &error,
+                                                        bool repair = false);
+
 // Wires that removeItems() would delete: the given wires plus all wires attached to the
 // given connectors, splices and free ends.
 std::vector<QString> wiresRemovedWith(const Harness &harness, const QSet<QString> &connectorIds,
@@ -171,20 +175,21 @@ std::unique_ptr<QUndoCommand> updateFreeEnd(HarnessModel *model, const FreeEnd &
 // Deleting a cable (removeItems' `cableIds`) only ungroups: its wires stay.
 
 // Groups wires into a new cable (twisted, built) labeled `label`, conductors in model order.
-// Wires that are a cable's shield are left out. Null if fewer than two conductors remain;
+// Wires that are a cable's shield are left out. Null if no conductor remains;
 // the new id goes to `newCableId`.
 std::unique_ptr<QUndoCommand> makeCable(HarnessModel *model, const std::vector<QString> &wireIds,
                                         const QString &label, QString *newCableId = nullptr);
 // "TP" + one more than the highest "TP<n>" cable label, e.g. TP1 for none.
 QString nextCableLabel(const Harness &harness);
-// Gives a cable without a shield a shield wire running between two new bare ends at `atA`
+// Gives a cable without a shield a shield wire between two new flying leads at `atA`
 // and `atB` on schematic sheet `sheetId`, named after the cable, with the next circuit id and
 // the first conductor's gauge. Each end is then attached like any wire end (to a pin,
 // splice, eyelet...). Null if there is no such cable or it has a shield.
 std::unique_ptr<QUndoCommand> addShieldWire(HarnessModel *model, const QString &cableId, QPointF atA,
                                             QPointF atB, const QString &sheetId,
                                             QString *shieldWireId = nullptr);
-// Deletes the cable's shield wire, and its bare ends no other wire uses. Null without one.
+std::unique_ptr<QUndoCommand> convertBareShieldEnds(HarnessModel *model, const QString &cableId);
+// Deletes the cable's shield wire and any unused generated flying leads. Null without one.
 std::unique_ptr<QUndoCommand> removeShieldWire(HarnessModel *model, const QString &cableId);
 
 // Pins with `count` entries: existing pins are kept, new pins get nextPinLabel() labels.

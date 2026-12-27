@@ -25,7 +25,7 @@ WireDiameter wireOuterDiameter(const Library &library, const Wire &wire)
 {
     if (const WireType *type = library.wireType(wire.wireTypeId)) {
         if (const auto od = type->outerDiameterMm(wire.gauge))
-            return {*od, false};
+            return {*od, type->extra.value(u"familyOdEstimate").toBool()};
     }
     return {estimatedOuterDiameterMm(wire.gauge), true};
 }
@@ -76,30 +76,56 @@ BundleDiameter bundleDiameter(const Harness &harness, const Library &library, co
 
 SleevingFit checkSleeving(const Sleeving &sleeving, double bundleMm, double marginPercent)
 {
+    const bool catalog = sleeving.extra.contains(u"catalogRef");
+    if (catalog && bundleMm <= 0)
+        return SleevingFit::Unknown;
+    if (catalog && sleeving.kind != SleevingKind::HeatShrink) {
+        const auto low = sleeving.extra.value(u"applicationMinMm");
+        const auto high = sleeving.extra.value(u"applicationMaxMm");
+        if (high.isDouble() && bundleMm > high.toDouble())
+            return SleevingFit::TooSmall;
+        if (low.isDouble() && bundleMm < low.toDouble())
+            return SleevingFit::BelowApplicationRange;
+        return low.isDouble() && high.isDouble() ? SleevingFit::Fits : SleevingFit::Unknown;
+    }
     const double required = bundleMm * (1.0 + marginPercent / 100.0);
     if (sleeving.innerDiameterMm < required)
         return SleevingFit::TooSmall;
     if (sleeving.kind == SleevingKind::HeatShrink && sleeving.recoveredDiameterMm
         && *sleeving.recoveredDiameterMm > bundleMm)
         return SleevingFit::ShrinkTooLoose;
+    if (catalog && sleeving.kind == SleevingKind::HeatShrink && !sleeving.recoveredDiameterMm)
+        return SleevingFit::Unknown;
     return SleevingFit::Fits;
 }
 
 SleevingRecommendation recommendSleeving(const Library &library, const QString &family, double bundleMm,
-                                         double marginPercent)
+                                         double marginPercent, std::optional<double> minimumUnderlayMm)
 {
     SleevingRecommendation result;
     result.requiredInnerDiameterMm = bundleMm * (1.0 + marginPercent / 100.0);
+    auto size = [](const Sleeving &s) {
+        return s.extra.value(u"applicationMaxMm").toDouble(s.innerDiameterMm);
+    };
     for (const Sleeving &s : library.sleevings) {
-        if (s.family != family || s.innerDiameterMm < result.requiredInnerDiameterMm)
+        if (s.family != family)
             continue;
-        if (!result.sleeving || s.innerDiameterMm < result.sleeving->innerDiameterMm)
+        if (s.extra.contains(u"catalogRef") ? (checkSleeving(s, bundleMm, marginPercent) != SleevingFit::Fits || (minimumUnderlayMm && checkSleeving(s,*minimumUnderlayMm,marginPercent)!=SleevingFit::Fits))
+                                           : s.innerDiameterMm < result.requiredInnerDiameterMm)
+            continue;
+        // DR-25 documented guidance is largest candidate that still
+        // recovers snugly; use drawing IDs and the project margin, not
+        // the instruction's separate as-supplied OUTSIDE-diameter range.
+        const bool dr25=s.family.endsWith(u"RAYCHEM DR-25") && s.extra.value(u"verification").toString()==u"source-backed";
+        if (!result.sleeving || (dr25?size(s)>size(*result.sleeving):size(s)<size(*result.sleeving)))
             result.sleeving = &s;
     }
     if (result.sleeving)
         result.fit = checkSleeving(*result.sleeving, bundleMm, marginPercent);
-    else
+    else {
         result.fit = SleevingFit::TooSmall;
+        for(const auto &s:library.sleevings)if(s.family==family && checkSleeving(s,bundleMm,marginPercent)==SleevingFit::Unknown)result.fit=SleevingFit::Unknown;
+    }
     return result;
 }
 

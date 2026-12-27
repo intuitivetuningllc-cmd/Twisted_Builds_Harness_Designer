@@ -4,6 +4,7 @@
 #include "calc/Highlight.h"
 #include "model/HarnessModel.h"
 #include "schematic/SchematicItems.h"
+#include "schematic/WireRouting.h"
 #include "ui/NoteItem.h"
 
 #include <QGraphicsScene>
@@ -72,6 +73,9 @@ public:
     void itemMoved(PlacedItem *item);
     // Re-routes a wire from the model (anchors and stored route).
     void updateWire(const QString &wireId);
+    SchematicRoute previewRoute(const Anchor &a, const Anchor &b, SchematicRouteStyle style,
+                                std::optional<qreal> run = {}, const std::vector<QPointF> &bends = {}, const QString &wireId = {}) const;
+    void previewWireBend(const QString &wireId, std::optional<qreal> run, const std::vector<QPointF> &bends);
 
 signals:
     void currentSheetChanged(const QString &sheetId);
@@ -103,7 +107,7 @@ private:
     // Lays a cable's marks out over its conductors as drawn now.
     void updateCable(const QString &cableId);
     // Whether a cable draws the wire as part of its bundle.
-    bool isBundled(const QString &wireId) const;
+    qreal bundledLeadLength(const QString &wireId) const;
     // After a wire moves: every cable, since a bundle keeps off the other wires' lines.
     void updateCables();
     // Marks every cable's shield wire (drawn dotted).
@@ -112,6 +116,8 @@ private:
     void indexWire(const Wire &wire);
     void unindexWire(const QString &wireId);
     void updateWiresOf(const QString &key);
+    void updateAllRoutes();
+    std::vector<QRectF> routeObstacles(qreal additionalClearance = 0) const;
     void routeWire(const QString &wireId); // updateWire() without its cables
     static QStringList endKeys(const Wire &wire);
 

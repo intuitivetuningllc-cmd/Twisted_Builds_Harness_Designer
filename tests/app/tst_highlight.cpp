@@ -4,6 +4,7 @@
 #include "Document.h"
 #include "Highlighter.h"
 #include "LibraryStore.h"
+#include "model/Library.h"
 #include "SelectionModel.h"
 #include "calc/Bundle.h"
 #include "commands/EntityCommands.h"
@@ -84,12 +85,17 @@ class TestHighlight : public QObject
 {
     Q_OBJECT
 
+    QTemporaryDir m_settingsDirectory;
+
 private slots:
     void initTestCase()
     {
         QStandardPaths::setTestModeEnabled(true);
         QCoreApplication::setOrganizationName(u"tbh-tests"_s);
         QCoreApplication::setApplicationName(u"tst_highlight"_s);
+        QVERIFY(m_settingsDirectory.isValid());
+        QSettings::setDefaultFormat(QSettings::IniFormat);
+        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, m_settingsDirectory.path());
         QSettings().clear();
         QDir(Autosave::recoveryDirectory()).removeRecursively(); // no recovery prompt
         QFile::remove(libraryStore::userLibraryPath());
@@ -251,7 +257,7 @@ private slots:
         panel.show();
         panel.setSegment(u"seg1"_s);
         // seg1: D = 3.8266 mm, needs 4.21 mm with 10 % margin -> PET is the only family.
-        QVERIFY2(labelContaining(&panel, u"Recommended: 1/4 in"_s).size() > 0,
+        QVERIFY2(labelContaining(&panel, u"Recommended size ? estimated: 1/4 in"_s).size() > 0,
                  qPrintable(labelContaining(&panel, u"Recommended"_s)));
         QVERIFY(!labelContaining(&panel, u"Ø 3.8 mm"_s).isEmpty());
 
@@ -260,21 +266,21 @@ private slots:
         Wire w4 = *document.model()->find<Wire>(u"w4"_s);
         w4.gauge = Gauge{10, GaugeSystem::Awg};
         document.undoStack()->push(new UpdateEntityCommand<Wire>(document.model(), w4, u"gauge"_s));
-        QVERIFY(!labelContaining(&panel, u"Recommended: 3/8 in"_s).isEmpty());
+        QVERIFY(!labelContaining(&panel, u"Recommended size ? estimated: 3/8 in"_s).isEmpty());
         QVERIFY(!labelContaining(&panel, u"Ø 5.9 mm"_s).isEmpty());
 
         // Assign 1/4 in and see it reported as too small.
         LayoutSegment seg = *document.model()->find<LayoutSegment>(u"seg1"_s);
         seg.sleevingId = u"pet-6"_s;
         document.undoStack()->push(new UpdateEntityCommand<LayoutSegment>(document.model(), seg, u"sleeve"_s));
-        QVERIFY(!labelContaining(&panel, u"too small"_s).isEmpty());
+        QVERIFY(!labelContaining(&panel, u"ASSIGNED SIZE TOO SMALL"_s).isEmpty());
         // Undoing the gauge change makes it fit again.
         document.undoStack()->undo();
         document.undoStack()->undo();
         Wire back = *document.model()->find<Wire>(u"w4"_s);
         QCOMPARE(back.gauge.value, 20.0);
         document.undoStack()->push(new UpdateEntityCommand<LayoutSegment>(document.model(), seg, u"sleeve"_s));
-        QVERIFY(!labelContaining(&panel, u"fits"_s).isEmpty());
+        QVERIFY(!labelContaining(&panel, u"ESTIMATED DIMENSIONAL FIT"_s).isEmpty());
     }
 
     void saveEmbedsUsedLibraryEntries()
@@ -532,30 +538,16 @@ private slots:
     void libraryStore()
     {
         const Library seed = libraryStore::defaultLibrary();
-        QVERIFY(seed.wireTypes.size() >= 4);
-        QVERIFY(seed.sleevings.size() >= 10);
-        for (const WireType &t : seed.wireTypes)
-            QVERIFY(t.approximate); // shipped values must be marked approximate
-        for (const Sleeving &s : seed.sleevings)
-            QVERIFY(s.approximate);
-        // Connector parts: Deutsch DT / DTM / DTP and AMPSEAL housings, Molex CMC terminals.
-        QVERIFY(seed.connectorParts.size() >= 30);
-        QVERIFY(seed.pinParts.size() >= 19);
-        for (const ConnectorPart &p : seed.connectorParts) {
-            QVERIFY2(p.approximate, qPrintable(p.partNumber));
-            QVERIFY(!p.cavityLabels.isEmpty());
-            // Every compatible part a housing lists is in the seed itself.
-            for (PinPartKind kind : {PinPartKind::Terminal, PinPartKind::Seal, PinPartKind::Plug}) {
-                for (const QString &number : p.parts(kind))
-                    QVERIFY2(seed.pinPart(kind, number), qPrintable(p.partNumber + u" -> "_s + number));
-            }
-        }
-        for (const PinPart &p : seed.pinParts)
-            QVERIFY2(p.approximate, qPrintable(p.partNumber));
-        const ConnectorPart *dt = seed.connectorPart(u"DT06-4S"_s);
+        QVERIFY(seed.wireTypes.empty() && seed.sleevings.empty());
+        QVERIFY(seed.connectorParts.empty() && seed.pinParts.empty());
+        QCOMPARE(seed.catalogParts.size(), size_t(1992));
+        Library projected = seed;
+        addCatalogSelectorParts(projected);
+        const ConnectorPart *dt = projected.connectorPart(u"DT06-4S"_s);
         QVERIFY(dt);
         QCOMPARE(dt->gender, Gender::Female);
         QCOMPARE(dt->cavityLabels.size(), 4);
+        QVERIFY(!dt->extra.value(u"cavityLabelsUnverified").toBool());
 
         QFile::remove(libraryStore::userLibraryPath());
         QString warning;
@@ -572,21 +564,20 @@ private slots:
         file.close();
         QVERIFY(libraryStore::loadUserLibrary(&warning) == seed);
         QVERIFY(!warning.isEmpty());
+        QVERIFY(!libraryStore::saveUserLibrary(testLibrary(), &error));
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        QCOMPARE(file.readAll(), QByteArray("{ not json"));
+        file.close();
+        // Start a separate fixture for the legacy migration from a valid library.
+        QVERIFY(QFile::remove(libraryStore::userLibraryPath()));
 
-        // A v0.1.0 library (no connector parts) gets the seed parts once, saved to the file;
-        // after the user deletes them they stay deleted.
-        QSettings().remove(u"library/connectorPartsSeeded"_s);
+        // An existing 1.6 custom library is loaded without reintroducing defaults.
         QVERIFY(libraryStore::saveUserLibrary(testLibrary(), &error));
         warning.clear();
-        Library upgraded = libraryStore::loadUserLibrary(&warning);
+        QVERIFY(libraryStore::loadUserLibrary(&warning) == testLibrary());
         QVERIFY(warning.isEmpty());
-        QCOMPARE(upgraded.wireTypes, testLibrary().wireTypes);
-        QCOMPARE(upgraded.connectorParts.size(), seed.connectorParts.size());
-        QVERIFY(libraryStore::loadUserLibrary(&warning) == upgraded); // saved, not added again
-        upgraded.connectorParts.clear();
-        upgraded.pinParts.clear();
-        QVERIFY(libraryStore::saveUserLibrary(upgraded, &error));
-        QVERIFY(libraryStore::loadUserLibrary(&warning).connectorParts.empty());
+        QVERIFY(libraryStore::saveUserLibrary({}, &error));
+        QVERIFY(libraryStore::loadUserLibrary(&warning) == Library{});
         QFile::remove(libraryStore::userLibraryPath());
     }
 };

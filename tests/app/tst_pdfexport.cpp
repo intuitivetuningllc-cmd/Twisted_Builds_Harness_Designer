@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "../core/SampleHarness.h"
 #include "model/HarnessModel.h"
+#include "model/Library.h"
 #include "io/TbhFile.h"
 #include "print/PdfExport.h"
 
@@ -35,6 +36,31 @@ class TestPdfExport : public QObject
     Q_OBJECT
 
 private slots:
+    void additionalProtectionPrintsEvidencePages()
+    {
+        QTemporaryDir dir;
+        Harness h = bomSample();
+        ProtectionLayer layer;
+        layer.id = u"test-protection"_s;
+        layer.lengthMm = 100;
+        layer.measuredUnderlayMm = 8;
+        // Synthetic record solely for report pagination and provenance tests.
+        const QJsonObject record{{u"schemaVersion"_s, 1}, {u"category"_s, u"sleeving"_s}, {u"type"_s, u"protective-sleeve"_s},
+            {u"manufacturer"_s, u"Fixture only"_s}, {u"partNumber"_s, u"TEST"_s}, {u"family"_s, u"Fixture"_s},
+            {u"applicationMinMm"_s, 6}, {u"applicationMaxMm"_s, 12}, {u"serviceMaxC"_s, 120},
+            {u"temperatureQualifier"_s, QString(1500, u'X')}};
+        layer.sleevingId = catalogReference(record);
+        h.library.catalogParts.push_back(record);
+        h.layoutSegments.front().protectionLayers.push_back(layer);
+        HarnessModel model;
+        model.reset(h);
+        const QString path = dir.filePath(u"protection.pdf"_s);
+        QString error;
+        const int count = exportBuildPackage(model, path, PdfExportOptions{}, &error);
+        QVERIFY2(count > 4, qPrintable(error));
+        QCOMPARE(pageObjects(readFile(path)), count);
+    }
+
     void writesEverySheet()
     {
         QTemporaryDir dir;

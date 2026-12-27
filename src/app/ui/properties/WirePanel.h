@@ -10,6 +10,7 @@
 
 class QCheckBox;
 class QComboBox;
+class QFormLayout;
 class QGroupBox;
 class QLabel;
 class QLineEdit;
@@ -60,6 +61,10 @@ private:
     QPushButton *m_stripeCustom;
     GaugeEditor *m_gauge;
     QComboBox *m_wireType;
+    QLineEdit *m_partNumber;
+    QComboBox *m_article;
+    QLabel *m_articleStatus;
+    QFormLayout *m_form;
     QLabel *m_outerDiameter;
     QLabel *m_length;
     QLabel *m_lengthDetail;
@@ -84,11 +89,13 @@ public:
 
 private:
     void commit();
+    void chooseRingTerminal();
 
     Document *m_document;
     QString m_id;
     QComboBox *m_kind;
     QLineEdit *m_terminal;
+    QPushButton *m_catalogTerminal;
     QLineEdit *m_label;
     QComboBox *m_symbol;
 };
@@ -104,11 +111,13 @@ public:
 
 private:
     void commit();
+    void chooseSplice();
 
     Document *m_document;
     QString m_id;
     QLineEdit *m_label;
     QLineEdit *m_partNumber;
+    QPushButton *m_catalog;
     QComboBox *m_symbol;
 };
 

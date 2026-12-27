@@ -9,15 +9,18 @@
 #include "commands/EditOps.h"
 #include "commands/EntityCommands.h"
 #include "commands/UndoBatch.h"
+#include "io/DeviceDefinition.h"
 #include "io/HarnessJson.h"
 #include "layout/LayoutItems.h"
 #include "model/Fragment.h"
 #include "model/Queries.h"
 #include "schematic/SchematicScene.h"
 #include "ui/ConnectorEdits.h"
+#include "ui/ConnectorPreview.h"
 #include "ui/Format.h"
 
 #include <QApplication>
+#include <QActionGroup>
 #include <QClipboard>
 #include <QComboBox>
 #include <QContextMenuEvent>
@@ -26,20 +29,27 @@
 #include <QFormLayout>
 #include <QGraphicsPathItem>
 #include <QInputDialog>
+#include <QHelpEvent>
+#include <QToolTip>
 #include <QKeyEvent>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
 #include <QMessageBox>
 #include <QMimeData>
+#include <QPushButton>
 #include <QScrollBar>
+#include <QSettings>
 #include <QTimer>
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <utility>
 
 namespace tbh::app {
+
+using namespace Qt::StringLiterals;
 
 namespace {
 
@@ -54,6 +64,9 @@ SchematicView::SchematicView(Document *document, SelectionModel *selection, QWid
     , m_scene(new SchematicScene(document->model(), selection, this))
 {
     setScene(m_scene);
+    const int routeStyle = QSettings().value(u"schematic/newWireRouteStyle"_s, int(SchematicRouteStyle::Angle45)).toInt();
+    if (routeStyle >= int(SchematicRouteStyle::Angle45) && routeStyle <= int(SchematicRouteStyle::Direct))
+        m_newRouteStyle = SchematicRouteStyle(routeStyle);
     setAccessibleName(tr("Schematic editor"));
     setAccessibleDescription(tr("Connectors, splices and wires. Press ] or [ to move between items, arrow "
                                 "keys to move the selection, F2 to rename, Delete to delete."));
@@ -62,6 +75,7 @@ SchematicView::SchematicView(Document *document, SelectionModel *selection, QWid
     connect(document->model(), &HarnessModel::harnessReset, this, [this] {
         closeEditor();
         cancelWire();
+        m_blankConnectors.clear();
         m_pasteCount = 0;
         fitWhenShown();
     });
@@ -249,19 +263,33 @@ void SchematicView::mousePressEvent(QMouseEvent *event)
         // (what a drag moves) is under the mouse, not just the topmost. Raised above the
         // others for the press so the view selects it too.
         WireItem *grabbed = wireToDragAt(event->pos());
-        grabbed->setZValue(WireItem::kSelectedZ + 0.1);
+        grabbed->updateRouteZ(true);
         item = grabbed;
     }
     CanvasView::mousePressEvent(event);
     if (item && item->type() == WireItemType)
-        item->setZValue(item->isSelected() ? WireItem::kSelectedZ : 0);
+        static_cast<WireItem *>(item)->updateRouteZ();
     if (item && item->type() == WireItemType && m_tool == Tool::Select
         && !static_cast<WireItem *>(item)->isOffSheet()) {
         auto *wire = static_cast<WireItem *>(item);
         m_routeWire = wire->id();
         m_routeDragging = false;
-        m_routePressX = scenePos.x();
-        m_routeStartX = wire->runX();
+        m_routePressScene = scenePos;
+        m_routeBends = wire->bends();
+        m_routeLegacyDrag = wire->wire().schematicRouteStyle == SchematicRouteStyle::Legacy && m_routeBends.empty();
+        if (m_routeLegacyDrag) {
+            m_routeStart = QPointF(wire->runX(), 0);
+        } else {
+            const qreal radius = std::max<qreal>(5, 8 / std::max<qreal>(0.001, std::abs(transform().m11())));
+            if (const auto near = wire->nearestBend(scenePos, radius)) {
+                m_routeBendIndex = *near;
+                m_routeStart = m_routeBends[*near];
+            } else {
+                m_routeBendIndex = wire->bendInsertionIndex(scenePos);
+                m_routeStart = scenePos;
+                m_routeBends.insert(m_routeBends.begin() + qsizetype(m_routeBendIndex), scenePos);
+            }
+        }
         m_pressPos = event->pos();
         return;
     }
@@ -305,26 +333,36 @@ void SchematicView::mouseMoveEvent(QMouseEvent *event)
         Anchor end{scenePos, 0};
         const QPointF from = wire ? m_scene->endAnchor(*wire, !m_reattachEndB).point : scenePos;
         if (target.connector)
-            end = target.connector->pinAnchor(target.row, from);
+            end = target.connector->pinAnchor(target.row);
         else if (target.splice)
             end = target.splice->anchor(target.lead);
         else if (target.freeEnd)
             end = target.freeEnd->anchor(from, target.lead);
-        if (wire)
-            m_preview->setPath(WireItem::routePath(m_scene->endAnchor(*wire, !m_reattachEndB), end));
+        if (wire) {
+            const auto *placement = m_document->model()->placement(wire->id);
+            const auto mode = placement ? placement->bendModeOn(m_scene->currentSheet()) : SchematicBendMode::LegacyRun;
+            const auto &schematic = m_document->model()->harness().schematic;
+            const auto point = schematic.positionOn(wire->id, m_scene->currentSheet());
+            const auto run = point && mode == SchematicBendMode::LegacyRun ? std::optional(point->x()) : std::nullopt;
+            const auto bends = placement ? placement->bendPointsOn(schematic.resolvedSheetId(placement->sheetId),
+                                                                   m_scene->currentSheet()) : std::vector<QPointF>();
+            const Anchor anchor = m_scene->endAnchor(*wire, !m_reattachEndB);
+            showWirePreview(m_scene->previewRoute(m_reattachEndB ? anchor : end, m_reattachEndB ? end : anchor,
+                                                  wire->schematicRouteStyle, run, bends));
+        }
         return;
     }
     if (!m_routeWire.isEmpty() && (event->buttons() & Qt::LeftButton)) {
         if (!m_routeDragging
             && (event->pos() - m_pressPos).manhattanLength() >= QApplication::startDragDistance())
             m_routeDragging = true;
-        if (m_routeDragging) {
-            if (WireItem *wire = m_scene->wireItem(m_routeWire)) {
-                qreal x = m_routeStartX + mapToScene(event->pos()).x() - m_routePressX;
-                if (m_scene->snapToGrid())
-                    x = SchematicScene::snapped(QPointF(x, 0)).x();
-                wire->setRunX(x);
-            }
+        if (m_routeDragging && m_scene->wireItem(m_routeWire)) {
+            QPointF bend = m_routeStart + mapToScene(event->pos()) - m_routePressScene;
+            if (m_scene->snapToGrid())
+                bend = SchematicScene::snapped(bend);
+            if (!m_routeLegacyDrag)
+                m_routeBends[m_routeBendIndex] = bend;
+            m_scene->previewWireBend(m_routeWire, m_routeLegacyDrag ? std::optional(bend.x()) : std::nullopt, m_routeBends);
         }
         return;
     }
@@ -336,8 +374,11 @@ void SchematicView::mouseMoveEvent(QMouseEvent *event)
             cursor = Qt::SizeAllCursor; // grab handle: drag the end elsewhere
         else if (isLeadAt(scenePos))
             cursor = Qt::CrossCursor;
-        else if (item && item->type() == WireItemType)
-            cursor = Qt::SizeHorCursor;
+        else if (item && item->type() == WireItemType) {
+            const auto *wire = static_cast<const WireItem *>(item);
+            cursor = wire->wire().schematicRouteStyle == SchematicRouteStyle::Legacy && wire->bends().empty()
+                ? Qt::SizeHorCursor : Qt::SizeAllCursor;
+        }
         else if (item && item->type() == NoteItemType
                  && static_cast<const NoteItem *>(item)->isResizeHandleAt(item->mapFromScene(scenePos)))
             cursor = Qt::SizeFDiagCursor;
@@ -489,7 +530,7 @@ Anchor SchematicView::startAnchor(const QPointF &towards) const
 {
     if (const auto *pin = std::get_if<PinRef>(&m_wireStart)) {
         if (auto *item = m_scene->connectorItem(pin->connectorId))
-            return item->pinAnchor(item->rowOfPin(pin->pinId), towards);
+            return item->pinAnchor(item->rowOfPin(pin->pinId));
     } else if (const auto *splice = std::get_if<SpliceRef>(&m_wireStart)) {
         if (auto *item = m_scene->spliceItem(splice->spliceId))
             return item->anchor(m_wireStartLead);
@@ -505,12 +546,20 @@ void SchematicView::updateWirePreview(const QPointF &scenePos)
     setHover(target);
     Anchor end{scenePos, 0};
     if (target.connector)
-        end = target.connector->pinAnchor(target.row, startAnchor(scenePos).point);
+        end = target.connector->pinAnchor(target.row);
     else if (target.splice)
         end = target.splice->anchor(target.lead);
     else if (target.freeEnd)
         end = target.freeEnd->anchor(startAnchor(scenePos).point, target.lead);
-    m_preview->setPath(WireItem::routePath(startAnchor(end.point), end));
+    showWirePreview(m_scene->previewRoute(startAnchor(end.point), end, m_newRouteStyle));
+}
+
+void SchematicView::showWirePreview(const SchematicRoute &route)
+{
+    QPen pen = m_preview->pen();
+    pen.setColor(route.blocked || route.bendUnavailable ? QColor(213, 70, 42) : palette().color(QPalette::Highlight));
+    m_preview->setPen(pen);
+    m_preview->setPath(route.path);
 }
 
 void SchematicView::finishWire(const QPointF &scenePos)
@@ -551,6 +600,9 @@ Wire SchematicView::newWire(const WireEnd &start) const
     wire.stripeColor = style.stripeColor;
     wire.gauge = style.gauge;
     wire.wireTypeId = style.wireTypeId;
+    if (!style.wireFamily.isEmpty())
+        wire.extra[u"wireFamily"] = style.wireFamily;
+    wire.schematicRouteStyle = m_newRouteStyle;
     return wire;
 }
 
@@ -631,11 +683,31 @@ void SchematicView::finishRouteDrag()
     const QString wireId = std::exchange(m_routeWire, {});
     const bool dragged = std::exchange(m_routeDragging, false);
     WireItem *wire = m_scene->wireItem(wireId);
-    if (!dragged || !wire || wire->runX() == m_routeStartX)
+    if (!dragged || !wire)
         return;
-    // Kept per sheet: the wire may be shown on several.
+    if (m_routeLegacyDrag && wire->runX() != m_routeStart.x())
+        saveWireBend(wireId, QPointF(wire->runX(), 0), SchematicBendMode::LegacyRun);
+    else if (!m_routeLegacyDrag && m_routeBends[m_routeBendIndex] != m_routeStart)
+        saveWireBends(wireId, m_routeBends);
+    else
+        m_scene->updateWire(wireId);
+}
+
+void SchematicView::saveWireBend(const QString &wireId, QPointF position, SchematicBendMode mode)
+{
+    SchematicPlacement placement = placementAt(wireId, position);
+    placement.setBendModeOn(m_scene->currentSheet(), mode);
     m_document->undoStack()->push(new SetPlacementsCommand(
-        m_document->model(), {{wireId, placementAt(wireId, QPointF(wire->runX(), 0))}}, tr("Move wire")));
+        m_document->model(), {{wireId, placement}}, tr("Adjust schematic wire bend")));
+}
+
+void SchematicView::saveWireBends(const QString &wireId, const std::vector<QPointF> &bends)
+{
+    SchematicPlacement placement = placementAt(wireId, bends.empty() ? QPointF() : bends.front());
+    const auto &schematic = m_document->model()->harness().schematic;
+    placement.setBendPointsOn(schematic.resolvedSheetId(placement.sheetId), m_scene->currentSheet(), bends);
+    m_document->undoStack()->push(new SetPlacementsCommand(
+        m_document->model(), {{wireId, placement}}, tr("Adjust schematic wire bends")));
 }
 
 void SchematicView::cancelRouteDrag()
@@ -791,6 +863,8 @@ void SchematicView::editPinCell(const QString &connectorId, int row, int column)
     m_scene->itemMoved(item);
     ensureVisible(item->mapRectToScene(item->rowRect(row)), 40, 40);
     const Pin &pin = item->connector().pins[size_t(row)];
+    if (column == 0 && item->connector().deviceMember)
+        column = 1;
     const QRectF cell = column == 0 ? item->labelCellRect(row) : item->circuitCellRect(row);
     const QString pinId = pin.id;
     editText(item->mapRectToScene(cell), column == 0 ? pin.label : pin.circuitText,
@@ -861,7 +935,7 @@ void SchematicView::editConnectorTitle(const QString &connectorId)
 void SchematicView::editPinCount(const QString &connectorId)
 {
     ConnectorItem *item = m_scene->connectorItem(connectorId);
-    if (!item)
+    if (!item || item->connector().deviceMember)
         return;
     editText(item->mapRectToScene(item->countRect()), QString::number(item->rowCount()),
              [this, connectorId](const QString &value, Nav) {
@@ -997,11 +1071,152 @@ void SchematicView::addConnector()
         unoccupiedPosition(SchematicScene::snapped(viewCenterSnapped() - QPointF(ConnectorItem::kWidth / 2, 40)));
     placement.sheetId = m_scene->currentSheet();
     const QString id = connector.id;
+    m_blankConnectors.insert(id, connector);
     m_document->undoStack()->push(new AddEntityCommand<Connector>(
         m_document->model(), std::move(connector), {{id, placement}}, tr("Add connector")));
     Selection selection;
     selection.connectors.insert(id);
     m_selection->setSelection(selection);
+}
+
+void SchematicView::placeDeviceGroup(const QString &anchorId, const io::DeviceDefinition &definition)
+{
+    auto *model = m_document->model();
+    const auto *anchor = model->find<Connector>(anchorId);
+    const auto *anchorItem = m_scene->connectorItem(anchorId);
+    const QString sheet = m_scene->currentSheet();
+    if (!anchor || anchor->deviceMember || !anchorItem || !anchorItem->isVisible())
+        return;
+
+    const Harness &harness = model->harness();
+    const auto *anchorPlacement = model->placement(anchorId);
+    const auto original = m_blankConnectors.constFind(anchorId);
+    const Connector reviewedAnchor = *anchor;
+    const bool reuse = original != m_blankConnectors.cend() && *original == *anchor && anchorPlacement
+        && anchorPlacement->alsoOn.empty() && anchorPlacement->extra.isEmpty()
+        && !anchorPlacement->collapsed && anchorPlacement->maxVisibleRows == 0
+        && std::none_of(harness.wires.begin(), harness.wires.end(), [&](const Wire &wire) {
+            return wireEndItemId(wire.endA) == anchorId || wireEndItemId(wire.endB) == anchorId;
+        }) && std::none_of(harness.layoutNodes.begin(), harness.layoutNodes.end(), [&](const LayoutNode &node) {
+            return node.refId == anchorId
+                || std::find(node.sharedRefIds.begin(), node.sharedRefIds.end(), anchorId) != node.sharedRefIds.end();
+        });
+
+    QStringList members;
+    for (const auto &member : definition.connectors) {
+        members << tr("Connector %1: %2 (%3 positions)")
+                       .arg(member.role, member.housingPartNumber).arg(member.pins.size());
+    }
+    const QString deviceName = definition.manufacturer + u' ' + definition.name;
+    const QString title = tr("Add %1 to Schematic").arg(deviceName);
+    QMessageBox review(QMessageBox::Question, title,
+        tr("%1 — pinout revision %2\n%3").arg(deviceName, definition.source.revision, members.join(u'\n')),
+        QMessageBox::Cancel, this);
+    review.setInformativeText(
+        (reuse ? tr("The empty connector will become the first member of the group.")
+               : tr("The selected connector and its wiring will be kept. A separate group will be added."))
+        + u'\n' + withDiagnostic(DiagnosticCode::DeviceReferenceOrientation,
+            tr("Pins are schematic references. Physical cavity orientation is unverified.")));
+    auto *place = review.addButton(tr("Add package to Schematic"), QMessageBox::AcceptRole);
+    review.setDefaultButton(QMessageBox::Cancel);
+    review.exec();
+    if (review.clickedButton() != place)
+        return;
+
+    // The modal review must still refer to the same connector and sheet.
+    anchor = model->find<Connector>(anchorId);
+    anchorPlacement = model->placement(anchorId);
+    if (!anchor || *anchor != reviewedAnchor || m_scene->connectorItem(anchorId) != anchorItem
+        || m_scene->currentSheet() != sheet || (reuse && !anchorPlacement))
+        return;
+
+    // Reserve space for the whole group, including leads, even if the source
+    // anchor was placed right next to (or on top of) another connector.
+    constexpr qreal step = ConnectorItem::kWidth + 70;
+    constexpr qreal leadMargin = ConnectorItem::kStubLength + 4;
+    qreal rows = 0;
+    for (const auto &member : definition.connectors)
+        rows = std::max(rows, qreal(member.pins.size()));
+    const QRectF footprint(-leadMargin, -4, step * (definition.connectors.size() - 1)
+        + ConnectorItem::kWidth + 2 * leadMargin, ConnectorItem::kHeaderHeight + rows * ConnectorItem::kRowHeight + 8);
+    QPointF origin = anchorItem->pos();
+    std::vector<QRectF> obstacles;
+    for (auto *item : m_scene->items()) {
+        if (!item->isVisible() || (reuse && item == anchorItem) || !dynamic_cast<PlacedItem *>(item))
+            continue;
+        obstacles.push_back(item->sceneBoundingRect().adjusted(-24, -12, 24, 12));
+    }
+    std::sort(obstacles.begin(), obstacles.end(), [](const QRectF &a, const QRectF &b) {
+        return a.left() < b.left();
+    });
+    for (const auto &bounds : obstacles) {
+        if (bounds.intersects(footprint.translated(origin)))
+            origin.setX(bounds.right() + leadMargin + kCanvasGrid);
+    }
+    if (origin != anchorItem->pos() && m_scene->snapToGrid())
+        origin = SchematicScene::snapped(origin);
+
+    const auto labelFor = [&](int instance, const QString &role) {
+        return instance == 1 ? tr("%1 Conn %2").arg(deviceName, role)
+                             : tr("%1 %2 Conn %3").arg(deviceName).arg(instance).arg(role);
+    };
+    int number = 1;
+    while (std::any_of(harness.connectors.begin(), harness.connectors.end(), [&](const Connector &c) {
+        return std::any_of(definition.connectors.begin(), definition.connectors.end(), [&](const auto &member) {
+            return c.label == labelFor(number, member.role);
+        });
+    })) {
+        ++number;
+    }
+
+    const QString instanceId = newId();
+    const QString undoText = tr("Place %1 group").arg(deviceName);
+    auto command = std::make_unique<QUndoCommand>(undoText);
+    QString firstId;
+    int column = 0;
+    for (const auto &member : definition.connectors) {
+        const bool useAnchor = reuse && column == 0;
+        Connector c;
+        c.id = useAnchor ? anchorId : newId();
+        c.label = labelFor(number, member.role);
+        c.partNumber = member.housingPartNumber;
+        c.manufacturer = member.housingManufacturer;
+        c.extra[u"cavityLabelsUnverified"] = true;
+        c.deviceMember = DeviceMembership{instanceId, definition.id, definition.definitionVersion,
+            member.role, definition.source.revision, definition.source.url.toString(), member.functionPage, {}};
+        c.pins.reserve(member.pins.size());
+        for (const auto &position : member.pins) {
+            Pin pin;
+            pin.id = useAnchor && c.pins.empty() ? anchor->pins.front().id : newId();
+            pin.label = member.role + QString::number(position.position);
+            pin.baseFunction = position.baseFunction;
+            c.pins.push_back(std::move(pin));
+        }
+        const QString id = c.id;
+        SchematicPlacement placement;
+        placement.sheetId = sheet;
+        placement.position = origin + QPointF(step * column, 0);
+        if (column++ == 0)
+            firstId = id;
+        if (useAnchor) {
+            new UpdateEntityCommand<Connector>(model, std::move(c), undoText, command.get());
+            if (placement.position != anchorPlacement->position) {
+                auto moved = *anchorPlacement;
+                moved.position = placement.position;
+                new SetPlacementsCommand(model, {{id, moved}}, undoText, command.get());
+            }
+        } else {
+            new AddEntityCommand<Connector>(model, std::move(c), {{id, placement}}, undoText, command.get());
+        }
+    }
+    m_document->undoStack()->push(command.release());
+    // Leave Connector A's pin table available without another selection step.
+    Selection selection;
+    selection.connectors = {firstId};
+    m_selection->setSelection(selection);
+    const QRectF groupBounds = footprint.translated(origin);
+    focusDrawingPoint(groupBounds.center());
+    fitInView(groupBounds.adjusted(-24, -24, 24, 24), Qt::KeepAspectRatio);
 }
 
 void SchematicView::addSplice()
@@ -1180,6 +1395,23 @@ QByteArray SchematicView::selectionFragment() const
     // Mark the selected wires: pasted onto another sheet with the same items, those wires
     // are shown there too (see pasteFragment()).
     for (const Wire &w : fragment.wires) {
+        if (auto route = fragment.schematic.placements.find(w.id); route != fragment.schematic.placements.end()) {
+            const auto &source = h.schematic.placements.at(w.id);
+            const QString sheet = m_scene->currentSheet();
+            if (!h.schematic.positionOn(w.id, sheet)) {
+                fragment.schematic.placements.erase(route);
+            } else {
+                const QString copiedSheet = fragment.schematic.sheets.front().id;
+                auto &placement = route->second;
+                placement.extra.remove(u"bendModes");
+                placement.extra.remove(u"additionalBends");
+                const auto points = source.bendPointsOn(h.schematic.resolvedSheetId(source.sheetId), sheet);
+                if (points.empty())
+                    placement.setBendModeOn(copiedSheet, source.bendModeOn(sheet));
+                else
+                    placement.setBendPointsOn(copiedSheet, copiedSheet, points);
+            }
+        }
         if (s.wires.contains(w.id)) {
             SchematicPlacement marker;
             marker.sheetId = fragment.schematic.sheets.front().id;
@@ -1433,6 +1665,18 @@ void SchematicView::addExistingItemActions(QMenu *menu)
     }
 }
 
+bool SchematicView::viewportEvent(QEvent *event)
+{
+    if (event->type() == QEvent::ToolTip && m_tool == Tool::Select) {
+        auto *help = static_cast<QHelpEvent *>(event);
+        if (auto *item = itemAt(help->pos()); item && item->type() == ConnectorItemType) {
+            QToolTip::showText(help->globalPos(), connectorPreviewTooltip(m_document, static_cast<ConnectorItem *>(item)->id()), viewport());
+            return true;
+        }
+    }
+    return CanvasView::viewportEvent(event);
+}
+
 void SchematicView::contextMenuEvent(QContextMenuEvent *event)
 {
     QGraphicsItem *item = itemAt(event->pos());
@@ -1451,20 +1695,97 @@ void SchematicView::contextMenuEvent(QContextMenuEvent *event)
         menu.addSeparator();
     }
     const QPointF scenePos = mapToScene(event->pos());
+    if (item && item->type() == ConnectorItemType) {
+        const QString id = static_cast<ConnectorItem *>(item)->id();
+        menu.addAction(tr("Physical Face / Compatible Parts…"), this, [this, id] { showConnectorPreview(m_document, id, this); });
+        auto changeOrientation = [this, id](bool flipSide) {
+            HarnessModel *model = m_document->model();
+            if (const auto *existing = model->find<Connector>(id)) {
+                Connector edited = *existing;
+                if (flipSide)
+                    edited.schematicPinsLeft = !edited.schematicPinsLeft;
+                else
+                    edited.schematicReverseRows = !edited.schematicReverseRows;
+                m_document->undoStack()->push(new UpdateEntityCommand<Connector>(model, edited,
+                    flipSide ? tr("Flip connector pin side") : tr("Reverse connector pin display order")));
+            }
+        };
+        menu.addAction(tr("Flip Pin Side"), this, [changeOrientation] { changeOrientation(true); });
+        menu.addAction(tr("Reverse Pin Display Order"), this, [changeOrientation] { changeOrientation(false); });
+        menu.addSeparator();
+    }
+    const auto routingMenu = [this](QMenu *submenu, const QString &wireId, SchematicRouteStyle current) {
+        auto *group = new QActionGroup(submenu);
+        for (const auto &[style, label] : {std::pair{SchematicRouteStyle::Angle45, tr("45 degrees")},
+                                          std::pair{SchematicRouteStyle::Angle90, tr("90 degrees")},
+                                          std::pair{SchematicRouteStyle::Direct, tr("Direct")}}) {
+            auto *action = submenu->addAction(label, this, [this, wireId, style] {
+                if (wireId.isEmpty()) {
+                    m_newRouteStyle = style;
+                    QSettings().setValue(u"schematic/newWireRouteStyle"_s, int(style));
+                } else {
+                    HarnessModel *model = m_document->model();
+                    if (const Wire *existing = model->find<Wire>(wireId); existing && existing->schematicRouteStyle != style) {
+                        Wire edited = *existing;
+                        edited.schematicRouteStyle = style;
+                        m_document->undoStack()->push(new UpdateEntityCommand<Wire>(model, edited, tr("Change wire routing")));
+                    }
+                }
+            });
+            action->setCheckable(true);
+            action->setChecked(style == current || (style == SchematicRouteStyle::Angle90
+                                                    && current == SchematicRouteStyle::Legacy));
+            group->addAction(action);
+        }
+    };
+    routingMenu(menu.addMenu(tr("New Wire Routing")), {}, m_newRouteStyle);
     if (item && item->type() == WireItemType) {
-        const QString wireId = static_cast<WireItem *>(item)->id();
+        const auto *wire = static_cast<WireItem *>(item);
+        const QString wireId = wire->id();
+        routingMenu(menu.addMenu(tr("Wire Routing")), wireId, wire->wire().schematicRouteStyle);
+        if (!wire->isOffSheet()) {
+            menu.addAction(tr("Add Bend Here"), this, [this, wireId, scenePos] {
+                if (const auto *current = m_scene->wireItem(wireId)) {
+                    auto bends = current->bends();
+                    const auto position = m_scene->snapToGrid() ? SchematicScene::snapped(scenePos) : scenePos;
+                    bends.insert(bends.begin() + qsizetype(current->bendInsertionIndex(scenePos)), position);
+                    saveWireBends(wireId, bends);
+                }
+            });
+            if (!wire->bends().empty()) {
+                menu.addAction(tr("Remove Nearest Bend"), this, [this, wireId, scenePos] {
+                    if (const auto *current = m_scene->wireItem(wireId)) {
+                        auto bends = current->bends();
+                        if (const auto index = current->nearestBend(scenePos, std::numeric_limits<qreal>::infinity())) {
+                            bends.erase(bends.begin() + qsizetype(*index));
+                            saveWireBends(wireId, bends);
+                        }
+                    }
+                });
+            }
+            menu.addAction(tr("Reset Bends"), this, [this, wireId] { saveWireBends(wireId, {}); });
+        }
         menu.addAction(tr("Cut Wire Here"), this, [this, wireId, scenePos] { askAndCutWire(wireId, scenePos); });
         menu.addSeparator();
     }
-    if (s.wires.size() >= 2) {
-        menu.addAction(tr("Make Twisted / Shielded Cable"), this, [this] { makeCableFromSelection(); });
+    if (!s.wires.isEmpty()) {
+        menu.addAction(tr("Make Cable Group"), this, [this] { makeCableFromSelection(); });
         menu.addSeparator();
     }
     if (item && item->type() == CableItemType) {
         const Cable &cable = static_cast<CableItem *>(item)->cable();
         const QString cableId = cable.id;
         if (!cable.shielded())
-            menu.addAction(tr("Add Shield Wire"), this, [this, cableId] { addShieldWire(cableId); });
+            menu.addAction(tr("Add Shield and Flying Leads"), this, [this, cableId] { addShieldWire(cableId); });
+        else if (convertBareShieldEnds(m_document->model(), cableId))
+            menu.addAction(tr("Review Bare Shield Ends"), this, [this, cableId] {
+                if (QMessageBox::question(this, tr("Review bare shield ends"),
+                        tr("Convert unused, unlabeled bare shield ends to flying leads? Keep any intentionally bare end by canceling."))
+                    == QMessageBox::Yes) {
+                    if (auto command = convertBareShieldEnds(m_document->model(), cableId))
+                        m_document->undoStack()->push(command.release());
+                }
+            });
         menu.addAction(tr("Ungroup Cable"), this, [this] { deleteSelection(); });
         menu.addSeparator();
     }
@@ -1491,7 +1812,7 @@ bool SchematicView::makeCableFromSelection()
     auto command = makeCable(model, std::vector<QString>(selected.begin(), selected.end()),
                              nextCableLabel(model->harness()), &cableId);
     if (!command) {
-        emit statusMessage(tr("Select two or more wires (not shields) to make a cable."));
+        emit statusMessage(tr("Select at least one cable conductor."));
         return false;
     }
     m_document->undoStack()->push(command.release());
@@ -1505,7 +1826,7 @@ bool SchematicView::addShieldWire(const QString &cableId)
 {
     HarnessModel *model = m_document->model();
     const Cable *cable = model->find<Cable>(cableId);
-    if (!cable)
+    if (!cable || cable->wireIds.empty())
         return false;
     // Loose ends a little beyond the first conductor's ends, along its leads.
     QPointF atA = mapToScene(viewport()->rect().center());
@@ -1528,7 +1849,7 @@ bool SchematicView::addShieldWire(const QString &cableId)
     Selection s;
     s.wires.insert(shieldId);
     m_selection->setSelection(s);
-    emit statusMessage(tr("Drag each end of the shield wire onto a splice, eyelet or pin; a bare end is cut back."));
+    emit statusMessage(tr("Terminate each shield lead independently at a splice, terminal or connector cavity."));
     return true;
 }
 
@@ -1648,7 +1969,7 @@ void SchematicView::placeCutInLoom(const QString &cutA, const QString &cutB, con
     const QPointF b = model->find<LayoutNode>(segment.nodeB)->position;
     const double fromA = at.fromNodeA ? at.offsetMm / segment.lengthMm : 1 - at.offsetMm / segment.lengthMm;
     // The drawing is not to scale: keep the cut clear of the segment's ends.
-    const SegmentSplit split = splitAt(a, b, segment.bend, std::clamp(fromA, 0.2, 0.8));
+    const SegmentSplit split = splitAt(a, b, segment.bend, fromA);
     LayoutNode node;
     node.id = newId();
     node.type = LayoutNodeType::FlyingLead;

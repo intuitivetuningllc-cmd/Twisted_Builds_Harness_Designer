@@ -15,7 +15,7 @@ class HelpDialog : public QDialog
     Q_OBJECT
 
 public:
-    enum class Page { GettingStarted, Shortcuts, Mouse };
+    enum class Page { GettingStarted, Shortcuts, Mouse, ErrorCodes, Workflow };
 
     struct ShortcutEntry
     {

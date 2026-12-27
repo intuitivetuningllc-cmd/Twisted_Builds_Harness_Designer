@@ -7,27 +7,41 @@
 #include "commands/EntityCommands.h"
 #include "commands/UndoBatch.h"
 #include "model/Queries.h"
+#include "model/ConnectorCatalog.h"
+#include "model/Library.h"
+#include "io/CatalogCsv.h"
+#include "ui/CatalogPicker.h"
 #include "ui/ConnectorEdits.h"
+#include "ui/ConnectorPreview.h"
+#include "ui/PinoutReference.h"
 #include "ui/PinPatternDialog.h"
 #include "ui/properties/PanelWidgets.h"
+#include "ui/properties/HousingBootPanel.h"
 
 #include <QCheckBox>
 #include <QClipboard>
 #include <QAbstractItemView>
 #include <QCompleter>
+#include <QFile>
+#include <QHash>
 #include <QRegularExpression>
 #include <QScreen>
 #include <QStandardItemModel>
+#include <QStringListModel>
+#include <QJsonArray>
 #include <QTimer>
 #include <QToolButton>
+#include <QToolTip>
 #include <QGuiApplication>
 #include <QKeyEvent>
+#include <QInputDialog>
 #include <QStyledItemDelegate>
 #include <QComboBox>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
+#include <QMessageBox>
 #include <QLineEdit>
 #include <QPushButton>
 #include <QSignalBlocker>
@@ -41,6 +55,28 @@
 namespace tbh::app {
 
 using namespace Qt::StringLiterals;
+
+namespace {
+const std::optional<io::DeviceDefinition> &pro8Definition()
+{
+    static const auto definition = [] {
+        QFile file(u":/device-library/ecumaster-emu-pro-8-v1.json"_s);
+        if (!file.open(QIODevice::ReadOnly))
+            return std::optional<io::DeviceDefinition>{};
+        return io::readDeviceDefinition(file.readAll());
+    }();
+    return definition;
+}
+
+bool matchesPro8(const QString &query)
+{
+    static const QRegularExpression separators(uR"([\s,-]+)"_s);
+    QString compact = query.toCaseFolded();
+    compact.remove(separators);
+    return compact.isEmpty() || QStringList{u"pro8"_s, u"emupro8"_s,
+        u"ecumasterpro8"_s, u"ecumasteremupro8"_s}.contains(compact);
+}
+} // namespace
 
 // ---- PinTableModel --------------------------------------------------------------
 
@@ -120,6 +156,8 @@ QVariant PinTableModel::data(const QModelIndex &index, int role) const
     switch (index.column()) {
     case Label:
         return pin.label;
+    case BaseFunction:
+        return pin.baseFunction;
     case Circuit:
         return pin.circuitText;
     case Wired:
@@ -208,6 +246,8 @@ bool PinTableModel::setCellTexts(const std::vector<std::pair<QModelIndex, QStrin
     for (const auto &[index, text] : cells) {
         if (!index.isValid() || index.row() >= int(updated.pins.size()))
             continue;
+        if (index.column() == BaseFunction || (index.column() == Label && current->deviceMember))
+            continue;
         Pin &pin = updated.pins[size_t(index.row())];
         if (index.column() == Wired) {
             if (text != data(index, Qt::EditRole).toString())
@@ -253,7 +293,21 @@ std::vector<PartChoice> PinTableModel::partChoices(int column) const
     default:
         return {};
     }
-    return pinPartChoices(m_document->model()->library(), housingPartNumber(), kind);
+    const auto *model = m_document->model();
+    const auto &library = model->library();
+    const auto *c = model->find<Connector>(m_connectorId);
+    auto choices = pinPartChoices(library, housingPartNumber(), kind, c ? c->extra.value(u"catalogRef").toString() : QString());
+    const auto *record = c ? documentedConnector(library, *c) : nullptr;
+    if (record) {
+        const QStringView type = kind == PinPartKind::Terminal ? QStringView(u"contact") : kind == PinPartKind::Seal ? QStringView(u"connector-seal") : QStringView(u"cavity-plug");
+        const auto exact = compatibleConnectorAccessories(library, *record, type);
+        for (auto i = exact.rbegin(); i != exact.rend(); ++i) {
+            const auto pn = (*i)->value(u"partNumber").toString();
+            std::erase_if(choices, [&](const PartChoice &choice) { return choice.partNumber == pn; });
+            choices.insert(choices.begin(), {pn, library.pinPart(kind, pn), true});
+        }
+    }
+    return choices;
 }
 
 QStringList PinTableModel::wiredChoices(int row) const
@@ -273,6 +327,9 @@ QStringList PinTableModel::wiredChoices(int row) const
 
 Qt::ItemFlags PinTableModel::flags(const QModelIndex &index) const
 {
+    const auto *connector = m_document->model()->find<Connector>(m_connectorId);
+    if (index.column() == BaseFunction || (index.column() == Label && connector && connector->deviceMember))
+        return Qt::ItemIsEnabled | Qt::ItemIsSelectable;
     if (index.column() == Plug)
         return Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsUserCheckable;
     return Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsEditable;
@@ -288,6 +345,8 @@ QVariant PinTableModel::headerData(int section, Qt::Orientation orientation, int
         return tr("Unused cavity fitted with a blind plug.");
     if (role == Qt::ToolTipRole && orientation == Qt::Horizontal && section == PlugPart)
         return tr("Cavity plug part number. Entering one marks the cavity as plugged.");
+    if (role == Qt::ToolTipRole && orientation == Qt::Horizontal && section == BaseFunction)
+        return tr("Manufacturer function from the saved device pinout. Enter your own text in Circuit / User Label.");
     if (role != Qt::DisplayRole)
         return {};
     if (orientation == Qt::Vertical)
@@ -295,8 +354,10 @@ QVariant PinTableModel::headerData(int section, Qt::Orientation orientation, int
     switch (section) {
     case Label:
         return tr("Pin");
+    case BaseFunction:
+        return tr("Base Function");
     case Circuit:
-        return tr("Circuit");
+        return tr("Circuit / User Label");
     case Wired:
         return tr("Wired to");
     case Terminal:
@@ -550,6 +611,8 @@ private:
         for (int row = top; row <= bottom; ++row) {
             QStringList values;
             for (int column = left; column <= right; ++column) {
+                if (isColumnHidden(column))
+                    continue;
                 const QModelIndex cell = model()->index(row, column);
                 values << (selectionModel()->isSelected(cell) ? pins()->cellText(cell) : QString());
             }
@@ -581,10 +644,13 @@ private:
             if (!start.isValid())
                 return;
             for (qsizetype r = 0; r < block.size(); ++r) {
-                for (qsizetype c = 0; c < block[r].size(); ++c) {
-                    const QModelIndex cell = model()->index(start.row() + int(r), start.column() + int(c));
+                int column = start.column();
+                for (const auto &text : block[r]) {
+                    while (column < model()->columnCount() && isColumnHidden(column))
+                        ++column;
+                    const QModelIndex cell = model()->index(start.row() + int(r), column++);
                     if (cell.isValid())
-                        cells.emplace_back(cell, block[r][c]);
+                        cells.emplace_back(cell, text);
                 }
             }
         }
@@ -609,19 +675,26 @@ ConnectorPanel::ConnectorPanel(Document *document, QWidget *parent)
     , m_label(new QLineEdit(this))
     , m_partNumber(new QLineEdit(this))
     , m_housings(partCompleter(new QStandardItemModel(this), m_partNumber))
+    , m_browse(new QToolButton(this))
+    , m_manual(new QToolButton(this))
     , m_manufacturer(new QLineEdit(this))
     , m_backshell(new QLineEdit(this))
+    , m_backshellStatus(new QLabel(this))
     , m_strainRelief(new QLineEdit(this))
-    , m_factory(new QCheckBox(tr("&Factory connector (already there, not built)"), this))
+    , m_factory(new QCheckBox(tr("&Factory connector"), this))
     , m_description(new QLineEdit(this))
     , m_gender(new QComboBox(this))
     , m_notes(new CommitTextEdit(this))
     , m_pinCount(new QSpinBox(this))
+    , m_pattern(new QPushButton(tr("Pin labels..."), this))
     , m_collapsed(new QCheckBox(tr("Collapsed"), this))
     , m_visibleRows(new QSpinBox(this))
     , m_pins(new PinTableModel(document, this))
     , m_table(new PinTableView(this))
     , m_wiredMessage(new QLabel(this))
+    , m_physicalPreview(new QLabel(this))
+    , m_mates(new QComboBox(this))
+    , m_housingBoot(new HousingBootPanel(document, this))
 {
     m_gender->addItem(tr("None"), int(Gender::None));
     m_gender->addItem(tr("Male"), int(Gender::Male));
@@ -633,31 +706,79 @@ ConnectorPanel::ConnectorPanel(Document *document, QWidget *parent)
     m_visibleRows->setKeyboardTracking(false);
     m_visibleRows->setToolTip(tr("Rows shown before the connector box scrolls. Useful for large connectors."));
 
-    auto *pattern = new QPushButton(tr("Pin labels..."), this);
     auto *pinsRow = new QHBoxLayout;
     pinsRow->addWidget(m_pinCount, 1);
-    pinsRow->addWidget(pattern);
+    pinsRow->addWidget(m_pattern);
     auto *displayRow = new QHBoxLayout;
     displayRow->addWidget(m_collapsed);
     displayRow->addWidget(new QLabel(tr("Visible rows:"), this));
     displayRow->addWidget(m_visibleRows, 1);
 
     m_partNumber->setCompleter(m_housings);
+    m_housings->setCompletionMode(QCompleter::UnfilteredPopupCompletion);
+    m_partNumber->installEventFilter(this);
+    m_housings->popup()->installEventFilter(this);
     m_partNumber->setAccessibleName(tr("Connector part number"));
-    m_partNumber->setToolTip(tr("Type or pick a housing from the parts library to fill the maker, "
-                                "description and pins. Any other part number is kept as typed."));
-    auto *browse = new QToolButton(this);
-    browse->setArrowType(Qt::DownArrow);
-    browse->setToolTip(tr("Show the connector housings in the parts library"));
-    browse->setAccessibleName(tr("Show library housings"));
+    m_partNumber->setToolTip(tr("Search maker, family, part number or application aliases, then select an exact result. "
+                                "Use Custom to enter a manual part number. An unselected search changes nothing."));
+    m_browse->setArrowType(Qt::DownArrow);
+    m_browse->setToolTip(tr("Show connector housings, headers and device groups"));
+    m_browse->setAccessibleName(tr("Show library housings"));
     auto *partNumberRow = new QHBoxLayout;
     partNumberRow->addWidget(m_partNumber, 1);
-    partNumberRow->addWidget(browse);
-    connect(browse, &QToolButton::clicked, this, [this] {
+    partNumberRow->addWidget(m_browse);
+    m_manual->setText(tr("Custom…"));
+    m_manual->setAccessibleName(tr("Enter custom connector part number"));
+    partNumberRow->addWidget(m_manual);
+    connect(m_manual, &QToolButton::clicked, this, [this] {
+        const auto *current = m_document->model()->find<Connector>(m_id);
+        if (!current) return;
+        bool ok = false;
+        const auto pn = QInputDialog::getText(this, tr("Custom connector part number"),
+            tr("Manual part number (no library pin assignment):"), QLineEdit::Normal, current->partNumber, &ok);
+        if (!ok) { refresh(); return; }
+        m_partNumber->setText(pn);
+        commitInfoFromFields(false, true);
+        refresh();
+    });
+    connect(m_browse, &QToolButton::clicked, this, [this] {
         m_partNumber->setFocus();
+        filterHousings({});
         showCompletions(m_housings, QString());
     });
-    connect(m_housings, qOverload<const QString &>(&QCompleter::activated), this, [this] { commitInfo(); });
+    connect(m_partNumber, &QLineEdit::textEdited, this, [this](const QString &query) {
+        filterHousings(query);
+        if (m_housings->model()->rowCount() > 0)
+            showCompletions(m_housings, QString());
+    });
+    connect(m_housings, qOverload<const QModelIndex &>(&QCompleter::activated), this, [this](const QModelIndex &choice) {
+        if (choice.data(Qt::UserRole + 2).toBool()) {
+            m_housings->popup()->hide();
+            if (const auto &definition = pro8Definition(); definition)
+                emit deviceGroupRequested(m_id, *definition);
+            // Let the line edit finish handling completion before restoring the saved SKU.
+            QTimer::singleShot(0, this, &ConnectorPanel::refresh);
+            return;
+        }
+        const auto pn = choice.data(Qt::UserRole).toString();
+        const auto ref = choice.data(Qt::UserRole + 1).toString();
+        const auto *housing = m_document->model()->library().connectorPart(pn);
+        if (!housing || housing->extra.value(u"catalogRef").toString() != ref) { refresh(); return; }
+        m_partNumber->setText(pn);
+        commitInfoFromFields(true);
+        refresh();
+    });
+    connect(m_partNumber, &QLineEdit::editingFinished, this, [this] {
+        // Qt may finish the line edit immediately before emitting activated on
+        // a clicked popup result. Restore only after that explicit selection.
+        QTimer::singleShot(0, this, [this] {
+            if (!m_pendingHousing.isEmpty() || m_housings->popup()->isVisible()) return;
+            if (const auto *current = m_document->model()->find<Connector>(m_id)) {
+                const QSignalBlocker block(m_partNumber);
+                m_partNumber->setText(current->partNumber);
+            }
+        });
+    });
     connect(document->model(), &HarnessModel::libraryChanged, this, &ConnectorPanel::refreshHousings);
     connect(document->model(), &HarnessModel::harnessReset, this, &ConnectorPanel::refreshHousings);
     refreshHousings();
@@ -672,13 +793,46 @@ ConnectorPanel::ConnectorPanel(Document *document, QWidget *parent)
     form->addRow(tr("&Manufacturer:"), m_manufacturer);
     form->addRow(tr("&Description:"), m_description);
     form->addRow(tr("&Gender:"), m_gender);
+    auto *physical = new QPushButton(tr("Physical Face / Compatible Parts…"), this);
+    connect(physical, &QPushButton::clicked, this, [this] { showConnectorPreview(m_document, m_id, this); });
+    m_physicalPreview->setAccessibleName(tr("Physical connector preview"));
+    m_physicalPreview->setWordWrap(true);
+    m_physicalPreview->setAlignment(Qt::AlignHCenter);
+    m_physicalPreview->setTextFormat(Qt::RichText);
+    m_physicalPreview->setTextInteractionFlags(Qt::LinksAccessibleByMouse | Qt::LinksAccessibleByKeyboard);
+    connect(m_physicalPreview, &QLabel::linkActivated, this, [this](const QString &link) {
+        if (link == u"show-face")
+            showConnectorPreview(m_document, m_id, this);
+    });
+    form->addRow(m_physicalPreview);
+    form->addRow(physical);
+    m_mates->setAccessibleName(tr("Documented mating options"));
+    m_mates->setToolTip(tr("Informational documented mating options. Choosing one here does not add a connector or purchase hardware."));
+    form->addRow(tr("Mating options:"), m_mates);
+    form->addRow(m_housingBoot);
     m_backshell->setAccessibleName(tr("Backshell part number"));
     m_backshell->setPlaceholderText(tr("none"));
+    auto *backCompleter = new QCompleter(new QStringListModel(m_backshell), m_backshell);
+    backCompleter->setCaseSensitivity(Qt::CaseInsensitive);
+    m_backshell->setCompleter(backCompleter);
+    m_backshell->setToolTip(tr("Documented compatible backshell part numbers are offered; selection is explicit."));
     m_strainRelief->setAccessibleName(tr("Strain relief part number"));
     m_strainRelief->setPlaceholderText(tr("none"));
     m_strainRelief->setToolTip(tr("Strain relief at the connector, e.g. the zip tie or clamp on its backshell. "
                                   "Counted in the BOM with the other ties."));
-    form->addRow(tr("&Backshell:"), m_backshell);
+    auto *backBrowse=new QPushButton(tr("Catalog…"),this);
+    backBrowse->setAccessibleName(tr("Choose Compatible Backshell from Catalog…"));
+    backBrowse->setToolTip(tr("Browse documented compatible backshells for this exact connector. Manual entry remains available."));
+    connect(backBrowse,&QPushButton::clicked,this,&ConnectorPanel::chooseBackshell);
+    auto *backRow=new QHBoxLayout;
+    backRow->addWidget(m_backshell,1);
+    backRow->addWidget(backBrowse);
+    auto *backLabel=new QLabel(tr("&Backshell:"),this);
+    backLabel->setBuddy(m_backshell);
+    form->addRow(backLabel,backRow);
+    m_backshellStatus->setWordWrap(true);
+    m_backshellStatus->setAccessibleName(tr("Backshell compatibility"));
+    form->addRow(m_backshellStatus);
     form->addRow(tr("&Strain relief:"), m_strainRelief);
     m_factory->setToolTip(tr("Part of the existing (factory) harness: drawn dashed, and only the terminals "
                              "of add-on wires in it are counted in the BOM."));
@@ -688,6 +842,10 @@ ConnectorPanel::ConnectorPanel(Document *document, QWidget *parent)
     form->addRow(tr("Display:"), displayRow);
 
     m_table->setModel(m_pins);
+    m_table->setColumnWidth(PinTableModel::BaseFunction, 154);
+    m_table->setColumnHidden(PinTableModel::BaseFunction, true);
+    m_table->setColumnWidth(PinTableModel::Label, 50);
+    m_table->setColumnWidth(PinTableModel::Circuit, 132);
     m_table->setItemDelegate(new PinCellDelegate(m_table, m_pins));
     m_table->setToolTip(tr("Select several cells to fill them at once: type a value, paste one with "
                            "Ctrl+V, or press Delete to clear them. Ctrl+C copies the selected cells."));
@@ -702,7 +860,7 @@ ConnectorPanel::ConnectorPanel(Document *document, QWidget *parent)
     connect(m_document->undoStack(), &QUndoStack::indexChanged, m_wiredMessage, &QWidget::hide);
     m_table->setAccessibleName(tr("Pins"));
     m_pinCount->setAccessibleName(tr("Pin count"));
-    pattern->setAccessibleDescription(tr("Fill pin labels from a pattern such as A1-A8, B1-B8"));
+    m_pattern->setAccessibleDescription(tr("Fill pin labels from a pattern such as A1-A8, B1-B8"));
     m_collapsed->setAccessibleName(tr("Collapse connector box"));
     m_visibleRows->setAccessibleName(tr("Visible rows before the connector box scrolls"));
     m_table->verticalHeader()->setDefaultSectionSize(22);
@@ -715,7 +873,7 @@ ConnectorPanel::ConnectorPanel(Document *document, QWidget *parent)
     layout->addWidget(m_table, 1);
     layout->addWidget(m_wiredMessage);
 
-    for (QLineEdit *edit : {m_label, m_partNumber, m_manufacturer, m_description, m_backshell, m_strainRelief})
+    for (QLineEdit *edit : {m_label, m_manufacturer, m_description, m_backshell, m_strainRelief})
         connect(edit, &QLineEdit::editingFinished, this, &ConnectorPanel::commitInfo);
     connect(m_gender, &QComboBox::activated, this, &ConnectorPanel::commitInfo);
     connect(m_factory, &QCheckBox::clicked, this, &ConnectorPanel::commitInfo);
@@ -724,7 +882,7 @@ ConnectorPanel::ConnectorPanel(Document *document, QWidget *parent)
         if (!changePinCount(this, m_document, m_id, count))
             refresh();
     });
-    connect(pattern, &QPushButton::clicked, this, &ConnectorPanel::openPatternDialog);
+    connect(m_pattern, &QPushButton::clicked, this, &ConnectorPanel::openPatternDialog);
     connect(m_collapsed, &QCheckBox::clicked, this, [this](bool on) {
         emit displayChangeRequested(m_id, on, m_visibleRows->value());
     });
@@ -736,7 +894,11 @@ ConnectorPanel::ConnectorPanel(Document *document, QWidget *parent)
     connect(model, &HarnessModel::entityChanged, this, [this](EntityKind kind, const QString &id) {
         if (kind == EntityKind::Connector && id == m_id)
             refresh();
+        else if (kind == EntityKind::Wire) refreshPreview();
     });
+    connect(model, &HarnessModel::entityAdded, this, [this](EntityKind kind, const QString &) { if (kind == EntityKind::Wire) refreshPreview(); });
+    connect(model, &HarnessModel::entityRemoved, this, [this](EntityKind kind, const QString &) { if (kind == EntityKind::Wire) refreshPreview(); });
+    connect(model, &HarnessModel::libraryChanged, this, &ConnectorPanel::refreshPreview);
     connect(model, &HarnessModel::placementChanged, this, [this](const QString &key) {
         if (key == m_id)
             refresh();
@@ -747,6 +909,7 @@ void ConnectorPanel::setConnector(const QString &id)
 {
     m_id = id;
     m_pins->setConnector(id);
+    m_housingBoot->setConnector(id);
     refresh();
 }
 
@@ -767,31 +930,161 @@ void ConnectorPanel::refresh()
     m_gender->setCurrentIndex(m_gender->findData(int(c->gender)));
     m_notes->setTextIfDifferent(c->notes);
     m_pinCount->setValue(int(c->pins.size()));
+    const bool mapped = c->deviceMember.has_value();
+    m_partNumber->setReadOnly(mapped);
+    m_manufacturer->setReadOnly(mapped);
+    m_browse->setEnabled(!mapped);
+    m_manual->setEnabled(!mapped);
+    m_pinCount->setEnabled(!mapped);
+    m_pattern->setEnabled(!mapped);
+    m_table->setColumnHidden(PinTableModel::BaseFunction, !mapped);
     const SchematicPlacement *p = m_document->model()->placement(m_id);
     m_collapsed->setChecked(p && p->collapsed);
     m_visibleRows->setValue(p ? p->maxVisibleRows : 0);
+    refreshPreview();
+}
+
+bool ConnectorPanel::eventFilter(QObject *watched, QEvent *event)
+{
+    if ((watched == m_partNumber || watched == m_housings->popup()) && event->type() == QEvent::KeyPress
+        && static_cast<QKeyEvent *>(event)->key() == Qt::Key_Escape) {
+        m_housings->popup()->hide();
+        refresh();
+        return true;
+    }
+    return QWidget::eventFilter(watched, event);
+}
+
+void ConnectorPanel::refreshPreview()
+{
+    if (!m_pendingHousing.isEmpty()) {
+        m_physicalPreview->setText(tr("Housing selection pending: %1. The current connector is unchanged until you confirm.")
+            .arg(m_pendingHousing.toHtmlEscaped()));
+        return;
+    }
+    const auto *model = m_document->model();
+    const auto *c = model->find<Connector>(m_id);
+    if (!c) { m_physicalPreview->clear(); m_mates->clear(); return; }
+    m_physicalPreview->setText(connectorPreviewTooltip(m_document, m_id, 144));
+    const auto *record = documentedConnector(model->library(), *c);
+    const QString previous = m_mates->currentData().toString();
+    m_mates->clear();
+    m_mates->addItem(tr("Choose to review (not assigned)"), QString());
+    QStringList backshells;
+    std::vector<const QJsonObject *> compatible;
+    if (record) {
+        for (const auto &value : record->value(u"compatibleMates").toArray()) {
+            const auto mate = value.toObject();
+            const auto pn = mate.value(u"partNumber").toString();
+            m_mates->addItem(mate.value(u"manufacturer").toString() + u' ' + pn, pn);
+        }
+        compatible=compatibleConnectorAccessories(model->library(), *record, u"backshell");
+        for (const auto *part : compatible)
+            backshells << part->value(u"partNumber").toString();
+    }
+    if (m_mates->count() == 1) m_mates->setItemText(0, tr("No documented mating options"));
+    m_mates->setCurrentIndex(std::max(0, m_mates->findData(previous)));
+    // The manual P/N completion cannot distinguish duplicate identities;
+    // only offer unambiguous numbers there. Catalog browse uses exact IDs.
+    QStringList unambiguous;
+    for(const auto &pn:backshells)
+        if(std::count_if(backshells.begin(),backshells.end(),[&](const QString &v){return v.compare(pn,Qt::CaseInsensitive)==0;})==1)
+            unambiguous << pn;
+    static_cast<QStringListModel *>(m_backshell->completer()->model())->setStringList(unambiguous);
+    const auto ref=c->extra.value(u"backshellCatalogRef").toString();
+    const auto matches=std::count_if(compatible.begin(),compatible.end(),[&](const auto *part){
+        return part->value(u"partNumber").toString()==c->backshellPartNumber && (ref.isEmpty()||catalogReference(*part)==ref);
+    });
+    m_backshellStatus->setVisible(!c->backshellPartNumber.isEmpty());
+    m_backshellStatus->setText(matches==1?tr("Documented compatible backshell; installation fit still requires review.")
+        :tr("Backshell compatibility unknown or ambiguous for this housing. Existing assignment retained; review Catalog… or manual entry."));
+}
+
+void ConnectorPanel::chooseBackshell()
+{
+    auto *model=m_document->model();
+    const auto *connector=model->find<Connector>(m_id);
+    if(!connector)return;
+    const auto *record=documentedConnector(model->library(),*connector);
+    std::vector<CatalogChoice> rows;
+    if(record) for(const auto *part:compatibleConnectorAccessories(model->library(),*record,u"backshell"))
+        rows.push_back({catalogReference(*part),catalogChoiceLabel(*part),*part});
+    if(rows.empty()) {
+        QMessageBox::information(this,tr("Compatible backshells"),tr("No documented compatible backshell choices for this exact housing. Existing assignment and manual entry are retained."));
+        return;
+    }
+    const auto id=connector->id;
+    const auto ref=chooseCatalogPart(this,tr("Choose Compatible Backshell from Catalog"),
+        tr("Documented choices for %1. Selecting a record does not establish installation clearance or fit.").arg(connector->partNumber),
+        tr("Compatible backshell choices"),tr("Backshell source information"),std::move(rows),
+        connector->extra.value(u"backshellCatalogRef").toString(),[&](const CatalogChoice &choice){
+            return QStringLiteral("<h3>%1</h3><p>%2</p>").arg(choice.label.toHtmlEscaped(),tr("Documented compatibility; verify installation independently.").toHtmlEscaped())
+                +catalogSourceLinks(choice.record);
+        });
+    if(!ref)return;
+    connector=model->find<Connector>(id);
+    if(!connector)return;
+    record=documentedConnector(model->library(),*connector);
+    if(!record)return;
+    const auto candidates=compatibleConnectorAccessories(model->library(),*record,u"backshell");
+    const auto *chosen=catalogPartByReference(model->library(),*ref);
+    if(!chosen||std::find(candidates.begin(),candidates.end(),chosen)==candidates.end())return;
+    Connector edited=*connector;
+    edited.backshellPartNumber=chosen->value(u"partNumber").toString();
+    edited.extra[u"backshellCatalogRef"]=*ref;
+    if(edited!=*connector)
+        m_document->undoStack()->push(new UpdateEntityCommand<Connector>(model,edited,tr("Assign compatible backshell")));
 }
 
 void ConnectorPanel::commitInfo()
 {
+    commitInfoFromFields(false);
+}
+
+void ConnectorPanel::commitInfoFromFields(bool explicitPick, bool manual)
+{
+    if (!m_pendingHousing.isEmpty()) return;
     const Connector *current = m_document->model()->find<Connector>(m_id);
     if (!current)
         return;
+    if (current->deviceMember && (explicitPick || manual))
+        return;
     Connector updated = *current;
     updated.label = m_label->text();
-    updated.partNumber = m_partNumber->text();
+    updated.partNumber = explicitPick || manual ? m_partNumber->text() : current->partNumber;
     updated.manufacturer = m_manufacturer->text();
     updated.backshellPartNumber = m_backshell->text().trimmed();
+    if(updated.backshellPartNumber!=current->backshellPartNumber) updated.extra.remove(u"backshellCatalogRef");
     updated.strainReliefPartNumber = m_strainRelief->text().trimmed();
     updated.description = m_description->text();
     updated.gender = Gender(m_gender->currentData().toInt());
     updated.factory = m_factory->isChecked();
     updated.notes = m_notes->toPlainText();
-    if (updated.partNumber.trimmed() != current->partNumber.trimmed()) {
-        if (const ConnectorPart *housing = m_document->model()->library().connectorPart(updated.partNumber)) {
+    // A free-text change must not silently detach a boot or move it to
+    // an unrelated part. Removal remains an explicit, undoable Boot action.
+    if ((manual || updated.partNumber != current->partNumber || updated.manufacturer != current->manufacturer)
+        && (!current->extra.value(u"bootPartNumber").toString().isEmpty()
+            || !current->extra.value(u"bootCatalogRef").toString().isEmpty())) {
+        refresh();
+        m_housingBoot->warnBootRetained();
+        return;
+    }
+    if (explicitPick && m_housingBoot->handleVariantChoice(updated.partNumber)) return;
+    if (const ConnectorPart *housing = explicitPick ? m_document->model()->library().connectorPart(updated.partNumber) : nullptr) {
+        // A saved schematic-only housing may have gained a drawing since it was selected.
+        const auto ref = housing->extra.value(u"catalogRef");
+        const auto *record = current->extra.value(u"cavityLabelsUnverified").toBool()
+            ? catalogPartByReference(m_document->model()->library(), ref.toString()) : nullptr;
+        if (updated.partNumber.trimmed() != current->partNumber.trimmed()
+            || ref != current->extra.value(u"catalogRef")
+            || (record && pinoutReference(*record).kind == PinoutKind::Physical)) {
             applyHousing(updated, *housing);
             return;
         }
+    }
+    if (manual || updated.partNumber.trimmed() != current->partNumber.trimmed() || updated.manufacturer != current->manufacturer) {
+        updated.extra.remove(u"catalogRef");
+        updated.extra.remove(u"catalogType");
     }
     if (updated != *current)
         m_document->undoStack()->push(
@@ -804,6 +1097,71 @@ void ConnectorPanel::applyHousing(Connector edited, const ConnectorPart &housing
     const Connector *current = model->find<Connector>(m_id);
     if (!current)
         return;
+    bool logicalOnly = housing.extra.value(u"cavityLabelsUnverified").toBool();
+    auto cavityLabels = housing.cavityLabels;
+    m_pendingHousing = housing.partNumber;
+    refreshPreview();
+    if (logicalOnly) {
+        const bool single = housing.cavityLabels.size() == 1;
+        const auto *part = catalogPartByReference(model->library(), housing.extra.value(u"catalogRef").toString());
+        const auto ref = part && part->value(u"partNumber").toString() == housing.partNumber
+            && part->value(u"manufacturer").toString() == housing.manufacturer ? pinoutReference(*part) : PinoutReference{};
+        const bool offered = ref.kind == PinoutKind::Physical && ref.labels.size() == cavityLabels.size();
+        auto message = single
+            ? tr("1 position documented for %1. The physical cavity map is not yet available. "
+                 "The molded cavity label and viewing direction have not been verified. "
+                 "Using this part creates one logical schematic position and retains the existing pin label where possible. "
+                 "Verify the label against the manufacturer's exact drawing before wiring or installation.")
+                  .arg(housing.partNumber)
+            : tr("%1: %2 positions documented; physical cavity map not yet available. "
+                 "Exact molded cavity labels and viewing direction have not been verified. "
+                 "Using this part creates logical schematic positions and retains existing pin labels where possible. "
+                 "Verify the labels against the manufacturer's exact drawing before wiring or installation.")
+                  .arg(housing.partNumber).arg(housing.cavityLabels.size());
+        if (offered) {
+            QStringList names;
+            for (const auto &name : ref.labels) names << name.toString();
+            message = tr("%1 · %2\nDrawing labels in schematic order\n%3\n\n"
+                         "Use drawing labels replaces pin labels in order. Existing connections stay on their pin IDs. "
+                         "Check every wired position before accepting. Use schematic positions keeps current labels where possible.")
+                      .arg(housing.partNumber, catalogPinoutCaption(*part), names.join(QStringLiteral(", ")));
+        } else if (ref.kind != PinoutKind::Unverified) {
+            const auto countText = single ? tr("1 position documented")
+                                          : tr("%1 positions documented").arg(cavityLabels.size());
+            message = tr("%1 · %2\n%3\nOnly schematic positions will be assigned. Check the exact housing drawing before wiring.")
+                      .arg(housing.partNumber, countText, catalogPinoutCaption(*part));
+        }
+        QMessageBox choice(QMessageBox::Question,
+            single ? tr("Use documented schematic position?") : tr("Use documented schematic positions?"),
+            message, QMessageBox::NoButton, this);
+        choice.setTextFormat(Qt::PlainText);
+        auto *mapped = offered ? choice.addButton(tr("Use drawing labels"), QMessageBox::AcceptRole) : nullptr;
+        auto *use = choice.addButton(single ? tr("Use schematic position") : tr("Use schematic positions"),
+                                     QMessageBox::AcceptRole);
+        auto *cancel = choice.addButton(QMessageBox::Cancel);
+        choice.setDefaultButton(cancel);
+        choice.setEscapeButton(cancel);
+        choice.exec();
+        if (mapped && choice.clickedButton() == mapped) {
+            logicalOnly = false;
+            cavityLabels.clear();
+            for (const auto &name : ref.labels) cavityLabels << name.toString();
+        } else if (choice.clickedButton() != use) {
+            m_pendingHousing.clear();
+            refresh();
+            return;
+        }
+    }
+    edited.extra.remove(u"cavityLabelsUnverified");
+    if (logicalOnly) edited.extra[u"cavityLabelsUnverified"] = true;
+    edited.extra.remove(u"catalogRef");
+    edited.extra.remove(u"catalogType");
+    const auto ref = housing.extra.value(u"catalogRef").toString();
+    if (!ref.isEmpty()) {
+        edited.extra[u"catalogRef"] = ref;
+        if (housing.extra.contains(u"catalogType"))
+            edited.extra[u"catalogType"] = housing.extra.value(u"catalogType");
+    }
     edited.partNumber = housing.partNumber;
     if (!housing.manufacturer.isEmpty())
         edited.manufacturer = housing.manufacturer;
@@ -816,13 +1174,17 @@ void ConnectorPanel::applyHousing(Connector edited, const ConnectorPart &housing
         edited.gender = housing.gender;
     edited.pins = current->pins;
     std::vector<Pin> pins = resizedPins(current->pins, int(housing.cavityLabels.size()));
-    for (size_t i = 0; i < pins.size(); ++i)
-        pins[i].label = housing.cavityLabels[qsizetype(i)];
+    if (!logicalOnly) {
+        for (size_t i = 0; i < pins.size(); ++i)
+            pins[i].label = cavityLabels[qsizetype(i)];
+    }
     const auto lost = wiresLostByPinChange(model->harness(), *current, pins);
     if (!confirmWireRemoval(this, model->harness(), lost, tr("Using housing %1").arg(housing.partNumber))) {
+        m_pendingHousing.clear();
         refresh(); // back to the connector as it is
         return;
     }
+    m_pendingHousing.clear();
     UndoBatch batch(m_document->undoStack(), tr("Use housing %1").arg(housing.partNumber));
     if (edited != *current)
         batch.push(std::make_unique<UpdateEntityCommand<Connector>>(model, edited, tr("Edit connector")));
@@ -832,21 +1194,82 @@ void ConnectorPanel::applyHousing(Connector edited, const ConnectorPart &housing
 
 void ConnectorPanel::refreshHousings()
 {
+    const auto *current=m_document->model()->find<Connector>(m_id);
+    const bool inQuery=current&&m_partNumber->hasFocus()&&m_partNumber->text()!=current->partNumber;
+    filterHousings(inQuery?m_partNumber->text():QString());
+}
+
+void ConnectorPanel::filterHousings(const QString &query)
+{
+    QToolTip::hideText();
     auto *items = static_cast<QStandardItemModel *>(m_housings->model());
     items->clear();
-    for (const ConnectorPart &housing : m_document->model()->library().connectorParts) {
+    if (matchesPro8(query)) {
+        if (const auto &definition = pro8Definition(); definition) {
+            auto *group = new QStandardItem(tr("%1 %2 — Complete ECU (A+B+C)")
+                                               .arg(definition->manufacturer, definition->name));
+            group->setData(true, Qt::UserRole + 2);
+            items->appendRow(group);
+        }
+    }
+    const auto &library = m_document->model()->library();
+    QHash<QString, const QJsonObject *> catalogByReference;
+    catalogByReference.reserve(qsizetype(library.catalogParts.size()));
+    for (const auto &part : library.catalogParts) {
+        const auto ref = catalogReference(part);
+        // Like catalogPartByReference(), a duplicate reference is ambiguous.
+        catalogByReference[ref] = catalogByReference.contains(ref) ? nullptr : &part;
+    }
+    struct Result {
+        int score;
+        const ConnectorPart *housing;
+        const QJsonObject *record;
+    };
+    std::vector<Result> results;
+    results.reserve(library.connectorParts.size());
+    for (const auto &housing : library.connectorParts) {
+        const auto ref = housing.extra.value(u"catalogRef").toString();
+        const auto *record = catalogByReference.value(ref);
+        const auto data = record ? *record : QJsonObject{
+            {u"partNumber"_s, housing.partNumber}, {u"manufacturer"_s, housing.manufacturer},
+            {u"family"_s, housing.family}, {u"description"_s, housing.description}, {u"category"_s, u"connectors"_s},
+            {u"cavityCount"_s, int(housing.cavityLabels.size())},
+            {u"contacts"_s, housing.gender == Gender::Male ? u"male"_s : housing.gender == Gender::Female ? u"female"_s : QString{}}};
+        if (const auto score = io::catalog::searchRelevance(data, query))
+            results.push_back({*score, &housing, record});
+    }
+    std::stable_sort(results.begin(), results.end(), [](const auto &a, const auto &b) { return a.score < b.score; });
+    for (const auto &result : results) {
+        const auto &housing = *result.housing;
         QString text = housing.partNumber;
         const QString detail = QStringList{housing.family, housing.description}
                                    .filter(QRegularExpression(u"\\S"_s))
                                    .join(u", "_s);
         if (!detail.isEmpty())
             text += u" — "_s + detail;
+        if (!housing.manufacturer.isEmpty()) text += u" — "_s + housing.manufacturer;
+        if (const auto *record = result.record) {
+            QStringList aliases;
+            for (const auto &value : record->value(u"applicationAliases").toArray()) aliases << value.toString();
+            if (!aliases.isEmpty()) text += u" — "_s + aliases.join(u", "_s);
+            const auto key = record->value(u"keyCode").toString();
+            if (!key.isEmpty()) text += tr(" — Key %1").arg(key);
+        }
+        if (housing.extra.value(u"catalogType").toString() == u"header")
+            text += tr(" — Board header");
+        if (housing.extra.value(u"cavityLabelsUnverified").toBool()) {
+            const auto kind = result.record ? pinoutReference(*result.record).kind : PinoutKind::Unverified;
+            text += kind == PinoutKind::Unverified ? tr(" — documented positions only; cavity map unavailable")
+                                                   : QStringLiteral(" — ") + pinoutFilterLabel(kind);
+        }
         if (housing.approximate)
             text = tr("%1 (approx.)").arg(text);
         auto *item = new QStandardItem(text);
         item->setData(housing.partNumber, Qt::UserRole);
+        item->setData(housing.extra.value(u"catalogRef").toString(), Qt::UserRole + 1);
         items->appendRow(item);
     }
+    if (items->rowCount() == 0) m_housings->popup()->hide();
 }
 
 void ConnectorPanel::openPatternDialog()

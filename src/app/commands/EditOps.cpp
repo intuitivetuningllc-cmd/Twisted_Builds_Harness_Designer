@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "commands/EditOps.h"
 
+#include "calc/LayoutGeometry.h"
+#include "calc/Protection.h"
 #include "calc/WireLength.h"
 #include "commands/EntityCommands.h"
 #include "commands/HarnessCommands.h"
@@ -23,6 +25,47 @@ class Tr
     Q_DECLARE_TR_FUNCTIONS(tbh::app::EditOps)
 };
 } // namespace
+
+std::unique_ptr<QUndoCommand> editLayoutSegmentGeometry(HarnessModel *model, LayoutSegment updated,
+                                                        const QString &text, QString &error, bool repair)
+{
+    error.clear();
+    const auto *current = model->find<LayoutSegment>(updated.id);
+    if (!current)
+        return {};
+
+    auto command = std::make_unique<QUndoCommand>(text);
+    const bool bendChanged = updated.bend != current->bend;
+    if (bendChanged && updated.lengthMm <= 0) {
+        const auto *a = model->find<LayoutNode>(current->nodeA);
+        const auto *b = model->find<LayoutNode>(current->nodeB);
+        if (a && b)
+            updated.lengthMm = calc::layoutLength(a->position, b->position, current->bend);
+    }
+    if (updated.lengthMm > 0 && (repair || bendChanged || updated.lengthMm != current->lengthMm)) {
+        const calc::LayoutResize plan = calc::resizeLayout(model->harness(), updated, updated.lengthMm);
+        switch (plan.error) {
+        case calc::LayoutResizeError::None:
+            break;
+        case calc::LayoutResizeError::Cycle:
+            error = Tr::tr("This segment is part of a loop. Break the loop before resizing it.");
+            return {};
+        case calc::LayoutResizeError::Locked:
+            error = Tr::tr("Both sides contain a locked layout position. Unlock one side before resizing.");
+            return {};
+        case calc::LayoutResizeError::InvalidGeometry:
+            error = Tr::tr("The segment does not have valid anchors or length.");
+            return {};
+        }
+        for (const LayoutNode &node : plan.moved)
+            new UpdateEntityCommand<LayoutNode>(model, node, {}, command.get());
+    }
+    if (updated != *current)
+        new UpdateEntityCommand<LayoutSegment>(model, updated, {}, command.get());
+    if (command->childCount() == 0)
+        return {};
+    return command;
+}
 
 namespace {
 
@@ -312,11 +355,25 @@ std::unique_ptr<QUndoCommand> pasteFragment(HarnessModel *model, Harness fragmen
 
     assignNewIds(fragment);
     for (auto &[key, placement] : fragment.schematic.placements) {
-        placement.position += offset;
         const bool wireRoute = std::any_of(fragment.wires.begin(), fragment.wires.end(),
                                            [&](const Wire &w) { return w.id == key; });
-        placement.sheetId = wireRoute ? QString() : targetSheet;
+        const QString home = fragment.schematic.resolvedSheetId(placement.sheetId);
+        placement.sheetId = targetSheet;
+        placement.position += offset;
         placement.alsoOn.clear();
+        if (wireRoute) {
+            const auto bendMode = placement.bendModeOn(home);
+            // The primary point already received the offset above.
+            auto bends = placement.bendPointsOn(home, home);
+            for (size_t i = 1; i < bends.size(); ++i)
+                bends[i] += offset;
+            placement.extra.remove(u"bendModes");
+            placement.extra.remove(u"additionalBends");
+            if (bends.empty())
+                placement.setBendModeOn(targetSheet, bendMode);
+            else
+                placement.setBendPointsOn(targetSheet, targetSheet, bends);
+        }
     }
     for (const Wire &w : fragment.wires) {
         SchematicPlacement sheet;
@@ -481,6 +538,61 @@ std::unique_ptr<QUndoCommand> removeLayoutItems(HarnessModel *model, const QSet<
     return macro;
 }
 
+namespace {
+
+// Preserve physical offsets as a junction subdivides a run. A crossing sleeve becomes
+// two cut pieces. Keep the original ID on the piece nearest its measurement origin.
+void partitionProtection(const LayoutSegment &source, double sourceStart, bool sourceForward,
+                         LayoutSegment &first, bool firstForward, LayoutSegment &second, bool secondForward,
+                         LayoutSegment &invalidTarget)
+{
+    for (const ProtectionLayer &layer : source.protectionLayers) {
+        if (!calc::protectionCoverageFits(layer, source.lengthMm)) {
+            invalidTarget.protectionLayers.push_back(layer); // retain unresolved data for review
+            continue;
+        }
+        const auto coverage = calc::protectionCoverage(layer, source.lengthMm);
+        const double start = sourceStart + (sourceForward ? coverage.startMm : source.lengthMm - coverage.endMm);
+        const double end = sourceStart + (sourceForward ? coverage.endMm : source.lengthMm - coverage.startMm);
+        const bool originAtRunEnd = sourceForward == layer.fromNodeB;
+        bool retained = false;
+        const auto piece = [&](LayoutSegment &target, double targetStart, bool targetForward) {
+            const double left = std::max(start, targetStart) - targetStart;
+            const double right = std::min(end, targetStart + target.lengthMm) - targetStart;
+            if (right - left <= 1e-8)
+                return;
+            ProtectionLayer part = layer;
+            if (retained)
+                part.id = newId();
+            retained = true;
+            part.fromNodeB = targetForward == originAtRunEnd;
+            part.offsetMm = originAtRunEnd ? std::max(0.0, target.lengthMm - right) : left;
+            if (!layer.lengthMm && part.offsetMm <= 1e-8 && right - left >= target.lengthMm - 1e-8)
+                part.lengthMm.reset();
+            else
+                part.lengthMm = right - left;
+            if (part.cutLengthOverrideMm)
+                *part.cutLengthOverrideMm *= (right - left) / coverage.lengthMm();
+            if (part.tapeOverlapPercent) {
+                const bool reachesStart = left + targetStart <= start + 1e-8;
+                const bool reachesEnd = right + targetStart >= end - 1e-8;
+                if (!(originAtRunEnd ? reachesEnd : reachesStart)) part.tapeStartTurns = 0;
+                if (!(originAtRunEnd ? reachesStart : reachesEnd)) part.tapeEndTurns = 0;
+            }
+            target.protectionLayers.push_back(std::move(part));
+        };
+        if (originAtRunEnd) {
+            piece(second, first.lengthMm, secondForward);
+            piece(first, 0, firstForward);
+        } else {
+            piece(first, 0, firstForward);
+            piece(second, first.lengthMm, secondForward);
+        }
+    }
+}
+
+} // namespace
+
 std::unique_ptr<QUndoCommand> splitSegmentAt(HarnessModel *model, const QString &segmentId,
                                              const QString &nodeId, double fraction,
                                              std::optional<QPointF> bendA,
@@ -512,6 +624,9 @@ std::unique_ptr<QUndoCommand> splitSegmentAt(HarnessModel *model, const QString 
     second.lengthMm = segment->lengthMm - first.lengthMm;
     second.bend = bendB;
     second.extra = {};
+    first.protectionLayers.clear();
+    second.protectionLayers.clear();
+    partitionProtection(*segment, 0, true, first, true, second, true, first);
     if (newSegmentId)
         *newSegmentId = second.id;
     const double splitMm = first.lengthMm;
@@ -684,6 +799,40 @@ std::unique_ptr<QUndoCommand> setDistanceAlongRun(HarnessModel *model, const QSt
     if (from == *run[0] && other == *run[1])
         return nullptr;
     auto macro = std::make_unique<QUndoCommand>(Tr::tr("Set position along bundle"));
+    const auto *at = model->find<LayoutNode>(nodeId);
+    const auto *start = model->find<LayoutNode>(from.nodeA == nodeId ? from.nodeB : from.nodeA);
+    const auto *end = model->find<LayoutNode>(other.nodeA == nodeId ? other.nodeB : other.nodeA);
+    if (!at || !start || !end || calc::layoutPositionLocked(*at))
+        return {};
+    const QPointF a = start->position, b = at->position, c = end->position;
+    const auto control = [&](const LayoutSegment &s, QPointF far) {
+        return s.nodeA == nodeId ? calc::layoutControlPoint(b, far, s.bend)
+                                 : calc::layoutControlPoint(far, b, s.bend);
+    };
+    const QPointF p = control(from, a), q = control(other, c);
+    const auto length = [](QPointF point) { return std::hypot(point.x(), point.y()); };
+    const auto firstMeasured = calc::layoutLength(a, b, calc::layoutBendFromControl(a, b, p));
+    const auto otherMeasured = calc::layoutLength(b, c, calc::layoutBendFromControl(b, c, q));
+    if (total > 0 && std::abs(firstMeasured - run[0]->lengthMm) < 0.01
+        && std::abs(otherMeasured - run[1]->lengthMm) < 0.01) {
+        const double left = length(b - p), right = length(q - b);
+        if (left <= 1e-8 || right <= 1e-8)
+            return {};
+        const double split = left / (left + right);
+        const QPointF combined = a + (p - a) / split;
+        if (length(combined - (c + (q - c) / (1 - split))) > 0.01)
+            return {}; // the joint is a real change of curvature or direction
+        const double u = calc::layoutParameter(a, c, calc::layoutBendFromControl(a, c, combined), distanceMm / total);
+        const QPointF firstControl = a + u * (combined - a);
+        const QPointF otherControl = combined + u * (c - combined);
+        LayoutNode moved = *at;
+        moved.position = firstControl + u * (otherControl - firstControl);
+        const bool aFirst = from.nodeB == nodeId;
+        const bool bFirst = other.nodeA == nodeId;
+        from.bend = calc::layoutBendFromControl(aFirst ? a : moved.position, aFirst ? moved.position : a, firstControl);
+        other.bend = calc::layoutBendFromControl(bFirst ? moved.position : c, bFirst ? c : moved.position, otherControl);
+        new UpdateEntityCommand<LayoutNode>(model, moved, {}, macro.get());
+    }
     // Labels and ties keep their place along the whole run (measured from the far end of
     // `from`), so moving the point moves them onto the other segment where it passes them.
     if (total > 0) {
@@ -691,6 +840,23 @@ std::unique_ptr<QUndoCommand> setDistanceAlongRun(HarnessModel *model, const QSt
         const bool otherStartsAtNode = other.nodeA == nodeId;
         const double oldFrom = std::max(0.0, run[0]->lengthMm);
         const double oldOther = std::max(0.0, run[1]->lengthMm);
+        from.protectionLayers.clear();
+        other.protectionLayers.clear();
+        partitionProtection(*run[0], 0, fromStartsAtFar, from, fromStartsAtFar, other, otherStartsAtNode, from);
+        partitionProtection(*run[1], oldFrom, otherStartsAtNode, from, fromStartsAtFar, other, otherStartsAtNode, other);
+        // A layer effectively locked by its source branch stays locked if moved to an unlocked one.
+        const auto inheritLock = [&](LayoutSegment &target) {
+            if (!target.protectionLocked && (run[0]->protectionLocked || run[1]->protectionLocked)) {
+                for (auto &layer : target.protectionLayers) {
+                    if (layer.hasLockBaseline && layer.sizing != ProtectionSizing::Locked) {
+                        layer.automaticBeforeLock = layer.sizing == ProtectionSizing::Automatic;
+                        layer.sizing = ProtectionSizing::Locked;
+                    }
+                }
+            }
+        };
+        inheritLock(from);
+        inheritLock(other);
         for (const LayoutAccessory &a : model->harness().accessories) {
             double along; // from the far end of `from`
             if (a.segmentId == from.id)
@@ -734,6 +900,8 @@ std::unique_ptr<QUndoCommand> mergeBranchInto(HarnessModel *model, const QString
         if (!onBranch)
             continue;
         if (s.nodeA == intoId || s.nodeB == intoId) {
+            if (!s.protectionLayers.empty())
+                return nullptr; // this join would delete coverage along the intervening segment
             between.insert(s.id);
             continue;
         }
@@ -929,8 +1097,12 @@ std::unique_ptr<QUndoCommand> makeCable(HarnessModel *model, const std::vector<Q
         if (listed && !shield)
             cable.wireIds.push_back(w.id);
     }
-    if (cable.wireIds.size() < 2)
+    if (cable.wireIds.empty())
         return nullptr;
+    if (cable.wireIds.size() == 1) {
+        cable.twisted = false;
+        cable.extra.insert(QStringLiteral("singleCore"), true);
+    }
     if (newCableId)
         *newCableId = cable.id;
     return std::make_unique<AddEntityCommand<Cable>>(model, std::move(cable), Placements{}, Tr::tr("Make cable"));
@@ -952,14 +1124,15 @@ std::unique_ptr<QUndoCommand> addShieldWire(HarnessModel *model, const QString &
                                             QPointF atB, const QString &sheetId, QString *shieldWireId)
 {
     const Cable *current = model->find<Cable>(cableId);
-    if (!current || current->shielded())
+    if (!current || current->shielded() || current->wireIds.empty())
         return nullptr;
     const Wire *first = model->find<Wire>(current->wireIds.front());
     auto macro = std::make_unique<QUndoCommand>(Tr::tr("Add shield wire"));
     FreeEnd endA, endB;
     for (auto [end, position] : {std::pair{&endA, atA}, std::pair{&endB, atB}}) {
         end->id = newId();
-        end->kind = FreeEndKind::Bare;
+        end->kind = FreeEndKind::FlyingLead;
+        end->extra.insert(QStringLiteral("cableShieldLead"), true);
         SchematicPlacement placement;
         placement.position = position;
         placement.sheetId = sheetId;
@@ -986,19 +1159,47 @@ std::unique_ptr<QUndoCommand> addShieldWire(HarnessModel *model, const QString &
     return macro;
 }
 
+std::unique_ptr<QUndoCommand> convertBareShieldEnds(HarnessModel *model, const QString &cableId)
+{
+    const Cable *cable = model->find<Cable>(cableId);
+    const Wire *wire = cable ? model->find<Wire>(cable->shieldWireId) : nullptr;
+    if (!wire)
+        return {};
+    auto command = std::make_unique<QUndoCommand>(Tr::tr("Convert bare shield ends to flying leads"));
+    QSet<QString> converted;
+    for (const WireEnd *end : {&wire->endA, &wire->endB}) {
+        const auto *ref = std::get_if<FreeEndRef>(end);
+        const FreeEnd *free = ref ? model->find<FreeEnd>(ref->freeEndId) : nullptr;
+        if (!free || free->kind != FreeEndKind::Bare || !free->label.isEmpty()
+            || !free->terminalPartNumber.isEmpty() || free->symbol != SchematicSymbol::None
+            || converted.contains(free->id) || wiresOnFreeEnd(model->harness(), free->id).size() != 1)
+            continue;
+        FreeEnd updated = *free;
+        updated.kind = FreeEndKind::FlyingLead;
+        updated.extra.insert(QStringLiteral("cableShieldLead"), true);
+        new UpdateEntityCommand<FreeEnd>(model, updated, {}, command.get());
+        converted.insert(free->id);
+    }
+    if (command->childCount() == 0)
+        return {};
+    return command;
+}
+
 std::unique_ptr<QUndoCommand> removeShieldWire(HarnessModel *model, const QString &cableId)
 {
     const Cable *current = model->find<Cable>(cableId);
     if (!current || !current->shielded())
         return nullptr;
     const Harness &h = model->harness();
-    // Its bare ends go too, unless other wires use them.
+    // Keep custom terminations and ends connected to other wires.
     QSet<QString> ends;
     if (const Wire *shield = model->find<Wire>(current->shieldWireId)) {
         for (const WireEnd *end : {&shield->endA, &shield->endB}) {
             const auto *free = std::get_if<FreeEndRef>(end);
             const FreeEnd *item = free ? model->find<FreeEnd>(free->freeEndId) : nullptr;
-            if (item && item->kind == FreeEndKind::Bare && wiresOnFreeEnd(h, item->id).size() == 1)
+            if (item && item->kind == FreeEndKind::FlyingLead && item->extra.value(u"cableShieldLead").toBool()
+                && item->terminalPartNumber.isEmpty() && item->symbol == SchematicSymbol::None
+                && wiresOnFreeEnd(h, item->id).size() == 1)
                 ends.insert(item->id);
         }
     }
@@ -1056,14 +1257,31 @@ void addSheetChange(HarnessModel *model, std::vector<SchematicSheet> newSheets, 
     for (const auto &[key, placement] : old.placements) {
         SchematicPlacement moved = placement;
         // Items, wire routes (kept per sheet) and the sheets a wire is drawn on.
-        if (isSheetItem(model, key) || isWireSheetEntry(model, key) || model->find<Wire>(key)) {
+        const bool wireRoute = model->find<Wire>(key) != nullptr;
+        if (isSheetItem(model, key) || isWireSheetEntry(model, key) || wireRoute) {
             std::vector<std::pair<QString, QPointF>> positions;
-            for (const auto &[sheet, pos] : placement.sheetPositions(old.resolvedSheetId(placement.sheetId))) {
+            const auto home = old.resolvedSheetId(placement.sheetId);
+            std::vector<std::pair<QString, QString>> routeSheets;
+            for (const auto &[sheet, pos] : placement.sheetPositions(home)) {
                 const QString target = sheetFor(sheet);
-                if (std::none_of(positions.begin(), positions.end(), [&](const auto &p) { return p.first == target; }))
+                if (std::none_of(positions.begin(), positions.end(), [&](const auto &p) { return p.first == target; })) {
                     positions.emplace_back(target, pos);
+                    if (wireRoute)
+                        routeSheets.emplace_back(sheet, target);
+                }
             }
             moved.setSheetPositions(positions);
+            if (wireRoute) {
+                moved.extra.remove(u"bendModes");
+                moved.extra.remove(u"additionalBends");
+                for (const auto &[sheet, target] : routeSheets) {
+                    const auto bends = placement.bendPointsOn(home, sheet);
+                    if (bends.empty())
+                        moved.setBendModeOn(target, placement.bendModeOn(sheet));
+                    else
+                        moved.setBendPointsOn(moved.sheetId, target, bends);
+                }
+            }
             moved.sheetId = stored(placement.sheetId, moved.sheetId);
         } else {
             continue;

@@ -11,6 +11,8 @@ class QTableWidget;
 
 namespace tbh::app {
 
+class BootPartsPage;
+class CatalogPage;
 class ConnectorPartsPage;
 class PinPartsPage;
 
@@ -29,7 +31,7 @@ public:
 
     void accept() override;
 
-    // Adds the connector parts in CSV `data` (io::readPartsCsv) to the dialog's library and
+    // Adds the parts in CSV `data` (io::readPartsCsv) to the dialog's library and
     // shows them. Returns a summary for the user (what was added, replaced and skipped), or
     // false with the reason in `summary` when nothing could be imported.
     bool importPartsCsv(const QByteArray &data, QString *summary);
@@ -37,11 +39,15 @@ public:
 private:
     void importPartsCsvFile();
     void saveCsvTemplate();
+    void exportBootsCsv();
     void loadTypes();
     void showType(int index);
     bool storeType(int index, QString *error);
     void loadSleevings();
     bool storeSleevings(QString *error);
+    std::optional<Library> collectCatalog();
+    void replaceCatalog(const Library &library);
+    void done(int result) override;
     void addOdRow(const WireOuterDiameter &od);
     void addSleevingRow(const Sleeving &sleeving);
 
@@ -54,6 +60,8 @@ private:
     QTableWidget *m_sleevings;
     ConnectorPartsPage *m_connectorParts;
     PinPartsPage *m_pinParts;
+    BootPartsPage *m_bootParts;
+    CatalogPage *m_catalog;
 };
 
 } // namespace tbh::app

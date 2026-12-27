@@ -10,16 +10,21 @@
 #include "bom/BomView.h"
 #include "LibraryStore.h"
 #include "SelectionModel.h"
+#include "commands/HarnessCommands.h"
 #include "layout/LayoutScene.h"
 #include "schematic/SchematicScene.h"
 #include "ui/HelpDialog.h"
 #include "ui/LibraryDialog.h"
 #include "model/Queries.h"
+#include "model/DiagnosticCode.h"
+#include "model/Library.h"
 #include "layout/LayoutView.h"
 #include "schematic/SchematicView.h"
 #include "schematic/SheetTabBar.h"
 #include "ui/Format.h"
+#include "ui/DrawingFrame.h"
 #include "ui/ProblemsPanel.h"
+#include "ui/ProtectionDialog.h"
 #include "ui/PreferencesDialog.h"
 #include "print/PdfExport.h"
 #include "ui/properties/ConnectorPanel.h"
@@ -27,6 +32,7 @@
 #include "ui/properties/PropertiesPanel.h"
 
 #include <QActionGroup>
+#include <algorithm>
 #include <QApplication>
 #include <QCloseEvent>
 #include <QDir>
@@ -56,6 +62,20 @@
 namespace tbh::app {
 
 namespace {
+class PropertiesScrollArea final : public QScrollArea
+{
+public:
+    using QScrollArea::QScrollArea;
+
+protected:
+    bool viewportEvent(QEvent *event) override
+    {
+        const bool handled = QScrollArea::viewportEvent(event);
+        if (event->type() == QEvent::Resize && widget())
+            widget()->setMaximumWidth(viewport()->width());
+        return handled;
+    }
+};
 
 constexpr auto kRecentFilesKey = "recentFiles";
 constexpr int kMaxRecentFiles = 10;
@@ -141,6 +161,11 @@ MainWindow::MainWindow(Theme *theme, QWidget *parent)
     connect(m_schematic, &SchematicView::statusMessage, this, showMessage);
     connect(m_layout->view(), &LayoutView::statusMessage, this, showMessage);
     connect(m_selection, &SelectionModel::selectionChanged, this, &MainWindow::showSelectionStatus);
+    auto refreshSelectedLocation = [this] { if (!m_selection->selection().isEmpty()) showSelectionStatus(); };
+    connect(model, &HarnessModel::placementChanged, this, refreshSelectedLocation);
+    connect(model, &HarnessModel::entityChanged, this, refreshSelectedLocation);
+    connect(model, &HarnessModel::infoChanged, this, refreshSelectedLocation);
+    connect(m_schematic->schematicScene(), &SchematicScene::currentSheetChanged, this, refreshSelectedLocation);
 
     m_autosave = new Autosave(m_document, this);
     m_autosave->setIntervalMinutes(preferences::autosaveMinutes());
@@ -169,6 +194,11 @@ MainWindow::MainWindow(Theme *theme, QWidget *parent)
     updateTitle();
     statusBar()->showMessage(tr("Ready"));
     resize(1400, 860);
+    // A fresh untitled startup does not emit harnessReset. Schedule the same
+    // deferred fit used when a project opens, once the maximized viewport has
+    // its final size. CanvasView cancels the pending fit on deliberate input.
+    m_schematic->fitWhenShown();
+    m_layout->view()->fitWhenShown();
 }
 
 bool MainWindow::layoutActive() const
@@ -300,8 +330,10 @@ void MainWindow::createDocks()
     auto *properties = new PropertiesPanel(m_document, m_selection, this);
     connect(properties->connectorPanel(), &ConnectorPanel::displayChangeRequested, m_schematic,
             &SchematicView::setConnectorDisplay);
+    connect(properties->connectorPanel(), &ConnectorPanel::deviceGroupRequested, m_schematic,
+            &SchematicView::placeDeviceGroup);
     connect(properties->cablePanel(), &CablePanel::addShieldRequested, m_schematic, &SchematicView::addShieldWire);
-    auto *scroll = new QScrollArea(this);
+    auto *scroll = new PropertiesScrollArea(this);
     scroll->setWidget(properties);
     scroll->setWidgetResizable(true);
     scroll->setFrameShape(QFrame::NoFrame);
@@ -311,7 +343,7 @@ void MainWindow::createDocks()
     propertiesDock->setMinimumWidth(360);
     addDockWidget(Qt::RightDockWidgetArea, propertiesDock);
 
-    auto *problems = new ProblemsPanel(m_document, this);
+    auto *problems = new ProblemsPanel(m_document, this, m_schematic->schematicScene());
     problems->setAccessibleName(tr("Problems"));
     auto *problemsDock = new QDockWidget(tr("Problems"), this);
     problemsDock->setObjectName(QStringLiteral("problemsDock"));
@@ -322,28 +354,28 @@ void MainWindow::createDocks()
         problemsDock->setWindowTitle(count ? tr("Problems (%1)").arg(count) : tr("Problems"));
     });
     connect(problems, &ProblemsPanel::problemActivated, this,
-            [this](calc::Problem::Kind kind, const QString &id) {
+            [this](calc::Problem::Kind kind, const QString &id, const QString &layer) {
+                auto *schematic = m_schematic->schematicScene();
+                const auto target = locateProblem(*m_document->model(), {kind, id, {}, layer}, schematic);
                 Selection selection;
-                if (kind == calc::Problem::Kind::PartMismatch) {
-                    if (m_document->model()->find<Connector>(id))
-                        selection.connectors.insert(id);
-                    else
-                        selection.freeEnds.insert(id);
-                    showEditor(m_schematic);
-                } else if (kind == calc::Problem::Kind::UnroutedWire
-                    || kind == calc::Problem::Kind::DuplicateCircuitId) {
-                    selection.wires.insert(id);
-                    showEditor(m_schematic);
-                } else if (kind == calc::Problem::Kind::CableSplit
-                           || kind == calc::Problem::Kind::CableWithoutDiameter) {
-                    selection.cables.insert(id);
-                    showEditor(m_schematic);
-                } else {
-                    selection.layoutSegments.insert(id);
+                selection.ids(target.kind).insert(target.id);
+                if (target.layout) {
                     showEditor(m_layout);
+                    m_selection->setSelection(selection);
+                    if (target.position) m_layout->view()->focusDrawingPoint(*target.position);
+                } else {
+                    showEditor(m_schematic);
+                    if (!target.sheetId.isEmpty()) schematic->setCurrentSheet(target.sheetId);
+                    m_selection->setSelection(selection);
+                    QGraphicsItem *item = target.kind == EntityKind::Wire ? static_cast<QGraphicsItem *>(schematic->wireItem(target.id))
+                        : static_cast<QGraphicsItem *>(schematic->placedItem(target.id));
+                    if (item && item->isVisible()) m_schematic->focusDrawingPoint(item->sceneBoundingRect().center());
+                    else if (target.position) m_schematic->focusDrawingPoint(*target.position);
                 }
-                m_selection->setSelection(selection);
             });
+    connect(problems, &ProblemsPanel::protectionReviewRequested, this, [this](const QString &branch, const QString &layer) {
+        manageProtectionLayers(m_document, branch, this, false, layer);
+    });
 }
 
 void MainWindow::createMenus()
@@ -413,7 +445,7 @@ void MainWindow::createMenus()
     edit->addAction(tr("Parts &Library..."), this, &MainWindow::editLibrary);
     QAction *preferences = edit->addAction(tr("&Preferences..."), QKeySequence(Qt::CTRL | Qt::Key_Comma), this,
                                            [this] {
-                                               if (PreferencesDialog(this).exec() == QDialog::Accepted)
+                                               if (PreferencesDialog(m_document, this).exec() == QDialog::Accepted)
                                                    m_autosave->setIntervalMinutes(preferences::autosaveMinutes());
                                            });
     preferences->setMenuRole(QAction::PreferencesRole);
@@ -526,6 +558,31 @@ void MainWindow::createMenus()
         view->setSnapToGrid(on);
         layout->setSnapToGrid(on);
     });
+    auto *grid = m_viewMenu->addAction(tr("Show Workspace Grid"));
+    grid->setCheckable(true);
+    grid->setChecked(QSettings().value(QStringLiteral("view/workspaceGrid"), true).toBool());
+    const auto refreshGrid = [this, view, layout, grid] {
+        const Units units = m_document->model()->harness().info.units;
+        view->setWorkspaceGrid(units, grid->isChecked());
+        layout->setWorkspaceGrid(units, grid->isChecked());
+    };
+    connect(grid, &QAction::toggled, this, [refreshGrid](bool visible) {
+        QSettings().setValue(QStringLiteral("view/workspaceGrid"), visible);
+        refreshGrid();
+    });
+    connect(m_document->model(), &HarnessModel::infoChanged, this, refreshGrid);
+    connect(m_document->model(), &HarnessModel::harnessReset, this, refreshGrid);
+    refreshGrid();
+    m_viewMenu->addAction(tr("Schematic Wire Clearance…"), this, [this] {
+        Settings settings = m_document->model()->harness().settings;
+        bool ok = false;
+        const double clearance = QInputDialog::getDouble(this, tr("Schematic wire clearance"),
+            tr("Visual distance from connector body (drawing units, not physical mm):"), settings.schematicWireClearance, 4, 60, 1, &ok);
+        if (ok && clearance != settings.schematicWireClearance) {
+            settings.schematicWireClearance = clearance;
+            m_document->undoStack()->push(new SetHarnessSettingsCommand(m_document->model(), settings));
+        }
+    });
     QAction *highlight = m_viewMenu->addAction(tr("&Highlight Related Items"));
     highlight->setCheckable(true);
     highlight->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_H));
@@ -603,6 +660,8 @@ void MainWindow::createMenus()
     help->addAction(tr("&Keyboard Shortcuts"), QKeySequence(Qt::CTRL | Qt::Key_Slash), this,
                     [this] { showHelp(HelpDialog::Page::Shortcuts); });
     help->addAction(tr("&Mouse"), this, [this] { showHelp(HelpDialog::Page::Mouse); });
+    help->addAction(tr("&Error Codes"), this, [this] { showHelp(HelpDialog::Page::ErrorCodes); });
+    help->addAction(tr("&Best Workflow Practices"), this, [this] { showHelp(HelpDialog::Page::Workflow); });
     help->addSeparator();
     help->addAction(tr("&About"), this, &MainWindow::showAbout);
 
@@ -682,31 +741,58 @@ void MainWindow::showHelp(HelpDialog::Page page)
 
 void MainWindow::editLibrary()
 {
-    LibraryDialog dialog(m_document->model()->userLibrary(), this);
+    const auto before = m_document->model()->userLibrary();
+    LibraryDialog dialog(before, this);
     if (dialog.exec() != QDialog::Accepted)
         return;
     QString error;
-    if (!libraryStore::saveUserLibrary(dialog.library(), &error))
+    if (!libraryStore::saveUserLibrary(dialog.library(), &error)) {
         QMessageBox::warning(this, tr("Parts Library"), error);
+        return;
+    }
     m_document->model()->setUserLibrary(dialog.library());
+    int added = 0;
+    for (const auto &record : dialog.library().catalogParts) {
+        if (std::none_of(before.catalogParts.begin(), before.catalogParts.end(), [&](const auto &old) {
+            return catalogReference(old) == catalogReference(record);
+        })) ++added;
+    }
+    statusBar()->showMessage(tr("Parts library saved. %1 professional record(s) added.").arg(added), 10000);
 }
 
 void MainWindow::showSelectionStatus()
 {
     const Selection &s = m_selection->selection();
-    const Harness &h = m_document->model()->harness();
+    const auto *model = m_document->model();
+    const Harness &h = model->harness();
+    const auto ref = [&](const QString &id) {
+        return locateProblem(*model, {calc::Problem::Kind::DuplicateCircuitId, id, {}}, m_schematic->schematicScene()).location;
+    };
     if (s.wires.size() == 1 && s.connectors.isEmpty() && s.splices.isEmpty() && s.freeEnds.isEmpty()) {
         if (const Wire *w = m_document->model()->find<Wire>(*s.wires.begin())) {
             const WireLengthText length =
                 describeWireLength(h, *w, calc::wireLength(h, calc::LayoutGraph(h), *w));
-            statusBar()->showMessage(tr("Wire %1 — cut length %2. %3")
-                                         .arg(describeWire(h, *w), length.headline, length.detail));
+            statusBar()->showMessage(tr("Wire %1 — cut length %2. %3 · %4")
+                                         .arg(describeWire(h, *w), length.headline, length.detail, ref(w->id)));
         }
     } else if (!s.isEmpty()) {
-        statusBar()->showMessage(tr("%n item(s) selected", nullptr,
-                                    int(s.wires.size() + s.connectors.size() + s.splices.size() + s.freeEnds.size()
-                                        + s.layoutNodes.size() + s.layoutSegments.size()
-                                        + s.notes.size())));
+        const int count = int(s.wires.size() + s.connectors.size() + s.splices.size() + s.freeEnds.size()
+            + s.layoutNodes.size() + s.layoutSegments.size() + s.notes.size() + s.accessories.size() + s.cables.size() + s.bomExtras.size());
+        QString location;
+        if (count == 1) {
+            for (const auto *ids : {&s.connectors, &s.splices, &s.freeEnds, &s.layoutSegments, &s.accessories, &s.cables})
+                if (!ids->isEmpty()) location = ref(*ids->begin());
+            if (!s.layoutNodes.isEmpty()) {
+                if (const auto *n = model->find<LayoutNode>(*s.layoutNodes.begin()))
+                    location = tr("Layout · %1 · %2").arg(layoutWorkspaceGrid(h).location(n->position), layoutRefLabel(h,n->refId));
+            }
+            if (!s.notes.isEmpty()) if (const auto *n = model->find<Note>(*s.notes.begin())) {
+                location = n->canvas == NoteCanvas::Layout ? tr("Layout · %1").arg(layoutWorkspaceGrid(h).location(n->position))
+                    : tr("%1 · %2").arg(sheetDisplayName(h.schematic,h.schematic.sheetIndex(n->sheetId)),
+                        schematicWorkspaceGrid(h,n->sheetId).location(n->position));
+            }
+        }
+        statusBar()->showMessage(location.isEmpty() ? tr("%n item(s) selected", nullptr, count) : location);
     } else {
         statusBar()->clearMessage();
     }
@@ -806,7 +892,7 @@ void MainWindow::exportPdf()
     QString error;
     const int sheets = exportBuildPackage(*m_document->model(), path, options, &error);
     if (sheets == 0) {
-        QMessageBox::critical(this, tr("Export failed"), error);
+        QMessageBox::critical(this, tr("Export failed"), withDiagnostic(DiagnosticCode::ExportBuildPackageFailed, error));
         return;
     }
     statusBar()->showMessage(tr("Exported %n sheet(s) to %1", nullptr, sheets).arg(QDir::toNativeSeparators(path)), 8000);
@@ -816,7 +902,7 @@ bool MainWindow::saveTo(const QString &path)
 {
     QString error;
     if (!m_document->saveAs(path, &error)) {
-        QMessageBox::critical(this, tr("Save failed"), error);
+        QMessageBox::critical(this, tr("Save failed"), withDiagnostic(DiagnosticCode::ProjectSaveFailed, error));
         return false;
     }
     addRecentFile(path);

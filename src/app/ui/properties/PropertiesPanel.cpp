@@ -9,6 +9,9 @@
 #include "ui/properties/WirePanel.h"
 
 #include <QLabel>
+#include <QComboBox>
+#include <QFormLayout>
+#include <QLayout>
 
 namespace tbh::app {
 
@@ -36,8 +39,43 @@ PropertiesPanel::PropertiesPanel(Document *document, SelectionModel *selection, 
                           static_cast<QWidget *>(m_accessory),
                           static_cast<QWidget *>(m_mixed)})
         addWidget(page);
+    layout()->setSizeConstraint(QLayout::SetNoConstraint);
+    for (auto *form : findChildren<QFormLayout *>()) {
+        form->setRowWrapPolicy(QFormLayout::WrapLongRows);
+        form->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
+    }
+    for (auto *combo : findChildren<QComboBox *>()) {
+        combo->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+        if (combo->minimumContentsLength() == 0)
+            combo->setMinimumContentsLength(7);
+    }
+    auto policy = QSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+    policy.setHeightForWidth(true);
+    setSizePolicy(policy);
+    connect(this, &QStackedWidget::currentChanged, this, [this] { updateGeometry(); });
     connect(selection, &SelectionModel::selectionChanged, this, &PropertiesPanel::update);
     update();
+}
+
+QSize PropertiesPanel::sizeHint() const
+{
+    return currentWidget() ? currentWidget()->sizeHint() : QSize();
+}
+
+QSize PropertiesPanel::minimumSizeHint() const
+{
+    const auto size = currentWidget() ? currentWidget()->minimumSizeHint() : QSize();
+    return {0, size.height()};
+}
+
+bool PropertiesPanel::hasHeightForWidth() const
+{
+    return currentWidget() && currentWidget()->layout() && currentWidget()->layout()->hasHeightForWidth();
+}
+
+int PropertiesPanel::heightForWidth(int width) const
+{
+    return hasHeightForWidth() ? currentWidget()->layout()->heightForWidth(width) : -1;
 }
 
 void PropertiesPanel::update()

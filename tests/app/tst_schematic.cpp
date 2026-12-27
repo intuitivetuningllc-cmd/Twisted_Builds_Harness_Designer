@@ -54,6 +54,7 @@ Harness ecuHarness(int ecuPins, int smallConnectors, int pinsEach)
     int ecuPin = 0;
     for (int i = 0; i < smallConnectors; ++i) {
         Connector c = makeConnector(u"J%1"_s.arg(i + 1), pinsEach);
+        c.schematicPinsLeft = true; // bench fixture connectors face the ECU
         h.schematic.placements[c.id] =
             SchematicPlacement{QPointF(600, i * (ConnectorItem::kHeaderHeight + pinsEach * 20 + 40)), false, 0, {}};
         for (const Pin &p : c.pins) {
@@ -102,6 +103,8 @@ struct Fixture
 Harness placedSample()
 {
     Harness h = testing::sample();
+    h.connectors[1].schematicPinsLeft = true;
+    h.connectors[2].schematicPinsLeft = true;
     h.schematic.placements[u"ecu"_s] = SchematicPlacement{QPointF(0, 0), false, 0, {}, {}};
     h.schematic.placements[u"sensor"_s] = SchematicPlacement{QPointF(600, 0), false, 0, {}, {}};
     h.schematic.placements[u"lamp"_s] = SchematicPlacement{QPointF(600, 300), false, 0, {}, {}};
@@ -141,11 +144,11 @@ private slots:
         SchematicView view(&document, &selection);
         view.resize(800, 600);
         // ecu (0, 0), sensor (600, 0), sp, fl, note on the first sheet; lamp far off at
-        // (3000, 3000) on sheet "far".
+        // (8000, 8000) on sheet "far".
         Harness h = placedSample();
         h.schematic.sheets = {SchematicSheet{kDefaultSheetId, u"Engine"_s, {}},
                               SchematicSheet{u"far"_s, u"Far"_s, {}}};
-        h.schematic.placements[u"lamp"_s].position = QPointF(3000, 3000);
+        h.schematic.placements[u"lamp"_s].position = QPointF(8000, 8000);
         h.schematic.placements[u"lamp"_s].sheetId = u"far"_s;
         document.model()->reset(h);
         QTest::qWait(1);
@@ -154,20 +157,21 @@ private slots:
         const auto shown = [&] { return view.mapToScene(view.viewport()->rect()).boundingRect(); };
         QVERIFY(shown().contains(QPointF(0, 0)));
         QVERIFY(shown().contains(QPointF(600, 0)));
-        // Fitted to the first sheet (about 700 wide in 800 px), not out to the lamp at 3000:
-        // that would take a scale near 800 / 3100 = 0.26.
-        QVERIFY(view.transform().m11() > 0.5);
-        QVERIFY(!shown().contains(QPointF(3000, 3000)));
+        // The first sheet now fits the whole required grid, not just its objects.
+        QVERIFY(shown().contains(view.activeWorkspaceGrid()->rect()));
+        const auto firstGrid = view.activeWorkspaceGrid()->rect();
+        QVERIFY(!shown().contains(QPointF(8000, 8000)));
 
         view.schematicScene()->setCurrentSheet(u"far"_s);
         QTest::qWait(20);
-        QVERIFY(shown().contains(QPointF(3000, 3000)));
-        QVERIFY(!shown().contains(QPointF(0, 0)));
+        QVERIFY(shown().contains(QPointF(8000, 8000)));
+        QVERIFY(shown().contains(view.activeWorkspaceGrid()->rect()));
+        QVERIFY(view.activeWorkspaceGrid()->rect().width() > firstGrid.width());
 
         // A resize refits until the user zooms; after that it is left alone.
         view.resize(900, 700);
         QTest::qWait(20);
-        QVERIFY(shown().contains(QPointF(3000, 3000)));
+        QVERIFY(shown().contains(QPointF(8000, 8000)));
         view.zoomIn();
         const QTransform zoomed = view.transform();
         view.resize(700, 500);
@@ -442,6 +446,7 @@ private slots:
         Fixture f;
         Harness h;
         h.connectors = {makeConnector(u"A"_s, 3), makeConnector(u"B"_s, 3)};
+        h.connectors[1].schematicPinsLeft = true;
         for (Pin &p : h.connectors[1].pins)
             p.circuitText.clear();
         Splice splice{newId(), u"S1"_s, {}, {}};
@@ -568,12 +573,13 @@ private slots:
         QTest::qWait(1);
         QCOMPARE(f.model()->find<Connector>(h.connectors[0].id)->pins[0].label, u"X1"_s);
         // Editor moved to row 2 of the same column.
-        QLineEdit *next = nullptr;
-        for (auto *e : f.view.viewport()->findChildren<QLineEdit *>()) {
-            if (e->isVisible())
-                next = e;
-        }
-        QVERIFY(next);
+        const auto nextEditor = [&]() -> QLineEdit * {
+            for (auto *e : f.view.viewport()->findChildren<QLineEdit *>())
+                if (e->isVisible()) return e;
+            return nullptr;
+        };
+        QTRY_VERIFY(nextEditor());
+        auto *next = nextEditor();
         QCOMPARE(next->text(), h.connectors[0].pins[1].label);
         QTest::keyClick(next, Qt::Key_Escape);
     }
@@ -867,7 +873,14 @@ private slots:
         Selection one;
         one.wires = {u"w1"_s};
         f.selection.setSelection(one);
-        QVERIFY(!f.view.makeCableFromSelection()); // one wire is not a cable
+        QVERIFY(f.view.makeCableFromSelection());
+        const Cable single = f.model()->harness().cables.front();
+        QVERIFY(!single.twisted);
+        QVERIFY(f.view.addShieldWire(single.id));
+        QVERIFY(f.scene()->cableItem(single.id)->bundle());
+        loadable();
+        stack->undo();
+        stack->undo();
 
         Selection pair;
         pair.wires = {u"w4"_s, u"w1"_s};
@@ -930,19 +943,20 @@ private slots:
         stack->push(new SetPlacementsCommand(f.model(), {{u"sensor"_s, moved}}, {}));
         QCOMPARE(bundleEnds().second.x(), w1->anchorB().point.x() - CableItem::kLeadLength);
 
-        // A shield wire between two bare ends, drawn dotted.
+        // Two flying leads terminate independently at the dotted shield envelope.
         QVERIFY(f.view.addShieldWire(cable.id));
         const Cable &shielded = *f.model()->find<Cable>(cable.id);
         QVERIFY(shielded.shielded());
         const Wire &shield = *f.model()->find<Wire>(shielded.shieldWireId);
         QCOMPARE(shield.name, u"TP1 shield"_s);
-        QCOMPARE(f.model()->find<FreeEnd>(std::get<FreeEndRef>(shield.endA).freeEndId)->kind, FreeEndKind::Bare);
+        for (const WireEnd &end : {shield.endA, shield.endB})
+            QCOMPARE(f.model()->find<FreeEnd>(std::get<FreeEndRef>(end).freeEndId)->kind, FreeEndKind::FlyingLead);
         QVERIFY(f.scene()->wireItem(shield.id)->isShield());
         QVERIFY(!f.scene()->wireItem(u"w1"_s)->isShield());
         QCOMPARE(f.selection.selection().wires, QSet<QString>{shield.id});
         QVERIFY(!f.view.addShieldWire(cable.id)); // one shield only
         loadable();
-        // Removing the shield takes its unused bare ends along.
+        // Removing the shield takes its unused generated flying leads along.
         stack->push(removeShieldWire(f.model(), cable.id).release());
         QVERIFY(!f.model()->find<Cable>(cable.id)->shielded());
         QCOMPARE(f.model()->harness().freeEnds.size(), before.freeEnds.size());
@@ -1490,6 +1504,7 @@ private slots:
         Fixture f;
         Harness h;
         h.connectors = {makeConnector(u"A"_s, 3), makeConnector(u"B"_s, 3)};
+        h.connectors[1].schematicPinsLeft = true;
         h.schematic.placements[h.connectors[0].id] = SchematicPlacement{QPointF(0, 0), false, 0, {}};
         h.schematic.placements[h.connectors[1].id] = SchematicPlacement{QPointF(600, 0), false, 0, {}};
         auto add = [&](const QString &id, int pinA, int pinB) {
@@ -1543,6 +1558,7 @@ private slots:
         Fixture f;
         Harness h;
         h.connectors = {makeConnector(u"A"_s, 3), makeConnector(u"B"_s, 3)};
+        h.connectors[1].schematicPinsLeft = true;
         h.schematic.placements[h.connectors[0].id] = SchematicPlacement{QPointF(0, 0), false, 0, {}};
         h.schematic.placements[h.connectors[1].id] = SchematicPlacement{QPointF(600, 0), false, 0, {}};
         Wire w;
@@ -1648,9 +1664,123 @@ private slots:
         QVERIFY(!item.rowRect(50).isNull());
         QCOMPARE(item.firstVisibleRow(), 41);
         // Hidden rows anchor on the box edge, inside its height.
-        const Anchor anchor = item.pinAnchor(0, QPointF(1000, 0));
+        const Anchor anchor = item.pinAnchor(0);
         QCOMPARE(anchor.direction, 1);
         QVERIFY(anchor.point.y() <= item.boundingRect().bottom());
+    }
+
+    void pinOrientationKeepsPinIdentity()
+    {
+        Connector connector = makeConnector(u"J1"_s, 3);
+        ConnectorItem item(connector);
+        const QString pin = connector.pins[0].id;
+        const qreal y = item.rowRect(0).center().y();
+        QCOMPARE(item.pinAnchor(0).direction, 1);
+        QCOMPARE(item.hitTest({-7, y}).part, ConnectorItem::Part::None);
+        QCOMPARE(item.hitTest({ConnectorItem::kWidth + 7, y}).row, 0);
+        connector.schematicPinsLeft = true;
+        connector.schematicReverseRows = true;
+        item.setConnector(connector);
+        QCOMPARE(item.rowOfPin(pin), 0);
+        QCOMPARE(item.pinAnchor(0).direction, -1);
+        QVERIFY(item.rowRect(0).center().y() > item.rowRect(2).center().y());
+        QCOMPARE(item.hitTest({-7, item.rowRect(0).center().y()}).row, 0);
+        QCOMPARE(item.hitTest({ConnectorItem::kWidth + 7, y}).part, ConnectorItem::Part::None);
+    }
+
+    void routeAnglesAndObstacles()
+    {
+        const Anchor a{{0, 0}, 1};
+        const Anchor b{{300, 120}, -1};
+        const QRectF body(100, -10, 80, 140);
+        for (const auto style : {SchematicRouteStyle::Angle45, SchematicRouteStyle::Angle90,
+                                 SchematicRouteStyle::Direct}) {
+            const auto route = routeSchematicWire(a, b, style, {body});
+            QVERIFY(!route.blocked);
+            QVERIFY(!crossesSchematicObstacle(route.path, {body}));
+            QCOMPARE(route.path.currentPosition(), b.point);
+            const auto clean = routeSchematicWire(a, b, style, {});
+            bool hasDiagonal = false;
+            for (int i = 1; i < clean.path.elementCount(); ++i) {
+                const auto end = clean.path.elementAt(i);
+                const auto start = clean.path.elementAt(i - 1);
+                const qreal dx = std::abs(end.x - start.x);
+                const qreal dy = std::abs(end.y - start.y);
+                hasDiagonal |= dx > 0 && dy > 0;
+                if (style == SchematicRouteStyle::Angle90)
+                    QVERIFY(dx == 0 || dy == 0);
+                if (style == SchematicRouteStyle::Angle45)
+                    QVERIFY(dx == 0 || dy == 0 || dx == dy);
+            }
+            QCOMPARE(hasDiagonal, style != SchematicRouteStyle::Angle90);
+        }
+        const auto trapped = routeSchematicWire(a, b, SchematicRouteStyle::Angle45, {{-10, -10, 40, 40}});
+        QVERIFY(trapped.blocked);
+        QVERIFY(!trapped.path.isEmpty());
+        const QPointF clearBend(260, 160);
+        const auto bend = routeSchematicWire(a, b, SchematicRouteStyle::Angle90, {body}, {}, {body.center(), clearBend});
+        QVERIFY(bend.bendUnavailable);
+        QVERIFY(!bend.blocked);
+        QVERIFY(!crossesSchematicObstacle(bend.path, {body}));
+        const QPolygonF points = bend.path.toSubpathPolygons().front();
+        QVERIFY(points.contains(clearBend));
+    }
+
+    void connectorClearanceAllowsOnlyOwnPerpendicularLead()
+    {
+        const QRectF bodyA(0,0,160,100), bodyB(300,0,160,100);
+        const auto expanded = [](const QRectF &r) { return r.adjusted(-18,-18,18,18); };
+        const Anchor a{{174,30},1,bodyA};
+        const Anchor b{{474,70},1,bodyB}; // same-facing pins: must route around housing B
+        const auto route = routeSchematicWire(a,b,SchematicRouteStyle::Angle90,{expanded(bodyA),expanded(bodyB)});
+        QVERIFY(!route.blocked);
+        QVERIFY(!crossesSchematicObstacle(route.path,{bodyA,bodyB}));
+        const int count = route.path.elementCount();
+        const auto at = [&](int i) { const auto e = route.path.elementAt(i); return QPointF(e.x,e.y); };
+        QVERIFY(count >= 4);
+        QCOMPARE(at(0), a.point);
+        QCOMPARE(at(count-1), b.point);
+        QCOMPARE(at(1).y(), a.point.y());
+        QCOMPARE(at(count-2).y(), b.point.y());
+        QPainterPath middle(at(1));
+        for (int i=2;i<count-1;++i) middle.lineTo(at(i));
+        QVERIFY(!crossesSchematicObstacle(middle,{expanded(bodyA),expanded(bodyB)}));
+        const auto impossible = routeSchematicWire(a,b,SchematicRouteStyle::Angle90,{expanded(bodyA),expanded(bodyB),QRectF(165,20,50,20)});
+        QVERIFY(impossible.blocked);
+        QVERIFY(!impossible.path.isEmpty());
+    }
+
+    void manualBendDragPersistsWithoutChangingElectricalPath()
+    {
+        Fixture f;
+        Harness h = ecuHarness(3, 1, 3);
+        Wire &w = h.wires.front();
+        w.schematicRouteStyle = SchematicRouteStyle::Angle45;
+        const QString id = w.id;
+        const QPointF startingBend(440, 120);
+        const QPointF secondBend(510, 110);
+        auto &placement = h.schematic.placements[id];
+        const std::vector<QPointF> starting{startingBend, secondBend};
+        placement.setBendPointsOn(kDefaultSheetId, kDefaultSheetId, starting);
+        f.reset(h);
+        QCOMPARE(f.scene()->wireItem(id)->bends(), starting);
+        const QPoint start = f.toView(startingBend);
+        const QPointF endingBend(480, 170);
+        const std::vector<QPointF> afterDrag{endingBend, secondBend};
+        const QPoint end = f.toView(endingBend);
+        QTest::mousePress(f.view.viewport(), Qt::LeftButton, {}, start);
+        QTest::mouseMove(f.view.viewport(), end);
+        QTest::mouseRelease(f.view.viewport(), Qt::LeftButton, {}, end);
+        QCOMPARE(f.scene()->wireItem(id)->bends(), afterDrag);
+        QVERIFY(*f.model()->find<Wire>(id) == w);
+        f.document.undoStack()->undo();
+        QCOMPARE(f.scene()->wireItem(id)->bends(), starting);
+        f.document.undoStack()->redo();
+        QString error;
+        const auto saved = io::deserializeHarness(io::serializeHarness(f.model()->harness()), &error);
+        QVERIFY2(saved, qPrintable(error));
+        f.reset(*saved);
+        QCOMPARE(f.scene()->wireItem(id)->bends(), afterDrag);
     }
 
     // Section 10 performance sanity budget (documented in docs/PROJECT_PLAN.md and

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
+#include "model/DiagnosticCode.h"
+
 // Wire routing through the layout graph and wire length (PROJECT_PLAN.md 5.5, 8.1).
 
 #include "model/Harness.h"
@@ -18,6 +20,7 @@ enum class RouteStatus {
     EndBNotInLayout,
     NoPath,          // both ends placed, but not connected
     InvalidOverride, // routeSegmentIds is not a connected path between the ends
+    ParentCableUnrouted, // an integral shield cannot route without its conductors
 };
 
 struct Route
@@ -58,6 +61,7 @@ private:
         QString otherNode;
     };
     Route shortestPath(const QString &from, const QString &to) const;
+    Route routeBetweenEnds(const Wire &wire) const;
     // Dijkstra on entered lengths from `from`, stopping once `to` (if given) is reached.
     // `previous` maps a node to the node and segment it is reached from.
     QHash<QString, double> search(const QString &from, const QString &to,
@@ -68,6 +72,7 @@ private:
     QHash<QString, std::pair<QString, QString>> m_segmentNodes;
     QHash<QString, double> m_lengths;
     QHash<QString, QString> m_nodeByRef;
+    QHash<QString, Route> m_integralShields;
 };
 
 // Rounds up to a multiple of `increment` (no rounding if increment <= 0). Values within
@@ -169,11 +174,17 @@ struct Problem
         DuplicateCircuitId,
         PartMismatch,
         CableSplit,
-        CableWithoutDiameter
+        CableWithoutDiameter,
+        ProtectionLayerReview,
+        AccessoryReview,
+        ConnectorNotInLayout,
+        OptionalTapeReview, OptionalLacingReview
     };
     Kind kind;
     QString itemId; // wire, segment, connector, free end or cable id
     QString message;
+    QString layerId = {}; // for protection checks that can open the exact layer
+    std::optional<DiagnosticCode> code{};
 };
 
 // Issues the user should fix: unrouted wires, segments without a length, assigned

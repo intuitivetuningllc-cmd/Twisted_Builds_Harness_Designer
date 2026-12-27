@@ -3,9 +3,15 @@
 
 #include "LibraryStore.h"
 #include "io/PartsCsv.h"
+#include "ui/BootPartsPage.h"
+#include "ui/CatalogPage.h"
 #include "ui/LibraryPartsPages.h"
 
 #include <QComboBox>
+#include <QButtonGroup>
+#include <QGridLayout>
+#include <QSettings>
+#include <QTabBar>
 #include <QCoreApplication>
 #include <QDialogButtonBox>
 #include <QDir>
@@ -36,7 +42,7 @@ enum SleevingColumn { SlFamily, SlKind, SlSize, SlInside, SlRecovered, SlApprox 
 
 QString number(double value)
 {
-    return QLocale().toString(value, 'g', 6);
+    return QLocale().toString(value, 'g', QLocale::FloatingPointShortest);
 }
 
 std::optional<double> parseNumber(const QString &text)
@@ -85,15 +91,19 @@ LibraryDialog::LibraryDialog(const Library &library, QWidget *parent)
     , m_sleevings(new QTableWidget(0, 6, this))
     , m_connectorParts(new ConnectorPartsPage(this))
     , m_pinParts(new PinPartsPage(this))
+    , m_bootParts(new BootPartsPage(library.bootParts, this))
+    , m_catalog(new CatalogPage([this] { return collectCatalog(); },
+                                [this](const Library &updated) { replaceCatalog(updated); }, this))
 {
     setWindowTitle(tr("Parts Library"));
-    resize(820, 560);
+    setWindowFlags(windowFlags() | Qt::WindowMinMaxButtonsHint | Qt::WindowSystemMenuHint
+                   | Qt::WindowCloseButtonHint);
+    setSizeGripEnabled(true);
+    resize(1120, 730);
 
-    auto *notice = new QLabel(tr("<b>Values shipped with the app are approximate</b> (marked \"approx.\"). "
-                                 "Check them against your manufacturer's datasheets and correct them here; "
-                                 "edited entries are no longer marked approximate. Diameters are in "
-                                 "millimeters."),
-                              this);
+    auto *notice = new QLabel(tr("<b>Source-backed catalog, not design certification.</b> Check exact manufacturer drawings "
+                                 "and unresolved specifications before installation. User-created parts are kept separately "
+                                 "in the basic editors. Diameters are in millimeters."), this);
     notice->setWordWrap(true);
 
     // Wire types.
@@ -157,29 +167,89 @@ LibraryDialog::LibraryDialog(const Library &library, QWidget *parent)
     sleevingLayout->addLayout(sleevingButtons);
 
     auto *tabs = new QTabWidget(this);
-    tabs->addTab(typesPage, tr("Wire Types"));
-    tabs->addTab(sleevingPage, tr("Sleeving"));
-    tabs->addTab(m_connectorParts, tr("Connectors"));
-    tabs->addTab(m_pinParts, tr("Terminals, Seals && Plugs"));
+    tabs->setObjectName(QStringLiteral("partsCategoryTabs"));
+    std::vector<QWidget *> catalogHosts;
+    QStringList categories;
+    auto addCategory = [&](const QString &title, const QString &category, QWidget *legacy = nullptr) {
+        auto *host = new QWidget(tabs);
+        auto *column = new QVBoxLayout(host);
+        column->setContentsMargins(0, 0, 0, 0);
+        catalogHosts.push_back(host);
+        categories.append(category);
+        if (legacy) {
+            auto *group = new QTabWidget(tabs);
+            group->addTab(host, tr("Catalog records"));
+            group->addTab(legacy, tr("Legacy editor"));
+            return tabs->addTab(group, title);
+        }
+        return tabs->addTab(host, title);
+    };
+    addCategory(tr("Catalog"), {});
+    const QHash<QString, QWidget *> legacyPages{
+        {QStringLiteral("wires-cables"), typesPage}, {QStringLiteral("sleeving"), sleevingPage},
+        {QStringLiteral("connectors"), m_connectorParts}, {QStringLiteral("contacts-seals-plugs"), m_pinParts},
+        {QStringLiteral("boots-backshells"), m_bootParts}};
+    for (const auto &type : io::catalog::types()) {
+        const QString category = QString::fromLatin1(type.category);
+        if (!categories.contains(category))
+            addCategory(catalogCategoryLabel(category), category, legacyPages.value(category));
+    }
+    const int bootsTab = int(categories.indexOf(QStringLiteral("boots-backshells")));
+    catalogHosts.front()->layout()->addWidget(m_catalog);
+    auto *categoryStrip = new QGridLayout;
+    auto *categoryButtons = new QButtonGroup(this);
+    tabs->tabBar()->hide();
+    for (int i = 0; i < tabs->count(); ++i) {
+        const QString name = tabs->tabText(i);
+        QString caption = name;
+        caption.replace(u'&', QStringLiteral("&&"));
+        auto *button = new QPushButton(caption, this);
+        button->setAccessibleName(name);
+        button->setToolTip(name);
+        button->setCheckable(true);
+        button->setAutoDefault(false);
+        button->setChecked(i == 0);
+        categoryButtons->addButton(button, i);
+        categoryStrip->addWidget(button, i / 4, i % 4);
+    }
+    connect(categoryButtons, &QButtonGroup::idClicked, tabs, &QTabWidget::setCurrentIndex);
+    connect(tabs, &QTabWidget::currentChanged, this, [categoryButtons](int index) {
+        if (auto *button = categoryButtons->button(index))
+            button->setChecked(true);
+    });
 
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel
                                              | QDialogButtonBox::RestoreDefaults,
                                          this);
-    auto *importCsv = new QPushButton(tr("Import Parts CSV..."), this);
-    auto *csvTemplate = new QPushButton(tr("Save CSV Template..."), this);
-    importCsv->setToolTip(tr("Add connector housings, terminals, seals and plugs from a CSV file, e.g. "
-                             "saved from a spreadsheet. Parts with a part number already in the library "
-                             "are replaced."));
+    auto *importCsv = new QPushButton(tr("Import Legacy CSV…"), this);
+    auto *csvTemplate = new QPushButton(tr("Save Legacy CSV Template…"), this);
+    auto *exportBoots = new QPushButton(tr("Export Boots CSV..."), this);
+    importCsv->setToolTip(tr("Import connector housings, terminals, seals, plugs and boots from a spreadsheet. "
+                             "Review replacements before applying them."));
+    exportBoots->setToolTip(tr("Export the entire boot catalog, including currently filtered entries."));
     csvTemplate->setToolTip(tr("Save an example CSV file with every column, to fill in a spreadsheet."));
     connect(importCsv, &QPushButton::clicked, this, &LibraryDialog::importPartsCsvFile);
     connect(csvTemplate, &QPushButton::clicked, this, &LibraryDialog::saveCsvTemplate);
+    connect(exportBoots, &QPushButton::clicked, this, &LibraryDialog::exportBootsCsv);
+    exportBoots->hide();
+    connect(tabs, &QTabWidget::currentChanged, this, [=, this](int index) {
+        if (index < 0)
+            return;
+        exportBoots->setVisible(index == bootsTab);
+        catalogHosts.at(size_t(index))->layout()->addWidget(m_catalog);
+        m_catalog->restrictToCategory(categories.at(index));
+        m_catalog->reload();
+        m_catalog->show();
+    });
 
     auto *layout = new QVBoxLayout(this);
     layout->addWidget(notice);
+    layout->addLayout(categoryStrip);
     layout->addWidget(tabs, 1);
     auto *bottom = new QHBoxLayout;
     bottom->addWidget(importCsv);
     bottom->addWidget(csvTemplate);
+    bottom->addWidget(exportBoots);
     bottom->addWidget(buttons, 1);
     layout->addLayout(bottom);
 
@@ -187,17 +257,24 @@ LibraryDialog::LibraryDialog(const Library &library, QWidget *parent)
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
     connect(buttons->button(QDialogButtonBox::RestoreDefaults), &QPushButton::clicked, this, [this] {
         if (QMessageBox::question(this, tr("Restore Defaults"),
-                                  tr("Replace the whole library with the approximate defaults shipped "
-                                     "with the app?"))
+                                  tr("Replace this preview library, including custom and imported parts, with the reviewed bundled catalog?"))
             != QMessageBox::Yes)
             return;
-        m_library = libraryStore::defaultLibrary();
+        QString error;
+        const Library baseline = libraryStore::defaultLibrary(&error);
+        if (!error.isEmpty()) {
+            QMessageBox::warning(this, tr("Restore Defaults"), error);
+            return;
+        }
+        m_library = baseline;
         m_original = m_library; // restored entries stay marked approximate
         m_currentType = -1;
         loadTypes();
         loadSleevings();
         m_connectorParts->load(m_library.connectorParts);
         m_pinParts->load(m_library.pinParts);
+        m_bootParts->replace(m_library.bootParts, tr("Restore Default Boots"));
+        m_catalog->reload();
     });
     connect(m_types, &QListWidget::currentRowChanged, this, [this](int row) {
         QString error;
@@ -247,12 +324,20 @@ LibraryDialog::LibraryDialog(const Library &library, QWidget *parent)
     loadSleevings();
     m_connectorParts->load(m_library.connectorParts);
     m_pinParts->load(m_library.pinParts);
+    m_catalog->reload();
+    restoreGeometry(QSettings().value(QStringLiteral("catalog/dialogGeometry")).toByteArray());
+}
+
+void LibraryDialog::done(int result)
+{
+    QSettings().setValue(QStringLiteral("catalog/dialogGeometry"), saveGeometry());
+    QDialog::done(result);
 }
 
 bool LibraryDialog::importPartsCsv(const QByteArray &data, QString *summary)
 {
     const io::PartsCsv parts = io::readPartsCsv(data);
-    if (parts.connectorParts.empty() && parts.pinParts.empty()) {
+    if (parts.connectorParts.empty() && parts.pinParts.empty() && parts.bootParts.empty()) {
         *summary = tr("No parts were imported.");
         if (!parts.problems.isEmpty())
             *summary += u'\n' + parts.problems.join(u'\n');
@@ -267,10 +352,12 @@ bool LibraryDialog::importPartsCsv(const QByteArray &data, QString *summary)
     }
     int added = 0;
     int replaced = 0;
+    m_library.bootParts = m_bootParts->parts();
     io::mergeImportedParts(m_library, parts, &added, &replaced);
     m_connectorParts->load(m_library.connectorParts);
     m_pinParts->load(m_library.pinParts);
-    QStringList lines{tr("Imported %1 new parts and replaced %2 with the same part number.").arg(added).arg(replaced)};
+    m_bootParts->replace(m_library.bootParts, tr("Import Boots"));
+    QStringList lines{tr("Imported %1 new parts and replaced %2 matching entries.").arg(added).arg(replaced)};
     if (!parts.problems.isEmpty()) {
         constexpr qsizetype kShown = 20;
         lines << tr("Skipped lines:");
@@ -296,11 +383,7 @@ void LibraryDialog::importPartsCsvFile()
                              tr("Could not open %1: %2").arg(QDir::toNativeSeparators(path), file.errorString()));
         return;
     }
-    QString summary;
-    if (importPartsCsv(file.readAll(), &summary))
-        QMessageBox::information(this, tr("Import Parts CSV"), summary);
-    else
-        QMessageBox::warning(this, tr("Import Parts CSV"), summary);
+    m_catalog->reviewImport(file.readAll(), false, true);
 }
 
 void LibraryDialog::saveCsvTemplate()
@@ -315,6 +398,21 @@ void LibraryDialog::saveCsvTemplate()
     const QByteArray data = io::partsCsvTemplate();
     if (!file.open(QIODevice::WriteOnly) || file.write(data) != data.size() || !file.commit())
         QMessageBox::warning(this, tr("Save CSV Template"),
+                             tr("Could not save %1: %2").arg(QDir::toNativeSeparators(path), file.errorString()));
+}
+
+void LibraryDialog::exportBootsCsv()
+{
+    const QString path = QFileDialog::getSaveFileName(
+        this, tr("Export Boots CSV"),
+        QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).filePath(tr("boots.csv")),
+        tr("CSV files (*.csv)"));
+    if (path.isEmpty())
+        return;
+    QSaveFile file(path);
+    const QByteArray data = io::writeBootPartsCsv(m_bootParts->parts());
+    if (!file.open(QIODevice::WriteOnly) || file.write(data) != data.size() || !file.commit())
+        QMessageBox::warning(this, tr("Export Boots CSV"),
                              tr("Could not save %1: %2").arg(QDir::toNativeSeparators(path), file.errorString()));
 }
 
@@ -446,13 +544,8 @@ bool LibraryDialog::storeSleevings(QString *error)
 
 void LibraryDialog::accept()
 {
-    QString error;
-    if (!storeType(m_currentType, &error) || !storeSleevings(&error)
-        || !m_connectorParts->store(&m_library.connectorParts, &error)
-        || !m_pinParts->store(&m_library.pinParts, &error)) {
-        QMessageBox::warning(this, tr("Parts Library"), error);
+    if (!collectCatalog())
         return;
-    }
     // Entries the user changed are theirs now: no longer approximate.
     for (WireType &t : m_library.wireTypes) {
         const WireType *old = m_original.wireType(t.id);
@@ -493,7 +586,32 @@ void LibraryDialog::accept()
         if (compare != p)
             p.approximate = false;
     }
+    m_library.bootParts = m_bootParts->parts();
     QDialog::accept();
+}
+
+std::optional<Library> LibraryDialog::collectCatalog()
+{
+    QString error;
+    if (!storeType(m_currentType, &error) || !storeSleevings(&error)
+        || !m_connectorParts->store(&m_library.connectorParts, &error)
+        || !m_pinParts->store(&m_library.pinParts, &error)) {
+        QMessageBox::warning(this, tr("Parts Library"), error);
+        return std::nullopt;
+    }
+    m_library.bootParts = m_bootParts->parts();
+    return m_library;
+}
+
+void LibraryDialog::replaceCatalog(const Library &library)
+{
+    m_library = library;
+    m_currentType = -1;
+    loadTypes();
+    loadSleevings();
+    m_connectorParts->load(m_library.connectorParts);
+    m_pinParts->load(m_library.pinParts);
+    m_bootParts->replace(m_library.bootParts, tr("Update Catalog"));
 }
 
 } // namespace tbh::app

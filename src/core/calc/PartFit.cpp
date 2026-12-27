@@ -3,11 +3,13 @@
 
 #include "calc/WireLength.h"
 #include "model/Queries.h"
+#include "model/ConnectorCatalog.h"
 
 #include <QCoreApplication>
 #include <QHash>
 
 #include <cmath>
+#include <algorithm>
 #include <numbers>
 
 namespace tbh::calc {
@@ -124,8 +126,8 @@ void addPartProblems(const Harness &harness, const Library &library, std::vector
                 wiresAt[free->freeEndId].push_back(&w);
         }
     }
-    auto report = [&](const QString &itemId, const QString &message) {
-        problems.push_back({Problem::Kind::PartMismatch, itemId, message});
+    auto report = [&](const QString &itemId, DiagnosticCode code, const QString &message) {
+        problems.push_back({Problem::Kind::PartMismatch, itemId, message, {}, code});
     };
     auto checkSize = [&](const QString &itemId, const QString &where, const PinPart &part,
                          const std::vector<const Wire *> &wires) {
@@ -141,7 +143,8 @@ void addPartProblems(const Harness &harness, const Library &library, std::vector
         const Fit fit = wireSizeFit(part, gauge);
         if (fit != Fit::TooSmall && fit != Fit::TooLarge)
             return;
-        report(itemId, wires.size() == 1
+        report(itemId, wires.size() == 1 ? DiagnosticCode::TerminalWireSize : DiagnosticCode::TerminalCombinedWireSize,
+                wires.size() == 1
                            ? Tr::tr("%1: terminal %2 takes %3; its wire %4 is %5.")
                                  .arg(where, part.partNumber, sizeRangeText(part), wireName(*wires.front()),
                                       gaugeText(gauge))
@@ -153,18 +156,32 @@ void addPartProblems(const Harness &harness, const Library &library, std::vector
         if (wires.size() != 1)
             return;
         const WireType *type = library.wireType(wires.front()->wireTypeId);
+        if (type && type->extra.value(u"familyOdEstimate").toBool()) {
+            if (part.insulationMinMm || part.insulationMaxMm)
+                report(itemId, part.kind == PinPartKind::Terminal ? DiagnosticCode::TerminalInsulationDiameter
+                                                                : DiagnosticCode::SealInsulationDiameter,
+                    Tr::tr("%1: %2 %3 fit is unverified. Wire %4 uses an estimated family insulation diameter.")
+                        .arg(where, kindName(part.kind), part.partNumber, wireName(*wires.front())));
+            return;
+        }
         const std::optional<double> od = type ? type->outerDiameterMm(wires.front()->gauge) : std::nullopt;
         if (!od)
             return;
         const Fit fit = insulationFit(part, *od);
         if (fit == Fit::TooSmall || fit == Fit::TooLarge)
-            report(itemId, Tr::tr("%1: %2 %3 takes insulation %4; wire %5 is %6.")
+            report(itemId, part.kind == PinPartKind::Terminal ? DiagnosticCode::TerminalInsulationDiameter
+                                                            : DiagnosticCode::SealInsulationDiameter,
+                           Tr::tr("%1: %2 %3 takes insulation %4; wire %5 is %6.")
                                .arg(where, kindName(part.kind), part.partNumber, diameterRangeText(part),
                                     wireName(*wires.front()), millimeters(*od)));
     };
 
     for (const Connector &c : harness.connectors) {
         const ConnectorPart *housing = library.connectorPart(c.partNumber);
+        const auto ref = c.extra.value(u"catalogRef").toString();
+        if (housing && !ref.isEmpty() && housing->extra.value(u"catalogRef").toString() != ref)
+            housing = nullptr;
+        const auto *documented = documentedConnector(library, c);
         for (const Pin &pin : c.pins) {
             const QString where = describeWireEnd(harness, PinRef{c.id, pin.id});
             const std::vector<const Wire *> wires = wiresAt.value(c.id + u'/' + pin.id);
@@ -175,9 +192,22 @@ void addPartProblems(const Harness &harness, const Library &library, std::vector
                 // A plug part number left on an open cavity (older files) is not fitted.
                 if (partNumber.isEmpty() || (kind == PinPartKind::Plug && !pin.isCavityPlug))
                     continue;
-                if (housing && !housing->parts(kind).contains(partNumber))
-                    report(c.id, Tr::tr("%1: %2 %3 is not listed for housing %4.")
+                bool exactDocumented = false;
+                if (documented) {
+                    const QStringView type = kind == PinPartKind::Terminal ? QStringView(u"contact")
+                        : kind == PinPartKind::Seal ? QStringView(u"connector-seal") : QStringView(u"cavity-plug");
+                    const auto choices = compatibleConnectorAccessories(library, *documented, type);
+                    exactDocumented = std::any_of(choices.begin(), choices.end(), [&](const auto *record) {
+                        return record->value(u"partNumber").toString().compare(partNumber, Qt::CaseInsensitive) == 0;
+                    });
+                }
+                if (housing && !housing->parts(kind).contains(partNumber) && !exactDocumented) {
+                    const auto code = kind == PinPartKind::Terminal ? DiagnosticCode::TerminalNotListedForHousing
+                        : kind == PinPartKind::Seal ? DiagnosticCode::SealNotListedForHousing
+                        : DiagnosticCode::PlugNotListedForHousing;
+                    report(c.id, code, Tr::tr("%1: %2 %3 is not listed for housing %4.")
                                      .arg(where, kindName(kind), partNumber, housing->partNumber));
+                }
                 const PinPart *part = library.pinPart(kind, partNumber);
                 if (!part)
                     continue;

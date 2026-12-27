@@ -2,7 +2,9 @@
 #include "Autosave.h"
 #include "Document.h"
 #include "SelectionModel.h"
+#include "calc/Protection.h"
 #include "calc/WireLength.h"
+#include "calc/LayoutGeometry.h"
 #include "commands/EditOps.h"
 #include "commands/EntityCommands.h"
 #include "commands/HarnessCommands.h"
@@ -13,16 +15,27 @@
 #include "schematic/SchematicScene.h"
 #include "schematic/SchematicView.h"
 #include "ui/Format.h"
+#include "ui/LabelText.h"
 #include "ui/properties/LayoutPanels.h"
 #include "ui/MainWindow.h"
 #include "ui/ProblemsPanel.h"
+#include "ui/DrawingFrame.h"
+#include "ui/ProtectionDialog.h"
 #include "ui/theme/Theme.h"
 
+#include <QApplication>
+#include <QComboBox>
 #include <QLabel>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QMessageBox>
 #include <QListWidget>
 #include <QPushButton>
 #include <QSignalSpy>
+#include <QStatusBar>
 #include <QTabWidget>
+#include <QTableWidget>
+#include <QTimer>
 #include <QLineEdit>
 #include <QSettings>
 #include <QStandardPaths>
@@ -157,6 +170,82 @@ class TestLayout : public QObject
     Q_OBJECT
 
 private slots:
+    void exactLayoutScaleAndConstraints()
+    {
+        Harness h;
+        h.layoutNodes = {{u"a"_s, LayoutNodeType::Branch, {}, {0, 0}},
+                         {u"b"_s, LayoutNodeType::Branch, {}, {72, 96}},
+                         {u"c"_s, LayoutNodeType::Branch, {}, {72, 196}}};
+        LayoutSegment trunk;
+        trunk.id = u"trunk"_s;
+        trunk.nodeA = u"a"_s;
+        trunk.nodeB = u"b"_s;
+        trunk.lengthMm = 120;
+        LayoutSegment tail;
+        tail.id = u"tail"_s;
+        tail.nodeA = u"b"_s;
+        tail.nodeB = u"c"_s;
+        tail.lengthMm = 100;
+        h.layoutSegments = {trunk, tail};
+
+        HarnessModel model;
+        model.reset(h);
+        QUndoStack undo;
+        QString error;
+        for (const auto &[units, target, cells] : {
+                 std::tuple{Units::Millimeters, 250.0, 1.0}, std::tuple{Units::Millimeters, 420.0, 1.68},
+                 std::tuple{Units::Millimeters, 500.0, 2.0}, std::tuple{Units::Millimeters, 635.0, 2.54},
+                 std::tuple{Units::Millimeters, 1270.0, 5.08}, std::tuple{Units::Inches, 152.4, 1.0},
+                 std::tuple{Units::Inches, 635.0, 25.0 / 6.0}}) {
+            LayoutSegment updated = trunk;
+            updated.lengthMm = target;
+            auto command = editLayoutSegmentGeometry(&model, updated, u"Resize"_s, error);
+            QVERIFY2(command, qPrintable(error));
+            undo.push(command.release());
+            const QPointF a = model.find<LayoutNode>(trunk.nodeA)->position;
+            const QPointF b = model.find<LayoutNode>(trunk.nodeB)->position;
+            const QPointF c = model.find<LayoutNode>(tail.nodeB)->position;
+            QCOMPARE(a, QPointF());
+            QCOMPARE(c - b, QPointF(0, 100));
+            const double measured = calc::layoutLength(a, b, {});
+            QVERIFY(std::abs(measured - target) < 0.01);
+            QVERIFY(std::abs(measured / workspaceGridStep(units) - cells) < 1e-7);
+            undo.undo();
+            QCOMPARE(model.harness().layoutNodes, h.layoutNodes);
+            undo.redo();
+            QCOMPARE(model.find<LayoutNode>(trunk.nodeB)->position, b);
+            undo.undo();
+        }
+        LayoutSegment curved = trunk;
+        curved.bend = QPointF(0.2, 0.85);
+        curved.lengthMm = 420;
+        auto curvedCommand = editLayoutSegmentGeometry(&model, curved, u"Bend"_s, error);
+        QVERIFY2(curvedCommand, qPrintable(error));
+        undo.push(curvedCommand.release());
+        const QPointF a = model.find<LayoutNode>(curved.nodeA)->position;
+        const QPointF b = model.find<LayoutNode>(curved.nodeB)->position;
+        const auto split = splitAt(a, b, curved.bend, 0.35);
+        QVERIFY(std::abs(calc::layoutLength(a, split.point, split.bendA) - 147.0) < 0.01);
+        QVERIFY(std::abs(calc::layoutLength(split.point, b, split.bendB) - 273.0) < 0.01);
+        undo.clear();
+
+        h.layoutNodes.front().extra[u"geometryLocked"] = true;
+        h.layoutNodes.back().extra[u"geometryLocked"] = true;
+        model.reset(h);
+        QVERIFY(!editLayoutSegmentGeometry(&model, curved, u"Locked"_s, error));
+        QVERIFY(!error.isEmpty());
+        QCOMPARE(model.harness().layoutNodes, h.layoutNodes);
+        LayoutSegment returnLeg = tail;
+        returnLeg.id = u"return"_s;
+        returnLeg.nodeA = tail.nodeB;
+        returnLeg.nodeB = trunk.nodeA;
+        h.layoutSegments.push_back(returnLeg);
+        model.reset(h);
+        QCOMPARE(calc::resizeLayout(h, curved, 420).error, calc::LayoutResizeError::Cycle);
+        QVERIFY(!editLayoutSegmentGeometry(&model, curved, u"Cycle"_s, error));
+        QCOMPARE(model.harness().layoutSegments, h.layoutSegments);
+    }
+
     void initTestCase()
     {
         QStandardPaths::setTestModeEnabled(true);
@@ -242,13 +331,15 @@ private slots:
         QTest::mouseRelease(view.viewport(), Qt::LeftButton, {}, to);
         QCOMPARE(document.model()->harness().layoutSegments.size(), size_t(4));
         const LayoutSegment created = document.model()->harness().layoutSegments.back();
-        QCOMPARE(created.lengthMm, 0.0);
+        QCOMPARE(created.lengthMm, 200.0);
         QTest::qWait(1);
         QLineEdit *editor = visibleEditor(view.viewport());
         QVERIFY(editor); // length editor opens right away
         editor->setText(u"80"_s);
         QTest::keyClick(editor, Qt::Key_Return);
         QCOMPARE(document.model()->find<LayoutSegment>(created.id)->lengthMm, 80.0);
+        const auto *drawn = view.layoutScene()->segmentItem(created.id);
+        QVERIFY(std::abs(calc::layoutLength(drawn->endA(), drawn->endB(), {}) - 80.0) < 0.01);
 
         // Drag to empty space adds a branch point plus segment.
         const QPoint empty = view.mapFromScene(QPointF(600, 350));
@@ -496,10 +587,10 @@ private slots:
         QTest::mouseMove(view.viewport(), to);
         QTest::mouseRelease(view.viewport(), Qt::LeftButton, {}, to);
         QCOMPARE(*model->find<LayoutSegment>(u"s1"_s)->bend, QPointF(0.5, 0.4));
-        QCOMPARE(model->find<LayoutNode>(u"n2"_s)->position, QPointF(300, 0)); // nothing moved
-        QCOMPARE(item->midpoint(), QPointF(150, 60));
-        // ecu (n1) now leaves towards the control point (150, 120): down-right, more right
-        // than down, so the plug still faces left.
+        QCOMPARE(model->find<LayoutNode>(u"n1"_s)->position, QPointF(0, 0));
+        QVERIFY(model->find<LayoutNode>(u"n2"_s)->position.x() < 300);
+        QVERIFY(std::abs(calc::layoutLength(item->endA(), item->endB(), item->segment().bend) - 300) < 0.01);
+        // The unchanged cable exit direction keeps the plug facing left.
         QCOMPARE(view.layoutScene()->nodeItem(u"n1"_s)->facing(), 3);
         verifyLoadable(model->harness());
 
@@ -508,6 +599,7 @@ private slots:
         document.undoStack()->redo();
         view.straightenSegment(u"s1"_s);
         QVERIFY(!model->find<LayoutSegment>(u"s1"_s)->bend);
+        QCOMPARE(model->find<LayoutNode>(u"n2"_s)->position, QPointF(300, 0));
     }
 
     void notesAddEditMoveDelete()
@@ -614,14 +706,46 @@ private slots:
         const int undoBase = document.undoStack()->count();
 
         // s2 runs (300, 0) to (600, 0), 450 mm: (400, 0) is a third along: 150 mm.
+        QTimer::singleShot(0,&view,[]{if(auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget()))dialog->reject();});
+        QVERIFY(view.addAccessoryAt(u"s2"_s,QPointF(400,0),AccessoryKind::Label).isEmpty());
+        QCOMPARE(document.undoStack()->count(),undoBase);
+        bool draftChecked=false;
+        QTimer::singleShot(0,&view,[&]{
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            if(!dialog)return;
+            auto *editor=dialog->findChild<LabelTextEdit *>();
+            auto *buttons=dialog->findChild<QDialogButtonBox *>();
+            if(!editor||!buttons){dialog->reject();return;}
+            draftChecked=model->harness().accessories.empty()&&document.undoStack()->count()==undoBase;
+            for(auto *combo:dialog->findChildren<QComboBox *>())if(combo->accessibleName()==u"From connector"_s)combo->setCurrentIndex(0);
+            editor->setPlainText(u"ECU"_s);
+            // Windows offscreen deliberately has no usable font coverage.
+            // This test exercises creation/placement, not glyph metrics; the
+            // native tst_bootlibrary suite exercises actual font suggestions.
+            QComboBox *source=nullptr;
+            QLineEdit *printed=nullptr;
+            for(auto *combo:dialog->findChildren<QComboBox *>())if(combo->accessibleName()==u"Printed length source"_s)source=combo;
+            for(auto *line:dialog->findChildren<QLineEdit *>())if(line->accessibleName()==u"Printed text length"_s)printed=line;
+            if(!source||!printed){draftChecked=false;dialog->reject();return;}
+            source->setCurrentIndex(1);printed->setText(u"32"_s);
+            auto *ok=buttons->button(QDialogButtonBox::Ok);
+            if(!ok->isEnabled()){draftChecked=false;dialog->reject();return;}
+            QTimer::singleShot(0,dialog,[]{if(auto *box=qobject_cast<QMessageBox *>(QApplication::activeModalWidget())){
+                if(auto *apply=box->findChild<QPushButton *>(u"applyLabelSettings"_s))apply->click();else box->reject();
+            }});
+            ok->click();
+            if(dialog->isVisible())dialog->reject();
+        });
         const QString id = view.addAccessoryAt(u"s2"_s, QPointF(400, 0), AccessoryKind::Label);
+        QVERIFY(draftChecked&&!id.isEmpty());
         QCOMPARE(model->find<LayoutAccessory>(id)->offsetMm, 150.0);
+        const auto created=calc::labelSizingState(*model->find<LayoutAccessory>(id));
+        QVERIFY(created.labelAutomatic&&created.coverAutomatic&&created.labelMm&&created.coverMm);
+        QVERIFY(model->find<LayoutAccessory>(id)->extra.contains(u"labelSizing"));
         QVERIFY(selection.selection().accessories.contains(id));
-        // Its text editor opens at once.
-        QLineEdit *editor = visibleEditor(view.viewport());
-        QVERIFY(editor);
-        editor->setText(u"ECU"_s);
-        QTest::keyClick(editor, Qt::Key_Return);
+        QCOMPARE(document.undoStack()->count(),undoBase+1);
+        view.activateWindow();view.setFocus();
+        QCoreApplication::processEvents();
         QCOMPARE(model->find<LayoutAccessory>(id)->text, u"ECU"_s);
         QCOMPARE(view.layoutScene()->accessoryItem(id)->pos(), QPointF(400, 0));
         verifyLoadable(model->harness());
@@ -633,9 +757,10 @@ private slots:
         QTest::mouseMove(view.viewport(), from + QPoint(10, 0));
         QTest::mouseMove(view.viewport(), to);
         QTest::mouseRelease(view.viewport(), Qt::LeftButton, {}, to);
-        QVERIFY(std::abs(model->find<LayoutAccessory>(id)->offsetMm - 300.0) < 1.0);
+        QVERIFY2(std::abs(model->find<LayoutAccessory>(id)->offsetMm - 300.0) < 1.0,
+            qPrintable(QStringLiteral("Accessory offset %1, view scale %2").arg(model->find<LayoutAccessory>(id)->offsetMm).arg(view.transform().m11())));
         QVERIFY(std::abs(view.layoutScene()->accessoryItem(id)->pos().y()) < 1e-6);
-        QCOMPARE(document.undoStack()->count(), undoBase + 3); // add, text, move
+        QCOMPARE(document.undoStack()->count(), undoBase + 2); // complete creation, move
         document.undoStack()->undo();
         QCOMPARE(model->find<LayoutAccessory>(id)->offsetMm, 150.0);
 
@@ -816,6 +941,22 @@ private slots:
         // Labels on s2 at 50, 90 (the split point) and 200 mm from n2.
         h.accessories = {accessory(u"a1"_s, u"s2"_s, 50), accessory(u"a2"_s, u"s2"_s, 90),
                          accessory(u"a3"_s, u"s2"_s, 200)};
+        ProtectionLayer sharedLayer;
+        sharedLayer.id = u"protected-from-b"_s;
+        sharedLayer.sleevingId = u"test-sleeve"_s;
+        sharedLayer.offsetMm = 300;
+        sharedLayer.lengthMm = 100; // spans physical offsets 50 to 150 from n2
+        sharedLayer.fromNodeB = true;
+        sharedLayer.cutLengthOverrideMm = 125;
+        sharedLayer.cutLengthReason = u"Specified cut stock"_s;
+        sharedLayer.tapeOverlapPercent = 50;
+        sharedLayer.tapeStartTurns = 2;
+        sharedLayer.tapeEndTurns = 1;
+        sharedLayer.tapeWastePercent = 10;
+        for (auto &segment : h.layoutSegments) {
+            if (segment.id == u"s2")
+                segment.protectionLayers.push_back(sharedLayer);
+        }
         model.reset(h);
         QUndoStack stack;
         QVERIFY(!splitSegmentAt(&model, u"s2"_s, u"n4"_s, 0.5, {}, {})); // n4 already has segments
@@ -831,6 +972,19 @@ private slots:
         QCOMPARE(second->nodeA, u"n6"_s);
         QCOMPARE(second->nodeB, u"n3"_s);
         QCOMPARE(second->lengthMm, 360.0);
+        QCOMPARE(first->protectionLayers.size(), size_t(1));
+        QCOMPARE(second->protectionLayers.size(), size_t(1));
+        QVERIFY(first->protectionLayers.front().id != sharedLayer.id);
+        QCOMPARE(second->protectionLayers.front().id, sharedLayer.id);
+        QCOMPARE(calc::protectionCoverage(first->protectionLayers.front(), first->lengthMm).lengthMm(), 40.0);
+        QCOMPARE(calc::protectionCoverage(second->protectionLayers.front(), second->lengthMm).lengthMm(), 60.0);
+        QCOMPARE(first->protectionLayers.front().cutLengthOverrideMm, std::optional(50.0));
+        QCOMPARE(second->protectionLayers.front().cutLengthOverrideMm, std::optional(75.0));
+        QCOMPARE(first->protectionLayers.front().tapeStartTurns, 0.0);
+        QCOMPARE(first->protectionLayers.front().tapeEndTurns, 1.0);
+        QCOMPARE(second->protectionLayers.front().tapeStartTurns, 2.0);
+        QCOMPARE(second->protectionLayers.front().tapeEndTurns, 0.0);
+        QCOMPARE(first->protectionLayers.front().tapeWastePercent, std::optional(10.0));
         QVERIFY(model.find<Wire>(u"w1"_s)->routeSegmentIds.empty());
         // Labels keep their place along the run: up to 90 mm on s2, a3 now 200 - 90 = 110 mm
         // along the new segment.
@@ -852,6 +1006,15 @@ private slots:
         stack.push(setDistanceAlongRun(&model, u"n6"_s, u"s2"_s, 150).release());
         QCOMPARE(model.find<LayoutSegment>(u"s2"_s)->lengthMm, 150.0);
         QCOMPARE(model.find<LayoutSegment>(newId)->lengthMm, 300.0);
+        const auto *shiftedFirst = model.find<LayoutSegment>(u"s2"_s);
+        const auto *shiftedSecond = model.find<LayoutSegment>(newId);
+        QCOMPARE(shiftedFirst->protectionLayers.size(), size_t(2));
+        QVERIFY(shiftedSecond->protectionLayers.empty());
+        const auto lower = calc::protectionCoverage(shiftedFirst->protectionLayers[0], shiftedFirst->lengthMm);
+        const auto upper = calc::protectionCoverage(shiftedFirst->protectionLayers[1], shiftedFirst->lengthMm);
+        QCOMPARE(lower.startMm, 50.0);
+        QCOMPARE(upper.endMm, 150.0);
+        QCOMPARE(lower.endMm, upper.startMm);
         // Labels keep their place along the run (from n2): a1 50 and a2 90 stay on s2; a3 at
         // 90 + 110 = 200 is now 200 - 150 = 50 mm along the new segment from n6.
         QCOMPARE(model.find<LayoutAccessory>(u"a1"_s)->offsetMm, 50.0);
@@ -872,6 +1035,94 @@ private slots:
         stack.undo();
         stack.undo();
         QVERIFY(model.harness() == h);
+    }
+
+    void protectionManagerVisibilityAndLockAreUndoable()
+    {
+        Document document;
+        Harness h = sample();
+        h.info.units = Units::Millimeters;
+        const QString id = h.layoutSegments.front().id;
+        ProtectionLayer layer;
+        layer.id = u"review-layer"_s;
+        layer.sleevingId = u"test-protection"_s;
+        layer.lengthMm = 75.0;
+        layer.measuredUnderlayMm = 5.0;
+        h.layoutSegments.front().protectionLayers.push_back(layer);
+        document.model()->reset(h);
+        Library library;
+        library.sleevings.push_back(Sleeving{layer.sleevingId, u"Test sleeve"_s, SleevingKind::Other,
+                                            u"TEST-010"_s, 10.0, std::nullopt, false, {}});
+        document.model()->setUserLibrary(library);
+        bool exercised = false;
+        bool editedCoverage = false;
+        QTimer::singleShot(0, this, [&] {
+            auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            if (!dialog)
+                return;
+            auto *table = dialog->findChild<QTableWidget *>();
+            auto *box = dialog->findChild<QDialogButtonBox *>();
+            if (!table || !box || table->rowCount() != 3) {
+                dialog->reject();
+                return;
+            }
+            table->setCurrentCell(2, 0);
+            const auto click = [&](const QString &label) {
+                for (auto *button : dialog->findChildren<QPushButton *>()) {
+                    if (button->text() == label && button->isEnabled()) {
+                        button->click();
+                        return true;
+                    }
+                }
+                return false;
+            };
+            exercised = click(u"Hide"_s) && click(u"Lock Layer"_s);
+            QTimer::singleShot(0, dialog, [&, dialog] {
+                auto *coverageDialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+                if (!coverageDialog || coverageDialog == dialog)
+                    return;
+                QLineEdit *cut = nullptr;
+                QLineEdit *reason = nullptr;
+                for (auto *field : coverageDialog->findChildren<QLineEdit *>()) {
+                    if (field->accessibleName() == u"Manual cut length before waste")
+                        cut = field;
+                    if (field->accessibleName() == u"Reason for manual cut length")
+                        reason = field;
+                }
+                auto *buttons = coverageDialog->findChild<QDialogButtonBox *>();
+                if (!cut || !reason || !buttons) {
+                    coverageDialog->reject();
+                    return;
+                }
+                QTest::keyClicks(cut, u"100"_s);
+                QTest::keyClicks(reason, u"Workshop measured allowance"_s);
+                editedCoverage = true;
+                buttons->button(QDialogButtonBox::Ok)->click();
+            });
+            exercised = click(u"Edit Coverage…"_s) && exercised;
+            box->button(QDialogButtonBox::Save)->click();
+        });
+        QTimer timeout;
+        timeout.setSingleShot(true);
+        QObject::connect(&timeout, &QTimer::timeout, this, [] {
+            if (auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget()))
+                dialog->reject();
+        });
+        timeout.start(3000);
+        manageProtectionLayers(&document, id, nullptr);
+        QVERIFY(exercised);
+        QVERIFY(editedCoverage);
+        const auto saved = document.model()->find<LayoutSegment>(id)->protectionLayers.front();
+        QVERIFY(!saved.visible);
+        QCOMPARE(saved.sizing, ProtectionSizing::Locked);
+        QCOMPARE(saved.lockedUnderlayMm, std::optional(5.0));
+        QCOMPARE(saved.lengthMm, layer.lengthMm);
+        QCOMPARE(saved.cutLengthOverrideMm, std::optional(100.0));
+        QCOMPARE(saved.cutLengthReason, u"Workshop measured allowance"_s);
+        document.undoStack()->undo();
+        QVERIFY(document.model()->find<LayoutSegment>(id)->protectionLayers.front() == layer);
+        document.undoStack()->redo();
+        QVERIFY(document.model()->find<LayoutSegment>(id)->protectionLayers.front() == saved);
     }
 
     void splitNearCurveKeepsShape()
@@ -1014,8 +1265,8 @@ private slots:
         QCOMPARE(rest.nodeA, u"n6"_s);
         QCOMPARE(rest.nodeB, u"n2"_s);
         QCOMPARE(rest.lengthMm, 250.0); // 300 - 50
-        // Drawn on the loom, 20 % in from the ECU (50/300 is clamped to 0.2): (60, 0).
-        QCOMPARE(model->find<LayoutNode>(u"n6"_s)->position, QPointF(60, 0));
+        // The splice occupies the specified distance between the existing anchors.
+        QCOMPARE(model->find<LayoutNode>(u"n6"_s)->position, QPointF(50, 0));
         verifyLoadable(model->harness());
 
         // w4 route: 250 (n6 - n2) + 450 (n2 - n3) = 700 mm, not 50 + 300 + 450 = 800.
@@ -1616,6 +1867,107 @@ private slots:
         QVERIFY(count.wait(1000));
         QCOMPARE(panel.count(), 1); // lamp is not in the layout
         QVERIFY(panel.item(0)->text().contains(u"LAMP"_s));
+    }
+
+    void workspaceGridGrowthAndProblemNavigation()
+    {
+        QTemporaryDir dir;
+        Harness h = sample();
+        h.info.units = Units::Millimeters;
+        h.schematic.sheets.push_back(SchematicSheet{u"second"_s, u"Secondary"_s, {}});
+        h.connectors.push_back(connector(u"j5"_s, 2));
+        h.schematic.placements[u"j5"_s] = SchematicPlacement{QPointF(4500, 3000), false, 0, u"second"_s};
+        const QString path = dir.filePath(u"new-grid.tbh"_s);
+        QVERIFY(io::writeTbhFile(path, h, nullptr));
+        Theme theme;
+        MainWindow window(&theme);
+        window.resize(1500, 900);
+        window.show();
+        QVERIFY(window.openFile(path));
+        auto *view = window.findChild<SchematicView *>();
+        auto *panel = window.findChild<ProblemsPanel *>();
+        QVERIFY(view && panel);
+        QTRY_VERIFY(view->activeWorkspaceGrid());
+        const auto findIssue = [&]() -> QListWidgetItem * {
+            for (int i=0; i<panel->count(); ++i)
+                if (panel->item(i)->text().contains(u"J5"_s)) return panel->item(i);
+            return nullptr;
+        };
+        QTRY_VERIFY(findIssue()); // Problems refresh is deliberately deferred after harnessReset
+        QListWidgetItem *issue = findIssue();
+        QVERIFY(issue);
+        const auto grid = schematicWorkspaceGrid(h, u"second"_s);
+        QVERIFY(issue->text().contains(u"Secondary"_s));
+        QVERIFY(issue->text().contains(grid.location(QPointF(4500,3000))));
+        emit panel->itemClicked(issue);
+        QTRY_COMPARE(view->schematicScene()->currentSheet(), u"second"_s);
+        QTRY_VERIFY(view->schematicScene()->connectorItem(u"j5"_s)->isSelected());
+        view->zoomToFit();
+        QTRY_VERIFY(view->mapToScene(view->viewport()->rect()).boundingRect().contains(view->activeWorkspaceGrid()->rect()));
+        const auto scale = view->transform().m11();
+        for (int i=0; i<20; ++i) view->zoomOut();
+        QCOMPARE(view->transform().m11(), scale);
+        const auto *key = [&]() -> QLabel * {
+            for (auto *label : view->findChildren<QLabel *>())
+                if (label->accessibleName() == u"Workspace grid size"_s) return label;
+            return nullptr;
+        }();
+        QVERIFY(key && key->isVisible());
+        QCOMPARE(key->text(), u"Grid: 25 cm × 25 cm"_s);
+        auto *model = view->schematicScene()->model();
+        const auto fixed = view->activeWorkspaceGrid()->location(QPointF(0,0));
+        for (const auto point : {QPointF(-800,300), QPointF(7500,300), QPointF(300,-1000), QPointF(300,7500)}) {
+            auto placement = *model->placement(u"j5"_s);
+            placement.position = point;
+            model->setPlacement(u"j5"_s, placement);
+            QTRY_VERIFY(view->activeWorkspaceGrid()->rect().contains(view->schematicScene()->connectorItem(u"j5"_s)->sceneBoundingRect()));
+            QCOMPARE(view->activeWorkspaceGrid()->location(QPointF(0,0)), fixed);
+            QCOMPARE(view->transform().m11(), scale); // growth doesn't zoom unexpectedly
+            const auto printGrid = sceneWorkspaceGrid(*view->scene());
+            QVERIFY(printGrid);
+            QCOMPARE(printGrid->location(point), view->activeWorkspaceGrid()->location(point));
+            QTRY_VERIFY(window.statusBar()->currentMessage().contains(printGrid->location(point)));
+        }
+        const auto before = model->harness();
+        HarnessInfo info = before.info;
+        info.units = Units::Inches;
+        model->setInfo(info);
+        QTRY_COMPARE(view->activeWorkspaceGrid()->pitch, 152.4);
+        QCOMPARE(key->text(), u"Grid: 6 in × 6 in"_s);
+        QVERIFY(model->harness().layoutSegments == before.layoutSegments && model->harness().wires == before.wires);
+
+        auto branch = model->harness().layoutSegments.front();
+        const double oldLength = branch.lengthMm;
+        branch.lengthMm = 0;
+        model->update(branch);
+        const auto layoutIssue = [&]() -> QListWidgetItem * {
+            for (int i=0;i<panel->count();++i)
+                if (panel->item(i)->data(Qt::UserRole+1).toString() == branch.id && panel->item(i)->text().contains(u"no length"_s))
+                    return panel->item(i);
+            return nullptr;
+        };
+        QTRY_VERIFY(layoutIssue());
+        emit panel->itemClicked(layoutIssue());
+        auto *layoutView = window.findChild<LayoutView *>();
+        QVERIFY(layoutView);
+        QTRY_VERIFY(layoutView->layoutScene()->segmentItem(branch.id)->isSelected());
+        QTRY_VERIFY(layoutView->isVisible());
+        auto node = model->harness().layoutNodes.front();
+        const auto original = node.position;
+        const auto address = layoutView->activeWorkspaceGrid()->location(original);
+        layoutView->zoomToFit();
+        const auto layoutScale = layoutView->transform().m11();
+        for (const auto point : {QPointF(-1000,100), QPointF(5000,100), QPointF(100,-1000), QPointF(100,5000)}) {
+            node.position = point;
+            model->update(node);
+            QTRY_VERIFY(layoutView->activeWorkspaceGrid()->rect().contains(layoutView->layoutScene()->nodeItem(node.id)->sceneBoundingRect()));
+            QCOMPARE(layoutView->activeWorkspaceGrid()->location(original), address);
+            QCOMPARE(layoutView->transform().m11(), layoutScale);
+        }
+        layoutView->zoomToFit();
+        QVERIFY(layoutView->mapToScene(layoutView->viewport()->rect()).boundingRect().contains(layoutView->activeWorkspaceGrid()->rect()));
+        branch.lengthMm = oldLength;
+        model->update(branch);
     }
 
     // M3 acceptance: clicking a wire in the schematic shows its explained length.

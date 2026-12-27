@@ -54,7 +54,7 @@ bool setPins(QWidget *parent, Document *document, const QString &connectorId, st
 {
     HarnessModel *model = document->model();
     const Connector *connector = model->find<Connector>(connectorId);
-    if (!connector || connector->pins == pins)
+    if (!connector || connector->deviceMember || connector->pins == pins)
         return false;
     const auto lost = wiresLostByPinChange(model->harness(), *connector, pins);
     if (!confirmWireRemoval(parent, model->harness(), lost, Tr::tr("Removing these pins")))
@@ -139,6 +139,8 @@ void applyPinConnections(Document *document, const PinConnections &connections, 
             wire.stripeColor = style.stripeColor;
             wire.gauge = style.gauge;
             wire.wireTypeId = style.wireTypeId;
+            if (!style.wireFamily.isEmpty())
+                wire.extra[u"wireFamily"] = style.wireFamily;
             SchematicPlacement drawnOn;
             drawnOn.sheetId = home ? home->sheetId : QString();
             const QString sheetKey = Schematic::wireSheetKey(wire.id);
